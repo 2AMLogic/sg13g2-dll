@@ -57,13 +57,14 @@ def steps(m, var):
 def table(env, var, bad, tag):
     L = ["| Vc (V) | d8 rise-in / fall-in (ps) | mean step (ps) | step min..max, all (ps) | rise-out min..max | fall-out min..max | I(vdd) mean (uA) |",
          "|---|---|---|---|---|---|---|"]
-    pts = []
+    pts, dz = [], None
     for vc, vdd, m, cr in rows(env, bad, tag):
         s = steps(m, var)
         ia = m.get("iavg")
         iu = f"{-ia*1e6:.0f}" if ia is not None else "-"
         if s is None:
             L.append(f"| {vc:.2f} | no edge / no value | - | - | - | - | {iu} |")
+            dz = vc if dz is None or vc > dz else dz
             continue
         r, f, tr, tf = s
         mean = (tr + tf) / 16
@@ -71,16 +72,7 @@ def table(env, var, bad, tag):
         L.append(f"| {vc:.2f} | {tr*1e12:.1f} / {tf*1e12:.1f} | {mean*1e12:.1f} | {min(allv)*1e12:.1f}..{max(allv)*1e12:.1f} | "
                  f"{min(r)*1e12:.1f}..{max(r)*1e12:.1f} | {min(f)*1e12:.1f}..{max(f)*1e12:.1f} | {iu} |")
         pts.append((vc, vdd, mean, min(allv), max(allv), -ia if ia is not None else None))
-    return L, pts
-
-
-def dead_zone(env, vcs_all):
-    """Highest Vc with no edge (-> dead zone is at/below it); None if none."""
-    dead = []
-    for vc, vdd, m, cr in rows(env, [], ""):
-        if any(m.get(f"{n}{k}") is None for n in ("dr", "df") for k in range(1, 9)):
-            dead.append(vc)
-    return max(dead) if dead else None
+    return L, pts, dz
 
 
 def main_grid(mode, out):
@@ -107,9 +99,8 @@ def main_grid(mode, out):
         Ls += [f"## {tag} (variant {parts[0]}; T/8 = {target*1e12:.0f} ps; status {env.get('status')}, "
                f"{env.get('passed')}/{env.get('corner_count')} pass; backend {evidence.backend_of(e) or '?'}; "
                f"job {(e.get('remote') or {}).get('job_id','-')})", ""]
-        L, pts = table(env, var, bad, tag)
+        L, pts, dz = table(env, var, bad, tag)
         Ls += L + [""]
-        dz = dead_zone(env, None)
         usable = [p for p in pts if RAIL <= p[0] <= p[1] - RAIL]
         if usable:
             lo = min(p[2] for p in usable); hi = max(p[2] for p in usable)
