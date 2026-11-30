@@ -2,6 +2,11 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-11-29
+
+- **Issue #265** (closed): evidence.environment_lines renders an unrecorded engine as "None None", not "unrecorded"
+- **PR #266**: fix: render an unrecorded engine as "unrecorded" in evidence.environment_lines
+
 ### 2026-11-27
 
 - **Issue #257** (closed): Compute row 7 lock time directly from the final settled samples
