@@ -15,6 +15,8 @@ import make_bench as mb  # noqa: E402
 T = 1e-9
 RETAINED = os.path.join(os.path.dirname(HERE), "results")
 PORTS = ("t_ref", "t_fb", "t_up", "t_dn")
+LOCAL = {"engine": "ngspice", "engine_version": "47", "engine_host": "local",
+         "backend": {"resolved": "local", "source": "flag", "requested": "local"}, "remote": None}
 
 
 def synth(reset_ps=80.0, gain=1.0):
@@ -186,10 +188,10 @@ class ControlGate(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
 
-    def write(self, name, corner):
+    def write(self, name, corner, environment=LOCAL):
         path = os.path.join(self.tmp.name, name + ".envelope.json")
         with open(path, "w") as fh:
-            json.dump({"status": "pass", "environment": {}, "corners": [corner]}, fh)
+            json.dump({"status": "pass", "environment": environment, "corners": [corner]}, fh)
         return path
 
     def run_main(self, paths):
@@ -260,6 +262,41 @@ class ControlGate(unittest.TestCase):
         self.assertEqual(err.count("BENCH DEFECT"), 3)
         self.assertIn("no DUT-internal probes", err)
 
+    def test_a_local_run_records_its_backend_and_no_batch_job(self):
+        rc, text, err = self.run_main([self.write("pfd_1g", synth(), LOCAL),
+                                       self.write("ctl_1g", synth_control(), LOCAL)])
+        self.assertEqual((rc, err), (0, ""))
+        self.assertEqual(text.count("- ngspice (as run): ngspice 47; engine host: local\n"
+                                    "- backend: local\n- envelope status: pass\n"), 2)
+        self.assertNotIn("batch jobs:", text)
+        self.assertNotIn("remote job", text)
+
+    def test_a_null_environment_reads_as_an_empty_one(self):
+        texts = []
+        for environment in ({}, None):
+            with self.subTest(environment=environment):
+                rc, text, err = self.run_main([self.write("pfd_1g", synth(), environment),
+                                               self.write("ctl_1g", synth_control(), environment)])
+                self.assertEqual((rc, err), (0, ""))
+                self.assertEqual(text.count("- backend: unrecorded\n"), 2)
+                self.assertNotIn("batch jobs:", text)
+                self.assertNotIn("remote job", text)
+                texts.append(text)
+        self.assertEqual(texts[0], texts[1])
+
+    def test_an_unreadable_envelope_exits_2(self):
+        ctl = self.write("ctl_1g", synth_control(), LOCAL)
+        broken = os.path.join(self.tmp.name, "pfd_500m.envelope.json")
+        with open(broken, "w") as fh:
+            fh.write("{not json")
+        for path in (os.path.join(self.tmp.name, "pfd_1g.envelope.json"), broken):
+            with self.subTest(envelope=os.path.basename(path)):
+                err = io.StringIO()
+                with contextlib.redirect_stderr(err):
+                    rc = grade.main([ctl, path, "--out", os.path.join(self.tmp.name, "fit-gate.md")])
+                self.assertEqual(rc, 2)
+                self.assertIn(f"grade: cannot read {path}:", err.getvalue())
+
 
 class RetainedRun(unittest.TestCase):
     """The committed evidence of issue #201: gate run 20261123T013250Z, batch fleet."""
@@ -293,6 +330,20 @@ class RetainedRun(unittest.TestCase):
         self.assertEqual(text.count("FAILS FOR THE STATED REASON"), 3)
         self.assertNotIn("BENCH DEFECT", text)
         self.assertNotIn("**FAIL**", text.split("## ctl_1g")[0])
+        # Each arm's provenance is its own envelope's: the backend klt resolved
+        # and the batch job that arm ran as, never engine_host labelled as the
+        # backend (issue #263).
+        self.assertNotIn("backend/host", text)
+        self.assertNotIn("remote job", text)
+        self.assertEqual(text.count("- ngspice (as run): ngspice 47; engine host: worker\n"
+                                    "- backend: batch\n- batch jobs: "), 3)
+        for path in paths:
+            with open(path) as fh:
+                job = json.load(fh)["environment"]["remote"]["job_id"]
+            tag = os.path.basename(path).split(".")[0]
+            with self.subTest(tag=tag):
+                arm = text.split(f"## {tag}\n")[1].split("\n## ")[0]
+                self.assertIn(f'"job_id": "{job}"', arm)
 
 
 if __name__ == "__main__":

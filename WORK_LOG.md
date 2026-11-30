@@ -2,8 +2,26 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-11-29
+
+- **Issue #265** (closed): evidence.environment_lines renders an unrecorded engine as "None None", not "unrecorded"
+- **PR #266**: fix: render an unrecorded engine as "unrecorded" in evidence.environment_lines
+
+### 2026-11-27
+
+- **Issue #257** (closed): Compute row 7 lock time directly from the final settled samples
+- **PR #258**: refactor: derive row 7 lock time by a reverse scan of the samples
+
 ### 2026-11-26
 
+- **Issue #254** (closed): Clean up temporary directories created by DLL bench tests
+- **PR #255**: test: clean up DLL bench test scratch directories with addCleanup
+- **Issue #252** (closed): Grade DLL bench rows from the saved run manifest
+- **PR #253**: fix: grade DLL benches from the saved manifest, not live bench.json
+- **Issue #247** (closed): Use relative paths to identify readers in the bench namespace guard
+- **PR #249**: fix: identify bench namespace readers by their sim-relative paths
+- **Issue #245** (closed): Use the deck calibration calculation in the noise-method report
+- **PR #246**: fix: use staged deck amplitudes in the noise-method report
 - **PR #243**: fix: serialize osdi_dir in dllbench base_request, drop the post-write JSON rewrite
 - **Issue #242** (closed): Remove post-write @OSDI_DIR@ rewrite loops in sim/harness/dllbench.py: pass osdi_dir into base_request()
 

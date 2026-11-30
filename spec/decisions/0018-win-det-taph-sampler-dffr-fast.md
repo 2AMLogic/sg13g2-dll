@@ -1,4 +1,4 @@
-# 0017 — Use a local `dffr_fast` for the `win_det` TAPH sampler
+# 0018 — Use a local `dffr_fast` for the `win_det` TAPH sampler
 
 - **Status**: proposed — becomes ratified only by the operator's approval and merge of the PR that carries this record. Agents do not approve it or mark anything ratified.
 - **Date**: 2026-11-23

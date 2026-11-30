@@ -181,7 +181,7 @@ c.sub("XRS", "nand2_lv", A1="qmb", A2="CK", Y="rs", VDD="VDD", VSS="VSS")
 c.sub("XQ", "nand2_lv", A1="ss", A2="QB", Y="Q", VDD="VDD", VSS="VSS")
 c.sub("XQB", "nand3_lv", A1="rs", A2="Q", A3="CLRB", Y="QB", VDD="VDD", VSS="VSS")
 
-# Issue #195 candidate (spec/decisions/0017): the 2x 3-input NAND beside the
+# Issue #195 candidate (spec/decisions/0018): the 2x 3-input NAND beside the
 # issue #113 2x family, for the win_det TAPH sampler's local `dffr_fast` master
 # loop only. The shared `nand3_lv` definition (and the committed counter,
 # refmask and lock-detector results that cite it) stays untouched.
@@ -194,7 +194,7 @@ c.mos("MN1", "n", "3u", L, D="Y", G="A1", S="m1", B="VSS")
 c.mos("MN2", "n", "3u", L, D="m1", G="A2", S="m2", B="VSS")
 c.mos("MN3", "n", "3u", L, D="m2", G="A3", S="VSS", B="VSS")
 
-# Issue #195 (spec/decisions/0017): the win_det-local fast sampler variant of
+# Issue #195 (spec/decisions/0018): the win_det-local fast sampler variant of
 # dffr_lv, instantiated only as win_det.XBUP (TAPH sampled by REF). Same
 # topology, ports and cell edges as dffr_lv; the D=0 (TAPH-fall) master path
 # D -> XID -> XRM -> XQMB -> XQM (+ loop regen) is the path that lost the
@@ -206,11 +206,11 @@ c.mos("MN3", "n", "3u", L, D="m2", G="A3", S="VSS", B="VSS")
 # slave clock passes through one inv_lv pair (XD1/XD2 -> ckd) to delay
 # slave enable on REF rise. XBUP and XAUP share that nominal REF edge.
 # Each XIC drives its own ckb, with a wider XRM input in XBUP, so their
-# physical master cut-off times can differ. DR-0017 gives the final-cell
+# physical master cut-off times can differ. DR-0018 gives the final-cell
 # setup and excursion results. Every other dffr_lv consumer keeps the
 # characterized shared cell.
 c = add(Cell("dffr_fast", "D:i:l CK:i:l CLRB:i:l Q:o:r QB:o:r VDD:io:t VSS:io:b",
-             "rising-edge D flip-flop, win_det-local fast variant of dffr_lv (spec/decisions/0017, issue #195): same topology and cell edges, D-path and master-loop gates scaled 2x (XID inv2x, XRM/XQM nand2x, XQMB nand3x) so the TAPH-fall setup race closes at ss, and the slave clocked through an inv_lv pair (ckd) so a race won late does not double-cross b_up; XIC, XSM and the slave gates keep dffr_lv's sizes"))
+             "rising-edge D flip-flop, win_det-local fast variant of dffr_lv (spec/decisions/0018, issue #195): same topology and cell edges, D-path and master-loop gates scaled 2x (XID inv2x, XRM/XQM nand2x, XQMB nand3x) so the TAPH-fall setup race closes at ss, and the slave clocked through an inv_lv pair (ckd) so a race won late does not double-cross b_up; XIC, XSM and the slave gates keep dffr_lv's sizes"))
 c.sub("XIC", "inv_lv", A="CK", Y="ckb", VDD="VDD", VSS="VSS")
 c.sub("XID", "inv2x_lv", A="D", Y="dn", VDD="VDD", VSS="VSS")
 c.sub("XSM", "nand3_lv", A1="D", A2="ckb", A3="CLRB", Y="sm", VDD="VDD", VSS="VSS")
