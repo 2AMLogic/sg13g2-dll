@@ -212,7 +212,7 @@ def corners_of(env):
     combination it did not run. A Monte Carlo or Vc-sweep envelope collapses to
     one group; a reduced-set envelope renders each of its corners. A missing
     component is omitted and the rest kept; no corners at all reads as
-    "corner not recorded", the fallback corner_of() already uses.
+    "corner not recorded".
     """
     groups = []
     for c in (env or {}).get("corners") or []:
@@ -239,7 +239,8 @@ def environment_lines(envs):
     or host records what it actually used, and the batch-jobs line appears only
     when an envelope carries `environment.remote`.
     """
-    engines = sorted({f"{v.get('engine')} {v.get('engine_version')}" for v in envs.values()})
+    engines = sorted({" ".join(str(v[k]) for k in ("engine", "engine_version") if v.get(k))
+                      for v in envs.values() if v.get("engine")})
     hosts = sorted({str(v["engine_host"]) for v in envs.values() if v.get("engine_host")})
     backends = sorted({str(b) for b in map(backend_of, envs.values()) if b})
     remote = {t: {k: (v.get("remote") or {}).get(k) for k in ("job_id", "instance_type", "ami_id", "lifecycle")}

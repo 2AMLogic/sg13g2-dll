@@ -238,12 +238,11 @@ def render_deck(template, period, dut, include_rel):
     return text
 
 
-def base_request(deck_rel, profile, period, tol, pmax_mw, run, supply_current):
+def base_request(deck_rel, profile, period, tol, pmax_mw, run, supply_current, osdi_dir="@OSDI_DIR@"):
     return {
         "_comment": [
             "DLL row bench base request (issue #28), written by sim/harness/dllbench.py.",
             "Limits are the spec's target-column pass windows; a stand-in DUT result is a result about the stand-in only. Simulated, never measured.",
-            "@OSDI_DIR@ is substituted by run.sh.",
         ],
         "engine": "ngspice",
         "netlist": deck_rel,
@@ -252,7 +251,7 @@ def base_request(deck_rel, profile, period, tol, pmax_mw, run, supply_current):
         "analysis": {"kind": "tran", "args": f"{fnum(5e-12)} {fnum(run)} 0 {fnum(1e-11)}"},
         "measurements": measurements(profile, period, tol, pmax_mw, run, supply_current),
         "options": {
-            "osdi_preload": [f"@OSDI_DIR@/{m}" for m in ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi")],
+            "osdi_preload": [f"{osdi_dir}/{m}" for m in ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi")],
             "stage_model_inputs": True,
             "keep_artifacts": True,
         },
@@ -285,7 +284,7 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None):
         with open(os.path.join(out, deck_rel), "w", encoding="utf-8") as fh:
             fh.write(render_deck(template, period, dut, f"dut/{dut['netlist']}"))
         axes = [state_axes(s, period, dut) for s in states]
-        base = base_request(f"../{deck_rel}", cfg["profile"], period, tol, pmax_mw, run, supply_current)
+        base = base_request(f"../{deck_rel}", cfg["profile"], period, tol, pmax_mw, run, supply_current, osdi_dir)
         base_path = os.path.join(out, "base", f"{tag}.base.request.json")
         gridspec.write_request(base, base_path)
         ic = {a: [row[a] for row in axes] for a in AXES}
@@ -300,18 +299,6 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None):
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2)
         fh.write("\n")
-    for r in os.listdir(os.path.join(out, "base")):
-        p = os.path.join(out, "base", r)
-        with open(p, encoding="utf-8") as fh:
-            text = fh.read().replace("@OSDI_DIR@", osdi_dir)
-        with open(p, "w", encoding="utf-8") as fh:
-            fh.write(text)
-    for r in os.listdir(os.path.join(out, "requests")):
-        p = os.path.join(out, "requests", r)
-        with open(p, encoding="utf-8") as fh:
-            text = fh.read().replace("@OSDI_DIR@", osdi_dir)
-        with open(p, "w", encoding="utf-8") as fh:
-            fh.write(text)
     return manifest
 
 
@@ -334,47 +321,49 @@ def state_of(manifest_req, corner):
     return None
 
 
-def lock_time(period, st, vals, j_end):
+def lock_time(period, st, vals, tol, j_end):
     """First sampled time at which the predicate holds and keeps holding to the
     end, counted from the later of enable and the first input edge. Resolution
     is SAMPLE_STEP cycles. None when it never settles."""
-    tol = vals["_tol"]
-    samples = []
-    for j in range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP):
-        te, ds = vals.get(f"te_{j}"), vals.get(f"ds_{j}")
-        if te is None or ds is None:
-            samples.append((j, None, False))
-        else:
-            samples.append((j, te, abs(ds - period) <= tol * period))
+    ref = st["ref_ns"] * 1e-9
     tail = None
-    for j, te, ok in reversed(samples):
-        if not ok:
+    for j in reversed(range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP)):
+        te, ds = vals.get(f"te_{j}"), vals.get(f"ds_{j}")
+        settled = te is not None and ds is not None and abs(ds - period) <= tol * period
+        if not settled:
             break
-        if te is not None and te >= st["ref_ns"] * 1e-9:
-            tail = (j, te)
+        if te >= ref:
+            tail = te
     if tail is None or vals.get("perr") is None or vals["perr"] > tol:
         return None
-    return tail[1] - st["ref_ns"] * 1e-9
+    return tail - ref
 
 
 def lock_latency_ok(period, st, vals, j_end, row8_pass, lock_time_s):
     """Row 12 from the ls_<j> LOCK samples (resolution SAMPLE_STEP cycles).
     A run that fails row 8 must read LOCK low at every sample. A run that
     passes must read LOCK high at the first sample at or after the lock time
-    plus LOCK_LATENCY_CYCLES input cycles. Missing samples, no lock time or no
-    sample after the deadline is no evidence, so not ok."""
+    plus LOCK_LATENCY_CYCLES input cycles.
+
+    Three outcomes, like `lock_ok`: True (pass), False (a measured sample
+    shows the wrong level) and None (insufficient evidence: a missing sample,
+    no lock time, or no timestamped sample at or after the deadline)."""
     samples = []
     for j in range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP):
         samples.append((vals.get(f"te_{j}"), vals.get(f"ls_{j}")))
     if not row8_pass:
-        return bool(samples) and all(ls is not None and ls <= 0.5 for _, ls in samples)
+        if any(ls is not None and ls > 0.5 for _, ls in samples):
+            return False
+        if samples and all(ls is not None for _, ls in samples):
+            return True
+        return None
     if lock_time_s is None:
-        return False
+        return None
     deadline = lock_time_s + st["ref_ns"] * 1e-9 + LOCK_LATENCY_CYCLES * period
     for te, ls in samples:
         if te is not None and te >= deadline:
-            return ls is not None and ls > 0.5
-    return False
+            return None if ls is None else ls > 0.5
+    return None
 
 
 def grade_corner(profile, period, st, vals, tol, j_end=None, limit=None):
@@ -392,7 +381,7 @@ def grade_corner(profile, period, st, vals, tol, j_end=None, limit=None):
     lk = vals.get("lock_end")
     f["lock_ok"] = None if lk is None else (lk > 0.5) == f["row8_pass"]
     if profile == "samples":
-        f["lock_time_s"] = lock_time(period, st, dict(vals, _tol=tol), j_end)
+        f["lock_time_s"] = lock_time(period, st, vals, tol, j_end)
         f["lock_time_ok"] = f["lock_time_s"] is not None and (limit is None or f["lock_time_s"] <= limit)
         f["lock_latency_ok"] = lock_latency_ok(period, st, vals, j_end, f["row8_pass"], f["lock_time_s"])
     return f
@@ -426,7 +415,12 @@ def axis_problems(name, env, manifest_req):
 
 
 def grade(bench_dir, out):
-    cfg = load(os.path.join(bench_dir, "bench.json"))
+    """Grade the run saved in `out` by its manifest and envelopes alone: the
+    bench named in the record heading and the rows that get a verdict are the
+    ones the manifest recorded, so another bench directory, or a bench.json
+    edited since the run, cannot change the verdict on the same evidence
+    (issue #252). `bench_dir` is accepted only to keep `grade BENCH_DIR OUT`
+    working; it is not read."""
     manifest = load(os.path.join(out, "manifest.json"))
     tol = manifest["tol"]
     problems, items, lines = [], [], []
@@ -456,7 +450,7 @@ def grade(bench_dir, out):
             key = (req["tag"], st["name"])
             s = summary.setdefault(key, {"n": 0, "locked": 0, "one_period": 0, "row8": 0, "lock_ok": 0,
                                          "lock_time_max": None, "no_lock_time": 0, "multi": 0,
-                                         "lock_late": 0, "lock_bad": 0, "lock_absent": 0, "latency_bad": 0, "sampled": 0})
+                                         "lock_late": 0, "lock_bad": 0, "lock_absent": 0, "latency_bad": 0, "latency_absent": 0, "sampled": 0})
             s["n"] += 1
             s["locked"] += f["locked"]
             s["one_period"] += f["one_period"]
@@ -473,13 +467,14 @@ def grade(bench_dir, out):
                     s["lock_time_max"] = max(s["lock_time_max"] or 0.0, f["lock_time_s"])
                 s["lock_late"] += not f["lock_time_ok"]
                 s["sampled"] += 1
-                s["latency_bad"] += not f["lock_latency_ok"]
+                s["latency_bad"] += f["lock_latency_ok"] is False
+                s["latency_absent"] += f["lock_latency_ok"] is None
     standin = manifest["stand_in"]
-    lines += [f"# {cfg['bench']} bench record", "", "SIMULATED results, never measured.", ""]
+    lines += [f"# {manifest['bench']} bench record", "", "SIMULATED results, never measured.", ""]
     if standin:
         lines += ["**DUT is the behavioural STAND-IN, not the item-1 netlist.** These numbers describe the model "
                   "in `sim/standin/`; they do not grade the block and do not satisfy T1 item 9.", ""]
-    lines += [f"- spec rows: {', '.join(str(r) for r in cfg['rows'])}; profile `{manifest['profile']}`; "
+    lines += [f"- spec rows: {', '.join(str(r) for r in manifest['rows'])}; profile `{manifest['profile']}`; "
               f"tolerance {tol:g} of T; f0 {manifest['f0_hz']:.6g} Hz; DUT `{manifest['dut']}`",
               f"- run {manifest['run_s']:.6g} s (2 x the column lock-time limit); window: the 64 input cycles ending {TAIL_CYCLES} cycles before the end of the run (edge indices, rising edges at Vdd/2 of each corner's own supply)", ""]
     lines += ["| request | start state | corners | locked | exactly 1 T | row-8 pass | LOCK consistent | delay != 1 T | lock time max (s) | no lock time |",
@@ -502,15 +497,16 @@ def grade(bench_dir, out):
     # violation with no individual sample failing. The token alone decides.
     failing = [env.get("failed", 0) or (1 if env.get("status") == "fail" else 0)
                for _, env in items if "error" not in env]
-    rows = list(cfg["rows"])
+    rows = list(manifest["rows"])
     sampled = manifest["profile"] == "samples"
     # lock_late already counts the no-lock-time corners (lock_time_ok is False for them)
     r7_bad = sum(v["lock_late"] for v in summary.values())
     r12_end_bad = sum(v["lock_bad"] for v in summary.values())
     r12_end_absent = sum(v["lock_absent"] for v in summary.values())
     r12_lat_bad = sum(v["latency_bad"] for v in summary.values())
+    r12_lat_absent = sum(v["latency_absent"] for v in summary.values())
     rows_ok = (not problems and not any(failing) and not (7 in rows and sampled and r7_bad)
-               and not (12 in rows and (r12_end_bad or r12_end_absent or r12_lat_bad)))
+               and not (12 in rows and (r12_end_bad or r12_end_absent or r12_lat_bad or r12_lat_absent)))
     graded = rows_graded(manifest)
 
     def result(bad, what):
@@ -554,10 +550,16 @@ def grade(bench_dir, out):
         end = result(r12_end_bad + r12_end_absent, ", ".join(end_why))
         row_lines.append(f"- row 12 end-of-run LOCK on this DUT: {end}")
         if sampled:
+            lat_why = []
+            if r12_lat_bad:
+                lat_why.append(f"{r12_lat_bad} corner(s) with the wrong LOCK timing")
+            if r12_lat_absent:
+                lat_why.append(f"{r12_lat_absent} corner(s) with insufficient LOCK evidence "
+                               "(missing ls_* sample or no lock time)")
             row_lines.append(f"- row 12 {LOCK_LATENCY_CYCLES}-cycle LOCK latency on this DUT ({SAMPLE_STEP}-cycle sample "
                              "resolution; LOCK low at every sample of a run failing row 8, high at the first sample "
                              f"at or after lock time + {LOCK_LATENCY_CYCLES} cycles of a passing run): "
-                             + result(r12_lat_bad, f"{r12_lat_bad} corner(s) with the wrong LOCK timing"))
+                             + result(r12_lat_bad + r12_lat_absent, ", ".join(lat_why)))
         else:
             row_lines.append(f"- row 12 {LOCK_LATENCY_CYCLES}-cycle LOCK latency on this DUT: NOT GRADED -- this bench "
                              "takes no ls_* samples; sim/lock-time grades it")

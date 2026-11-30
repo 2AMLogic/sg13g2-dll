@@ -30,12 +30,13 @@ Widths are measured at VDD/2 of each corner's own supply. Simulated, never measu
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "harness"))
+import evidence  # noqa: E402
 import make_bench as mb  # noqa: E402
 
 MIN_RESET_S = 30e-12
@@ -213,10 +214,8 @@ def render(results):
            "Simulated, never measured. Criteria C1-C3 are in `sim/pfd-fit/grade.py`.", ""]
     ok = True
     for tag, (env, per) in results.items():
-        env_ = env.get("environment", {})
         out += [f"## {tag}", "",
-                f"- engine: {env_.get('engine')} {env_.get('engine_version')}; backend/host: "
-                f"{env_.get('engine_host')}; remote job: {(env_.get('remote') or {}).get('job_id')}",
+                *evidence.environment_lines({tag: env.get("environment") or {}}),
                 f"- envelope status: {env.get('status')}", ""]
         for cid, g in per.items():
             if "error" in g:
@@ -250,18 +249,17 @@ def main(argv=None):
     a = ap.parse_args(argv)
     results = {}
     for path in a.envelopes:
-        tag = os.path.basename(path).split(".")[0]
+        tag = evidence.tag_of(path)
         try:
-            with open(path) as fh:
-                env = json.load(fh)
+            env = evidence.load(path)
             period = 1.0 / tag_freq(tag)
             if "error" in env:
                 raise ValueError(env["error"].get("message"))
             per = {c["corner_id"]: grade_corner(c, period) for c in env["corners"]}
             if tag.startswith("ctl_"):
                 for c in env["corners"]:
-                    defects, evidence = control_defects(per[c["corner_id"]], c, period)
-                    per[c["corner_id"]]["defects"], per[c["corner_id"]]["probes"] = defects, evidence
+                    defects, probes = control_defects(per[c["corner_id"]], c, period)
+                    per[c["corner_id"]]["defects"], per[c["corner_id"]]["probes"] = defects, probes
         except (OSError, ValueError, KeyError) as e:
             print(f"grade: cannot read {path}: {e}", file=sys.stderr)
             return 2

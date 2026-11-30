@@ -2,8 +2,50 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-11-29
+
+- **Issue #265** (closed): evidence.environment_lines renders an unrecorded engine as "None None", not "unrecorded"
+- **PR #266**: fix: render an unrecorded engine as "unrecorded" in evidence.environment_lines
+
+### 2026-11-27
+
+- **Issue #257** (closed): Compute row 7 lock time directly from the final settled samples
+- **PR #258**: refactor: derive row 7 lock time by a reverse scan of the samples
+
+### 2026-11-26
+
+- **Issue #254** (closed): Clean up temporary directories created by DLL bench tests
+- **PR #255**: test: clean up DLL bench test scratch directories with addCleanup
+- **Issue #252** (closed): Grade DLL bench rows from the saved run manifest
+- **PR #253**: fix: grade DLL benches from the saved manifest, not live bench.json
+- **Issue #247** (closed): Use relative paths to identify readers in the bench namespace guard
+- **PR #249**: fix: identify bench namespace readers by their sim-relative paths
+- **Issue #245** (closed): Use the deck calibration calculation in the noise-method report
+- **PR #246**: fix: use staged deck amplitudes in the noise-method report
+- **PR #243**: fix: serialize osdi_dir in dllbench base_request, drop the post-write JSON rewrite
+- **Issue #242** (closed): Remove post-write @OSDI_DIR@ rewrite loops in sim/harness/dllbench.py: pass osdi_dir into base_request()
+
+### 2026-11-24
+
+- **PR #237**: refactor: route delay-sanity corner headings through evidence.corners_of
+- **Issue #236** (closed): Remove corner_of() in sim/delay-sanity/summarize.py: route through evidence.corners_of()
+- **PR #234**: refactor: remove the unwired srlatch_fast cell
+- **Issue #203** (closed): Remove srlatch_fast: unwired since the srlatch_buf rewire (#151)
+- **PR #232**: refactor: route loop_filter layout through common.Cell
+- **PR #228**: test: run overlapping build.sh invocations in concurrent summary test
+- **PR #227**: fix: report missing LOCK latency samples apart from wrong LOCK timing
+- **PR #225**: fix: report a missing lock_end as such in the row-12 verdict
+- **PR #222**: layout: publish DRC/LVS reports atomically, guard stub window and part dbu
+- **Issue #231** (closed): Remove inline klayout.db boilerplate in layout/loop_filter/generate.py: route through common.Cell
+- **Issue #226** (closed): layout/tests: test_concurrent_summary_isolated passes on the pre-fix build.sh, so it does not guard the clobber it names
+- **Issue #224** (closed): dllbench row-12 latency verdict: missing ls_* samples are reported as 'wrong LOCK timing'
+- **Issue #221** (closed): layout/: build-script hardening and two disclosure corrections carried over from #194 review
+- **Issue #219** (closed): dllbench row-12 verdict: a missing lock_end is reported as 'LOCK inconsistent', and has no regression test
+
 ### 2026-11-23
 
+- **PR #194**: feat(layout): lay out cp, cp_bias and loop_filter with per-cell klt drc and klt lvs
+- **Issue #190** (closed): T1 item 2 (first slice): lay out cp, cp_bias and loop_filter with per-cell klt drc and klt lvs
 - **PR #217**: feat: grade row 7 lock time and row 12 LOCK in the benches
 - **Issue #91** (closed): Make the row 7 and row 12 verdicts grade something: dllbench computes lock time and LOCK consistency, then reports a pass without reading them
 - **PR #208**: docs(pfd-fit): drop stale --require-pass from grade usage, restate run.sh no-local-fallback as fleet policy

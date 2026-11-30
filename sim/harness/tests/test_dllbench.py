@@ -22,6 +22,8 @@ import dllbench  # noqa: E402
 
 BENCHES = ("phase", "lock-time", "false-lock", "power")
 DUT = os.path.join(SIM, "standin", "dut.json")
+# Lock times are seconds; the default 7-place tolerance would admit a whole 16 ns sample step.
+TIME_DELTA = 1e-15
 
 
 def jload(path):
@@ -139,12 +141,21 @@ def powered_dut(tmpdir, **over):
     return path
 
 
+def scratch_dir(case):
+    """A fresh directory removed when `case` finishes (issue #254). Every call
+    is a new directory: build() refuses an output path that already exists,
+    and several tests build more than once."""
+    tmp = tempfile.TemporaryDirectory()
+    case.addCleanup(tmp.cleanup)
+    return tmp.name
+
+
 class Build(unittest.TestCase):
     def build(self, bench, **kw):
-        d = tempfile.mkdtemp()
+        d = scratch_dir(self)
         out = os.path.join(d, "o")
         dllbench.build(os.path.join(SIM, bench), out, kw.get("dut", DUT),
-                       kw.get("f0", 1e9), kw.get("tol", 0.02), 5.0, "/osdi")
+                       kw.get("f0", 1e9), kw.get("tol", 0.02), 5.0, kw.get("osdi_dir", "/osdi"))
         return out
 
     def pavg_limits(self, out, tag="f100"):
@@ -157,7 +168,7 @@ class Build(unittest.TestCase):
         self.assertFalse(jload(os.path.join(out, "manifest.json"))["supply_current"])
 
     def test_power_limit_is_attached_when_the_dut_draws_supply_current(self):
-        d = tempfile.mkdtemp()
+        d = scratch_dir(self)
         out = self.build("power", dut=powered_dut(d, supply_current=True))
         self.assertEqual(self.pavg_limits(out), {"max": 5.0})
         self.assertTrue(jload(os.path.join(out, "manifest.json"))["supply_current"])
@@ -203,6 +214,24 @@ class Build(unittest.TestCase):
         with self.assertRaises(dllbench.BenchError):
             dllbench.run_length(7e8)
 
+    def test_osdi_dir_is_serialized_by_json_not_a_post_write_rewrite(self):
+        """osdi_dir goes into the request dict; json.dump() escapes it.
+
+        build() used to write "@OSDI_DIR@" and then rewrite the serialized
+        JSON files as raw text. That second pass mangled _comment's
+        placeholder prose into "<path> is substituted by run.sh." and
+        corrupted the file on disk for any osdi_dir needing a JSON escape
+        (backslash, quote), so json.load() -- and dllbench.check() -- failed.
+        """
+        osdi = r'C:\pdk\osdi"quoted'
+        out = self.build("phase", osdi_dir=osdi)
+        models = ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi")
+        for rel in ("base/f100.base.request.json", "requests/f100.request.json"):
+            req = jload(os.path.join(out, rel))  # raises on invalid JSON
+            self.assertEqual(req["options"]["osdi_preload"], [f"{osdi}/{m}" for m in models], rel)
+            self.assertTrue(all(osdi not in c for c in req["_comment"]), rel)
+            self.assertNotIn("is substituted by run.sh", " ".join(req["_comment"]), rel)
+
     def test_manifest_and_request_carry_the_column_run(self):
         for f0, run in ((5e8, 10e-6), (1e9, 2e-6)):
             out = self.build("lock-time", f0=f0)
@@ -234,7 +263,7 @@ class PowerVerdict(unittest.TestCase):
         all, which is the harness-problem case. `full=True` returns the whole
         record.md text as a third element, for assertions that must hold
         beyond the verdict line."""
-        d = tempfile.mkdtemp()
+        d = scratch_dir(self)
         out = os.path.join(d, "o")
         dut = powered_dut(d, **dut_over) if dut_over else DUT
         dllbench.build(os.path.join(SIM, "power"), out, dut, 1e9, 0.02, 5.0, "/osdi")
@@ -390,6 +419,15 @@ class Grading(unittest.TestCase):
     def st(self):
         return {"name": "s1_min_rail", "ic": {}, "ref_ns": 0.0}
 
+    def samples(self, j_end, lock_at=0):
+        """Sampled te_j / ds_j of a run whose delay settles at cycle `lock_at`
+        (half a period before it), with the final window inside tolerance."""
+        v = {"perr": 0.001}
+        for j in range(16, j_end + 1, 16):
+            v[f"te_{j}"] = j * self.T
+            v[f"ds_{j}"] = self.T if j >= lock_at else 0.5 * self.T
+        return v
+
     def test_one_period_lock_passes(self):
         f = dllbench.grade_corner("predicate", self.T, self.st(), self.vals(), 0.02)
         self.assertTrue(f["row8_pass"])
@@ -418,15 +456,51 @@ class Grading(unittest.TestCase):
 
     def test_lock_time_needs_settled_tail(self):
         j_end = dllbench.window_end(self.T, dllbench.run_length(1e9))
-        vals = {"perr": 0.001, "_tol": 0.02}
-        for j in range(16, j_end + 1, 16):
-            ok = j >= 400
-            vals[f"te_{j}"] = j * self.T
-            vals[f"ds_{j}"] = self.T if ok else 0.5 * self.T
-        t = dllbench.lock_time(self.T, {"ref_ns": 0.0}, vals, j_end)
-        self.assertAlmostEqual(t, 400 * self.T)
+        vals = self.samples(j_end, lock_at=400)
+        f = lambda v: dllbench.lock_time(self.T, {"ref_ns": 0.0}, v, 0.02, j_end)
+        self.assertAlmostEqual(f(vals), 400 * self.T, delta=TIME_DELTA)
         vals[f"ds_{j_end - j_end % 16}"] = 0.5 * self.T  # a late slip: not settled
-        self.assertIsNone(dllbench.lock_time(self.T, {"ref_ns": 0.0}, vals, j_end))
+        self.assertIsNone(f(vals))
+
+    def test_lock_time_unaligned_last_cycle(self):
+        j_end = 55
+        f = lambda v: dllbench.lock_time(self.T, {"ref_ns": 0.0}, v, 0.02, j_end)
+        vals = self.samples(j_end)
+        self.assertEqual(f(vals), 16 * self.T)
+        vals["ds_16"] = 0.5 * self.T
+        self.assertEqual(f(vals), 32 * self.T)
+
+    def test_lock_time_counts_from_a_reference_inside_the_settled_run(self):
+        vals = self.samples(320)
+        f = lambda ref_ns, v: dllbench.lock_time(self.T, {"ref_ns": ref_ns}, v, 0.02, 320)
+        self.assertAlmostEqual(f(205.0, vals), (208 - 205.0) * self.T, delta=TIME_DELTA)
+        self.assertAlmostEqual(f(205.0, dict(vals, ds_192=0.5 * self.T)), (208 - 205.0) * self.T, delta=TIME_DELTA)
+        self.assertAlmostEqual(f(205.0, dict(vals, ds_208=0.5 * self.T)), (224 - 205.0) * self.T, delta=TIME_DELTA)
+        self.assertEqual(f(208.0, vals), 0.0)
+
+    def test_lock_time_missing_sample_breaks_the_settled_run(self):
+        f = lambda v: dllbench.lock_time(self.T, {"ref_ns": 0.0}, v, 0.02, 48)
+        vals = self.samples(48)
+        for name in ("te_32", "ds_32"):
+            v = dict(vals)
+            del v[name]
+            self.assertEqual(f(v), 48 * self.T, name)
+        for name in ("te_48", "ds_48"):
+            v = dict(vals)
+            del v[name]
+            self.assertIsNone(f(v), name)
+
+    def test_lock_time_applies_its_tolerance_to_the_samples_and_the_final_window(self):
+        f = lambda v, tol: dllbench.lock_time(self.T, {"ref_ns": 0.0}, v, tol, 48)
+        vals = self.samples(48)
+        vals.update({f"ds_{j}": 1.03 * self.T for j in (16, 32, 48)})
+        self.assertEqual(f(vals, 0.05), 16 * self.T)
+        self.assertEqual(f(dict(vals, perr=0.05), 0.05), 16 * self.T)
+        self.assertIsNone(f(vals, 0.02))
+        self.assertIsNone(f(dict(vals, perr=0.06), 0.05))
+        v = dict(vals)
+        del v["perr"]
+        self.assertIsNone(f(v, 0.05))
 
 
 class LockRows(unittest.TestCase):
@@ -436,7 +510,7 @@ class LockRows(unittest.TestCase):
     INCONSISTENT = "corner(s) with LOCK inconsistent with the row-8 result at the end of the run"
     ABSENT = "corner(s) with no lock_end measurement"
 
-    def corner_vals(self, req, lock_at, lock_rise, perr=0.001, d8=None, lock_end=1.0):
+    def corner_vals(self, req, lock_at, lock_rise, perr=0.001, d8=None, lock_end=1.0, drop_ls=False):
         """Sampled values: delay settles at cycle `lock_at`, LOCK rises at
         cycle `lock_rise` (None: never)."""
         j_end = req["window"]["j_end"]
@@ -447,14 +521,17 @@ class LockRows(unittest.TestCase):
         for j in range(16, j_end + 1, 16):
             v[f"te_{j}"] = (j + 0.5) * req["period_s"]
             v[f"ds_{j}"] = req["period_s"] if lock_at is not None and j >= lock_at else 0.5 * req["period_s"]
-            v[f"ls_{j}"] = 1.0 if lock_rise is not None and j >= lock_rise else 0.0
+            if not drop_ls:
+                v[f"ls_{j}"] = 1.0 if lock_rise is not None and j >= lock_rise else 0.0
         return v
 
     def end_of_run_line(self, text):
         return next(l for l in text.splitlines() if l.startswith(self.END_OF_RUN))
 
-    def record(self, bench, per_corner=None, **kw):
-        d = tempfile.mkdtemp()
+    def saved_run(self, bench, per_corner=None, **kw):
+        """Build `bench` into a fresh directory and write its synthetic
+        envelopes; returns the output directory, ungraded."""
+        d = scratch_dir(self)
         out = os.path.join(d, "o")
         dllbench.build(os.path.join(SIM, bench), out, DUT, 1e9, 0.02, 5.0, "/osdi")
         man = jload(os.path.join(out, "manifest.json"))
@@ -472,6 +549,10 @@ class LockRows(unittest.TestCase):
                    "environment": {"engine": "ngspice", "engine_version": "44"}, "corners": corners}
             with open(os.path.join(out, f"{req['tag']}.envelope.json"), "w", encoding="utf-8") as fh:
                 json.dump(env, fh)
+        return out
+
+    def record(self, bench, per_corner=None, **kw):
+        out = self.saved_run(bench, per_corner, **kw)
         status = dllbench.grade(os.path.join(SIM, bench), out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             return status, fh.read()
@@ -513,6 +594,61 @@ class LockRows(unittest.TestCase):
         self.assertRegex(text, r"row 12 128-cycle LOCK latency .*NOT all corners pass")
         self.assertRegex(text, r"row 12 end-of-run LOCK on this DUT: all corners pass")
 
+    LATENCY = "- row 12 128-cycle LOCK latency on this DUT"
+    WRONG = "corner(s) with the wrong LOCK timing"
+    NO_EVID = "corner(s) with insufficient LOCK evidence"
+
+    def latency_line(self, text):
+        return next(l for l in text.splitlines() if l.startswith(self.LATENCY))
+
+    def test_missing_ls_samples_count_as_insufficient_evidence(self):
+        status, text = self.record("lock-time", lock_at=160, lock_rise=288, drop_ls=True)
+        self.assertEqual(status, 6, text)
+        self.assertIn("- harness: PASS", text)
+        line = self.latency_line(text)
+        self.assertIn(f"9 {self.NO_EVID}", line)
+        self.assertNotIn(self.WRONG, line)
+        self.assertRegex(text, r"row 7 on this DUT .*all corners pass")
+        self.assertRegex(text, r"row 12 end-of-run LOCK on this DUT: all corners pass")
+
+    def test_wrong_level_keeps_the_wrong_timing_reason_only(self):
+        _, text = self.record("lock-time", lock_at=160, lock_rise=None, lock_end=0.0)
+        line = self.latency_line(text)
+        self.assertIn(f"9 {self.WRONG}", line)
+        self.assertNotIn(self.NO_EVID, line)
+
+    def test_mixed_record_reports_each_count_once_per_corner(self):
+        status, text = self.record(
+            "lock-time", lock_at=160, lock_rise=288,
+            per_corner=lambda i, st: {"drop_ls": True} if i % 2 == 0 else {"lock_rise": None})
+        self.assertEqual(status, 6, text)
+        line = self.latency_line(text)
+        wrong = int(re.search(rf"(\d+) {re.escape(self.WRONG)}", line).group(1))
+        absent = int(re.search(rf"(\d+) {re.escape(self.NO_EVID)}", line).group(1))
+        self.assertEqual((wrong + absent, wrong > 0, absent > 0), (9, True, True), line)
+
+    def test_latency_helper_row8_pass_branch(self):
+        st = {"ref_ns": 0.0}
+        v = self.corner_vals({"period_s": self.T, "window": {"j_end": 320}}, lock_at=160, lock_rise=288)
+        f = lambda vals, lt=1.6e-7: dllbench.lock_latency_ok(self.T, st, vals, 320, True, lt)
+        self.assertTrue(f(v))
+        self.assertIsNone(f(v, None))                      # no lock time
+        w = dict(v)
+        w.pop("ls_288")                                    # missing value at the deadline
+        self.assertIsNone(f(w))
+        self.assertIsNone(f(v, 1e-6))                      # deadline beyond the window
+        self.assertFalse(f(dict(v, ls_288=0.0)))
+
+    def test_latency_helper_row8_fail_branch(self):
+        st = {"ref_ns": 0.0}
+        v = self.corner_vals({"period_s": self.T, "window": {"j_end": 320}}, lock_at=160, lock_rise=None)
+        f = lambda vals: dllbench.lock_latency_ok(self.T, st, vals, 320, False, None)
+        self.assertTrue(f(v))
+        w = dict(v)
+        w.pop("ls_32")
+        self.assertIsNone(f(w))                            # a missing sample, no measured high
+        self.assertFalse(f(dict(w, ls_64=1.0)))            # a measured high beats a missing sample
+
     def test_false_lock_bench_grades_end_of_run_and_says_latency_is_not_graded(self):
         status, text = self.record("false-lock", lock_at=160, lock_rise=160, lock_end=0.0)
         self.assertEqual(status, 6, text)
@@ -546,6 +682,40 @@ class LockRows(unittest.TestCase):
         self.assertFalse(dllbench.lock_latency_ok(self.T, st, v, j_end, False, None))
         self.assertFalse(dllbench.lock_latency_ok(self.T, st, v, j_end, True, None))
 
+    def test_the_graded_rows_come_from_the_saved_run_not_the_bench_directory(self):
+        """One saved slow-lock run, graded with every bench directory (issue #252).
+
+        grade() took the report heading and the graded rows from the live
+        bench.json next to the saved manifest, so handed sim/power this run --
+        lock-time samples and no power measurement -- reported "rows 10 ...
+        all corners pass" and exited 0. The bench and the rows are the ones
+        the manifest recorded; the record does not depend on the directory."""
+        out = self.saved_run("lock-time", lock_at=1200, lock_rise=1328)
+        records = set()
+        for name in (*BENCHES, "no-such-bench"):
+            status = dllbench.grade(os.path.join(SIM, name), out)
+            with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
+                text = fh.read()
+            self.assertEqual(status, 6, name)
+            self.assertIn("# lock-time bench record", text, name)
+            self.assertIn("- spec rows: 7, 12; profile `samples`;", text, name)
+            self.assertRegex(text, r"row 7 on this DUT .*NOT all corners pass", name)
+            self.assertNotIn("rows 10 on this DUT", text, name)
+            records.add(text)
+        self.assertEqual(len(records), 1)
+
+    def test_grade_cli_keeps_taking_the_bench_directory(self):
+        """`dllbench.py grade BENCH_DIR OUT` is the call bench-run.sh makes: the
+        first argument is still accepted, and -- as above -- not read."""
+        out = self.saved_run("lock-time", lock_at=1200, lock_rise=1328)
+        dllbench_py = os.path.join(HARNESS, "dllbench.py")
+        p = subprocess.run([sys.executable, "-I", dllbench_py, "grade",
+                            os.path.join(SIM, "power"), out],
+                           capture_output=True, text=True, check=False)
+        self.assertEqual(p.returncode, 6, p.stderr)
+        with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
+            self.assertIn("# lock-time bench record", fh.read())
+
 
 class HarnessArity(unittest.TestCase):
     """The start-state arity leg expects the arity the manifest declares for each
@@ -555,7 +725,7 @@ class HarnessArity(unittest.TestCase):
     def graded(self, bench, states=None, **over):
         """Build `bench`, write one synthetic envelope per request (one corner per
         start state, `states` to restrict which), grade it, return (rc, record)."""
-        out = os.path.join(tempfile.mkdtemp(), "o")
+        out = os.path.join(scratch_dir(self), "o")
         dllbench.build(os.path.join(SIM, bench), out, DUT, 1e9, 0.02, 5.0, "/osdi")
         man = jload(os.path.join(out, "manifest.json"))
         for req in man["requests"]:
@@ -608,7 +778,7 @@ class HarnessArity(unittest.TestCase):
         self.assertEqual(rc, 1)
 
     def test_declared_arity_is_per_axis_not_the_state_count(self):
-        out = os.path.join(tempfile.mkdtemp(), "o")
+        out = os.path.join(scratch_dir(self), "o")
         dllbench.build(os.path.join(SIM, "false-lock"), out, DUT, 1e9, 0.02, 5.0, "/osdi")
         req = jload(os.path.join(out, "manifest.json"))["requests"][0]
         self.assertEqual(len(req["states"]), 9)
