@@ -72,6 +72,10 @@ the row-4 Monte Carlo record, so it is now 0018. The two `requests/vmov_dc.reque
 evidence of what was submitted to the batch fleet) keep their original "decision 0017" prose unedited; read it as 0018.
 The `record.md` links were updated so they resolve.
 
+*Tool-gap note.* The `vmov_dc` requests and decks (`requests/vmov_dc.request.json`, `decks/vmov_dc.spice`) keep their
+submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current reports. That issue was closed on
+2026-11-23 (klayout-tools PR #7250), before these runs; the currents were simply not measured here.
+
 - `results/20261124T023824Z-smoke/` -- the tt smoke bench on the regenerated netlist, batch backend (this host's local
   ngspice does not finish the 800 ns transient inside the request's 900 s timeout, so `run.sh`, which forces
   `--backend local`, was not used; the request is byte-identical): **PASS**, all five gates.

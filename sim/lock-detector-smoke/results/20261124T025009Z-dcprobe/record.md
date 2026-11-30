@@ -20,7 +20,8 @@ it leave around the smoke band 0.585–0.615 V?
   `sha256:345e1e45ed73bba9a175240713f21fe8c39e9009d19885bef51ff9deb27c2abb`.
 - The old outputs `oab`/`obb` no longer exist; the request records the OTA outputs, the replica nodes and the new
   active-high flags `sa`/`sb`. i(vdd) (whole-block supply current) is recorded, not the tail currents
-  (2AMLogic/klayout-tools#6997).
+  (not measured here; the tool gap 2AMLogic/klayout-tools#6997 was closed by klayout-tools PR #7250 on 2026-11-23, so the
+  measurement is available for #41).
 - Submitted `--backend batch --wait-for-capacity 600`; batch job `klt-sim-e0f3decc1a82`, ngspice 47, all three
   units `pass`.
 - **An earlier submission of this request** (`../20261124T023824Z-dcprobe/`, job `klt-sim-cbe007fbe062`) is kept as

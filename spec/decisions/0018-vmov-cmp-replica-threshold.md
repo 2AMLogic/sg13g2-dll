@@ -52,7 +52,7 @@ that margin is first-order process-, supply- and temperature-tracking. It does *
 millivolt movement threshold: the VCTRL step that moves `oa` far enough to take the replica's
 current also depends on the OTA transconductance and the mirror output conductance, which the
 ratio does not cancel. That millivolt threshold is only bracketed by simulation (held at ±3 mV,
-dropped at ±5 mV at tt, ss, ff) and has no stated sensitivity to width, process or mismatch; it
+dropped at ±5 mV at tt, ss, ff, at VCTRL = 0.600 V) and has no stated sensitivity to width, process or mismatch; it
 is not a trim on a 0.1 µm width, but it is also not a spec.
 
 How a quiet 0.600 V is recognised and motion is still detected: with equal OTA inputs the sense
@@ -71,7 +71,7 @@ probe. The reduced set is a diagnostic set and is never a recorded spec grade (`
 |---|---|---|
 | Quiet-input DC sweep, 0–1.32 V at 5 mV (job `klt-sim-e0f3decc1a82`) | `sim/lock-detector-smoke/results/20261124T025009Z-dcprobe/` | `STILL` is high over the **whole** 0–1.32 V sweep at tt, ss and ff (minimum 1.2 V / 1.0796 V / 1.32 V, i.e. the rail less 0.4 mV at ss, at VCTRL = 0.05 V). At the smoke band 0.585 / 0.600 / 0.615 V `STILL` = rail at all three corners. The window no longer has an upper edge below 0.85 V at any corner; the margin to the old tt edge (0.6125 V) is not applicable. |
 | VCTRL step test, ±3, ±5, ±8 mV, 200 ps edge, 20 fF `STILL` load (job `klt-sim-9a2a88a9b045`) | `sim/lock-detector-smoke/results/20261124T024845Z-stepprobe/` | At tt, ss and ff `STILL` **holds for +3 / −3 mV steps and drops for +5 / −5 mV steps**, then recovers inside 100 ns. At ff the ±5 mV minimum is 1.4–10.7 mV (not 0 V), which is a drop to under 1 % of the 1.32 V rail. The previous topology's tt step test held 4 mV up / 5 mV down and dropped at 5 mV up / 8 mV down. |
-| Two-unit smoke transient ss + tt control, existing probe request (job `klt-sim-4e6f46403325`) | `sim/lock-detector-smoke/results/20261124T023824Z-probe/` | `LOCK` rises at **356.95 ns** at ss (353.08 ns at tt), falls at **521.42 ns** (521.10 ns) after the +240 ps error begins at 520 ns, and reacquires at **711.95 ns** (710.08 ns). Zero `LOCK` crossings before 353 ns at either corner, i.e. through the 60–220 ns ripple phase and the 220–353 ns settling. |
+| Two-unit smoke transient ss + tt control, existing probe request (job `klt-sim-4e6f46403325`) | `sim/lock-detector-smoke/results/20261124T023824Z-probe/` | `LOCK` rises at **356.95 ns** at ss (353.08 ns at tt), falls at **521.42 ns** (521.10 ns) after the +240 ps error begins at 520 ns, and reacquires at **711.95 ns** (710.08 ns). Zero `LOCK` crossings before 353 ns at either corner, i.e. through the 60–220 ns ripple phase and the 220–353 ns settling. The ns-precision times were extracted from uncommitted `*.raw` files (the repo ignores them; see the linked `record.md`); the committed envelope carries only the crossing counts (`t_lock`, `t_still`), which are re-derivable from the repo. |
 | Existing tt smoke bench (job `klt-sim-2bc256fbc022`) | `sim/lock-detector-smoke/results/20261124T023824Z-smoke/` | All five existing smoke gates pass: `t_rise1` 353.1 ns (gate 284–412), `t_fall1` 521.1 ns (gate 520–648), `t_rise2` 710.1 ns (gate 644–772), `lock_max_before_220n` 41 µV, `t_edge_lock` 86 ps. |
 
 `still` at ss is not flat during the ripple (it pulses high for about 0.7 ns once per 20 ns cycle, 16 crossings
@@ -133,5 +133,7 @@ that probe could not exercise at ss, now executes at ss as well.
 ## Follow-ups
 
 - #41: grade the threshold over the full PVT grid and Monte Carlo; the power increase belongs in the same pass.
-- A DC `.op` current report for the OTA tails is still blocked by the OSDI current-vector gap filed as
-  2AMLogic/klayout-tools#6997; the block supply current is recorded instead.
+- The OTA tail and replica/sense branch currents were **not measured here**; the block supply current is recorded
+  instead. The OSDI current-vector gap filed as 2AMLogic/klayout-tools#6997 is **closed** (klayout-tools PR #7250,
+  2026-11-23, nested PSP103 currents via `@n.<instance-path>.<model-name>[ids]`), so the measurement is available
+  for #41's pass.
