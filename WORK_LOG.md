@@ -2,8 +2,20 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-11-30
+
+- **Issue #271** (closed): Unit-test sim/delay-sizing/summarize.py: dead-zone boundary and rail-margin independence
+- **PR #272**: test: pin the delay-sizing dead zone derivation with in-memory envelopes
+- **Issue #73** (closed): Row 4 Monte Carlo phase spacing has no limit: decide whether the spec states a statistical limit or a budgetable σ (from #72 item 3)
+- **PR #174**: docs: record commit-later decision for a row 4 Monte Carlo spacing limit
+- **PR #260**: chore: resync installed Loom surfaces
+
 ### 2026-11-29
 
+- **Issue #267** (closed): Derive the delay-sizing dead-zone boundary while writing the tap table
+- **PR #270**: refactor: derive delay-sizing dead zone in the tap table writer
+- **Issue #263** (closed): Remove private provenance and loader helpers in sim/pfd-fit/grade.py: route through sim/harness/evidence.py
+- **PR #264**: refactor: route pfd-fit grade.py provenance, tag and loader through evidence helpers
 - **Issue #265** (closed): evidence.environment_lines renders an unrecorded engine as "None None", not "unrecorded"
 - **PR #266**: fix: render an unrecorded engine as "unrecorded" in evidence.environment_lines
 
