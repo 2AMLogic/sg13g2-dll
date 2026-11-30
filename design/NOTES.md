@@ -322,8 +322,13 @@ same absolute times.
   (decision 0018) sets the quiet-state current margin by the 1.6 µm : 2 µm sense/replica width ratio (the
   millivolt threshold also depends on OTA gm and output conductance, so the ratio does not set it); the step probe
   `sim/lock-detector-smoke/results/20261124T024845Z-stepprobe/` brackets it between 3 mV (held) and 5 mV (dropped)
-  at tt, ss and ff, not located finer. Random mismatch (not simulated) is not known to be narrower than that
-  window; #41's Monte Carlo grade decides. Valid only for VCTRL below roughly 0.85 V (the follower outputs must stay
+  at tt, ss and ff, **at VCTRL = 0.600 V only** (every step measurement is at that one point; the threshold
+  depends on OTA gm and output conductance, which move with VCTRL), not located finer. Random mismatch (not
+  simulated) is not known to be narrower than that window; #41's Monte Carlo grade decides, and the unsafe side
+  of the spread is **upward**: a threshold above 5 mV leaves `STILL` high while the predicate's control-voltage
+  clause is violated, so `LOCK` can assert silently (a threshold below 3 mV only makes `LOCK` fail or chatter,
+  visibly). The quiet-state `STILL` holds across 0–0.85 V (DC sweep); that is not a movement threshold.
+  Valid only for VCTRL below roughly 0.85 V (the follower outputs must stay
   under the PMOS pair's input range); above that the pair is off and `STILL` stays high, which says nothing about
   movement.
 - **ss / 1.080 V / 125 °C: the block never sets LOCK (issue #145 probe,

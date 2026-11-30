@@ -82,8 +82,14 @@ that probe could not exercise at ss, now executes at ss as well.
 
 ## Operating range this evidence supports
 
-- Quiet VCTRL from 0 to the 0.85 V ceiling the committed documentation states, at tt, ss and ff, with
-  the sensor flagging steps of about ±5 mV and holding below ±3 mV, at those three corner points only.
+- **Movement sensing: VCTRL = 0.600 V only, at tt, ss and ff.** The sensor flags steps of about ±5 mV and holds
+  below ±3 mV there, at those three corner points only. Every step measurement (the ±3/±5/±8 mV step probe and the
+  two-unit probe's ±15 mV ripple) departs from and returns to 0.600 V; the threshold is not measured at any other
+  VCTRL. It depends on OTA gm and output conductance, which move with VCTRL, so it is not asserted elsewhere.
+  0.600 V is the centre of the 0.585–0.615 V smoke band this sensor must serve.
+- **Quiet-state `STILL` from 0 to the 0.85 V ceiling** (DC sweep, tt/ss/ff): `STILL` is at the rail with the
+  low-pass open (`vsb = vsa`). That shows the quiet state holds across the range; it says nothing about the
+  movement threshold away from 0.600 V.
 - **Above about 0.85 V the PMOS input pairs turn off and `STILL` stays high** (DC sweep: high at 1.0 V and 1.315 V
   at all three corners). The sensor then cannot flag movement. This is the same validity limit as before
   (the previous sensor also left its window above ~1.09 V); it is stated here because `STILL` high
@@ -98,7 +104,12 @@ that probe could not exercise at ss, now executes at ss as well.
   0.23–0.30 V, so the mirror devices run at a large overdrive. Power is not in the budget yet (`design/NOTES.md`).
 - **Mismatch is not simulated.** The threshold is now a ratio of two devices and the OTA input pair is no longer
   trimmed, so the threshold's spread follows the sense/replica pair and the OTA pair mismatch. Whether it
-  stays inside the 3–5 mV window at the 45-corner grade, or under Monte Carlo, is #41's question.
+  stays inside the 3–5 mV window at the 45-corner grade, or under Monte Carlo, is #41's question. The two
+  sides of the spread are not symmetric. A threshold drifting **below** 3 mV makes `STILL` drop on sub-criterion
+  movement, so `LOCK` fails to assert or chatters: visible and conservative. A threshold drifting **above** 5 mV
+  leaves `STILL` high while VCTRL moves more than the row-12 predicate's 5 mV p-p, so `LOCK` can assert with the
+  control-voltage clause violated: **silent, and a row-12 violation**. That upward direction is the unsafe one
+  being deferred.
   The step test brackets the threshold only at 3 mV (held) and 5 mV (dropped); it is somewhere in
   between at each corner, not located.
 - The ±5 mV step test is on the instantaneous follower input against the low-pass. A slow VCTRL drift

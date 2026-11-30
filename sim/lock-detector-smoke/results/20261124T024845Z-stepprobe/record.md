@@ -53,6 +53,9 @@ near the 5 mV criterion at every reduced-set corner?
 
 ## What this does not show
 
-The threshold located finer than the 3 / 5 mV bracket; ripple response beyond the 50 MHz of the smoke stimulus
-(that is `../20261124T023824Z-probe/`); mismatch or Monte Carlo (the previous record's "random mismatch is wider than
-that window" caution applies to this sensor until #41 grades it); any corner other than the three.
+The threshold located finer than the 3 / 5 mV bracket; the threshold at any VCTRL other than 0.600 V (every step
+here departs from and returns to 0.600 V, and the threshold depends on OTA gm and output conductance, which move with
+VCTRL); ripple response beyond the 50 MHz of the smoke stimulus
+(that is `../20261124T023824Z-probe/`); mismatch or Monte Carlo (random mismatch is not known to be narrower than that
+window until #41 grades it; the unsafe side is a threshold above 5 mV, where `LOCK` can assert silently); any corner
+other than the three.

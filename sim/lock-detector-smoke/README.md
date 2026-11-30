@@ -80,6 +80,6 @@ The `record.md` links were updated so they resolve.
 - `results/20261124T025009Z-dcprobe/` -- the quiet-input DC sweep at tt/ss/ff: `STILL` high over the whole 0-1.32 V.
   `results/20261124T023824Z-dcprobe/` is its first, errored submission (the `WHEN` transition cards found no transition)
   and is kept as evidence of that.
-- `results/20261124T024845Z-stepprobe/` -- VCTRL steps of +/-3, 5, 8 mV at tt/ss/ff: held at 3 mV, dropped at 5 mV.
+- `results/20261124T024845Z-stepprobe/` -- VCTRL steps of +/-3, 5, 8 mV at tt/ss/ff, all at VCTRL = 0.600 V: held at 3 mV, dropped at 5 mV.
 
 All are probes at the reduced-set corner points, not graded results (#41). Simulated, never measured.
