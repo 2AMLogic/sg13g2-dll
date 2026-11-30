@@ -74,8 +74,9 @@ probe. The reduced set is a diagnostic set and is never a recorded spec grade (`
 | Two-unit smoke transient ss + tt control, existing probe request (job `klt-sim-4e6f46403325`) | `sim/lock-detector-smoke/results/20261124T023824Z-probe/` | `LOCK` rises at **356.95 ns** at ss (353.08 ns at tt), falls at **521.42 ns** (521.10 ns) after the +240 ps error begins at 520 ns, and reacquires at **711.95 ns** (710.08 ns). Zero `LOCK` crossings before 353 ns at either corner, i.e. through the 60–220 ns ripple phase and the 220–353 ns settling. The ns-precision times were extracted from uncommitted `*.raw` files (the repo ignores them; see the linked `record.md`); the committed envelope carries only the crossing counts (`t_lock`, `t_still`), which are re-derivable from the repo. |
 | Existing tt smoke bench (job `klt-sim-2bc256fbc022`) | `sim/lock-detector-smoke/results/20261124T023824Z-smoke/` | All five existing smoke gates pass: `t_rise1` 353.1 ns (gate 284–412), `t_fall1` 521.1 ns (gate 520–648), `t_rise2` 710.1 ns (gate 644–772), `lock_max_before_220n` 41 µV, `t_edge_lock` 86 ps. |
 
-`still` at ss is not flat during the ripple (it pulses high for about 0.7 ns once per 20 ns cycle, 16 crossings
-in 60–220 ns, against 32 at tt) and settles high at 225.55 ns (tt 222.88 ns), after the ripple ends at 220 ns.
+The ns-precision times in this paragraph come from the same uncommitted `*.raw` extraction as the table row above
+and are not regenerable from committed artifacts. `still` at ss is not flat during the ripple (it pulses high for
+about 0.7 ns once per 20 ns cycle, 16 crossings in 60–220 ns, against 32 at tt) and settles high at 225.55 ns (tt 222.88 ns), after the ripple ends at 220 ns.
 `good` follows it, the counter stays cleared, the first `to` rises at 356.53 ns at ss (352.81 ns at tt) and the
 one-shot sets the latch at 356.65 ns. The failure of the #145 probe is gone: its `to`/`pt`/`lock` chain, which
 that probe could not exercise at ss, now executes at ss as well.
@@ -94,6 +95,16 @@ that probe could not exercise at ss, now executes at ss as well.
   at all three corners). The sensor then cannot flag movement. This is the same validity limit as before
   (the previous sensor also left its window above ~1.09 V); it is stated here because `STILL` high
   is not "VCTRL is quiet" outside the validity range.
+- **0.600 V is not shown to be the loop's in-lock VCTRL.** It is the bench's ideal-source stimulus, not a
+  measured operating point (the lock-detector bench does not simulate the real delay line, PFD or charge pump).
+  The only committed evidence on the loop's control window is `sim/delay-sanity/results/20261105T080322Z/` and
+  `design/NOTES.md:81`. Reading its 1 GHz tables for `d8 total = T = 1 ns`, VCTRL lands near 0.9 V at tt and near
+  0.78 V at ff, and at ss `d8` never reaches 1 ns (minimum 1205.9 ps at 1.08 V), where the line produces no output
+  edge below about 0.6 V. Those VCTRL values are interpolated on a 100 mV grid from a 3-corner diagnostic set,
+  not measured. Where the in-lock VCTRL is at or above about 0.85 V the sensor cannot flag movement and `STILL`
+  high is not "VCTRL is quiet": that is the silent direction, `LOCK` can assert with row 12's control-voltage
+  clause unenforced. Locating the threshold over the loop's actual control window is the loop-level bench's and
+  #41's job, tracked by #276; this record does not claim it.
 - No other supply, temperature or process point, no mismatch and no Monte Carlo (#41).
 
 ## Cost and what is not shown
@@ -113,7 +124,10 @@ that probe could not exercise at ss, now executes at ss as well.
   The step test brackets the threshold only at 3 mV (held) and 5 mV (dropped); it is somewhere in
   between at each corner, not located.
 - The ±5 mV step test is on the instantaneous follower input against the low-pass. A slow VCTRL drift
-  below the low-pass corner is attenuated and may not flag; this is the previous limitation, unchanged.
+  below the low-pass corner is attenuated and may not flag; this is the previous limitation, unchanged. With
+  τ ≈ 10 ns the sensor sees only slope × τ: a 5 mV ramp over 64 ns lags by about 0.8 mV, below the 3–5 mV
+  bracket, and is not flagged. The sensor is therefore **looser** than 5 mV p-p over 64 cycles on a slow ramp,
+  the unsafe direction: `STILL` can stay high while row 12's control-voltage clause is violated.
 - The tt smoke gates are unchanged. `t_fall1` is 1.1 ns above its lower gate edge, as it was in the previous tt
   record (both 5.211e-7 s), so that gate's margin is thin independent of this change.
 
@@ -133,6 +147,11 @@ that probe could not exercise at ss, now executes at ss as well.
 ## Follow-ups
 
 - #41: grade the threshold over the full PVT grid and Monte Carlo; the power increase belongs in the same pass.
+- #276: locate the movement threshold over the loop's actual control window (see Operating range).
+- #230: the `sa`/`sb` outputs are analog mid-rail levels (`sa` minimum 0.706 / 0.601 / 0.793 V at tt / ss / ff,
+  about 56 % of the rail at ss) read by a `nand2_lv` whose trip is in a different sizing family and is **not
+  measured**. The claim above that trip and rest point move together holds for the OTA to sense-stage interface
+  only; the interface one node downstream is the same uncoupled-threshold class and is tracked by #230.
 - The OTA tail and replica/sense branch currents were **not measured here**; the block supply current is recorded
   instead. The OSDI current-vector gap filed as 2AMLogic/klayout-tools#6997 is **closed** (klayout-tools PR #7250,
   2026-11-23, nested PSP103 currents via `@n.<instance-path>.<model-name>[ids]`), so the measurement is available

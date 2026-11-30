@@ -330,7 +330,12 @@ same absolute times.
   visibly). The quiet-state `STILL` holds across 0–0.85 V (DC sweep); that is not a movement threshold.
   Valid only for VCTRL below roughly 0.85 V (the follower outputs must stay
   under the PMOS pair's input range); above that the pair is off and `STILL` stays high, which says nothing about
-  movement.
+  movement. 0.600 V is the bench's ideal-source stimulus, not a measured in-lock VCTRL: the only committed
+  evidence on the loop's control window (`sim/delay-sanity/results/20261105T080322Z/`, line 81 above) puts
+  `d8 = T` near 0.9 V at tt and 0.78 V at ff (interpolated from a 3-corner diagnostic set, not measured) and out
+  of reach at ss, so the in-lock VCTRL can sit at or above the 0.85 V ceiling, where `STILL` high is not "VCTRL
+  is quiet" (the silent direction). Locating the threshold over the actual control window is #276 / #41; the
+  `nand2_lv` trip reading `sa`/`sb` is unmeasured and tracked by #230.
 - **ss / 1.080 V / 125 °C: the block never sets LOCK (issue #145 probe,
   `sim/lock-detector-smoke/results/20261115T185846Z-probe/`).** The VCTRL
   movement sensor `vmov_cmp` never asserts `still` at ss (raw flat at ~0 V for
