@@ -46,8 +46,14 @@ and the two OTAs, and the sole consumer (`XMOV` in `lock_detector`). Change two 
 Why this answers the mechanism: the stage's trip is a property of the **same OTA's own diode node**
 and a width ratio of two same-length devices (1.6 : 2), not of a minimum inverter in another
 sizing family. Trip and rest point now move together with process, supply and temperature, so the
-quiet state keeps its distance from the trip. The threshold is set by the ratio (1.6 µm against
-2 µm), which is a sizing choice with a stated sensitivity, not a trim on a 0.1 µm width.
+quiet state keeps its distance from the trip. The width ratio (1.6 µm against 2 µm) sets the
+quiet-state **current margin** (the sense branch carries 0.8 of the replica current at rest), and
+that margin is first-order process-, supply- and temperature-tracking. It does **not** set the
+millivolt movement threshold: the VCTRL step that moves `oa` far enough to take the replica's
+current also depends on the OTA transconductance and the mirror output conductance, which the
+ratio does not cancel. That millivolt threshold is only bracketed by simulation (held at ±3 mV,
+dropped at ±5 mV at tt, ss, ff) and has no stated sensitivity to width, process or mismatch; it
+is not a trim on a 0.1 µm width, but it is also not a spec.
 
 How a quiet 0.600 V is recognised and motion is still detected: with equal OTA inputs the sense
 device carries less current than the replica branch, so `sa`/`sb` sit at a high level. A VCTRL step

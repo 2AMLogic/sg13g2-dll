@@ -296,8 +296,9 @@ from the PFD and supervisor work and adds `vmov_cmp`. No second PFD or charge pu
 
 Design choices that row 12 does not fix: the count is 128 (8-bit ripple counter of
 REF rises, bit 8, cleared while not good); window delays are 2 and 4 inverters; the
-low-pass τ is ≈ 10 ns (10 cycles at 1 GHz, 5 at 500 MHz); the movement threshold
-is a width trim of one OTA device (3.59 µm against 4 µm). The counter and the
+low-pass τ is ≈ 10 ns (10 cycles at 1 GHz, 5 at 500 MHz); the movement sensor
+is a replica-referenced stage (1.6 µm sense against 2 µm replica, decision 0017); its
+millivolt threshold is bracketed by simulation, not set by the ratio. The counter and the
 low-pass are not scaled with frequency; at 2 GHz the window and low-pass are the
 same absolute times.
 
@@ -319,7 +320,8 @@ same absolute times.
 - **The VCTRL threshold is now a width ratio, not a 0.1 µm trim, but it is still not a spec.** Before
   issue #196, a whole-cell step test at tt held `STILL` for +4 mV / −5 mV steps and dropped it at +5 mV / −8 mV, and
   moving the trim device by 0.1 µm went from "never flags" to "always flags". The replica-referenced stage
-  (decision 0017) sets the threshold by the 1.6 µm : 2 µm sense/replica width ratio; the step probe
+  (decision 0017) sets the quiet-state current margin by the 1.6 µm : 2 µm sense/replica width ratio (the
+  millivolt threshold also depends on OTA gm and output conductance, so the ratio does not set it); the step probe
   `sim/lock-detector-smoke/results/20261124T024845Z-stepprobe/` brackets it between 3 mV (held) and 5 mV (dropped)
   at tt, ss and ff, not located finer. Random mismatch (not simulated) is not known to be narrower than that
   window; #41's Monte Carlo grade decides. Valid only for VCTRL below roughly 0.85 V (the follower outputs must stay
@@ -373,8 +375,11 @@ same absolute times.
   (no supply or temperature axis beyond those points); other frequencies;
   the real delay line, PFD and charge pump (stimulus is ideal); noise or
   metastability of `s1`/`s2` near the window edge; the 64-cycle p-p definition
-  of the predicate (the low-pass flags a drift of VCTRL as movement, which is
-  stricter than 5 mV p-p over 64 cycles on a slow ramp and looser on a short
-  spike).
+  of the predicate. The low-pass (τ ≈ 10 ns) tracks a slow drift, so the sensor sees only the
+  lag, slope × τ: a 5 mV ramp over 64 ns lags by about 0.8 mV, below the 3–5 mV bracket, and is not
+  flagged. The sensor is therefore **looser** than 5 mV p-p over 64 cycles on a slow ramp (an
+  unsafe direction: STILL can stay high while the predicate's control-voltage clause is violated),
+  and a spike much shorter than τ is attenuated, so it is looser there too. It is stricter only for
+  fast steps the low-pass passes in full.
 - Loading: the sensor adds two follower gates on VCTRL (no DC load); power of the
   always-on OTAs is not in the budget yet.
