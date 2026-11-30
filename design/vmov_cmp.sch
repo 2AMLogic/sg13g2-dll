@@ -1,5 +1,5 @@
 v {xschem version=3.4.8RC file_version=1.3
-vmov_cmp -- VCTRL movement sensor: STILL = 1 while |VCTRL - lowpass(VCTRL)| is below the offset-set threshold
+vmov_cmp -- VCTRL movement sensor: STILL = 1 while |VCTRL - lowpass(VCTRL)| is below the replica-referenced threshold
 }
 G {}
 K {}

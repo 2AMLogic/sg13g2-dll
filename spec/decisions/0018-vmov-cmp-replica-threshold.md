@@ -1,4 +1,4 @@
-# 0017 — `vmov_cmp` takes its threshold from a replica-referenced stage, not from a width trim and an inverter trip
+# 0018 — `vmov_cmp` takes its threshold from a replica-referenced stage, not from a width trim and an inverter trip
 
 - **Status**: proposed. **This record relaxes no `spec/` row and redefines nothing in row 12**:
   the lock predicate, its 128-cycle timing and the 20 fF `LOCK` load are untouched. It changes how

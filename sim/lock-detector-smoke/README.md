@@ -62,10 +62,15 @@ is static common-mode bias, not ripple or settling), [0, 0.6125) V at tt
 directory's `record.md`. The isolated one-shot/latch set path the ss probe
 left unexercised is covered by `sim/edgedet-srlatch-ss/` (it works at ss).
 
-## Evidence currency after the `vmov_cmp` remedy (issue #196, decision 0017)
+## Evidence currency after the `vmov_cmp` remedy (issue #196, decision 0018)
 
 The three records above describe the **previous** `vmov_cmp` (width trim + inverter trip). Against the replica-referenced
-sensor of [decision 0017](../../spec/decisions/0017-vmov-cmp-replica-threshold.md), the current records are:
+sensor of [decision 0018](../../spec/decisions/0018-vmov-cmp-replica-threshold.md), the current records are:
+
+*Numbering note.* This decision was numbered 0017 when the evidence below was produced; `main` then took 0017 for
+the row-4 Monte Carlo record, so it is now 0018. The two `requests/vmov_dc.request.json` files (append-only
+evidence of what was submitted to the batch fleet) keep their original "decision 0017" prose unedited; read it as 0018.
+The `record.md` links were updated so they resolve.
 
 - `results/20261124T023824Z-smoke/` -- the tt smoke bench on the regenerated netlist, batch backend (this host's local
   ngspice does not finish the 800 ns transient inside the request's 900 s timeout, so `run.sh`, which forces

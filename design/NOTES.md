@@ -290,13 +290,13 @@ from the PFD and supervisor work and adds `vmov_cmp`. No second PFD or charge pu
 | LOCK rises within 128 cycles after the predicate first holds | Good cycles are counted from the first good one; LOCK rises at the 128th. The predicate first holds at the 64th, so the lag is 64 cycles plus synchroniser latency. Smoke: 131 cycles after the stimulus became ideal, 67 after the predicate would first hold. |
 | LOCK falls within 128 cycles after it stops holding | The first not-good sample asserts `bad`, which resets the latch and asynchronously clears the counter. Smoke: LOCK fell 1.1 ns after the error was applied. |
 | senses the delay error | `s1`, `s2`: TAPN and a copy delayed by 4 inverters sampled by REF delayed by 2 inverters (`dffr_lv`). `s1 & ~s2` is true when the TAPN edge is inside a window set by gate delays, not by the PFD output. |
-| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0017), flag `|VCTRL − lowpass|` of about 3–5 mV and above. |
+| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0018), flag `|VCTRL − lowpass|` of about 3–5 mV and above. |
 | digital output at the rail, 20 fF load | `LOCK` is driven by `inv_lv` then `inv2x_lv`; smoke rise time 86 ps into 20 fF. |
 
 Design choices that row 12 does not fix: the count is 128 (8-bit ripple counter of
 REF rises, bit 8, cleared while not good); window delays are 2 and 4 inverters; the
 low-pass τ is ≈ 10 ns (10 cycles at 1 GHz, 5 at 500 MHz); the movement sensor
-is a replica-referenced stage (1.6 µm sense against 2 µm replica, decision 0017); its
+is a replica-referenced stage (1.6 µm sense against 2 µm replica, decision 0018); its
 millivolt threshold is bracketed by simulation, not set by the ratio. The counter and the
 low-pass are not scaled with frequency; at 2 GHz the window and low-pass are the
 same absolute times.
@@ -316,10 +316,10 @@ same absolute times.
   delay of T from 2 T. The false-lock exclusion is the supervisor's (0005 / #53),
   and the "never 1 in a run that fails row 8" clause is therefore **not shown**;
   it is for the false-lock bench (#28).
-- **The VCTRL threshold is now a width ratio, not a 0.1 µm trim, but it is still not a spec.** Before
+- **The VCTRL threshold no longer rides on a 0.1 µm trim (the width ratio sets only the quiet-state current margin), and it is still not a spec.** Before
   issue #196, a whole-cell step test at tt held `STILL` for +4 mV / −5 mV steps and dropped it at +5 mV / −8 mV, and
   moving the trim device by 0.1 µm went from "never flags" to "always flags". The replica-referenced stage
-  (decision 0017) sets the quiet-state current margin by the 1.6 µm : 2 µm sense/replica width ratio (the
+  (decision 0018) sets the quiet-state current margin by the 1.6 µm : 2 µm sense/replica width ratio (the
   millivolt threshold also depends on OTA gm and output conductance, so the ratio does not set it); the step probe
   `sim/lock-detector-smoke/results/20261124T024845Z-stepprobe/` brackets it between 3 mV (held) and 5 mV (dropped)
   at tt, ss and ff, not located finer. Random mismatch (not simulated) is not known to be narrower than that
@@ -350,7 +350,7 @@ same absolute times.
   outputs sit a few mV from their load inverter's trip at the smoke input —
   the trim fragility above, simulated per corner. A probe, not a graded
   result; remedy with #148.
-- **Revised `vmov_cmp` (issue #196, decision 0017): `LOCK` now asserts at ss in simulation.** The two-unit probe
+- **Revised `vmov_cmp` (issue #196, decision 0018): `LOCK` now asserts at ss in simulation.** The two-unit probe
   `sim/lock-detector-smoke/results/20261124T023824Z-probe/` (the #145 request, byte-identical) shows `LOCK` rising at
   356.95 ns at ss (353.08 ns at tt), falling at 521.42 ns (521.10 ns) after the +240 ps error and reacquiring at
   711.95 ns (710.08 ns); no `LOCK` crossing before 353 ns at either corner, so it stays low through the ripple phase.
