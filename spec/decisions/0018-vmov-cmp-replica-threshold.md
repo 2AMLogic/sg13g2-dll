@@ -97,10 +97,16 @@ that probe could not exercise at ss, now executes at ss as well.
   is not "VCTRL is quiet" outside the validity range.
 - **0.600 V is not shown to be the loop's in-lock VCTRL.** It is the bench's ideal-source stimulus, not a
   measured operating point (the lock-detector bench does not simulate the real delay line, PFD or charge pump).
-  The only committed evidence on the loop's control window is `sim/delay-sanity/results/20261105T080322Z/` and
-  `design/NOTES.md:81`. Reading its 1 GHz tables for `d8 total = T = 1 ns`, VCTRL lands near 0.9 V at tt and near
-  0.78 V at ff, and at ss `d8` never reaches 1 ns (minimum 1205.9 ps at 1.08 V), where the line produces no output
-  edge below about 0.6 V. Those VCTRL values are interpolated on a 100 mV grid from a 3-corner diagnostic set,
+  No closed-loop VCTRL evidence is committed (`sim/false-lock/` and `sim/lock-time/` have no `results/`); the
+  per-cell VCTRL-vs-delay sweeps are the nearest evidence, all with ideal control sources and a reduced 3-corner
+  set. The older `sim/delay-sanity/results/20261105T080322Z/` (`design/NOTES.md:88`) is the two-stage-per-tap
+  line that 1 GHz / ss falsified and decision 0010 proposes replacing; reading its 1 GHz tables for
+  `d8 total = T = 1 ns`, VCTRL lands near 0.9 V at tt and near 0.78 V at ff, and at ss `d8` never reaches 1 ns
+  (minimum 1205.9 ps at 1.08 V; no output edge at or below about 0.6 V). The candidate cells are in
+  `sim/delay-sizing/results/20261114T071858Z-full/` (`record.md`, 1 GHz / ss): variant a brackets `d8 = 1 ns`
+  between 1359.2 ps at 0.70 V and 959.9 ps at 0.80 V (interpolated in-lock VCTRL about 0.79 V, inside the
+  sensor's range), and variant b between 1042.4 ps at 0.80 V and 976.6 ps at 0.90 V (about 0.86 V, at or just
+  above the ~0.85 V ceiling). Those VCTRL values are interpolated on 100 mV grids,
   not measured. Where the in-lock VCTRL is at or above about 0.85 V the sensor cannot flag movement and `STILL`
   high is not "VCTRL is quiet": that is the silent direction, `LOCK` can assert with row 12's control-voltage
   clause unenforced. Locating the threshold over the loop's actual control window is the loop-level bench's and
