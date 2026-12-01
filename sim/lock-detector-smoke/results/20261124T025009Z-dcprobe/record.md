@@ -7,7 +7,7 @@ Simulated, never measured.
 
 The #189 sweep (`../20261121T004307Z-dcprobe/`) put the settled `STILL = 1` window of the old sensor at
 [0, 0.4774) V at ss, [0, 0.6125) V at tt and [0, 0.8523) V at ff. Where is it for the replica-referenced
-sensor of decision [0018](../../../../spec/decisions/0018-vmov-cmp-replica-threshold.md), and what margin does
+sensor of decision [0019](../../../../spec/decisions/0019-vmov-cmp-replica-threshold.md), and what margin does
 it leave around the smoke band 0.585–0.615 V?
 
 ## Method
@@ -45,7 +45,7 @@ it leave around the smoke band 0.585–0.615 V?
 - **The settled `STILL` window encloses the whole smoke band at all three corners**, and in this sweep has no
   lower or upper edge anywhere in 0–1.32 V. The #189 edges (0.4774 / 0.6125 / 0.8523 V) are gone: there is no
   edge to measure a margin to, below the 0.85 V validity ceiling. Above about 0.85 V the PMOS input pairs are
-  off and `STILL` staying high there says nothing about VCTRL movement (decision 0018, operating range).
+  off and `STILL` staying high there says nothing about VCTRL movement (decision 0019, operating range).
 - `sa` is not rail-to-rail at DC (0.60–0.79 V against rails of 1.08–1.32 V); it is buffered into `nand2_lv` +
   `inv_lv`, which restore `STILL` to the rail at all three corners (the `STILL` rows above). The ss minimum of `sa`,
   0.601 V (about 56 % of that rail), is the closest it comes to the following `nand2_lv` input trip; that trip was

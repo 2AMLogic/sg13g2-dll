@@ -8,7 +8,7 @@ Simulated, never measured.
 
 Issue #145's probe (`../20261115T185846Z-probe/`) measured `vmov_cmp` stuck low at ss / 1.080 V / 125 °C for
 the whole 800 ns, so `LOCK` never rose. With the replica-referenced threshold stage of decision
-[0018](../../../../spec/decisions/0018-vmov-cmp-replica-threshold.md), does `LOCK` assert, release and
+[0019](../../../../spec/decisions/0019-vmov-cmp-replica-threshold.md), does `LOCK` assert, release and
 reacquire at ss on the identical stimulus, and does the ripple phase still keep it down?
 
 ## Method

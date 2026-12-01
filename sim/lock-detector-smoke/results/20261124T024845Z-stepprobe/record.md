@@ -7,7 +7,7 @@ Simulated, never measured.
 
 The settled DC sweep (`../20261124T025009Z-dcprobe/`) cannot show the motion threshold: with the low-pass cap open both OTA
 inputs are equal. Does the replica-referenced sensor of decision
-[0018](../../../../spec/decisions/0018-vmov-cmp-replica-threshold.md) hold `STILL` for small VCTRL movement and drop it
+[0019](../../../../spec/decisions/0019-vmov-cmp-replica-threshold.md) hold `STILL` for small VCTRL movement and drop it
 near the 5 mV criterion at every reduced-set corner?
 
 ## Method

@@ -278,7 +278,7 @@ c.sub("XMSK", "refmask", REF="REF", RSTB="RSTB", REFM="REFM", VDD="VDD", VSS="VS
 # goes through an R-C low-pass (R 5 x 4.2 kohm rppd, C 20 um x 20 um MIM, tau ~ 10 ns),
 # so the other copy minus the low-passed copy is the movement of VCTRL. Two OTAs, one
 # per sign, each followed by a replica-referenced threshold stage so the flag only drops
-# when the difference exceeds the threshold (held at 3 mV, dropped at 5 mV on VCTRL, tt/ss/ff, measured at VCTRL = 0.600 V only; decision 0018). STILL = 1 when neither OTA has flipped.
+# when the difference exceeds the threshold (held at 3 mV, dropped at 5 mV on VCTRL, tt/ss/ff, measured at VCTRL = 0.600 V only; decision 0019). STILL = 1 when neither OTA has flipped.
 c = add(Cell("vmov_cmp", "VCTRL:i:l STILL:o:r VDD:io:t VSS:io:b",
              "VCTRL movement sensor: STILL = 1 while |VCTRL - lowpass(VCTRL)| is below the replica-referenced threshold"))
 c.mos("MFA", "n", "2u", "1u", D="VDD", G="VCTRL", S="vsa", B="VSS")
@@ -303,7 +303,7 @@ c.cap("CL", "20u", "20u", "vsb", "VSS")
 # supply and temperature. The width ratio MQNxS : MQNxR (1.6 u : 2 u, two same-L devices,
 # not a 0.1 um trim) sets the quiet-state current margin; it does not set the millivolt
 # threshold, which also depends on OTA gm and output conductance. sa/sb are active-high stillness
-# flags: high while the OTA output has not moved. Decision 0018.
+# flags: high while the OTA output has not moved. Decision 0019.
 # OTA A: out high when vsa < vsb - offset
 c.mos("MTA", "p", "1.5u", "1u", D="tla", G="VSS", S="VDD", B="VDD")
 c.mos("MA1", "p", "4u", "1u", D="da", G="vsb", S="tla", B="VDD")
