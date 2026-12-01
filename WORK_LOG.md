@@ -2,6 +2,10 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-12-01
+
+- **PR #273**: chore(loom): resync installed Loom to v0.20.59
+
 ### 2026-11-30
 
 - **Issue #271** (closed): Unit-test sim/delay-sizing/summarize.py: dead-zone boundary and rail-margin independence
