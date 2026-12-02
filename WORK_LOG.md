@@ -277,7 +277,6 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 ### 2026-10-17
 
 - **PR #11**: docs(spec): disposition record for sg13g2-aib consumer requirements
-- **PR #10**: Consumer requirements from sg13g2-aib: lock at 500/250 MHz, 16 phases per period, DCC scope
 - **PR #9**: feat(sim): pin SG13G2 PDK, vendor OSDI build, add device smoke
 - **PR #1**: chore(loom): Install Loom 0.19.1181
 - **Issue #10** (closed): Consumer requirements from sg13g2-aib: lock at 500/250 MHz, 16 phases per period, DCC scope
