@@ -119,7 +119,7 @@ def edge_runs(out):
         n = len(errs)
         mean = sum(errs) / n
         rms = math.sqrt(sum(e * e for e in errs) / n)
-        runs.append((f"edge-s{i}", mean, rms, errs))
+        runs.append((f"edge-s{i}", mean, rms))
     return runs
 
 
@@ -201,13 +201,13 @@ def summarize(out):
         problems.append("two seeded sigma runs returned identical (vmavg, vmrms): a shared noise stream")
 
     edges = edge_runs(out)
-    pooled_n = sum(len(e[3]) for e in edges)
-    pooled_rms = math.sqrt(sum(e[2] ** 2 * len(e[3]) for e in edges) / pooled_n)
+    pooled_n = len(edges) * EDGE_COUNT
+    pooled_rms = math.sqrt(sum(rms ** 2 for _, _, rms in edges) / len(edges))
     if not (abs(pooled_rms - sigma_t_expected) <= SIGMA_T_PCT_TOL * sigma_t_expected):
         problems.append(
             f"pooled sigma_t {fmt(pooled_rms)} s outside {SIGMA_T_PCT_TOL_NOTE} of {fmt(sigma_t_expected)} s"
         )
-    edge_fprints = {(round(mean, 15), round(rms, 15)) for _, mean, rms, _ in edges}
+    edge_fprints = {(round(mean, 15), round(rms, 15)) for _, mean, rms in edges}
     if len(edge_fprints) != len(edges):
         problems.append("two seeded edge runs returned identical statistics: a shared noise stream")
 
@@ -352,7 +352,7 @@ def summarize(out):
         f"| run | mean error (s) | sigma_t (s) | vs expected {fmt(sigma_t_expected)} |",
         "|---|---|---|---|",
     ]
-    for tag, mean, rms, _ in edges:
+    for tag, mean, rms in edges:
         rel = (rms - sigma_t_expected) / sigma_t_expected
         lines.append(f"| {tag} | {mean:.4e} | {fmt(rms)} | {rel:+.2%} |")
     lines += [
