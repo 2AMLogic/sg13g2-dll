@@ -15,6 +15,7 @@ from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HARNESS = os.path.dirname(HERE)
+ROOT = os.path.dirname(os.path.dirname(HARNESS))
 sys.path.insert(0, HARNESS)
 
 import evidence  # noqa: E402
@@ -250,6 +251,18 @@ class BuildRequest(unittest.TestCase):
 
 
 class Cli(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.d = tmp.name
+        self.base = self.write_json("b.json", BASE)
+
+    def write_json(self, name, data):
+        path = os.path.join(self.d, name)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(data, fh)
+        return path
+
     def run_cli(self, *args):
         return subprocess.run(
             [sys.executable, "-I", os.path.join(HARNESS, "gridspec.py"), *args],
@@ -258,117 +271,77 @@ class Cli(unittest.TestCase):
         )
 
     def test_unfilled_corners_refused_with_exit_2(self):
-        with tempfile.TemporaryDirectory() as d:
-            base = os.path.join(d, "b.json")
-            with open(base, "w") as fh:
-                json.dump(BASE, fh)
-            empty = os.path.join(d, "empty.json")
-            with open(empty, "w") as fh:
-                json.dump({"schema": 1, "process": [], "temperature_c": []}, fh)
-            r = self.run_cli(base, "-o", os.path.join(d, "o.json"), "--corners", empty)
-            self.assertEqual(r.returncode, 2)
-            self.assertIn("empty", r.stderr)
-            self.assertFalse(os.path.exists(os.path.join(d, "o.json")))
+        empty = self.write_json("empty.json", {"schema": 1, "process": [], "temperature_c": []})
+        out = os.path.join(self.d, "o.json")
+        r = self.run_cli(self.base, "-o", out, "--corners", empty)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("empty", r.stderr)
+        self.assertFalse(os.path.exists(out))
 
     def test_full_grid_and_control_files(self):
-        with tempfile.TemporaryDirectory() as d:
-            base = os.path.join(d, "b.json")
-            with open(base, "w") as fh:
-                json.dump(BASE, fh)
-            corners = os.path.join(d, "c.json")
-            with open(corners, "w") as fh:
-                json.dump({"schema": 1, **CORNERS}, fh)
-            out = os.path.join(d, "o.request.json")
-            r = self.run_cli(
-                base, "-o", out, "--corners", corners, "--mc-n", "4", "--mc-seed", "9",
-                "--mc-vary", "mismatch", "--control-process", "mos_tt",
-            )
-            self.assertEqual(r.returncode, 0, r.stderr)
-            with open(out) as fh:
-                req = json.load(fh)
-            with open(os.path.join(d, "o.request.control.json")) as fh:
-                ctl = json.load(fh)
-            self.assertEqual(req["monte_carlo"], {"n": 4, "seed": 9, "vary": "mismatch"})
-            self.assertEqual(ctl["corners"]["process"], ["mos_tt"])
+        corners = self.write_json("c.json", {"schema": 1, **CORNERS})
+        out = os.path.join(self.d, "o.request.json")
+        r = self.run_cli(
+            self.base, "-o", out, "--corners", corners, "--mc-n", "4", "--mc-seed", "9",
+            "--mc-vary", "mismatch", "--control-process", "mos_tt",
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        req = evidence.load(out)
+        ctl = evidence.load(os.path.join(self.d, "o.request.control.json"))
+        self.assertEqual(req["monte_carlo"], {"n": 4, "seed": 9, "vary": "mismatch"})
+        self.assertEqual(ctl["corners"]["process"], ["mos_tt"])
 
     def test_reduced_corner_matches_a_hand_written_corner_file(self):
         # Issue #76: the per-bench corners.<c>.json files were deleted in favour
         # of --reduced-corner. The grid request must come out byte-identical to
         # what the deleted file produced, or a recorded bench changed silently.
-        with tempfile.TemporaryDirectory() as d:
-            base = os.path.join(d, "b.json")
-            with open(base, "w") as fh:
-                json.dump(BASE, fh)
-            hand = os.path.join(d, "corners.ss.json")   # the deleted file, verbatim
-            with open(hand, "w") as fh:
-                json.dump(
-                    {"schema": 1, "process": ["mos_ss"], "temperature_c": [125],
-                     "supply_v": {"Vdd": [1.08]}}, fh)
-            src = os.path.join(d, "corners.json")
-            with open(src, "w") as fh:
-                json.dump(REDUCED, fh)
-            vc = "VC=0.3,0.4,0.5"
-            old_out = os.path.join(d, "old.request.json")
-            new_out = os.path.join(d, "new.request.json")
-            r = self.run_cli(base, "-o", old_out, "--corners", hand, "--ic", vc)
-            self.assertEqual(r.returncode, 0, r.stderr)
-            r = self.run_cli(base, "-o", new_out, "--corners", src,
-                             "--reduced-corner", "mos_ss", "--ic", vc)
-            self.assertEqual(r.returncode, 0, r.stderr)
-            with open(old_out) as fh:
-                old = fh.read()
-            with open(new_out) as fh:
-                self.assertEqual(fh.read(), old)
+        hand = self.write_json(
+            "corners.ss.json",   # the deleted file, verbatim
+            {"schema": 1, "process": ["mos_ss"], "temperature_c": [125],
+             "supply_v": {"Vdd": [1.08]}},
+        )
+        src = self.write_json("corners.json", REDUCED)
+        vc = "VC=0.3,0.4,0.5"
+        old_out = os.path.join(self.d, "old.request.json")
+        new_out = os.path.join(self.d, "new.request.json")
+        r = self.run_cli(self.base, "-o", old_out, "--corners", hand, "--ic", vc)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = self.run_cli(self.base, "-o", new_out, "--corners", src,
+                         "--reduced-corner", "mos_ss", "--ic", vc)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(old_out, encoding="utf-8") as fh:
+            old = fh.read()
+        with open(new_out, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), old)
 
     def test_reduced_set_writes_units(self):
-        with tempfile.TemporaryDirectory() as d:
-            base = os.path.join(d, "b.json")
-            with open(base, "w") as fh:
-                json.dump(BASE, fh)
-            src = os.path.join(d, "corners.json")
-            with open(src, "w") as fh:
-                json.dump(REDUCED, fh)
-            out = os.path.join(d, "o.request.json")
-            r = self.run_cli(base, "-o", out, "--corners", src, "--reduced-set")
-            self.assertEqual(r.returncode, 0, r.stderr)
-            with open(out) as fh:
-                req = json.load(fh)
-            self.assertEqual([u["process"] for u in req["corners"]["units"]],
-                             ["mos_tt", "mos_ss"])
-            self.assertEqual(req["corners"]["units"][1]["supply_v"], {"Vdd": 1.08})
+        src = self.write_json("corners.json", REDUCED)
+        out = os.path.join(self.d, "o.request.json")
+        r = self.run_cli(self.base, "-o", out, "--corners", src, "--reduced-set")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        req = evidence.load(out)
+        self.assertEqual([u["process"] for u in req["corners"]["units"]],
+                         ["mos_tt", "mos_ss"])
+        self.assertEqual(req["corners"]["units"][1]["supply_v"], {"Vdd": 1.08})
 
     def test_unknown_reduced_corner_exits_2_and_writes_nothing(self):
-        with tempfile.TemporaryDirectory() as d:
-            base = os.path.join(d, "b.json")
-            with open(base, "w") as fh:
-                json.dump(BASE, fh)
-            src = os.path.join(d, "corners.json")
-            with open(src, "w") as fh:
-                json.dump(REDUCED, fh)
-            out = os.path.join(d, "o.json")
-            r = self.run_cli(base, "-o", out, "--corners", src, "--reduced-corner", "mos_ff")
-            self.assertEqual(r.returncode, 2)
-            self.assertIn("not in reduced_set.corners", r.stderr)
-            self.assertFalse(os.path.exists(out))
+        src = self.write_json("corners.json", REDUCED)
+        out = os.path.join(self.d, "o.json")
+        r = self.run_cli(self.base, "-o", out, "--corners", src, "--reduced-corner", "mos_ff")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("not in reduced_set.corners", r.stderr)
+        self.assertFalse(os.path.exists(out))
 
     def test_corner_selectors_are_mutually_exclusive(self):
-        with tempfile.TemporaryDirectory() as d:
-            base = os.path.join(d, "b.json")
-            with open(base, "w") as fh:
-                json.dump(BASE, fh)
-            out = os.path.join(d, "o.json")
-            for extra in (("--no-corners",), ("--reduced-set",)):
-                r = self.run_cli(base, "-o", out, "--reduced-corner", "mos_ss", *extra)
-                self.assertEqual(r.returncode, 2)
-                self.assertFalse(os.path.exists(out))
+        out = os.path.join(self.d, "o.json")
+        for extra in (("--no-corners",), ("--reduced-set",)):
+            r = self.run_cli(self.base, "-o", out, "--reduced-corner", "mos_ss", *extra)
+            self.assertEqual(r.returncode, 2)
+            self.assertFalse(os.path.exists(out))
 
     def test_partial_mc_flags_are_an_error(self):
-        with tempfile.TemporaryDirectory() as d:
-            base = os.path.join(d, "b.json")
-            with open(base, "w") as fh:
-                json.dump(BASE, fh)
-            r = self.run_cli(base, "-o", os.path.join(d, "o.json"), "--no-corners", "--mc-n", "4")
-            self.assertEqual(r.returncode, 2)
+        r = self.run_cli(self.base, "-o", os.path.join(self.d, "o.json"), "--no-corners", "--mc-n", "4")
+        self.assertEqual(r.returncode, 2)
 
 
 def mc_env(sigmas, seed=7, n=4):
@@ -391,17 +364,20 @@ def corner(cid, supply, **vals):
 
 
 class Evidence(unittest.TestCase):
+    def _provenance_root(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = tmp.name
+        os.makedirs(os.path.join(root, "sim", "harness", "common"))
+        with open(os.path.join(root, "sim", "pdk.json"), "w", encoding="utf-8") as fh:
+            json.dump({"release_tag": "vX"}, fh)
+        os.symlink(os.path.join(ROOT, "sim", "harness", "common", "build-osdi.sh"),
+                   os.path.join(root, "sim", "harness", "common", "build-osdi.sh"))
+        return root
+
     def test_provenance_reads_openvaf_tag_from_script_pins(self):
-        repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-        with tempfile.TemporaryDirectory() as root:
-            os.makedirs(os.path.join(root, "sim"))
-            with open(os.path.join(root, "sim", "pdk.json"), "w", encoding="utf-8") as fh:
-                json.dump({"release_tag": "vX"}, fh)
-            tag = evidence.openvaf_tag(repo)
-            os.makedirs(os.path.join(root, "sim", "harness", "common"))
-            os.symlink(os.path.join(repo, "sim", "harness", "common", "build-osdi.sh"),
-                       os.path.join(root, "sim", "harness", "common", "build-osdi.sh"))
-            lines = evidence.provenance_lines(root, [])
+        tag = evidence.openvaf_tag(ROOT)
+        lines = evidence.provenance_lines(self._provenance_root(), [])
         self.assertTrue(any("OpenVAF-Reloaded " + tag in ln for ln in lines))
         self.assertEqual(tag, "v24.0.1mob")
 
@@ -413,15 +389,8 @@ class Evidence(unittest.TestCase):
         absent-klt branch keeps this deterministic on a developer host that
         does have klt.
         """
-        repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-        with tempfile.TemporaryDirectory() as root:
-            os.makedirs(os.path.join(root, "sim", "harness", "common"))
-            with open(os.path.join(root, "sim", "pdk.json"), "w", encoding="utf-8") as fh:
-                json.dump({"release_tag": "vX"}, fh)
-            os.symlink(os.path.join(repo, "sim", "harness", "common", "build-osdi.sh"),
-                       os.path.join(root, "sim", "harness", "common", "build-osdi.sh"))
-            with mock.patch("evidence.shutil.which", return_value=None):
-                lines = evidence.provenance_lines(root, [])
+        with mock.patch("evidence.shutil.which", return_value=None):
+            lines = evidence.provenance_lines(self._provenance_root(), [])
         self.assertIn("- klt: not on PATH", lines)
 
     def test_negative_control_requires_exact_zero(self):
