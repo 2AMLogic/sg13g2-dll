@@ -30,7 +30,7 @@ BASE = {
 CORNERS = {"process": ["mos_tt", "mos_ss"], "temperature_c": [27, 85]}
 
 
-class CornersFile(unittest.TestCase):
+class CornersFileBase(unittest.TestCase):
     def write(self, data):
         fd, path = tempfile.mkstemp(suffix=".json")
         os.close(fd)
@@ -39,6 +39,8 @@ class CornersFile(unittest.TestCase):
             json.dump(data, fh)
         return path
 
+
+class CornersFile(CornersFileBase):
     def test_committed_set_is_the_spec_cross_product(self):
         # sim/corners.json is filled by the target spec (issue #2): 5 MOS x
         # 3 supply x 3 temperature = 45 corners, the 1.2 V lv rail at +/-10 %
@@ -85,7 +87,7 @@ REDUCED = {
 }
 
 
-class ReducedSet(CornersFile):
+class ReducedSet(CornersFileBase):
     """The reduced_set selector: one reader for the fast-iteration corners.
 
     Before issue #76 each bench kept its own corners.<c>.json copy of these
