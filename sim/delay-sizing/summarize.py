@@ -21,7 +21,7 @@ RAIL = 0.1
 
 def load(p):
     try:
-        return json.load(open(p))
+        return evidence.load(p)
     except OSError:
         return None
 

@@ -19,7 +19,6 @@ Criteria, fixed before any result existed (change them only through a decision r
 Charge per 200 ps pulse is reported against I * 200 ps (informational, not graded).
 Simulated, never measured. Exit 0 all pass, 6 otherwise (NOT-RUN included).
 """
-import json
 import os
 import sys
 
@@ -54,7 +53,7 @@ def kdl_from_envelopes(run_dir):
     for corner in CORNERS:
         p = os.path.join(run_dir, f"1GHz_{corner}.envelope.json")
         try:
-            env = json.load(open(p, encoding="utf-8"))
+            env = evidence.load(p)
         except (OSError, ValueError) as exc:
             bad.append(f"delay-sanity input {cite(p)} unreadable: {exc}")
             continue
@@ -77,7 +76,7 @@ def kdl_from_envelopes(run_dir):
 def main(argv):
     out, delay_run, klt_rc = argv[1], argv[2], int(argv[3])
     try:
-        env = json.load(open(os.path.join(out, "cp.envelope.json"), encoding="utf-8"))
+        env = evidence.load(os.path.join(out, "cp.envelope.json"))
     except (OSError, ValueError):
         env = None
     lines = ["# cp-currents record", "",
