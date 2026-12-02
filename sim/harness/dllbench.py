@@ -72,11 +72,6 @@ class BenchError(ValueError):
     pass
 
 
-def load(path):
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh)
-
-
 def fnum(x):
     return f"{x:.9g}"
 
@@ -260,8 +255,8 @@ def base_request(deck_rel, profile, period, tol, pmax_mw, run, supply_current, o
 
 def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None):
     run = run_length(f0)
-    cfg = load(os.path.join(bench_dir, "bench.json"))
-    dut = load(dut_path)
+    cfg = evidence.load(os.path.join(bench_dir, "bench.json"))
+    dut = evidence.load(dut_path)
     dut_dir = os.path.dirname(os.path.abspath(dut_path))
     with open(os.path.join(HERE, "dll_tb.spice.in"), encoding="utf-8") as fh:
         template = fh.read()
@@ -421,7 +416,7 @@ def grade(bench_dir, out):
     edited since the run, cannot change the verdict on the same evidence
     (issue #252). `bench_dir` is accepted only to keep `grade BENCH_DIR OUT`
     working; it is not read."""
-    manifest = load(os.path.join(out, "manifest.json"))
+    manifest = evidence.load(os.path.join(out, "manifest.json"))
     tol = manifest["tol"]
     problems, items, lines = [], [], []
     summary = {}
@@ -483,7 +478,8 @@ def grade(bench_dir, out):
         lt = "-" if s["lock_time_max"] is None else f"{s['lock_time_max']:.4g}"
         lines.append(f"| {tag} | {name} | {s['n']} | {s['locked']} | {s['one_period']} | {s['row8']} | "
                      f"{s['lock_ok']} | {s['multi']} | {lt} | {s['no_lock_time']} |")
-    lines += ["", evidence.render(items, title="Envelope summary").split("\n", 3)[3]]
+    if items:
+        lines += [""] + evidence.render_envelopes(items)[:-1]
     # An ERRORED corner is a harness fault, not a row result: it counts into
     # `problems` (exit 1) and can never produce the row verdict's result
     # wording. Only a FAILED corner -- klt status "fail" -- is a result, and
@@ -591,12 +587,12 @@ def check(out):
     """Structural check of a built bench (no simulator): every request is a
     45-corner-class grid crossed with its start states, measurement names are
     unique, and the false-lock axes are all present."""
-    manifest = load(os.path.join(out, "manifest.json"))
+    manifest = evidence.load(os.path.join(out, "manifest.json"))
     corners = gridspec.load_corners(os.path.join(SIM, "corners.json"))
     n_corner_rows = len(corners["process"]) * len(corners["temperature_c"]) * len(corners["supply_v"]["Vdd"])
     problems = []
     for req in manifest["requests"]:
-        r = load(os.path.join(out, "requests", f"{req['tag']}.request.json"))
+        r = evidence.load(os.path.join(out, "requests", f"{req['tag']}.request.json"))
         names = [m["name"] for m in r["measurements"]]
         if len(names) != len(set(names)):
             problems.append(f"{req['tag']}: duplicate measurement names")

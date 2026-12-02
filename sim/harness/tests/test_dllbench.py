@@ -129,6 +129,15 @@ class Structure(unittest.TestCase):
         self.assertEqual(subckt.split()[2:], ports)
 
 
+class Loader(unittest.TestCase):
+    def test_bench_json_reads_go_through_evidence_load(self):
+        """dllbench keeps no private JSON loader, a byte-for-byte copy of
+        evidence.load (issue #283): bench.json, the DUT descriptor, manifests,
+        request files and envelopes all read through evidence.load. The Build,
+        PowerVerdict and LockRows tests drive every one of those reads."""
+        self.assertFalse(hasattr(dllbench, "load"))
+
+
 def powered_dut(tmpdir, **over):
     """A copy of the stand-in descriptor with keys overridden, beside a copy of
     its netlist so build() can find it."""
@@ -406,6 +415,38 @@ class PowerVerdict(unittest.TestCase):
             supply_current=True, full=True)
         self.assertEqual(status, 1)
         self.assertNotIn("a result, not a harness fault", text)
+
+    def test_envelope_environment_is_recorded_through_environment_lines(self):
+        """The envelope section is evidence.environment_lines' spelling (issue
+        #283). The synthetic envelope records no backend, so the record says
+        `unrecorded`, never the `None` the old inline formatter in
+        evidence.render() wrote into this append-only file, and the table and
+        the verdict are each separated from it by exactly one blank line."""
+        _, _, text = self.graded_record(full=True)
+        self.assertIn("| 1 | 0 | - | 0 |\n\n## f100.envelope.json (corners)\n"
+                      "- status: pass; corners: 1/1 pass\n"
+                      "- ngspice (as run): ngspice 44\n- backend: unrecorded\n\n## Verdict\n", text)
+        self.assertNotIn("None", text)
+        self.assertNotIn("- engine:", text)
+
+    def test_recorded_host_and_batch_metadata_reach_the_record(self):
+        remote = {"job_id": "klt-sim-1", "instance_type": "c7i.2xlarge", "ami_id": "ami-1234", "lifecycle": "spot"}
+        _, _, text = self.graded_record(full=True, env_over={
+            "environment": {"engine": "ngspice", "engine_version": "44", "engine_host": "worker",
+                            "backend": {"resolved": "batch", "requested": "batch"}, "remote": remote}})
+        self.assertIn("- ngspice (as run): ngspice 44; engine host: worker\n"
+                      f"- backend: batch\n- batch jobs: {{\"f100\": {json.dumps(remote)}}}\n\n## Verdict\n", text)
+
+    def test_no_envelope_leaves_one_blank_line_before_the_verdict(self):
+        """With every envelope missing, grade() used to splice the empty body
+        of a throwaway `# Envelope summary` render through a header slice and
+        left three blank lines before `## Verdict` (issue #283). The table
+        separator is now followed by exactly one."""
+        _, status, text = self.graded_record(envelope=False, full=True)
+        self.assertEqual(status, 1)
+        self.assertNotIn("\n\n\n", text)
+        self.assertIn("|---|---|---|---|---|---|---|---|---|---|\n\n## Verdict\n", text)
+        self.assertNotIn("Envelope summary", text)
 
 
 class Grading(unittest.TestCase):
