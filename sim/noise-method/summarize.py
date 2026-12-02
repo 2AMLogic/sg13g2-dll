@@ -48,8 +48,7 @@ EDGE_T0 = 0.2e-9
 
 
 def envelope(out, tag):
-    with open(pathlib.Path(out) / f"{tag}.envelope.json") as fh:
-        return json.load(fh)
+    return evidence.load(pathlib.Path(out) / f"{tag}.envelope.json")
 
 
 def measurements(env):
