@@ -6,6 +6,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-02
 
+- **PR #300**: docs: drop duplicate October 17 PR bullet from WORK_LOG.md
+- **PR #299**: refactor: drop unused grader state and schematic symbol metadata
+- **Issue #296** (closed): Remove write-only fields in sim graders, unused Symbol.note in mksch.py, and unused json import
+- **Issue #295** (closed): Remove the spurious PR #10 entry from the October work log
 - **Issue #262** (closed): Guide WORK_PLAN ticks cannot earn the docs-only fast path: installed surfaces predate the #15220 render-hash receipt
 - **Issue #290** (closed): Remove the retired worktree:return npm script
 - **PR #292**: chore: remove dangling worktree:return npm script
