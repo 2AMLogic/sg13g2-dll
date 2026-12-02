@@ -6,6 +6,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-02
 
+- **PR #310**: refactor: drop unused layout state and redundant JSON reads in graders
+- **PR #308**: test: move the corners-file fixture writer into a test-less base class
+- **Issue #309** (closed): Remove unused Cell/Part state and drawing return values in layout/common.py and redundant JSON/envelope reads in sim graders
+- **Issue #306** (closed): Stop running the four full-grid tests twice under ReducedSet
 - **PR #304**: refactor: drop unread grader slots, duplicate Symbol.order, and unclosed inline JSON I/O
 - **Issue #303** (closed): Remove unread tuple/dict slots in sim graders, duplicate Symbol.order, and remaining inline json.load(open()) calls
 - **PR #300**: docs: drop duplicate October 17 PR bullet from WORK_LOG.md
