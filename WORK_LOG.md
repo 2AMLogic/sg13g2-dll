@@ -2,8 +2,18 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+## Entries
+
 ### 2026-12-02
 
+- **Issue #290** (closed): Remove the retired worktree:return npm script
+- **PR #292**: chore: remove dangling worktree:return npm script
+- **Issue #285** (closed): Remove duplicate JSON loaders left after #283: gridspec.load_json and inline json.load(open()) in summarizers
+- **PR #291**: refactor: route sim summarizers and gridspec through evidence.load()
+- **Issue #288** (closed): Remove dead code in sim bench scripts: unused render() ok flag, deck/body params, delay-sizing tuple fields, and json import
+- **PR #289**: refactor: remove dead code from sim bench generators and graders
+- **Issue #281** (closed): Remove unused layout helpers, write-only Cell ledgers, and phantom cp track constants
+- **PR #287**: refactor: remove dead layout helpers, write-only Cell ledgers, and phantom cp tracks
 - **PR #284**: refactor: share one environment formatter and loader in sim/harness
 - **Issue #283** (closed): Remove inline environment formatter in evidence.render() and duplicate loader/header slice in sim/harness/dllbench.py
 
