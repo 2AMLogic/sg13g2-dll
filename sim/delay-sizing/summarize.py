@@ -32,7 +32,7 @@ def rows(env, bad, tag):
         for d in cr.get("diagnostics", []):
             bad.append(f"{tag} {cr['corner_id']}: [{d.get('code')}] {str(d.get('message'))[:90]}")
         m = evidence.mvals(cr)
-        out.append((cr["supply_v"].get("VC"), cr["supply_v"].get("Vdd"), m, cr))
+        out.append((cr["supply_v"].get("VC"), cr["supply_v"].get("Vdd"), m))
     return sorted(out, key=lambda r: (r[0] if r[0] is not None else -1))
 
 
@@ -58,7 +58,7 @@ def table(env, var, bad, tag):
     L = ["| Vc (V) | d8 rise-in / fall-in (ps) | mean step (ps) | step min..max, all (ps) | rise-out min..max | fall-out min..max | I(vdd) mean (uA) |",
          "|---|---|---|---|---|---|---|"]
     pts, dz = [], None
-    for vc, vdd, m, cr in rows(env, bad, tag):
+    for vc, vdd, m in rows(env, bad, tag):
         s = steps(m, var)
         ia = m.get("iavg")
         iu = f"{-ia*1e6:.0f}" if ia is not None else "-"
@@ -71,7 +71,7 @@ def table(env, var, bad, tag):
         allv = r + f
         L.append(f"| {vc:.2f} | {tr*1e12:.1f} / {tf*1e12:.1f} | {mean*1e12:.1f} | {min(allv)*1e12:.1f}..{max(allv)*1e12:.1f} | "
                  f"{min(r)*1e12:.1f}..{max(r)*1e12:.1f} | {min(f)*1e12:.1f}..{max(f)*1e12:.1f} | {iu} |")
-        pts.append((vc, vdd, mean, min(allv), max(allv), -ia if ia is not None else None))
+        pts.append((vc, vdd, mean, min(allv), max(allv)))
     return L, pts, dz
 
 
@@ -106,7 +106,7 @@ def main_grid(mode, out):
             lo = min(p[2] for p in usable); hi = max(p[2] for p in usable)
             st_lo = min(p[3] for p in usable); st_hi = max(p[4] for p in usable)
             cov = lo <= target <= hi
-            win = [p[0] for p in usable if p[2] <= 1e30]
+            win = [p[0] for p in usable]
             Ls += [f"Usable Vc window (>=100 mV from both rails, edge present): {min(win):.2f}..{max(win):.2f} V; dead zone: "
                    + (f"no edge at Vc <= {dz:.2f} V" if dz is not None else "none in the swept range")
                    + f". Mean step {lo*1e12:.1f}..{hi*1e12:.1f} ps; individual step min/max over the window {st_lo*1e12:.1f}..{st_hi*1e12:.1f} ps; "

@@ -75,7 +75,7 @@ def only_subckt(txt, name):
     return "\n".join(out) + "\n"
 
 
-def body(variant, period, half):
+def body(period, half):
     loads = "\n".join("C%d t%d 0 20f" % (k, k) for k in range(9))
     return f"""* delay-sizing bench body (issue #67). Same stimulus/loads/bias as sim/delay-sanity.
 * VC is the delay control: VBN = VC, VBP = Vdd - VC (ideal sources). Not a design.
@@ -126,7 +126,7 @@ def main():
     hdr = f"* delay-sizing deck: variant {a.variant}" + (f" scale {a.b_scale}" if a.variant == "b" else "") + \
           " -- derived from design/netlist/{delay_cell,delay_line,tap_buffer}.spice by sim/delay-sizing/make_bench.py\n"
     with open(os.path.join(a.out, "decks", f"dl_{tag}.spice"), "w") as fh:
-        fh.write(hdr + cell + tap + line + body(a.variant, period, half))
+        fh.write(hdr + cell + tap + line + body(period, half))
     req = {
         "_comment": ["delay-sizing base request (issue #67). Limits are sanity gates, NOT spec numbers. Simulated, never measured.",
                      "@OSDI_DIR@ is substituted by run.sh."],
