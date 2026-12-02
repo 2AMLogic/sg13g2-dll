@@ -2,6 +2,11 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+### 2026-12-02
+
+- **PR #284**: refactor: share one environment formatter and loader in sim/harness
+- **Issue #283** (closed): Remove inline environment formatter in evidence.render() and duplicate loader/header slice in sim/harness/dllbench.py
+
 ### 2026-12-01
 
 - **PR #273**: chore(loom): resync installed Loom to v0.20.59
