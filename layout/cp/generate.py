@@ -67,11 +67,11 @@ Y_TAILP, Y_SWP, Y_DA_M, Y_DP_M, Y_VDD = 18.6, 19.3, 20.0, 22.6, 23.4
 Y_TP, Y_DP2 = 24.1, 24.8  # tp and dp's upper branch (BQA.U0.D pad column
 #   cannot share x with BRA.U0.G's stub, so BQA.U0.D joins dp higher up)
 # top band (above row A)
-Y_UP_T, Y_DN_T, Y_UPB_T, Y_DNB_T, Y_IBP, Y_ICP = 31.4, 32.1, 32.8, 33.5, 34.2, 35.0
+Y_UP_T, Y_DN_T, Y_UPB_T, Y_IBP, Y_ICP = 31.4, 32.1, 32.8, 34.2, 35.0
 Y_VOUT_T, Y_VDUMP_T, Y_DA_T = 43.7, 44.4, 45.1
 
 # vertical channels: x, and the y span they bridge
-V_UP_A, V_DN_A, V_UPB_A, V_DNB_A = 6.4, 7.2, 8.0, 8.8          # row-A gap 1
+V_UP_A, V_DN_A, V_UPB_A = 6.4, 7.2, 8.0                        # row-A gap 1
 V_VOUT_A, V_VDUMP_A, V_DA_A = 53.0, 53.8, 54.6                 # row-A gap 2
 V_UPB_B, V_DNB_B = 4.6, 5.4                                    # row-B gap 1
 V_VOUT_B, V_VDUMP_BX = 19.4, 20.2                              # row-B gap 2
