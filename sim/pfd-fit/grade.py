@@ -212,7 +212,6 @@ def control_line(g):
 def render(results):
     out = ["# PFD fit-gate record (decision 0006)", "",
            "Simulated, never measured. Criteria C1-C3 are in `sim/pfd-fit/grade.py`.", ""]
-    ok = True
     for tag, (env, per) in results.items():
         out += [f"## {tag}", "",
                 *evidence.environment_lines({tag: env.get("environment") or {}}),
@@ -220,10 +219,8 @@ def render(results):
         for cid, g in per.items():
             if "error" in g:
                 out.append(f"- `{cid}`: NOT GRADED ({g['error']})")
-                ok = False
             else:
                 verdict = "PASS" if not g["fails"] else "FAIL"
-                ok &= not g["fails"]
                 r = g["reset_ps"]
                 out.append(f"- `{cid}`: **{verdict}**; reset-pulse width {r[0]:.0f}..{r[1]:.0f} ps")
                 for f in g["fails"]:
@@ -239,7 +236,7 @@ def render(results):
                     out.append(f"| {cid} | {r['actual_ps']:.1f} | {r['w_up_ps']:.1f} | {r['w_dn_ps']:.1f} | "
                                f"{r.get('diff_ps', float('nan')):.1f} |")
         out.append("")
-    return "\n".join(out) + "\n", ok
+    return "\n".join(out) + "\n"
 
 
 def main(argv=None):
@@ -264,7 +261,7 @@ def main(argv=None):
             print(f"grade: cannot read {path}: {e}", file=sys.stderr)
             return 2
         results[tag] = (env, per)
-    text, _ = render(results)
+    text = render(results)
     with open(a.out, "w") as fh:
         fh.write(text)
     # the control must FAIL for the stated reason; only the pfd_* lane grades decide C1-C3
