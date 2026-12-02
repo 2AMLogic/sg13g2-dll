@@ -283,8 +283,7 @@ def provenance_lines(root, items):
     function is also driven by the simulator-free unit job, which deliberately
     has no klt (see .github/workflows/tests.yml).
     """
-    with open(os.path.join(root, "sim", "pdk.json"), encoding="utf-8") as fh:
-        pin = json.load(fh)
+    pin = load(os.path.join(root, "sim", "pdk.json"))
     envs = {tag_of(p): e.get("environment") or {} for p, e in items if "error" not in e}
     first = next(iter(envs.values()), {})
     osdi = {o["name"]: o["sha256"] for o in first.get("osdi_preload", [])}

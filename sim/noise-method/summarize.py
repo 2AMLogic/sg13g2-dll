@@ -180,7 +180,7 @@ def summarize(out):
     derived, ctl_sigma, problems = derive_all(out)
     sv = derived["sv_band"]
     sr = measurements(envelope(out, "sr"))
-    sr2 = 0.1 / (sr["t55_2"] - sr["t65_2"])
+    sr2 = derived["sr"]
     sigma_t_expected = sv / sr2
     sr3 = 0.1 / (sr["t55_3"] - sr["t65_3"])
 
@@ -216,16 +216,16 @@ def summarize(out):
     if not abort_diags:
         problems.append("abort probe did not produce timestep_too_small; the 0014 series-source limitation is void")
 
-    prov = envelope(out, "sigma-s1").get("provenance", {})
-    env0 = envelope(out, "sigma-s1").get("environment", {})
+    s1 = envelope(out, "sigma-s1")
+    prov = s1.get("provenance", {})
+    env0 = s1.get("environment", {})
     klt_version = prov.get("klt_version", "unknown")
     engine = f"{env0.get('engine')} {env0.get('engine_version')}"
     backend = evidence.backend_of(env0) or "unknown"
     osdi = "; ".join(
         f"`{o['name']}` {o['sha256'][:16]}…" for o in env0.get("osdi_preload", [])
     )
-    with open(os.path.join(os.path.dirname(HERE), "pdk.json"), encoding="utf-8") as fh:
-        pdk_tag = json.load(fh)["release_tag"]
+    pdk_tag = evidence.load(os.path.join(os.path.dirname(HERE), "pdk.json"))["release_tag"]
     tn_block = json.dumps(env0.get("transient_noise", {}))
     control_tn = envelope(out, "control").get("environment", {}).get("transient_noise")
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -282,14 +282,15 @@ def summarize(out):
         "| quantity | value | 0014 expected | agreement |",
         "|---|---|---|---|",
     ]
+    noise = measurements(envelope(out, "noise"))
     rows = [
         ("switching threshold vth", derived["vth"], EXPECTED["vth"], "V", "0.1 %"),
         ("OP output level (control AVG v(out))", derived["op_out"], EXPECTED["op_out"], "V", "0.1 %"),
         ("sigma_v (onoise, 1 MHz-300 GHz)", sv, EXPECTED["sv_band"], "V", "1 %"),
         ("inoise band integral", derived["iv_band"], EXPECTED["iv_band"], "V", "1 %"),
-        ("density at 10 MHz", measurements(envelope(out, "noise"))["s_10M"], SPOTS_EXPECTED["s_10M"], "V/sqrt(Hz)", "1 %"),
-        ("density at 1 GHz", measurements(envelope(out, "noise"))["s_1G"], SPOTS_EXPECTED["s_1G"], "V/sqrt(Hz)", "1 %"),
-        ("density at 100 GHz", measurements(envelope(out, "noise"))["s_100G"], SPOTS_EXPECTED["s_100G"], "V/sqrt(Hz)", "1 %"),
+        ("density at 10 MHz", noise["s_10M"], SPOTS_EXPECTED["s_10M"], "V/sqrt(Hz)", "1 %"),
+        ("density at 1 GHz", noise["s_1G"], SPOTS_EXPECTED["s_1G"], "V/sqrt(Hz)", "1 %"),
+        ("density at 100 GHz", noise["s_100G"], SPOTS_EXPECTED["s_100G"], "V/sqrt(Hz)", "1 %"),
         ("slew rate SR (edge 2)", sr2, EXPECTED["sr"], "V/s", "1 %"),
         ("slew rate SR (edge 3)", sr3, EXPECTED["sr"], "V/s", "1 %"),
         ("slope at the 0.6 V crossing, 0.595-0.605 V", sr605, 0, "V/s", "info"),

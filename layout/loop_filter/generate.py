@@ -31,13 +31,12 @@ OUT = os.path.join(HERE, "loop_filter.gds")
 
 cap = Part("lf_cap", "cap_array",
            {"num": 1, "plate_w_um": 26.0, "plate_h_um": 26.0}, HERE)
-ports = {p["name"]: p for p in cap.report["ports"]}
 
 c = Cell("loop_filter")
 c.place(cap, 0.0, 0.0)
 # Pin labels on the plates' own pads, at the generator-reported port
 # positions (the same coordinates klt gen-compose pins[] labels).
-c.text(TM1_TEXT, "VCTRL", ports["C0_TOP"]["x_um"], ports["C0_TOP"]["y_um"])
-c.text(M5_TEXT, "VSS", ports["C0_BOT"]["x_um"], ports["C0_BOT"]["y_um"])
+c.text(TM1_TEXT, "VCTRL", cap.ports["C0_TOP"]["x_um"], cap.ports["C0_TOP"]["y_um"])
+c.text(M5_TEXT, "VSS", cap.ports["C0_BOT"]["x_um"], cap.ports["C0_BOT"]["y_um"])
 c.write(OUT)
 print("wrote", OUT)
