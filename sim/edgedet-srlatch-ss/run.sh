@@ -40,7 +40,7 @@ sim_stage_inputs "${HERE}" "${OUT}" requests
 # same sections sim/lock-detector-smoke/requests/ld.request.json carries, per
 # sim/corners.json whose corner axes are MOS x supply x temperature only).
 python3 -I -c '
-import json, sys
+import sys
 sys.path.insert(0, sys.argv[1])
 import gridspec
 res = {"lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ"}
@@ -51,9 +51,9 @@ for u in gridspec.load_reduced_set(sys.argv[2])["units"]:
         u = dict(u)
         u["process"] = {"name": u["process"], "sections": [u["process"], dict(res), dict(cap)]}
         units.append(u)
-base = json.load(open(sys.argv[3]))
+base = gridspec.evidence.load(sys.argv[3])
 req = gridspec.build_request(base, corners={"units": units})
-json.dump(req, open(sys.argv[4], "w"), indent=2, sort_keys=False)
+gridspec.write_request(req, sys.argv[4])
 ' "${SIM_DIR}/harness" "${SIM_DIR}/corners.json" \
   "${OUT}/requests/esrl.base.request.json" "${OUT}/requests/esrl.request.json"
 

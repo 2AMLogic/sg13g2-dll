@@ -47,13 +47,13 @@ class DelaySanityCornerHeadings(unittest.TestCase):
     def test_headings_match_shared_formatter(self):
         heads = _headings(self._run())
         self.assertEqual(len(heads), 6)
-        env = json.load(open(os.path.join(self.tmp, "1GHz_ss.envelope.json")))
+        env = evidence.load(os.path.join(self.tmp, "1GHz_ss.envelope.json"))
         self.assertIn(("ss", evidence.corners_of(env)), heads)
         self.assertIn(("ss", "mos_ss/1.08 V/125 C"), heads)
 
     def test_multi_corner_envelope_is_paired_not_cross_product(self):
         p = os.path.join(self.tmp, "1GHz_tt.envelope.json")
-        env = json.load(open(p))
+        env = evidence.load(p)
         base = env["corners"][0]
         mixed = []
         for proc, vdd, t in (("mos_tt", 1.2, 27), ("mos_ss", 1.08, 125), ("mos_ff", 1.32, -40)):
@@ -62,7 +62,8 @@ class DelaySanityCornerHeadings(unittest.TestCase):
             cr["supply_v"]["Vdd"] = vdd
             mixed.append(cr)
         env["corners"] = mixed
-        json.dump(env, open(p, "w"))
+        with open(p, "w", encoding="utf-8") as fh:
+            json.dump(env, fh)
         text = dict(_headings(self._run()))["tt"]
         self.assertEqual(text, "mos_tt/1.2 V/27 C, mos_ss/1.08 V/125 C, mos_ff/1.32 V/-40 C")
         self.assertNotIn("..", text)

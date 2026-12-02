@@ -294,7 +294,6 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None):
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2)
         fh.write("\n")
-    return manifest
 
 
 # ---- grading --------------------------------------------------------------
@@ -364,7 +363,7 @@ def lock_latency_ok(period, st, vals, j_end, row8_pass, lock_time_s):
 def grade_corner(profile, period, st, vals, tol, j_end=None, limit=None):
     """Per-corner facts: predicate, delay in periods, rails, LOCK, lock time
     (row 7 against `limit` when given) and the row-12 LOCK latency."""
-    f = {"state": st["name"]}
+    f = {}
     perr, vcpp = vals.get("perr"), vals.get("vcpp")
     f["locked"] = perr is not None and vcpp is not None and perr <= tol and vcpp <= VC_PP_MAX
     d = vals.get("d8_64")

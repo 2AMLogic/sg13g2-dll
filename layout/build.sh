@@ -96,7 +96,6 @@ for cell in $CELLS; do
         else
             echo "  gds reproduces HEAD (sha256 $built)"
         fi
-        :
     else
         echo "  gds not yet committed (sha256 $built)"
     fi
