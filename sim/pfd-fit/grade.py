@@ -105,7 +105,6 @@ def grade_corner(corner, period):
         o = r["actual_ps"]
         if abs(r["offset_ps"]) >= GRADED_MIN_OFFSET_PS:
             ratio = r["diff_ps"] / o if o else float("nan")
-            r["ratio"] = ratio
             if not (RESP_LO <= ratio <= RESP_HI):
                 fails.append(f"C1 offset {r['offset_ps']} ps: (wUP-wDN)/offset = {ratio:.2f}")
     if not reset:

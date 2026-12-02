@@ -55,8 +55,8 @@ def ports(spec):
 class Symbol:
     """Geometry of a generated subcircuit symbol (pin positions + file text)."""
 
-    def __init__(self, name, port_list, note):
-        self.name, self.ports, self.note = name, port_list, note
+    def __init__(self, name, port_list):
+        self.name, self.ports = name, port_list
         left = [p for p in port_list if p.side == "l"]
         right = [p for p in port_list if p.side == "r"]
         top = [p for p in port_list if p.side == "t"]
@@ -122,7 +122,7 @@ class Cell:
         self.ports = ports(port_spec)
         self.note = note
         self.items = []  # (kind, ...)
-        self.sym = Symbol(name, self.ports, note)
+        self.sym = Symbol(name, self.ports)
 
     # -- devices ---------------------------------------------------------
     def mos(self, inst, kind, w, l, **conn):

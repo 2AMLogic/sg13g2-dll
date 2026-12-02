@@ -101,7 +101,7 @@ def sigma_runs(out):
     runs = []
     for i in range(1, N_SEEDS + 1):
         m = measurements(envelope(out, f"sigma-s{i}"))
-        runs.append((f"sigma-s{i}", m["vmavg"], m["vmrms"], noise_sigma(m)))
+        runs.append((f"sigma-s{i}", m["vmavg"], noise_sigma(m)))
     return runs
 
 
@@ -191,12 +191,12 @@ def summarize(out):
     sr605 = 0.01 / (sr["t595_2"] - sr["t605_2"])
 
     sigmas = sigma_runs(out)
-    sigma_mean = sum(s[3] for s in sigmas) / len(sigmas)
+    sigma_mean = sum(sigma for _, _, sigma in sigmas) / len(sigmas)
     if abs(sigma_mean - EXPECTED["sv_band"]) > SIGMA_TOL * EXPECTED["sv_band"]:
         problems.append(
             f"sigma mean {fmt(sigma_mean)} outside {SIGMA_TOL_NOTE} of {fmt(EXPECTED['sv_band'])}"
         )
-    pairs = {(vmavg, vmrms) for _, vmavg, vmrms, _ in sigmas}
+    pairs = {(vmavg, sigma) for _, vmavg, sigma in sigmas}
     if len(pairs) != len(sigmas):
         problems.append("two seeded sigma runs returned identical (vmavg, vmrms): a shared noise stream")
 
@@ -333,9 +333,9 @@ def summarize(out):
         f"| run | vmavg (V) | vmrms = sigma (V) | vs expected {fmt(EXPECTED['sv_band'])} |",
         "|---|---|---|---|",
     ]
-    for tag, vmavg, vmrms, s in sigmas:
-        rel = (s - EXPECTED["sv_band"]) / EXPECTED["sv_band"]
-        lines.append(f"| {tag} | {vmavg:.9e} | {vmrms:.9e} | {rel:+.2%} |")
+    for tag, vmavg, sigma in sigmas:
+        rel = (sigma - EXPECTED["sv_band"]) / EXPECTED["sv_band"]
+        lines.append(f"| {tag} | {vmavg:.9e} | {sigma:.9e} | {rel:+.2%} |")
     lines += [
         "",
         f"- Mean of {N_SEEDS} runs: {fmt(sigma_mean)} V, {mean_rel:+.2%} against expected",

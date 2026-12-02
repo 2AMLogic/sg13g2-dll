@@ -445,7 +445,7 @@ def grade(bench_dir, out):
             key = (req["tag"], st["name"])
             s = summary.setdefault(key, {"n": 0, "locked": 0, "one_period": 0, "row8": 0, "lock_ok": 0,
                                          "lock_time_max": None, "no_lock_time": 0, "multi": 0,
-                                         "lock_late": 0, "lock_bad": 0, "lock_absent": 0, "latency_bad": 0, "latency_absent": 0, "sampled": 0})
+                                         "lock_late": 0, "lock_bad": 0, "lock_absent": 0, "latency_bad": 0, "latency_absent": 0})
             s["n"] += 1
             s["locked"] += f["locked"]
             s["one_period"] += f["one_period"]
@@ -461,7 +461,6 @@ def grade(bench_dir, out):
                 else:
                     s["lock_time_max"] = max(s["lock_time_max"] or 0.0, f["lock_time_s"])
                 s["lock_late"] += not f["lock_time_ok"]
-                s["sampled"] += 1
                 s["latency_bad"] += f["lock_latency_ok"] is False
                 s["latency_absent"] += f["lock_latency_ok"] is None
     standin = manifest["stand_in"]
