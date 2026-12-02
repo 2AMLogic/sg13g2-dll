@@ -6,6 +6,8 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-02
 
+- **PR #304**: refactor: drop unread grader slots, duplicate Symbol.order, and unclosed inline JSON I/O
+- **Issue #303** (closed): Remove unread tuple/dict slots in sim graders, duplicate Symbol.order, and remaining inline json.load(open()) calls
 - **PR #300**: docs: drop duplicate October 17 PR bullet from WORK_LOG.md
 - **PR #299**: refactor: drop unused grader state and schematic symbol metadata
 - **Issue #296** (closed): Remove write-only fields in sim graders, unused Symbol.note in mksch.py, and unused json import
