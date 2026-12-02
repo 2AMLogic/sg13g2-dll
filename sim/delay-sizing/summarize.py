@@ -150,24 +150,23 @@ def main_mc(out):
             for d in cr.get("diagnostics", []):
                 bad.append(f"{v} mc {cr['corner_id']}: [{d.get('code')}]")
             m = evidence.mvals(cr)
-            s = steps(m, v)
-            if s is None:
+            if steps(m, v) is None:
                 bad.append(f"{v} mc {cr['corner_id']}: missing edge"); continue
-            ds.append((m, s))
+            ds.append(m)
         if not ds:
             continue
         # per-tap step vector for the rising-input edge; sigma over samples
         Ls += ["| tap k | mean step (ps) | sigma step (ps) | sigma / mean (%) | mean d_k (ps) | sigma d_k (ps) |", "|---|---|---|---|---|---|"]
         worst = 0
         for k in range(1, 9):
-            st = [m[f"dr{k}"] - (m[f"dr{k-1}"] if k > 1 else 0.0) for m, _ in ds]
-            dk = [m[f"dr{k}"] for m, _ in ds]
+            st = [m[f"dr{k}"] - (m[f"dr{k-1}"] if k > 1 else 0.0) for m in ds]
+            dk = [m[f"dr{k}"] for m in ds]
             mu, sg = sum(st) / len(st), sd(st)
             worst = max(worst, sg / mu)
             Ls.append(f"| {k} | {mu*1e12:.1f} | {sg*1e12:.2f} | {100*sg/mu:.2f} | {sum(dk)/len(dk)*1e12:.1f} | {sd(dk)*1e12:.2f} |")
         # DNL-like: per-sample spread of the 8 steps relative to their mean (rising-input)
         dnl = []
-        for m, _ in ds:
+        for m in ds:
             st = [m[f"dr{k}"] - (m[f"dr{k-1}"] if k > 1 else 0.0) for k in range(1, 9)]
             mean = sum(st) / 8
             dnl.append(max(abs(x - mean) for x in st))
