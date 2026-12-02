@@ -6,6 +6,7 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-02
 
+- **Issue #262** (closed): Guide WORK_PLAN ticks cannot earn the docs-only fast path: installed surfaces predate the #15220 render-hash receipt
 - **Issue #290** (closed): Remove the retired worktree:return npm script
 - **PR #292**: chore: remove dangling worktree:return npm script
 - **Issue #285** (closed): Remove duplicate JSON loaders left after #283: gridspec.load_json and inline json.load(open()) in summarizers
