@@ -5,7 +5,6 @@ KLayout, klt or PDK is needed. Covers: exact verdict comparison, preserved
 report mode, and per-invocation run summaries.
 """
 import hashlib
-import json
 import os
 import shutil
 import stat

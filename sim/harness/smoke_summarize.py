@@ -17,7 +17,6 @@ envelope records no conditions at all rather than a plausible-looking guess.
 BENCH names the bench in the record title; PREFIX is the file prefix the bench's
 run.sh uses for its envelope and stderr (e.g. ``ld`` -> ld.envelope.json).
 """
-import json
 import os
 import sys
 
@@ -57,8 +56,7 @@ def build_record(out, klt_rc, bench, prefix):
     env_path = os.path.join(out, f"{prefix}.envelope.json")
     ok = False
     try:
-        with open(env_path, encoding="utf-8") as f:
-            env = json.load(f)
+        env = evidence.load(env_path)
     except (OSError, ValueError):
         env = None
     lines = [f"# {bench} record", ""] + run_conditions(env) + [

@@ -55,8 +55,8 @@ def ports(spec):
 class Symbol:
     """Geometry of a generated subcircuit symbol (pin positions + file text)."""
 
-    def __init__(self, name, port_list, note):
-        self.name, self.ports, self.note = name, port_list, note
+    def __init__(self, name, port_list):
+        self.name, self.ports = name, port_list
         left = [p for p in port_list if p.side == "l"]
         right = [p for p in port_list if p.side == "r"]
         top = [p for p in port_list if p.side == "t"]
@@ -75,8 +75,6 @@ class Symbol:
                 x = -10 * (len(plist) - 1) * 2 + 40 * i if len(plist) > 1 else 0
                 # keep the first top/bottom pin left of centre like the sibling
                 self.pos[p.name] = (x, (-self.hh if side == "t" else self.hh))
-        # pin order in the file = netlist pin order; must equal the .sch port order
-        self.order = port_list
 
     def text(self):
         hw, hh = self.hw, self.hh
@@ -97,7 +95,8 @@ class Symbol:
             f"L 4 {-hw} {hh} {hw} {hh} {{}}",
             f"L 4 {-hw} {-hh} {-hw} {hh} {{}}",
         ]
-        for p in self.order:
+        # pin order in the file = netlist pin order; must equal the .sch port order
+        for p in self.ports:
             x, y = self.pos[p.name]
             d = {"i": "in", "o": "out", "io": "inout"}[p.direction]
             lines.append(f"B 5 {x - 2.5:g} {y - 2.5:g} {x + 2.5:g} {y + 2.5:g} {{name={p.name} dir={d}}}")
@@ -122,7 +121,7 @@ class Cell:
         self.ports = ports(port_spec)
         self.note = note
         self.items = []  # (kind, ...)
-        self.sym = Symbol(name, self.ports, note)
+        self.sym = Symbol(name, self.ports)
 
     # -- devices ---------------------------------------------------------
     def mos(self, inst, kind, w, l, **conn):

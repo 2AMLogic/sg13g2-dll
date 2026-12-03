@@ -10,7 +10,6 @@ errors in the envelope; that is the measurement's answer ("no rising edge on
 Q") and is tolerated here, while `q_pre`/`pt_max`/`q_end`/`qb_end` (the
 always-valued scalars) must resolve. Results are simulated, never measured.
 """
-import json
 import os
 import sys
 

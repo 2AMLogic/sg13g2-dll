@@ -35,6 +35,11 @@ import json
 import os
 import sys
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import evidence  # noqa: E402
+
 VARY = ("mismatch", "process", "both")
 SEED_SCOPES = ("per_corner", "shared", "point")
 
@@ -43,14 +48,9 @@ class GridError(ValueError):
     pass
 
 
-def load_json(path):
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh)
-
-
 def load_corners(path, allow_empty=False):
     """Read and validate a corners file. An unfilled set is an error."""
-    data = load_json(path)
+    data = evidence.load(path)
     if data.get("schema") != 1:
         raise GridError(f"{path}: schema must be 1")
     process = data.get("process", [])
@@ -86,7 +86,7 @@ def _reduced_set_corners(path):
     never a recorded result). This module chooses no values: it reads the one
     place they are written, so no bench restates them.
     """
-    data = load_json(path)
+    data = evidence.load(path)
     if data.get("schema") != 1:
         raise GridError(f"{path}: schema must be 1")
     corners = (data.get("reduced_set") or {}).get("corners")
@@ -291,7 +291,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     here = os.path.dirname(os.path.abspath(__file__))
     try:
-        base = load_json(args.base)
+        base = evidence.load(args.base)
         corners_path = args.corners or os.path.join(here, "..", "corners.json")
         corners = None
         if args.reduced_corner:

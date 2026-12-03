@@ -11,9 +11,15 @@ interpolating the missing keys as ``None`` (issue #265). ``sim/`` is
 append-only evidence, so a ``None None`` provenance line cannot be edited away
 after the fact; it can only be stopped here.
 
+``render`` writes each envelope's environment through the same helper
+(issue #283): the envelope body of a record carries the ``unrecorded``
+spelling, the engine host and the batch job metadata, never the ``None`` the
+inline formatter interpolated there.
+
 Nothing here simulates.
 """
 
+import json
 import os
 import sys
 import unittest
@@ -110,6 +116,91 @@ class EdgeCases(unittest.TestCase):
         self.assertEqual(lines[:2], [ENGINE + "unrecorded", "- backend: batch"])
         self.assertEqual(len(lines), 3)
         self.assertIn("klt-sim-1", lines[2])
+
+
+def envelope(environment, **over):
+    """A passing one-corner envelope around an `environment` block."""
+    env = {"status": "pass", "passed": 1, "corner_count": 1, "environment": environment}
+    env.update(over)
+    return ("f100.envelope.json", env)
+
+
+class RenderRoutesThroughEnvironmentLines(unittest.TestCase):
+    """`render()` writes each envelope's environment through `environment_lines`."""
+
+    def lines(self, environment):
+        return evidence.render([envelope(environment)]).splitlines()
+
+    def test_missing_engine_version_and_backend_are_unrecorded_never_none(self):
+        lines = self.lines({})
+        self.assertEqual(lines[-3:], ["- status: pass; corners: 1/1 pass",
+                                      ENGINE + "unrecorded", "- backend: unrecorded"])
+        self.assertNotIn("None", "\n".join(lines))
+
+    def test_engine_without_version_is_the_engine_name_alone(self):
+        lines = self.lines({"engine": "ngspice"})
+        self.assertEqual(lines[-2:], [ENGINE + "ngspice", "- backend: unrecorded"])
+        self.assertNotIn("None", "\n".join(lines))
+
+    def test_null_environment_degrades_cleanly(self):
+        lines = self.lines(None)
+        self.assertEqual(lines[-2:], [ENGINE + "unrecorded", "- backend: unrecorded"])
+        self.assertNotIn("None", "\n".join(lines))
+
+    def test_engine_host_and_remote_metadata_appear_when_recorded(self):
+        remote = {"job_id": "klt-sim-1", "instance_type": "c7i.2xlarge", "ami_id": "ami-1234", "lifecycle": "spot"}
+        lines = self.lines({"engine": "ngspice", "engine_version": "44", "engine_host": "worker",
+                            "backend": BATCH_BACKEND, "remote": remote})
+        self.assertEqual(lines[-3:], [ENGINE + "ngspice 44; engine host: worker",
+                                      "- backend: batch",
+                                      '- batch jobs: {"f100": ' + json.dumps(remote) + "}"])
+
+    def test_the_inline_engine_and_batch_job_spelling_is_gone(self):
+        text = evidence.render([envelope({"engine": "ngspice", "engine_version": "44",
+                                          "backend": BATCH_BACKEND, "remote": {"job_id": "klt-sim-1"}})])
+        self.assertNotIn("- engine:", text)
+        self.assertNotIn("- batch job:", text)
+
+
+class RenderEnvelopes(unittest.TestCase):
+    """`render_envelopes` is the per-envelope body `render()` prepends its
+    header to (issue #283), so a caller composing its own record (dllbench)
+    shares it instead of slicing the header off `render()`'s output."""
+
+    HEADER = ["# Harness evidence record", "", "SIMULATED results, never measured.", ""]
+
+    def test_render_is_the_header_joined_to_the_envelope_body(self):
+        items = [envelope({"engine": "ngspice", "engine_version": "44", "backend": LOCAL_BACKEND}),
+                 ("ctl.envelope.json", {"error": {"code": "c", "message": "no capacity"}})]
+        self.assertEqual(evidence.render(items), "\n".join(self.HEADER + evidence.render_envelopes(items)))
+
+    def test_each_envelope_ends_with_one_blank_line(self):
+        lines = evidence.render_envelopes([envelope({"engine": "ngspice", "engine_version": "44"}),
+                                           ("ctl.envelope.json", {"error": {"code": "c", "message": "no capacity"}}),
+                                           envelope({})])
+        self.assertEqual(lines, [
+            "## f100.envelope.json (corners)", "- status: pass; corners: 1/1 pass",
+            ENGINE + "ngspice 44", "- backend: unrecorded", "",
+            "## ctl.envelope.json", "- error: no capacity", "",
+            "## f100.envelope.json (corners)", "- status: pass; corners: 1/1 pass",
+            ENGINE + "unrecorded", "- backend: unrecorded", "",
+        ])
+
+    def test_no_envelopes_is_an_empty_body(self):
+        self.assertEqual(evidence.render_envelopes([]), [])
+        self.assertEqual(evidence.render([]), "\n".join(self.HEADER))
+
+    def test_monte_carlo_facts_follow_the_environment_lines(self):
+        mc = {"seed": 7, "n": 50, "vary": "process", "seed_scope": "global"}
+        env = {"status": "pass", "passed": 1, "corner_count": 1, "environment": {"monte_carlo": mc},
+               "measurements": [{"name": "d", "monte_carlo": {"stddev": 2e-12}}]}
+        lines = evidence.render_envelopes([("mc.envelope.json", env)])
+        self.assertEqual(lines, [
+            "## mc.envelope.json (mc)", "- status: pass; corners: 1/1 pass",
+            ENGINE + "unrecorded", "- backend: unrecorded",
+            "- Monte Carlo: seed=7 n=50 vary=process seed_scope=global",
+            "- sigma within one process corner: d=2e-12", "",
+        ])
 
 
 if __name__ == "__main__":

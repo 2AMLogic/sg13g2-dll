@@ -166,8 +166,17 @@ def check_ic_applied(name, env, source, meas, tol=0.02, min_states=2):
     return problems
 
 
-def render(items, ic_source=None, title="Harness evidence record"):
-    lines = [f"# {title}", "", "SIMULATED results, never measured.", ""]
+def render_envelopes(items, ic_source=None):
+    """Per-envelope body of a record: heading, status, environment and, for a
+    Monte Carlo envelope, its facts. Each envelope ends with one blank line,
+    so a caller composing its own record joins the list directly
+    (dllbench.grade) instead of slicing the header off `render()`.
+
+    The environment goes through `environment_lines`: one spelling of the
+    engine, host, backend and batch jobs across the module, and a block that
+    records none of them says `unrecorded`, never `None`.
+    """
+    lines = []
     for path, env in items:
         name = os.path.basename(path)
         if "error" in env:
@@ -176,17 +185,18 @@ def render(items, ic_source=None, title="Harness evidence record"):
         k = kind(env, ic_source)
         lines.append(f"## {name} ({k})")
         lines.append(f"- status: {env.get('status')}; corners: {env.get('passed')}/{env.get('corner_count')} pass")
-        e = env.get("environment") or {}
-        lines.append(f"- engine: {e.get('engine')} {e.get('engine_version')}; backend: {backend_of(e)}")
-        job = (e.get("remote") or {}).get("job_id")
-        if job:
-            lines.append(f"- batch job: {job}")
+        lines += environment_lines({tag_of(path): env.get("environment") or {}})
         if k == "mc":
             f = mc_facts(env)
             lines.append(f"- Monte Carlo: seed={f['seed']} n={f['n']} vary={f['vary']} seed_scope={f['seed_scope']}")
             lines.append("- sigma within one process corner: " + ", ".join(f"{m}={s}" for m, s in mc_sigmas(env).items()))
         lines.append("")
-    return "\n".join(lines)
+    return lines
+
+
+def render(items, ic_source=None, title="Harness evidence record"):
+    return "\n".join([f"# {title}", "", "SIMULATED results, never measured.", ""]
+                     + render_envelopes(items, ic_source))
 
 
 def backend_of(environment):
@@ -273,8 +283,7 @@ def provenance_lines(root, items):
     function is also driven by the simulator-free unit job, which deliberately
     has no klt (see .github/workflows/tests.yml).
     """
-    with open(os.path.join(root, "sim", "pdk.json"), encoding="utf-8") as fh:
-        pin = json.load(fh)
+    pin = load(os.path.join(root, "sim", "pdk.json"))
     envs = {tag_of(p): e.get("environment") or {} for p, e in items if "error" not in e}
     first = next(iter(envs.values()), {})
     osdi = {o["name"]: o["sha256"] for o in first.get("osdi_preload", [])}

@@ -2,6 +2,42 @@
 
 Chronological record of merged PRs and closed issues. Maintained by the Guide role.
 
+## Entries
+
+### 2026-12-03
+
+- **Issue #318** (closed): Remove unused pad_s/pad_d/pad_g/unit_x and PAD_W from layout Part helper
+
+### 2026-12-02
+
+- **PR #313**: test: deduplicate harness test fixtures and avoid extra corpus scans
+- **Issue #312** (closed): Remove duplicate loader/fixture setup, superseded latency test, and redundant corpus scans in sim/harness/tests
+- **PR #310**: refactor: drop unused layout state and redundant JSON reads in graders
+- **PR #308**: test: move the corners-file fixture writer into a test-less base class
+- **Issue #309** (closed): Remove unused Cell/Part state and drawing return values in layout/common.py and redundant JSON/envelope reads in sim graders
+- **Issue #306** (closed): Stop running the four full-grid tests twice under ReducedSet
+- **PR #304**: refactor: drop unread grader slots, duplicate Symbol.order, and unclosed inline JSON I/O
+- **Issue #303** (closed): Remove unread tuple/dict slots in sim graders, duplicate Symbol.order, and remaining inline json.load(open()) calls
+- **PR #300**: docs: drop duplicate October 17 PR bullet from WORK_LOG.md
+- **PR #299**: refactor: drop unused grader state and schematic symbol metadata
+- **Issue #296** (closed): Remove write-only fields in sim graders, unused Symbol.note in mksch.py, and unused json import
+- **Issue #295** (closed): Remove the spurious PR #10 entry from the October work log
+- **Issue #262** (closed): Guide WORK_PLAN ticks cannot earn the docs-only fast path: installed surfaces predate the #15220 render-hash receipt
+- **Issue #290** (closed): Remove the retired worktree:return npm script
+- **PR #292**: chore: remove dangling worktree:return npm script
+- **Issue #285** (closed): Remove duplicate JSON loaders left after #283: gridspec.load_json and inline json.load(open()) in summarizers
+- **PR #291**: refactor: route sim summarizers and gridspec through evidence.load()
+- **Issue #288** (closed): Remove dead code in sim bench scripts: unused render() ok flag, deck/body params, delay-sizing tuple fields, and json import
+- **PR #289**: refactor: remove dead code from sim bench generators and graders
+- **Issue #281** (closed): Remove unused layout helpers, write-only Cell ledgers, and phantom cp track constants
+- **PR #287**: refactor: remove dead layout helpers, write-only Cell ledgers, and phantom cp tracks
+- **PR #284**: refactor: share one environment formatter and loader in sim/harness
+- **Issue #283** (closed): Remove inline environment formatter in evidence.render() and duplicate loader/header slice in sim/harness/dllbench.py
+
+### 2026-12-01
+
+- **PR #273**: chore(loom): resync installed Loom to v0.20.59
+
 ### 2026-11-30
 
 - **Issue #271** (closed): Unit-test sim/delay-sizing/summarize.py: dead-zone boundary and rail-margin independence
@@ -257,7 +293,6 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 ### 2026-10-17
 
 - **PR #11**: docs(spec): disposition record for sg13g2-aib consumer requirements
-- **PR #10**: Consumer requirements from sg13g2-aib: lock at 500/250 MHz, 16 phases per period, DCC scope
 - **PR #9**: feat(sim): pin SG13G2 PDK, vendor OSDI build, add device smoke
 - **PR #1**: chore(loom): Install Loom 0.19.1181
 - **Issue #10** (closed): Consumer requirements from sg13g2-aib: lock at 500/250 MHz, 16 phases per period, DCC scope

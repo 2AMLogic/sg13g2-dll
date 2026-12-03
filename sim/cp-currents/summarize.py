@@ -19,7 +19,6 @@ Criteria, fixed before any result existed (change them only through a decision r
 Charge per 200 ps pulse is reported against I * 200 ps (informational, not graded).
 Simulated, never measured. Exit 0 all pass, 6 otherwise (NOT-RUN included).
 """
-import json
 import os
 import sys
 
@@ -43,7 +42,7 @@ def cite(path):
 
 
 def kdl_from_envelopes(run_dir):
-    """({'ss'|'tt'|'ff': (K_dl in s/V, Vc_lo, Vc_hi)}, [problem, ...]) for a delay-sanity run.
+    """({'ss'|'tt'|'ff': K_dl in s/V}, [problem, ...]) for a delay-sanity run.
 
     Reads run_dir/1GHz_<corner>.envelope.json: the Vc of each corner unit
     (supply_v.VC) against its d8 measurement, the same two numbers
@@ -54,7 +53,7 @@ def kdl_from_envelopes(run_dir):
     for corner in CORNERS:
         p = os.path.join(run_dir, f"1GHz_{corner}.envelope.json")
         try:
-            env = json.load(open(p, encoding="utf-8"))
+            env = evidence.load(p)
         except (OSError, ValueError) as exc:
             bad.append(f"delay-sanity input {cite(p)} unreadable: {exc}")
             continue
@@ -68,16 +67,16 @@ def kdl_from_envelopes(run_dir):
         if len(pts) < 2:
             bad.append(f"delay-sanity input {cite(p)}: {len(pts)} Vc point(s) with a d8 value, need 2 for a secant")
             continue
-        secants = [(abs((d0 + d1) / 2 - T), abs(d1 - d0) / (v1 - v0), v0, v1)
+        secants = [(abs((d0 + d1) / 2 - T), abs(d1 - d0) / (v1 - v0))
                    for (v0, d0), (v1, d1) in zip(pts, pts[1:])]
-        out[corner] = min(secants, key=lambda s: s[0])[1:]
+        out[corner] = min(secants, key=lambda s: s[0])[1]
     return out, bad
 
 
 def main(argv):
     out, delay_run, klt_rc = argv[1], argv[2], int(argv[3])
     try:
-        env = json.load(open(os.path.join(out, "cp.envelope.json"), encoding="utf-8"))
+        env = evidence.load(os.path.join(out, "cp.envelope.json"))
     except (OSError, ValueError):
         env = None
     lines = ["# cp-currents record", "",
@@ -118,7 +117,7 @@ def main(argv):
         mis = abs(abs(iu) - abs(idn)) / mean
         slope = (v["vd_hi"] - v["vd_lo"]) / 0.6
         k = kdl.get(key)
-        ratio = k[0] * max(abs(iu), abs(idn)) / C_LOOP if k else float("nan")
+        ratio = k * max(abs(iu), abs(idn)) / C_LOOP if k is not None else float("nan")
         if not all(5e-6 <= abs(x) <= 40e-6 for x in (iu, idn)):
             fails.append(f"{name}: K1 current {iu*1e6:.1f}/{idn*1e6:.1f} uA outside 5..40 uA")
         if mis > 0.25:
@@ -133,7 +132,7 @@ def main(argv):
         lines.append(f"| {name} | {iu*1e6:.2f} | {idn*1e6:.2f} | {mis:.2f} | {v['i_leak']*1e9:.2f} | "
                      f"{-v['i_vdd_idle']*1e6:.1f} | {v['i_both']*1e6:.2f} | {v['q_up']*1e15:.2f} ({iu*PULSE_S*1e15:.2f}) | "
                      f"{-v['q_dn']*1e15:.2f} ({idn*PULSE_S*1e15:.2f}) | {off[0]:.0f}/{off[1]:.0f}/{off[2]:.0f} | {slope:.2f} | "
-                     f"{(k[0]*1e9 if k else float('nan')):.2f} | {ratio:.3f} |")
+                     f"{(k*1e9 if k is not None else float('nan')):.2f} | {ratio:.3f} |")
     lines += ["", "Charge-per-pulse columns are NOT a usable result: the DN window contains an unexplained late current spike "
               "(see the qw_dn_min measurement in the envelope), the UP charge is dominated by switching injection, and "
               "neither was graded. K1-K5 do not depend on them.", ""]

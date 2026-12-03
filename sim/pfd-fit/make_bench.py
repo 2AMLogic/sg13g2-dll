@@ -119,7 +119,7 @@ def control_probes(ncyc, period):
         level("v_dn_qn_min", "min", "v(xdut.dn_qn)", sweep)]
 
 
-def deck(tag, freq, sibling=False):
+def deck(freq, sibling=False):
     period = 1.0 / freq
     offs = offsets()
     ref = [T0 + k * period for k in range(len(offs))]
@@ -181,7 +181,7 @@ def build():
     out = {}
     for fname, freq in FREQS.items():
         for tag, sib in ((f"pfd_{fname}", False),) + (((f"ctl_{fname}", True),) if fname == "1g" else ()):
-            text, n, period = deck(tag, freq, sib)
+            text, n, period = deck(freq, sib)
             out[f"decks/{tag}.spice"] = text
             out[f"requests/{tag}.request.json"] = json.dumps(request(tag, n, period), indent=2) + "\n"
     return out

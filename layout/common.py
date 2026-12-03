@@ -37,19 +37,15 @@ DBU = 0.001  # um per dbu -- klt gen output and our writes use 1 nm
 
 # --- curated sg13g2 deck layers --------------------------------------------
 ACTIV = (1, 0)
-GATPOLY = (5, 0)
 NWELL = (31, 0)
 CONT = (6, 0)
 NSD = (7, 0)      # n+ implant: well tie inside NWell
 PSD = (14, 0)     # p+ implant for pfets and substrate ties
 M1 = (8, 0)
-M1_TEXT = (8, 25)
 VIA1 = (19, 0)
 M2 = (10, 0)
 M2_TEXT = (10, 25)
-M5 = (67, 0)
 M5_TEXT = (67, 25)
-TM1 = (126, 0)
 TM1_TEXT = (126, 25)
 
 W1 = 0.30          # default Metal1 route width   (deck min 0.16)
@@ -95,25 +91,25 @@ class Part:
         parts = os.path.join(cell_dir, "parts")
         os.makedirs(parts, exist_ok=True)
         self.gds = os.path.join(parts, name + ".gds")
-        self.report_path = os.path.join(parts, name + ".json")
+        report_path = os.path.join(parts, name + ".json")
         stdout = run_klt(["gen", generator,
                           "--params", json.dumps(params),
                           "--cell-name", name,
                           "-o", self.gds,
                           "--format", "json"])
-        self.report = _parse_json(stdout)
-        with open(self.report_path, "w") as fh:
-            json.dump(self.report, fh, indent=1, sort_keys=True)
+        report = _parse_json(stdout)
+        with open(report_path, "w") as fh:
+            json.dump(report, fh, indent=1, sort_keys=True)
         self.flavor = params.get("flavor")
         self.w = params.get("w_um")
         self.l = params.get("l_um")
-        self.bbox = self.report["bbox_um"]
-        self._ports = {p["name"]: p for p in self.report["ports"]}
+        self.bbox = report["bbox_um"]
+        self.ports = {p["name"]: p for p in report["ports"]}
 
     # -- unit-local geometry (unit i = i-th real unit, dummies excluded) -----
     def unit_x(self, i):
         """x of unit i's activ LEFT edge, local frame."""
-        return self._ports[f"U{i}_S"]["x_um"] - PAD_W / 2
+        return self.ports[f"U{i}_S"]["x_um"] - PAD_W / 2
 
     def pad_s(self, i):
         x = self.unit_x(i)
@@ -124,7 +120,7 @@ class Part:
         return (x - PAD_W, x)
 
     def pad_g(self, i):
-        c = self._ports[f"U{i}_G"]["x_um"]
+        c = self.ports[f"U{i}_G"]["x_um"]
         return (c - PAD_W / 2, c + PAD_W / 2)
 
 
@@ -155,29 +151,15 @@ class _Placed:
                 self.x + b["x1"], self.y + b["y1"])
 
 
-def _side_window(pad, side, width):
-    x0, x1 = pad
-    if side == "left":
-        return (x0 + 0.01, x0 + 0.01 + width)
-    if side == "right":
-        return (x1 - 0.01 - width, x1 - 0.01)
-    c = (x0 + x1) / 2
-    return (c - width / 2, c + width / 2)
-
-
 class Cell:
     """One top cell: placed parts plus hand-drawn interconnect and labels."""
 
     def __init__(self, name):
-        self.name = name
         self.ly = kdb.Layout()
         self.ly.dbu = DBU
         self.top = self.ly.create_cell(name)
-        self.placed = {}
         self.m1_v = []   # (net, x0, x1, y0, y1) ledger for the self-check
         self.m2_h = []   # (net, y0, y1, x0, x1)
-        self.vias = []
-        self.labels = []
 
     # -- parts ---------------------------------------------------------------
     def place(self, part, ox, oy):
@@ -199,7 +181,6 @@ class Cell:
         self.top.insert(kdb.CellInstArray(
             cell.cell_index(), kdb.Trans(kdb.Trans.R0, U(ox), U(oy))))
         p = _Placed(part, ox, oy)
-        self.placed[part.name] = p
         return p
 
     def _draw_psd(self, cell, src, stop):
@@ -247,29 +228,28 @@ class Cell:
         self.rect(M2, x0, y - W2 / 2, x1, y + W2 / 2)
         self.m2_h.append((net, y - W2 / 2, y + W2 / 2, x0, x1))
 
-    def via(self, net, x, y):
+    def via(self, _net, x, y):
         self.rect(VIA1, x - VIA / 2, y - VIA / 2, x + VIA / 2, y + VIA / 2)
-        self.vias.append((net, x, y))
 
     def label(self, net, x, y):
         self.text(M2_TEXT, net, x, y)
-        self.labels.append((net, x, y))
 
     # -- stubs: vertical Metal1 from a pad to a Metal2 track ------------------
-    def stub_sd_dn(self, net, placed, i, term, y_track,
-                   side="center", width=W1):
+    def stub_sd_dn(self, net, placed, i, term, y_track):
         """Extend an S/D pad DOWN from the activ bottom to y_track."""
-        x0, x1 = _side_window(placed.pad(i, term), side, width)
+        px0, px1 = placed.pad(i, term)
+        c = (px0 + px1) / 2
+        x0, x1 = c - W1 / 2, c + W1 / 2
         self._m1(net, x0, y_track - 0.15, x1, placed.activ_bottom() + 0.20)
         self.via(net, (x0 + x1) / 2, y_track)
-        return (x0 + x1) / 2
 
-    def stub_g_up(self, net, placed, i, y_track, side="center", width=W1):
+    def stub_g_up(self, net, placed, i, y_track):
         """Extend the gate pad UP from the gate-tab top to y_track."""
-        x0, x1 = _side_window(placed.pad(i, "g"), side, width)
+        px0, px1 = placed.pad(i, "g")
+        c = (px0 + px1) / 2
+        x0, x1 = c - W1 / 2, c + W1 / 2
         self._m1(net, x0, placed.gpad_top(), x1, y_track + 0.15)
         self.via(net, (x0 + x1) / 2, y_track)
-        return (x0 + x1) / 2
 
     def stub_d_up(self, net, placed, i, y_track):
         """D pad exits UP to the right of its own gate tab (diode ties)."""
@@ -280,7 +260,6 @@ class Cell:
         assert x1 <= dx1 + 1.0, (placed.part.name, i, x0, x1, dx1)
         self._m1(net, x0, placed.activ_top(), x1, y_track + 0.15)
         self.via(net, (x0 + x1) / 2, y_track)
-        return (x0 + x1) / 2
 
     def stub_s_up(self, net, placed, i, y_track):
         """S pad exits UP to the left of its own gate tab."""
@@ -294,7 +273,6 @@ class Cell:
                 f"[{x0:.3f}, {x1:.3f}] has no width on the grid")
         self._m1(net, x0, placed.activ_top(), x1, y_track + 0.15)
         self.via(net, (x0 + x1) / 2, y_track)
-        return (x0 + x1) / 2
 
     def vrun(self, net, x, y0, y1):
         """Free vertical Metal1 run (routing channels between blocks)."""
@@ -315,7 +293,6 @@ class Cell:
         xc = x + 0.3
         self._m1(net, xc - W1 / 2, y_track - 0.15, xc + W1 / 2, y_island_bottom + 0.3)
         self.via(net, xc, y_track)
-        return xc
 
     def well_tie(self, placed, net, y_track, side="right"):
         """n+ well tie for one placed pfet block: extend the block's NWell
@@ -340,7 +317,6 @@ class Cell:
         xc = (ix0 + ix1) / 2
         self._m1(net, xc - W1 / 2, y_track - 0.15, xc + W1 / 2, iy0 + 0.2)
         self.via(net, xc, y_track)
-        return xc
 
     # -- self-check + output ----------------------------------------------------
     def check(self):
