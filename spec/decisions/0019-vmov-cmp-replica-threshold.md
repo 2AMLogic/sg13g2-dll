@@ -62,14 +62,14 @@ its diode node, the sense device takes over the replica's current and the flag f
 
 ## What the evidence shows (simulated, never measured; reduced-set corners tt / ss / ff)
 
-All three runs are batch-fleet jobs, ngspice 47, deck = the committed
+The four archived runs are batch-fleet jobs, ngspice 47, deck = the committed
 `design/netlist/lock_detector.spice` plus the bench body, the bench's own passive sections
 (`cornerRES res_typ`, `cornerCAP cap_typ`) added beside each corner's MOS section as in the #189
 probe. The reduced set is a diagnostic set and is never a recorded spec grade (`sim/corners.json`).
 
 | evidence | location | result |
 |---|---|---|
-| Quiet-input DC sweep, 0–1.32 V at 5 mV (job `klt-sim-e0f3decc1a82`) | `sim/lock-detector-smoke/results/20261124T025009Z-dcprobe/` | `STILL` is high over the **whole** 0–1.32 V sweep at tt, ss and ff (minimum 1.2 V / 1.0796 V / 1.32 V, i.e. the rail less 0.4 mV at ss, at VCTRL = 0.05 V). At the smoke band 0.585 / 0.600 / 0.615 V `STILL` = rail at all three corners. The window no longer has an upper edge below 0.85 V at any corner; the margin to the old tt edge (0.6125 V) is not applicable. |
+| Quiet-input DC sweep, 0–1.32 V at 5 mV (job `klt-sim-e0f3decc1a82`) | `sim/lock-detector-smoke/results/20261124T025009Z-dcprobe/` | `STILL` is high over the **whole** 0–1.32 V sweep at tt, ss and ff (minimum 1.2 V / 1.0796 V / 1.32 V, i.e. the rail less 0.4 mV at ss, at VCTRL = 0.05 V). At the smoke band 0.585 / 0.600 / 0.615 V `STILL` = rail at all three corners. The old quiet-window edges disappear at all three corners. |
 | VCTRL step test, ±3, ±5, ±8 mV, 200 ps edge, 20 fF `STILL` load (job `klt-sim-9a2a88a9b045`) | `sim/lock-detector-smoke/results/20261124T024845Z-stepprobe/` | At tt, ss and ff `STILL` **holds for +3 / −3 mV steps and drops for +5 / −5 mV steps**, then recovers inside 100 ns. At ff the ±5 mV minimum is 1.4–10.7 mV (not 0 V), which is a drop to under 1 % of the 1.32 V rail. The previous topology's tt step test held 4 mV up / 5 mV down and dropped at 5 mV up / 8 mV down. |
 | Two-unit smoke transient ss + tt control, existing probe request (job `klt-sim-4e6f46403325`) | `sim/lock-detector-smoke/results/20261124T023824Z-probe/` | `LOCK` rises at **356.95 ns** at ss (353.08 ns at tt), falls at **521.42 ns** (521.10 ns) after the +240 ps error begins at 520 ns, and reacquires at **711.95 ns** (710.08 ns). Zero `LOCK` crossings before 353 ns at either corner, i.e. through the 60–220 ns ripple phase and the 220–353 ns settling. The ns-precision times were extracted from uncommitted `*.raw` files (the repo ignores them; see the linked `record.md`); the committed envelope carries only the crossing counts (`t_lock`, `t_still`), which are re-derivable from the repo. |
 | Existing tt smoke bench (job `klt-sim-2bc256fbc022`) | `sim/lock-detector-smoke/results/20261124T023824Z-smoke/` | All five existing smoke gates pass: `t_rise1` 353.1 ns (gate 284–412), `t_fall1` 521.1 ns (gate 520–648), `t_rise2` 710.1 ns (gate 644–772), `lock_max_before_220n` 41 µV, `t_edge_lock` 86 ps. |
@@ -83,20 +83,22 @@ that probe could not exercise at ss, now executes at ss as well.
 
 ## Operating range this evidence supports
 
-- **Movement sensing: VCTRL = 0.600 V only, at tt, ss and ff.** The sensor flags steps of about ±5 mV and holds
-  below ±3 mV there, at those three corner points only. Every step measurement (the ±3/±5/±8 mV step probe and the
-  two-unit probe's ±15 mV ripple) departs from and returns to 0.600 V; the threshold is not measured at any other
-  VCTRL. It depends on OTA gm and output conductance, which move with VCTRL, so it is not asserted elsewhere.
-  0.600 V is the centre of the 0.585–0.615 V smoke band this sensor must serve.
-- **Quiet-state `STILL` from 0 to the 0.85 V ceiling** (DC sweep, tt/ss/ff): `STILL` is at the rail with the
-  low-pass open (`vsb = vsa`). That shows the quiet state holds across the range; it says nothing about the
-  movement threshold away from 0.600 V.
-- **Above about 0.85 V the PMOS input pairs turn off and `STILL` stays high** (DC sweep: high at 1.0 V and 1.315 V
-  at all three corners). The sensor then cannot flag movement. This is the same validity limit as before
-  (the previous sensor also left its window above ~1.09 V); it is stated here because `STILL` high
-  is not "VCTRL is quiet" outside the validity range.
-- **0.600 V is not shown to be the loop's in-lock VCTRL.** It is the bench's ideal-source stimulus, not a
-  measured operating point (the lock-detector bench does not simulate the real delay line, PFD or charge pump).
+- **Quiet VCTRL.** In the committed equal-input DC sweep, `STILL` stayed high from 0 to 1.32 V at
+  tt, ss and ff. Both OTA inputs follow the same settled voltage throughout this sweep. Testing
+  sensitivity at a given bias requires applying a disturbance there.
+- **Fast steps at 0.600 V.** The committed transient brackets the movement threshold at all three
+  corners. Both polarities held `STILL` high at 3 mV and pulled it low at 5 mV. The two-unit
+  transient also uses 0.600 V as the centre of its 0.585–0.615 V smoke band.
+- **Fast steps at higher VCTRL.** In the EE reviewer's batch simulation of this netlist
+  (`klt-sim-38e399127ad6`), quiet `STILL` reached the rail and ±5 mV steps pulled it near ground
+  at each tested baseline (0.800, 0.900, 1.000 and 1.100 V) at tt, ss and ff. These transients
+  contradict the earlier estimate of PMOS input-pair cutoff at 0.85 V. The response to a 3 mV
+  step grew with bias at tt and ff. At tt it pulled `STILL` down to 38% of VDD at 0.900 V and
+  3.2% at 1.000 V. Intermediate levels drive the `XGN` NAND input, where the resulting logic
+  state depends on the gate's switching threshold. A sub-criterion step that clears the counter
+  can delay `LOCK` or make it chatter. The high-bias probe is review evidence. The archived
+  step deck and envelope in this PR cover 0.600 V. [EE review, rows 5–7](https://github.com/2AMLogic/sg13g2-dll/pull/229#issuecomment-7320935555)
+- **Candidate lock voltages.** The detector bench drives VCTRL with an ideal source.
   No closed-loop VCTRL evidence is committed (`sim/false-lock/` and `sim/lock-time/` have no `results/`); the
   per-cell VCTRL-vs-delay sweeps are the nearest evidence, all with ideal control sources and a reduced 3-corner
   set. The older `sim/delay-sanity/results/20261105T080322Z/` (`design/NOTES.md:88`) is the two-stage-per-tap
@@ -104,13 +106,10 @@ that probe could not exercise at ss, now executes at ss as well.
   `d8 total = T = 1 ns`, VCTRL lands near 0.9 V at tt and near 0.78 V at ff, and at ss `d8` never reaches 1 ns
   (minimum 1205.9 ps at 1.08 V; no output edge at or below about 0.6 V). The candidate cells are in
   `sim/delay-sizing/results/20261114T071858Z-full/` (`record.md`, 1 GHz / ss): variant a brackets `d8 = 1 ns`
-  between 1359.2 ps at 0.70 V and 959.9 ps at 0.80 V (interpolated in-lock VCTRL about 0.79 V, inside the
-  sensor's range), and variant b between 1042.4 ps at 0.80 V and 976.6 ps at 0.90 V (about 0.86 V, at or just
-  above the ~0.85 V ceiling). Those VCTRL values are interpolated on 100 mV grids,
-  not measured. Where the in-lock VCTRL is at or above about 0.85 V the sensor cannot flag movement and `STILL`
-  high is not "VCTRL is quiet": that is the silent direction, `LOCK` can assert with row 12's control-voltage
-  clause unenforced. Locating the threshold over the loop's actual control window is the loop-level bench's and
-  #41's job, tracked by #276; this record does not claim it.
+  between 1359.2 ps at 0.70 V and 959.9 ps at 0.80 V (about 0.79 V), and variant b between
+  1042.4 ps at 0.80 V and 976.6 ps at 0.90 V (about 0.86 V). These linear interpolations on
+  100 mV grids suggest biases for the #276 step probe. Locating the closed-loop VCTRL requires
+  a loop-level bench.
 - No other supply, temperature or process point, no mismatch and no Monte Carlo (#41).
 
 ## Cost and what is not shown
@@ -127,13 +126,14 @@ that probe could not exercise at ss, now executes at ss as well.
   leaves `STILL` high while VCTRL moves more than the row-12 predicate's 5 mV p-p, so `LOCK` can assert with the
   control-voltage clause violated: **silent, and a row-12 violation**. That upward direction is the unsafe one
   being deferred.
-  The step test brackets the threshold only at 3 mV (held) and 5 mV (dropped); it is somewhere in
-  between at each corner, not located.
-- The ±5 mV step test is on the instantaneous follower input against the low-pass. A slow VCTRL drift
-  below the low-pass corner is attenuated and may not flag; this is the previous limitation, unchanged. With
-  τ ≈ 10 ns the sensor sees only slope × τ: a 5 mV ramp over 64 ns lags by about 0.8 mV, below the 3–5 mV
-  bracket, and is not flagged. The sensor is therefore **looser** than 5 mV p-p over 64 cycles on a slow ramp,
-  the unsafe direction: `STILL` can stay high while row 12's control-voltage clause is violated.
+  The committed 3–5 mV bracket applies at 0.600 V. At higher tested biases the reviewer observed
+  increased sensitivity to a 3 mV step. #276 tracks both polarities and the downstream response
+  when `STILL` sits between the rails.
+- **Slow ramps.** At 1 GHz the predicate window spans 64 ns. A 5 mV ramp over that window
+  produces an estimated input-referred lag of only 0.78 mV (slope × the 10 ns time constant).
+  This is below the 0.600 V fast-step bracket. The sensor can therefore report quiet while VCTRL
+  violates the peak-to-peak criterion. #320 tracks a transient test of this prediction and the
+  resulting `LOCK` release timing.
 - The tt smoke gates are unchanged. `t_fall1` is 1.1 ns above its lower gate edge, as it was in the previous tt
   record (both 5.211e-7 s), so that gate's margin is thin independent of this change.
 
@@ -144,6 +144,12 @@ that probe could not exercise at ss, now executes at ss as well.
   across that 0.7 µm range, and the step threshold diverged by corner — at 3.75 µm ss flagged at 10 mV
   while tt and ff did not flag at 10 mV. A width retune moves the failure, it does not make the corners
   agree. Rejected.
+- **Per-part trim code set at test.** The gf180-pll lock detector compensates process spread by
+  selecting a static code for each part. Applying that approach here would require a way to
+  measure the movement threshold during test and supply the selected code to `vmov_cmp`.
+  The four-pin cell has no trim input. The replica stage fits that interface and restores the
+  quiet state at the three diagnostic corners. #41's mismatch and PVT results will show whether
+  the residual spread warrants adding trim. [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-014-lock-detector-window-trim-mechanism.md) and [DR-022](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-022-lock-detector-trim-execution-on-silicon.md)
 - **Skew the inverter**: still reads the OTA output against a trip that does not track the OTA's own rest point.
 - **Clocked or switched-capacitor offset cancellation**: changes the four-pin interface and adds a clock to
   a block that has none; revisit only if #41's Monte Carlo grade requires it.
@@ -153,7 +159,9 @@ that probe could not exercise at ss, now executes at ss as well.
 ## Follow-ups
 
 - #41: grade the threshold over the full PVT grid and Monte Carlo; the power increase belongs in the same pass.
-- #276: locate the movement threshold over the loop's actual control window (see Operating range).
+- #276 tracks how the positive and negative step thresholds vary with VCTRL across candidate
+  in-lock biases. Record intermediate `STILL` levels and how `nand3_lv` (`XGN`) reads them.
+- #320 tracks slow VCTRL ramps against the 64-cycle peak-to-peak criterion and row 12's release timing.
 - #230: the `sa`/`sb` outputs are analog mid-rail levels (`sa` minimum 0.706 / 0.601 / 0.793 V at tt / ss / ff,
   about 56 % of the rail at ss) read by a `nand2_lv` whose trip is in a different sizing family and is **not
   measured**. The claim above that trip and rest point move together holds for the OTA to sense-stage interface

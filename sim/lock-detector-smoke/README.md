@@ -81,10 +81,36 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   ngspice does not finish the 800 ns transient inside the request's 900 s timeout, so `run.sh`, which forces
   `--backend local`, was not used; the request is byte-identical): **PASS**, all five gates.
 - `results/20261124T023824Z-probe/` -- the #145 two-unit ss/tt probe, request byte-identical: `LOCK` rises / falls / reacquires
-  at 356.95 / 521.42 / 711.95 ns at ss and 353.08 / 521.10 / 710.08 ns at tt.
+  at 356.95 / 521.42 / 711.95 ns at ss and 353.08 / 521.10 / 710.08 ns at tt. The envelope records
+  the three crossings per corner. The individual times come from the run's uncommitted raw traces.
 - `results/20261124T025009Z-dcprobe/` -- the quiet-input DC sweep at tt/ss/ff: `STILL` high over the whole 0-1.32 V.
+  The DC record's inference of a 0.85 V input cutoff was superseded by review transients.
+  At each of 0.800, 0.900, 1.000 and 1.100 V, ±5 mV steps pulled `STILL` near ground at all three
+  corners. Decision 0019 records the bias dependence seen at 3 mV. [EE review, rows 5–7](https://github.com/2AMLogic/sg13g2-dll/pull/229#issuecomment-7320935555)
+
   `results/20261124T023824Z-dcprobe/` is its first, errored submission (the `WHEN` transition cards found no transition)
   and is kept as evidence of that.
 - `results/20261124T024845Z-stepprobe/` -- VCTRL steps of +/-3, 5, 8 mV at tt/ss/ff, all at VCTRL = 0.600 V: held at 3 mV, dropped at 5 mV.
 
 All are probes at the reduced-set corner points, not graded results (#41). Simulated, never measured.
+
+### Replaying the tt smoke result on the batch fleet
+
+The original smoke run used the batch fleet after local attempts failed to finish. To reproduce the batch submission from the
+repository root, use the pinned PDK and OSDI installation described in `sim/README.md` and a
+fleet-enabled `klt`. This stages the request with the local model paths and uses the archived deck.
+
+```bash
+(
+  set -e
+  source sim/harness/preflight.sh
+  sim_preflight
+  bench=sim/lock-detector-smoke
+  out="$bench/results/$(date -u +%Y%m%dT%H%M%SZ)-smoke"
+  sim_stage_inputs "$bench" "$out" requests
+  cp "$bench/results/20261124T023824Z-smoke/decks/ld_1GHz.spice" "$out/decks/"
+  rc=0
+  sim_submit "$out" ld "$out/requests/ld.request.json" --backend batch --wait-for-capacity 600 || rc=$?
+  python3 -I sim/harness/smoke_summarize.py "$out" "$rc" lock-detector-smoke ld
+)
+```

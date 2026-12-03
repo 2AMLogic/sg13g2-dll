@@ -322,23 +322,19 @@ same absolute times.
   (decision 0019) sets the quiet-state current margin by the 1.6 µm : 2 µm sense/replica width ratio (the
   millivolt threshold also depends on OTA gm and output conductance, so the ratio does not set it); the step probe
   `sim/lock-detector-smoke/results/20261124T024845Z-stepprobe/` brackets it between 3 mV (held) and 5 mV (dropped)
-  at tt, ss and ff, **at VCTRL = 0.600 V only** (every step measurement is at that one point; the threshold
-  depends on OTA gm and output conductance, which move with VCTRL), not located finer. Random mismatch (not
-  simulated) is not known to be narrower than that window; #41's Monte Carlo grade decides, and the unsafe side
-  of the spread is **upward**: a threshold above 5 mV leaves `STILL` high while the predicate's control-voltage
-  clause is violated, so `LOCK` can assert silently (a threshold below 3 mV only makes `LOCK` fail or chatter,
-  visibly). The quiet-state `STILL` holds across 0–0.85 V (DC sweep); that is not a movement threshold.
-  Valid only for VCTRL below roughly 0.85 V (the follower outputs must stay
-  under the PMOS pair's input range); above that the pair is off and `STILL` stays high, which says nothing about
-  movement. 0.600 V is the bench's ideal-source stimulus, not a measured in-lock VCTRL, and no closed-loop
-  VCTRL evidence is committed. The older two-stage delay-sanity run
-  (`sim/delay-sanity/results/20261105T080322Z/`, line 88 above; falsified at 1 GHz / ss, decision 0010) puts
-  `d8 = T` near 0.9 V at tt and 0.78 V at ff and out of reach at ss. On the candidate cells
-  (`sim/delay-sizing/results/20261114T071858Z-full/`, 1 GHz / ss) it is about 0.79 V for variant a and about
-  0.86 V for variant b. All are interpolated on 100 mV grids from ideal-source, reduced-corner sweeps, not
-  measured, so the in-lock VCTRL can sit at or above the 0.85 V ceiling, where `STILL` high is not "VCTRL
-  is quiet" (the silent direction). Locating the threshold over the actual control window is #276 / #41; the
-  `nand2_lv` trip reading `sa`/`sb` is unmeasured and tracked by #230.
+  at tt, ss and ff at VCTRL = 0.600 V. The quiet-input DC sweep holds `STILL` high over
+  0–1.32 V. In a separate review simulation, ±5 mV steps pulled `STILL` near ground at each
+  of 0.800, 0.900, 1.000 and 1.100 V at all three corners. At tt and ff, 3 mV steps produced
+  larger swings at higher biases. For example, `STILL` reached 38% of VDD at tt / 0.900 V.
+  #276 tracks threshold drift and how the `XGN` NAND interprets intermediate levels. A low
+  read on sub-criterion movement can delay `LOCK` or make it chatter. #230 tracks the separate
+  `sa`/`sb` margin into `nand2_lv`. Mismatch still needs simulation (#41). A threshold above
+  5 mV could leave `LOCK` asserted during excess movement. [EE review, rows 5–7](https://github.com/2AMLogic/sg13g2-dll/pull/229#issuecomment-7320935555)
+- **Candidate in-lock VCTRL.** The smoke bench drives 0.600 V with an ideal source. The older
+  two-stage line (`sim/delay-sanity/results/20261105T080322Z/`) reaches `d8 = T` near 0.9 V
+  at tt and 0.78 V at ff and misses 1 GHz at ss. For candidate cells at ss, the corresponding
+  estimates are 0.79 V (variant a) and 0.86 V (variant b) on the 100 mV grid in
+  `sim/delay-sizing/results/20261114T071858Z-full/`. The closed-loop VCTRL remains to be established.
 - **ss / 1.080 V / 125 °C: the block never sets LOCK (issue #145 probe,
   `sim/lock-detector-smoke/results/20261115T185846Z-probe/`).** The VCTRL
   movement sensor `vmov_cmp` never asserts `still` at ss (raw flat at ~0 V for
@@ -388,10 +384,10 @@ same absolute times.
   the real delay line, PFD and charge pump (stimulus is ideal); noise or
   metastability of `s1`/`s2` near the window edge; the 64-cycle p-p definition
   of the predicate. The low-pass (τ ≈ 10 ns) tracks a slow drift, so the sensor sees only the
-  lag, slope × τ: a 5 mV ramp over 64 ns lags by about 0.8 mV, below the 3–5 mV bracket, and is not
-  flagged. The sensor is therefore **looser** than 5 mV p-p over 64 cycles on a slow ramp (an
+  lag, slope × τ. For a 5 mV ramp over 64 ns at 1 GHz, the estimated lag is 0.78 mV, below the
+  3–5 mV fast-step bracket at 0.600 V. The sensor is therefore **looser** than 5 mV p-p over 64 cycles on a slow ramp (an
   unsafe direction: STILL can stay high while the predicate's control-voltage clause is violated),
   and a spike much shorter than τ is attenuated, so it is looser there too. It is stricter only for
-  fast steps the low-pass passes in full.
+  fast steps the low-pass passes in full. #320 tracks the slow-ramp transient and the resulting `LOCK` timing.
 - Loading: the sensor adds two follower gates on VCTRL (no DC load); power of the
   always-on OTAs is not in the budget yet.

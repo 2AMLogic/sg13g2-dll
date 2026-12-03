@@ -289,9 +289,10 @@ for i in range(5):
     c.res(f"RL{i + 1}", "0.5u", "8u", "vsb0" if i == 0 else f"lp{i}", "vsb" if i == 4 else f"lp{i + 1}")
 c.cap("CL", "20u", "20u", "vsb", "VSS")
 # The follower outputs sit about one NMOS Vgs below VCTRL, so the comparators use
-# PMOS input pairs (valid while VCTRL is below roughly 0.85 V; above that the pair
-# turns off and STILL is not meaningful). Each OTA is a balanced pair (4 um / 4 um):
-# its output oa/ob rests at the mirror-diode node da/db when the inputs are equal.
+# PMOS input pairs. The movement threshold depends on VCTRL. Review transients
+# flagged +/-5 mV at tested biases through 1.100 V (decision 0019).
+# Each OTA has a balanced pair (4 um / 4 um). Its output oa/ob rests at the
+# mirror-diode node da/db when the inputs are equal.
 # The deliberate threshold is NOT a width trim of the pair and NOT the trip of a
 # following inverter (issue #196: at ss the OTA output sat a few mV above the
 # inverter trip for any input, so STILL never asserted). Each output instead drives
