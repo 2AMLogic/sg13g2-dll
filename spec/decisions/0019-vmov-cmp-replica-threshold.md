@@ -17,15 +17,15 @@ The #189 settled DC sweep (`vmov_cmp` alone, equal OTA inputs, reduced-set corne
 `STILL = 1` quiet window of the committed sensor as `[0, 0.4774)` V at ss / 1.080 V / 125 °C,
 `[0, 0.6125)` V at tt and `[0, 0.8523)` V at ff. The smoke stimulus sits at `VCTRL = 0.600 V`
 (ripple band 0.585–0.615 V), so it is outside the window at ss and 12.5 mV inside the edge at tt.
-At ss both OTA outputs rested at 0.580 V, a few mV above the trip of the `inv_lv` that follows
-each of them, so `STILL` could not assert whatever the ripple did.
+At a quiet 0.600 V at ss, both OTA outputs rested at 0.580 V, above the trip of their
+`inv_lv` readers, and `STILL` stayed low.
 
 In each OTA the PMOS input transistor on the diode-loaded branch (`XMA1` or `XMB1`) was
 3.59 µm wide. Its partner (`XMA2` or `XMB2`) was 4.00 µm wide, a **0.41 µm** difference.
 The NMOS diode-connected mirror loads (`XMLA1` and `XMLB1`) were each 1 µm wide.
-The earlier sizing experiment reported a change from never flagging to always flagging
-over about **0.1 µm** of input-device width. That sensitivity and the minimum inverter's
-corner-dependent trip left little quiet-state margin at tt and none at ss.
+The pre-change design notes reported a change from never flagging to always flagging
+over about **0.1 µm** of input-device width in an exploratory sizing experiment.
+The archived DC sweep used the 3.59 µm trim throughout.
 
 ## Decision
 
@@ -143,11 +143,14 @@ in-lock biases and observing the consuming logic. [SG13G2 PLL DR-006](https://gi
 
 ## Alternatives considered
 
-- **Re-trim the width** (3.3–4.0 µm for the PMOS input device on the diode-loaded branch). Exploratory, single-corner, local
-  ngspice runs in a scratch directory, not committed evidence: the quiet OTA output moved by about 0.2 V
-  across that 0.7 µm range, and the step threshold diverged by corner — at 3.75 µm ss flagged at 10 mV
-  while tt and ff did not flag at 10 mV. A width retune moves the failure, it does not make the corners
-  agree. Rejected.
+- **Re-trim the PMOS input pair.** At the 0.600 V smoke bias, the archived 3.59/4.00 µm
+  pair held `STILL` low even at rest at ss. We chose the replica reader because it held
+  `STILL` high at rest and distinguished ±3 mV from ±5 mV fast steps at that bias at tt, ss and ff.
+  [Baseline DC sweep](../../sim/lock-detector-smoke/results/20261121T004307Z-dcprobe/record.md),
+  [replica DC sweep](../../sim/lock-detector-smoke/results/20261124T025009Z-dcprobe/record.md)
+  and [step probe](../../sim/lock-detector-smoke/results/20261124T024845Z-stepprobe/record.md).
+  The 3.3–4.0 µm sweep and the 3.75 µm trial were exploratory scratch runs.
+  Whether a different trim could meet the same tests remains open.
 - **Per-part trim code set at test.** The gf180-pll lock detector compensates process spread by
   selecting a static code for each part. Applying that approach here would require a way to
   measure the movement threshold during test and supply the selected code to `vmov_cmp`.

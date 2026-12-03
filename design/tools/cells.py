@@ -276,9 +276,10 @@ c.sub("XMSK", "refmask", REF="REF", RSTB="RSTB", REFM="REFM", VDD="VDD", VSS="VS
 #
 # vmov_cmp: VCTRL ripple sensor. Two matched NMOS source followers copy VCTRL; one copy
 # goes through an R-C low-pass (R 5 x 4.2 kohm rppd, C 20 um x 20 um MIM, tau ~ 10 ns),
-# so the other copy minus the low-passed copy is the movement of VCTRL. Two OTAs, one
-# per sign, each followed by a replica-referenced threshold stage so the flag only drops
-# when the difference exceeds the threshold (held at 3 mV, dropped at 5 mV on VCTRL, tt/ss/ff, simulated at VCTRL = 0.600 V only; decision 0019). STILL = 1 when neither OTA has flipped.
+# so a fast VCTRL step creates a difference between the two copies. Two OTAs sense
+# opposite signs of that difference. STILL is high when both reader flags are high.
+# In the fast-step simulation at VCTRL = 0.600 V, STILL held high for +/-3 mV
+# and dropped for +/-5 mV at tt, ss and ff (decision 0019).
 c = add(Cell("vmov_cmp", "VCTRL:i:l STILL:o:r VDD:io:t VSS:io:b",
              "VCTRL movement sensor: STILL = 1 while |VCTRL - lowpass(VCTRL)| is below the replica-referenced threshold"))
 c.mos("MFA", "n", "2u", "1u", D="VDD", G="VCTRL", S="vsa", B="VSS")
@@ -293,18 +294,19 @@ c.cap("CL", "20u", "20u", "vsb", "VSS")
 # Issue #276 tracks the response at candidate in-lock biases.
 # Each OTA has a balanced pair (4 um / 4 um). Its output oa/ob rests at the
 # mirror-diode node da/db when the inputs are equal.
-# The deliberate threshold is NOT a width trim of the pair and NOT the trip of a
-# following inverter (issue #196: at ss the OTA output sat a few mV above the
-# inverter trip for any input, so STILL never asserted). Each output instead drives
-# a replica-referenced stage: MQNxS (gate = OTA output) against a replica MQNxR
-# (gate = the same OTA's mirror-diode node), both loaded by a PMOS mirror of the
-# replica branch (MQPxR diode, MQPxS mirror). As the OTA output rises the sense
-# NMOS pulls its flag down. At equal gate and drain biases the sense-to-replica
+# With the old width trim at ss, both OTA outputs sat above the inverter trip
+# at the 0.600 V smoke bias, holding STILL low. The old lower quiet window
+# extended from 0 V to the 0.4774 V crossing (#189).
+# In each replica reader, the OTA output drives the sense NMOS (MQNxS) and the
+# same OTA's mirror-diode node drives the replica NMOS (MQNxR). A PMOS mirror
+# copies the replica branch current to the sense branch (MQPxR diode, MQPxS
+# mirror). As the OTA output rises, the sense NMOS pulls its flag down.
+# At equal gate and drain biases the sense-to-replica
 # NMOS current ratio is about 1.6/2 = 0.8. Their drains sit at different voltages
 # in the circuit, so output conductance affects the actual current ratio. Follower
 # gain, OTA gm and the following gate also affect the VCTRL step that trips STILL.
 # sa/sb are active-high stillness flags. Decision 0019.
-# OTA A: out high when vsa < vsb - offset
+# As vsa falls relative to vsb, oa rises. The A reader pulls sa low at its trip.
 c.mos("MTA", "p", "1.5u", "1u", D="tla", G="VSS", S="VDD", B="VDD")
 c.mos("MA1", "p", "4u", "1u", D="da", G="vsb", S="tla", B="VDD")
 c.mos("MA2", "p", "4u", "1u", D="oa", G="vsa", S="tla", B="VDD")
@@ -314,7 +316,7 @@ c.mos("MQPAR", "p", "2u", "1u", D="ra", G="ra", S="VDD", B="VDD")
 c.mos("MQNAR", "n", "2u", "0.5u", D="ra", G="da", S="VSS", B="VSS")
 c.mos("MQPAS", "p", "2u", "1u", D="sa", G="ra", S="VDD", B="VDD")
 c.mos("MQNAS", "n", "1.6u", "0.5u", D="sa", G="oa", S="VSS", B="VSS")
-# OTA B: out high when vsb > vsa + offset
+# As vsb falls relative to vsa, ob rises. The B reader pulls sb low at its trip.
 c.mos("MTB", "p", "1.5u", "1u", D="tlb", G="VSS", S="VDD", B="VDD")
 c.mos("MB1", "p", "4u", "1u", D="db", G="vsa", S="tlb", B="VDD")
 c.mos("MB2", "p", "4u", "1u", D="ob", G="vsb", S="tlb", B="VDD")
