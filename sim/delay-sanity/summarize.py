@@ -6,7 +6,7 @@ Exit 1 if an envelope is missing/errored, a corner has a diagnostic, or the
 tap-step range at any (freq, corner) does not cover T/8 (the gap is recorded
 either way). Per-tap spacing = d_k - d_(k-1) (d_0 = 0: T0 is the reference).
 """
-import json, os, sys
+import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "harness"))
@@ -32,7 +32,7 @@ def main(out):
         for c in CORNERS:
             p = os.path.join(out, f"{fname}_{c}.envelope.json")
             try:
-                env = json.load(open(p))
+                env = evidence.load(p)
             except OSError:
                 bad.append(f"{p}: missing"); continue
             if "error" in env:

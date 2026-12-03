@@ -19,16 +19,12 @@ ROOT = os.path.dirname(SIM)
 sys.path.insert(0, HARNESS)
 
 import dllbench  # noqa: E402
+import evidence  # noqa: E402
 
 BENCHES = ("phase", "lock-time", "false-lock", "power")
 DUT = os.path.join(SIM, "standin", "dut.json")
 # Lock times are seconds; the default 7-place tolerance would admit a whole 16 ns sample step.
 TIME_DELTA = 1e-15
-
-
-def jload(path):
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh)
 
 
 def probe_of(axis):
@@ -62,14 +58,14 @@ def ic_envelope(corners):
 
 class Inventory(unittest.TestCase):
     def test_every_spec_row_is_mapped(self):
-        rows = jload(os.path.join(SIM, "bench-rows.json"))["rows"]
+        rows = evidence.load(os.path.join(SIM, "bench-rows.json"))["rows"]
         self.assertEqual(sorted(int(k) for k in rows), dllbench.spec_rows())
         self.assertEqual(len(dllbench.spec_rows()), 12)
 
     def test_mapped_benches_exist_and_are_listed(self):
-        inv = jload(os.path.join(SIM, "inventory.json"))
+        inv = evidence.load(os.path.join(SIM, "inventory.json"))
         listed = set(inv["testbenches"])
-        for row, ent in jload(os.path.join(SIM, "bench-rows.json"))["rows"].items():
+        for row, ent in evidence.load(os.path.join(SIM, "bench-rows.json"))["rows"].items():
             if ent["status"] == "not-a-bench":
                 continue
             self.assertTrue(os.path.isdir(os.path.join(ROOT, ent["bench"])), row)
@@ -77,7 +73,7 @@ class Inventory(unittest.TestCase):
             self.assertIn(f"{ent['bench']}/run.sh", listed, row)
 
     def test_inventory_schema_and_files(self):
-        inv = jload(os.path.join(SIM, "inventory.json"))
+        inv = evidence.load(os.path.join(SIM, "inventory.json"))
         self.assertEqual(set(inv), {"schema_version", "kind", "t1_item", "description", "testbenches", "cold_start", "pins"})
         self.assertEqual((inv["schema_version"], inv["kind"], inv["t1_item"]), (1, "t1-attestation-inventory", 9))
         self.assertEqual(len(inv["testbenches"]), len(set(inv["testbenches"])))
@@ -89,7 +85,7 @@ class Inventory(unittest.TestCase):
         self.assertIn("revision", inv["pins"]["pdk"])
 
     def test_blocked_row_is_marked_not_attestable(self):
-        row6 = jload(os.path.join(SIM, "bench-rows.json"))["rows"]["6"]
+        row6 = evidence.load(os.path.join(SIM, "bench-rows.json"))["rows"]["6"]
         self.assertEqual(row6["status"], "blocked")
 
     def test_jitter_placeholder_refuses_and_names_the_missing_deck(self):
@@ -109,7 +105,7 @@ class Inventory(unittest.TestCase):
         self.assertNotIn("no decision record", p.stderr)
 
     def test_standin_is_flagged(self):
-        dut = jload(DUT)
+        dut = evidence.load(DUT)
         self.assertTrue(dut["stand_in"])
         self.assertFalse(dut["supply_current"])
         # Every descriptor key must drive behaviour; `attestable` drove none
@@ -121,7 +117,7 @@ class Inventory(unittest.TestCase):
 
 class Structure(unittest.TestCase):
     def test_eight_output_taps_and_a_reference(self):
-        ports = jload(DUT)["ports"]
+        ports = evidence.load(DUT)["ports"]
         taps = [p for p in ports if re.fullmatch(r"tap\d", p)]
         self.assertEqual(taps, [f"tap{k}" for k in range(9)])  # 8 outputs + reference tap8
         with open(os.path.join(SIM, "standin", "dll_standin.spice"), encoding="utf-8") as fh:
@@ -129,10 +125,19 @@ class Structure(unittest.TestCase):
         self.assertEqual(subckt.split()[2:], ports)
 
 
+class Loader(unittest.TestCase):
+    def test_bench_json_reads_go_through_evidence_load(self):
+        """dllbench keeps no private JSON loader, a byte-for-byte copy of
+        evidence.load (issue #283): bench.json, the DUT descriptor, manifests,
+        request files and envelopes all read through evidence.load. The Build,
+        PowerVerdict and LockRows tests drive every one of those reads."""
+        self.assertFalse(hasattr(dllbench, "load"))
+
+
 def powered_dut(tmpdir, **over):
     """A copy of the stand-in descriptor with keys overridden, beside a copy of
     its netlist so build() can find it."""
-    dut = jload(DUT)
+    dut = evidence.load(DUT)
     dut.update(over)
     shutil.copy(os.path.join(SIM, "standin", dut["netlist"]), os.path.join(tmpdir, dut["netlist"]))
     path = os.path.join(tmpdir, "dut.json")
@@ -159,19 +164,19 @@ class Build(unittest.TestCase):
         return out
 
     def pavg_limits(self, out, tag="f100"):
-        req = jload(os.path.join(out, "requests", f"{tag}.request.json"))
+        req = evidence.load(os.path.join(out, "requests", f"{tag}.request.json"))
         return next(m for m in req["measurements"] if m["name"] == "pavg").get("limits")
 
     def test_power_limit_is_withheld_when_the_dut_draws_no_supply_current(self):
         out = self.build("power")  # the stand-in: supply_current false
         self.assertIsNone(self.pavg_limits(out))
-        self.assertFalse(jload(os.path.join(out, "manifest.json"))["supply_current"])
+        self.assertFalse(evidence.load(os.path.join(out, "manifest.json"))["supply_current"])
 
     def test_power_limit_is_attached_when_the_dut_draws_supply_current(self):
         d = scratch_dir(self)
         out = self.build("power", dut=powered_dut(d, supply_current=True))
         self.assertEqual(self.pavg_limits(out), {"max": 5.0})
-        self.assertTrue(jload(os.path.join(out, "manifest.json"))["supply_current"])
+        self.assertTrue(evidence.load(os.path.join(out, "manifest.json"))["supply_current"])
 
     def test_withholding_the_power_limit_keeps_the_structural_check_green(self):
         # check() requires every request to carry at least one limit; the
@@ -185,14 +190,14 @@ class Build(unittest.TestCase):
 
     def test_false_lock_grid_is_five_frequencies_nine_states_45_corners(self):
         out = self.build("false-lock")
-        man = jload(os.path.join(out, "manifest.json"))
+        man = evidence.load(os.path.join(out, "manifest.json"))
         self.assertEqual([r["tag"] for r in man["requests"]], ["f080", "f090", "f100", "f110", "f120"])
-        req = jload(os.path.join(out, "requests", "f100.request.json"))
+        req = evidence.load(os.path.join(out, "requests", "f100.request.json"))
         self.assertEqual(len(req["corners"]["supply_v"]["vic"]), 3 * 9)
         self.assertEqual(len(req["corners"]["process"]) * len(req["corners"]["temperature_c"]) * 27, 405)
 
     def test_start_state_4_tracks_frequency(self):
-        dut = jload(DUT)
+        dut = evidence.load(DUT)
         a = dllbench.state_axes("s4b_one_and_half_T", 1e-9, dut)["vic"]
         b = dllbench.state_axes("s4b_one_and_half_T", 1 / 0.8e9, dut)["vic"]
         self.assertLess(a, b)
@@ -200,7 +205,7 @@ class Build(unittest.TestCase):
 
     def test_tolerance_and_period_reach_the_limits(self):
         out = self.build("phase", f0=5e8, tol=0.05)
-        req = jload(os.path.join(out, "requests", "f100.request.json"))
+        req = evidence.load(os.path.join(out, "requests", "f100.request.json"))
         lim = {m["name"]: m.get("limits") for m in req["measurements"]}
         self.assertEqual(lim["perr"], {"max": 0.05})
         self.assertEqual(lim["vcpp"], {"max": 5e-3})
@@ -227,7 +232,7 @@ class Build(unittest.TestCase):
         out = self.build("phase", osdi_dir=osdi)
         models = ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi")
         for rel in ("base/f100.base.request.json", "requests/f100.request.json"):
-            req = jload(os.path.join(out, rel))  # raises on invalid JSON
+            req = evidence.load(os.path.join(out, rel))  # raises on invalid JSON
             self.assertEqual(req["options"]["osdi_preload"], [f"{osdi}/{m}" for m in models], rel)
             self.assertTrue(all(osdi not in c for c in req["_comment"]), rel)
             self.assertNotIn("is substituted by run.sh", " ".join(req["_comment"]), rel)
@@ -235,10 +240,10 @@ class Build(unittest.TestCase):
     def test_manifest_and_request_carry_the_column_run(self):
         for f0, run in ((5e8, 10e-6), (1e9, 2e-6)):
             out = self.build("lock-time", f0=f0)
-            man = jload(os.path.join(out, "manifest.json"))
+            man = evidence.load(os.path.join(out, "manifest.json"))
             self.assertAlmostEqual(man["run_s"], run)
             for r in man["requests"]:  # every frequency of the sweep uses the column's run
-                req = jload(os.path.join(out, "requests", r["tag"] + ".request.json"))
+                req = evidence.load(os.path.join(out, "requests", r["tag"] + ".request.json"))
                 self.assertAlmostEqual(float(req["analysis"]["args"].split()[1]), run)
                 self.assertEqual(r["window"]["j_end"], dllbench.window_end(r["period_s"], run))
                 self.assertLessEqual((r["window"]["j_end"] + 1) * r["period_s"], run)
@@ -267,21 +272,15 @@ class PowerVerdict(unittest.TestCase):
         out = os.path.join(d, "o")
         dut = powered_dut(d, **dut_over) if dut_over else DUT
         dllbench.build(os.path.join(SIM, "power"), out, dut, 1e9, 0.02, 5.0, "/osdi")
-        man = jload(os.path.join(out, "manifest.json"))
-        req = man["requests"][0]
-        st = req["states"][0]
-        meas = [{"name": "perr", "value": 0.001}, {"name": "vcpp", "value": 1e-6},
-                {"name": "d8_64", "value": req["period_s"]},
-                {"name": "rail_hi", "value": 0.3}, {"name": "rail_lo", "value": 0.4},
-                {"name": "lock_end", "value": 1.0}, {"name": "pavg", "value": 0.0},
-                {"name": "ic_seen", "value": st["ic"]["vic"]},
-                {"name": "tclk_edge", "value": max(st["ic"]["vtclk"], 0.0) * 1e-9}]
-        meas += [{"name": f"{a}_seen", "value": st["ic"][a]} for a in dllbench.AXES[1:]]
         if envelope:
+            man = evidence.load(os.path.join(out, "manifest.json"))
+            req = man["requests"][0]
+            st = req["states"][0]
+            corner = dict(ic_corner("tt_27_1v20", st, perr=0.001, d8_64=req["period_s"], pavg=0.0),
+                          status="pass")
             env = {"status": "pass", "passed": 1, "corner_count": 1, "failed": 0, "errored": 0,
                    "environment": {"engine": "ngspice", "engine_version": "44"},
-                   "corners": [{"corner_id": "tt_27_1v20", "status": "pass",
-                                "supply_v": dict(st["ic"], Vdd=1.2), "measurements": meas}]}
+                   "corners": [corner]}
             env.update(env_over or {})
             with open(os.path.join(out, f"{req['tag']}.envelope.json"), "w", encoding="utf-8") as fh:
                 json.dump(env, fh)
@@ -372,7 +371,7 @@ class PowerVerdict(unittest.TestCase):
     def test_an_envelope_error_key_exits_1_as_a_fault(self):
         """A top-level `error` key (klt failed before reporting) is a fault:
         exit 1 with the message, and no row-result wording in the record."""
-        verdict, status, text = self.graded_record(
+        _, status, text = self.graded_record(
             env_over={"error": {"code": "batch_no_capacity", "message": "no capacity"}},
             supply_current=True, full=True)
         self.assertEqual(status, 1)
@@ -401,11 +400,43 @@ class PowerVerdict(unittest.TestCase):
         status token would be "error"), but the counts are graded
         defensively: an errored corner is a fault and must win over the
         failed count -> exit 1, never the row-result exit."""
-        verdict, status, text = self.graded_record(
+        _, status, text = self.graded_record(
             env_over={"status": "fail", "failed": 1, "errored": 1, "passed": 0},
             supply_current=True, full=True)
         self.assertEqual(status, 1)
         self.assertNotIn("a result, not a harness fault", text)
+
+    def test_envelope_environment_is_recorded_through_environment_lines(self):
+        """The envelope section is evidence.environment_lines' spelling (issue
+        #283). The synthetic envelope records no backend, so the record says
+        `unrecorded`, never the `None` the old inline formatter in
+        evidence.render() wrote into this append-only file, and the table and
+        the verdict are each separated from it by exactly one blank line."""
+        _, _, text = self.graded_record(full=True)
+        self.assertIn("| 1 | 0 | - | 0 |\n\n## f100.envelope.json (corners)\n"
+                      "- status: pass; corners: 1/1 pass\n"
+                      "- ngspice (as run): ngspice 44\n- backend: unrecorded\n\n## Verdict\n", text)
+        self.assertNotIn("None", text)
+        self.assertNotIn("- engine:", text)
+
+    def test_recorded_host_and_batch_metadata_reach_the_record(self):
+        remote = {"job_id": "klt-sim-1", "instance_type": "c7i.2xlarge", "ami_id": "ami-1234", "lifecycle": "spot"}
+        _, _, text = self.graded_record(full=True, env_over={
+            "environment": {"engine": "ngspice", "engine_version": "44", "engine_host": "worker",
+                            "backend": {"resolved": "batch", "requested": "batch"}, "remote": remote}})
+        self.assertIn("- ngspice (as run): ngspice 44; engine host: worker\n"
+                      f"- backend: batch\n- batch jobs: {{\"f100\": {json.dumps(remote)}}}\n\n## Verdict\n", text)
+
+    def test_no_envelope_leaves_one_blank_line_before_the_verdict(self):
+        """With every envelope missing, grade() used to splice the empty body
+        of a throwaway `# Envelope summary` render through a header slice and
+        left three blank lines before `## Verdict` (issue #283). The table
+        separator is now followed by exactly one."""
+        _, status, text = self.graded_record(envelope=False, full=True)
+        self.assertEqual(status, 1)
+        self.assertNotIn("\n\n\n", text)
+        self.assertIn("|---|---|---|---|---|---|---|---|---|---|\n\n## Verdict\n", text)
+        self.assertNotIn("Envelope summary", text)
 
 
 class Grading(unittest.TestCase):
@@ -534,7 +565,7 @@ class LockRows(unittest.TestCase):
         d = scratch_dir(self)
         out = os.path.join(d, "o")
         dllbench.build(os.path.join(SIM, bench), out, DUT, 1e9, 0.02, 5.0, "/osdi")
-        man = jload(os.path.join(out, "manifest.json"))
+        man = evidence.load(os.path.join(out, "manifest.json"))
         for req in man["requests"]:
             corners = []
             for i, st in enumerate(req["states"]):
@@ -632,6 +663,7 @@ class LockRows(unittest.TestCase):
         v = self.corner_vals({"period_s": self.T, "window": {"j_end": 320}}, lock_at=160, lock_rise=288)
         f = lambda vals, lt=1.6e-7: dllbench.lock_latency_ok(self.T, st, vals, 320, True, lt)
         self.assertTrue(f(v))
+        self.assertTrue(f(dict(v, ls_304=0.0), 160.5 * self.T))  # exact te == deadline
         self.assertIsNone(f(v, None))                      # no lock time
         w = dict(v)
         w.pop("ls_288")                                    # missing value at the deadline
@@ -672,15 +704,6 @@ class LockRows(unittest.TestCase):
         self.assertIn("- harness: PASS", text)
         self.assertEqual(self.end_of_run_line(text),
                          f"{self.END_OF_RUN}NOT all corners pass (40 {self.INCONSISTENT}, 5 {self.ABSENT}; a result, not a harness fault)")
-
-    def test_lock_latency_unit(self):
-        st = {"ref_ns": 0.0}
-        j_end = dllbench.window_end(self.T, dllbench.run_length(1e9))
-        req = {"window": {"j_end": j_end}, "period_s": self.T}
-        v = self.corner_vals(req, lock_at=160, lock_rise=288)
-        self.assertTrue(dllbench.lock_latency_ok(self.T, st, v, j_end, True, 160.5 * self.T))
-        self.assertFalse(dllbench.lock_latency_ok(self.T, st, v, j_end, False, None))
-        self.assertFalse(dllbench.lock_latency_ok(self.T, st, v, j_end, True, None))
 
     def test_the_graded_rows_come_from_the_saved_run_not_the_bench_directory(self):
         """One saved slow-lock run, graded with every bench directory (issue #252).
@@ -727,7 +750,7 @@ class HarnessArity(unittest.TestCase):
         start state, `states` to restrict which), grade it, return (rc, record)."""
         out = os.path.join(scratch_dir(self), "o")
         dllbench.build(os.path.join(SIM, bench), out, DUT, 1e9, 0.02, 5.0, "/osdi")
-        man = jload(os.path.join(out, "manifest.json"))
+        man = evidence.load(os.path.join(out, "manifest.json"))
         for req in man["requests"]:
             use = [st for st in req["states"] if states is None or st["name"] in states]
             self.assertTrue(use, f"{bench} declares none of {states}")
@@ -780,7 +803,7 @@ class HarnessArity(unittest.TestCase):
     def test_declared_arity_is_per_axis_not_the_state_count(self):
         out = os.path.join(scratch_dir(self), "o")
         dllbench.build(os.path.join(SIM, "false-lock"), out, DUT, 1e9, 0.02, 5.0, "/osdi")
-        req = jload(os.path.join(out, "manifest.json"))["requests"][0]
+        req = evidence.load(os.path.join(out, "manifest.json"))["requests"][0]
         self.assertEqual(len(req["states"]), 9)
         declared = {a: len({st["ic"][a] for st in req["states"]}) for a in dllbench.AXES}
         self.assertEqual(declared, {"vic": 6, "vton": 2, "vtdis": 2, "vtre": 2, "vtclk": 2})

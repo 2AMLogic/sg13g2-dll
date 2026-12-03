@@ -89,7 +89,7 @@ class MutationControls(unittest.TestCase):
 
     def _root_with_mutated_envelope(self, backend_value):
         """Copy one committed envelope into a temp tree with its backend replaced."""
-        names, _ = scan_backend_shape(SIM)
+        names = envelope_names(SIM)
         self.assertTrue(names, "need one committed envelope to mutate")
         with open(os.path.join(SIM, names[0])) as fh:
             envelope = json.load(fh)
