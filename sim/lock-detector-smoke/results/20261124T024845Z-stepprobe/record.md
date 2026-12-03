@@ -41,21 +41,22 @@ near the 5 mV criterion at every reduced-set corner?
 | −8 mV | −0.0001 | −0.0001 | −0.0001 |
 | +8 mV | −0.0002 | −0.0002 | −0.0001 |
 
-- At every corner `STILL` is untouched by ±3 mV steps (to within 0.1 mV at ss) and falls to under 1 % of the rail for ±5 mV steps;
-  the threshold, in VCTRL, is therefore between 3 and 5 mV at each corner (not located more finely). At ff the ±5 mV
-  minimum is 1.4–10.7 mV, higher than at tt/ss: ff's threshold sits closest to 5 mV, so it is the corner with the least
-  margin on the 5 mV side.
+- At all three corners and for both polarities, the 3 mV steps hold `STILL` within
+  0.11 mV of the rail and the 5 mV steps pull it below 1 % of the rail. This gives
+  the same 3–5 mV tested bracket at 0.600 V for each corner. The ff minima of
+  1.4–10.7 mV describe the transient output swing at the applied 5 mV steps.
+  Ranking input trip points within the bracket would require finer input steps
+  and a defined receiving-logic threshold.
 - `still_end_s01..s12` (the value 95 ns after each step) is the rail at all three corners and all twelve steps: the sensor recovers
   after every trip inside the 100 ns spacing, so no step's reading is contaminated by the previous one.
 - Comparison with the previous topology: its tt step test (quoted in the pre-change `design/tools/cells.py`) held
-  +4 mV / −5 mV and dropped at +5 mV / −8 mV, with one corner measured. This sensor measures the same bracket at three corners and
-  its tt threshold is nearer 3–5 mV on both signs.
+  +4 mV / −5 mV and dropped at +5 mV / −8 mV, at one simulated corner. The revised sensor drops at 5 mV in both directions at each tested corner.
 
 ## What this does not show
 
-The threshold located finer than the 3 / 5 mV bracket; the threshold at any VCTRL other than 0.600 V (every step
-here departs from and returns to 0.600 V, and the threshold depends on OTA gm and output conductance, which move with
-VCTRL); ripple response beyond the 50 MHz of the smoke stimulus
-(that is `../20261124T023824Z-probe/`); mismatch or Monte Carlo (random mismatch is not known to be narrower than that
-window until #41 grades it; the unsafe side is a threshold above 5 mV, where `LOCK` can assert silently); any corner
-other than the three.
+The step sequence tests excursions about a 0.600 V baseline with 200 ps edges. The
+trip within the 3–5 mV interval, its variation with VCTRL (#276) and the shortest
+detectable pulse remain open. #323 tracks other PVT points and local mismatch,
+including the case where a threshold above 5 mV can leave `LOCK` asserted during
+excess movement. The separate [two-unit probe](../20261124T023824Z-probe/record.md)
+exercises 50 MHz ripple.

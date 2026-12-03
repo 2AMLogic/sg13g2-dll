@@ -278,7 +278,7 @@ c.sub("XMSK", "refmask", REF="REF", RSTB="RSTB", REFM="REFM", VDD="VDD", VSS="VS
 # goes through an R-C low-pass (R 5 x 4.2 kohm rppd, C 20 um x 20 um MIM, tau ~ 10 ns),
 # so the other copy minus the low-passed copy is the movement of VCTRL. Two OTAs, one
 # per sign, each followed by a replica-referenced threshold stage so the flag only drops
-# when the difference exceeds the threshold (held at 3 mV, dropped at 5 mV on VCTRL, tt/ss/ff, measured at VCTRL = 0.600 V only; decision 0019). STILL = 1 when neither OTA has flipped.
+# when the difference exceeds the threshold (held at 3 mV, dropped at 5 mV on VCTRL, tt/ss/ff, simulated at VCTRL = 0.600 V only; decision 0019). STILL = 1 when neither OTA has flipped.
 c = add(Cell("vmov_cmp", "VCTRL:i:l STILL:o:r VDD:io:t VSS:io:b",
              "VCTRL movement sensor: STILL = 1 while |VCTRL - lowpass(VCTRL)| is below the replica-referenced threshold"))
 c.mos("MFA", "n", "2u", "1u", D="VDD", G="VCTRL", S="vsa", B="VSS")
@@ -289,8 +289,8 @@ for i in range(5):
     c.res(f"RL{i + 1}", "0.5u", "8u", "vsb0" if i == 0 else f"lp{i}", "vsb" if i == 4 else f"lp{i + 1}")
 c.cap("CL", "20u", "20u", "vsb", "VSS")
 # The follower outputs sit about one NMOS Vgs below VCTRL, so the comparators use
-# PMOS input pairs. The movement threshold depends on VCTRL. Review transients
-# flagged +/-5 mV at tested biases through 1.100 V (decision 0019).
+# PMOS input pairs. The archived fast-step bracket applies at VCTRL = 0.600 V.
+# Issue #276 tracks the response at candidate in-lock biases.
 # Each OTA has a balanced pair (4 um / 4 um). Its output oa/ob rests at the
 # mirror-diode node da/db when the inputs are equal.
 # The deliberate threshold is NOT a width trim of the pair and NOT the trip of a
@@ -298,13 +298,12 @@ c.cap("CL", "20u", "20u", "vsb", "VSS")
 # inverter trip for any input, so STILL never asserted). Each output instead drives
 # a replica-referenced stage: MQNxS (gate = OTA output) against a replica MQNxR
 # (gate = the same OTA's mirror-diode node), both loaded by a PMOS mirror of the
-# replica branch (MQPxR diode, MQPxS mirror). The stage flips where its NMOS passes
-# the replica's current, i.e. where the OTA output has moved off the diode node by a
-# set amount, and both sides come from the same corner, so the flip tracks process,
-# supply and temperature. The width ratio MQNxS : MQNxR (1.6 u : 2 u, two same-L devices,
-# not a 0.1 um trim) sets the quiet-state current margin; it does not set the millivolt
-# threshold, which also depends on OTA gm and output conductance. sa/sb are active-high stillness
-# flags: high while the OTA output has not moved. Decision 0019.
+# replica branch (MQPxR diode, MQPxS mirror). As the OTA output rises the sense
+# NMOS pulls its flag down. At equal gate and drain biases the sense-to-replica
+# NMOS current ratio is about 1.6/2 = 0.8. Their drains sit at different voltages
+# in the circuit, so output conductance affects the actual current ratio. Follower
+# gain, OTA gm and the following gate also affect the VCTRL step that trips STILL.
+# sa/sb are active-high stillness flags. Decision 0019.
 # OTA A: out high when vsa < vsb - offset
 c.mos("MTA", "p", "1.5u", "1u", D="tla", G="VSS", S="VDD", B="VDD")
 c.mos("MA1", "p", "4u", "1u", D="da", G="vsb", S="tla", B="VDD")

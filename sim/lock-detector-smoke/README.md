@@ -80,19 +80,21 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
 - `results/20261124T023824Z-smoke/` -- the tt smoke bench on the regenerated netlist, batch backend (this host's local
   ngspice does not finish the 800 ns transient inside the request's 900 s timeout, so `run.sh`, which forces
   `--backend local`, was not used; the request is byte-identical): **PASS**, all five gates.
-- `results/20261124T023824Z-probe/` -- the #145 two-unit ss/tt probe, request byte-identical: `LOCK` rises / falls / reacquires
-  at 356.95 / 521.42 / 711.95 ns at ss and 353.08 / 521.10 / 710.08 ns at tt. The envelope records
-  the three crossings per corner. The individual times come from the run's uncommitted raw traces.
-- `results/20261124T025009Z-dcprobe/` -- the quiet-input DC sweep at tt/ss/ff: `STILL` high over the whole 0-1.32 V.
-  The DC record's inference of a 0.85 V input cutoff was superseded by review transients.
-  At each of 0.800, 0.900, 1.000 and 1.100 V, ±5 mV steps pulled `STILL` near ground at all three
-  corners. Decision 0019 records the bias dependence seen at 3 mV. [EE review, rows 5–7](https://github.com/2AMLogic/sg13g2-dll/pull/229#issuecomment-7320935555)
+- `results/20261124T023824Z-probe/` repeats the #145 request. At ss, REF and both TAPN source
+  pulses reach 1.20 V on a 1.08 V supply. With those overdriven clocks `LOCK` rises, falls
+  and reacquires at 356.952 / 521.422 / 711.953 ns. At tt, with 1.20 V clocks and supply,
+  the times are 353.076 / 521.102 / 710.077 ns. The envelope's `t_lock` measurement stores
+  these times and directions in its `crossings` object. During the 60–220 ns ripple there
+  are 15 `STILL` crossings at ss, 31 at tt and zero `LOCK` crossings at either corner.
+- `results/20261124T025009Z-dcprobe/` shows quiet `STILL` high over 0–1.32 V at tt/ss/ff.
+  The DC record corrects its original inference of a 0.85 V cutoff. The archived movement
+  test covers a 0.600 V baseline. #276 tracks sensitivity at candidate in-lock biases.
 
   `results/20261124T023824Z-dcprobe/` is its first, errored submission (the `WHEN` transition cards found no transition)
   and is kept as evidence of that.
 - `results/20261124T024845Z-stepprobe/` -- VCTRL steps of +/-3, 5, 8 mV at tt/ss/ff, all at VCTRL = 0.600 V: held at 3 mV, dropped at 5 mV.
 
-All are probes at the reduced-set corner points, not graded results (#41). Simulated, never measured.
+All are probes at the reduced-set corner points, not graded results (#323). Simulated, never measured.
 
 ### Replaying the tt smoke result on the batch fleet
 

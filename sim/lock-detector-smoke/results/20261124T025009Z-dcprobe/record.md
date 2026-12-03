@@ -12,8 +12,8 @@ it leave around the smoke band 0.585–0.615 V?
 
 ## Method
 
-- Same bench as #189: `XDUT vctrl still vdd 0 vmov_cmp` alone, `.dc Vctrl 0 1.32 0.005` (265 points), in DC the low-pass
-  cap is open so `vsb = vsb0 = vsa` and the sweep is the OTA pair's common-mode input. The three reduced-set
+- Same bench as #189: `XDUT vctrl still vdd 0 vmov_cmp` alone, `.dc Vctrl 0 1.32 0.005` (265 points), at DC the low-pass
+  cap is open and both OTA inputs follow the settled follower output as VCTRL is swept. The three reduced-set
   corners (tt 1.2 V 27 °C, ss 1.08 V 125 °C, ff 1.32 V −40 °C) with `cornerRES res_typ` + `cornerCAP cap_typ`
   beside each MOS section, as in #189. Deck = the regenerated `design/netlist/lock_detector.spice` (commit
   `a1fe9a5`) + the #189 probe body; deck identity
@@ -21,7 +21,7 @@ it leave around the smoke band 0.585–0.615 V?
 - The old outputs `oab`/`obb` no longer exist; the request records the OTA outputs, the replica nodes and the new
   active-high flags `sa`/`sb`. i(vdd) (whole-block supply current) is recorded, not the tail currents
   (not measured here; the tool gap 2AMLogic/klayout-tools#6997 was closed by klayout-tools PR #7250 on 2026-11-23, so the
-  measurement is available for #41).
+  measurement is available for #323).
 - Submitted `--backend batch --wait-for-capacity 600`; batch job `klt-sim-e0f3decc1a82`, ngspice 47, all three
   units `pass`.
 - **An earlier submission of this request** (`../20261124T023824Z-dcprobe/`, job `klt-sim-cbe007fbe062`) is kept as
@@ -44,17 +44,20 @@ it leave around the smoke band 0.585–0.615 V?
 
 - **The settled `STILL` window encloses the whole smoke band at all three corners**, and in this sweep has no
   lower or upper edge anywhere in 0–1.32 V. The #189 edges (0.4774 / 0.6125 / 0.8523 V) are gone: there is no
-  edge to measure a margin to, below the 0.85 V validity ceiling. Above about 0.85 V the PMOS input pairs are
-  off and `STILL` staying high there says nothing about VCTRL movement (decision 0019, operating range).
+  crossing from which to compute an edge margin. **Correction to the original interpretation.**
+  The inferred 0.85 V PMOS cutoff is superseded. At VCTRL = 0.85 V the archived `vsa_0850`
+  values at the PMOS gate are 0.255 / 0.279 / 0.252 V (tt / ss / ff). The common-mode DC
+  sweep holds the inputs equal at every bias, so it cannot locate a cutoff for motion
+  detection. The archived step test characterizes motion at 0.600 V.
 - `sa` is not rail-to-rail at DC (0.60–0.79 V against rails of 1.08–1.32 V); it is buffered into `nand2_lv` +
   `inv_lv`, which restore `STILL` to the rail at all three corners (the `STILL` rows above). The ss minimum of `sa`,
-  0.601 V (about 56 % of that rail), is the closest it comes to the following `nand2_lv` input trip; that trip was
-  not measured here, so no margin number is claimed. This DC margin does not bound the dynamic threshold, which is in
-  `../20261124T024845Z-stepprobe/`.
+  0.601 V (about 56 % of that rail), is the smallest flag voltage as a fraction of its rail.
+  The margin to the following `nand2_lv` trip requires a transfer measurement (#230).
+  The separate step probe brackets the dynamic threshold at 0.600 V.
 - Block supply current at VCTRL = 0.600 V is 1.7 / 1.9 / 1.9 times the #189 values (128 / 65 / 194 µA): the two always-on replica
   branches are the cost of the remedy. Not optimised.
 
 ## What this does not show
 
 The motion threshold (in a settled DC sweep the two OTA inputs are equal by construction; see the step probe),
-mismatch, other supply or temperature points, and any VCTRL above the validity ceiling where the pair is off.
+mismatch, other supply or temperature points, or the VCTRL range over which a moving input trips the sensor.
