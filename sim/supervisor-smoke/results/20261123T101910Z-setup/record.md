@@ -117,3 +117,19 @@ smallest passing lead.
   `../20261123T101910Z-probe/record.md`; the tt smoke gates are
   `../20261123T103022Z-smoke/record.md`.
 - Results are simulated, never measured.
+
+## Erratum, 2026-12-03
+
+The sampler decision cited as 0017 at submission was renumbered to [decision 0018](../../../../spec/decisions/0018-win-det-taph-sampler-dffr-fast.md).
+
+The ss envelope reports a settled high at both 60 and 70 ps (1.07819 V).
+The largest failing lead is 70 ps. At 80 ps, `bup_end` is 48.51 µV and
+`over_pk` is 0.529 mV. At 100 ps, `over_pk` is 0.506 mV and the tt
+`bup_end` is −7.34 µV. Both requests run to 3 ns and sample at 2.4 ns.
+The cause of the small residual voltages is unknown.
+
+The smallest passing ss lead decreased by 30 ps, from 110 to 80 ps.
+The available 100 ps lead exceeds the new smallest passing lead by 20 ps.
+The comparison changes the data gates, master clock load and slave clock
+together. It cannot apportion the gain among them. The intermediate-cell
+figures above are design observations without an archived run.

@@ -95,3 +95,10 @@ sizing produced is absent from the landed cell — see the decision record).
   gates (including both first-edge-mask gates) are
   `../20261123T103022Z-smoke/record.md`.
 - Results are simulated, never measured.
+
+## Erratum, 2026-12-03
+
+The sampler decision cited as 0017 at submission was renumbered to [decision 0018](../../../../spec/decisions/0018-win-det-taph-sampler-dffr-fast.md).
+The revised and baseline cells differ in both master sizing and slave clocking.
+The recorded RST shifts (+68 ps and +34 ps) compare those complete cells.
+The intermediate-cell chatter is an unverified design observation.

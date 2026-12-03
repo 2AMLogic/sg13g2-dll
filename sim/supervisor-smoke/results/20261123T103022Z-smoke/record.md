@@ -30,3 +30,7 @@ committed, un-re-derived limits — the two first-edge-mask gates included
 baseline). The ss corner is covered by the probe replay in
 `../20261123T101910Z-probe/` and the setup bracket in
 `../20261123T101910Z-setup/`.
+
+## Erratum, 2026-12-03
+
+The sampler decision cited as 0017 at submission was renumbered to [decision 0018](../../../../spec/decisions/0018-win-det-taph-sampler-dffr-fast.md).

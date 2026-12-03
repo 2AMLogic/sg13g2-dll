@@ -210,7 +210,7 @@ c.mos("MN3", "n", "3u", L, D="m2", G="A3", S="VSS", B="VSS")
 # setup and excursion results. Every other dffr_lv consumer keeps the
 # characterized shared cell.
 c = add(Cell("dffr_fast", "D:i:l CK:i:l CLRB:i:l Q:o:r QB:o:r VDD:io:t VSS:io:b",
-             "rising-edge D flip-flop, win_det-local fast variant of dffr_lv (spec/decisions/0018, issue #195): same topology and cell edges, D-path and master-loop gates scaled 2x (XID inv2x, XRM/XQM nand2x, XQMB nand3x) so the TAPH-fall setup race closes at ss, and the slave clocked through an inv_lv pair (ckd) so a race won late does not double-cross b_up; XIC, XSM and the slave gates keep dffr_lv's sizes"))
+             "rising-edge D flip-flop, win_det-local fast variant of dffr_lv (spec/decisions/0018, issue #195): same topology and cell edges, D-path and master-loop gates scaled 2x (XID inv2x, XRM/XQM nand2x, XQMB nand3x) and slave clock delayed through an inv_lv pair (ckd); XIC, XSM and the slave gates keep dffr_lv's sizes"))
 c.sub("XIC", "inv_lv", A="CK", Y="ckb", VDD="VDD", VSS="VSS")
 c.sub("XID", "inv2x_lv", A="D", Y="dn", VDD="VDD", VSS="VSS")
 c.sub("XSM", "nand3_lv", A1="D", A2="ckb", A3="CLRB", Y="sm", VDD="VDD", VSS="VSS")

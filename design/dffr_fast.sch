@@ -1,5 +1,5 @@
 v {xschem version=3.4.8RC file_version=1.3
-dffr_fast -- rising-edge D flip-flop, win_det-local fast variant of dffr_lv (spec/decisions/0018, issue #195): same topology and cell edges, D-path and master-loop gates scaled 2x (XID inv2x, XRM/XQM nand2x, XQMB nand3x) so the TAPH-fall setup race closes at ss, and the slave clocked through an inv_lv pair (ckd) so a race won late does not double-cross b_up; XIC, XSM and the slave gates keep dffr_lv's sizes
+dffr_fast -- rising-edge D flip-flop, win_det-local fast variant of dffr_lv (spec/decisions/0018, issue #195): same topology and cell edges, D-path and master-loop gates scaled 2x (XID inv2x, XRM/XQM nand2x, XQMB nand3x) and slave clock delayed through an inv_lv pair (ckd); XIC, XSM and the slave gates keep dffr_lv's sizes
 }
 G {}
 K {}

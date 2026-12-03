@@ -53,20 +53,73 @@ assignment. It combines two changes.
    `b_up` peaks at 8.7 mV and `over` at 0.51 mV. In the full-supervisor probe,
    `set` crosses once per stimulus event.
 
+### What moves the setup bracket
+
+The 30 ps shift is the difference between the smallest passing ss leads
+(110 and 80 ps). The sweep compares two complete cells. Widening a driver
+also widens the load on the preceding stage. In particular, both the driver
+and the receiving input on `dn` and `rm` double in width. The regenerative
+nodes also drive fixed-size slave gates. Gate widths alone do not determine
+how much faster the data propagates.
+
+There is a second way to win the setup race. The unchanged `XIC` drives
+4.5 µm of gate width on `ckb` in the shared cell and 6.5 µm in the variant.
+A later master cutoff can accept data closer to REF rise while requiring
+the old data to remain stable longer *after* REF rise. A rising TAPH then
+has the short `XSM → XQM` path into a still-open master. The delayed slave
+can also give the master longer to resolve before its state appears at Q.
+The replays do not separate data-path delay, clock cutoff and slave enable.
+The −50 ps control changes TAPH from high to low after REF rise. It tests
+one polarity at one offset and gives no rising-data hold-time bound.
+
+### Falling-edge transparency
+
+On REF rise, the shared cell enables its slave directly from CK while the
+master is still closing through `XIC`. The variant delays slave enable
+through `XD1 → XD2`. On REF **fall**, the master can reopen when `ckb`
+rises while the slave is still enabled until `ckd` falls. These are one-
+and two-inverter paths with different loads. Feedthrough depends on whether
+a change can propagate through the master (for rising D, `XSM → XQM`)
+and reach the slave before it closes. Counting inverters gives no timing
+margin across corners. Further sizing or a different load changes that race.
+
+At the 100 ps lead, the setup replay's 1.3–2.4 ns peak window spans a REF
+fall, but its **single** TAPH pulse has already fallen and stays low.
+The 8.7 mV ss and 10.6 mV tt peaks bound that stimulus. The periodic
+0.8 T / 1.8 T supervisor probe records five `set` crossings at each
+corner, one per stimulus event. At d = T, TAPH rises at REF fall. A
+falling-edge excursion check there tests a different data transition.
+
 ### Nominal over-delay window and tested phases (0005 part 3)
 
 The predicate `OVER = b_up & a_up & ~a_dn` gives the ideal window
 d in (1.5 T, 2 T). `a_up` and `b_up` use the rising REF edge, and `a_dn`
 uses the falling REF edge via `refb`. Although `XAUP` and `XBUP` share REF at
 their clock pins, each has its own `XIC` inverter and local `ckb` net.
-Upsizing `XBUP.XRM` raises the summed gate width on that `ckb` from 4.5 to
-6.5 µm. Its `XIC` can therefore close the master at a different time from
-`XAUP.XIC`.
+Only `XBUP` has the additional `ckb` load discussed above.
 
 At ss and tt the full-supervisor probes release RST at d = 0.8 T and assert
 it for the fault at d = 1.8 T. The setup sweep brackets capture for a
 **falling** TAPH. The effective aperture for a **rising** TAPH near 2 T and
-the physical window boundaries remain uncharacterized. Relative to the #145
+the physical window boundaries remain uncharacterized. Immediately below T,
+TAPN rises before REF rise by T − d and TAPH falls before it by (T − d)/2.
+If `a_up` captures high and `a_dn` captures low while `b_up` still holds a
+stale high, all three terms enable OVER at a nominally legal delay. At
+d = 0.9 T these leads are 100 and 50 ps. The single-pulse setup sweep holds
+TAPN at its 0.8 T phase, so it cannot locate the full predicate's boundary.
+
+**The full supervisor falsely asserts RST at 0.9 T** in the new ss probe
+with both taps moving. In two settled periods, `b_up`, `a_up` and
+`a_dn_n` all stay high. OVER and RST each stay above 1.079 V. The shared-cell control also falsely holds RST high at
+0.9 T. At exactly T, `a_up` and `a_dn_n` stay low and mask the high `b_up`. At REF fall,
+`ckb` rises 40.9 ps before `ckd` falls (half-rail crossings). This clock
+overlap and the false reset at 0.9 T are separate observations. The latter
+is a sustained stale sample. At 0.8 T, `b_up` stays below 9.5 mV through
+two full clock periods, including both falling edges. These observations
+leave the continuous acquisition range and hold-time limits open.
+[Slow-corner phase probe](../../sim/supervisor-smoke/results/20261203T171313Z-near-lock/record.md).
+
+Relative to the #145
 tt control, RST asserts 68 ps later for the over-delay fault and releases
 34 ps later. Both times fall within the committed smoke-gate limits.
 
@@ -87,13 +140,14 @@ stimulus); the shared `edgedet` one-shot is untouched — and is now
 
 ## Evidence (simulated, never measured)
 
-All from the revised `design/netlist/supervisor.spice`
+The November 23 replays used the revised `design/netlist/supervisor.spice`
 (`sha256:567be887ad74152b5b9991f6b93573106e341e03bed6110ba552b5f68613a884`;
 the envelopes' `netlist_identity` hashes the staged decks — the sweep deck
 `sha256:f9909bb81b0dab0e96084eb919cb6988e6e1d9d3ed9724fb47a435524869b3f1`,
 the probe and smoke decks
 `sha256:5789b6699877ab8a7258142e3676d357ea05bc9792290a87ee4a08fc05cc476b`),
-batch fleet, ngspice 47, reduced-set corners only (never a graded result; the
+ngspice 47, batch backend for the setup and two-unit probe, local backend
+for the tt smoke, reduced-set corners only (never a graded result; the
 45-corner grade is #41's):
 
 1. **Setup sweep replay**
@@ -139,7 +193,8 @@ drive is part of #41.
 
 - **Not established**: mismatch spread (no Monte Carlo run — the bracket is a
   nominal-corner bracket); hold-time behaviour of `b_up` (TAPH rising through
-  the REF edge — the direction the window needs at d near 2 T); the ff
+  the REF edge — the direction the window needs at d near 2 T); falling-edge
+  feedthrough with real tap slews and mismatch (#213); the ff
   reduced-set corner and full PVT (#41); the closed loop (`sim/false-lock`
   bench); the (2 T, 3.5 T) coverage gap (unchanged by this record); that the
   a_up/a_dn samplers (unchanged cells) meet their own margins at ss.

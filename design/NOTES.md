@@ -181,10 +181,11 @@ VCTRL high), `VCTRL` is the loop-filter node the pull-up acts on.
   d in (1.5 T, 2 T) and false on (0, 1.5 T). It repeats with period 2 T
   (true again on (3.5 T, 4 T)); **delays in (2 T, 3.5 T) are not detected by
   this window** and rely on the rail time-out (a line pushed there has its
-  control at the low rail). Near lock (d = T) every sampled tap edge sits on the
-  sampling edge by construction; requiring all three samples to agree is what
-  keeps one metastable sample from asserting `OVER`, but this has **not** been
-  shown in a noisy transient. `OVER` is used as a level, not an edge, so a
+  control at the low rail). Just below lock (d = T), TAPN leads REF by T − d
+  and the falling TAPH edge leads REF rise by only (T − d)/2. If `b_up`
+  retains a high while `a_up` and `a_dn_n` are both high, the predicate
+  asserts at a legal delay. At d = T, rising TAPH also coincides with REF
+  fall, when the delayed slave clock can leave both latches transparent. `OVER` is used as a level, not an edge, so a
   persistent over-delay keeps the reset asserted until the line is back under
   range.
 - **Rail time-out (0005 part 3).** `NEAR` = VCTRL within ~50 mV of either rail.
@@ -273,7 +274,10 @@ optimum.
   `XAUP` and `XBUP` still use rising REF, and `XADN` uses falling REF.
   Each rising-edge sampler generates its own `ckb`. The wider `XBUP.XRM`
   loads that local clock more heavily, so the two masters can close at
-  different times. The rising-TAPH aperture near 2 T is uncharacterized.
+  different times. Later cutoff can trade setup for hold. The data gates,
+  clock loading and delayed slave were tested together, so their shares
+  of the setup improvement are unknown. The rising-TAPH aperture near 2 T
+  is uncharacterized.
   In the [#189 setup sweep replay](../sim/supervisor-smoke/results/20261123T101910Z-setup/record.md),
   the ss falling-TAPH bracket moves to (70, 80] ps with the bench's ideal
   30 ps edges and loads. The no-fault 100 ps lead clears it by ≥ 20 ps.
@@ -288,6 +292,14 @@ optimum.
   (`sim/supervisor-smoke/results/20261123T103022Z-smoke/`), including both
   first-edge-mask gates. Still probes, not graded results; the 45-corner
   grade is #41's.
+- **At ss, the supervisor falsely holds RST high at 0.9 T.** In a periodic
+  open-loop probe at 1 GHz with 30 ps edges, all three predicate inputs
+  stayed high throughout the two settled periods scored at 0.9 T. RST
+  stayed low at 0.8 T and T and asserted for the 1.8 T fault. At T, the
+  simulated half-rail overlap of the master's and slave's enables on REF
+  fall was 40.9 ps. OVER stayed low at that phase. The same probe on
+  the original shared sampler also falsely asserts RST at 0.9 T.
+  [Slow-corner phase probe](../sim/supervisor-smoke/results/20261203T171313Z-near-lock/record.md).
 - **Not established**: any corner other than the tt smoke corner and the ss
   probes above (no supply or temperature axis beyond those two points, no other
   frequency); the comparator threshold spread; mismatch spread of the new
