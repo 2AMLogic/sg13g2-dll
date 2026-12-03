@@ -278,6 +278,12 @@ class Cell:
         """Free vertical Metal1 run (routing channels between blocks)."""
         self._m1(net, x - W1 / 2, y0 - 0.15, x + W1 / 2, y1 + 0.15)
 
+    def vlink(self, net, x, y0, y1):
+        """vrun with a via at both ends: joins two Metal2 tracks."""
+        self.vrun(net, x, y0, y1)
+        self.via(net, x, y0)
+        self.via(net, x, y1)
+
     # -- body ties -------------------------------------------------------------
     def psub_tap(self, x, y_island_bottom, net, y_track):
         """p+ substrate-tie island (Activ+pSD+Cont+Metal1) dropped to a
