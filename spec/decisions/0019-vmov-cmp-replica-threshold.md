@@ -120,18 +120,31 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   for the difference. This is a device-offset estimate. Translating it to VCTRL requires the
   circuit response, including the input pair and the reader. #323 tracks that spread. [PDK coefficients](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mismatch.lib) and [device equation](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod_mismatch.lib)
 
-  A threshold drifting **below** 3 mV makes `STILL` drop on sub-criterion
-  movement, so `LOCK` fails to assert or chatters: visible and conservative. A threshold drifting **above** 5 mV
-  leaves `STILL` high while VCTRL moves more than the row-12 predicate's 5 mV p-p, so `LOCK` can assert with the
-  control-voltage clause violated: **silent, and a row-12 violation**. That upward direction is the unsafe one
-  being deferred.
+  A threshold below 3 mV can falsely flag movement while the predicate holds.
+  Repeated flags can reset the counter often enough to keep `LOCK` low past
+  the assertion deadline, 128 input cycles after the predicate first holds
+  and continues to hold.
+  A threshold above 5 mV can miss a disqualifying excursion. Row 12 allows
+  `LOCK` to stay high for up to 128 cycles after the predicate stops holding.
+  A high pin violates the lookback if the predicate never held in the preceding
+  128 cycles, including at initial assertion or after a sustained loss.
   The committed 3–5 mV bracket applies at 0.600 V. At higher biases #276 tracks both polarities and the downstream response
   when `STILL` sits between the rails.
-- **Slow ramps.** At 1 GHz the predicate window spans 64 ns. A 5 mV ramp over that window
-  produces an estimated input-referred lag of only 0.78 mV (slope × the 10 ns time constant).
-  This is below the 0.600 V fast-step bracket. The sensor can therefore report quiet while VCTRL
-  violates the peak-to-peak criterion. #320 tracks a transient test of this prediction and the
-  resulting `LOCK` release timing.
+- **Slow ramps (#320).** With the tap delay held at one period, a sustained ramp
+  of 6 mV per 64 ns exceeds the 1 GHz window's 5 mV limit. Its ideal steady-state
+  lag is only 0.94 mV (slope × 10 ns), so the fast-step result at 0.600 V leaves
+  open whether the detector will see that loss. The ramp response awaits simulation.
+
+  For #320, evaluate the predicate at each REF rising edge with 64 complete cycles
+  of history. Use the REF and corresponding TAPN rising crossings at half the
+  corner supply to check that the delay is within 2% of one period on **every**
+  cycle at target. Require VCTRL maximum minus minimum over the **entire** window
+  to be strictly below 5 mV. Time assertion from the first true window and release
+  from the first false window during sustained loss. Compare those deadlines with
+  the external `LOCK` pin (20 fF, half-supply crossings) during acquisition, the
+  ramp and recovery. Allow up to 128 input cycles in each direction and check that
+  every high `LOCK` has a true window in its preceding 128 cycles. Record `STILL`
+  alongside the pin to locate a missed excursion or a false reset.
 - The tt smoke gates are unchanged. `t_fall1` is 1.1 ns above its lower gate edge, as it was in the previous tt
   record (both 5.211e-7 s), so that gate's margin is thin independent of this change.
 
@@ -168,7 +181,8 @@ in-lock biases and observing the consuming logic. [SG13G2 PLL DR-006](https://gi
 - #323: grade the threshold over the full PVT grid and Monte Carlo; the power increase belongs in the same pass.
 - #276 tracks how the positive and negative step thresholds vary with VCTRL across candidate
   in-lock biases. Record intermediate `STILL` levels and how `nand3_lv` (`XGN`) reads them.
-- #320 tracks slow VCTRL ramps against the 64-cycle peak-to-peak criterion and row 12's release timing.
+- #320 tracks the slow-ramp check above, including the `LOCK` lookback and both
+  128-cycle deadlines against the independent 64-cycle predicate.
 - #230: the `sa`/`sb` outputs are analog mid-rail levels (`sa` minimum 0.706 / 0.601 / 0.793 V at tt / ss / ff,
   about 56 % of the rail at ss) read by a `nand2_lv` whose trip is in a different sizing family and is **not
   measured**. The claim above that trip and rest point move together holds for the OTA to sense-stage interface

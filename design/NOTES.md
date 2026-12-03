@@ -286,12 +286,18 @@ from the PFD and supervisor work and adds `vmov_cmp`. No second PFD or charge pu
 
 | Row 12 clause | Circuit element |
 |---|---|
-| asserted only when locked; LOCK = 1 ⇒ the predicate held within the preceding 128 cycles | `LOCK` is a latch (`srlatch`) set only by the 128th consecutive good REF cycle. A cycle is good when the delay-error window (`s1`, `s2`) and the VCTRL sensor (`STILL`) are both true. The predicate itself needs 64 good cycles, so a 128-cycle count means the predicate has held for at least the last 64 cycles when LOCK rises. |
-| LOCK rises within 128 cycles after the predicate first holds | Good cycles are counted from the first good one; LOCK rises at the 128th. The predicate first holds at the 64th, so the lag is 64 cycles plus synchroniser latency. Smoke: 131 cycles after the stimulus became ideal, 67 after the predicate would first hold. |
-| LOCK falls within 128 cycles after it stops holding | The first not-good sample asserts `bad`, which resets the latch and asynchronously clears the counter. Smoke: LOCK fell 1.1 ns after the error was applied. |
+| LOCK = 1 ⇒ the predicate held within the preceding 128 cycles | The counter counts REF rising edges while `good` stays high (`s1`, `s2_n` and `STILL` all high). The 128th edge sets the latch. Whenever `LOCK` is high, at least one 64-cycle window ending within the preceding 128 cycles must meet both the actual tap-delay tolerance and the VCTRL span limit. A missed excursion can leave the count running. |
+| LOCK rises within 128 cycles after the predicate first holds | If valid delay and quiet VCTRL begin together and the sensors report them from the first cycle, the predicate first holds on cycle 64 and the counter reaches its set count on cycle 128. Repeated false `bad` indications can restart the count and delay assertion past the deadline. |
+| LOCK falls within 128 cycles after the predicate stops holding | When either sensor detects a loss, `bad` resets the latch and asynchronously clears the counter. Release meets the deadline only if the detector recognizes the loss and the pin falls within 128 cycles of the actual predicate loss. |
 | senses the delay error | `s1`, `s2`: TAPN and a copy delayed by 4 inverters sampled by REF delayed by 2 inverters (`dffr_lv`). `s1 & ~s2` is true when the TAPN edge is inside a window set by gate delays, not by the PFD output. |
 | senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V, fast steps of ±3 mV held `STILL` high and ±5 mV pulled it low at tt/ss/ff. |
 | digital output at the rail, 20 fF load | `LOCK` is driven by `inv_lv` then `inv2x_lv`; smoke rise time 86 ps into 20 fF. |
+
+In the 1 GHz tt smoke run, the VCTRL ripple ended at 220 ns and `LOCK` rose at
+353.1 ns (133.1 ns later). The bench introduced a +240 ps tap-delay error at
+520 ns and `LOCK` fell at 521.1 ns (1.1 ns later). Both intervals start at
+stimulus changes. The bench did not extract the rolling predicate transition
+times. [Archived tt smoke result](../sim/lock-detector-smoke/results/20261124T023824Z-smoke/record.md)
 
 Design choices that row 12 does not fix: the count is 128 (8-bit ripple counter of
 REF rises, bit 8, cleared while not good); window delays are 2 and 4 inverters; the
@@ -309,7 +315,8 @@ same absolute times.
   −30 ps ≲ e ≲ +100 ps (about 13 % of T, centred about +35 ps), against the
   predicate's ±20 ps. The committed bench only shows that e = 0 is accepted and
   e = +240 ps is rejected. So the clause "LOCK = 1 ⇒ the predicate held" is **not
-  met**: LOCK can assert for an error the predicate rejects. A 40 ps window needs a
+  met** if a sustained out-of-tolerance delay is accepted and LOCK is high
+  without a qualifying window in the preceding 128 cycles. A 40 ps window needs a
   delay finer than an inverter; the likely fix is a window derived from the delay
   cell itself or a calibrated offset. Not attempted here.
 - **Harmonic lock is not excluded by the detector.** The window cannot tell a
@@ -381,12 +388,14 @@ same absolute times.
   the real delay line, PFD and charge pump (stimulus is ideal); noise or
   metastability of `s1`/`s2` near the window edge; the 64-cycle p-p definition
   of the predicate. The low-pass (τ ≈ 10 ns) tracks a slow drift, so the sensor sees only the
-  lag, slope × τ. For a 5 mV ramp over 64 ns at 1 GHz, the estimated lag is 0.78 mV, below the
-  3–5 mV fast-step bracket at 0.600 V. A larger ramp can still leave `STILL` high
-  while the control-voltage clause is violated. For a short pulse the direct follower minus
+  lag, slope × τ. A continuous 6 mV per 64 ns ramp exceeds the 5 mV span limit
+  at 1 GHz. Its ideal steady-state lag is only (6 mV / 64 ns) × 10 ns ≈ 0.94 mV,
+  below the 3–5 mV fast-step bracket at 0.600 V. This calculation predicts that
+  `STILL` could stay high through a sustained predicate loss. For a short pulse the direct follower minus
   its single-pole low-pass copy has the ideal transfer `sτ/(1+sτ)`, which preserves a fast leading edge. Detecting a short pulse at `STILL` or
   `LOCK` also depends on follower, comparator and logic bandwidth. The archived step test
   lets each level settle for 100 ns and establishes no minimum detectable pulse width.
-  #320 tracks the slow-ramp transient and its effect on `LOCK`.
+  #320 tracks the slow-ramp transient and the comparison of the observed `LOCK`
+  pin with the independently evaluated predicate and its 128-cycle deadlines.
 - Loading: the sensor adds two follower gates on VCTRL. Its DC power at ff / 1.32 V /
   −40 °C and VCTRL = 0.600 V is 0.480 mW. Row 10 grades total DLL power over 64 locked cycles.
