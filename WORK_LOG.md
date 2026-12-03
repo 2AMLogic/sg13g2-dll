@@ -4,6 +4,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-03
+
+- **Issue #318** (closed): Remove unused pad_s/pad_d/pad_g/unit_x and PAD_W from layout Part helper
+
 ### 2026-12-02
 
 - **PR #313**: test: deduplicate harness test fixtures and avoid extra corpus scans
