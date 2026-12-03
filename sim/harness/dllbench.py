@@ -419,6 +419,7 @@ def grade(bench_dir, out):
     tol = manifest["tol"]
     problems, items, lines = [], [], []
     summary = {}
+    r7_bad = r12_end_bad = r12_end_absent = r12_lat_bad = r12_lat_absent = 0
     limit = lock_limit(manifest["f0_hz"])
     for req in manifest["requests"]:
         path = os.path.join(out, f"{req['tag']}.envelope.json")
@@ -443,15 +444,14 @@ def grade(bench_dir, out):
             f = grade_corner(manifest["profile"], req["period_s"], st, evidence.mvals(c), tol, req["window"]["j_end"], limit)
             key = (req["tag"], st["name"])
             s = summary.setdefault(key, {"n": 0, "locked": 0, "one_period": 0, "row8": 0, "lock_ok": 0,
-                                         "lock_time_max": None, "no_lock_time": 0, "multi": 0,
-                                         "lock_late": 0, "lock_bad": 0, "lock_absent": 0, "latency_bad": 0, "latency_absent": 0})
+                                         "lock_time_max": None, "no_lock_time": 0, "multi": 0})
             s["n"] += 1
             s["locked"] += f["locked"]
             s["one_period"] += f["one_period"]
             s["row8"] += f["row8_pass"]
             s["lock_ok"] += bool(f["lock_ok"])
-            s["lock_bad"] += f["lock_ok"] is False
-            s["lock_absent"] += f["lock_ok"] is None
+            r12_end_bad += f["lock_ok"] is False
+            r12_end_absent += f["lock_ok"] is None
             if f["locked"] and f["delay_periods"] not in (None, 1):
                 s["multi"] += 1
             if "lock_time_s" in f:
@@ -459,9 +459,10 @@ def grade(bench_dir, out):
                     s["no_lock_time"] += 1
                 else:
                     s["lock_time_max"] = max(s["lock_time_max"] or 0.0, f["lock_time_s"])
-                s["lock_late"] += not f["lock_time_ok"]
-                s["latency_bad"] += f["lock_latency_ok"] is False
-                s["latency_absent"] += f["lock_latency_ok"] is None
+                # r7_bad already counts the no-lock-time corners (lock_time_ok is False for them)
+                r7_bad += not f["lock_time_ok"]
+                r12_lat_bad += f["lock_latency_ok"] is False
+                r12_lat_absent += f["lock_latency_ok"] is None
     standin = manifest["stand_in"]
     lines += [f"# {manifest['bench']} bench record", "", "SIMULATED results, never measured.", ""]
     if standin:
@@ -493,12 +494,6 @@ def grade(bench_dir, out):
                for _, env in items if "error" not in env]
     rows = list(manifest["rows"])
     sampled = manifest["profile"] == "samples"
-    # lock_late already counts the no-lock-time corners (lock_time_ok is False for them)
-    r7_bad = sum(v["lock_late"] for v in summary.values())
-    r12_end_bad = sum(v["lock_bad"] for v in summary.values())
-    r12_end_absent = sum(v["lock_absent"] for v in summary.values())
-    r12_lat_bad = sum(v["latency_bad"] for v in summary.values())
-    r12_lat_absent = sum(v["latency_absent"] for v in summary.values())
     rows_ok = (not problems and not any(failing) and not (7 in rows and sampled and r7_bad)
                and not (12 in rows and (r12_end_bad or r12_end_absent or r12_lat_bad or r12_lat_absent)))
     graded = rows_graded(manifest)
