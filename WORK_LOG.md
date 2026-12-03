@@ -6,6 +6,8 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-02
 
+- **PR #313**: test: deduplicate harness test fixtures and avoid extra corpus scans
+- **Issue #312** (closed): Remove duplicate loader/fixture setup, superseded latency test, and redundant corpus scans in sim/harness/tests
 - **PR #310**: refactor: drop unused layout state and redundant JSON reads in graders
 - **PR #308**: test: move the corners-file fixture writer into a test-less base class
 - **Issue #309** (closed): Remove unused Cell/Part state and drawing return values in layout/common.py and redundant JSON/envelope reads in sim graders
