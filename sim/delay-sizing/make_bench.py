@@ -14,6 +14,9 @@ usage: make_bench.py --variant {base,a,b} --freq {500MHz,1GHz} --vth V
 
 The decks are derived from the COMMITTED design/netlist/{delay_cell,
 delay_line,tap_buffer}.spice by text transformation; design/ is not touched.
+The bench body (stimulus, bias, tap loads) is the delay-sanity template
+sim/delay-sanity/decks/dl_bench.body.spice with @PERIOD@/@HALF@ filled in
+(issue #324), so the two benches cannot drift apart.
 Writes DIR/decks/dl_<variant>_<freq>.spice and
 DIR/base/<variant>_<freq>.base.request.json (@OSDI_DIR@ left for run.sh).
 Measurements: dr<k> = T0 rise -> Tk first edge, df<k> = T0 fall -> Tk first
@@ -24,6 +27,7 @@ import argparse, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NETLIST = os.path.join(HERE, "..", "..", "design", "netlist")
+BODY = os.path.join(HERE, "..", "delay-sanity", "decks", "dl_bench.body.spice")
 FREQ = {"500MHz": ("2n", "1n"), "1GHz": ("1n", "0.5n")}
 STARVE = ("XMPH1", "XMPH2", "XMNT1", "XMNT2")
 
@@ -76,17 +80,10 @@ def only_subckt(txt, name):
 
 
 def body(period, half):
-    loads = "\n".join("C%d t%d 0 20f" % (k, k) for k in range(9))
-    return f"""* delay-sizing bench body (issue #67). Same stimulus/loads/bias as sim/delay-sanity.
-* VC is the delay control: VBN = VC, VBP = Vdd - VC (ideal sources). Not a design.
-Vdd vdd 0 1.2
-VC vc 0 0.6
-BVBP vbp 0 V=V(vdd)-V(vc)
-Vck ck 0 PULSE(0 1 0.5n 30p 30p {half} {period})
-Bin in 0 V=V(vdd)*V(ck)
-XDL in vbp vc t0 t1 t2 t3 t4 t5 t6 t7 t8 vdd 0 delay_line
-{loads}
-"""
+    """The bench body shared with sim/delay-sanity: its committed template
+    with the two timing placeholders filled in."""
+    with open(BODY, encoding="utf-8") as fh:
+        return fh.read().replace("@PERIOD@", period).replace("@HALF@", half)
 
 
 def requests(variant, vth):
