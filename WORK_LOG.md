@@ -4,8 +4,18 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-04
+
+- **PR #331**: chore(loom): resync installed Loom to v0.20.84
+
 ### 2026-12-03
 
+- **Issue #325** (closed): Count row 7 and row 12 failures directly in the DLL bench grader
+- **PR #327**: refactor: accumulate row 7/12 failure totals directly in dllbench
+- **Issue #329** (closed): Draw each two-track charge-pump connection with one call
+- **PR #330**: refactor: replace vrun/via/via triplets with Cell.vlink in cp layouts
+- **Issue #324** (closed): Reuse the delay-sanity stimulus deck in delay-sizing
+- **PR #328**: refactor: take the delay-sizing bench body from the delay-sanity template
 - **Issue #318** (closed): Remove unused pad_s/pad_d/pad_g/unit_x and PAD_W from layout Part helper
 
 ### 2026-12-02
