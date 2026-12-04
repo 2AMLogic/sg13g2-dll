@@ -1,9 +1,14 @@
-* delay-sanity bench body (issue #23). run.sh prepends design/netlist/delay_line.spice
-* (the committed export) to make decks/dl_<freq>.spice. Not a design.
+* Delay-line bench body shared by sim/delay-sanity (issue #23) and
+* sim/delay-sizing (issue #67): one edit here keeps clock, bias and tap loads
+* the same in both. Each bench prepends a delay_line netlist to this body to
+* make its deck: the committed export design/netlist/delay_line.spice, or a
+* sizing variant of it. Not a design.
 * VC is the delay control: VBN = VC, VBP = Vdd - VC (bias generation is #24's
 * scope; here it is two ideal sources). The harness sweeps VC through
 * corners.supply_v; Vdd is the corner's supply row.
-* Delay is the single-event T0 -> Tk delay of the first rising input edge.
+* Delay is the single-event T0 -> Tk delay from the first input edge; each
+* bench's own request holds the .meas definitions (the sanity bench measures
+* the first rising edge only).
 Vdd vdd 0 1.2
 VC vc 0 0.6
 BVBP vbp 0 V=V(vdd)-V(vc)
