@@ -290,7 +290,7 @@ from the PFD and supervisor work and adds `vmov_cmp`. No second PFD or charge pu
 | LOCK rises within 128 cycles after the predicate first holds | If valid delay and quiet VCTRL begin together and the sensors report them from the first cycle, the predicate first holds on cycle 64 and the counter reaches its set count on cycle 128. Repeated false `bad` indications can restart the count and delay assertion past the deadline. |
 | LOCK falls within 128 cycles after the predicate stops holding | When either sensor detects a loss, `bad` resets the latch and asynchronously clears the counter. Release meets the deadline only if the detector recognizes the loss and the pin falls within 128 cycles of the actual predicate loss. |
 | senses the delay error | `s1`, `s2`: TAPN and a copy delayed by 4 inverters sampled by REF delayed by 2 inverters (`dffr_lv`). `s1 & ~s2` is true when the TAPN edge is inside a window set by gate delays, not by the PFD output. |
-| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V, fast steps of ±3 mV held `STILL` high and ±5 mV pulled it low at tt/ss/ff. |
+| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V with typical devices at tt/ss/ff, `STILL` stayed high at ±3 mV and dropped at ±5 mV in the 1–60 ns interval after edge onset. |
 | digital output at the rail, 20 fF load | `LOCK` is driven by `inv_lv` then `inv2x_lv`; smoke rise time 86 ps into 20 fF. |
 
 In the 1 GHz tt smoke run, the VCTRL ripple ended at 220 ns and `LOCK` rose at
@@ -328,10 +328,11 @@ same absolute times.
   reported a change from never flagging to always flagging over about 0.1 µm.
   Decision 0019 balances the pair. Its 1.6/2 sense/replica width ratio gives a first-order
   current ratio of 0.8 at equal drain bias. The actual drain voltages differ. The archived
-  `20261124T024845Z-stepprobe` brackets the VCTRL threshold between 3 and 5 mV in both
+  `20261124T024845Z-stepprobe` brackets the sampled response between 3 and 5 mV in both
   directions at tt, ss and ff with a 0.600 V baseline. The settled DC sweep holds `STILL`
-  high over 0–1.32 V. Fast-step sensitivity at candidate lock biases and the response of
-  `XGN` to partial swings remain open (#276), as does the `sa`/`sb` margin into `nand2_lv`
+  high over 0–1.32 V. Both results use typical devices at each corner. Fast-step sensitivity at
+  candidate lock biases and the response of `XGN` to partial swings remain open (#276),
+  as does the `sa`/`sb` margin into `nand2_lv`
   (#230). Local mismatch could let `LOCK` stay asserted during excess movement (#323).
 - **Candidate in-lock VCTRL.** The smoke bench drives 0.600 V with an ideal source. The older
   two-stage line (`sim/delay-sanity/results/20261105T080322Z/`) reaches `d8 = T` near 0.9 V

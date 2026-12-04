@@ -53,8 +53,9 @@ switch `STILL` also depends on follower gain, OTA transconductance, output condu
 and the trip of the following NAND (#230).
 
 During a fast step the direct follower responds before the low-pass copy (τ ≈ 10 ns).
-One OTA's sense device pulls its flag low. At 0.600 V the archived step test holds
-`STILL` high at ±3 mV and pulls it low at ±5 mV at tt, ss and ff. Row 12 instead
+One OTA's sense device pulls its flag low. At 0.600 V the archived step test with typical
+devices at each of tt, ss and ff found `STILL` high at ±3 mV and low at ±5 mV in the
+interval from 1 to 60 ns after each edge began. Row 12 instead
 evaluates peak-to-peak movement over 64 cycles. At 1 GHz a 5 mV ramp over that window
 produces about 0.78 mV between the direct and filtered paths for ideal unity-gain followers (slope × τ),
 so a ramp exceeding 5 mV can still be reported quiet (#320).
@@ -64,12 +65,13 @@ so a ramp exceeding 5 mV can still be reported quiet (#320).
 The four archived runs are batch-fleet jobs, ngspice 47, deck = the committed
 `design/netlist/lock_detector.spice` plus the bench body, the bench's own passive sections
 (`cornerRES res_typ`, `cornerCAP cap_typ`) added beside each corner's MOS section as in the #189
-probe. The reduced set is a diagnostic set and is never a recorded spec grade (`sim/corners.json`).
+probe. Each corner uses typical devices for that process with local mismatch disabled.
+The reduced set is a diagnostic set and is never a recorded spec grade (`sim/corners.json`).
 
 | evidence | location | result |
 |---|---|---|
 | Quiet-input DC sweep, 0–1.32 V at 5 mV (job `klt-sim-e0f3decc1a82`) | `sim/lock-detector-smoke/results/20261124T025009Z-dcprobe/` | `STILL` is high over the **whole** 0–1.32 V sweep at tt, ss and ff (minimum 1.2 V / 1.0796 V / 1.32 V, i.e. the rail less 0.4 mV at ss, at VCTRL = 0.05 V). At the smoke band 0.585 / 0.600 / 0.615 V `STILL` = rail at all three corners. The old quiet-window edges disappear at all three corners. |
-| VCTRL step test, ±3, ±5, ±8 mV, 200 ps edge, 20 fF `STILL` load (job `klt-sim-9a2a88a9b045`) | `sim/lock-detector-smoke/results/20261124T024845Z-stepprobe/` | At tt, ss and ff `STILL` **holds for +3 / −3 mV steps and drops for +5 / −5 mV steps**, then recovers inside 100 ns. At ff the ±5 mV minimum is 1.4–10.7 mV (not 0 V), which is a drop to under 1 % of the 1.32 V rail. The previous topology's tt step test held 4 mV up / 5 mV down and dropped at 5 mV up / 8 mV down. |
+| VCTRL step test, ±3, ±5, ±8 mV, 200 ps edge, 20 fF `STILL` load (job `klt-sim-9a2a88a9b045`) | `sim/lock-detector-smoke/results/20261124T024845Z-stepprobe/` | The `STILL` minimum from 1 to 60 ns after edge onset is near the rail for ±3 mV steps and below 1 % of the rail for ±5 mV steps at all three corners. At ff the ±5 mV minima are 1.4–10.7 mV. Each step has recovered by 95 ns. The previous topology's tt step test held 4 mV up / 5 mV down and dropped at 5 mV up / 8 mV down. |
 | Two-unit smoke transient, #145 request (job `klt-sim-4e6f46403325`) | `sim/lock-detector-smoke/results/20261124T023824Z-probe/` | The archived `t_lock` crossings are rise/fall/rise at 356.952 / 521.422 / 711.953 ns at ss and 353.076 / 521.102 / 710.077 ns at tt. Both runs keep `LOCK` low through the 60–220 ns ripple. REF and both TAPN source pulses reach 1.20 V at both corners. The ss supply is 1.08 V, so its times describe an overdriven-input diagnostic. |
 | Existing tt smoke bench (job `klt-sim-2bc256fbc022`) | `sim/lock-detector-smoke/results/20261124T023824Z-smoke/` | All five existing smoke gates pass: `t_rise1` 353.1 ns (gate 284–412), `t_fall1` 521.1 ns (gate 520–648), `t_rise2` 710.1 ns (gate 644–772), `lock_max_before_220n` 41 µV, `t_edge_lock` 86 ps. |
 
@@ -81,11 +83,12 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
 
 ## Operating range this evidence supports
 
-- **Quiet VCTRL.** In the committed equal-input DC sweep, `STILL` stayed high from 0 to 1.32 V at
+- **Quiet VCTRL.** With typical devices in the equal-input DC sweep, `STILL` stayed high from 0 to 1.32 V at
   tt, ss and ff. Both OTA inputs follow the same settled voltage throughout this sweep. Testing
   sensitivity at a given bias requires applying a disturbance there.
-- **Fast steps at 0.600 V.** The committed transient brackets the movement threshold at all three
-  corners. Both polarities held `STILL` high at 3 mV and pulled it low at 5 mV. The two-unit
+- **Fast steps at 0.600 V.** The 3–5 mV bracket describes the sampled `STILL` response
+  in both polarities with typical devices at all three corners. The minimum excludes
+  the 200 ps edge and the next 0.8 ns, so an earlier brief pulse remains untested. The two-unit
   transient also uses 0.600 V as the centre of its 0.585–0.615 V smoke band.
 - **Higher VCTRL.** Movement sensitivity above 0.600 V remains unestablished by the
   archive. The reviewer's higher-bias simulation has no archived deck, request or envelope
@@ -114,11 +117,33 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   sizing is **not optimised for power**; the replica NMOS (2 µm, gate ≈ 0.5 V) pulls its diode node to
   0.23–0.30 V, so the mirror devices run at a large overdrive. At ff / 1.32 V / −40 °C,
   363.6 µA draws 0.480 mW, or 9.6% of row 10's 5 mW worst-corner DLL limit. Row 10 grades the whole DLL averaged over 64 locked cycles.
-- **Local mismatch.** In the pinned PDK the NMOS threshold-offset standard deviation is
-  3.9 mV·µm / √(WL) for a single device (W and L in µm, multiplicity one). For the independent
-  1 µm × 0.5 µm `XMLA1` and `XMLA2` loads this gives about 5.5 mV per device and 7.8 mV
-  for the difference. This is a device-offset estimate. Translating it to VCTRL requires the
-  circuit response, including the input pair and the reader. #323 tracks that spread. [PDK coefficients](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mismatch.lib) and [device equation](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod_mismatch.lib)
+- **Local mismatch.** For one device of multiplicity one, the pinned PDK gives σ(ΔVth) =
+  `delvto_mm` / √(WL), with W and L in µm. The coefficients are 3.9 mV·µm for LV NMOS
+  and 2.2 mV·µm for LV PMOS. Independent equal devices have √2 times the single-device
+  σ for their difference. [PDK coefficients](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mismatch.lib) and [device equation](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod_mismatch.lib)
+
+  The 2 × 1 µm followers `XMFA` and `XMFB` give 2.76 mV per device and 3.90 mV
+  for the pair. A difference in their settled source voltages appears directly in
+  `vsa − vsb`, even with VCTRL quiet. Taking a 1:1 transfer from threshold offset to
+  source offset as a first-order estimate gives a 3.90 mV differential term.
+  Each OTA's 4 × 1 µm PMOS input pair (`XMA1/XMA2` or `XMB1/XMB2`) contributes
+  another 1.10 mV per device, or 1.56 mV input-referred for the pair. For one sensing
+  polarity these two independent terms give √(3.90² + 1.56²) ≈ **4.2 mV rms**.
+
+  In the archived tt DC sweep, `vsa` rises from 0.120125 V to 0.254649 V as VCTRL
+  rises from 0.600 to 0.850 V, an average gain of 0.538 V/V. Using that slope to
+  estimate the fast differential before the filtered path catches up maps the 3–5 mV
+  VCTRL bracket to **1.6–2.7 mV at the OTA inputs**. The estimated one-sigma offset
+  exceeds even the upper end. The settled DC slope approximates the transient gain,
+  and the actual follower offset transfer depends on bias and loading. The restored
+  quiet state and step bracket are typical-device results. #323 tracks their spread
+  under local mismatch. [DC envelope](../../sim/lock-detector-smoke/results/20261124T025009Z-dcprobe/vmov_dc.envelope.json)
+
+  The 1 × 0.5 µm `XMLA1/XMLA2` mirror loads give 5.5 mV per device and 7.8 mV
+  differential threshold mismatch. In a first-order current balance its input-referred
+  contribution is 7.8 mV × (load transconductance / input-device transconductance).
+  The archive does not give those transconductances. The 4.2 mV estimate includes
+  only the followers and one input pair.
 
   A threshold below 3 mV can falsely flag movement while the predicate holds.
   Repeated flags can reset the counter often enough to keep `LOCK` low past
@@ -158,7 +183,8 @@ in-lock biases and observing the consuming logic. [SG13G2 PLL DR-006](https://gi
 
 - **Re-trim the PMOS input pair.** At the 0.600 V smoke bias, the archived 3.59/4.00 µm
   pair held `STILL` low even at rest at ss. We chose the replica reader because it held
-  `STILL` high at rest and distinguished ±3 mV from ±5 mV fast steps at that bias at tt, ss and ff.
+  `STILL` high at rest and distinguished ±3 mV from ±5 mV in the sampled interval
+  with typical devices at that bias at tt, ss and ff.
   [Baseline DC sweep](../../sim/lock-detector-smoke/results/20261121T004307Z-dcprobe/record.md),
   [replica DC sweep](../../sim/lock-detector-smoke/results/20261124T025009Z-dcprobe/record.md)
   and [step probe](../../sim/lock-detector-smoke/results/20261124T024845Z-stepprobe/record.md).
@@ -168,11 +194,19 @@ in-lock biases and observing the consuming logic. [SG13G2 PLL DR-006](https://gi
   selecting a static code for each part. Applying that approach here would require a way to
   measure the movement threshold during test and supply the selected code to `vmov_cmp`.
   The four-pin cell has no trim input. The replica stage fits that interface and restores the
-  quiet state at the three diagnostic corners. #323's mismatch and PVT results will show whether
-  the circuit needs a trim mechanism. [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-014-lock-detector-window-trim-mechanism.md) and [DR-022](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-022-lock-detector-trim-execution-on-silicon.md)
+  typical-device quiet state at the three diagnostic corners. It tracks common bias
+  shifts but leaves the estimated 4.2 mV rms signal-path offset against a 1.6–2.7 mV
+  differential trip signal. Per-part trim could compensate static offset if its
+  range and resolution cover the observed spread in both polarities. The GF180
+  decision had data for its trim range. Here #323 must establish the spread before
+  choosing a production trim or accepting an untrimmed threshold. [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-014-lock-detector-window-trim-mechanism.md) and [DR-022](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-022-lock-detector-trim-execution-on-silicon.md)
 - **Skew the inverter**: still reads the OTA output against a trip that does not track the OTA's own rest point.
 - **Clocked or switched-capacitor offset cancellation**: changes the four-pin interface and adds a clock to
   a block that has none; revisit only if #323's Monte Carlo grade requires it.
+- **Track VCTRL extrema over 64 cycles.** Comparing the maximum and minimum in each
+  sliding window would test row 12's span directly, including a slow ramp. It requires
+  a REF timebase and storage for the window history. The present four-pin sensor has
+  neither. #320 tests when its existing 10 ns low-pass misses a disqualifying ramp.
 - **Shift the smoke stimulus below 0.47 V, relax row 12's VCTRL clause, or bypass `vmov_cmp`**: out of scope
   or prohibited (no harness change, no spec relaxation).
 

@@ -86,13 +86,15 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   the times are 353.076 / 521.102 / 710.077 ns. The envelope's `t_lock` measurement stores
   these times and directions in its `crossings` object. During the 60–220 ns ripple there
   are 15 `STILL` crossings at ss, 31 at tt and zero `LOCK` crossings at either corner.
-- `results/20261124T025009Z-dcprobe/` shows quiet `STILL` high over 0–1.32 V at tt/ss/ff.
+- `results/20261124T025009Z-dcprobe/` shows quiet `STILL` high over 0–1.32 V for typical devices at tt/ss/ff.
   The DC record corrects its original inference of a 0.85 V cutoff. The archived movement
   test covers a 0.600 V baseline. #276 tracks sensitivity at candidate in-lock biases.
 
   `results/20261124T023824Z-dcprobe/` is its first, errored submission (the `WHEN` transition cards found no transition)
   and is kept as evidence of that.
-- `results/20261124T024845Z-stepprobe/` -- VCTRL steps of +/-3, 5, 8 mV at tt/ss/ff, all at VCTRL = 0.600 V: held at 3 mV, dropped at 5 mV.
+- The [step probe](results/20261124T024845Z-stepprobe/record.md) applies ±3, ±5 and ±8 mV steps about
+  0.600 V with typical devices at tt/ss/ff. From 1 to 60 ns after edge onset, `STILL` stayed high
+  at ±3 mV and dropped below 1 % of the rail at ±5 mV.
 
 All are probes at the reduced-set corner points, not graded results (#323). Simulated, never measured.
 
