@@ -123,6 +123,40 @@ Relative to the #145
 tt control, RST asserts 68 ps later for the over-delay fault and releases
 34 ps later. Both times fall within the committed smoke-gate limits.
 
+### Scope: a margin step, not the remedy for 0005 part 3
+
+This record does **not** close 0005 part 3, and no cell speed can. Falling
+TAPH leads REF rise by (T − d)/2, which goes to zero as d approaches T.
+With the bracket above, ss capture is shown only for leads ≥ 80 ps, that
+is d ≤ 0.84 T, and the failing 70 ps lead puts d ≥ 0.86 T in the failing
+region. `b_up` can therefore hold a stale high across roughly (0.84 T, T)
+at ss, and OVER/RST can assert there (observed at 0.9 T, above). At tt the
+bracket (40, 60] ps gives capture shown for d ≤ 0.88 T; the region above
+that is **untested** at tt. The bound comes from the lead geometry, so
+a faster cell moves its edge toward T but does not remove it.
+
+Consequence for acquisition: 0005 parts 1 and 2 start at minimum delay and
+ramp d up through T. If that ramp enters the band above, `set` latches
+(it clears only on `nhi`), VCTRL rails and the attempt restarts. This
+record does not show that acquisition escapes that band at ss; the
+false reset at 0.9 T is open work (#321), and #321 should be read as
+"lock foreclosed at ss until bounded", not as a residual nuisance reset.
+A latched rail reset at a legal delay is the park 0005/0008 exist to
+exclude. The cell is landed as a **disclosed margin step** that moves the
+d = 0.8 T no-fault phase from failing to passing; it is not evidence that
+part 3 is met.
+
+**Reconciliation with sg13g2-pll DR-012.** DR-012 met the same split
+(isolated-deck bracket improves, in-situ behaviour does not close) by
+recording that width sizing does not close and keeping the branch open.
+This record departs only in that the resized cell is landed, because it
+measurably restores release at 0.8 T and its blast radius is one instance
+(`win_det.XBUP`); like DR-012 it keeps the parent requirement open and
+claims no closure. If #321 shows that the band cannot be removed by this
+cell family, the structural alternatives (a sampling point not tied to
+(T − d)/2, or a different OVER predicate) belong in a superseding record,
+not further sizing here.
+
 ### Why first-edge masking (0008) is preserved
 
 `refmask` is untouched — its `XEN` flop is the shared `dffr_lv`, `RSTB`-cleared
@@ -154,9 +188,11 @@ for the tt smoke, reduced-set corners only (never a graded result; the
    (`sim/supervisor-smoke/results/20261123T101910Z-setup/`, jobs
    `klt-sim-dd632feb59ff` ss / `klt-sim-45666f940182` tt): the ss bracket
    moves from (100, 110] ps to **(70, 80] ps** — largest failing 70 ps,
-   smallest passing 80 ps — so the committed 100 ps no-fault lead clears the
-   ss requirement by ≥ 20 ps with the bench's ideal 30 ps edges and loads
-   (10 ps sweep resolution). tt moves from (60, 80] to (40, 60] ps. At the
+   smallest passing 80 ps — so, **at d = 0.8 T on this bench only**, the committed 100 ps
+   no-fault lead clears the ss requirement by ≥ 20 ps. The bench is one
+   phase, ideal 30 ps edges, no tap-buffer drive on a TAPH load grown from
+   4.0 to 5.5 µm, ss/tt only, no Monte Carlo, 10 ps sweep resolution; the
+   figure is not a margin claim for any other delay. tt moves from (60, 80] to (40, 60] ps. At the
    100 ps operating point: capture low at both corners with no half-rail
    excursion (`bup_max` 8.7 mV ss / 10.6 mV tt; `over_pk` 0.51 / 0.68 mV).
    The -50 ps control (TAPH falls after the edge) still captures high at both
@@ -191,7 +227,12 @@ slew with a real tap buffer require separate characterization. The smoke
 bench drives TAPH and REF with ideal sources. The real-line tap-buffer
 drive is part of #41.
 
-- **Not established**: mismatch spread (no Monte Carlo run — the bracket is a
+- **Not established**: the attribution of the 30 ps shift to the 2x
+  D-path scaling (the scaled stages feed scaled loads, and the heavier
+  `ckb` and the `ckd` pair also buy setup at the cost of hold); rising-TAPH
+  feedthrough with `b_up` low (the 40.9 ps `ckb`/`ckd` overlap at REF fall
+  is not shown harmless, since a latching `set` has no bound on a short
+  glitch); mismatch spread (no Monte Carlo run — the bracket is a
   nominal-corner bracket); hold-time behaviour of `b_up` (TAPH rising through
   the REF edge — the direction the window needs at d near 2 T); falling-edge
   feedthrough with real tap slews and mismatch (#213); the ff
