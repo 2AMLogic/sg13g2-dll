@@ -113,10 +113,23 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   0.600 V (control), 0.783, 0.850, 0.895 and 1.000 V on a 1–8 mV ladder, with a second copy of the sensor
   driving `XGN` under enabling inputs. Against 0.600 V the bracket tightens by 1 mV at tt and ff and is
   unchanged at ss; at tt the 3 mV steps become partial swings from 0.850 V and produce a clear pulse at
-  `good` on one edge at 0.895 V and three of four at 1.000 V. Its decks and requests come from
+  `good` on one edge at 0.895 V and three of four at 1.000 V. **Measured on the pre-#340 `vmov_cmp`**
+  (`main` @ `b0f5060`, deck `sha256:7182f426…`): #340 later changed the sense/replica widths and the `STILL`
+  output stage, and the bias ladder and the `XGN` observation have not been repeated on that interface
+  (follow-up in ADR 0019). Its decks and requests come from
   `make_probe.py` and its tables from `summarize.py` in that directory (both with `--check`).
   `results/20261205T150641Z-biasstep-kltmismatch/` keeps the refused first submission: the worker's
   `klt` 0.10.1 client against the fleet image's `klt` 0.9.0 runner.
+- Issue #340 revises the `vmov_cmp` output interface (`MQPxR`/`MQPxS` 4 µm / 1 µm, `MQNxS` 1.73 µm / 0.5 µm, per-flag
+  `inv_lv` buffers + 2-input CMOS NOR; shared `nand2_lv` untouched):
+  [`20261205T155120Z-flagtrip`](results/20261205T155120Z-flagtrip/record.md) measures a common-mode restored-`STILL` trip of
+  0.6260 / 0.5647 / 0.6918 V (52.2–52.4 % of rail) and a quiet margin at `sa_min_085` of **+147.2 / +116.2 / +184.3 mV
+  (12.3 / 10.8 / 14.0 % of rail)** at tt / ss / ff;
+  [`20261205T155120Z-dcprobe`](results/20261205T155120Z-dcprobe/record.md) confirms `STILL` at the exact rail over 0–1.32 V
+  (`sa_min_085` = 0.7731 / 0.6809 / 0.8762 V);
+  [`20261205T155120Z-stepprobe`](results/20261205T155120Z-stepprobe/record.md) preserves the ±3 mV / ±5 mV fast-step bracket
+  at 0.600 V across tt / ss / ff; and [`20261205T155120Z-smoke`](results/20261205T155120Z-smoke/record.md) passes all five tt
+  smoke gates (all ngspice 47, typical devices, no mismatch).
 
 All are probes at the reduced-set corner points, not graded results (#323). Simulated, never measured.
 

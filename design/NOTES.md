@@ -290,7 +290,7 @@ from the PFD and supervisor work and adds `vmov_cmp`. No second PFD or charge pu
 | LOCK rises within 128 cycles after the predicate first holds | If valid delay and quiet VCTRL begin together and the sensors report them from the first cycle, the predicate first holds on cycle 64 and the counter reaches its set count on cycle 128. Repeated false `bad` indications can restart the count and delay assertion past the deadline. |
 | LOCK falls within 128 cycles after the predicate stops holding | When either sensor detects a loss, `bad` resets the latch and asynchronously clears the counter. Release meets the deadline only if the detector recognizes the loss and the pin falls within 128 cycles of the actual predicate loss. |
 | senses the delay error | `s1`, `s2`: TAPN and a copy delayed by 4 inverters sampled by REF delayed by 2 inverters (`dffr_lv`). `s1 & ~s2` is true when the TAPN edge is inside a window set by gate delays, not by the PFD output. |
-| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V with typical devices at tt/ss/ff, `STILL` stayed high at ±3 mV and dropped at ±5 mV in the 1–60 ns interval after edge onset. From 0.783 V to 1.000 V the bracket is one step tighter at tt and ff (dropped from 4 mV) and unchanged at ss; at tt from 0.895 V a 3 mV step can produce a clear pulse at `good` (issue #276). |
+| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V with typical devices at tt/ss/ff, `STILL` stayed high at ±3 mV and dropped at ±5 mV in the 1–60 ns interval after edge onset. From 0.783 V to 1.000 V the bracket is one step tighter at tt and ff (dropped from 4 mV) and unchanged at ss; at tt from 0.895 V a 3 mV step can produce a clear pulse at `good` (issue #276; measured on the pre-#340 circuit, not repeated on the #340 interface). |
 | digital output at the rail, 20 fF load | `LOCK` is driven by `inv_lv` then `inv2x_lv`; smoke rise time 86 ps into 20 fF. |
 
 In the 1 GHz tt smoke run, the VCTRL ripple ended at 220 ns and `LOCK` rose at
@@ -302,7 +302,7 @@ times. [Archived tt smoke result](../sim/lock-detector-smoke/results/20261124T02
 Design choices that row 12 does not fix: the count is 128 (8-bit ripple counter of
 REF rises, bit 8, cleared while not good); window delays are 2 and 4 inverters; the
 low-pass τ is ≈ 10 ns (10 cycles at 1 GHz, 5 at 500 MHz); the movement sensor
-is a replica-referenced stage (1.6 µm sense against 2 µm replica, decision 0019); its
+is a replica-referenced stage (1.73 µm sense against 2 µm replica, 4 µm / 1 µm PMOS mirrors, and per-flag `inv_lv` buffers into a 2-input NOR; decision 0019 and issue #340); its
 millivolt threshold is bracketed by simulation, not set by the ratio. The counter and the
 low-pass are not scaled with frequency; at 2 GHz the window and low-pass are the
 same absolute times.
@@ -326,14 +326,14 @@ same absolute times.
 - **Movement threshold by VCTRL bias.** Before #196 the diode-side PMOS input devices were
   3.59 µm wide against 4.00 µm for their partners (0.41 µm difference). A sizing experiment
   reported a change from never flagging to always flagging over about 0.1 µm.
-  Decision 0019 balances the pair. Its 1.6/2 sense/replica width ratio gives a first-order
-  current ratio of 0.8 at equal drain bias. The actual drain voltages differ. The archived
+  Decision 0019 balances the pair. Its 1.73/2 sense/replica width ratio (1.6/2 before #340) gives a first-order
+  current ratio of 0.865 at equal drain bias. The actual drain voltages differ. The archived
   `20261124T024845Z-stepprobe` brackets the sampled response between 3 and 5 mV in both
   directions at tt, ss and ff with a 0.600 V baseline; on a 1 mV ladder that is held at 3 mV,
   partial at 4 mV and dropped at 5 mV at tt, held at 3 mV and dropped at 4 mV at ss, and held at
   4 mV and dropped at 5 mV at ff. The settled DC sweep holds `STILL`
   high over 0–1.32 V. Both results use typical devices at each corner. The bias step probe
-  `20261205T145942Z-biasstep` (issue #276) repeats the step test at 0.783, 0.850, 0.895 and
+  `20261205T145942Z-biasstep` (issue #276; measured on the pre-#340 `vmov_cmp` (`main` @ `b0f5060`), not repeated on the #340 interface) repeats the step test at 0.783, 0.850, 0.895 and
   1.000 V: the smallest dropped step is 4 mV instead of 5 mV at tt and ff from 0.783 V, at tt
   the largest held step is 2 mV from 0.850 V, and ss is unchanged to 1.000 V. At tt the 3 mV
   steps become partial swings from 0.850 V (92–96 % of the rail) and reach 5–56 % at 1.000 V.
@@ -392,6 +392,15 @@ same absolute times.
   the #196 sweep recorded. The transfer the issue proposed, one input at the rail, would have read 73 mV at ss. A probe
   at three reduced-set corner points with typical devices, not a graded result; mismatch is #323's. #340 tracks sizing or
   buffering at the interface.
+- **Output-interface revision in `vmov_cmp` (issue #340,
+  `sim/lock-detector-smoke/results/20261205T155120Z-flagtrip/`, `-dcprobe/`, `-stepprobe/`, `-smoke/`).** Widening `MQPxR`/`MQPxS`
+  from 2 µm / 1 µm to 4 µm / 1 µm (`MQNxS` 1.73 µm / 0.5 µm) raises `sa_min_085` to 0.7731 / 0.6809 / 0.8762 V at tt / ss / ff,
+  and replacing `XSN nand2_lv` + `XSI inv_lv` inside `vmov_cmp` with per-flag `inv_lv` buffers (`XISA`, `XISB`) into a
+  device-level 2-input CMOS NOR (leaving the shared `nand2_lv` untouched) puts the common-mode restored-`STILL` flip at
+  0.6260 / 0.5647 / 0.6918 V (52.2–52.4 % of rail, within 5.4 mV of the single-input trip). Simulated with typical devices
+  and ngspice 47, the quiet margin `sa_min_085 − V_trip` rises to **147.2 / 116.2 / 184.3 mV (12.3 / 10.8 / 14.0 % of rail)**
+  at tt / ss / ff; `STILL` sits at the rail over 0–1.32 V; the ±3 mV / ±5 mV fast-step bracket at 0.600 V (minima ≤ 1.5 mV at
+  ±5 mV at ff) and all five tt smoke gates are preserved; block supply current at 0.600 V is 224.2 / 127.4 / 369.1 µA.
 - **The one-shot/latch set path itself works at ss (issue #189 bench,
   `sim/edgedet-srlatch-ss/results/20261121T010654Z/`).** Driven on `to` by an
   external rising edge (the #148 acceptance-criterion-3 substitution), the

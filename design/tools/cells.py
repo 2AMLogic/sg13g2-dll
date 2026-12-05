@@ -300,35 +300,43 @@ c.cap("CL", "20u", "20u", "vsb", "VSS")
 # In each replica reader, the OTA output drives the sense NMOS (MQNxS) and the
 # same OTA's mirror-diode node drives the replica NMOS (MQNxR). A PMOS mirror
 # copies the replica branch current to the sense branch (MQPxR diode, MQPxS
-# mirror). As the OTA output rises, the sense NMOS pulls its flag down.
-# At equal gate and drain biases the sense-to-replica
-# NMOS current ratio is about 1.6/2 = 0.8. Their drains sit at different voltages
-# in the circuit, so output conductance affects the actual current ratio. Follower
-# gain, OTA gm and the following gate also affect the VCTRL step that trips STILL.
-# sa/sb are active-high stillness flags. Decision 0019.
+# mirror, 4 um / 1 um so ra/rb stay above the replica NMOS saturation knee at
+# low VCTRL and reduce the mirror overdrive; issue #340). As the OTA output
+# rises, the sense NMOS pulls its flag down. At equal gate and drain biases the
+# sense-to-replica NMOS current ratio is about 1.73/2 = 0.865. Their drains sit
+# at different voltages in the circuit, so output conductance affects the actual
+# current ratio. Follower gain, OTA gm and the following gate also affect the
+# VCTRL step that trips STILL. sa/sb are active-high stillness flags.
+# Decision 0019, updated by issue #340.
 # As vsa falls relative to vsb, oa rises. The A reader pulls sa low at its trip.
 c.mos("MTA", "p", "1.5u", "1u", D="tla", G="VSS", S="VDD", B="VDD")
 c.mos("MA1", "p", "4u", "1u", D="da", G="vsb", S="tla", B="VDD")
 c.mos("MA2", "p", "4u", "1u", D="oa", G="vsa", S="tla", B="VDD")
 c.mos("MLA1", "n", "1u", "0.5u", D="da", G="da", S="VSS", B="VSS")
 c.mos("MLA2", "n", "1u", "0.5u", D="oa", G="da", S="VSS", B="VSS")
-c.mos("MQPAR", "p", "2u", "1u", D="ra", G="ra", S="VDD", B="VDD")
+c.mos("MQPAR", "p", "4u", "1u", D="ra", G="ra", S="VDD", B="VDD")
 c.mos("MQNAR", "n", "2u", "0.5u", D="ra", G="da", S="VSS", B="VSS")
-c.mos("MQPAS", "p", "2u", "1u", D="sa", G="ra", S="VDD", B="VDD")
-c.mos("MQNAS", "n", "1.6u", "0.5u", D="sa", G="oa", S="VSS", B="VSS")
+c.mos("MQPAS", "p", "4u", "1u", D="sa", G="ra", S="VDD", B="VDD")
+c.mos("MQNAS", "n", "1.73u", "0.5u", D="sa", G="oa", S="VSS", B="VSS")
 # As vsb falls relative to vsa, ob rises. The B reader pulls sb low at its trip.
 c.mos("MTB", "p", "1.5u", "1u", D="tlb", G="VSS", S="VDD", B="VDD")
 c.mos("MB1", "p", "4u", "1u", D="db", G="vsa", S="tlb", B="VDD")
 c.mos("MB2", "p", "4u", "1u", D="ob", G="vsb", S="tlb", B="VDD")
 c.mos("MLB1", "n", "1u", "0.5u", D="db", G="db", S="VSS", B="VSS")
 c.mos("MLB2", "n", "1u", "0.5u", D="ob", G="db", S="VSS", B="VSS")
-c.mos("MQPBR", "p", "2u", "1u", D="rb", G="rb", S="VDD", B="VDD")
+c.mos("MQPBR", "p", "4u", "1u", D="rb", G="rb", S="VDD", B="VDD")
 c.mos("MQNBR", "n", "2u", "0.5u", D="rb", G="db", S="VSS", B="VSS")
-c.mos("MQPBS", "p", "2u", "1u", D="sb", G="rb", S="VDD", B="VDD")
-c.mos("MQNBS", "n", "1.6u", "0.5u", D="sb", G="ob", S="VSS", B="VSS")
-# sa/sb are active-high stillness flags: STILL = sa AND sb
-c.sub("XSN", "nand2_lv", A1="sa", A2="sb", Y="still_n", VDD="VDD", VSS="VSS")
-c.sub("XSI", "inv_lv", A="still_n", Y="STILL", VDD="VDD", VSS="VSS")
+c.mos("MQPBS", "p", "4u", "1u", D="sb", G="rb", S="VDD", B="VDD")
+c.mos("MQNBS", "n", "1.73u", "0.5u", D="sb", G="ob", S="VSS", B="VSS")
+# sa/sb are active-high stillness flags. Each drives its own inv_lv first so
+# both flags resting at mid-rail do not share a series NMOS stack (issue #340);
+# a 2-input NOR restores STILL = ~(sa_n | sb_n) = sa AND sb.
+c.sub("XISA", "inv_lv", A="sa", Y="sa_n", VDD="VDD", VSS="VSS")
+c.sub("XISB", "inv_lv", A="sb", Y="sb_n", VDD="VDD", VSS="VSS")
+c.mos("MNORP1", "p", "2u", L, D="still_p", G="sa_n", S="VDD", B="VDD")
+c.mos("MNORP2", "p", "2u", L, D="STILL", G="sb_n", S="still_p", B="VDD")
+c.mos("MNORN1", "n", "1u", L, D="STILL", G="sa_n", S="VSS", B="VSS")
+c.mos("MNORN2", "n", "1u", L, D="STILL", G="sb_n", S="VSS", B="VSS")
 
 # Delay-error window: with refd = REF delayed by d (2 inverters) and tapd = TAPN delayed by
 # 2d (4 inverters), s1 = TAPN sampled at refd rise (1 iff the tap edge is earlier than REF + d)
