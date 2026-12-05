@@ -98,7 +98,7 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   are 15 `STILL` crossings at ss, 31 at tt and zero `LOCK` crossings at either corner.
 - `results/20261124T025009Z-dcprobe/` shows quiet `STILL` high over 0–1.32 V for typical devices at tt/ss/ff.
   The DC record corrects its original inference of a 0.85 V cutoff. The archived movement
-  test covers a 0.600 V baseline. #276 tracks sensitivity at candidate in-lock biases.
+  test covers a 0.600 V baseline; the bias step probe below covers the candidate in-lock biases (#276).
 
   `results/20261124T023824Z-dcprobe/` is its first, errored submission (the `WHEN` transition cards found no transition)
   and is kept as evidence of that.
@@ -109,6 +109,18 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   standalone, at tt/ss/ff (batch job `klt-sim-2d869579b99a`). With one input at the rail it trips at 49 % of the rail.
   With both inputs at one level, as the flags rest, it trips at 54.6–55.5 %, and the restored `STILL` flips 11.8 mV
   below the ss flag minimum (51.1 mV at tt, 61.5 mV at ff). #340 tracks the thin ss margin.
+- The [bias step probe](results/20261205T145942Z-biasstep/record.md) (issue #276) repeats the step probe at
+  0.600 V (control), 0.783, 0.850, 0.895 and 1.000 V on a 1–8 mV ladder, with a second copy of the sensor
+  driving `XGN` under enabling inputs. Against 0.600 V the bracket tightens by 1 mV at tt and ff and is
+  unchanged at ss; at tt the 3 mV steps become partial swings from 0.850 V and produce a clear pulse at
+  `good` on one edge at 0.895 V and three of four at 1.000 V. At 0.600 V itself the 4 mV edges already
+  clear `good` to ground on one of four at tt and all four at ss. **Measured on the pre-#340 `vmov_cmp`**
+  (`main` @ `b0f5060`, deck `sha256:7182f426…`): #340 later changed the sense/replica widths and the `STILL`
+  output stage, and the bias ladder and the `XGN` observation have not been repeated on that interface
+  (follow-up in ADR 0019). Its decks and requests come from
+  `make_probe.py` and its tables from `summarize.py` in that directory (both with `--check`).
+  `results/20261205T150641Z-biasstep-kltmismatch/` keeps the refused first submission: the worker's
+  `klt` 0.10.1 client against the fleet image's `klt` 0.9.0 runner.
 - Issue #340 revises the `vmov_cmp` output interface (`MQPxR`/`MQPxS` 4 µm / 1 µm, `MQNxS` 1.73 µm / 0.5 µm, per-flag
   `inv_lv` buffers + 2-input CMOS NOR; shared `nand2_lv` untouched):
   [`20261205T155120Z-flagtrip`](results/20261205T155120Z-flagtrip/record.md) measures a common-mode restored-`STILL` trip of
@@ -156,6 +168,12 @@ fleet-enabled `klt`. This stages the request with the local model paths and uses
   python3 -I sim/harness/smoke_summarize.py "$out" "$rc" lock-detector-smoke ld
 )
 ```
+
+The batch image's runner was `klt` 0.9.0 on 2026-12-05. The runner refuses a client of another
+major.minor after the instance launches (exit 87, `batch_runner_version_mismatch`), and the worker's
+provisioned `klt` was 0.10.1, so submit from a matching client: for example
+`uvx --from "klayout-tools==0.9.*" klt sim …`, or put that environment's `bin` directory first on
+`PATH` so `sim_submit` finds it (`results/20261205T150641Z-biasstep-kltmismatch/record.md`).
 
 ## Corner-scaled clocks (issue #336)
 

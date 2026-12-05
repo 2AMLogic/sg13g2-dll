@@ -291,7 +291,7 @@ from the PFD and supervisor work and adds `vmov_cmp`. No second PFD or charge pu
 | LOCK rises within 128 cycles after the predicate first holds | If valid delay and quiet VCTRL begin together and the sensors report them from the first cycle, the predicate first holds on cycle 64 and the counter reaches its set count on cycle 128. Repeated false `bad` indications can restart the count and delay assertion past the deadline. |
 | LOCK falls within 128 cycles after the predicate stops holding | When either sensor detects a loss, `bad` resets the latch and asynchronously clears the counter. Release meets the deadline only if the detector recognizes the loss and the pin falls within 128 cycles of the actual predicate loss. |
 | senses the delay error | `s1`, `s2`: TAPN and a copy delayed by 4 inverters sampled by REF delayed by 2 inverters (`dffr_lv`). `s1 & ~s2` is true when the TAPN edge is inside a window set by gate delays, not by the PFD output. |
-| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V with typical devices at tt/ss/ff, `STILL` stayed high at ±3 mV and dropped at ±5 mV in the 1–60 ns interval after edge onset. A sustained ramp of ±6 mV per 64 cycles never releases `LOCK` (#320). |
+| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V with typical devices at tt/ss/ff, `STILL` stayed high at ±3 mV and dropped at ±5 mV in the 1–60 ns interval after edge onset. A sustained ramp of ±6 mV per 64 cycles never releases `LOCK` (#320). On the 1 mV ladder at 0.600 V a 4 mV step, inside the 5 mV span, already clears `good` to ground on one of four edges at tt and on all four at ss. From 0.783 V to 1.000 V the bracket is one step tighter at tt and ff (dropped from 4 mV) and unchanged at ss; at tt from 0.895 V a 3 mV step can also produce a clear pulse at `good` (issue #276; measured on the pre-#340 circuit, not repeated on the #340 interface). |
 | digital output at the rail, 20 fF load | `LOCK` is driven by `inv_lv` then `inv2x_lv`; smoke rise time 86 ps into 20 fF. |
 
 In the 1 GHz tt smoke run, the VCTRL ripple ended at 220 ns and `LOCK` rose at
@@ -324,15 +324,24 @@ same absolute times.
   delay of T from 2 T. The false-lock exclusion is the supervisor's (0005 / #53),
   and the "never 1 in a run that fails row 8" clause is therefore **not shown**;
   it is for the false-lock bench (#28).
-- **Movement threshold at 0.600 V.** Before #196 the diode-side PMOS input devices were
+- **Movement threshold by VCTRL bias.** Before #196 the diode-side PMOS input devices were
   3.59 µm wide against 4.00 µm for their partners (0.41 µm difference). A sizing experiment
   reported a change from never flagging to always flagging over about 0.1 µm.
-  Decision 0019 balances the pair. Its 1.6/2 sense/replica width ratio gives a first-order
-  current ratio of 0.8 at equal drain bias. The actual drain voltages differ. The archived
+  Decision 0019 balances the pair. Its 1.73/2 sense/replica width ratio (1.6/2 before #340) gives a first-order
+  current ratio of 0.865 at equal drain bias. The actual drain voltages differ. The archived
   `20261124T024845Z-stepprobe` brackets the sampled response between 3 and 5 mV in both
-  directions at tt, ss and ff with a 0.600 V baseline. The settled DC sweep holds `STILL`
-  high over 0–1.32 V. Both results use typical devices at each corner. Fast-step sensitivity at
-  candidate lock biases and the response of `XGN` to partial swings remain open (#276).
+  directions at tt, ss and ff with a 0.600 V baseline; on a 1 mV ladder that is held at 3 mV,
+  partial at 4 mV and dropped at 5 mV at tt, held at 3 mV and dropped at 4 mV at ss, and held at
+  4 mV and dropped at 5 mV at ff. The settled DC sweep holds `STILL`
+  high over 0–1.32 V. Both results use typical devices at each corner. The bias step probe
+  `20261205T145942Z-biasstep` (issue #276; measured on the pre-#340 `vmov_cmp` (`main` @ `b0f5060`), not repeated on the #340 interface) repeats the step test at 0.783, 0.850, 0.895 and
+  1.000 V: the smallest dropped step is 4 mV instead of 5 mV at tt and ff from 0.783 V, at tt
+  the largest held step is 2 mV from 0.850 V, and ss is unchanged to 1.000 V. At tt the 3 mV
+  steps become partial swings from 0.850 V (92–96 % of the rail) and reach 5–56 % at 1.000 V.
+  `XGN`, with its other inputs high, already clears `good` to ground at 0.600 V on one of the
+  four 4 mV edges at tt and on all four at ss, and turns one 3 mV edge at 0.895 V and three of
+  four at 1.000 V into a clear pulse at `good`, 0.9–3.3 ns wide. A partial swing is a pulse, and every
+  reading recovers by 95 ns.
   The `sa`/`sb` margin into `nand2_lv` (#230) is measured below (`20261205T150157Z-nand2trip`).
   Local mismatch could let `LOCK` stay asserted during excess movement (#323).
 - **Slow VCTRL ramps are not detected (issue #320,

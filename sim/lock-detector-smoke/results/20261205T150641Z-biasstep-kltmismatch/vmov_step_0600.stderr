@@ -1,0 +1,6 @@
+klt: batch job klt-sim-4b7da6e65fbd submitting to s3://<bucket>/jobs/klt-sim-4b7da6e65fbd
+klt sim: batch job klt-sim-4b7da6e65fbd: submitted
+klt sim: batch job klt-sim-4b7da6e65fbd launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-4b7da6e65fbd`
+klt sim: batch job klt-sim-4b7da6e65fbd state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-4b7da6e65fbd: failed
+klt sim: warning: the fleet runner's klt version could not be read from the published batch image pointer, so it cannot be checked against this client (klt 0.10.1.dev441+g94d56d7a3049) before launch; the runner-side gate requires the runner's klt major.minor to equal the client's (0.10) and otherwise refuses the job with exit 87 after the instance launches -- submit from a client of the runner's major.minor, or update the runner image (see docs/cli/sim.md)
