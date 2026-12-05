@@ -105,6 +105,10 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
 - The [step probe](results/20261124T024845Z-stepprobe/record.md) applies ±3, ±5 and ±8 mV steps about
   0.600 V with typical devices at tt/ss/ff. From 1 to 60 ns after edge onset, `STILL` stayed high
   at ±3 mV and dropped below 1 % of the rail at ±5 mV.
+- The [`nand2_lv` transfer](results/20261205T150157Z-nand2trip/record.md) (#230) sweeps the gate that reads `sa`/`sb`,
+  standalone, at tt/ss/ff (batch job `klt-sim-2d869579b99a`). With one input at the rail it trips at 49 % of the rail.
+  With both inputs at one level, as the flags rest, it trips at 54.6–55.5 %, and the restored `STILL` flips 11.8 mV
+  below the ss flag minimum (51.1 mV at tt, 61.5 mV at ff). #340 tracks the thin ss margin.
 
 All are probes at the reduced-set corner points, not graded results (#323). Simulated, never measured.
 

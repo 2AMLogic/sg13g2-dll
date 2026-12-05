@@ -78,6 +78,7 @@ The reduced set is a diagnostic set and is never a recorded spec grade (`sim/cor
 |---|---|---|
 | Quiet-input DC sweep, 0–1.32 V at 5 mV (job `klt-sim-e0f3decc1a82`) | `sim/lock-detector-smoke/results/20261124T025009Z-dcprobe/` | `STILL` is high over the **whole** 0–1.32 V sweep at tt, ss and ff (minimum 1.2 V / 1.0796 V / 1.32 V, i.e. the rail less 0.4 mV at ss, at VCTRL = 0.05 V). At the smoke band 0.585 / 0.600 / 0.615 V `STILL` = rail at all three corners. The old quiet-window edges disappear at all three corners. |
 | VCTRL step test, ±3, ±5, ±8 mV, 200 ps edge, 20 fF `STILL` load (job `klt-sim-9a2a88a9b045`) | `sim/lock-detector-smoke/results/20261124T024845Z-stepprobe/` | The `STILL` minimum from 1 to 60 ns after edge onset is near the rail for ±3 mV steps and below 1 % of the rail for ±5 mV steps at all three corners. At ff the ±5 mV minima are 1.4–10.7 mV. Each step has recovered by 95 ns. The previous topology's tt step test held 4 mV up / 5 mV down and dropped at 5 mV up / 8 mV down. |
+| `nand2_lv` switching-threshold transfer, 0–1.32 V at 0.5 mV, typical devices (job `klt-sim-2d869579b99a`) | `sim/lock-detector-smoke/results/20261205T150157Z-nand2trip/` | The gate that reads `sa`/`sb` trips at 49 % of the rail with one input at the rail (0.5880 / 0.5277 / 0.6510 V at tt / ss / ff): below VDD/2 and 34–37 mV below the `inv_lv` trip. **With both inputs at one level, as `sa` and `sb` rest, it trips at 54.6–55.5 %** (0.6564 / 0.5902 / 0.7324 V), and the restored `STILL` flips within 1.3 mV below that. Margin `sa_min_085 − V_trip` in that connection: **10.8 mV at ss**, 50.0 mV at tt, 60.2 mV at ff (1.0 / 4.2 / 4.6 % of the rail); at the 0.600 V bias 75.5 / 90.1 / 92.1 mV. At the flag minimum the gate output is 0.309 V at ss and `XSI` restores `STILL`. #340 tracks the thin ss margin. |
 | Two-unit smoke transient, #145 request (job `klt-sim-4e6f46403325`) | `sim/lock-detector-smoke/results/20261124T023824Z-probe/` | The archived `t_lock` crossings are rise/fall/rise at 356.952 / 521.422 / 711.953 ns at ss and 353.076 / 521.102 / 710.077 ns at tt. Both runs keep `LOCK` low through the 60–220 ns ripple. REF and both TAPN source pulses reach 1.20 V at both corners. The ss supply is 1.08 V, so its times describe an overdriven-input diagnostic: the bench source is `PULSE(0 1.2 ...)` while the corner deck applies `alter Vdd=1.08`, so ss clock inputs are overdriven by 120 mV and its timings are optimistic by construction. Archived runs are append-only and stay as they are. #336 has since landed on `main`, but its rerun (`20261205T080832Z-probe`) used the old inverter reader, so it does not establish the direction or size of the timing change for this replica sensor: the corrected-clock ss timing for the replica sensor is **unverified** and #276, #320 and #323 should take it up. |
 | Existing tt smoke bench (job `klt-sim-2bc256fbc022`) | `sim/lock-detector-smoke/results/20261124T023824Z-smoke/` | All five existing smoke gates pass: `t_rise1` 353.1 ns (gate 284–412), `t_fall1` 521.1 ns (gate 520–648), `t_rise2` 710.1 ns (gate 644–772), `lock_max_before_220n` 41 µV, `t_edge_lock` 86 ps. |
 
@@ -91,7 +92,9 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
 
 - **Quiet VCTRL.** With typical devices in the equal-input DC sweep, `STILL` stayed high from 0 to 1.32 V at
   tt, ss and ff. Both OTA inputs follow the same settled voltage throughout this sweep. Testing
-  sensitivity at a given bias requires applying a disturbance there.
+  sensitivity at a given bias requires applying a disturbance there. The margin into the following gate
+  that keeps it high at the flag minimum is 10.8 mV at ss against 50.0 mV at tt and 60.2 mV at ff
+  ([#230 transfer](../../sim/lock-detector-smoke/results/20261205T150157Z-nand2trip/record.md), #340).
 - **Fast steps at 0.600 V.** The 3–5 mV bracket describes the sampled `STILL` response
   in both polarities with typical devices at all three corners. The minimum excludes
   the 200 ps edge and the next 0.8 ns, so an earlier brief pulse remains untested. The two-unit
@@ -119,7 +122,10 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
 ## Cost and what is not shown
 
 - **Supply current** at VCTRL = 0.600 V rises from 128 / 65 / 194 µA (tt / ss / ff, #189) to
-  **217 / 123 / 364 µA**: the two replica branches (`MQNxR`/`MQPxR`) and their mirrors are always on. The
+  **217 / 123 / 364 µA**: the two replica branches (`MQNxR`/`MQPxR`) and their mirrors are always on. Of that rise,
+  6.7 / 5.0 / 10.5 % (tt / ss / ff) sits in the output gate: with both flags at their 0.600 V level `XSN nand2_lv` draws
+  6.0 / 2.9 / 17.9 µA and `XSI inv_lv` under 0.2 nA
+  ([#230 transfer](../../sim/lock-detector-smoke/results/20261205T150157Z-nand2trip/record.md)). The
   sizing is **not optimised for power**; the replica NMOS (2 µm, gate ≈ 0.5 V) pulls its diode node to
   0.23–0.30 V, so the mirror devices run at a large overdrive. At ff / 1.32 V / −40 °C,
   363.6 µA draws 0.480 mW, or 9.6% of row 10's 5 mW worst-corner DLL limit. Row 10 grades the whole DLL averaged over 64 locked cycles.
@@ -247,10 +253,11 @@ in-lock biases and observing the consuming logic. [SG13G2 PLL DR-006](https://gi
   in-lock biases. Record intermediate `STILL` levels and how `nand3_lv` (`XGN`) reads them.
 - #320 tracks the slow-ramp check above, including the `LOCK` lookback and both
   128-cycle deadlines against the independent 64-cycle predicate.
-- #230: the `sa`/`sb` outputs are analog mid-rail levels (`sa` minimum 0.706 / 0.601 / 0.793 V at tt / ss / ff,
-  about 56 % of the rail at ss) read by a `nand2_lv` whose trip is in a different sizing family and is **not
-  measured**. The claim above that trip and rest point move together holds for the OTA to sense-stage interface
-  only; the interface one node downstream is the same uncoupled-threshold class and is tracked by #230.
+- #230, measured (`sim/lock-detector-smoke/results/20261205T150157Z-nand2trip/`): the `sa`/`sb` outputs are analog
+  mid-rail levels (`sa` minimum 0.706 / 0.601 / 0.793 V at tt / ss / ff, about 56 % of the rail at ss) read by a
+  `nand2_lv` in a different sizing family. Its trip is 49 % of the rail with one input at the rail and 54.6–55.5 % with
+  both at one level, so the interface one node downstream is the same uncoupled-threshold class: trip and rest point
+  do not move together, and the margin at the ss flag minimum is 10.8 mV. #340 tracks the sizing or buffering fix.
 - The OTA tail and replica/sense branch currents were **not measured here**; the block supply current is recorded
   instead. The OSDI current-vector gap filed as 2AMLogic/klayout-tools#6997 is **closed** (klayout-tools PR #7250,
   2026-11-23, nested PSP103 currents via `@n.<instance-path>.<model-name>[ids]`), so the measurement is available
