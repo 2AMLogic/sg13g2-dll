@@ -82,15 +82,15 @@ line of the tables below is generated from the five envelopes.
 - **What XGN does with a partial swing.** Of the 22 partial readings, 7 move the XGN output by at least 1 %
   of the rail and 5 produce a clear pulse at `good`: one 4 mV edge at tt / 0.600 V (2.2 ns), one 3 mV edge at
   tt / 0.895 V (0.9 ns) and three of the four 3 mV edges at tt / 1.000 V (2.7–3.3 ns). Fifteen leave the
-  XGN output below 0.5 % of the rail: the other three 4 mV edges at tt / 0.600 V, the four 3 mV edges at
-  tt / 0.850 V and five of the six partial edges at ff. Two move it partway without a clear pulse (43 % at
+  XGN output below 0.5 % of the rail: the other three 4 mV edges at tt / 0.600 V, the other three 3 mV edges at
+  tt / 0.895 V, the four 3 mV edges at tt / 0.850 V and five of the six partial edges at ff. Two move it partway without a clear pulse (43 % at
   tt / 1.000 V with `good` to 98 %, 6 % at ff / 1.000 V). At tt / 0.895 V the
   20 fF `STILL` stays above half the rail (53.0 %) while the gate input without that load crosses it
   (41.5 %): the archived bench load hides a rejection that the real fanout passes on.
 - **A partial swing is a pulse, not a level.** A dropped edge takes `STILL` below half the rail 2–3 ns
-  (8 mV at tt) to 8–11 ns (4 mV at ss) after the edge begins, and the pulse closes within 39 ns. Its width
+  (8 mV at tt) to 8–11 ns (4 mV at ss) after the edge begins; the pulse lasts at most 39 ns and closes within 44 ns of the edge. Its width
   grows with amplitude and with bias (tt, 5 mV: 11.6–12.1 ns at 0.600 V and 22.9–23.3 ns at 1.000 V; ss, 8 mV:
-  30.5–31.6 ns and 38.4–38.8 ns; ff, 5 mV: 3.7–4.6 ns and 18.0–18.8 ns). On all 172 dropped edges the XGN
+  30.5–31.6 ns and 38.4–38.8 ns; ff, 5 mV: 3.7–5.4 ns and 18.0–18.8 ns). On all 172 dropped edges the XGN
   output reached the rail and `good` went to ground, the XGN pulse being 0.06–0.32 ns shorter than the time
   `STILL` spent below half the rail.
 - **Quiet baseline and recovery.** `STILL` is at the rail 95 ns before the first edge at every centre and
@@ -338,7 +338,7 @@ line of the tables below is generated from the five envelopes.
   and is still flagged at tt from 0.895 V. Which closed-loop VCTRL the loop takes, and whether it ever
   applies such a step, is for a loop-level bench.
 - `good` here carries only its own gate. In the detector it drives the eight `CLRB` pins of the counter
-  (24 `nand3_lv` inputs), which slow its edges; whether the 0.9 ns pulse at tt / 0.895 V reaches the counter
+  (32 `nand3_lv` inputs), which slow its edges; whether the 0.9 ns pulse at tt / 0.895 V reaches the counter
   as a clear is not shown. The XGN section bounds the fastest case.
 - Typical devices, three corners, one ladder at 1 mV steps. A bracket locates the transition of the sampled
   minimum, not a trip point, and the depth of a partial swing depends on the level an edge starts from: the

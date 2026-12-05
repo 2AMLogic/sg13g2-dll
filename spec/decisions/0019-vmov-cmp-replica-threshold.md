@@ -119,7 +119,7 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   pulse at `good`, 0.9–3.3 ns wide: one 4 mV edge at tt / 0.600 V, one 3 mV edge at tt / 0.895 V and
   three of the four 3 mV edges at tt / 1.000 V. Two more move its output partway (43 % and 6 % of the
   rail) without a clear pulse and fifteen leave it below 0.5 %. A dropped edge takes `STILL` below
-  half the rail 2–11 ns after the edge and closes within 39 ns; a partial swing is that pulse cut
+  half the rail 2–11 ns after the edge, lasts at most 39 ns and closes within 44 ns of the edge; a partial swing is that pulse cut
   short, not a level, and every reading is back at the rail by 95 ns. The reviewer's
   higher-bias points (38 % at tt / 0.900 V, 3.2 % at tt / 1.000 V, 60 % at ff / 1.000 V;
   [EE review, rows 5–7](https://github.com/2AMLogic/sg13g2-dll/pull/229#issuecomment-7320935555)) follow the
