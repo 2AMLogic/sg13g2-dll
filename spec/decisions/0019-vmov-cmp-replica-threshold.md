@@ -213,10 +213,14 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   `LOCK` to stay high for up to 128 cycles after the predicate stops holding.
   A high pin violates the lookback if the predicate never held in the preceding
   128 cycles, including at initial assertion or after a sustained loss.
-  The committed 3–5 mV bracket applies at 0.600 V. Above it the bracket tightens by one 1 mV ladder step
-  at tt and ff (#276, pre-#340 circuit; unverified on the current one), and at tt from 0.895 V a 3 mV edge, inside the 5 mV span limit, can produce a
-  clear pulse at `good`. That is the over-flagging direction: the counter is cleared while the
-  predicate holds, so assertion is delayed or interrupted, not silently maintained.
+  The hazard is already present at the 0.600 V baseline, not only above it. On the 1 mV ladder at
+  0.600 V the bracket is held at 3 mV, partial at 4 mV and dropped at 5 mV at tt, held at 3 mV and
+  dropped at 4 mV at ss, and held at 4 mV and dropped at 5 mV at ff. A 4 mV step is inside row 12's
+  5 mV span, yet `XGN` clears `good` to ground on one of the four 4 mV edges at tt and on all four
+  at ss (#276, `20261205T145942Z-biasstep`, pre-#340 circuit; unverified on the current one). Above
+  0.600 V the bracket tightens by one 1 mV ladder step at tt and ff, and at tt from 0.895 V a 3 mV
+  edge can also produce a clear pulse at `good`. That is the over-flagging direction: the counter is
+  cleared while the predicate holds, so assertion is delayed or interrupted, not silently maintained.
 - **Slow ramps (#320).** With the tap delay held at one period, a sustained ramp
   of 6 mV per 64 ns exceeds the 1 GHz window's 5 mV limit. Its ideal steady-state
   lag is only 0.94 mV (slope × 10 ns), so the fast-step result at 0.600 V leaves

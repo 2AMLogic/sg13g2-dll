@@ -113,7 +113,8 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   0.600 V (control), 0.783, 0.850, 0.895 and 1.000 V on a 1–8 mV ladder, with a second copy of the sensor
   driving `XGN` under enabling inputs. Against 0.600 V the bracket tightens by 1 mV at tt and ff and is
   unchanged at ss; at tt the 3 mV steps become partial swings from 0.850 V and produce a clear pulse at
-  `good` on one edge at 0.895 V and three of four at 1.000 V. **Measured on the pre-#340 `vmov_cmp`**
+  `good` on one edge at 0.895 V and three of four at 1.000 V. At 0.600 V itself the 4 mV edges already
+  clear `good` to ground on one of four at tt and all four at ss. **Measured on the pre-#340 `vmov_cmp`**
   (`main` @ `b0f5060`, deck `sha256:7182f426…`): #340 later changed the sense/replica widths and the `STILL`
   output stage, and the bias ladder and the `XGN` observation have not been repeated on that interface
   (follow-up in ADR 0019). Its decks and requests come from
