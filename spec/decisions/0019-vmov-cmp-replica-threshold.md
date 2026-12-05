@@ -292,8 +292,7 @@ required before an operating-range claim. [SG13G2 PLL DR-006](https://github.com
   reads them, is in the operating-range section above
   (`sim/lock-detector-smoke/results/20261205T145942Z-biasstep/`). The closed-loop VCTRL, biases above
   1.000 V and `good` under the counter's real load remain open. Repeating the bias ladder (0.600 V control,
-  0.783–1.000 V, 1 mV steps) and the `XGN` observation on the #340 interface is a follow-up (filed from this
-  record; issue number added when filed).
+  0.783–1.000 V, 1 mV steps) and the `XGN` observation on the #340 interface is follow-up #346.
 - #320 tracks the slow-ramp check above, including the `LOCK` lookback and both
   128-cycle deadlines against the independent 64-cycle predicate.
 - #230, measured (`sim/lock-detector-smoke/results/20261205T150157Z-nand2trip/`): the `sa`/`sb` outputs are analog
