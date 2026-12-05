@@ -131,6 +131,13 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   [`20261205T155120Z-stepprobe`](results/20261205T155120Z-stepprobe/record.md) preserves the ±3 mV / ±5 mV fast-step bracket
   at 0.600 V across tt / ss / ff; and [`20261205T155120Z-smoke`](results/20261205T155120Z-smoke/record.md) passes all five tt
   smoke gates (all ngspice 47, typical devices, no mismatch).
+- Issue #320's [slow-ramp probe](results/20261205T162028Z-rampprobe/record.md) runs the full detector of that netlist with TAPN one
+  period behind REF and `LOCK` acquired on a quiet 0.600 V baseline, then ramps VCTRL linearly for 300 cycles at 0, ±4 or ±6 mV per
+  64 cycles. On the ±6 mV ramps the 64-cycle span is at least 5 mV from REF edge 353 to edge 610 (258 windows) and `LOCK` never
+  falls at tt / ss / ff, in either polarity: no release, 129 ns past the 128-cycle deadline. The ramp delivers 0.64–0.82 mV to the
+  OTA pair against the 1.6–2.7 mV of the step bracket. Flat and ±4 mV release nothing. At ss on the rising ramp `STILL` sags to
+  11.8 mV below the rail without moving `good`. Decks, requests, envelopes and `timings.json` come from `ramp_probe.py` here
+  (`make`, `collect`, `evaluate`).
 
 All are probes at the reduced-set corner points, not graded results (#323). Simulated, never measured.
 
@@ -200,4 +207,5 @@ simulated, never measured. See that directory's `record.md`.
 Both are preserved. The replica sensor's three ss crossings belong to the overdriven-clock case only. The #336 rerun used
 the old reader, so it does not establish the direction or size of the timing change for the replica sensor. The
 corrected-clock ss timing for the replica sensor is **unverified**. The archived comparison stays relevant because
-#196 asks for the original #145 stimulus.
+#196 asks for the original #145 stimulus. The issue #320 probe above observes its ss assertion (132.961 ns on a quiet
+baseline); ss release and re-acquisition remain unverified.

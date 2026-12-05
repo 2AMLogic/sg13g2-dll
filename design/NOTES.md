@@ -276,7 +276,8 @@ Status: **first pass, drawn against the draft (`proposed`) spec and simulated at
 one corner** (`sim/lock-detector-smoke/`, tt / 1.2 V / 27 °C, 1 GHz, ideal
 stimulus), **plus a single-corner ss probe that the block fails** (issue #145,
 below). It is re-graded at ratification (#41). **Two row-12 clauses are not
-met**; see "Not met / not established" before relying on the block.
+met, and the release clause fails on slow VCTRL ramps (issue #320)**; see
+"Not met / not established" before relying on the block.
 
 `lock_detector REF TAPN VCTRL LOCK VDD VSS`. `REF` is the input clock and `TAPN` the
 last tap, as for the PFD. It reuses `dffr_lv`, `nand3_lv`, `edgedet` and `srlatch`
@@ -290,7 +291,7 @@ from the PFD and supervisor work and adds `vmov_cmp`. No second PFD or charge pu
 | LOCK rises within 128 cycles after the predicate first holds | If valid delay and quiet VCTRL begin together and the sensors report them from the first cycle, the predicate first holds on cycle 64 and the counter reaches its set count on cycle 128. Repeated false `bad` indications can restart the count and delay assertion past the deadline. |
 | LOCK falls within 128 cycles after the predicate stops holding | When either sensor detects a loss, `bad` resets the latch and asynchronously clears the counter. Release meets the deadline only if the detector recognizes the loss and the pin falls within 128 cycles of the actual predicate loss. |
 | senses the delay error | `s1`, `s2`: TAPN and a copy delayed by 4 inverters sampled by REF delayed by 2 inverters (`dffr_lv`). `s1 & ~s2` is true when the TAPN edge is inside a window set by gate delays, not by the PFD output. |
-| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V with typical devices at tt/ss/ff, `STILL` stayed high at ±3 mV and dropped at ±5 mV in the 1–60 ns interval after edge onset. On the 1 mV ladder at 0.600 V a 4 mV step, inside the 5 mV span, already clears `good` to ground on one of four edges at tt and on all four at ss. From 0.783 V to 1.000 V the bracket is one step tighter at tt and ff (dropped from 4 mV) and unchanged at ss; at tt from 0.895 V a 3 mV step can also produce a clear pulse at `good` (issue #276; measured on the pre-#340 circuit, not repeated on the #340 interface). |
+| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V with typical devices at tt/ss/ff, `STILL` stayed high at ±3 mV and dropped at ±5 mV in the 1–60 ns interval after edge onset. On the 1 mV ladder at 0.600 V a 4 mV step, inside the 5 mV span, already clears `good` to ground on one of four edges at tt and on all four at ss. From 0.783 V to 1.000 V the bracket is one step tighter at tt and ff (dropped from 4 mV) and unchanged at ss; at tt from 0.895 V a 3 mV step can also produce a clear pulse at `good` (issue #276; measured on the pre-#340 circuit, not repeated on the #340 interface). A sustained ramp of ±6 mV per 64 cycles never releases `LOCK` (#320). |
 | digital output at the rail, 20 fF load | `LOCK` is driven by `inv_lv` then `inv2x_lv`; smoke rise time 86 ps into 20 fF. |
 
 In the 1 GHz tt smoke run, the VCTRL ripple ended at 220 ns and `LOCK` rose at
@@ -343,6 +344,22 @@ same absolute times.
   reading recovers by 95 ns.
   The `sa`/`sb` margin into `nand2_lv` (#230) is measured below (`20261205T150157Z-nand2trip`).
   Local mismatch could let `LOCK` stay asserted during excess movement (#323).
+- **Slow VCTRL ramps are not detected (issue #320,
+  `sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/`).** With TAPN held one period
+  behind REF at 1 GHz and `LOCK` acquired on a quiet 0.600 V baseline (rise at
+  131.079 / 132.961 / 130.552 ns at tt / ss / ff), a sustained ramp of ±6 mV per 64 cycles takes
+  the predicate's 64-cycle span past 5 mV at REF edge 353 and keeps it there to edge 610. `STILL`
+  never crosses half the rail. The ramp presents the OTA pair with 0.64–0.82 mV of differential
+  (`vsa − vsb`), against the 1.6–2.7 mV decision 0019 estimates at those nodes for its 3–5 mV step
+  bracket. `LOCK` never fell and was still high at 610.515 ns, 129 ns past the 128-cycle release
+  deadline at 481.515 ns, at all three corners and in both polarities. Flat VCTRL and ±4 mV per
+  64 cycles released nothing. One partial swing: at ss on the rising ramp `STILL`'s level sags to
+  11.8 mV below the rail as VCTRL passes about 0.614 V, without moving `good`. At 0.600 V the
+  detector therefore meets row 12 below the span limit and on steps, but reports a slow ramp above
+  it as locked. The sensor needs a memory of VCTRL's extrema over 64 cycles before the release
+  clause can be graded. At ss this is also the first transient of the replica sensor with 1.08 V
+  clocks: it acquires; release and re-acquisition there remain unverified. See that directory's
+  `record.md`.
 - **Candidate in-lock VCTRL.** The smoke bench drives 0.600 V with an ideal source. The older
   two-stage line (`sim/delay-sanity/results/20261105T080322Z/`) reaches `d8 = T` near 0.9 V
   at tt and 0.78 V at ff and misses 1 GHz at ss. For candidate cells at ss, the corresponding
@@ -414,8 +431,9 @@ same absolute times.
 - Not simulated: corners other than the tt smoke corner, the ss/tt probe and the tt/ss/ff DC, step and `nand2_lv`-transfer probes above
   (no supply or temperature axis beyond those points); other frequencies;
   the real delay line, PFD and charge pump (stimulus is ideal); noise or
-  metastability of `s1`/`s2` near the window edge; the 64-cycle p-p definition
-  of the predicate. The low-pass (τ ≈ 10 ns) tracks a slow drift, so the sensor sees only the
+  metastability of `s1`/`s2` near the window edge; a sensor for the 64-cycle
+  p-p definition of the predicate (the #320 record evaluates it from the stimulus instead).
+  The low-pass (τ ≈ 10 ns) tracks a slow drift, so the sensor sees only the
   lag, slope × τ. A continuous 6 mV per 64 ns ramp exceeds the 5 mV span limit
   at 1 GHz. Its ideal steady-state lag is only (6 mV / 64 ns) × 10 ns ≈ 0.94 mV,
   below the 3–5 mV fast-step bracket at 0.600 V. This calculation predicts that
@@ -423,7 +441,7 @@ same absolute times.
   its single-pole low-pass copy has the ideal transfer `sτ/(1+sτ)`, which preserves a fast leading edge. Detecting a short pulse at `STILL` or
   `LOCK` also depends on follower, comparator and logic bandwidth. The archived step test
   lets each level settle for 100 ns and establishes no minimum detectable pulse width.
-  #320 tracks the slow-ramp transient and the comparison of the observed `LOCK`
-  pin with the independently evaluated predicate and its 128-cycle deadlines.
+  The slow-ramp transient confirms the prediction (the #320 bullet above): the `LOCK`
+  pin stayed high through 258 false windows against the independently evaluated predicate.
 - Loading: the sensor adds two follower gates on VCTRL. Its DC power at ff / 1.32 V /
   −40 °C and VCTRL = 0.600 V is 0.480 mW. Row 10 grades total DLL power over 64 locked cycles.
