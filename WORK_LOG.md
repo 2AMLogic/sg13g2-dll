@@ -4,6 +4,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-05
+
+- **PR #338**: chore(loom): resync installed Loom to v0.20.92
+- **PR #337**: fix(sim): scale lock-detector bench clocks with the corner supply
+
 ### 2026-12-04
 
 - **PR #334**: chore(loom): resync installed Loom to v0.20.87
