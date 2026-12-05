@@ -319,11 +319,12 @@ c.sub("XMSK", "refmask", REF="REF", RSTB="RSTB", REFM="REFM", VDD="VDD", VSS="VS
 #
 # vmov_cmp: VCTRL ripple sensor. Two matched NMOS source followers copy VCTRL; one copy
 # goes through an R-C low-pass (R 5 x 4.2 kohm rppd, C 20 um x 20 um MIM, tau ~ 10 ns),
-# so the other copy minus the low-passed copy is the movement of VCTRL. Two OTAs, one
-# per sign, each with a small deliberate input offset so the output only flips when
-# the difference exceeds it (target about 5 mV on VCTRL). STILL = 1 when neither OTA has flipped.
+# so a fast VCTRL step creates a difference between the two copies. Two OTAs sense
+# opposite signs of that difference. STILL is high when both reader flags are high.
+# In the fast-step simulation at VCTRL = 0.600 V, STILL held high for +/-3 mV
+# and dropped for +/-5 mV at tt, ss and ff (decision 0019).
 c = add(Cell("vmov_cmp", "VCTRL:i:l STILL:o:r VDD:io:t VSS:io:b",
-             "VCTRL movement sensor: STILL = 1 while |VCTRL - lowpass(VCTRL)| is below the offset-set threshold"))
+             "VCTRL movement sensor: STILL = 1 while |VCTRL - lowpass(VCTRL)| is below the replica-referenced threshold"))
 c.mos("MFA", "n", "2u", "1u", D="VDD", G="VCTRL", S="vsa", B="VSS")
 c.mos("MSA", "n", "0.5u", "1u", D="vsa", G="VDD", S="VSS", B="VSS")
 c.mos("MFB", "n", "2u", "1u", D="VDD", G="VCTRL", S="vsb0", B="VSS")
@@ -332,30 +333,44 @@ for i in range(5):
     c.res(f"RL{i + 1}", "0.5u", "8u", "vsb0" if i == 0 else f"lp{i}", "vsb" if i == 4 else f"lp{i + 1}")
 c.cap("CL", "20u", "20u", "vsb", "VSS")
 # The follower outputs sit about one NMOS Vgs below VCTRL, so the comparators use
-# PMOS input pairs (valid while VCTRL is below roughly 0.85 V; above that the pair
-# turns off and STILL is not meaningful). The output flips when in2 falls below in1 by
-# a small offset: the mirror-diode device (in1) is made narrower (3.59 um against 4 um
-# for in2) to move the flip point to the target. A step test of the whole cell at tt
-# (vmov_cmp alone, 0.6 V, 20 fF-free) held STILL at 1 for a 4 mV VCTRL step up and 5 mV
-# down and dropped it at 5 mV up and 8 mV down. The flip point moves from "never"
-# to "always" over about 0.1 um of this width, so it is a trim, not a robust number:
-# random mismatch (not simulated) is larger than the window. See design/NOTES.md.
-# OTA A: out high when vsa < vsb - offset
+# PMOS input pairs. The archived fast-step bracket applies at VCTRL = 0.600 V.
+# Issue #276 tracks the response at candidate in-lock biases.
+# Each OTA has a balanced pair (4 um / 4 um). Its output oa/ob rests at the
+# mirror-diode node da/db when the inputs are equal.
+# With the old width trim at ss, both OTA outputs sat above the inverter trip
+# at the 0.600 V smoke bias, holding STILL low. The old lower quiet window
+# extended from 0 V to the 0.4774 V crossing (#189).
+# In each replica reader, the OTA output drives the sense NMOS (MQNxS) and the
+# same OTA's mirror-diode node drives the replica NMOS (MQNxR). A PMOS mirror
+# copies the replica branch current to the sense branch (MQPxR diode, MQPxS
+# mirror). As the OTA output rises, the sense NMOS pulls its flag down.
+# At equal gate and drain biases the sense-to-replica
+# NMOS current ratio is about 1.6/2 = 0.8. Their drains sit at different voltages
+# in the circuit, so output conductance affects the actual current ratio. Follower
+# gain, OTA gm and the following gate also affect the VCTRL step that trips STILL.
+# sa/sb are active-high stillness flags. Decision 0019.
+# As vsa falls relative to vsb, oa rises. The A reader pulls sa low at its trip.
 c.mos("MTA", "p", "1.5u", "1u", D="tla", G="VSS", S="VDD", B="VDD")
-c.mos("MA1", "p", "3.59u", "1u", D="da", G="vsb", S="tla", B="VDD")
+c.mos("MA1", "p", "4u", "1u", D="da", G="vsb", S="tla", B="VDD")
 c.mos("MA2", "p", "4u", "1u", D="oa", G="vsa", S="tla", B="VDD")
 c.mos("MLA1", "n", "1u", "0.5u", D="da", G="da", S="VSS", B="VSS")
 c.mos("MLA2", "n", "1u", "0.5u", D="oa", G="da", S="VSS", B="VSS")
-c.sub("XA1", "inv_lv", A="oa", Y="oab", VDD="VDD", VSS="VSS")
-# OTA B: out high when vsb > vsa + offset
+c.mos("MQPAR", "p", "2u", "1u", D="ra", G="ra", S="VDD", B="VDD")
+c.mos("MQNAR", "n", "2u", "0.5u", D="ra", G="da", S="VSS", B="VSS")
+c.mos("MQPAS", "p", "2u", "1u", D="sa", G="ra", S="VDD", B="VDD")
+c.mos("MQNAS", "n", "1.6u", "0.5u", D="sa", G="oa", S="VSS", B="VSS")
+# As vsb falls relative to vsa, ob rises. The B reader pulls sb low at its trip.
 c.mos("MTB", "p", "1.5u", "1u", D="tlb", G="VSS", S="VDD", B="VDD")
-c.mos("MB1", "p", "3.59u", "1u", D="db", G="vsa", S="tlb", B="VDD")
+c.mos("MB1", "p", "4u", "1u", D="db", G="vsa", S="tlb", B="VDD")
 c.mos("MB2", "p", "4u", "1u", D="ob", G="vsb", S="tlb", B="VDD")
 c.mos("MLB1", "n", "1u", "0.5u", D="db", G="db", S="VSS", B="VSS")
 c.mos("MLB2", "n", "1u", "0.5u", D="ob", G="db", S="VSS", B="VSS")
-c.sub("XB1", "inv_lv", A="ob", Y="obb", VDD="VDD", VSS="VSS")
-# oab/obb are active-low "moved" flags: STILL = oab AND obb
-c.sub("XSN", "nand2_lv", A1="oab", A2="obb", Y="still_n", VDD="VDD", VSS="VSS")
+c.mos("MQPBR", "p", "2u", "1u", D="rb", G="rb", S="VDD", B="VDD")
+c.mos("MQNBR", "n", "2u", "0.5u", D="rb", G="db", S="VSS", B="VSS")
+c.mos("MQPBS", "p", "2u", "1u", D="sb", G="rb", S="VDD", B="VDD")
+c.mos("MQNBS", "n", "1.6u", "0.5u", D="sb", G="ob", S="VSS", B="VSS")
+# sa/sb are active-high stillness flags: STILL = sa AND sb
+c.sub("XSN", "nand2_lv", A1="sa", A2="sb", Y="still_n", VDD="VDD", VSS="VSS")
 c.sub("XSI", "inv_lv", A="still_n", Y="STILL", VDD="VDD", VSS="VSS")
 
 # Delay-error window: with refd = REF delayed by d (2 inverters) and tapd = TAPN delayed by

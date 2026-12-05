@@ -1,0 +1,274 @@
+{
+  "_comment": [
+    "lock-detector corner-stimulus probe (issue #336): a diagnostic, NOT a graded spec result",
+    "(sim/corners.json: the reduced set is never a recorded result) and NOT the tt smoke gate --",
+    "sim/lock-detector-smoke/requests/ld.request.json is untouched.",
+    "Question (issue #336): the bench body hard-coded PULSE(0 1.2 ...) on Vck / Vt0 / Vt1 while the corner",
+    "deck alters Vdd, so every ss run of this bench overdrove REF / TAPN by 120 mV (and an ff run would have",
+    "under-driven them by 120 mV). decks/ld_body.spice now runs those sources at unit amplitude with",
+    "Bref / Btapn scaling them by v(vdd), so the corner deck's `alter Vdd=` sets the stimulus high level",
+    "(the sim/supervisor-smoke mechanism). Does the DUT then see 0..Vdd clocks at tt / ss / ff, and what do",
+    "its crossings read?",
+    "Deck = design/netlist/lock_detector.spice (the committed export; envelope netlist_identity) +",
+    "decks/ld_body.spice as corrected for #336.",
+    "Corners = the reduced set as corners.units (sim/harness/gridspec.py load_reduced_set: tt / 1.2 V / 27 C,",
+    "ss / 1.08 V / 125 C, ff / 1.32 V / -40 C), the passive sections (cornerRES res_typ + cornerCAP cap_typ,",
+    "needed by the vmov_cmp rppd low-pass and its MIM cap) kept typ beside each MOS section, per",
+    "sim/corners.json, whose corner axes are MOS x supply x temperature only.",
+    "Capture = the issue #145 probe's twelve crossing series unchanged (50 % of the corner's own rail,",
+    "resolved per corner), plus the #336 gate: the high level of REF and of TAPN minus the live rail,",
+    "max over the run, which must be 0 V +- 1 mV at every corner. The gate is the detector for the",
+    "negative control in requests/overdriven.request.json (this directory).",
+    "Submitted through the grid/batch path (--backend batch --wait-for-capacity 600). Simulated, never measured."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/probe.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "20p 800n"
+  },
+  "measurements": [
+    {
+      "name": "t_ref",
+      "crossings": {
+        "signal": "v(ref)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "rise",
+        "max": 1000
+      }
+    },
+    {
+      "name": "t_refd",
+      "crossings": {
+        "signal": "v(xdut.refd)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "rise",
+        "max": 1000
+      }
+    },
+    {
+      "name": "t_s1",
+      "crossings": {
+        "signal": "v(xdut.s1)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 1000
+      }
+    },
+    {
+      "name": "t_s2_n",
+      "crossings": {
+        "signal": "v(xdut.s2_n)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 1000
+      }
+    },
+    {
+      "name": "t_still",
+      "crossings": {
+        "signal": "v(xdut.still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 1000
+      }
+    },
+    {
+      "name": "t_good",
+      "crossings": {
+        "signal": "v(xdut.good)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 1000
+      }
+    },
+    {
+      "name": "t_q1",
+      "crossings": {
+        "signal": "v(xdut.q1)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 1000
+      }
+    },
+    {
+      "name": "t_to",
+      "crossings": {
+        "signal": "v(xdut.to)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "rise",
+        "max": 1000
+      }
+    },
+    {
+      "name": "t_pt",
+      "crossings": {
+        "signal": "v(xdut.pt)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 1000
+      }
+    },
+    {
+      "name": "t_bad",
+      "crossings": {
+        "signal": "v(xdut.bad)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 1000
+      }
+    },
+    {
+      "name": "t_lockq",
+      "crossings": {
+        "signal": "v(xdut.lockq)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 1000
+      }
+    },
+    {
+      "name": "t_lock",
+      "crossings": {
+        "signal": "v(lock)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 1000
+      }
+    },
+    {
+      "name": "ref_hi_minus_vdd",
+      "spice": ".meas tran ref_hi_minus_vdd max par('v(ref)-v(vdd)') from=1n to=800n",
+      "unit": "V",
+      "limits": {
+        "min": -0.001,
+        "max": 0.001
+      }
+    },
+    {
+      "name": "tapn_hi_minus_vdd",
+      "spice": ".meas tran tapn_hi_minus_vdd max par('v(tapn)-v(vdd)') from=1n to=800n",
+      "unit": "V",
+      "limits": {
+        "min": -0.001,
+        "max": 0.001
+      }
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 1800
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_tt",
+          "sections": [
+            "mos_tt",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ff",
+          "sections": [
+            "mos_ff",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 1.32
+        }
+      }
+    ]
+  }
+}
