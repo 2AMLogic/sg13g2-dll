@@ -98,13 +98,21 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   are 15 `STILL` crossings at ss, 31 at tt and zero `LOCK` crossings at either corner.
 - `results/20261124T025009Z-dcprobe/` shows quiet `STILL` high over 0–1.32 V for typical devices at tt/ss/ff.
   The DC record corrects its original inference of a 0.85 V cutoff. The archived movement
-  test covers a 0.600 V baseline. #276 tracks sensitivity at candidate in-lock biases.
+  test covers a 0.600 V baseline; the bias step probe below covers the candidate in-lock biases (#276).
 
   `results/20261124T023824Z-dcprobe/` is its first, errored submission (the `WHEN` transition cards found no transition)
   and is kept as evidence of that.
 - The [step probe](results/20261124T024845Z-stepprobe/record.md) applies ±3, ±5 and ±8 mV steps about
   0.600 V with typical devices at tt/ss/ff. From 1 to 60 ns after edge onset, `STILL` stayed high
   at ±3 mV and dropped below 1 % of the rail at ±5 mV.
+- The [bias step probe](results/20261205T145942Z-biasstep/record.md) (issue #276) repeats the step probe at
+  0.600 V (control), 0.783, 0.850, 0.895 and 1.000 V on a 1–8 mV ladder, with a second copy of the sensor
+  driving `XGN` under enabling inputs. Against 0.600 V the bracket tightens by 1 mV at tt and ff and is
+  unchanged at ss; at tt the 3 mV steps become partial swings from 0.850 V and produce a clear pulse at
+  `good` on one edge at 0.895 V and three of four at 1.000 V. Its decks and requests come from
+  `make_probe.py` and its tables from `summarize.py` in that directory (both with `--check`).
+  `results/20261205T150641Z-biasstep-kltmismatch/` keeps the refused first submission: the worker's
+  `klt` 0.10.1 client against the fleet image's `klt` 0.9.0 runner.
 
 All are probes at the reduced-set corner points, not graded results (#323). Simulated, never measured.
 
@@ -135,6 +143,12 @@ fleet-enabled `klt`. This stages the request with the local model paths and uses
   python3 -I sim/harness/smoke_summarize.py "$out" "$rc" lock-detector-smoke ld
 )
 ```
+
+The batch image's runner was `klt` 0.9.0 on 2026-12-05. The runner refuses a client of another
+major.minor after the instance launches (exit 87, `batch_runner_version_mismatch`), and the worker's
+provisioned `klt` was 0.10.1, so submit from a matching client: for example
+`uvx --from "klayout-tools==0.9.*" klt sim …`, or put that environment's `bin` directory first on
+`PATH` so `sim_submit` finds it (`results/20261205T150641Z-biasstep-kltmismatch/record.md`).
 
 ## Corner-scaled clocks (issue #336)
 
