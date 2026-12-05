@@ -339,8 +339,9 @@ same absolute times.
   steps become partial swings from 0.850 V (92–96 % of the rail) and reach 5–56 % at 1.000 V.
   `XGN`, with its other inputs high, turns one 3 mV edge at 0.895 V and three of four at
   1.000 V into a clear pulse at `good`, 0.9–3.3 ns wide. A partial swing is a pulse, and every
-  reading recovers by 95 ns. Still open: the `sa`/`sb` margin into `nand2_lv`
-  (#230). Local mismatch could let `LOCK` stay asserted during excess movement (#323).
+  reading recovers by 95 ns.
+  The `sa`/`sb` margin into `nand2_lv` (#230) is measured below (`20261205T150157Z-nand2trip`).
+  Local mismatch could let `LOCK` stay asserted during excess movement (#323).
 - **Candidate in-lock VCTRL.** The smoke bench drives 0.600 V with an ideal source. The older
   two-stage line (`sim/delay-sanity/results/20261105T080322Z/`) reaches `d8 = T` near 0.9 V
   at tt and 0.78 V at ff and misses 1 GHz at ss. For candidate cells at ss, the corresponding
@@ -382,6 +383,15 @@ same absolute times.
   kept as the record of what was measured then. Costs: block supply current at VCTRL = 0.600 V rises from
   128 / 65 / 194 µA to 217 / 123 / 364 µA (tt / ss / ff), sizing not optimised for power; mismatch and the 45-corner grade
   are tracked in #323.
+- **The `sa`/`sb` quiet margin into `nand2_lv` is thin at ss at the low-VCTRL flag minimum (issue #230, decision 0019,
+  `sim/lock-detector-smoke/results/20261205T150157Z-nand2trip/`).** A settled DC transfer of `nand2_lv` at tt, ss and ff
+  puts its trip at 49 % of the rail with one input at the rail and at 54.6–55.5 % with both inputs at one level, which is
+  how `sa` and `sb` rest. Against the flag minimum of the #196 sweep (0.706 / 0.601 / 0.793 V) the margin in that
+  connection is 50.0 mV at tt, **10.8 mV at ss** and 60.2 mV at ff; at the 0.600 V smoke bias it is 90.1 / 75.5 / 92.1 mV.
+  At the ss flag minimum the gate output is 0.309 V and `XSI inv_lv` restores `STILL` to the rail less 0.41 mV, the droop
+  the #196 sweep recorded. The transfer the issue proposed, one input at the rail, would have read 73 mV at ss. A probe
+  at three reduced-set corner points with typical devices, not a graded result; mismatch is #323's. #340 tracks sizing or
+  buffering at the interface.
 - **The one-shot/latch set path itself works at ss (issue #189 bench,
   `sim/edgedet-srlatch-ss/results/20261121T010654Z/`).** Driven on `to` by an
   external rising edge (the #148 acceptance-criterion-3 substitution), the
@@ -391,7 +401,7 @@ same absolute times.
   tt control 114.5 ps, same verdict. So the ss failures above are entirely
   upstream of the pair; the one-shot is not the ss limiter. A diagnostic
   bench, not a graded result.
-- Not simulated: corners other than the tt smoke corner, the ss/tt probe and the tt/ss/ff DC and step probes above
+- Not simulated: corners other than the tt smoke corner, the ss/tt probe and the tt/ss/ff DC, step and `nand2_lv`-transfer probes above
   (no supply or temperature axis beyond those points); other frequencies;
   the real delay line, PFD and charge pump (stimulus is ideal); noise or
   metastability of `s1`/`s2` near the window edge; the 64-cycle p-p definition

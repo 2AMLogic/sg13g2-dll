@@ -38,10 +38,10 @@ those biases, and what does the consuming gate `XGN` do when `STILL` swings only
   `v(still)` and `v(badg)` cross half the corner's rail from 1 to 95 ns (`crossings`, supply-relative level).
   `options.timeout_s` is 600 s against the archived 1200 s, so the job bound (600 s × 3 units + 120 s) stays
   under the fleet's 3600 s ceiling.
-- **Corners.** The archived three: tt 1.20 V 27 °C, ss 1.08 V 125 °C, ff 1.32 V −40 °C with `res_typ` and
-  `cap_typ`. At ss the centres describe the sensor at high bias only: the cited delay-line sweep never reaches
-  1 ns at ss. The step deck has no clocked inputs, so the #336 overdrive does not apply; its only supply is
-  `Vdd`, set per corner by `alter Vdd=`.
+- **Corners.** The archived three of the reduced set: tt 1.20 V 27 °C, ss 1.08 V 125 °C, ff 1.32 V −40 °C
+  with `res_typ` and `cap_typ`. At ss the centres describe the sensor at high bias only: the cited delay-line
+  sweep never reaches 1 ns at ss. The step deck has no clocked inputs, so the #336 overdrive does not apply;
+  its only supply is `Vdd`, set per corner by `alter Vdd=`.
 - **Submission.** `--backend batch --wait-for-capacity 600` through `sim_submit` in
   `sim/harness/preflight.sh`, one job per centre: `klt-sim-651168bb8c88` (0.600 V), `klt-sim-a6e514392562`
   (0.783 V), `klt-sim-b12194754ca9` (0.850 V), `klt-sim-8104a4e521cb` (0.895 V), `klt-sim-5558a963192c`
@@ -342,6 +342,6 @@ line of the tables below is generated from the five envelopes.
   as a clear is not shown. The XGN section bounds the fastest case.
 - Typical devices, three corners, one ladder at 1 mV steps. A bracket locates the transition of the sampled
   minimum, not a trip point, and the depth of a partial swing depends on the level an edge starts from: the
-  four edges of one amplitude differ. Mismatch and the 45-corner grade are #323, slow ramps #320, the
-  `sa`/`sb` margin into `nand2_lv` #230.
+  four edges of one amplitude differ. Mismatch and the 45-corner grade are #323 and slow ramps #320;
+  the `sa`/`sb` margin into `nand2_lv` is measured in `../20261205T150157Z-nand2trip/` (#230).
 - 1.100 V, above the ss rail, was not tested; no centre above 1.000 V, no other supply or temperature.
