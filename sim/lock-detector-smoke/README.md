@@ -72,6 +72,70 @@ is static common-mode bias, not ripple or settling), [0, 0.6125) V at tt
 directory's `record.md`. The isolated one-shot/latch set path the ss probe
 left unexercised is covered by `sim/edgedet-srlatch-ss/` (it works at ss).
 
+## Evidence currency after the `vmov_cmp` remedy (issue #196, decision 0019)
+
+The three records above describe the **previous** `vmov_cmp` (width trim + inverter trip). Against the replica-referenced
+sensor of [decision 0019](../../spec/decisions/0019-vmov-cmp-replica-threshold.md), the current records are:
+
+*Numbering note.* This decision was numbered 0017 when the evidence below was produced; `main` then took 0017 for
+the row-4 Monte Carlo record, so it became 0018, and PR #211's `win_det` TAPH sampler record also proposes 0018, so
+it is now 0019. The two `requests/vmov_dc.request.json` files (append-only evidence of what was submitted to the
+batch fleet) keep their original "decision 0017" prose unedited; read it as 0019.
+The `record.md` links were updated so they resolve.
+
+*Tool-gap note.* The `vmov_dc` requests and decks (`requests/vmov_dc.request.json`, `decks/vmov_dc.spice`) keep their
+submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current reports. That issue was closed on
+2026-11-23 (klayout-tools PR #7250), before these runs; the currents were simply not measured here.
+
+- `results/20261124T023824Z-smoke/` -- the tt smoke bench on the regenerated netlist, batch backend (this host's local
+  ngspice does not finish the 800 ns transient inside the request's 900 s timeout, so `run.sh`, which forces
+  `--backend local`, was not used; the request is byte-identical): **PASS**, all five gates.
+- `results/20261124T023824Z-probe/` repeats the #145 request. At ss, REF and both TAPN source
+  pulses reach 1.20 V on a 1.08 V supply. With those overdriven clocks `LOCK` rises, falls
+  and reacquires at 356.952 / 521.422 / 711.953 ns. At tt, with 1.20 V clocks and supply,
+  the times are 353.076 / 521.102 / 710.077 ns. The envelope's `t_lock` measurement stores
+  these times and directions in its `crossings` object. During the 60–220 ns ripple there
+  are 15 `STILL` crossings at ss, 31 at tt and zero `LOCK` crossings at either corner.
+- `results/20261124T025009Z-dcprobe/` shows quiet `STILL` high over 0–1.32 V for typical devices at tt/ss/ff.
+  The DC record corrects its original inference of a 0.85 V cutoff. The archived movement
+  test covers a 0.600 V baseline. #276 tracks sensitivity at candidate in-lock biases.
+
+  `results/20261124T023824Z-dcprobe/` is its first, errored submission (the `WHEN` transition cards found no transition)
+  and is kept as evidence of that.
+- The [step probe](results/20261124T024845Z-stepprobe/record.md) applies ±3, ±5 and ±8 mV steps about
+  0.600 V with typical devices at tt/ss/ff. From 1 to 60 ns after edge onset, `STILL` stayed high
+  at ±3 mV and dropped below 1 % of the rail at ±5 mV.
+
+All are probes at the reduced-set corner points, not graded results (#323). Simulated, never measured.
+
+### Replaying the tt smoke result on the batch fleet
+
+The original smoke run used the batch fleet after local attempts failed to finish. To reproduce the batch submission from the
+repository root, use the pinned PDK and OSDI installation described in `sim/README.md` and a
+fleet-enabled `klt`. This stages the request with the local model paths and uses the archived deck.
+
+```bash
+(
+  set -e
+  source sim/harness/preflight.sh
+  sim_preflight
+  bench=sim/lock-detector-smoke
+  out="$bench/results/$(date -u +%Y%m%dT%H%M%SZ)-smoke"
+  sim_stage_inputs "$bench" "$out" requests
+  # Historical replay: stage the archived body AND the archived input. The current
+  # ld_body.spice scales the clock with the rail (`Bref`); the archived ld_1GHz.spice
+  # still carries PULSE(0 1.2 ...), so a mismatched pair attributes the run to the wrong body.
+  cp "$bench/results/20261124T023824Z-smoke/decks/ld_body.spice" "$out/decks/"
+  cp "$bench/results/20261124T023824Z-smoke/decks/ld_1GHz.spice" "$out/decks/"
+  for f in ld_body.spice ld_1GHz.spice; do
+    cmp "$bench/results/20261124T023824Z-smoke/decks/$f" "$out/decks/$f"
+  done
+  rc=0
+  sim_submit "$out" ld "$out/requests/ld.request.json" --backend batch --wait-for-capacity 600 || rc=$?
+  python3 -I sim/harness/smoke_summarize.py "$out" "$rc" lock-detector-smoke ld
+)
+```
+
 ## Corner-scaled clocks (issue #336)
 
 Until #336 the body drove REF and TAPN with `PULSE(0 1.2 ...)`, so an ss run of
@@ -86,10 +150,22 @@ simulated, never measured. See that directory's `record.md`.
 
 - **tt is unchanged**: all 2,267 crossing times equal the #145 probe's tt unit,
   and `results/20261205T083806Z/` passes the five smoke gates.
-- **ss**: the overdrive had made the input chain about 10 ps faster and nothing
+- **ss** (this #336 run uses the **old inverter reader** and rail-scaled 1.08 V clocks): the overdrive had made the input chain about 10 ps faster and nothing
   else. With the clocks at 1.08 V `still` still never asserts and LOCK never
-  rises, so no ss `LOCK` timing was ever optimistic: none exists.
+  rises, so no ss `LOCK` timing was ever optimistic: none exists *for the old inverter reader*.
 - **ff**, the first transient of this bench there: `still` never drops through
   the ±15 mV ripple, so LOCK rises at 189.550 ns, inside the 60-220 ns window
   where the bench expects it to stay 0. A threshold question for #276 / #320 /
   #323; recorded, not fixed.
+
+### Slow-corner results by sensor and clock voltage
+
+| run | sensor | ss clock high level | ss LOCK crossings |
+|---|---|---|---|
+| `20261205T080832Z-probe` (#336, main) | old inverter reader | rail-scaled, 1.08 V | none |
+| `20261124T023824Z-probe` (#196, this PR) | replica reader (decision 0019) | fixed 1.20 V on a 1.08 V rail (overdriven) | 3: 356.952 / 521.422 / 711.953 ns |
+
+Both are preserved. The replica sensor's three ss crossings belong to the overdriven-clock case only. The #336 rerun used
+the old reader, so it does not establish the direction or size of the timing change for the replica sensor. The
+corrected-clock ss timing for the replica sensor is **unverified**. The archived comparison stays relevant because
+#196 asks for the original #145 stimulus.
