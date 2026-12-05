@@ -107,14 +107,18 @@ SCALARS = (
 BRACKET = re.compile(r"vmax_e(\d+)$")
 
 _SUFFIX = {
-    "t": 1e-12,
+    "a": 1e-18,
+    "f": 1e-15,
     "p": 1e-12,
     "n": 1e-9,
     "u": 1e-6,
     "m": 1e-3,
     "k": 1e3,
     "meg": 1e6,
+    "g": 1e9,
+    "t": 1e12,
 }
+_SPICE_NUM = re.compile(r"([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)([a-zA-Z]*)")
 
 
 def ns(t):
@@ -125,10 +129,13 @@ def ns(t):
 
 
 def spice_number(token):
-    m = re.fullmatch(r"([0-9.+-eE]+)([a-zA-Z]*)", token)
+    m = _SPICE_NUM.fullmatch(token)
     if not m:
         raise ValueError(f"not a SPICE number: {token!r}")
-    return float(m.group(1)) * _SUFFIX.get(m.group(2).lower(), 1.0)
+    suffix = m.group(2).lower()
+    if suffix and suffix not in _SUFFIX:
+        raise ValueError(f"unknown SPICE suffix {m.group(2)!r} in {token!r}")
+    return float(m.group(1)) * _SUFFIX.get(suffix, 1.0)
 
 
 def pwl(slope):
@@ -515,7 +522,7 @@ def judge(points, t_ref, t_tapn, lock, tstop):
             _set(release, "held")
     else:
         first, last = false[0], false[-1]
-        t_v, t_dead, t_last = t_ref[first], t_ref[first + LAG], t_ref[last]
+        t_v, t_dead, t_last = t_ref[first], out["release_deadline_s"], t_ref[last]
         release["observed_until_s"] = t_last
         falls = [t for t, e in lock if e == "fall" and t >= t_v]
         if not falls:
@@ -524,7 +531,7 @@ def judge(points, t_ref, t_tapn, lock, tstop):
             t_f = falls[0]
             _set(
                 release,
-                "on-time" if t_f <= t_dead else "late",
+                "late" if t_dead is not None and t_f > t_dead else "on-time",
                 time_s=t_f,
                 lag_s=t_f - t_v,
                 lag_cycles=(t_f - t_v) / PERIOD,
@@ -540,7 +547,10 @@ def judge(points, t_ref, t_tapn, lock, tstop):
                 t_r = rises[0][0]
                 _set(
                     recovery,
-                    "on-time" if t_r <= out["recovery_deadline_s"] else "late",
+                    "late"
+                    if out["recovery_deadline_s"] is not None
+                    and t_r > out["recovery_deadline_s"]
+                    else "on-time",
                     time_s=t_r,
                 )
             else:

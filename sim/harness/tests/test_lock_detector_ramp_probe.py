@@ -258,6 +258,35 @@ class RollingSpan(unittest.TestCase):
                 self.assertEqual(probe.violation_edges(probe.pwl(slope)), (None, None))
 
 
+class SpiceNumber(unittest.TestCase):
+    def test_suffixes_any_case(self):
+        for token, want in [
+            ("100N", 1e-7),
+            ("100n", 1e-7),
+            ("100Meg", 1e8),
+            ("100K", 1e5),
+            ("1T", 1e12),
+            ("1t", 1e12),
+            ("1f", 1e-15),
+            ("1a", 1e-18),
+            ("2g", 2e9),
+            ("5m", 5e-3),
+            ("1p", 1e-12),
+            ("1u", 1e-6),
+            ("1.5e-3", 1.5e-3),
+            ("-.5", -0.5),
+            ("+3", 3.0),
+            ("353.515n", 353.515e-9),
+        ]:
+            with self.subTest(token=token):
+                self.assertAlmostEqual(probe.spice_number(token) / want, 1.0)
+
+    def test_rejects_non_numbers_and_unknown_suffixes(self):
+        for token in ["100@", "", "n", "1.2.3", "1e", "1x", "abc"]:
+            with self.subTest(token=token), self.assertRaises(ValueError):
+                probe.spice_number(token)
+
+
 class Request(unittest.TestCase):
     def test_every_node_a_card_names_exists_under_the_dut(self):
         """A `v(xdut.a.b)` that names no real node becomes a floating node in ngspice and
