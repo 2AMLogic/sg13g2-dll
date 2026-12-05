@@ -109,6 +109,16 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   standalone, at tt/ss/ff (batch job `klt-sim-2d869579b99a`). With one input at the rail it trips at 49 % of the rail.
   With both inputs at one level, as the flags rest, it trips at 54.6–55.5 %, and the restored `STILL` flips 11.8 mV
   below the ss flag minimum (51.1 mV at tt, 61.5 mV at ff). #340 tracks the thin ss margin.
+- Issue #340 revises the `vmov_cmp` output interface (`MQPxR`/`MQPxS` 4 µm / 1 µm, `MQNxS` 1.73 µm / 0.5 µm, per-flag
+  `inv_lv` buffers + 2-input CMOS NOR; shared `nand2_lv` untouched):
+  [`20261205T155120Z-flagtrip`](results/20261205T155120Z-flagtrip/record.md) measures a common-mode restored-`STILL` trip of
+  0.6260 / 0.5647 / 0.6918 V (52.2–52.4 % of rail) and a quiet margin at `sa_min_085` of **+147.2 / +116.2 / +184.3 mV
+  (12.3 / 10.8 / 14.0 % of rail)** at tt / ss / ff;
+  [`20261205T155120Z-dcprobe`](results/20261205T155120Z-dcprobe/record.md) confirms `STILL` at the exact rail over 0–1.32 V
+  (`sa_min_085` = 0.7731 / 0.6809 / 0.8762 V);
+  [`20261205T155120Z-stepprobe`](results/20261205T155120Z-stepprobe/record.md) preserves the ±3 mV / ±5 mV fast-step bracket
+  at 0.600 V across tt / ss / ff; and [`20261205T155120Z-smoke`](results/20261205T155120Z-smoke/record.md) passes all five tt
+  smoke gates (all ngspice 47, typical devices, no mismatch).
 
 All are probes at the reduced-set corner points, not graded results (#323). Simulated, never measured.
 

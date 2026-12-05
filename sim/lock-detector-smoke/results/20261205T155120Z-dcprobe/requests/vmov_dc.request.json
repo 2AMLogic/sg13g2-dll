@@ -1,0 +1,276 @@
+{
+  "_comment": [
+    "vmov_cmp standalone DC probe, issue #340: repeats the issue #196 quiet-input .dc sweep (results/20261124T025009Z-dcprobe)",
+    "at the reduced-set corners tt/ss/ff (with cornerRES res_typ + cornerCAP cap_typ beside each MOS section) on the resized",
+    "replica stage (MQPxR/S = 4u/1u, MQNxS = 1.73u/0.5u) and per-flag inv_lv + NOR2 output stage of vmov_cmp.",
+    "Records all 28 measurements from the #196 request plus sa_min_all/sb_min_all over 0..1.32 V, sa_0050/ra_0050 at the low-VCTRL point, and the inverted flag nodes sa_n/sb_n. A probe, never a graded spec result (sim/corners.json); typical devices, no mismatch. Simulated, never measured."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/vmov_dc.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "dc",
+    "args": "Vctrl 0 1.32 0.005"
+  },
+  "measurements": [
+    {
+      "name": "vsa_0600",
+      "spice": ".meas dc vsa_0600 find v(xdut.vsa) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_0600",
+      "spice": ".meas dc vsb_0600 find v(xdut.vsb) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "vsb0_0600",
+      "spice": ".meas dc vsb0_0600 find v(xdut.vsb0) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "tla_0600",
+      "spice": ".meas dc tla_0600 find v(xdut.tla) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "tlb_0600",
+      "spice": ".meas dc tlb_0600 find v(xdut.tlb) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "oa_0600",
+      "spice": ".meas dc oa_0600 find v(xdut.oa) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "ob_0600",
+      "spice": ".meas dc ob_0600 find v(xdut.ob) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "still_0600",
+      "spice": ".meas dc still_0600 find v(still) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "still_0585",
+      "spice": ".meas dc still_0585 find v(still) at=0.585",
+      "unit": "V"
+    },
+    {
+      "name": "still_0615",
+      "spice": ".meas dc still_0615 find v(still) at=0.615",
+      "unit": "V"
+    },
+    {
+      "name": "still_0850",
+      "spice": ".meas dc still_0850 find v(still) at=0.85",
+      "unit": "V"
+    },
+    {
+      "name": "vsa_0850",
+      "spice": ".meas dc vsa_0850 find v(xdut.vsa) at=0.85",
+      "unit": "V"
+    },
+    {
+      "name": "idd_0600",
+      "spice": ".meas dc idd_0600 find i(vdd) at=0.6",
+      "unit": "A"
+    },
+    {
+      "name": "still_max_085",
+      "spice": ".meas dc still_max_085 max v(still) from=0 to=0.85",
+      "unit": "V"
+    },
+    {
+      "name": "still_min_085",
+      "spice": ".meas dc still_min_085 min v(still) from=0 to=0.85",
+      "unit": "V"
+    },
+    {
+      "name": "sa_0600",
+      "spice": ".meas dc sa_0600 find v(xdut.sa) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "sb_0600",
+      "spice": ".meas dc sb_0600 find v(xdut.sb) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "da_0600",
+      "spice": ".meas dc da_0600 find v(xdut.da) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "ra_0600",
+      "spice": ".meas dc ra_0600 find v(xdut.ra) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "rb_0600",
+      "spice": ".meas dc rb_0600 find v(xdut.rb) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "still_0050",
+      "spice": ".meas dc still_0050 find v(still) at=0.05",
+      "unit": "V"
+    },
+    {
+      "name": "still_0300",
+      "spice": ".meas dc still_0300 find v(still) at=0.3",
+      "unit": "V"
+    },
+    {
+      "name": "still_1000",
+      "spice": ".meas dc still_1000 find v(still) at=1.0",
+      "unit": "V"
+    },
+    {
+      "name": "still_1315",
+      "spice": ".meas dc still_1315 find v(still) at=1.315",
+      "unit": "V"
+    },
+    {
+      "name": "still_max_all",
+      "spice": ".meas dc still_max_all max v(still) from=0 to=1.32",
+      "unit": "V"
+    },
+    {
+      "name": "still_min_all",
+      "spice": ".meas dc still_min_all min v(still) from=0 to=1.32",
+      "unit": "V"
+    },
+    {
+      "name": "sa_min_085",
+      "spice": ".meas dc sa_min_085 min v(xdut.sa) from=0 to=0.85",
+      "unit": "V"
+    },
+    {
+      "name": "sb_min_085",
+      "spice": ".meas dc sb_min_085 min v(xdut.sb) from=0 to=0.85",
+      "unit": "V"
+    },
+    {
+      "name": "sa_min_all",
+      "spice": ".meas dc sa_min_all min v(xdut.sa) from=0 to=1.32",
+      "unit": "V"
+    },
+    {
+      "name": "sb_min_all",
+      "spice": ".meas dc sb_min_all min v(xdut.sb) from=0 to=1.32",
+      "unit": "V"
+    },
+    {
+      "name": "sa_0050",
+      "spice": ".meas dc sa_0050 find v(xdut.sa) at=0.05",
+      "unit": "V"
+    },
+    {
+      "name": "ra_0050",
+      "spice": ".meas dc ra_0050 find v(xdut.ra) at=0.05",
+      "unit": "V"
+    },
+    {
+      "name": "sa_n_0600",
+      "spice": ".meas dc sa_n_0600 find v(xdut.sa_n) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "sb_n_0600",
+      "spice": ".meas dc sb_n_0600 find v(xdut.sb_n) at=0.6",
+      "unit": "V"
+    },
+    {
+      "name": "sa_n_max_085",
+      "spice": ".meas dc sa_n_max_085 max v(xdut.sa_n) from=0 to=0.85",
+      "unit": "V"
+    },
+    {
+      "name": "sb_n_max_085",
+      "spice": ".meas dc sb_n_max_085 max v(xdut.sb_n) from=0 to=0.85",
+      "unit": "V"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 1200
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_tt",
+          "sections": [
+            "mos_tt",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ff",
+          "sections": [
+            "mos_ff",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 1.32
+        }
+      }
+    ]
+  }
+}

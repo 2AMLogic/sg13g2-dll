@@ -93,21 +93,25 @@ XMA1 da vsb tla VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
 XMA2 oa vsa tla VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
 XMLA1 da da VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
 XMLA2 oa da VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
-XMQPAR ra ra VDD VDD sg13_lv_pmos w=2u l=1u ng=1 m=1
+XMQPAR ra ra VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
 XMQNAR ra da VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
-XMQPAS sa ra VDD VDD sg13_lv_pmos w=2u l=1u ng=1 m=1
-XMQNAS sa oa VSS VSS sg13_lv_nmos w=1.6u l=0.5u ng=1 m=1
+XMQPAS sa ra VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNAS sa oa VSS VSS sg13_lv_nmos w=1.73u l=0.5u ng=1 m=1
 XMTB tlb VSS VDD VDD sg13_lv_pmos w=1.5u l=1u ng=1 m=1
 XMB1 db vsa tlb VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
 XMB2 ob vsb tlb VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
 XMLB1 db db VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
 XMLB2 ob db VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
-XMQPBR rb rb VDD VDD sg13_lv_pmos w=2u l=1u ng=1 m=1
+XMQPBR rb rb VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
 XMQNBR rb db VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
-XMQPBS sb rb VDD VDD sg13_lv_pmos w=2u l=1u ng=1 m=1
-XMQNBS sb ob VSS VSS sg13_lv_nmos w=1.6u l=0.5u ng=1 m=1
-XSN sa sb still_n VDD VSS nand2_lv
-XSI still_n STILL VDD VSS inv_lv
+XMQPBS sb rb VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNBS sb ob VSS VSS sg13_lv_nmos w=1.73u l=0.5u ng=1 m=1
+XISA sa sa_n VDD VSS inv_lv
+XISB sb sb_n VDD VSS inv_lv
+XMNORP1 still_p sa_n VDD VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNORP2 STILL sb_n still_p VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNORN1 STILL sa_n VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMNORN2 STILL sb_n VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
 .ends
 
 

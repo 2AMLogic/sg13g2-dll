@@ -302,7 +302,7 @@ times. [Archived tt smoke result](../sim/lock-detector-smoke/results/20261124T02
 Design choices that row 12 does not fix: the count is 128 (8-bit ripple counter of
 REF rises, bit 8, cleared while not good); window delays are 2 and 4 inverters; the
 low-pass τ is ≈ 10 ns (10 cycles at 1 GHz, 5 at 500 MHz); the movement sensor
-is a replica-referenced stage (1.6 µm sense against 2 µm replica, decision 0019); its
+is a replica-referenced stage (1.73 µm sense against 2 µm replica, 4 µm / 1 µm PMOS mirrors, and per-flag `inv_lv` buffers into a 2-input NOR; decision 0019 and issue #340); its
 millivolt threshold is bracketed by simulation, not set by the ratio. The counter and the
 low-pass are not scaled with frequency; at 2 GHz the window and low-pass are the
 same absolute times.
@@ -384,6 +384,15 @@ same absolute times.
   the #196 sweep recorded. The transfer the issue proposed, one input at the rail, would have read 73 mV at ss. A probe
   at three reduced-set corner points with typical devices, not a graded result; mismatch is #323's. #340 tracks sizing or
   buffering at the interface.
+- **Output-interface revision in `vmov_cmp` (issue #340,
+  `sim/lock-detector-smoke/results/20261205T155120Z-flagtrip/`, `-dcprobe/`, `-stepprobe/`, `-smoke/`).** Widening `MQPxR`/`MQPxS`
+  from 2 µm / 1 µm to 4 µm / 1 µm (`MQNxS` 1.73 µm / 0.5 µm) raises `sa_min_085` to 0.7731 / 0.6809 / 0.8762 V at tt / ss / ff,
+  and replacing `XSN nand2_lv` + `XSI inv_lv` inside `vmov_cmp` with per-flag `inv_lv` buffers (`XISA`, `XISB`) into a
+  device-level 2-input CMOS NOR (leaving the shared `nand2_lv` untouched) puts the common-mode restored-`STILL` flip at
+  0.6260 / 0.5647 / 0.6918 V (52.2–52.4 % of rail, within 5.4 mV of the single-input trip). Simulated with typical devices
+  and ngspice 47, the quiet margin `sa_min_085 − V_trip` rises to **147.2 / 116.2 / 184.3 mV (12.3 / 10.8 / 14.0 % of rail)**
+  at tt / ss / ff; `STILL` sits at the rail over 0–1.32 V; the ±3 mV / ±5 mV fast-step bracket at 0.600 V (minima ≤ 1.5 mV at
+  ±5 mV at ff) and all five tt smoke gates are preserved; block supply current at 0.600 V is 224.2 / 127.4 / 369.1 µA.
 - **The one-shot/latch set path itself works at ss (issue #189 bench,
   `sim/edgedet-srlatch-ss/results/20261121T010654Z/`).** Driven on `to` by an
   external rising edge (the #148 acceptance-criterion-3 substitution), the

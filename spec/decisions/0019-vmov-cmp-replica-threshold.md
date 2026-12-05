@@ -257,7 +257,12 @@ in-lock biases and observing the consuming logic. [SG13G2 PLL DR-006](https://gi
   mid-rail levels (`sa` minimum 0.706 / 0.601 / 0.793 V at tt / ss / ff, about 56 % of the rail at ss) read by a
   `nand2_lv` in a different sizing family. Its trip is 49 % of the rail with one input at the rail and 54.6–55.5 % with
   both at one level, so the interface one node downstream is the same uncoupled-threshold class: trip and rest point
-  do not move together, and the margin at the ss flag minimum is 10.8 mV. #340 tracks the sizing or buffering fix.
+  do not move together, and the margin at the ss flag minimum is 10.8 mV. #340 widens `MQPxR`/`MQPxS` to 4 µm / 1 µm
+  (`MQNxS` 1.73 µm / 0.5 µm) and replaces `XSN` + `XSI` inside `vmov_cmp` with per-flag `inv_lv` buffers into a 2-input
+  NOR (shared `nand2_lv` untouched), raising `sa_min_085` to 0.7731 / 0.6809 / 0.8762 V and the quiet margin to the
+  restored-`STILL` flip to **+147.2 / +116.2 / +184.3 mV (12.3 / 10.8 / 14.0 % of rail)** at tt / ss / ff while keeping
+  the 0–1.32 V quiet state and the ±3 mV / ±5 mV step bracket at 0.600 V (`sim/lock-detector-smoke/results/20261205T155120Z-flagtrip/`,
+  `-dcprobe/`, `-stepprobe/`, `-smoke/`).
 - The OTA tail and replica/sense branch currents were **not measured here**; the block supply current is recorded
   instead. The OSDI current-vector gap filed as 2AMLogic/klayout-tools#6997 is **closed** (klayout-tools PR #7250,
   2026-11-23, nested PSP103 currents via `@n.<instance-path>.<model-name>[ids]`), so the measurement is available
