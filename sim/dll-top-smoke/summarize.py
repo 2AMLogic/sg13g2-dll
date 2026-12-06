@@ -59,17 +59,19 @@ def _trajectory(m):
 
 
 def _release(m):
+    """The first window after EN in which RST is low, as "between <a> and <b> ns"."""
     for name, a, b in RELEASE_WINDOWS:
         if m[name] < LOW:
-            return f"{a} to {b} ns"
+            return f"between {a} and {b} ns"
     return None
 
 
 def _reset(m):
+    """The first window after 20 ns in which RST is high."""
     for name, a, b in RESET_WINDOWS:
         if m[name] > HIGH:
-            return f"{a} to {b} ns"
-    return "20 to 300 ns"
+            return f"between {a} and {b} ns"
+    return "between 20 and 300 ns"
 
 
 def grade(m):
@@ -112,14 +114,13 @@ def grade(m):
         where = _reset(m)
         if m["over_max_late"] > HIGH:
             failure = {"stage": "supervisor.win_det", "detail": (
-                f"RST is released ({released} ns) and re-asserted between {where}, with OVER high: "
-                f"the over-delay window detector fired while the loop was still acquiring, and the "
-                f"reset returned the delay line to its minimum delay. Tap N after REF: {_trajectory(m)} ns.")}
+                f"RST is released {released} and re-asserted {where}, with OVER high: the "
+                f"over-delay window detector fired while the loop was still acquiring, and the "
+                f"reset returned the delay line to its minimum delay. Tap N after REF: {_trajectory(m)}.")}
         else:
             failure = {"stage": "supervisor.rail_timeout", "detail": (
-                f"RST is released ({released} ns) and re-asserted between {where} with OVER low, so "
-                f"the set came from the rail time-out, not the window detector. Tap N after REF: "
-                f"{_trajectory(m)} ns.")}
+                f"RST is released {released} and re-asserted {where} with OVER low, so the set "
+                f"came from the rail time-out, not the window detector. Tap N after REF: {_trajectory(m)}.")}
     elif "S4" in failed:
         failure = {"stage": "supervisor.refmask", "detail": (
             "RST is released but REFM never toggles, so the PFD received no reference edge.")}

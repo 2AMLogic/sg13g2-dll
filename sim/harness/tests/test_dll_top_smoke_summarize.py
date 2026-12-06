@@ -100,9 +100,10 @@ class Attribution(unittest.TestCase):
                                     d8_c297=0.52 * T))
         failure = result["first_failure"]
         self.assertEqual(failure["stage"], "supervisor.win_det")
-        self.assertIn("60", failure["detail"])
-        self.assertIn("120", failure["detail"])
-        self.assertIn("0.760", failure["detail"])
+        self.assertIn("released between 5 and 6 ns", failure["detail"])
+        self.assertIn("re-asserted between 60 and 120 ns", failure["detail"])
+        self.assertIn("0.760 ns at cycle 90", failure["detail"])
+        self.assertNotIn("ns ns", failure["detail"])
 
     def test_a_line_that_cannot_reach_one_period_is_named(self):
         result = smoke.grade(corner(**{f"d8_c{n}": 1.16 * T for n in (5, 10, 20, 40, 60, 80, 90, 100, 150, 200, 250)},
