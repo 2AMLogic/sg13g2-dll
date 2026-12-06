@@ -149,7 +149,7 @@ class Record(unittest.TestCase):
         lines, _ = smoke.build_record("/nonexistent", 1)
         self.assertTrue(any("Simulated, never measured" in ln for ln in lines))
 
-    def run_envelope(self, diagnostics, values):
+    def run_envelope(self, env):
         import json
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
@@ -157,24 +157,30 @@ class Record(unittest.TestCase):
             with open(os.path.join(tmp, "decks", "dll_1GHz.spice"), "w", encoding="utf-8") as fh:
                 fh.write("* deck\n")
             with open(os.path.join(tmp, "dll.envelope.json"), "w", encoding="utf-8") as fh:
-                json.dump(envelope(diagnostics, values), fh)
+                json.dump(env, fh)
             return smoke.build_record(tmp, 0)
 
+    def test_an_envelope_without_corners_is_a_harness_fault(self):
+        lines, code = self.run_envelope({"status": "pass", "corner_count": 0, "passed": 0, "corners": []})
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT: NOT-RUN", lines)
+        self.assertTrue(any("no corners" in line for line in lines))
+
     def test_a_locked_envelope_passes_and_names_its_corner(self):
-        lines, code = self.run_envelope([], LOCKED)
+        lines, code = self.run_envelope(envelope([], LOCKED))
         self.assertEqual(code, 0)
         self.assertIn("RESULT: PASS", lines)
         self.assertTrue(any("mos_tt, Vdd 1.2 V, 27 C" in ln for ln in lines))
 
     def test_a_recovered_operating_point_warning_is_disclosed_not_withheld(self):
         notice = {"severity": "warning", "code": "nonconvergence", "message": "Warning: Dynamic gmin stepping failed"}
-        lines, code = self.run_envelope([notice], LOCKED)
+        lines, code = self.run_envelope(envelope([notice], LOCKED))
         self.assertEqual(code, 0)
         self.assertTrue(any("Dynamic gmin stepping failed" in ln for ln in lines))
 
     def test_an_error_diagnostic_is_a_harness_fault(self):
         error = {"severity": "error", "code": "timestep", "message": "timestep too small"}
-        lines, code = self.run_envelope([error], LOCKED)
+        lines, code = self.run_envelope(envelope([error], LOCKED))
         self.assertEqual(code, 1)
         self.assertIn("RESULT: NOT-RUN", lines)
         self.assertTrue(any("timestep too small" in ln for ln in lines))

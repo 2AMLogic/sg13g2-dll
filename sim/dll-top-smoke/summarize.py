@@ -160,8 +160,10 @@ def _diagnostics(env):
     operating point by source stepping, is quoted in the record and graded."""
     if "error" in env:
         return [f"dll: {env['error'].get('code')}: {env['error'].get('message')}"], []
+    if not env.get("corners"):
+        return ["dll: no corners in the simulation envelope"], []
     faults, notices = [], []
-    for corner in env.get("corners", []):
+    for corner in env["corners"]:
         for d in corner.get("diagnostics", []):
             text = f"{corner.get('corner_id')}: [{d.get('code')}] {d.get('message')}"
             if d.get("recovered_via"):
@@ -200,8 +202,8 @@ def build_record(out, klt_rc):
     netlist = os.path.join(SIM, "..", "design", "netlist", "dll_top.spice")
     lines += [f"- DUT netlist `design/netlist/dll_top.spice`: `{_identity(netlist)}`",
               f"- deck `decks/dll_1GHz.spice`: `{_identity(os.path.join(out, 'decks', 'dll_1GHz.spice'))}`", ""]
-    code, verdicts = 0, []
-    for corner in env.get("corners", []):
+    verdicts = []
+    for corner in env["corners"]:
         m = evidence.mvals(corner)
         result = grade(m)
         verdicts.append(result["verdict"])
