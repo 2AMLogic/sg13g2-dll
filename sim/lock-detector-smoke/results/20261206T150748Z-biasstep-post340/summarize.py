@@ -144,11 +144,10 @@ def shift(now, base):
     return changes, direction
 
 
-def compare(run, base, tag, proc):
+def compare(now_edges, base_edges):
     parts, overall = [], 0
     for sign, name in ((1, "up"), (-1, "down")):
-        changes, direction = shift(bracket(run[tag]["corners"][proc]["edges"], sign),
-                                   bracket(base[tag]["corners"][proc]["edges"], sign))
+        changes, direction = shift(bracket(now_edges, sign), bracket(base_edges, sign))
         overall += direction
         parts.append("%s: %s" % (name, "; ".join(changes) if changes else "unchanged"))
     if all(p.endswith("unchanged") for p in parts):
@@ -227,9 +226,10 @@ def lines(run, pre):
             up, down = bracket(edges_, 1), bracket(edges_, -1)
             clear = ", ".join("%s %s" % (name, ("%d mV" % b["clear"]) if b["clear"] else "none")
                               for name, b in (("up", up), ("down", down)))
-            within = "reference row" if tag == "0600" else compare(run, run, tag, proc)
+            within = "reference row" if tag == "0600" else compare(edges_, run["0600"]["corners"][proc]["edges"])
             out.append("| %s V | %s | %s | %s | %s | %s | %s |" % (
-                volt, corner, up["text"], down["text"], clear, within, compare(run, pre, tag, proc)))
+                volt, corner, up["text"], down["text"], clear, within,
+                compare(edges_, pre[tag]["corners"][proc]["edges"])))
     out += ["", "### Least `STILL` minimum over the four edges of each amplitude, % of the corner's rail, pre-#340 / #340", "",
             "| centre | corner | " + " | ".join("%d mV" % a for a in LADDER) + " |",
             "|---|---|" + "---|" * len(LADDER)]

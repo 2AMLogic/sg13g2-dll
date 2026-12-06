@@ -94,8 +94,10 @@ across centres, and against the pre-#340 reading at the same position.
   and the gate input now agree: on the four partial edges the 20 fF `STILL` and the unloaded gate input differ by
   at most 0.04 percentage points, where the pre-#340 sensor read 53.0 % against 41.5 % at tt / 0.895 V.
 - **A swing is a pulse, not a level.** A dropped edge takes `STILL` below half the rail 1.9 ns (8 mV at ff) to
-  13.2 ns (3 mV at ss / 1.000 V) after the edge begins; the pulse lasts 5.6 ns (5 mV at ff / 0.600 V) to 47.0 ns
-  (8 mV at ss / 1.000 V) and closes within 51.1 ns of the edge. Its width grows with amplitude and with bias (tt,
+  13.2 ns (3 mV at ss / 1.000 V) after the edge begins; the pulse lasts 5.6 ns (3 mV at ff / 0.850 V, s04:
+  5.569 ns) to 47.0 ns (8 mV at ss / 1.000 V) and closes within 51.1 ns of the edge. Its width grows with
+  amplitude, and with bias except at ss / 3 mV between 0.895 and 1.000 V, where all four pulses shorten
+  slightly (12.4–13.8 → 11.8–13.7 ns; e.g. s01 from 13.01 to 12.50 ns). Elsewhere bias widens the pulse (tt,
   5 mV: 14.2–14.8 ns at 0.600 V and 29.4–29.7 ns at 1.000 V; ss, 8 mV: 32.3–33.2 ns and 46.2–47.0 ns; ff, 5 mV:
   5.8–6.5 ns and 22.8–23.0 ns). At matched amplitude and bias the #340 pulse is longer than before (tt, 5 mV at
   1.000 V: 22.9–23.3 → 29.4–29.7 ns; ss, 8 mV at 1.000 V: 38.4–38.8 → 46.2–47.0 ns). The 3 mV edges at tt /
@@ -106,7 +108,7 @@ across centres, and against the pre-#340 reading at the same position.
 - **Against the paired tt order control** ([step-order](../20261206T055237Z-step-order-tt/record.md)): the four
   4 mV edges at tt / 0.600 V appear here at a third position, after the 1 and 2 mV rungs. Their `STILL` minima
   are 1.13 / 1.15 / 1.81 / 4.87 mV here against 1.05 / 1.15 / 1.81 / 4.87 mV early and 0.72 / 1.15 / 1.81 /
-  4.87 mV late there. The three return edges agree within 0.003 mV in `STILL` and 0.09 mV in `good`; the outward
+  4.87 mV late there. The other three edges agree within 0.003 mV in `STILL` and 0.09 mV in `good`; the outward
   0.600 → 0.604 V edge reads 1.13 mV and `good` −11.07 mV here against 1.05 mV and −10.86 mV early and 0.72 mV
   and −11.91 mV late. On #340, step history moves that minimum by at most 0.42 mV (0.04 % of the rail); on the
   pre-#340 sensor the same move changed it from 29.9 % to 15.0 % of the rail.
@@ -143,18 +145,18 @@ across centres, and against the pre-#340 reading at the same position.
 | 0.600 V | tt | H 1, 2, 3 · D 4, 5, 8 | H 1, 2, 3 · D 4, 5, 8 | up 4 mV, down 4 mV | reference row | up: smallest dropped 5 mV → 4 mV; partial at 4 mV → none; down: smallest dropped 5 mV → 4 mV; partial at 4 mV → none (tightened) |
 | 0.600 V | ss | H 1, 2, 3 · D 4, 5, 8 | H 1, 2, 3 · D 4, 5, 8 | up 4 mV, down 4 mV | reference row | unchanged |
 | 0.600 V | ff | H 1, 2, 3, 4 · D 5, 8 | H 1, 2, 3, 4 · D 5, 8 | up 5 mV, down 5 mV | reference row | unchanged |
-| 0.783 V | tt | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | unchanged | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) |
-| 0.783 V | ss | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | unchanged | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) |
-| 0.783 V | ff | H 1, 2 · P 3 · D 4, 5, 8 | H 1, 2 · P 3 · D 4, 5, 8 | up 4 mV, down 4 mV | unchanged | up: largest held 3 mV → 2 mV; partial at none → 3 mV; down: largest held 3 mV → 2 mV; partial at none → 3 mV (tightened) |
-| 0.850 V | tt | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | unchanged | up: smallest dropped 4 mV → 3 mV; partial at 3 mV → none; down: smallest dropped 4 mV → 3 mV; partial at 3 mV → none (tightened) |
-| 0.850 V | ss | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | unchanged | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) |
-| 0.850 V | ff | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | unchanged | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) |
-| 0.895 V | tt | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | unchanged | up: smallest dropped 4 mV → 3 mV; partial at 3 mV → none; down: smallest dropped 4 mV → 3 mV; partial at 3 mV → none (tightened) |
-| 0.895 V | ss | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | unchanged | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) |
-| 0.895 V | ff | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | unchanged | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: smallest dropped 4 mV → 3 mV; partial at 3 mV → none (tightened) |
-| 1.000 V | tt | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | unchanged | up: smallest dropped 4 mV → 3 mV; partial at 3 mV → none; down: smallest dropped 4 mV → 3 mV; partial at 3 mV → none (tightened) |
-| 1.000 V | ss | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | unchanged | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) |
-| 1.000 V | ff | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | unchanged | up: smallest dropped 4 mV → 3 mV; partial at 3 mV → none; down: smallest dropped 4 mV → 3 mV; partial at 3 mV → none (tightened) |
+| 0.783 V | tt | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) |
+| 0.783 V | ss | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) |
+| 0.783 V | ff | H 1, 2 · P 3 · D 4, 5, 8 | H 1, 2 · P 3 · D 4, 5, 8 | up 4 mV, down 4 mV | up: largest held 4 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at none → 3 mV; down: largest held 4 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at none → 3 mV (tightened) | up: largest held 3 mV → 2 mV; partial at none → 3 mV; down: largest held 3 mV → 2 mV; partial at none → 3 mV (tightened) |
+| 0.850 V | tt | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) | up: smallest dropped 4 mV → 3 mV; partial at 3 mV → none; down: smallest dropped 4 mV → 3 mV; partial at 3 mV → none (tightened) |
+| 0.850 V | ss | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) |
+| 0.850 V | ff | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | up: largest held 4 mV → 2 mV; smallest dropped 5 mV → 3 mV; down: largest held 4 mV → 2 mV; smallest dropped 5 mV → 3 mV (tightened) | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) |
+| 0.895 V | tt | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) | up: smallest dropped 4 mV → 3 mV; partial at 3 mV → none; down: smallest dropped 4 mV → 3 mV; partial at 3 mV → none (tightened) |
+| 0.895 V | ss | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) |
+| 0.895 V | ff | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | up: largest held 4 mV → 2 mV; smallest dropped 5 mV → 3 mV; down: largest held 4 mV → 2 mV; smallest dropped 5 mV → 3 mV (tightened) | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: smallest dropped 4 mV → 3 mV; partial at 3 mV → none (tightened) |
+| 1.000 V | tt | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) | up: smallest dropped 4 mV → 3 mV; partial at 3 mV → none; down: smallest dropped 4 mV → 3 mV; partial at 3 mV → none (tightened) |
+| 1.000 V | ss | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) | up: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 4 mV → 3 mV (tightened) |
+| 1.000 V | ff | H 1, 2 · D 3, 4, 5, 8 | H 1, 2 · D 3, 4, 5, 8 | up 3 mV, down 3 mV | up: largest held 4 mV → 2 mV; smallest dropped 5 mV → 3 mV; down: largest held 4 mV → 2 mV; smallest dropped 5 mV → 3 mV (tightened) | up: smallest dropped 4 mV → 3 mV; partial at 3 mV → none; down: smallest dropped 4 mV → 3 mV; partial at 3 mV → none (tightened) |
 
 ### Least `STILL` minimum over the four edges of each amplitude, % of the corner's rail, pre-#340 / #340
 
@@ -414,7 +416,7 @@ across centres, and against the pre-#340 reading at the same position.
   and clears `good` at tt and ss from 0.783 V and at ff from 0.850 V. Which closed-loop VCTRL the loop takes,
   and whether it ever applies such a step, is for a loop-level bench.
 - `good` here carries only its own gate. In the detector it drives the eight `CLRB` pins of the counter
-  (32 `nand3_lv` inputs). On #340 the `badg` pulse on a dropped 3 mV edge is 10.0–16.2 ns at tt; whether
+  (32 `nand3_lv` inputs). On #340 the `badg` pulse on a dropped 3 mV edge is 9.9–16.1 ns at tt; whether
   its output clears the loaded counter was not measured.
 - The ladder samples 1, 2, 3, 4, 5 and 8 mV. A full drop lies between 2 and 3 mV from 0.783 V at tt and ss
   and from 0.850 V at ff, between 3 and 4 mV at 0.600 V at tt and ss and at 0.783 V at ff, where 3 mV already
