@@ -1,0 +1,213 @@
+{
+  "_comment": [
+    "dll_top smoke bench (issue #58): closed-loop start-up of the committed design/netlist/dll_top.spice at 1 GHz. BASE request: no corners (run.sh adds the reduced set of sim/corners.json with the resistor and capacitor sections every corner of this design needs).",
+    "Carries no measurement limits. The gates are fixed in sim/dll-top-smoke/summarize.py and were written before the first recorded run; they are smoke gates, not spec numbers, and the reduced set is never a recorded spec result (spec/decisions/0001). Simulated, never measured.",
+    "Stimulus timeline is in decks/dll_body.spice: EN low until 5 ns, then high to 300 ns. Every measurement is a min, max or avg over a stated window, or a REF-rise-to-tap-N-rise delay d8_c<N> at one REF edge (N counted from the first REF rise, which is at 1.05 ns), so a corner where nothing happens still produces a value.",
+    "VBP is driven at VDD - VCTRL by an ideal source in the deck: no cell of the design generates the delay line's PMOS-head bias.",
+    "@OSDI_DIR@ is substituted by run.sh."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/dll_1GHz.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "20p 300n"
+  },
+  "measurements": [
+    {
+      "name": "rst_min_a",
+      "spice": ".meas tran rst_min_a min v(rstn) from=5n to=6n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_min_b",
+      "spice": ".meas tran rst_min_b min v(rstn) from=6n to=10n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_min_c",
+      "spice": ".meas tran rst_min_c min v(rstn) from=10n to=20n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_min_late",
+      "spice": ".meas tran rst_min_late min v(rstn) from=20n to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_max_late",
+      "spice": ".meas tran rst_max_late max v(rstn) from=20n to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_max_20_60",
+      "spice": ".meas tran rst_max_20_60 max v(rstn) from=20n to=60n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_max_60_120",
+      "spice": ".meas tran rst_max_60_120 max v(rstn) from=60n to=120n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_max_120_300",
+      "spice": ".meas tran rst_max_120_300 max v(rstn) from=120n to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "over_max_early",
+      "spice": ".meas tran over_max_early max v(overn) from=3n to=4.9n",
+      "unit": "V"
+    },
+    {
+      "name": "b_up_max_early",
+      "spice": ".meas tran b_up_max_early max v(b_upn) from=3n to=4.9n",
+      "unit": "V"
+    },
+    {
+      "name": "a_up_max_early",
+      "spice": ".meas tran a_up_max_early max v(a_upn) from=3n to=4.9n",
+      "unit": "V"
+    },
+    {
+      "name": "a_dn_max_early",
+      "spice": ".meas tran a_dn_max_early max v(a_dnn) from=3n to=4.9n",
+      "unit": "V"
+    },
+    {
+      "name": "over_max_late",
+      "spice": ".meas tran over_max_late max v(overn) from=20n to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "refm_min_late",
+      "spice": ".meas tran refm_min_late min v(refmn) from=20n to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "refm_max_late",
+      "spice": ".meas tran refm_max_late max v(refmn) from=20n to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "t8_max_late",
+      "spice": ".meas tran t8_max_late max v(t8n) from=236n to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "t8_min_late",
+      "spice": ".meas tran t8_min_late min v(t8n) from=236n to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "vc_max_late",
+      "spice": ".meas tran vc_max_late max v(vctrl) from=236n to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "vc_min_late",
+      "spice": ".meas tran vc_min_late min v(vctrl) from=236n to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "vcn_min_late",
+      "spice": ".meas tran vcn_min_late min v(vcn) from=236n to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "vcn_max_late",
+      "spice": ".meas tran vcn_max_late max v(vcn) from=236n to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "lock_min_late",
+      "spice": ".meas tran lock_min_late min v(lockn) from=236n to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "lock_max_all",
+      "spice": ".meas tran lock_max_all max v(lockn) from=0 to=300n",
+      "unit": "V"
+    },
+    {
+      "name": "i_vdd_late",
+      "spice": ".meas tran i_vdd_late avg i(vdd) from=236n to=300n",
+      "unit": "A"
+    },
+    {
+      "name": "d8_c5",
+      "spice": ".meas tran d8_c5 trig v(refn) val=0.5 rise=5 targ v(t8n) val=0.5 rise=5",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c10",
+      "spice": ".meas tran d8_c10 trig v(refn) val=0.5 rise=10 targ v(t8n) val=0.5 rise=10",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c20",
+      "spice": ".meas tran d8_c20 trig v(refn) val=0.5 rise=20 targ v(t8n) val=0.5 rise=20",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c40",
+      "spice": ".meas tran d8_c40 trig v(refn) val=0.5 rise=40 targ v(t8n) val=0.5 rise=40",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c60",
+      "spice": ".meas tran d8_c60 trig v(refn) val=0.5 rise=60 targ v(t8n) val=0.5 rise=60",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c80",
+      "spice": ".meas tran d8_c80 trig v(refn) val=0.5 rise=80 targ v(t8n) val=0.5 rise=80",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c90",
+      "spice": ".meas tran d8_c90 trig v(refn) val=0.5 rise=90 targ v(t8n) val=0.5 rise=90",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c100",
+      "spice": ".meas tran d8_c100 trig v(refn) val=0.5 rise=100 targ v(t8n) val=0.5 rise=100",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c150",
+      "spice": ".meas tran d8_c150 trig v(refn) val=0.5 rise=150 targ v(t8n) val=0.5 rise=150",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c200",
+      "spice": ".meas tran d8_c200 trig v(refn) val=0.5 rise=200 targ v(t8n) val=0.5 rise=200",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c250",
+      "spice": ".meas tran d8_c250 trig v(refn) val=0.5 rise=250 targ v(t8n) val=0.5 rise=250",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c297",
+      "spice": ".meas tran d8_c297 trig v(refn) val=0.5 rise=297 targ v(t8n) val=0.5 rise=297",
+      "unit": "s"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "@OSDI_DIR@/psp103.osdi",
+      "@OSDI_DIR@/psp103_nqs.osdi",
+      "@OSDI_DIR@/r3_cmc.osdi",
+      "@OSDI_DIR@/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 5400
+  }
+}

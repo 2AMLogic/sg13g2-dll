@@ -1,0 +1,55 @@
+# sim/dll-top-smoke
+
+Closed-loop smoke bench for `design/dll_top.sch` (issue #58): the first run
+that puts the delay line, PFD, charge pump and its bias, loop filter,
+false-lock supervisor and lock detector in one loop.
+
+**Diagnostic bench, not a graded spec result.** It runs the reduced corner set
+(`sim/corners.json`: tt, ss, ff, each with the `res_typ` and `cap_typ` sections
+this design's resistors and MIM capacitor need), which is never a recorded
+spec result (spec/decisions/0001), from one start state, with an ideal source
+where a cell is missing. Results are simulated, never measured.
+
+## What it runs
+
+- DUT: the committed `design/netlist/dll_top.spice`, unmodified.
+- 1 GHz. REF per `spec/target-spec.md` "Conventions": 50 % duty, 100 ps
+  rise/fall, swinging 0 to the corner's VDD. 20 fF to VSS on every tap and on
+  LOCK.
+- Start: EN low for the first 5 ns, so the supervisor holds RST and VCTRL at
+  VDD (the minimum-delay start of 0005 part 1); EN high to 300 ns. A working
+  loop then releases RST, pulls VCTRL down until tap N lags REF by one period,
+  and raises LOCK.
+- `VBP`, the delay line's PMOS-head bias, is driven at VDD − VCTRL by an ideal
+  source: no cell of the design generates it, and `dll_top` exposes it as a
+  port (`design/NOTES.md`).
+
+## Gates
+
+S1–S9 are in `summarize.py` and were fixed, with their tests in
+`sim/harness/tests/test_dll_top_smoke_summarize.py`, before the first recorded
+run. They are smoke gates, not spec numbers; S5, S7 and S9 take their limits
+from the spec's Locked predicate (2 % of T, 5 mV, 64 cycles). Every measurement
+is a min, max or avg over a stated window or a REF-to-tap-N delay at one REF
+edge, so a corner where nothing happens still produces a value and grades.
+When a gate fails, the record names the first stage that stopped the loop;
+that attribution is an order of precedence on the same measurements.
+
+```
+design/netlist.sh && sim/dll-top-smoke/run.sh
+```
+
+Writes `results/<UTC stamp>/` (deck, request, envelope, `record.md`;
+append-only). One `klt sim` request with three units, so it goes to the batch
+fleet (`--wait-for-capacity 600`); there is no local fallback and nothing here
+launches ngspice.
+
+Exit 0 every gate passed at every corner; 3 missing prerequisite; 6 a gate
+failed; 1 a harness fault (no envelope, an errored corner, an error diagnostic),
+which `record.md` quotes. A simulator warning or notice, such as ngspice
+recovering the operating point by source stepping, is quoted in `record.md`
+and the gates are still graded.
+
+A one-corner debug probe may run locally: `DT_BACKEND=local DT_CORNERS=mos_tt
+DT_RESULTS_DIR=<scratch dir> sim/dll-top-smoke/run.sh`. Its result is not
+recorded. `DT_CORNERS` takes any comma list of reduced-set sections.
