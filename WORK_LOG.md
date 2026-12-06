@@ -4,6 +4,13 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-06
+
+- **PR #353**: refactor(sim): read ramp-probe corners from sim/corners.json
+- **PR #351**: refactor: fold netlist.sh expected_subckts into its BLOCKS rows
+- **PR #343**: docs(sim): vmov_cmp step threshold at candidate in-lock VCTRL biases
+- **PR #349**: chore(loom): resync installed Loom to v0.20.95
+
 ### 2026-12-05
 
 - **PR #345**: feat(sim): add the lock-detector slow-ramp release probe
