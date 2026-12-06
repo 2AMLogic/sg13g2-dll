@@ -94,10 +94,10 @@ def bracket(edges, sign):
     part = [a for a, recs in pairs.items() if any(r["cls"] == "P" for r in recs)]
     drop = [a for a, recs in pairs.items() if all(r["cls"] == "D" for r in recs)]
     clears = [a for a, recs in pairs.items() if any(r["clear"] for r in recs)]
-    text = ["H \u2264 %d" % max(held) if held else "no H at \u2265 1 mV"]
-    if part:
-        text.append("P at " + ", ".join(str(a) for a in part))
-    text.append("D \u2265 %d" % min(drop) if drop else "no D to 8 mV")
+    text = []
+    for label, rungs in (("H", held), ("P", part), ("D", drop)):
+        if rungs:
+            text.append(label + " " + ", ".join(map(str, rungs)))
     return {"text": " \u00b7 ".join(text), "hmax": max(held) if held else None,
             "part": part, "dmin": min(drop) if drop else None,
             "clear": min(clears) if clears else None}
@@ -169,16 +169,16 @@ def lines(data):
                 len(held), min(r["still"] for r in held), max(r["bad"] for r in held)),
             "- partial (P): %d; with a clear pulse at `good`: %d; with the XGN output reaching 1 %% of the rail or more: %d." % (
                 len(partial), sum(r["clear"] for r in partial), sum(r["bad"] >= 1.0 for r in partial)),
-            "- dropped (D): %d; least XGN output peak %.1f %% of the rail; `good` at its lowest point never above 0.0 %% of the rail; clear pulse on every one: %s." % (
-                len(dropped), min(r["bad"] for r in dropped),
+            "- dropped (D): %d; least XGN output peak %.1f %% of the rail; `good` highest edge minimum %.2f %% of the rail; clear pulse on every one: %s." % (
+                len(dropped), min(r["bad"] for r in dropped), max(r["good"] for r in dropped),
                 "yes" if all(r["clear"] for r in dropped) else "no"),
-            "- quiet baseline: least `STILL` at 95 ns before the first edge %.2f %% of the rail; greatest XGN output %.2f %%." % (
+            "- quiet baseline: least `STILL` at 95 ns (5 ns before the first edge) %.2f %% of the rail; greatest XGN output %.2f %%." % (
                 min(data[t]["corners"][p]["quiet"] for t, _, _ in CENTRES for p, _, _ in CORNERS),
                 max(data[t]["corners"][p]["quiet_bad"] for t, _, _ in CENTRES for p, _, _ in CORNERS)),
             "- recovery: least `STILL` 95 ns after an edge %.2f %% of the rail; greatest XGN output 95 ns after an edge %.2f %%." % (
                 min(r["end"] for r in edges), max(r["bad_end"] for r in edges)),
-            "", "### Brackets by centre and corner", "",
-            "| centre | corner | up steps | down steps | clear pulse at `good` from | against 0.600 V |",
+            "", "### Sampled step sizes by centre and corner", "",
+            "| centre | corner | up steps (mV) | down steps (mV) | smallest sampled clear at `good` | against 0.600 V |",
             "|---|---|---|---|---|---|"]
     for tag, volt, _ in CENTRES:
         for proc, corner, _ in CORNERS:

@@ -1,7 +1,7 @@
 # lock-detector-smoke record (vmov_cmp VCTRL step probe at candidate in-lock biases, issue #276)
 
 **PROBE, not a graded spec result** (`sim/corners.json`: the reduced set is never a recorded result).
-Simulated, never measured.
+Simulated on the pre-#340 sensor at `b0f5060`. The five-bias results below describe that revision.
 
 ## Question
 
@@ -22,8 +22,9 @@ those biases, and what does the consuming gate `XGN` do when `STILL` swings only
   `Bhalf` cards. In the 0.600 V deck the `Vctrl` line starts with the archived PWL text.
 - **Sensor identity against the reference.** On `main` at `b0f5060`, `design/netlist/lock_detector.spice` is
   byte-identical to lines 1–196 of the archived deck, and that file followed by the archived body reproduces
-  the archived deck's `sha256:7182f426…`. The circuit did not change. The 0.600 V control repeats the
-  archived 25 cards anyway, in the presence of the two additions below (first table).
+  the archived deck's `sha256:7182f426…`. These two pre-#340 runs share netlist `5bb219ec…`.
+  #340 changed the sense and replica device widths and replaced the NAND/inverter reader with two
+  flag inverters feeding a NOR (netlist `1ee0e3e6…`). The 0.600 V control repeats the 25 archived cards.
 - **Added to every deck.** (a) Twelve more edges from 1400 ns, ±1, ±2 and ±4 mV with the same edge and
   spacing, so the ladder at each centre is 1, 2, 3, 4, 5, 8 mV; `.tran 20p 2600n`. (b) An XGN section: a
   second `vmov_cmp` (`XDUTG`) on the same VCTRL whose output is loaded only by `XGN` (`nand3_lv`), wired as
@@ -66,9 +67,13 @@ those biases, and what does the consuming gate `XGN` do when `STILL` swings only
 
 Classes: H held (`STILL` minimum at least 99 % of the rail), D dropped (below 1 %), P partial (between). A
 clear pulse is `good` reaching 10 % of the rail or less. `python3 -I summarize.py --check` exits 0: every
-line of the tables below is generated from the five envelopes.
+line of the tables below is generated from the five envelopes. H and D in the summary require both
+edges of that polarity to meet the class at the listed amplitude. P means at least one was partial.
+The amplitudes ran in the order 3, 5, 8, 1, 2, 4 mV. Compare matching edge positions across centres.
+A change in the smallest sampled drop describes those edges only. The spacing between rungs gives
+no estimate of threshold repeatability.
 
-- **tt: the threshold tightens, and 3 mV edges become partial swings above 0.85 V.** At 0.600 V: held at
+- **tt: the first sampled drop moves from 5 to 4 mV. Some 3 mV edges swing partway from 0.850 V.** At 0.600 V: held at
   3 mV, partial at 4 mV (33–88 % of the rail), dropped at 5 mV; XGN clears on one of the four 4 mV edges. At
   0.783 V the 3 mV edges still count as held, but their minima fall to 99.0–99.8 % of the rail (1.3–12.0 mV
   below it), and 4 mV drops. From 0.850 V on it is held at 2 mV, partial at 3 mV and dropped at 4 mV, both
@@ -93,14 +98,19 @@ line of the tables below is generated from the five envelopes.
   30.5–31.6 ns and 38.4–38.8 ns; ff, 5 mV: 3.7–5.4 ns and 18.0–18.8 ns). On all 172 dropped edges the XGN
   output reached the rail and `good` went to ground, the XGN pulse being 0.06–0.32 ns shorter than the time
   `STILL` spent below half the rail.
-- **Quiet baseline and recovery.** `STILL` is at the rail 95 ns before the first edge at every centre and
-  corner, and back at the rail 95 ns after each of the 360 edges; the XGN output is at ground before the
+- **Quiet baseline and recovery.** At every centre and corner `STILL` reaches the rail at the 95 ns sample, 5 ns
+  before the first edge, and returns to the rail 95 ns after each of the 360 edges; the XGN output is at ground before the
   first edge and after every edge. No failed baseline and no failed recovery.
 - **Against the review probe** ([EE review, rows 5–7](https://github.com/2AMLogic/sg13g2-dll/pull/229#issuecomment-7320935555),
   job `klt-sim-38e399127ad6`, one edge per point, no archived deck): quiet `STILL` at the rail and ±5 mV to
   ground at every bias, as there. Its 3 mV minima (38 % at tt / 0.900 V, 3.2 % at tt / 1.000 V, 60 % at
   ff / 1.000 V) follow the same trend, and one of them equals one of these edges (60.1 %). The spread across
   the four edges of one amplitude, 5.3–56.4 % for 3 mV at tt / 1.000 V, is not visible in a single edge.
+
+The [#340 control](../20261205T155120Z-stepprobe/record.md) at 0.600 V used 3, 5 and 8 mV
+(job `klt-sim-a1bde95a1698`). The [4 mV order control](../20261206T055237Z-step-order-tt/record.md)
+repeats both revisions at tt before and after the larger steps. On the pre-#340 sensor the same
+outward +4 mV edge reached 29.9 % and 15.0 % of rail. On #340 all eight 4 mV edges dropped.
 
 ## Tables
 
@@ -118,29 +128,29 @@ line of the tables below is generated from the five envelopes.
 
 - held (H): 166; least `STILL` 99.00 % of the rail; greatest XGN output peak 0.00 %.
 - partial (P): 22; with a clear pulse at `good`: 5; with the XGN output reaching 1 % of the rail or more: 7.
-- dropped (D): 172; least XGN output peak 100.1 % of the rail; `good` at its lowest point never above 0.0 % of the rail; clear pulse on every one: yes.
-- quiet baseline: least `STILL` at 95 ns before the first edge 100.00 % of the rail; greatest XGN output 0.00 %.
+- dropped (D): 172; least XGN output peak 100.1 % of the rail; `good` highest edge minimum -0.74 % of the rail; clear pulse on every one: yes.
+- quiet baseline: least `STILL` at 95 ns (5 ns before the first edge) 100.00 % of the rail; greatest XGN output 0.00 %.
 - recovery: least `STILL` 95 ns after an edge 100.00 % of the rail; greatest XGN output 95 ns after an edge 0.00 %.
 
-### Brackets by centre and corner
+### Sampled step sizes by centre and corner
 
-| centre | corner | up steps | down steps | clear pulse at `good` from | against 0.600 V |
+| centre | corner | up steps (mV) | down steps (mV) | smallest sampled clear at `good` | against 0.600 V |
 |---|---|---|---|---|---|
-| 0.600 V | tt | H ≤ 3 · P at 4 · D ≥ 5 | H ≤ 3 · P at 4 · D ≥ 5 | up 4 mV, down 5 mV | reference row |
-| 0.600 V | ss | H ≤ 3 · D ≥ 4 | H ≤ 3 · D ≥ 4 | up 4 mV, down 4 mV | reference row |
-| 0.600 V | ff | H ≤ 4 · D ≥ 5 | H ≤ 4 · D ≥ 5 | up 5 mV, down 5 mV | reference row |
-| 0.783 V | tt | H ≤ 3 · D ≥ 4 | H ≤ 3 · D ≥ 4 | up 4 mV, down 4 mV | up: smallest dropped 5 mV → 4 mV; partial at 4 mV → none; down: smallest dropped 5 mV → 4 mV; partial at 4 mV → none (tightened) |
-| 0.783 V | ss | H ≤ 3 · D ≥ 4 | H ≤ 3 · D ≥ 4 | up 4 mV, down 4 mV | unchanged |
-| 0.783 V | ff | H ≤ 3 · D ≥ 4 | H ≤ 3 · D ≥ 4 | up 4 mV, down 4 mV | up: largest held 4 mV → 3 mV; smallest dropped 5 mV → 4 mV; down: largest held 4 mV → 3 mV; smallest dropped 5 mV → 4 mV (tightened) |
-| 0.850 V | tt | H ≤ 2 · P at 3 · D ≥ 4 | H ≤ 2 · P at 3 · D ≥ 4 | up 4 mV, down 4 mV | up: largest held 3 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at 4 mV → 3 mV (tightened) |
-| 0.850 V | ss | H ≤ 3 · D ≥ 4 | H ≤ 3 · D ≥ 4 | up 4 mV, down 4 mV | unchanged |
-| 0.850 V | ff | H ≤ 3 · D ≥ 4 | H ≤ 3 · D ≥ 4 | up 4 mV, down 4 mV | up: largest held 4 mV → 3 mV; smallest dropped 5 mV → 4 mV; down: largest held 4 mV → 3 mV; smallest dropped 5 mV → 4 mV (tightened) |
-| 0.895 V | tt | H ≤ 2 · P at 3 · D ≥ 4 | H ≤ 2 · P at 3 · D ≥ 4 | up 3 mV, down 4 mV | up: largest held 3 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at 4 mV → 3 mV (tightened) |
-| 0.895 V | ss | H ≤ 3 · D ≥ 4 | H ≤ 3 · D ≥ 4 | up 4 mV, down 4 mV | unchanged |
-| 0.895 V | ff | H ≤ 3 · D ≥ 4 | H ≤ 2 · P at 3 · D ≥ 4 | up 4 mV, down 4 mV | up: largest held 4 mV → 3 mV; smallest dropped 5 mV → 4 mV; down: largest held 4 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at none → 3 mV (tightened) |
-| 1.000 V | tt | H ≤ 2 · P at 3 · D ≥ 4 | H ≤ 2 · P at 3 · D ≥ 4 | up 3 mV, down 3 mV | up: largest held 3 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at 4 mV → 3 mV (tightened) |
-| 1.000 V | ss | H ≤ 3 · D ≥ 4 | H ≤ 3 · D ≥ 4 | up 4 mV, down 4 mV | unchanged |
-| 1.000 V | ff | H ≤ 2 · P at 3 · D ≥ 4 | H ≤ 2 · P at 3 · D ≥ 4 | up 4 mV, down 4 mV | up: largest held 4 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at none → 3 mV; down: largest held 4 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at none → 3 mV (tightened) |
+| 0.600 V | tt | H 1, 2, 3 · P 4 · D 5, 8 | H 1, 2, 3 · P 4 · D 5, 8 | up 4 mV, down 5 mV | reference row |
+| 0.600 V | ss | H 1, 2, 3 · D 4, 5, 8 | H 1, 2, 3 · D 4, 5, 8 | up 4 mV, down 4 mV | reference row |
+| 0.600 V | ff | H 1, 2, 3, 4 · D 5, 8 | H 1, 2, 3, 4 · D 5, 8 | up 5 mV, down 5 mV | reference row |
+| 0.783 V | tt | H 1, 2, 3 · D 4, 5, 8 | H 1, 2, 3 · D 4, 5, 8 | up 4 mV, down 4 mV | up: smallest dropped 5 mV → 4 mV; partial at 4 mV → none; down: smallest dropped 5 mV → 4 mV; partial at 4 mV → none (tightened) |
+| 0.783 V | ss | H 1, 2, 3 · D 4, 5, 8 | H 1, 2, 3 · D 4, 5, 8 | up 4 mV, down 4 mV | unchanged |
+| 0.783 V | ff | H 1, 2, 3 · D 4, 5, 8 | H 1, 2, 3 · D 4, 5, 8 | up 4 mV, down 4 mV | up: largest held 4 mV → 3 mV; smallest dropped 5 mV → 4 mV; down: largest held 4 mV → 3 mV; smallest dropped 5 mV → 4 mV (tightened) |
+| 0.850 V | tt | H 1, 2 · P 3 · D 4, 5, 8 | H 1, 2 · P 3 · D 4, 5, 8 | up 4 mV, down 4 mV | up: largest held 3 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at 4 mV → 3 mV (tightened) |
+| 0.850 V | ss | H 1, 2, 3 · D 4, 5, 8 | H 1, 2, 3 · D 4, 5, 8 | up 4 mV, down 4 mV | unchanged |
+| 0.850 V | ff | H 1, 2, 3 · D 4, 5, 8 | H 1, 2, 3 · D 4, 5, 8 | up 4 mV, down 4 mV | up: largest held 4 mV → 3 mV; smallest dropped 5 mV → 4 mV; down: largest held 4 mV → 3 mV; smallest dropped 5 mV → 4 mV (tightened) |
+| 0.895 V | tt | H 1, 2 · P 3 · D 4, 5, 8 | H 1, 2 · P 3 · D 4, 5, 8 | up 3 mV, down 4 mV | up: largest held 3 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at 4 mV → 3 mV (tightened) |
+| 0.895 V | ss | H 1, 2, 3 · D 4, 5, 8 | H 1, 2, 3 · D 4, 5, 8 | up 4 mV, down 4 mV | unchanged |
+| 0.895 V | ff | H 1, 2, 3 · D 4, 5, 8 | H 1, 2 · P 3 · D 4, 5, 8 | up 4 mV, down 4 mV | up: largest held 4 mV → 3 mV; smallest dropped 5 mV → 4 mV; down: largest held 4 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at none → 3 mV (tightened) |
+| 1.000 V | tt | H 1, 2 · P 3 · D 4, 5, 8 | H 1, 2 · P 3 · D 4, 5, 8 | up 3 mV, down 3 mV | up: largest held 3 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at 4 mV → 3 mV; down: largest held 3 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at 4 mV → 3 mV (tightened) |
+| 1.000 V | ss | H 1, 2, 3 · D 4, 5, 8 | H 1, 2, 3 · D 4, 5, 8 | up 4 mV, down 4 mV | unchanged |
+| 1.000 V | ff | H 1, 2 · P 3 · D 4, 5, 8 | H 1, 2 · P 3 · D 4, 5, 8 | up 4 mV, down 4 mV | up: largest held 4 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at none → 3 mV; down: largest held 4 mV → 2 mV; smallest dropped 5 mV → 4 mV; partial at none → 3 mV (tightened) |
 
 ### `STILL` by edge: minimum 1–60 ns after the edge begins, % of the corner's rail, class, and time below half the rail
 
@@ -340,8 +350,10 @@ line of the tables below is generated from the five envelopes.
 - `good` here carries only its own gate. In the detector it drives the eight `CLRB` pins of the counter
   (32 `nand3_lv` inputs), which slow its edges; whether the 0.9 ns pulse at tt / 0.895 V reaches the counter
   as a clear is not shown. The XGN section bounds the fastest case.
-- Typical devices, three corners, one ladder at 1 mV steps. A bracket locates the transition of the sampled
-  minimum, not a trip point, and the depth of a partial swing depends on the level an edge starts from: the
-  four edges of one amplitude differ. Mismatch and the 45-corner grade are #323 and slow ramps #320;
+- At tt / 0.600 V the +4 mV edge from 0.600 V (s21) takes `STILL` to 33.0 % of the rail,
+  while the +4 mV return from 0.596 V (s24) takes it to 81.3 %. The 48.3 percentage-point spread
+  confounds the starting voltage with preceding edges. Recovery of `STILL` alone cannot identify
+  the internal state responsible. The five-bias run does not establish a 1 mV trip threshold.
+  Mismatch and the 45-corner grade are #323 and slow ramps #320;
   the `sa`/`sb` margin into `nand2_lv` is measured in `../20261205T150157Z-nand2trip/` (#230).
 - 1.100 V, above the ss rail, was not tested; no centre above 1.000 V, no other supply or temperature.

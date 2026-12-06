@@ -111,14 +111,14 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   below the ss flag minimum (51.1 mV at tt, 61.5 mV at ff). #340 tracks the thin ss margin.
 - The [bias step probe](results/20261205T145942Z-biasstep/record.md) (issue #276) repeats the step probe at
   0.600 V (control), 0.783, 0.850, 0.895 and 1.000 V on a 1–8 mV ladder, with a second copy of the sensor
-  driving `XGN` under enabling inputs. Against 0.600 V the bracket tightens by 1 mV at tt and ff and is
-  unchanged at ss; at tt the 3 mV steps become partial swings from 0.850 V and produce a clear pulse at
-  `good` on one edge at 0.895 V and three of four at 1.000 V. At 0.600 V itself the 4 mV edges already
-  clear `good` to ground on one of four at tt and all four at ss. **Measured on the pre-#340 `vmov_cmp`**
+  driving `XGN` under enabling inputs. In the same ladder position, 4 mV changes from partial at tt and held at ff
+  to dropped at both from 0.783 V. The ss classes are unchanged. At tt the 3 mV steps swing partway
+  from 0.850 V and produce a clear pulse at `good` on one edge at 0.895 V and three of four at 1.000 V. At 0.600 V itself the 4 mV edges already
+  clear `good` to ground on one of four at tt and all four at ss. **Simulated on the pre-#340 `vmov_cmp`**
   (`main` @ `b0f5060`, deck `sha256:7182f426…`): #340 later changed the sense/replica widths and the `STILL`
-  output stage, and the bias ladder and the `XGN` observation have not been repeated on that interface
-  (follow-up in ADR 0019). Its decks and requests come from
-  `make_probe.py` and its tables from `summarize.py` in that directory (both with `--check`).
+  output stage, and #346 tracks the five-bias ladder on that interface. The 1 mV grid reports
+  sampled edge classes. The two +4 mV edges at tt / 0.600 V differed by 48.3 percentage points of the rail.
+  In that archive, `make_probe.py --check` verifies the decks and requests, and `summarize.py --check` verifies the tables.
   `results/20261205T150641Z-biasstep-kltmismatch/` keeps the refused first submission: the worker's
   `klt` 0.10.1 client against the fleet image's `klt` 0.9.0 runner.
 - Issue #340 revises the `vmov_cmp` output interface (`MQPxR`/`MQPxS` 4 µm / 1 µm, `MQNxS` 1.73 µm / 0.5 µm, per-flag
@@ -131,6 +131,8 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   [`20261205T155120Z-stepprobe`](results/20261205T155120Z-stepprobe/record.md) preserves the ±3 mV / ±5 mV fast-step bracket
   at 0.600 V across tt / ss / ff; and [`20261205T155120Z-smoke`](results/20261205T155120Z-smoke/record.md) passes all five tt
   smoke gates (all ngspice 47, typical devices, no mismatch).
+  The [paired tt order control](results/20261206T055237Z-step-order-tt/record.md) extends that 0.600 V
+  ladder with 4 mV before and after the 5 and 8 mV steps.
 - Issue #320's [slow-ramp probe](results/20261205T162028Z-rampprobe/record.md) runs the full detector of that netlist with TAPN one
   period behind REF and `LOCK` acquired on a quiet 0.600 V baseline, then ramps VCTRL linearly for 300 cycles at 0, ±4 or ±6 mV per
   64 cycles. On the ±6 mV ramps the 64-cycle span is at least 5 mV from REF edge 353 to edge 610 (258 windows) and `LOCK` never
