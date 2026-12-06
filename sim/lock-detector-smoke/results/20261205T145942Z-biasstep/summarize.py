@@ -6,7 +6,7 @@
 
 Every level is a percentage of the corner's own supply. Classes of the `STILL` minimum 1-60 ns
 after an edge: H = held (at least 99 % of the rail), D = dropped (below 1 %), P = partial
-(between). A clear pulse is `good`, the inverter on the XGN output, reaching 10 % of the rail or
+(between). An edge counts as a clear excursion when unloaded `good` reaches 10 % of the rail or
 less. A width is the time between the first two half-rail crossings of the named node from 1 to
 95 ns after the edge begins. Simulated, never measured.
 """
@@ -167,9 +167,9 @@ def lines(data):
             "### Totals over the %d edge readings (5 centres \u00d7 3 corners \u00d7 24 edges)" % len(edges), "",
             "- held (H): %d; least `STILL` %.2f %% of the rail; greatest XGN output peak %.2f %%." % (
                 len(held), min(r["still"] for r in held), max(r["bad"] for r in held)),
-            "- partial (P): %d; with a clear pulse at `good`: %d; with the XGN output reaching 1 %% of the rail or more: %d." % (
+            "- partial (P): %d; with a clear excursion at `good`: %d; with the XGN output reaching 1 %% of the rail or more: %d." % (
                 len(partial), sum(r["clear"] for r in partial), sum(r["bad"] >= 1.0 for r in partial)),
-            "- dropped (D): %d; least XGN output peak %.1f %% of the rail; `good` highest edge minimum %.2f %% of the rail; clear pulse on every one: %s." % (
+            "- dropped (D): %d; least XGN output peak %.1f %% of the rail; `good` highest edge minimum %.2f %% of the rail; clear excursion on every one: %s." % (
                 len(dropped), min(r["bad"] for r in dropped), max(r["good"] for r in dropped),
                 "yes" if all(r["clear"] for r in dropped) else "no"),
             "- quiet baseline: least `STILL` at 95 ns (5 ns before the first edge) %.2f %% of the rail; greatest XGN output %.2f %%." % (

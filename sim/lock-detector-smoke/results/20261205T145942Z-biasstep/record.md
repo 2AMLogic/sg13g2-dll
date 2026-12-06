@@ -67,7 +67,7 @@ those biases, and what does the consuming gate `XGN` do when `STILL` swings only
 ## Result
 
 Classes: H held (`STILL` minimum at least 99 % of the rail), D dropped (below 1 %), P partial (between). A
-clear pulse is `good` reaching 10 % of the rail or less. `python3 -I summarize.py --check` exits 0: every
+clear excursion is `good` reaching 10 % of the rail or less. `python3 -I summarize.py --check` exits 0: every
 line of the tables below is generated from the five envelopes. H and D in the summary require both
 edges of that polarity to meet the class at the listed amplitude. P means at least one was partial.
 The amplitudes ran in the order 3, 5, 8, 1, 2, 4 mV. Compare matching edge positions across centres.
@@ -91,7 +91,7 @@ no estimate of threshold repeatability.
   at 0.895 V, and 2.7–3.3 ns on three 3 mV edges at 1.000 V. The `goodg` minima establish the clear
   excursions. Their durations were not measured. Fifteen of the 22 partial swings leave the
   XGN output below 0.5 % of the rail: the other three 4 mV edges at tt / 0.600 V, the other three 3 mV edges at
-  tt / 0.895 V, the four 3 mV edges at tt / 0.850 V and five of the six partial edges at ff. Two move it partway without a clear pulse (43 % at
+  tt / 0.895 V, the four 3 mV edges at tt / 0.850 V and five of the six partial edges at ff. Two move it partway without a clear excursion (43 % at
   tt / 1.000 V with `good` to 98 %, 6 % at ff / 1.000 V). At tt / 0.895 V the
   20 fF `STILL` stays above half the rail (53.0 %) while the gate input without that load crosses it
   (41.5 %): the archived bench load hides a rejection that the real fanout passes on.
@@ -130,8 +130,8 @@ outward +4 mV edge reached 29.9 % and 15.0 % of rail. On #340 all eight 4 mV edg
 ### Totals over the 360 edge readings (5 centres × 3 corners × 24 edges)
 
 - held (H): 166; least `STILL` 99.00 % of the rail; greatest XGN output peak 0.00 %.
-- partial (P): 22; with a clear pulse at `good`: 5; with the XGN output reaching 1 % of the rail or more: 7.
-- dropped (D): 172; least XGN output peak 100.1 % of the rail; `good` highest edge minimum -0.74 % of the rail; clear pulse on every one: yes.
+- partial (P): 22; with a clear excursion at `good`: 5; with the XGN output reaching 1 % of the rail or more: 7.
+- dropped (D): 172; least XGN output peak 100.1 % of the rail; `good` highest edge minimum -0.74 % of the rail; clear excursion on every one: yes.
 - quiet baseline: least `STILL` at 95 ns (5 ns before the first edge) 100.00 % of the rail; greatest XGN output 0.00 %.
 - recovery: least `STILL` 95 ns after an edge 100.00 % of the rail; greatest XGN output 95 ns after an edge 0.00 %.
 

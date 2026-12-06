@@ -107,7 +107,8 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   tt, ss and ff. Both OTA inputs follow the same settled voltage throughout this sweep. Testing
   sensitivity at a given bias requires applying a disturbance there. At the quiet flag minimum,
   the pre-#340 margin to the NAND's common-mode trip was 50.0 / 10.8 / 60.2 mV (tt / ss / ff).
-  On #340 the margin to the restored `STILL` half-rail crossing is 147.2 / 116.2 / 184.3 mV.
+  At the restored `STILL` half-rail crossing, the corresponding margins were 51.1 / 11.8 / 61.5 mV
+  before #340 and 147.2 / 116.2 / 184.3 mV after it.
   [Pre-#340 NAND transfer](../../sim/lock-detector-smoke/results/20261205T150157Z-nand2trip/record.md)
   and [#340 reader transfer](../../sim/lock-detector-smoke/results/20261205T155120Z-flagtrip/record.md).
 - **Fast steps at 0.600 V.** The 3–5 mV bracket describes the sampled `STILL` response
@@ -143,13 +144,15 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   follower outputs, and an equal-input DC sweep cannot locate a motion cutoff.
 - **Limits of the bias evidence.** A transient response bounds the sensor behaviour at a sampled point:
   typical devices, three corners, one edge shape. The original sequence ran 3, 5, 8, 1, 2 and 4 mV in
-  that order. At tt / 0.600 V its two +4 mV minima differed by 48.3 percentage points of the rail.
+  that order. In the paired tt control, the pre-#340 `STILL` minimum for the same 0.600 → 0.604 V
+  step fell from 29.9 % of the rail before the 5 and 8 mV steps to 15.0 % after them, a difference
+  of 14.9 percentage points. The 0.596 → 0.600 V return reached 81.3 % in both positions.
   The device-level cause remains unresolved. The sampled amplitudes give no 1 mV resolution
   for an order-independent trip point. Settled DC alone cannot distinguish quiet
   recognition from insensitivity, which is why each bias carries a step ladder. A pin-level step does not
   establish a closed-loop lock voltage or row-12 peak-to-peak compliance. In the detector `good` drives
-  the eight `CLRB` pins of the counter; the probe's `good` carries only its own gate, so its clear pulses
-  bound the fastest case.
+  the eight `CLRB` pins of the counter. The probe records the minimum at unloaded `good`.
+  Clearing the loaded counter still needs verification.
 - **Candidate lock voltages.** The detector bench drives VCTRL with an ideal source.
   No closed-loop VCTRL evidence is committed (`sim/false-lock/` and `sim/lock-time/` have no `results/`); the
   per-cell VCTRL-vs-delay sweeps are the nearest evidence, all with ideal control sources and a reduced 3-corner
@@ -236,9 +239,13 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   at 0.600 V. On the older circuit a 3 mV edge could also clear `good` at tt from 0.895 V. Either amplitude
   can occur within a qualifying 64-cycle window whose VCTRL span stays below 5 mV.
   The detector uses a fixed window and count, with no programmable threshold or hysteresis.
-  If one of these pulses clears the loaded counter, qualification starts again. Repeated clears
-  can postpone `LOCK` past row 12's assertion deadline of 128 cycles after the predicate holds.
-  The probe gives no finite upper bound on that indication delay.
+  A high `bad` from `XGN` drives the active-high reset of `XLAT` directly. An in-span flag can
+  therefore de-assert an already-high `LOCK` while the predicate still holds. On the five pre-#340
+  partial swings that cleared unloaded `good`, the probe's `badg` drove both inverter input loads
+  (`XGI` and the latch's reset inverter) and stayed above half the rail for 0.9–3.3 ns.
+  If `XGI` also clears the loaded counter, `LOCK` can reassert only after 128 consecutive
+  qualifying REF cycles. Repeated clears can postpone assertion past row 12's 128-cycle deadline.
+  The probe did not time the loaded `LOCK` pin and gives no finite upper bound on that delay.
 
   Row 7 allows 1 µs at 1 GHz from the later of enable and the first input edge to the
   first persistent **Locked predicate**, from the worst row-8 start state. A late `LOCK` can conceal a timely acquisition at the pin. The probe

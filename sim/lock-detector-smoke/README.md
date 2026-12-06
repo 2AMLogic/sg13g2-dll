@@ -113,12 +113,14 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   0.600 V (control), 0.783, 0.850, 0.895 and 1.000 V on a 1–8 mV ladder, with a second copy of the sensor
   driving `XGN` under enabling inputs. In the same ladder position, 4 mV changes from partial at tt and held at ff
   to dropped at both from 0.783 V. The ss classes are unchanged. At tt the 3 mV steps swing partway
-  from 0.850 V and produce a clear pulse at `good` on one edge at 0.895 V and three of four at 1.000 V. At 0.600 V itself the 4 mV edges already
+  from 0.850 V and produce a clear excursion at unloaded `good` on one edge at 0.895 V and three of four at 1.000 V. At 0.600 V itself the 4 mV edges already
   clear `good` to ground on one of four at tt and all four at ss. **Simulated on the pre-#340 `vmov_cmp`**
   (`main` @ `b0f5060`, deck `sha256:7182f426…`): #340 later changed the sense/replica widths and the `STILL`
   output stage, and #346 tracks the five-bias ladder on that interface. The 1 mV grid reports
-  sampled edge classes. The two +4 mV edges at tt / 0.600 V differed by 48.3 percentage points of the rail.
-  In that archive, `make_probe.py --check` verifies the decks and requests, and `summarize.py --check` verifies the tables.
+  sampled edge classes. In the paired tt control below, repeating the 0.600 → 0.604 V step
+  after the 5 and 8 mV steps lowered the pre-#340 `STILL` minimum from 29.9 % to 15.0 %
+  of the rail (14.9 percentage points).
+  In the five-bias archive, `make_probe.py --check` verifies the decks and requests, and `summarize.py --check` verifies the tables.
   `results/20261205T150641Z-biasstep-kltmismatch/` keeps the refused first submission: the worker's
   `klt` 0.10.1 client against the fleet image's `klt` 0.9.0 runner.
 - Issue #340 revises the `vmov_cmp` output interface (`MQPxR`/`MQPxS` 4 µm / 1 µm, `MQNxS` 1.73 µm / 0.5 µm, per-flag
