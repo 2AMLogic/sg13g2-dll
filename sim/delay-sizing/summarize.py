@@ -130,6 +130,38 @@ def sd(v):
     return math.sqrt(sum((x - mu) ** 2 for x in v) / (n - 1)) if n > 1 else 0.0
 
 
+def control_line(v, ctl, rep, bad):
+    """Grade candidate `v`'s negative control (`ctl`) and its repeat (`rep`):
+    problems go to `bad`, the record line comes back.
+
+    Zero spread is a tap-delay criterion: the named dr/df values of one sample
+    equal those of every other. The repeat verdict is the shared
+    `evidence.check_reproducible` -- every named measurement by corner ID,
+    `iavg` included (#240, operator ruling option a). Each control must first
+    hold the `n` distinct samples the control request asked for.
+    """
+    name, rep_name = f"{v} control", f"{v} control repeat"
+    taps = [{k: x for k, x in evidence.mvals(cr).items() if k.startswith(("dr", "df"))} for cr in ctl["corners"]]
+    allsame = all(t == taps[0] for t in taps)
+    n = evidence.mc_facts(ctl)["n"]
+
+    def coverage(tag, env):
+        return [] if n is None else evidence.check_sample_count(tag, env, n)
+
+    problems = [] if n is not None else [f"{name}: envelope does not record monte_carlo n"]
+    problems += coverage(name, ctl)
+    identical = False
+    if rep is None or "error" in rep:
+        problems.append(f"{rep_name}: missing/error")
+    else:
+        diff = evidence.check_reproducible(name, ctl, rep)
+        identical = not diff
+        problems += coverage(rep_name, rep) + diff
+    bad += problems + ([] if allsame else [f"{name}: tap delays differ across samples"])
+    return (f"Negative control (`mos_ss`, same seed/n): {len(taps)} runs, sigma exactly 0 across samples: **{allsame}**; "
+            f"repeat run identical: **{identical}**.")
+
+
 def main_mc(out):
     Ls = ["# delay-sizing Monte Carlo matching record", "",
           "SIMULATED, never measured. 1 GHz, mismatch-only Monte Carlo; "
@@ -174,13 +206,7 @@ def main_mc(out):
                f"mean {sum(dnl)/len(dnl)*1e12:.2f} ps, max {max(dnl)*1e12:.2f} ps (n={len(dnl)}). "
                + ("Note: for A the rising-input steps alternate fall/rise outputs, so this includes the systematic tpHL/tpLH step alternation." if v == "a" else ""), ""]
         if ctl is not None and "error" not in ctl:
-            cm = [[x.get("value") for x in cr["measurements"] if x["name"].startswith(("dr", "df"))] for cr in ctl["corners"]]
-            allsame = all(c == cm[0] for c in cm)
-            rm = None if rep is None or "error" in rep else [[x.get("value") for x in cr["measurements"] if x["name"].startswith(("dr", "df"))] for cr in rep["corners"]]
-            Ls += [f"Negative control (`mos_ss`, same seed/n): {len(cm)} runs, sigma exactly 0 across samples: **{allsame}**; "
-                   f"repeat run identical: **{rm == cm}**.", ""]
-            if not allsame or rm != cm:
-                bad.append(f"{v}: negative control failed")
+            Ls += [control_line(v, ctl, rep, bad), ""]
         else:
             bad.append(f"{v}: control missing")
     Ls += ["## Run status", "", ("ERRORS:" if bad else "no diagnostics / errors")] + [f"- {b}" for b in bad]

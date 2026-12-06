@@ -140,6 +140,17 @@ def check_reproducible(name, env_a, env_b):
     return [f"{name}: {cid} measurement values differ between repeat runs" for cid in a if a[cid] != b[cid]]
 
 
+def check_sample_count(name, env, n):
+    """The `corners` array holds `n` distinct corner IDs.
+
+    Counted off the array, not the `corner_count` rollup `check_expected_count`
+    reads: a control whose array was cut short keeps its declared count, and two
+    equally cut copies then repeat "identically" (#240).
+    """
+    got = len({c.get("corner_id") for c in env.get("corners", [])})
+    return [] if got == n else [f"{name}: expected {n} distinct Monte Carlo samples, got {got}"]
+
+
 def check_ic_applied(name, env, source, meas, tol=0.02, min_states=2):
     """The start-state axis took effect: measurement `meas` equals the swept
     `source` value in every row, and at least `min_states` distinct states ran.

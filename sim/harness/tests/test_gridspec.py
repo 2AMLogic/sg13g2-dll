@@ -424,6 +424,21 @@ class Evidence(unittest.TestCase):
         self.assertTrue(evidence.check_reproducible("r", a, b))
         self.assertTrue(evidence.check_reproducible("r", a, {"corners": []}))
 
+    def test_sample_count(self):
+        """Distinct corner IDs off the `corners` array: a stale `corner_count`
+        rollup and an ID that appears twice do not add samples."""
+        two = {"corners": [corner("x", None, m=1.0), corner("y", None, m=1.0)]}
+        self.assertEqual(evidence.check_sample_count("c", two, 2), [])
+        self.assertEqual(evidence.check_sample_count("c", {"corners": []}, 2),
+                         ["c: expected 2 distinct Monte Carlo samples, got 0"])
+        short = ["c: expected 3 distinct Monte Carlo samples, got 2"]
+        self.assertEqual(evidence.check_sample_count("c", two, 3), short)
+        self.assertEqual(evidence.check_sample_count("c", dict(two, corner_count=3), 3), short)
+        same_id_twice = {"corners": [corner("x", None, m=1.0), corner("x", None, m=1.0)]}
+        self.assertEqual(evidence.check_sample_count("c", same_id_twice, 1), [])
+        self.assertEqual(evidence.check_sample_count("c", same_id_twice, 2),
+                         ["c: expected 2 distinct Monte Carlo samples, got 1"])
+
     def test_ic_applied(self):
         ok = {"corners": [corner("a", {"vic": 0.0}, v0=0.0), corner("b", {"vic": 1.2}, v0=1.2)]}
         self.assertEqual(evidence.check_ic_applied("i", ok, "vic", "v0"), [])
