@@ -47,10 +47,11 @@ those biases, and what does the consuming gate `XGN` do when `STILL` swings only
   `sim/harness/preflight.sh`, one job per centre: `klt-sim-651168bb8c88` (0.600 V), `klt-sim-a6e514392562`
   (0.783 V), `klt-sim-b12194754ca9` (0.850 V), `klt-sim-8104a4e521cb` (0.895 V), `klt-sim-5558a963192c`
   (1.000 V). ngspice 47 with the reference run's version banner, on the fleet image
-  `ami-09c14f55df4958cbd`, also the reference run's image (the 0.9.0 runner reports no binary hash; the
-  reference's worker binary was `e12148ba…`); 70 s per unit; all 15 units `pass` with no diagnostics. The
-  staged model inputs hash equal to the reference's (18 files: `cornerMOSlv.lib` `07f15f24…`, the passive
-  corner libraries, the four OSDI files and their dependencies), and the runner reports the same digests.
+  `ami-09c14f55df4958cbd`, also the reference run's image. The five envelopes record worker binary
+  SHA-256 `39ca1adb…`. The November reference records `e12148ba…`. All 15 units passed in about 70 s each
+  with no diagnostics. The runner reports the same staged model digests as the reference for all
+  18 files, including `cornerMOSlv.lib` (`07f15f24…`), the passive corner libraries, the four OSDI
+  files and their dependencies.
 - **Client.** The first submission from this host's provisioned `klt` (0.10.1.dev441) was refused by the
   fleet runner (klt 0.9.0) with exit 87 before any unit ran; its receipts are kept in
   `../20261205T150641Z-biasstep-kltmismatch/`. The recorded jobs were submitted with a throwaway `klt` 0.9.2
@@ -85,8 +86,10 @@ no estimate of threshold repeatability.
 - **ss: unchanged from 0.600 to 1.000 V.** Held at 3 mV (the 3 mV excursions stay within 0.3 mV of the
   rail), dropped at 4 mV, XGN clears from 4 mV, at every centre.
 - **What XGN does with a partial swing.** Of the 22 partial readings, 7 move the XGN output by at least 1 %
-  of the rail and 5 produce a clear pulse at `good`: one 4 mV edge at tt / 0.600 V (2.2 ns), one 3 mV edge at
-  tt / 0.895 V (0.9 ns) and three of the four 3 mV edges at tt / 1.000 V (2.7–3.3 ns). Fifteen leave the
+  of the rail. On five of those edges, unloaded `good` fell below 10 % of the rail. At tt the XGN output
+  (`badg`) stayed above half the rail for 2.2 ns on one 4 mV edge at 0.600 V, 0.9 ns on one 3 mV edge
+  at 0.895 V, and 2.7–3.3 ns on three 3 mV edges at 1.000 V. The `goodg` minima establish the clear
+  excursions. Their durations were not measured. Fifteen of the 22 partial swings leave the
   XGN output below 0.5 % of the rail: the other three 4 mV edges at tt / 0.600 V, the other three 3 mV edges at
   tt / 0.895 V, the four 3 mV edges at tt / 0.850 V and five of the six partial edges at ff. Two move it partway without a clear pulse (43 % at
   tt / 1.000 V with `good` to 98 %, 6 % at ff / 1.000 V). At tt / 0.895 V the
@@ -308,7 +311,7 @@ outward +4 mV edge reached 29.9 % and 15.0 % of rail. On #340 all eight 4 mV edg
 
 | centre | corner | edge | `STILL` (20 fF) min % | gate input min % | XGN output peak % | `good` min % | XGN output pulse |
 |---|---|---|---|---|---|---|---|
-| 0.600 V | tt | +4 mV (s21) | 33.0 | 16.8 | 100.1 | 0.0 | clear, 2.2 ns |
+| 0.600 V | tt | +4 mV (s21) | 33.0 | 16.8 | 100.1 | -0.8 | clear, 2.2 ns |
 | 0.600 V | tt | −4 mV (s22) | 84.8 | 82.0 | 0.0 | 100.0 | none |
 | 0.600 V | tt | −4 mV (s23) | 88.2 | 86.7 | 0.0 | 100.0 | none |
 | 0.600 V | tt | +4 mV (s24) | 81.3 | 76.4 | 0.0 | 100.0 | none |
@@ -316,16 +319,16 @@ outward +4 mV edge reached 29.9 % and 15.0 % of rail. On #340 all eight 4 mV edg
 | 0.850 V | tt | −3 mV (s02) | 95.2 | 95.1 | 0.0 | 100.0 | none |
 | 0.850 V | tt | −3 mV (s03) | 92.7 | 92.4 | 0.0 | 100.0 | none |
 | 0.850 V | tt | +3 mV (s04) | 95.7 | 95.5 | 0.0 | 100.0 | none |
-| 0.895 V | tt | +3 mV (s01) | 53.0 | 41.5 | 88.0 | 0.0 | clear, 0.9 ns |
+| 0.895 V | tt | +3 mV (s01) | 53.0 | 41.5 | 88.0 | -0.3 | clear, 0.9 ns |
 | 0.895 V | tt | −3 mV (s02) | 86.1 | 83.8 | 0.0 | 100.0 | none |
 | 0.895 V | tt | −3 mV (s03) | 73.0 | 64.6 | 0.3 | 100.0 | none |
 | 0.895 V | tt | +3 mV (s04) | 72.1 | 63.3 | 0.4 | 100.0 | none |
 | 0.895 V | ff | −3 mV (s02) | 98.4 | 98.4 | 0.0 | 100.0 | none |
 | 0.895 V | ff | −3 mV (s03) | 98.1 | 98.1 | 0.0 | 100.0 | none |
-| 1.000 V | tt | +3 mV (s01) | 5.3 | 3.3 | 100.2 | 0.0 | clear, 3.3 ns |
+| 1.000 V | tt | +3 mV (s01) | 5.3 | 3.3 | 100.2 | -1.1 | clear, 3.3 ns |
 | 1.000 V | tt | −3 mV (s02) | 56.4 | 45.5 | 43.1 | 97.9 | moves, no clear |
-| 1.000 V | tt | −3 mV (s03) | 29.1 | 13.7 | 100.1 | 0.0 | clear, 2.8 ns |
-| 1.000 V | tt | +3 mV (s04) | 18.7 | 7.2 | 100.2 | 0.0 | clear, 2.7 ns |
+| 1.000 V | tt | −3 mV (s03) | 29.1 | 13.7 | 100.1 | -0.7 | clear, 2.8 ns |
+| 1.000 V | tt | +3 mV (s04) | 18.7 | 7.2 | 100.2 | -0.9 | clear, 2.7 ns |
 | 1.000 V | ff | +3 mV (s01) | 97.6 | 97.6 | 0.0 | 100.0 | none |
 | 1.000 V | ff | −3 mV (s02) | 74.1 | 69.4 | 0.2 | 100.0 | none |
 | 1.000 V | ff | −3 mV (s03) | 60.1 | 52.0 | 6.2 | 100.0 | moves, no clear |
@@ -348,8 +351,8 @@ outward +4 mV edge reached 29.9 % and 15.0 % of rail. On #340 all eight 4 mV edg
   and is still flagged at tt from 0.895 V. Which closed-loop VCTRL the loop takes, and whether it ever
   applies such a step, is for a loop-level bench.
 - `good` here carries only its own gate. In the detector it drives the eight `CLRB` pins of the counter
-  (32 `nand3_lv` inputs), which slow its edges; whether the 0.9 ns pulse at tt / 0.895 V reaches the counter
-  as a clear is not shown. The XGN section bounds the fastest case.
+  (32 `nand3_lv` inputs). At tt / 0.895 V the 0.9 ns width belongs to `badg`, upstream of the
+  `XGI` inverter. Whether its output clears the loaded counter remains open.
 - At tt / 0.600 V the +4 mV edge from 0.600 V (s21) takes `STILL` to 33.0 % of the rail,
   while the +4 mV return from 0.596 V (s24) takes it to 81.3 %. The 48.3 percentage-point spread
   confounds the starting voltage with preceding edges. Recovery of `STILL` alone cannot identify

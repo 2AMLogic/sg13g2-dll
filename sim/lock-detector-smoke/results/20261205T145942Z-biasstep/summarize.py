@@ -208,7 +208,7 @@ def lines(data):
                         "moves, no clear" if rec["bad"] >= 1.0 else "none")
                     out.append("| %s V | %s | %s | %.1f | %.1f | %.1f | %.1f | %s |" % (
                         volt, corner, label(index), rec["still"], rec["stillg"], rec["bad"],
-                        max(rec["good"], 0.0), verdict))
+                        rec["good"], verdict))
     out += ["", "### Quiet baseline and recovery", "",
             "| centre | quiet `STILL` tt / ss / ff, % | least `STILL` 95 ns after an edge, tt / ss / ff, % | greatest XGN output 95 ns after an edge, tt / ss / ff, % |",
             "|---|---|---|---|"]

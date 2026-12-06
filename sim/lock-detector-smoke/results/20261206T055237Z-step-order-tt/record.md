@@ -42,10 +42,13 @@ and [#340 control, job `klt-sim-a1bde95a1698`](../20261205T155120Z-stepprobe/rec
 - Rungs in time order are **3, 4, 5, 8, 4 mV**. Each goes up from centre, back to centre, down
   from centre and back again. The edges last 200 ps, spaced 100 ns apart. The transient runs for
   2100 ns at a 20 ps output step. A clear requires `good` to reach 10 % of the rail or lower.
-- One local `klt sim` unit ran in 147.3 s with ngspice 47, typical devices, `mos_tt`, `res_typ`
-  and `cap_typ`, with mismatch disabled. All 138 readings completed with zero diagnostics. The
-  four OSDI and MOS library hashes match the #340 fleet envelope. The ngspice executable SHA-256
-  starts with `e12148ba`. On the recording host a full system temporary directory required
+- Both revisions ran in one local simulation with klt `0.9.2.dev111+g978f7464fae1` and ngspice 47
+  (executable SHA-256 `ac0358a1…`). The five-bias and #340 fleet envelopes record `39ca1adb…`,
+  and the November reference records `e12148ba…`. The local unit ran in 147.3 s with typical devices,
+  `mos_tt`, `res_typ`, `cap_typ` and mismatch disabled. All 138 readings completed with zero diagnostics.
+- The four OSDI hashes and the source MOS library hash (`03d50584…`) match the #340 fleet envelope.
+  The fleet runner reports `07f15f24…` for the staged library and marks the source-to-runner comparison
+  `not_comparable` (`models_staged`). On the recording host a full system temporary directory required
   redirecting ngspice's anonymous temporary files to workspace storage.
 - Deck SHA-256 is `ff2d05c12f850862a2a9ef654d18e3f53d8ad6975d69f1345189d2cee6274db6`.
   The envelope records every value in volts, the simulator build, PDK revision and model hashes.
