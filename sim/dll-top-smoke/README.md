@@ -53,3 +53,26 @@ and the gates are still graded.
 A one-corner debug probe may run locally: `DT_BACKEND=local DT_CORNERS=mos_tt
 DT_RESULTS_DIR=<scratch dir> sim/dll-top-smoke/run.sh`. Its result is not
 recorded. `DT_CORNERS` takes any comma list of reduced-set sections.
+
+## Results
+
+`results/20261206T214650Z/`: the committed `dll_top` (netlist `sha256:21b15ab7…`
+in the record), batch job `klt-sim-b8ac75bcc19e`, ngspice 47, client klt 0.9.2.
+**All three corners fail**, each at a different first stage. The reading of
+each is in `design/NOTES.md`, "dll_top".
+
+| corner | first failing stage | in one line |
+|---|---|---|
+| tt / 1.20 V / 27 °C | `supervisor.win_det` | RST never releases: OVER is asserted at power-up, with tap N 0.740 ns after REF |
+| ss / 1.08 V / 125 °C | `delay_line` | RST releases, but the line's minimum delay, 1.152 ns, exceeds one period |
+| ff / 1.32 V / −40 °C | `supervisor.win_det` | the loop acquires from 0.506 ns and the supervisor resets it at 0.769 ns |
+
+`record.md` was rendered again from the committed envelope after two
+formatting slips in the attribution text were fixed (a doubled "ns"); the
+envelope, requests, deck and artifacts are as the fleet returned them.
+
+A first submit from this worker's client (klt 0.10.1.dev698, job
+`klt-sim-8c1322f627fc`) was refused by the fleet runner, which runs klt 0.9.0
+and requires the client's major.minor to match (exit 87), before any
+simulation. It produced no result and none is recorded; the recorded run was
+submitted from a throwaway klt 0.9.2 client.

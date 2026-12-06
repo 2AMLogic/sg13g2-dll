@@ -1,0 +1,53 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-b8ac75bcc19e/inputs/cornerMOSlv.lib mos_ff
+.lib /var/tmp/eda-job-klt-sim-b8ac75bcc19e/inputs/cornerRES.lib res_typ
+.lib /var/tmp/eda-job-klt-sim-b8ac75bcc19e/inputs/cornerCAP.lib cap_typ
+.include /var/tmp/eda-job-klt-sim-b8ac75bcc19e/inputs/netlist.cir
+.temp -40
+.meas tran rst_min_a min v(rstn) from=5n to=6n
+.meas tran rst_min_b min v(rstn) from=6n to=10n
+.meas tran rst_min_c min v(rstn) from=10n to=20n
+.meas tran rst_min_late min v(rstn) from=20n to=300n
+.meas tran rst_max_late max v(rstn) from=20n to=300n
+.meas tran rst_max_20_60 max v(rstn) from=20n to=60n
+.meas tran rst_max_60_120 max v(rstn) from=60n to=120n
+.meas tran rst_max_120_300 max v(rstn) from=120n to=300n
+.meas tran over_max_early max v(overn) from=3n to=4.9n
+.meas tran b_up_max_early max v(b_upn) from=3n to=4.9n
+.meas tran a_up_max_early max v(a_upn) from=3n to=4.9n
+.meas tran a_dn_max_early max v(a_dnn) from=3n to=4.9n
+.meas tran over_max_late max v(overn) from=20n to=300n
+.meas tran refm_min_late min v(refmn) from=20n to=300n
+.meas tran refm_max_late max v(refmn) from=20n to=300n
+.meas tran t8_max_late max v(t8n) from=236n to=300n
+.meas tran t8_min_late min v(t8n) from=236n to=300n
+.meas tran vc_max_late max v(vctrl) from=236n to=300n
+.meas tran vc_min_late min v(vctrl) from=236n to=300n
+.meas tran vcn_min_late min v(vcn) from=236n to=300n
+.meas tran vcn_max_late max v(vcn) from=236n to=300n
+.meas tran lock_min_late min v(lockn) from=236n to=300n
+.meas tran lock_max_all max v(lockn) from=0 to=300n
+.meas tran i_vdd_late avg i(vdd) from=236n to=300n
+.meas tran d8_c5 trig v(refn) val=0.5 rise=5 targ v(t8n) val=0.5 rise=5
+.meas tran d8_c10 trig v(refn) val=0.5 rise=10 targ v(t8n) val=0.5 rise=10
+.meas tran d8_c20 trig v(refn) val=0.5 rise=20 targ v(t8n) val=0.5 rise=20
+.meas tran d8_c40 trig v(refn) val=0.5 rise=40 targ v(t8n) val=0.5 rise=40
+.meas tran d8_c60 trig v(refn) val=0.5 rise=60 targ v(t8n) val=0.5 rise=60
+.meas tran d8_c80 trig v(refn) val=0.5 rise=80 targ v(t8n) val=0.5 rise=80
+.meas tran d8_c90 trig v(refn) val=0.5 rise=90 targ v(t8n) val=0.5 rise=90
+.meas tran d8_c100 trig v(refn) val=0.5 rise=100 targ v(t8n) val=0.5 rise=100
+.meas tran d8_c150 trig v(refn) val=0.5 rise=150 targ v(t8n) val=0.5 rise=150
+.meas tran d8_c200 trig v(refn) val=0.5 rise=200 targ v(t8n) val=0.5 rise=200
+.meas tran d8_c250 trig v(refn) val=0.5 rise=250 targ v(t8n) val=0.5 rise=250
+.meas tran d8_c297 trig v(refn) val=0.5 rise=297 targ v(t8n) val=0.5 rise=297
+.control
+pre_osdi /var/tmp/eda-job-klt-sim-b8ac75bcc19e/inputs/psp103.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-b8ac75bcc19e/inputs/psp103_nqs.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-b8ac75bcc19e/inputs/r3_cmc.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-b8ac75bcc19e/inputs/mosvar.osdi
+save all
+alter Vdd=1.32
+tran 20p 300n
+quit
+.endc
+.end
