@@ -337,6 +337,27 @@ class Request(unittest.TestCase):
         for u, (section, _, _) in zip(units, REDUCED_SET):
             self.assertEqual(u["process"]["sections"], [section] + PASSIVES)
 
+    def test_corners_follow_the_shared_reduced_set(self):
+        moved = [{"process": "mos_fs", "Vdd": 1.1, "temperature_c": 85}]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "corners.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"schema": 1, "reduced_set": {"corners": moved}}, fh)
+            saved = probe.CORNERS
+            probe.CORNERS = path
+            try:
+                units = probe.request("flat", "/osdi")["corners"]["units"]
+            finally:
+                probe.CORNERS = saved
+        self.assertEqual(
+            [
+                (u["process"]["name"], u["supply_v"]["Vdd"], u["temperature_c"])
+                for u in units
+            ],
+            [(c["process"], c["Vdd"], c["temperature_c"]) for c in moved],
+        )
+        self.assertEqual(units[0]["process"]["sections"], ["mos_fs"] + PASSIVES)
+
     def test_every_crossing_is_at_half_the_corner_supply(self):
         for case in probe.CASES:
             with self.subTest(case=case):
