@@ -103,10 +103,10 @@ loads, single-event delay, no jitter figure.
   115.8 ps inside the 100 mV window and 110.9 ps at the rail, so T/8 = 125 ps
   is reached at about Vc = 0.77 V; tt 71.2..131.8 ps, ff 48.0..222.8 ps in
   their windows; T/8 at 500 MHz is spanned at all three. The 104 ps tap that
-  0004 asks for at ss is **not** reached (0020, "What this does not establish").
+  0004 asks for at ss is **not** reached (0020, decision 6).
   **In the closed loop the same line is slower again**
   (`sim/dll-top-smoke/`, "dll_top" below): with the spec's 100 ps input edges
-  and the `T0` buffer's own delay, tap N sits 0.740 ns (tt), 0.506 ns (ff) and
+  and timing from REF through the final tap buffer, tap N sits 0.740 ns (tt), 0.506 ns (ff) and
   1.152 ns (ss) after REF at the minimum delay (cycle 5 of that record).
 
 # PFD: design note (issues #24/#113/#136, rewire #151)
@@ -543,7 +543,7 @@ measured.** Reduced corner set, one start state: not a graded result.
 - **Why tt and ff stop at the window detector.** Reasoning on the measured
   delays, not a second simulation. `win_det` samples `TAPH` (`T4`) at the REF
   rise, and OVER = b_up & a_up & ~a_dn. With tap N at delay D after REF and the
-  `T0` buffer adding `t_b` (about 0.1 ns) to every tap, `T4` falls
+  tap buffers each adding `t_b` (about 0.1 ns) to their own output, `T4` falls
   (T − D − t_b)/2 before the next REF rise: under 80 ps at tt, where D is
   0.740 ns. That is inside the sampler's setup window (#189: 60–80 ps at tt),
   so `b_up` holds the stale high. For D above T − t_b, `T4` is still high at the REF
@@ -557,9 +557,8 @@ measured.** Reduced corner set, one start state: not a graded result.
 - **Why ss stops at the delay line.** The sizing records measured `T0` → `T8`
   with 30 ps input edges and 0.887 ns at the ss rail; 0020 records that the
   104 ps tap of 0004 is not reached. In the assembled block the input has the
-  spec's 100 ps edges and every tap is behind the `T0` buffer, and the
-  minimum delay is 1.152 ns: at ss the line cannot make one period at 1 GHz
-  at any control voltage.
+  spec's 100 ps edges. Timing from REF includes the `T8` output buffer. The
+  minimum-delay start gives 1.152 ns, already longer than one period at 1 GHz.
 - **What the run does show.** The netlist solves and runs as one loop (at tt
   and ss ngspice recovers the operating point by source stepping; the notice
   is in the record). At ss and ff the supervisor releases, REFM starts and the
