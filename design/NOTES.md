@@ -291,7 +291,7 @@ from the PFD and supervisor work and adds `vmov_cmp`. No second PFD or charge pu
 | LOCK rises within 128 cycles after the predicate first holds | If valid delay and quiet VCTRL begin together and the sensors report them from the first cycle, the predicate first holds on cycle 64 and the counter reaches its set count on cycle 128. Repeated false `bad` indications can restart the count and delay assertion past the deadline. |
 | LOCK falls within 128 cycles after the predicate stops holding | When either sensor detects a loss, `bad` resets the latch and asynchronously clears the counter. Release meets the deadline only if the detector recognizes the loss and the pin falls within 128 cycles of the actual predicate loss. |
 | senses the delay error | `s1`, `s2`: TAPN and a copy delayed by 4 inverters sampled by REF delayed by 2 inverters (`dffr_lv`). `s1 & ~s2` is true when the TAPN edge is inside a window set by gate delays, not by the PFD output. |
-| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V with typical devices at tt/ss/ff, `STILL` stayed high at ±3 mV and dropped at ±5 mV in the 1–60 ns interval after edge onset. A sustained ramp of ±6 mV per 64 cycles never releases `LOCK` (#320). On the 1 mV ladder at 0.600 V a 4 mV step, inside the 5 mV span, already clears `good` to ground on one of four edges at tt and on all four at ss. At 0.783–1.000 V, 4 mV dropped at tt and ff in the same ladder position, and the ss classes stayed the same; at tt from 0.895 V a 3 mV step can also produce a clear excursion at unloaded `good` (issue #276, pre-#340 circuit; #346 tracks the five-bias repeat). |
+| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V with typical devices at tt/ss/ff, `STILL` stayed high at ±3 mV and dropped at ±5 mV in the 1–60 ns interval after edge onset. A sustained ramp of ±6 mV per 64 cycles never releases `LOCK` (#320). On the pre-#340 1 mV ladder a 4 mV step at 0.600 V, inside the 5 mV span, already cleared `good` to ground on one of four edges at tt and on all four at ss; from 0.783 V, 4 mV dropped at tt and ff in the same ladder position and, at tt from 0.895 V, a 3 mV step also produced a clear excursion at unloaded `good` (issue #276). On the #340 sensor (issue #346) a 4 mV step clears at tt and ss at 0.600 V, and a 3 mV step clears at tt and ss from 0.783 V and at all three corners from 0.850 V. |
 | digital output at the rail, 20 fF load | `LOCK` is driven by `inv_lv` then `inv2x_lv`; smoke rise time 86 ps into 20 fF. |
 
 In the 1 GHz tt smoke run, the VCTRL ripple ended at 220 ns and `LOCK` rose at
@@ -348,7 +348,14 @@ same absolute times.
   after the 5 and 8 mV steps, a difference of 14.9 percentage points. The ladder spacing alone
   cannot establish threshold repeatability. On #340 all eight 4 mV edges dropped `STILL`
   and cleared unloaded `good`. [Paired 4 mV order control](../sim/lock-detector-smoke/results/20261206T055237Z-step-order-tt/record.md).
-  #346 tracks the five-bias repeat.
+  The same ladder is repeated on the #340 sensor in `20261206T150748Z-biasstep-post340` (issue #346): at
+  0.600 V held to 3 mV at tt and ss and to 4 mV at ff; at 0.783 V held to 2 mV at tt and ss and dropped
+  at 3 mV, with ff partial on the four 3 mV edges (93.5–95.5 % of the rail); from 0.850 V held to 2 mV and
+  dropped at 3 mV at all three corners. Every dropped edge clears unloaded `good` with the XGN output at
+  the rail, and the four partial swings do not move it. Of the 360 position-matched edges, 52 change class
+  against the pre-#340 probe and every change is a tightening; ss, unchanged with bias before #340, now
+  tightens like tt. A dropped edge takes `STILL` below half the rail 1.9–13.2 ns after the edge and the
+  pulse closes within 51.1 ns; `STILL` and the XGN output recovered by 95 ns on every edge.
   The `sa`/`sb` margin into `nand2_lv` (#230) is measured below (`20261205T150157Z-nand2trip`).
   Local mismatch could let `LOCK` stay asserted during excess movement (#323).
 - **Slow VCTRL ramps are not detected (issue #320,

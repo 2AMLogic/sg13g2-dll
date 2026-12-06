@@ -20,7 +20,7 @@
 | [`decisions/0015-pfd-buffered-lane-output.md`](decisions/0015-pfd-buffered-lane-output.md) | PFD latch output moves behind a driver (`srlatch_buf`); the latch family and the gate are unchanged (proposed) |
 | [`decisions/0016-ctl-1g-rest-states.md`](decisions/0016-ctl-1g-rest-states.md) | The sibling-polarity `ctl_1g` control has two dead rest states; 0008/0011 named one (proposed) |
 | [`decisions/0017-row-4-monte-carlo-limit-commit-later.md`](decisions/0017-row-4-monte-carlo-limit-commit-later.md) | Commit to a Monte Carlo phase-spacing limit on row 4, value set later by a record once a post-layout locked-loop result exists; sets no number, edits no row; auto-selected, not an operator ruling (proposed) |
-| [`decisions/0019-vmov-cmp-replica-threshold.md`](decisions/0019-vmov-cmp-replica-threshold.md) | `vmov_cmp` threshold comes from a replica-referenced stage, not a width trim and an inverter trip; quiet window now encloses the smoke band at tt/ss/ff; at the sampled biases above 0.600 V the 4 mV steps drop at tt and ff, with the same ss response (#276, pre-#340 circuit); #346 tracks the five-bias repeat (proposed) |
+| [`decisions/0019-vmov-cmp-replica-threshold.md`](decisions/0019-vmov-cmp-replica-threshold.md) | `vmov_cmp` threshold comes from a replica-referenced stage, not a width trim and an inverter trip; quiet window now encloses the smoke band at tt/ss/ff; on the #340 sensor the five-bias ladder holds 2 mV and drops at 3 mV at tt and ss from 0.783 V and at all three corners from 0.850 V (#346; before #340, 4 mV dropped at tt and ff with ss unchanged, #276) (proposed) |
 
 Machine-readable corner set: [`../sim/corners.json`](../sim/corners.json)
 (schema 1, consumed by `../sim/harness/gridspec.py`).
