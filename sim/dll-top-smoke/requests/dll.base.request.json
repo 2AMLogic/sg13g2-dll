@@ -208,6 +208,6 @@
     ],
     "stage_model_inputs": true,
     "keep_artifacts": true,
-    "timeout_s": 5400
+    "timeout_s": 1000
   }
 }
