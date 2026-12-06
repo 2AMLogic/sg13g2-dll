@@ -544,9 +544,9 @@ measured.** Reduced corner set, one start state: not a graded result.
   delays, not a second simulation. `win_det` samples `TAPH` (`T4`) at the REF
   rise, and OVER = b_up & a_up & ~a_dn. With tap N at delay D after REF and the
   `T0` buffer adding `t_b` (about 0.1 ns) to every tap, `T4` falls
-  (T − D − t_b)/2 before the next REF rise: 75 ps at tt, where D is 0.740 ns.
-  That is inside the sampler's setup window (#189: 60–80 ps at tt), so `b_up`
-  holds the stale high. For D above T − t_b, `T4` is still high at the REF
+  (T − D − t_b)/2 before the next REF rise: under 80 ps at tt, where D is
+  0.740 ns. That is inside the sampler's setup window (#189: 60–80 ps at tt),
+  so `b_up` holds the stale high. For D above T − t_b, `T4` is still high at the REF
   rise and `b_up` is 1 by the detector's own rule. `a_up` is 1 up to D = T,
   because `T8` rises before the next REF rise. So OVER is asserted for tap-N
   delays from about 0.75 ns to one period, and the loop must cross that band
