@@ -291,7 +291,7 @@ from the PFD and supervisor work and adds `vmov_cmp`. No second PFD or charge pu
 | LOCK rises within 128 cycles after the predicate first holds | If valid delay and quiet VCTRL begin together and the sensors report them from the first cycle, the predicate first holds on cycle 64 and the counter reaches its set count on cycle 128. Repeated false `bad` indications can restart the count and delay assertion past the deadline. |
 | LOCK falls within 128 cycles after the predicate stops holding | When either sensor detects a loss, `bad` resets the latch and asynchronously clears the counter. Release meets the deadline only if the detector recognizes the loss and the pin falls within 128 cycles of the actual predicate loss. |
 | senses the delay error | `s1`, `s2`: TAPN and a copy delayed by 4 inverters sampled by REF delayed by 2 inverters (`dffr_lv`). `s1 & ~s2` is true when the TAPN edge is inside a window set by gate delays, not by the PFD output. |
-| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V with typical devices at tt/ss/ff, `STILL` stayed high at ±3 mV and dropped at ±5 mV in the 1–60 ns interval after edge onset. A sustained ramp of ±6 mV per 64 cycles never releases `LOCK` (#320). |
+| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V with typical devices at tt/ss/ff, `STILL` stayed high at ±3 mV and dropped at ±5 mV in the 1–60 ns interval after edge onset. A sustained ramp of ±6 mV per 64 cycles never releases `LOCK` (#320). On the 1 mV ladder at 0.600 V a 4 mV step, inside the 5 mV span, already clears `good` to ground on one of four edges at tt and on all four at ss. At 0.783–1.000 V, 4 mV dropped at tt and ff in the same ladder position, and the ss classes stayed the same; at tt from 0.895 V a 3 mV step can also produce a clear excursion at unloaded `good` (issue #276, pre-#340 circuit; #346 tracks the five-bias repeat). |
 | digital output at the rail, 20 fF load | `LOCK` is driven by `inv_lv` then `inv2x_lv`; smoke rise time 86 ps into 20 fF. |
 
 In the 1 GHz tt smoke run, the VCTRL ripple ended at 220 ns and `LOCK` rose at
@@ -324,15 +324,31 @@ same absolute times.
   delay of T from 2 T. The false-lock exclusion is the supervisor's (0005 / #53),
   and the "never 1 in a run that fails row 8" clause is therefore **not shown**;
   it is for the false-lock bench (#28).
-- **Movement threshold at 0.600 V.** Before #196 the diode-side PMOS input devices were
+- **Movement threshold by VCTRL bias.** Before #196 the diode-side PMOS input devices were
   3.59 µm wide against 4.00 µm for their partners (0.41 µm difference). A sizing experiment
   reported a change from never flagging to always flagging over about 0.1 µm.
-  Decision 0019 balances the pair. Its 1.6/2 sense/replica width ratio gives a first-order
-  current ratio of 0.8 at equal drain bias. The actual drain voltages differ. The archived
+  Decision 0019 balances the pair. Its 1.73/2 sense/replica width ratio (1.6/2 before #340) gives a first-order
+  current ratio of 0.865 at equal drain bias. The actual drain voltages differ. The archived
   `20261124T024845Z-stepprobe` brackets the sampled response between 3 and 5 mV in both
-  directions at tt, ss and ff with a 0.600 V baseline. The settled DC sweep holds `STILL`
-  high over 0–1.32 V. Both results use typical devices at each corner. Fast-step sensitivity at
-  candidate lock biases and the response of `XGN` to partial swings remain open (#276).
+  directions at tt, ss and ff with a 0.600 V baseline; on the pre-#340 ladder the sampled steps were held at 3 mV,
+  partial at 4 mV and dropped at 5 mV at tt, held at 3 mV and dropped at 4 mV at ss, and held at
+  4 mV and dropped at 5 mV at ff. The settled DC sweep holds `STILL`
+  high over 0–1.32 V. Both results use typical devices at each corner. The bias step probe
+  `20261205T145942Z-biasstep` (issue #276, pre-#340 `vmov_cmp` at `b0f5060`) repeats the step test at 0.783, 0.850, 0.895 and
+  1.000 V: the smallest dropped step is 4 mV instead of 5 mV at tt and ff from 0.783 V, at tt
+  the largest held step is 2 mV from 0.850 V, and ss is unchanged to 1.000 V. At tt the 3 mV
+  steps become partial swings from 0.850 V (92–96 % of the rail) and reach 5–56 % at 1.000 V.
+  `XGN`, with its other inputs high, already clears `good` to ground at 0.600 V on one of the
+  four 4 mV edges at tt and on all four at ss, and turns one 3 mV edge at 0.895 V and three of
+  four at 1.000 V into a clear excursion at unloaded `good`. For the five partial swings that cleared
+  `good`, the XGN output (`badg`) stayed above half the rail for 0.9–3.3 ns. Only the minima were
+  recorded at `good` after each edge. Both `STILL` and the XGN output recovered by 95 ns.
+  The 1 mV ladder describes sampled edges. In the paired tt control, the pre-#340 `STILL`
+  minimum on the same 0.600 → 0.604 V step fell from 29.9 % to 15.0 % of the rail
+  after the 5 and 8 mV steps, a difference of 14.9 percentage points. The ladder spacing alone
+  cannot establish threshold repeatability. On #340 all eight 4 mV edges dropped `STILL`
+  and cleared unloaded `good`. [Paired 4 mV order control](../sim/lock-detector-smoke/results/20261206T055237Z-step-order-tt/record.md).
+  #346 tracks the five-bias repeat.
   The `sa`/`sb` margin into `nand2_lv` (#230) is measured below (`20261205T150157Z-nand2trip`).
   Local mismatch could let `LOCK` stay asserted during excess movement (#323).
 - **Slow VCTRL ramps are not detected (issue #320,
@@ -345,12 +361,11 @@ same absolute times.
   bracket. `LOCK` never fell and was still high at 610.515 ns, 129 ns past the 128-cycle release
   deadline at 481.515 ns, at all three corners and in both polarities. Flat VCTRL and ±4 mV per
   64 cycles released nothing. One partial swing: at ss on the rising ramp `STILL`'s level sags to
-  11.8 mV below the rail as VCTRL passes about 0.614 V, without moving `good`. At 0.600 V the
-  detector therefore meets row 12 below the span limit and on steps, but reports a slow ramp above
-  it as locked. The sensor needs a memory of VCTRL's extrema over 64 cycles before the release
-  clause can be graded. At ss this is also the first transient of the replica sensor with 1.08 V
-  clocks: it acquires; release and re-acquisition there remain unverified. See that directory's
-  `record.md`.
+  11.8 mV below the rail as VCTRL passes about 0.614 V, without moving `good`. The #340
+  detector therefore missed the row-12 release deadline in all six out-of-span ramp runs.
+  Loaded-counter assertion timing during repeated in-span steps remains open. At ss the replica
+  sensor acquired on the quiet baseline with 1.08 V clocks. Since `LOCK` stayed high throughout
+  the ramps, this run supplied no re-acquisition time. See that directory's `record.md`.
 - **Candidate in-lock VCTRL.** The smoke bench drives 0.600 V with an ideal source. The older
   two-stage line (`sim/delay-sanity/results/20261105T080322Z/`) reaches `d8 = T` near 0.9 V
   at tt and 0.78 V at ff and misses 1 GHz at ss. For candidate cells at ss, the corresponding
@@ -392,15 +407,15 @@ same absolute times.
   kept as the record of what was measured then. Costs: block supply current at VCTRL = 0.600 V rises from
   128 / 65 / 194 µA to 217 / 123 / 364 µA (tt / ss / ff), sizing not optimised for power; mismatch and the 45-corner grade
   are tracked in #323.
-- **The `sa`/`sb` quiet margin into `nand2_lv` is thin at ss at the low-VCTRL flag minimum (issue #230, decision 0019,
+- **The pre-#340 `sa`/`sb` quiet margin into `nand2_lv` was thin at ss at the low-VCTRL flag minimum (issue #230, decision 0019,
   `sim/lock-detector-smoke/results/20261205T150157Z-nand2trip/`).** A settled DC transfer of `nand2_lv` at tt, ss and ff
   puts its trip at 49 % of the rail with one input at the rail and at 54.6–55.5 % with both inputs at one level, which is
   how `sa` and `sb` rest. Against the flag minimum of the #196 sweep (0.706 / 0.601 / 0.793 V) the margin in that
   connection is 50.0 mV at tt, **10.8 mV at ss** and 60.2 mV at ff; at the 0.600 V smoke bias it is 90.1 / 75.5 / 92.1 mV.
   At the ss flag minimum the gate output is 0.309 V and `XSI inv_lv` restores `STILL` to the rail less 0.41 mV, the droop
   the #196 sweep recorded. The transfer the issue proposed, one input at the rail, would have read 73 mV at ss. A probe
-  at three reduced-set corner points with typical devices, not a graded result; mismatch is #323's. #340 tracks sizing or
-  buffering at the interface.
+  at three reduced-set corner points with typical devices, not a graded result; mismatch is #323's.
+  The #340 reader superseded this interface.
 - **Output-interface revision in `vmov_cmp` (issue #340,
   `sim/lock-detector-smoke/results/20261205T155120Z-flagtrip/`, `-dcprobe/`, `-stepprobe/`, `-smoke/`).** Widening `MQPxR`/`MQPxS`
   from 2 µm / 1 µm to 4 µm / 1 µm (`MQNxS` 1.73 µm / 0.5 µm) raises `sa_min_085` to 0.7731 / 0.6809 / 0.8762 V at tt / ss / ff,
@@ -434,5 +449,6 @@ same absolute times.
   lets each level settle for 100 ns and establishes no minimum detectable pulse width.
   The slow-ramp transient confirms the prediction (the #320 bullet above): the `LOCK`
   pin stayed high through 258 false windows against the independently evaluated predicate.
-- Loading: the sensor adds two follower gates on VCTRL. Its DC power at ff / 1.32 V /
-  −40 °C and VCTRL = 0.600 V is 0.480 mW. Row 10 grades total DLL power over 64 locked cycles.
+- The sensor adds two follower gates on VCTRL. At ff / 1.32 V / −40 °C and VCTRL = 0.600 V,
+  its simulated DC power was 0.480 mW before #340 and 0.487 mW on #340. Row 10 grades total DLL
+  power over 64 locked cycles. [Sensor DC sweep](../sim/lock-detector-smoke/results/20261205T155120Z-dcprobe/record.md).

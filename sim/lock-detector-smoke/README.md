@@ -98,7 +98,7 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   are 15 `STILL` crossings at ss, 31 at tt and zero `LOCK` crossings at either corner.
 - `results/20261124T025009Z-dcprobe/` shows quiet `STILL` high over 0–1.32 V for typical devices at tt/ss/ff.
   The DC record corrects its original inference of a 0.85 V cutoff. The archived movement
-  test covers a 0.600 V baseline. #276 tracks sensitivity at candidate in-lock biases.
+  test covers a 0.600 V baseline; the bias step probe below covers the candidate in-lock biases (#276).
 
   `results/20261124T023824Z-dcprobe/` is its first, errored submission (the `WHEN` transition cards found no transition)
   and is kept as evidence of that.
@@ -109,6 +109,20 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   standalone, at tt/ss/ff (batch job `klt-sim-2d869579b99a`). With one input at the rail it trips at 49 % of the rail.
   With both inputs at one level, as the flags rest, it trips at 54.6–55.5 %, and the restored `STILL` flips 11.8 mV
   below the ss flag minimum (51.1 mV at tt, 61.5 mV at ff). #340 tracks the thin ss margin.
+- The [bias step probe](results/20261205T145942Z-biasstep/record.md) (issue #276) repeats the step probe at
+  0.600 V (control), 0.783, 0.850, 0.895 and 1.000 V on a 1–8 mV ladder, with a second copy of the sensor
+  driving `XGN` under enabling inputs. In the same ladder position, 4 mV changes from partial at tt and held at ff
+  to dropped at both from 0.783 V. The ss classes are unchanged. At tt the 3 mV steps swing partway
+  from 0.850 V and produce a clear excursion at unloaded `good` on one edge at 0.895 V and three of four at 1.000 V. At 0.600 V itself the 4 mV edges already
+  clear `good` to ground on one of four at tt and all four at ss. **Simulated on the pre-#340 `vmov_cmp`**
+  (`main` @ `b0f5060`, deck `sha256:7182f426…`): #340 later changed the sense/replica widths and the `STILL`
+  output stage, and #346 tracks the five-bias ladder on that interface. The 1 mV grid reports
+  sampled edge classes. In the paired tt control below, repeating the 0.600 → 0.604 V step
+  after the 5 and 8 mV steps lowered the pre-#340 `STILL` minimum from 29.9 % to 15.0 %
+  of the rail (14.9 percentage points).
+  In the five-bias archive, `make_probe.py --check` verifies the decks and requests, and `summarize.py --check` verifies the tables.
+  `results/20261205T150641Z-biasstep-kltmismatch/` keeps the refused first submission: the worker's
+  `klt` 0.10.1 client against the fleet image's `klt` 0.9.0 runner.
 - Issue #340 revises the `vmov_cmp` output interface (`MQPxR`/`MQPxS` 4 µm / 1 µm, `MQNxS` 1.73 µm / 0.5 µm, per-flag
   `inv_lv` buffers + 2-input CMOS NOR; shared `nand2_lv` untouched):
   [`20261205T155120Z-flagtrip`](results/20261205T155120Z-flagtrip/record.md) measures a common-mode restored-`STILL` trip of
@@ -119,6 +133,8 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   [`20261205T155120Z-stepprobe`](results/20261205T155120Z-stepprobe/record.md) preserves the ±3 mV / ±5 mV fast-step bracket
   at 0.600 V across tt / ss / ff; and [`20261205T155120Z-smoke`](results/20261205T155120Z-smoke/record.md) passes all five tt
   smoke gates (all ngspice 47, typical devices, no mismatch).
+  The [paired tt order control](results/20261206T055237Z-step-order-tt/record.md) extends that 0.600 V
+  ladder with 4 mV before and after the 5 and 8 mV steps.
 - Issue #320's [slow-ramp probe](results/20261205T162028Z-rampprobe/record.md) runs the full detector of that netlist with TAPN one
   period behind REF and `LOCK` acquired on a quiet 0.600 V baseline, then ramps VCTRL linearly for 300 cycles at 0, ±4 or ±6 mV per
   64 cycles. On the ±6 mV ramps the 64-cycle span is at least 5 mV from REF edge 353 to edge 610 (258 windows) and `LOCK` never
@@ -156,6 +172,12 @@ fleet-enabled `klt`. This stages the request with the local model paths and uses
   python3 -I sim/harness/smoke_summarize.py "$out" "$rc" lock-detector-smoke ld
 )
 ```
+
+The batch image's runner was `klt` 0.9.0 on 2026-12-05. The runner refuses a client of another
+major.minor after the instance launches (exit 87, `batch_runner_version_mismatch`), and the worker's
+provisioned `klt` was 0.10.1, so submit from a matching client: for example
+`uvx --from "klayout-tools==0.9.*" klt sim …`, or put that environment's `bin` directory first on
+`PATH` so `sim_submit` finds it (`results/20261205T150641Z-biasstep-kltmismatch/record.md`).
 
 ## Corner-scaled clocks (issue #336)
 

@@ -1,0 +1,155 @@
+* klt sim -- generated corner deck, do not edit
+.lib /workspace/cache/doctor-343.TGkAAQgY/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib mos_tt
+.lib /workspace/cache/doctor-343.TGkAAQgY/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.lib /workspace/cache/doctor-343.TGkAAQgY/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib cap_typ
+.include /workspace/cache/doctor-343.TGkAAQgY/nominal/requests/../decks/step_order.spice
+.temp 27
+.meas tran quiet_old find v(still_old) at=95n
+.meas tran quiet_new find v(still_new) at=95n
+.meas tran still_old_s01 min v(still_old) from=101n to=160n
+.meas tran end_old_s01 find v(still_old) at=195n
+.meas tran good_old_s01 min v(good_old) from=101n to=160n
+.meas tran still_new_s01 min v(still_new) from=101n to=160n
+.meas tran end_new_s01 find v(still_new) at=195n
+.meas tran good_new_s01 min v(good_new) from=101n to=160n
+.meas tran still_old_s02 min v(still_old) from=201n to=260n
+.meas tran end_old_s02 find v(still_old) at=295n
+.meas tran good_old_s02 min v(good_old) from=201n to=260n
+.meas tran still_new_s02 min v(still_new) from=201n to=260n
+.meas tran end_new_s02 find v(still_new) at=295n
+.meas tran good_new_s02 min v(good_new) from=201n to=260n
+.meas tran still_old_s03 min v(still_old) from=301n to=360n
+.meas tran end_old_s03 find v(still_old) at=395n
+.meas tran good_old_s03 min v(good_old) from=301n to=360n
+.meas tran still_new_s03 min v(still_new) from=301n to=360n
+.meas tran end_new_s03 find v(still_new) at=395n
+.meas tran good_new_s03 min v(good_new) from=301n to=360n
+.meas tran still_old_s04 min v(still_old) from=401n to=460n
+.meas tran end_old_s04 find v(still_old) at=495n
+.meas tran good_old_s04 min v(good_old) from=401n to=460n
+.meas tran still_new_s04 min v(still_new) from=401n to=460n
+.meas tran end_new_s04 find v(still_new) at=495n
+.meas tran good_new_s04 min v(good_new) from=401n to=460n
+.meas tran still_old_s05 min v(still_old) from=501n to=560n
+.meas tran end_old_s05 find v(still_old) at=595n
+.meas tran good_old_s05 min v(good_old) from=501n to=560n
+.meas tran vsb_old_s05 find v(xold.vsb) at=499n
+.meas tran still_new_s05 min v(still_new) from=501n to=560n
+.meas tran end_new_s05 find v(still_new) at=595n
+.meas tran good_new_s05 min v(good_new) from=501n to=560n
+.meas tran vsb_new_s05 find v(xnew.vsb) at=499n
+.meas tran still_old_s06 min v(still_old) from=601n to=660n
+.meas tran end_old_s06 find v(still_old) at=695n
+.meas tran good_old_s06 min v(good_old) from=601n to=660n
+.meas tran vsb_old_s06 find v(xold.vsb) at=599n
+.meas tran still_new_s06 min v(still_new) from=601n to=660n
+.meas tran end_new_s06 find v(still_new) at=695n
+.meas tran good_new_s06 min v(good_new) from=601n to=660n
+.meas tran vsb_new_s06 find v(xnew.vsb) at=599n
+.meas tran still_old_s07 min v(still_old) from=701n to=760n
+.meas tran end_old_s07 find v(still_old) at=795n
+.meas tran good_old_s07 min v(good_old) from=701n to=760n
+.meas tran vsb_old_s07 find v(xold.vsb) at=699n
+.meas tran still_new_s07 min v(still_new) from=701n to=760n
+.meas tran end_new_s07 find v(still_new) at=795n
+.meas tran good_new_s07 min v(good_new) from=701n to=760n
+.meas tran vsb_new_s07 find v(xnew.vsb) at=699n
+.meas tran still_old_s08 min v(still_old) from=801n to=860n
+.meas tran end_old_s08 find v(still_old) at=895n
+.meas tran good_old_s08 min v(good_old) from=801n to=860n
+.meas tran vsb_old_s08 find v(xold.vsb) at=799n
+.meas tran still_new_s08 min v(still_new) from=801n to=860n
+.meas tran end_new_s08 find v(still_new) at=895n
+.meas tran good_new_s08 min v(good_new) from=801n to=860n
+.meas tran vsb_new_s08 find v(xnew.vsb) at=799n
+.meas tran still_old_s09 min v(still_old) from=901n to=960n
+.meas tran end_old_s09 find v(still_old) at=995n
+.meas tran good_old_s09 min v(good_old) from=901n to=960n
+.meas tran still_new_s09 min v(still_new) from=901n to=960n
+.meas tran end_new_s09 find v(still_new) at=995n
+.meas tran good_new_s09 min v(good_new) from=901n to=960n
+.meas tran still_old_s10 min v(still_old) from=1001n to=1060n
+.meas tran end_old_s10 find v(still_old) at=1095n
+.meas tran good_old_s10 min v(good_old) from=1001n to=1060n
+.meas tran still_new_s10 min v(still_new) from=1001n to=1060n
+.meas tran end_new_s10 find v(still_new) at=1095n
+.meas tran good_new_s10 min v(good_new) from=1001n to=1060n
+.meas tran still_old_s11 min v(still_old) from=1101n to=1160n
+.meas tran end_old_s11 find v(still_old) at=1195n
+.meas tran good_old_s11 min v(good_old) from=1101n to=1160n
+.meas tran still_new_s11 min v(still_new) from=1101n to=1160n
+.meas tran end_new_s11 find v(still_new) at=1195n
+.meas tran good_new_s11 min v(good_new) from=1101n to=1160n
+.meas tran still_old_s12 min v(still_old) from=1201n to=1260n
+.meas tran end_old_s12 find v(still_old) at=1295n
+.meas tran good_old_s12 min v(good_old) from=1201n to=1260n
+.meas tran still_new_s12 min v(still_new) from=1201n to=1260n
+.meas tran end_new_s12 find v(still_new) at=1295n
+.meas tran good_new_s12 min v(good_new) from=1201n to=1260n
+.meas tran still_old_s13 min v(still_old) from=1301n to=1360n
+.meas tran end_old_s13 find v(still_old) at=1395n
+.meas tran good_old_s13 min v(good_old) from=1301n to=1360n
+.meas tran still_new_s13 min v(still_new) from=1301n to=1360n
+.meas tran end_new_s13 find v(still_new) at=1395n
+.meas tran good_new_s13 min v(good_new) from=1301n to=1360n
+.meas tran still_old_s14 min v(still_old) from=1401n to=1460n
+.meas tran end_old_s14 find v(still_old) at=1495n
+.meas tran good_old_s14 min v(good_old) from=1401n to=1460n
+.meas tran still_new_s14 min v(still_new) from=1401n to=1460n
+.meas tran end_new_s14 find v(still_new) at=1495n
+.meas tran good_new_s14 min v(good_new) from=1401n to=1460n
+.meas tran still_old_s15 min v(still_old) from=1501n to=1560n
+.meas tran end_old_s15 find v(still_old) at=1595n
+.meas tran good_old_s15 min v(good_old) from=1501n to=1560n
+.meas tran still_new_s15 min v(still_new) from=1501n to=1560n
+.meas tran end_new_s15 find v(still_new) at=1595n
+.meas tran good_new_s15 min v(good_new) from=1501n to=1560n
+.meas tran still_old_s16 min v(still_old) from=1601n to=1660n
+.meas tran end_old_s16 find v(still_old) at=1695n
+.meas tran good_old_s16 min v(good_old) from=1601n to=1660n
+.meas tran still_new_s16 min v(still_new) from=1601n to=1660n
+.meas tran end_new_s16 find v(still_new) at=1695n
+.meas tran good_new_s16 min v(good_new) from=1601n to=1660n
+.meas tran still_old_s17 min v(still_old) from=1701n to=1760n
+.meas tran end_old_s17 find v(still_old) at=1795n
+.meas tran good_old_s17 min v(good_old) from=1701n to=1760n
+.meas tran vsb_old_s17 find v(xold.vsb) at=1699n
+.meas tran still_new_s17 min v(still_new) from=1701n to=1760n
+.meas tran end_new_s17 find v(still_new) at=1795n
+.meas tran good_new_s17 min v(good_new) from=1701n to=1760n
+.meas tran vsb_new_s17 find v(xnew.vsb) at=1699n
+.meas tran still_old_s18 min v(still_old) from=1801n to=1860n
+.meas tran end_old_s18 find v(still_old) at=1895n
+.meas tran good_old_s18 min v(good_old) from=1801n to=1860n
+.meas tran vsb_old_s18 find v(xold.vsb) at=1799n
+.meas tran still_new_s18 min v(still_new) from=1801n to=1860n
+.meas tran end_new_s18 find v(still_new) at=1895n
+.meas tran good_new_s18 min v(good_new) from=1801n to=1860n
+.meas tran vsb_new_s18 find v(xnew.vsb) at=1799n
+.meas tran still_old_s19 min v(still_old) from=1901n to=1960n
+.meas tran end_old_s19 find v(still_old) at=1995n
+.meas tran good_old_s19 min v(good_old) from=1901n to=1960n
+.meas tran vsb_old_s19 find v(xold.vsb) at=1899n
+.meas tran still_new_s19 min v(still_new) from=1901n to=1960n
+.meas tran end_new_s19 find v(still_new) at=1995n
+.meas tran good_new_s19 min v(good_new) from=1901n to=1960n
+.meas tran vsb_new_s19 find v(xnew.vsb) at=1899n
+.meas tran still_old_s20 min v(still_old) from=2001n to=2060n
+.meas tran end_old_s20 find v(still_old) at=2095n
+.meas tran good_old_s20 min v(good_old) from=2001n to=2060n
+.meas tran vsb_old_s20 find v(xold.vsb) at=1999n
+.meas tran still_new_s20 min v(still_new) from=2001n to=2060n
+.meas tran end_new_s20 find v(still_new) at=2095n
+.meas tran good_new_s20 min v(good_new) from=2001n to=2060n
+.meas tran vsb_new_s20 find v(xnew.vsb) at=1999n
+.control
+pre_osdi /workspace/cache/doctor-343.TGkAAQgY/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi
+pre_osdi /workspace/cache/doctor-343.TGkAAQgY/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi
+pre_osdi /workspace/cache/doctor-343.TGkAAQgY/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+pre_osdi /workspace/cache/doctor-343.TGkAAQgY/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi
+save all
+alter Vdd=1.2
+tran 20p 2100n
+quit
+.endc
+.end
