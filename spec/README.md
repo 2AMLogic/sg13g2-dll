@@ -12,7 +12,7 @@
 | [`decisions/0007-rail-1p2v-thin-oxide.md`](decisions/0007-rail-1p2v-thin-oxide.md) | Operator ruling 2026-10-20: rail to 1.2 V thin-oxide; 0002 reconciliation (G1, G2, G4, G5); 20 fF tap load; review calls D/E/G folded in |
 | [`decisions/0008-false-lock-argument.md`](decisions/0008-false-lock-argument.md) | False-lock argument for the PFD/charge-pump polarity and edge pairing, and the PFD redraw; reasoned, not simulated (proposed) |
 | [`decisions/0009-ratification-of-target-spec.md`](decisions/0009-ratification-of-target-spec.md) | Two-key ratification path for `target-spec.md`; ratified only by the operator merging its PR (proposed) |
-| [`decisions/0010-delay-tap-one-stage-fallback.md`](decisions/0010-delay-tap-one-stage-fallback.md) | Two stages per tap does not reach 1 GHz at ss; proposes one stage per tap; simulated (proposed) |
+| [`decisions/0010-delay-tap-one-stage-fallback.md`](decisions/0010-delay-tap-one-stage-fallback.md) | Two stages per tap does not reach 1 GHz at ss (1x cell); proposed one stage per tap; simulated. **Rejected** by 0020 (operator ruling 2026-12-06) |
 | [`decisions/0011-pfd-reset-path-too-slow-at-1ghz.md`](decisions/0011-pfd-reset-path-too-slow-at-1ghz.md) | PFD fit gate fails at 1 GHz (reset pulse too wide); `pfd` stays `adopting`; simulated (proposed) |
 | [`decisions/0012-cp-bias-currents-below-bounded-step-assumption.md`](decisions/0012-cp-bias-currents-below-bounded-step-assumption.md) | Charge pump delivers 2-6 uA, not the assumed 20 uA; `cp` stays `adopting`; simulated (proposed) |
 | [`decisions/0013-consumer-requirements-aib-recompare.md`](decisions/0013-consumer-requirements-aib-recompare.md) | `sg13g2-aib` requirements re-compared with the columns corrected (consumer target = this spec's fallback); dispositions of the 250 MHz point, row 3's fallback phase count and row 6's fallback jitter limit, plus a dated correction to 0002's jitter fit; changes no row (proposed) |
@@ -21,6 +21,7 @@
 | [`decisions/0016-ctl-1g-rest-states.md`](decisions/0016-ctl-1g-rest-states.md) | The sibling-polarity `ctl_1g` control has two dead rest states; 0008/0011 named one (proposed) |
 | [`decisions/0017-row-4-monte-carlo-limit-commit-later.md`](decisions/0017-row-4-monte-carlo-limit-commit-later.md) | Commit to a Monte Carlo phase-spacing limit on row 4, value set later by a record once a post-layout locked-loop result exists; sets no number, edits no row; auto-selected, not an operator ruling (proposed) |
 | [`decisions/0019-vmov-cmp-replica-threshold.md`](decisions/0019-vmov-cmp-replica-threshold.md) | `vmov_cmp` threshold comes from a replica-referenced stage, not a width trim and an inverter trip; quiet window now encloses the smoke band at tt/ss/ff; at the sampled biases above 0.600 V the 4 mV steps drop at tt and ff, with the same ss response (#276, pre-#340 circuit); #346 tracks the five-bias repeat (proposed) |
+| [`decisions/0020-delay-tap-two-stage-widened-starving-devices.md`](decisions/0020-delay-tap-two-stage-widened-starving-devices.md) | Delay tap: two stages per tap kept, the four starving devices widened 4x (candidate B of #67 and #114); rejects 0010; operator ruling 2026-12-06. Records that the 104 ps tap of 0004 is not reached at ss (proposed) |
 
 Machine-readable corner set: [`../sim/corners.json`](../sim/corners.json)
 (schema 1, consumed by `../sim/harness/gridspec.py`).

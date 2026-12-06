@@ -130,5 +130,66 @@ class GeneratedDecks(unittest.TestCase):
             self.assertNotEqual(decks["2"][:-15], decks["4"][:-15])
 
 
+def block(text, name="delay_cell"):
+    """The `.subckt <name> ... .ends` block of `text`, without comment lines."""
+    out, on = [], False
+    for ln in text.splitlines():
+        if ln.startswith("*"):
+            continue
+        if ln.split()[:2] == [".subckt", name]:
+            on = True
+        if on:
+            out.append(ln)
+        if on and ln.split()[:1] == [".ends"]:
+            break
+    return out
+
+
+def read(path):
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+class CandidatesArePinnedToTheSimulatedOneXCell(unittest.TestCase):
+    """The candidates are the cells #67 and #114 simulated, whatever the committed cell is.
+
+    Candidate A is stage 1 of the 1x drawing and candidate B the 1x drawing with its
+    four starving devices widened by the scale. The committed `delay_cell` is
+    candidate B at 4x since decision 0020, so a generator that scales the committed
+    widths would emit a "B 4x" deck of 24u / 12u and an "A" deck with widened devices:
+    decks labelled like the committed records and simulating something else.
+    """
+
+    RECORD_DECKS = {
+        "a": os.path.join(SIM, "delay-sizing", "results", "20261107T222553Z-full", "decks", "dl_a_1GHz.spice"),
+        "3": os.path.join(SIM, "delay-sizing", "results", "20261114T071858Z-full", "decks", "dl_b_1GHz.spice"),
+        "4": os.path.join(SIM, "delay-sizing", "results", "20261107T222553Z-full", "decks", "dl_b_1GHz.spice"),
+    }
+
+    def test_b_decks_are_the_b_cells_of_the_committed_records(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for scale in ("3", "4"):
+                with self.subTest(scale=scale):
+                    out = os.path.join(tmp, f"b{scale}")
+                    generate("b", "1GHz", out, "--b-scale", scale)
+                    self.assertEqual(
+                        block(read_deck(out, "b_1GHz")),
+                        block(read(self.RECORD_DECKS[scale])),
+                    )
+
+    def test_a_deck_is_the_a_cell_of_the_committed_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "a")
+            generate("a", "1GHz", out)
+            self.assertEqual(block(read_deck(out, "a_1GHz")), block(read(self.RECORD_DECKS["a"])))
+
+    def test_base_deck_is_the_committed_cell(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "base")
+            generate("base", "1GHz", out)
+            committed = read(os.path.join(SIM, "..", "design", "netlist", "delay_cell.spice"))
+            self.assertEqual(block(read_deck(out, "base_1GHz")), block(committed))
+
+
 if __name__ == "__main__":
     unittest.main()
