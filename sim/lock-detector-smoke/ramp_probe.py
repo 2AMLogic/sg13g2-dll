@@ -17,11 +17,12 @@ the result against the predicate itself.
 period behind REF at 1 GHz, holds VCTRL quiet at 0.600 V for 300 ns, then
 ramps it linearly for 300 ns at 0, +-4 or +-6 mV per 64 cycles (``flat``,
 ``up4``, ``dn4``, ``up6``, ``dn6``) and holds the end value flat to 800 ns.
-Each request is the reduced set (tt / ss / ff) as ``corners.units`` with the
-bench's typical passive sections. It refuses an existing OUT_DIR (results are
-append-only) and a DIR without the four OSDI models (exit 3). The decks are
-then submitted to the batch fleet by hand, one ``klt sim --batch-set`` with
-``-o OUT_DIR/artifacts``; the request records what was run.
+Each request is the ``sim/corners.json`` reduced set (tt / ss / ff) as
+``corners.units`` with the bench's typical passive sections. It refuses an
+existing OUT_DIR (results are append-only) and a DIR without the four OSDI
+models (exit 3). The decks are then submitted to the batch fleet by hand, one
+``klt sim --batch-set`` with ``-o OUT_DIR/artifacts``; the request records what
+was run.
 
 ``collect`` moves each member's ``artifacts/<case>/report.json`` (or
 ``artifacts/<case>.request/report.json`` under a klt 0.9.x client) to
@@ -53,7 +54,12 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+SIM = os.path.dirname(HERE)
 NETLIST = os.path.join(HERE, "..", "..", "design", "netlist", "lock_detector.spice")
+CORNERS = os.path.join(SIM, "corners.json")
+sys.path.insert(0, os.path.join(SIM, "harness"))
+
+import gridspec  # noqa: E402
 
 PERIOD = 1e-9
 EDGE0 = 0.515e-9
@@ -69,7 +75,6 @@ SERIES_FROM = 296
 MID_RAMP_EDGE = 480
 VBASE = 0.600
 CASES = {"flat": 0.0, "up4": 4e-3, "dn4": -4e-3, "up6": 6e-3, "dn6": -6e-3}
-REDUCED_SET = (("mos_tt", 1.2, 27), ("mos_ss", 1.08, 125), ("mos_ff", 1.32, -40))
 PASSIVES = (
     ("libs.tech/ngspice/models/cornerRES.lib", "res_typ"),
     ("libs.tech/ngspice/models/cornerCAP.lib", "cap_typ"),
@@ -242,7 +247,8 @@ def _crossing(name, signal, direction, **window):
 
 def corners():
     units = []
-    for section, vdd, temp in REDUCED_SET:
+    for corner in gridspec.load_reduced_set(CORNERS)["units"]:
+        section = corner["process"]
         units.append(
             {
                 "process": {
@@ -250,8 +256,8 @@ def corners():
                     "sections": [section]
                     + [{"lib": lib, "section": sec} for lib, sec in PASSIVES],
                 },
-                "temperature_c": temp,
-                "supply_v": {"Vdd": vdd},
+                "temperature_c": corner["temperature_c"],
+                "supply_v": corner["supply_v"],
             }
         )
     return units
