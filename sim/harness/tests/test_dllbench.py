@@ -192,10 +192,15 @@ class Build(unittest.TestCase):
     def test_false_lock_grid_is_five_frequencies_nine_states_45_corners(self):
         out = self.build("false-lock")
         man = evidence.load(os.path.join(out, "manifest.json"))
-        self.assertEqual([r["tag"] for r in man["requests"]], ["f080", "f090", "f100", "f110", "f120"])
+        # state 5d starts the input clock late, so each frequency is two requests: the eight states whose clock
+        # starts at 0, and 5d windowed on its own clock (c200: 200 ns)
+        self.assertEqual([r["tag"] for r in man["requests"]],
+                         [t for f in ("f080", "f090", "f100", "f110", "f120") for t in (f, f + "c200")])
         req = evidence.load(os.path.join(out, "requests", "f100.request.json"))
-        self.assertEqual(len(req["corners"]["supply_v"]["vic"]), 3 * 9)
-        self.assertEqual(len(req["corners"]["process"]) * len(req["corners"]["temperature_c"]) * 27, 405)
+        late = evidence.load(os.path.join(out, "requests", "f100c200.request.json"))
+        self.assertEqual(len(req["corners"]["supply_v"]["vic"]), 3 * 8)
+        self.assertEqual(len(late["corners"]["supply_v"]["vic"]), 3)
+        self.assertEqual(len(req["corners"]["process"]) * len(req["corners"]["temperature_c"]) * 24, 360)
 
     def test_start_state_4_tracks_frequency(self):
         dut = evidence.load(DUT)
@@ -246,7 +251,7 @@ class Build(unittest.TestCase):
             for r in man["requests"]:  # every frequency of the sweep uses the column's run
                 req = evidence.load(os.path.join(out, "requests", r["tag"] + ".request.json"))
                 self.assertAlmostEqual(float(req["analysis"]["args"].split()[1]), run)
-                self.assertEqual(r["window"]["j_end"], dllbench.window_end(r["period_s"], run))
+                self.assertEqual(r["window"]["j_end"], dllbench.window_end(r["period_s"], run, r["clock_start_s"]))
                 self.assertLessEqual((r["window"]["j_end"] + 1) * r["period_s"], run)
 
     def test_unknown_column_is_refused_at_build(self):
@@ -763,12 +768,23 @@ class HarnessArity(unittest.TestCase):
         out = os.path.join(scratch_dir(self), "o")
         dllbench.build(os.path.join(SIM, bench), out, DUT, 1e9, 0.02, 5.0, "/osdi")
         man = evidence.load(os.path.join(out, "manifest.json"))
+        ran = 0
         for req in man["requests"]:
             use = [st for st in req["states"] if states is None or st["name"] in states]
-            self.assertTrue(use, f"{bench} declares none of {states}")
+            if not use:
+                continue  # a request none of the restricted states fall in
+            ran += 1
             env = ic_envelope([ic_corner(f"tt_27_1v2_{st['name']}", st, **over) for st in use])
             with open(os.path.join(out, f"{req['tag']}.envelope.json"), "w", encoding="utf-8") as fh:
                 json.dump(env, fh)
+        self.assertTrue(ran, f"{bench} declares none of {states}")
+        for req in man["requests"]:
+            path = os.path.join(out, f"{req['tag']}.envelope.json")
+            if not os.path.exists(path):  # the request has no state in `states`: nothing ran, nothing to grade
+                man["requests"] = [r for r in man["requests"] if os.path.exists(os.path.join(out, f"{r['tag']}.envelope.json"))]
+                with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
+                    json.dump(man, fh)
+                break
         rc = dllbench.grade(os.path.join(SIM, bench), out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             return rc, fh.read()
@@ -815,10 +831,13 @@ class HarnessArity(unittest.TestCase):
     def test_declared_arity_is_per_axis_not_the_state_count(self):
         out = os.path.join(scratch_dir(self), "o")
         dllbench.build(os.path.join(SIM, "false-lock"), out, DUT, 1e9, 0.02, 5.0, "/osdi")
-        req = evidence.load(os.path.join(out, "manifest.json"))["requests"][0]
-        self.assertEqual(len(req["states"]), 9)
-        declared = {a: len({st["ic"][a] for st in req["states"]}) for a in dllbench.AXES}
-        self.assertEqual(declared, {"vic": 6, "vton": 2, "vtdis": 2, "vtre": 2, "vtclk": 2})
+        reqs = {r["tag"]: r for r in evidence.load(os.path.join(out, "manifest.json"))["requests"]}
+        self.assertEqual(len(reqs["f100"]["states"]), 8)
+        self.assertEqual(len(reqs["f100c200"]["states"]), 1)
+        declared = {a: len({st["ic"][a] for st in reqs["f100"]["states"]}) for a in dllbench.AXES}
+        self.assertEqual(declared, {"vic": 6, "vton": 2, "vtdis": 2, "vtre": 2, "vtclk": 1})
+        self.assertEqual({a: len({st["ic"][a] for st in reqs["f100c200"]["states"]}) for a in dllbench.AXES},
+                         {"vic": 1, "vton": 1, "vtdis": 1, "vtre": 1, "vtclk": 1})
 
 
 if __name__ == "__main__":

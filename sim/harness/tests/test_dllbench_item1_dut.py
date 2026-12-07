@@ -206,13 +206,13 @@ class Built(unittest.TestCase):
     def test_start_state_presets_that_coincide_run_once_and_are_named(self):
         out = build(self, "false-lock")
         man = evidence.load(os.path.join(out, "manifest.json"))
-        for req in man["requests"]:
+        for req in man["requests"]:  # includes the late-clock request of 5d, which carries the same aliases
             names = [s["name"] for s in req["states"]]
             self.assertEqual(len(names), len(set(names)))
             self.assertEqual(req["state_aliases"], {"s4a_half_T": "s1_min_rail", "s4b_one_and_half_T": "s3_mid"}, req["tag"])
             self.assertNotIn("s4a_half_T", names)
         grid = evidence.load(os.path.join(out, "requests", "f100.request.json"))
-        self.assertEqual(len(grid["corners"]["supply_v"]["vic"]), 3 * 7)
+        self.assertEqual(len(grid["corners"]["supply_v"]["vic"]), 3 * 6)
         self.assertEqual(dllbench.check(out), 0)
 
     def test_the_stand_in_s_own_half_t_boundary_is_the_rail_above_1_1_f0(self):
@@ -220,9 +220,11 @@ class Built(unittest.TestCase):
         out = build(self, "false-lock", dut=STANDIN)
         man = evidence.load(os.path.join(out, "manifest.json"))
         for req in man["requests"]:
-            alias = {"s4a_half_T": "s1_min_rail"} if req["tag"] in ("f110", "f120") else {}
+            alias = {"s4a_half_T": "s1_min_rail"} if req["tag"][:4] in ("f110", "f120") else {}
             self.assertEqual(req["state_aliases"], alias, req["tag"])
-            self.assertEqual(len(req["states"]), 9 - len(alias), req["tag"])
+        for scale in sorted({r["tag"][:4] for r in man["requests"]}):
+            n = sum(len(r["states"]) for r in man["requests"] if r["tag"][:4] == scale)
+            self.assertEqual(n, 9 - len(man["requests"][[r["tag"] for r in man["requests"]].index(scale)]["state_aliases"]), scale)
         self.assertEqual(dllbench.check(out), 0)
 
     def test_the_record_names_the_netlist_the_step_and_the_aliases(self):
@@ -550,3 +552,101 @@ class Bundle(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReviewRound(unittest.TestCase):
+    """Cases a review of #384 reached on documented inputs: a partial klt rollup, a late-starting clock,
+    manifests saved by the previous builder, and a column whose run cannot fit the fleet's job ceiling."""
+
+    def graded_reduced(self, bench, absent, envelope_status, corner_status="pass"):
+        out = build(self, bench, reduced=True)
+        man = evidence.load(os.path.join(out, "manifest.json"))
+        req = man["requests"][0]
+        st = req["states"][0]
+        v = {probe_of(a): st["ic"][a] for a in dllbench.AXES}
+        v.update({"tclk_edge": 5e-11, "vcpp": 1e-6, "vcmax": 0.7, "vcmin": 0.7, "rail_hi": 0.3, "rail_lo": 0.6,
+                  "lock_end": 0.0})
+        for k in absent:
+            v[k] = None
+        corner = {"corner_id": "x", "status": corner_status, "process": "mos_tt", "supply_v": {"Vdd": 1.2, **st["ic"]},
+                  "temperature_c": 27, "diagnostics": [{"severity": "info", "code": "measurement_absent",
+                                                        "message": "optional measurement absent"}],
+                  "measurements": [{"name": k, "value": x, "status": "absent" if x is None else "pass"}
+                                   for k, x in v.items()]}
+        env = {"status": envelope_status, "passed": 1, "failed": 0, "errored": 0, "inconclusive": 0, "corner_count": 1,
+               "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": [corner]}
+        with open(os.path.join(out, f"{req['tag']}.envelope.json"), "w", encoding="utf-8") as fh:
+            json.dump(env, fh)
+        rc = dllbench.grade(os.path.join(SIM, bench), out)
+        with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
+            return rc, fh.read()
+
+    def test_a_tap_with_no_edge_is_a_completed_run_with_a_failed_row_8(self):
+        """klt rolls a corner whose only absent figures are optional into `pass_partial`."""
+        for bench in ("false-lock", "lock-time", "phase", "power"):
+            rc, text = self.graded_reduced(bench, ("perr", "sterr") if bench == "phase" else ("perr",), "pass_partial")
+            self.assertEqual(rc, 6, bench)
+            self.assertIn("- harness: PASS", text, bench)
+            self.assertNotIn("NO VERDICT", text, bench)
+            self.assertIn("NOT all corners pass", text, bench)
+
+    def test_a_partial_rollup_stays_a_fault_when_a_required_figure_is_what_is_absent(self):
+        rc, text = self.graded_reduced("false-lock", ("perr", "vcpp"), "pass_partial")
+        self.assertEqual(rc, 1)
+        self.assertIn("NO VERDICT", text)
+        self.assertIn("- harness: FAIL", text)
+
+    def test_a_partial_rollup_stays_a_fault_when_a_corner_did_not_complete(self):
+        rc, text = self.graded_reduced("false-lock", ("perr",), "pass_partial", corner_status="error")
+        self.assertEqual(rc, 1)
+        self.assertIn("- harness: FAIL", text)
+
+    def test_the_late_clock_state_is_windowed_on_its_own_clock(self):
+        for bench in ("false-lock", "lock-time"):
+            out = build(self, bench, dut=STANDIN)
+            man = evidence.load(os.path.join(out, "manifest.json"))
+            run = man["run_s"]
+            self.assertEqual(dllbench.check(out), 0, bench)
+            late = [r for r in man["requests"] if r["clock_start_s"] > 0]
+            self.assertEqual(sorted(r["tag"] for r in late), sorted(f"{r['tag'][:4]}c200" for r in man["requests"]
+                                                                      if r["clock_start_s"] == 0), bench)
+            for r in man["requests"]:
+                self.assertEqual([s["name"] for s in r["states"]] == ["s5d_clock_late"], r["clock_start_s"] > 0, bench)
+                edges = int((run - r["clock_start_s"]) / r["period_s"])
+                self.assertEqual(r["window"]["j_end"], edges - dllbench.TAIL_CYCLES, bench)
+                req = evidence.load(os.path.join(out, "requests", f"{r['tag']}.request.json"))
+                for m in req["measurements"]:
+                    for j in re.findall(r"rise=(\d+)", m["spice"]):
+                        self.assertLessEqual(int(j), edges, f"{bench} {r['tag']} {m['name']}")
+                    for t in ([] if m["name"].endswith("_seen") else re.findall(r"(?:from|to|at)=([0-9.e+-]+)", m["spice"])):
+                        self.assertLessEqual(float(t), run, f"{bench} {r['tag']} {m['name']}")
+                    if m["name"] in ("vcmax", "vcmin"):
+                        self.assertGreaterEqual(float(re.search(r"from=([0-9.e+-]+)", m["spice"]).group(1)),
+                                                r["clock_start_s"])
+            self.assertEqual({s["name"] for r in man["requests"] for s in r["states"]}, set(dllbench.STATES), bench)
+
+    def test_a_manifest_saved_by_the_previous_builder_still_checks_and_grades(self):
+        out = build(self, "false-lock", dut=STANDIN)
+        mpath = os.path.join(out, "manifest.json")
+        man = evidence.load(mpath)
+        for key in ("corners_per_state", "reduced_set", "sections", "timeout_s", "tmax_s", "dut_note", "dut_netlists"):
+            man.pop(key, None)
+        for r in man["requests"]:
+            r.pop("state_aliases", None)
+        with open(mpath, "w", encoding="utf-8") as fh:
+            json.dump(man, fh)
+        self.assertEqual(dllbench.check(out), 0)
+        n, bound = dllbench.units(out)
+        self.assertEqual((n, bound), (45 * sum(len(r["states"]) for r in man["requests"]), None))
+        self.assertEqual(dllbench.grade(os.path.join(SIM, "false-lock"), out), 1)  # no envelopes: a fault, not a crash
+        with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
+            self.assertIn("- corners per start state: 45", fh.read())
+
+    def test_a_column_whose_run_cannot_fit_the_job_ceiling_is_refused_at_build(self):
+        for bench in ("phase", "power", "lock-time", "false-lock"):
+            out = os.path.join(scratch(self), "o")
+            with self.assertRaises(dllbench.BenchError) as ctx:
+                dllbench.build(os.path.join(SIM, bench), out, DUT, 5e8, 0.05, 5.0, "/osdi", reduced=True)
+            self.assertIn("job ceiling", str(ctx.exception))
+        out = build(self, "phase", reduced=True)  # the 1 GHz column keeps its 3000 s bound
+        self.assertEqual(dllbench.units(out), (3, 3000))

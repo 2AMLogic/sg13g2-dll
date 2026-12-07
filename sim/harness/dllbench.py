@@ -115,9 +115,16 @@ def run_length(f0):
     return 2 * lock_limit(f0)
 
 
-def window_end(period, run):
-    """Last edge index of the 64-cycle window, ending with the run."""
-    return int(run / period) - TAIL_CYCLES
+def clock_start_s(axes):
+    """Time (s) at which a start state's input clock starts (vtclk, ns; negative = 0)."""
+    return max(axes["vtclk"], 0.0) * 1e-9
+
+
+def window_end(period, run, tclk_s=0.0):
+    """Last edge index of the 64-cycle window, ending with the run. Edge indices
+    count the input's rising edges, so a clock that starts at `tclk_s` has
+    only (run - tclk_s) / period of them."""
+    return int((run - tclk_s) / period) - TAIL_CYCLES
 
 
 def delay_law_points(dut):
@@ -255,11 +262,11 @@ def evidence_measurements():
     return out
 
 
-def measurements(profile, period, tol, pmax_mw, run, supply_current):
-    j_end = window_end(period, run)
+def measurements(profile, period, tol, pmax_mw, run, supply_current, tclk_s=0.0):
+    j_end = window_end(period, run, tclk_s)
     j0 = j_end - WINDOW + 1
-    t0 = (j0 - 1) * period
-    t1 = j_end * period
+    t0 = tclk_s + (j0 - 1) * period
+    t1 = tclk_s + j_end * period
     out = predicate_measurements(period, tol, t0, t1, j0)
     if profile == "samples":
         out += sample_measurements(j_end)
@@ -293,7 +300,7 @@ def render_deck(template, period, dut, include_rel):
 
 
 def base_request(deck_rel, profile, period, tol, pmax_mw, run, supply_current, osdi_dir="@OSDI_DIR@", timeout_s=None,
-                 tmax=TMAX_S):
+                 tmax=TMAX_S, tclk_s=0.0):
     req = {
         "_comment": [
             "DLL row bench base request (issue #28), written by sim/harness/dllbench.py.",
@@ -304,7 +311,7 @@ def base_request(deck_rel, profile, period, tol, pmax_mw, run, supply_current, o
         "netlist_source": "schematic",
         "models": {"pdk": "ihp-sg13g2", "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"},
         "analysis": {"kind": "tran", "args": f"{fnum(TSTEP_S)} {fnum(run)} 0 {fnum(tmax)}"},
-        "measurements": measurements(profile, period, tol, pmax_mw, run, supply_current),
+        "measurements": measurements(profile, period, tol, pmax_mw, run, supply_current, tclk_s),
         "options": {
             "osdi_preload": [f"{osdi_dir}/{m}" for m in ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi")],
             "stage_model_inputs": True,
@@ -411,9 +418,18 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
     supply_current = bool(dut.get("supply_current"))
     timeout_s = dut.get("timeout_s")
     tmax = dut.get("tmax_s", TMAX_S)
-    if timeout_s is not None and timeout_s + 120 > FLEET_JOB_CEILING_S:
-        raise BenchError(f"DUT {dut['name']!r}: timeout_s {timeout_s} cannot run one unit inside the fleet's "
-                         f"{FLEET_JOB_CEILING_S} s job ceiling")
+    if timeout_s is not None:
+        # The descriptor's timeout_s is the bound for a run of `timeout_run_s`
+        # (default: the 1 GHz column's 2 us). A longer transient costs
+        # proportionally more simulator time, so the bound scales with the
+        # run, and a column whose scaled bound cannot run one unit inside the
+        # fleet's job ceiling is refused here, before any submit.
+        ref_run = dut.get("timeout_run_s", run_length(1e9))
+        timeout_s = timeout_s * max(1.0, run / ref_run)
+        if timeout_s + 120 > FLEET_JOB_CEILING_S:
+            raise BenchError(f"DUT {dut['name']!r}: a {run:.6g} s run needs a per-unit bound of {timeout_s:.0f} s "
+                             f"(timeout_s scaled from its {ref_run:.6g} s basis), which cannot run one unit inside the "
+                             f"fleet's {FLEET_JOB_CEILING_S:.0f} s job ceiling; this column is unsupported on this DUT")
     manifest = {"bench": cfg["bench"], "rows": cfg["rows"], "profile": cfg["profile"], "f0_hz": f0, "run_s": run,
                 "tol": tol, "dut": dut["name"], "stand_in": bool(dut.get("stand_in")),
                 "supply_current": supply_current, "corners_per_state": n_corners, "reduced_set": reduced,
@@ -439,23 +455,33 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
             else:
                 seen[key] = s
                 kept.append((s, a))
-        axes = [a for _, a in kept]
-        base = base_request(f"../{deck_rel}", cfg["profile"], period, tol, pmax_mw, run, supply_current, osdi_dir, timeout_s, tmax)
-        base_path = os.path.join(out, "base", f"{tag}.base.request.json")
-        gridspec.write_request(base, base_path)
-        if reduced:
-            req = gridspec.build_request(base, {"units": reduced_units(corner_path, axes, sections)})
-        else:
-            req = gridspec.build_request(base, corner_set, {a: [row[a] for row in axes] for a in AXES},
-                                         sections=sections or None)
-        req_path = os.path.join(out, "requests", f"{tag}.request.json")
-        gridspec.write_request(gridspec.rebase_netlist(req, os.path.dirname(base_path), req_path), req_path)
-        manifest["requests"].append({
-            "tag": tag, "freq_hz": freq, "period_s": period,
-            "window": {"j_end": window_end(period, run), "samples": cfg["profile"] == "samples"},
-            "states": [{"name": s, "ic": a, "ref_ns": enable_ref_ns(a)} for s, a in kept],
-            "state_aliases": aliases,
-        })
+        # The measurement cards are shared by every state of a request, and
+        # their edge indices and voltage windows count from the input clock's
+        # first edge, so states that start the clock at different times (5d)
+        # are separate requests, each windowed on its own clock.
+        groups = {}
+        for s, a in kept:
+            groups.setdefault(clock_start_s(a), []).append((s, a))
+        for tclk_s, members in groups.items():
+            rtag = tag if tclk_s == 0 else f"{tag}c{int(round(tclk_s * 1e9))}"
+            axes = [a for _, a in members]
+            base = base_request(f"../{deck_rel}", cfg["profile"], period, tol, pmax_mw, run, supply_current, osdi_dir,
+                                timeout_s, tmax, tclk_s)
+            base_path = os.path.join(out, "base", f"{rtag}.base.request.json")
+            gridspec.write_request(base, base_path)
+            if reduced:
+                req = gridspec.build_request(base, {"units": reduced_units(corner_path, axes, sections)})
+            else:
+                req = gridspec.build_request(base, corner_set, {a: [row[a] for row in axes] for a in AXES},
+                                             sections=sections or None)
+            req_path = os.path.join(out, "requests", f"{rtag}.request.json")
+            gridspec.write_request(gridspec.rebase_netlist(req, os.path.dirname(base_path), req_path), req_path)
+            manifest["requests"].append({
+                "tag": rtag, "freq_hz": freq, "period_s": period, "clock_start_s": tclk_s,
+                "window": {"j_end": window_end(period, run, tclk_s), "samples": cfg["profile"] == "samples"},
+                "states": [{"name": s, "ic": a, "ref_ns": enable_ref_ns(a)} for s, a in members],
+                "state_aliases": aliases,
+            })
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=2)
         fh.write("\n")
@@ -626,6 +652,30 @@ def corner_table(profile, corners):
     return out
 
 
+def optional_absence_only(env, optional_names):
+    """True when a `pass_partial` rollup is explained solely by absent optional
+    measurements: no errored or inconclusive corner, every corner itself a
+    graded pass or fail, and every measurement that is neither a pass nor a fail
+    one of the declared-optional edge cards (a tap with no edge in its window).
+    At least one such absence must exist, so a partial result nothing explains
+    stays a fault, as does an absent required figure."""
+    if env.get("errored") or env.get("inconclusive") or "error" in env:
+        return False
+    absent = 0
+    for c in env.get("corners", []):
+        if c.get("status") not in ("pass", "fail"):
+            return False
+        for m in c.get("measurements", []):
+            if m.get("status") in ("pass", "fail", None):
+                if m.get("status") is None and m.get("value") is None:
+                    return False
+                continue
+            if m.get("name") not in optional_names:
+                return False
+            absent += 1
+    return absent > 0
+
+
 def grade(bench_dir, out):
     """Grade the run saved in `out` by its manifest and envelopes alone: the
     bench named in the record heading and the rows that get a verdict are the
@@ -658,12 +708,22 @@ def grade(bench_dir, out):
         # "fail" is klt's graded-result token -- a corner missed its limit --
         # so its status line must not screen as a harness fault; the token or
         # the failed count below drives the row verdict instead.
-        # "inconclusive" and "pass_partial" are also results to klt, but here
-        # they stay faults: #74 owns whether they become row verdicts.
+        # "pass_partial" is a result too when the declared-optional tap
+        # measurements are the only thing absent (a DUT whose taps carry no
+        # edge reads perr=absent: row 8 fails, it is not a harness fault); any
+        # other partial result, and "inconclusive", stay faults: #74 owns
+        # whether they become row verdicts.
         # A warning or info diagnostic -- ngspice recovering an operating
         # point by source stepping, an optional measurement that was absent --
         # is quoted as a notice, never a fault (evidence.NOTICE_SEVERITY).
-        problems += evidence.basic_problems(os.path.basename(path), env, result_status=("fail",),
+        results = ("fail",)
+        if env.get("status") == "pass_partial":
+            rpath = os.path.join(out, "requests", f"{req['tag']}.request.json")
+            opt = ({m["name"] for m in evidence.load(rpath)["measurements"] if m.get("optional")}
+                   if os.path.isfile(rpath) else set())
+            if optional_absence_only(env, opt):
+                results = ("fail", "pass_partial")
+        problems += evidence.basic_problems(os.path.basename(path), env, result_status=results,
                                             notice_severity=evidence.NOTICE_SEVERITY)
         if "error" in env:
             continue
@@ -719,7 +779,7 @@ def grade(bench_dir, out):
     lines += [f"- spec rows: {', '.join(str(r) for r in manifest['rows'])}; profile `{manifest['profile']}`; "
               f"tolerance {tol:g} of T; f0 {manifest['f0_hz']:.6g} Hz; DUT `{manifest['dut']}`",
               f"- run {manifest['run_s']:.6g} s (2 x the column lock-time limit); window: the 64 input cycles ending {TAIL_CYCLES} cycles before the end of the run (edge indices, rising edges at Vdd/2 of each corner's own supply)",
-              f"- corners per start state: {manifest['corners_per_state']}"
+              f"- corners per start state: {manifest_corners(manifest)}"
               + (f"; per-unit simulator bound {manifest['timeout_s']:g} s" if manifest.get("timeout_s") else "")
               + (f"; transient max step {manifest['tmax_s'] * 1e12:g} ps" if manifest.get("tmax_s") else ""), ""]
     if manifest.get("dut_netlists"):
@@ -859,6 +919,17 @@ def process_sections(entry):
     return out
 
 
+def manifest_corners(manifest):
+    """Corners per start state of a built bench. A manifest written before the
+    builder recorded `corners_per_state` (base revision cd26222) is the full
+    grid of sim/corners.json, so it is derived the way that builder counted."""
+    n = manifest.get("corners_per_state")
+    if n is not None:
+        return n
+    corners = gridspec.load_corners(os.path.join(SIM, "corners.json"))
+    return len(corners["process"]) * len(corners["temperature_c"]) * len(corners["supply_v"]["Vdd"])
+
+
 def check(out):
     """Structural check of a built bench (no simulator): every request is the
     manifest's corner count crossed with its start states, every process
@@ -866,7 +937,7 @@ def check(out):
     names are unique, the start-state axes are all present, and a DUT with a
     per-unit bound carries it with the batch split it needs."""
     manifest = evidence.load(os.path.join(out, "manifest.json"))
-    n_corners = manifest["corners_per_state"]
+    n_corners = manifest_corners(manifest)
     n_vdd = len(gridspec.load_corners(os.path.join(SIM, "corners.json"))["supply_v"]["Vdd"])
     extra = [(e["lib"], e["section"]) for e in manifest.get("sections") or []]
     timeout_s = manifest.get("timeout_s")
@@ -914,7 +985,7 @@ def units(out):
     A DUT with a bound runs one fleet job per unit, so the count is also the
     number of jobs a full run launches."""
     manifest = evidence.load(os.path.join(out, "manifest.json"))
-    return manifest["corners_per_state"] * sum(len(r["states"]) for r in manifest["requests"]), manifest.get("timeout_s")
+    return manifest_corners(manifest) * sum(len(r["states"]) for r in manifest["requests"]), manifest.get("timeout_s")
 
 
 def spec_rows(path=None):
