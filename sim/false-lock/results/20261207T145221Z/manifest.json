@@ -1,0 +1,66 @@
+{
+  "bench": "false-lock",
+  "rows": [
+    1,
+    2,
+    8,
+    12
+  ],
+  "profile": "predicate",
+  "f0_hz": 1000000000.0,
+  "run_s": 2e-06,
+  "tol": 0.02,
+  "dut": "dll_top",
+  "stand_in": false,
+  "supply_current": true,
+  "corners_per_state": 3,
+  "reduced_set": true,
+  "sections": [
+    {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+    },
+    {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+    }
+  ],
+  "timeout_s": 3000,
+  "tmax_s": 2e-11,
+  "dut_note": "the item-1 netlist `design/netlist/dll_top.spice` behind its bench wrapper `sim/dut/dll_top_bench.spice`; `VBP` comes from an ideal source at VDD - VCTRL because no cell of the design generates it (design/NOTES.md)",
+  "dut_netlists": [
+    {
+      "file": "design/netlist/dll_top.spice",
+      "sha256": "21b15ab7f263664ab04c35428793ce488d81fe5e1493c09af718219375845b43"
+    },
+    {
+      "file": "sim/dut/dll_top_bench.spice",
+      "sha256": "cac4d4e325090ebce93ab033e1f7b1ca48de32c995c84de4d65a6407c8d285e2"
+    }
+  ],
+  "requests": [
+    {
+      "tag": "f100",
+      "freq_hz": 1000000000.0,
+      "period_s": 1e-09,
+      "window": {
+        "j_end": 1997,
+        "samples": false
+      },
+      "states": [
+        {
+          "name": "s5b_enable_while_running",
+          "ic": {
+            "vic": -1.0,
+            "vton": 200.0,
+            "vtdis": 100000,
+            "vtre": 100000,
+            "vtclk": -1.0
+          },
+          "ref_ns": 200.0
+        }
+      ],
+      "state_aliases": {}
+    }
+  ]
+}

@@ -617,5 +617,19 @@ measured.** Reduced corner set, one start state: not a graded result.
   line under a real `VBP` generator. The mean supply current over the last 64
   cycles was 1.52 mA (tt, held in reset), 1.55 mA (ss) and 2.46 mA (ff,
   cycling): the loop was never locked, so none of it is a row-10 figure.
+- **2026-12-07, the row benches run this netlist (#28).** Each of the four
+  DLL row benches (`sim/phase`, `lock-time`, `false-lock`, `power`) drove it
+  through `sim/dut/dll_top_bench.spice` for the full 2 us of the spec's graded
+  run from one start state (enable asserted at 200 ns while the clock runs) at
+  the three reduced corners:
+  `sim/{phase,lock-time,false-lock,power}/results/20261207T145221Z/`.
+  **Simulated, never measured; reduced set, one start state: not a graded
+  result.** No corner locked in 2 us. tt: VCTRL held at 1.1987 V throughout
+  and tap N at 743 ps after REF, RST never releasing. ss: VCTRL at 0.717 V at
+  the end, tap N drifting from 1153 to 1313 ps. ff: VCTRL cycling between
+  0.61 and 1.33 V, tap N between 509 and 749 ps, the resets above repeating.
+  LOCK read low at every sample. Supply power over the last 64 cycles 1.83,
+  1.72 and 3.20 mW, none of it a row-10 figure (unlocked). Still unrun: the
+  other eight start states, the 45-corner set, the other columns.
 - The supervisor on `main` was simulated. PR #211's `dffr_fast` sampler (tt
   bracket (40, 60] ps) was not.

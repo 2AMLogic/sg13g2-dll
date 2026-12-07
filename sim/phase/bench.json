@@ -11,5 +11,8 @@
   ],
   "start_states": [
     "s1_min_rail"
+  ],
+  "reduced_states": [
+    "s5b_enable_while_running"
   ]
 }

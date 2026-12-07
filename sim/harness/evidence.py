@@ -37,23 +37,53 @@ def kind(env, ic_source=None):
     return "corners"
 
 
-def basic_problems(name, env, *, result_status=()):
+#: Diagnostic severities that are the simulator narrating a completed solve
+#: rather than a harness fault: ngspice recovering an operating point by
+#: source stepping, an optional measurement that was legitimately absent.
+#: A diagnostic of any other severity, or none, is a fault.
+NOTICE_SEVERITY = ("warning", "info")
+
+
+def corner_diagnostics(env, notice_severity=()):
+    """(faults, notices) over every corner diagnostic of an envelope, each
+    formatted with its corner id. A corner the simulator could not run reads
+    the same on both lists: an errored corner is a fault whatever its
+    diagnostics say, and that count is the caller's to read."""
+    faults, notices = [], []
+    for c in env.get("corners", []):
+        for d in c.get("diagnostics", []):
+            line = f"{c['corner_id']}: [{d.get('code')}] {d.get('message')}"
+            if d.get("recovered_via"):
+                line += f" (recovered via {d['recovered_via']})"
+            (notices if d.get("severity") in notice_severity else faults).append(line)
+    return faults, notices
+
+
+def basic_problems(name, env, *, result_status=(), notice_severity=()):
     """Envelope-level problems: error, non-pass status, diagnostics.
 
     `result_status` names rollup statuses that are a graded result rather than
     a problem -- `("fail",)` marks a corner that missed its limit, not a
     harness fault -- so their status line never enters the list. Default none:
     every caller that does not pass it screens exactly as before.
+    `notice_severity` names diagnostic severities that are not problems (see
+    NOTICE_SEVERITY); those diagnostics are left for `diagnostic_notices`.
     """
     if "error" in env:
         return [f"{name}: {env['error'].get('code')}: {env['error'].get('message')}"]
     out = []
     if env.get("status") != "pass" and env.get("status") not in result_status:
         out.append(f"{name}: status={env.get('status')} passed={env.get('passed')}/{env.get('corner_count')}")
-    for c in env.get("corners", []):
-        for d in c.get("diagnostics", []):
-            out.append(f"{name} {c['corner_id']}: [{d.get('code')}] {str(d.get('message'))[:120]}")
+    faults, _ = corner_diagnostics(env, notice_severity)
+    out += [f"{name} {line[:160]}" for line in faults]
     return out
+
+
+def diagnostic_notices(name, env, notice_severity=NOTICE_SEVERITY):
+    """The diagnostics `basic_problems` set aside under `notice_severity`,
+    prefixed with `name`, for a record to quote beside the verdict."""
+    _, notices = corner_diagnostics(env, notice_severity)
+    return [f"{name} {line}" for line in notices]
 
 
 def tag_of(path):
@@ -241,6 +271,20 @@ def corners_of(env):
     return ", ".join(groups) if groups else "corner not recorded"
 
 
+def remote_facts(remote):
+    """What a record keeps of an envelope's `environment.remote`: the job id,
+    instance and lifecycle of a one-job run, or, for a sharded run (klt
+    `fleet[]`, one block per job, `null` for a lost shard), its `job_ids`
+    roll-up and the instance types and lifecycles its shards reported."""
+    remote = remote or {}
+    if remote.get("fleet") is None and remote.get("job_ids") is None:
+        return {k: remote.get(k) for k in ("job_id", "instance_type", "ami_id", "lifecycle")}
+    fleet = [f for f in remote.get("fleet") or [] if f]
+    return {"job_ids": list(remote.get("job_ids") or [f.get("job_id") for f in fleet]),
+            "instance_types": sorted({str(f["instance_type"]) for f in fleet if f.get("instance_type")}),
+            "lifecycles": sorted({str(f["lifecycle"]) for f in fleet if f.get("lifecycle")})}
+
+
 def environment_lines(envs):
     """Engine, engine host, backend and batch jobs as the envelopes recorded them.
 
@@ -253,8 +297,7 @@ def environment_lines(envs):
                       for v in envs.values() if v.get("engine")})
     hosts = sorted({str(v["engine_host"]) for v in envs.values() if v.get("engine_host")})
     backends = sorted({str(b) for b in map(backend_of, envs.values()) if b})
-    remote = {t: {k: (v.get("remote") or {}).get(k) for k in ("job_id", "instance_type", "ami_id", "lifecycle")}
-              for t, v in envs.items() if v.get("remote")}
+    remote = {t: remote_facts(v["remote"]) for t, v in envs.items() if v.get("remote")}
     lines = [
         f"- ngspice (as run): {', '.join(engines) or 'unrecorded'}"
         + (f"; engine host: {', '.join(hosts)}" if hosts else ""),

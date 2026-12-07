@@ -229,12 +229,25 @@ def monte_carlo_block(n, seed, vary, seed_scope=None, k_sigma=None):
     return block
 
 
-def build_request(base, corners=None, ic=None, mc=None, lib_section=None):
+def process_bundle(section, extra):
+    """One `corners.process` entry for `section`: the bare section name, or a
+    bundle object carrying `extra` beside it (each a {lib, section} object
+    naming its own library). A netlist with resistors and capacitors needs
+    their corner sections beside the MOS one, and `sim/corners.json`'s
+    process axis is MOS-only."""
+    if not extra:
+        return section
+    return {"name": section, "sections": [section, *copy.deepcopy(extra)]}
+
+
+def build_request(base, corners=None, ic=None, mc=None, lib_section=None, sections=None):
     """Return a new request dict: `base` plus the requested axes.
 
     The base owns netlist/models/analysis/measurements; it must not declare
     `corners` or `monte_carlo` (the harness owns those axes). `lib_section`
     optionally replaces the process corners with a fixed section list.
+    `sections` turns every process corner into a bundle carrying those extra
+    model sections (see process_bundle); an empty list leaves them bare.
     """
     for key in ("corners", "monte_carlo"):
         if key in base:
@@ -245,6 +258,10 @@ def build_request(base, corners=None, ic=None, mc=None, lib_section=None):
         grid.update(copy.deepcopy(corners))
     if lib_section is not None:
         grid["process"] = [lib_section] if isinstance(lib_section, str) else lib_section
+    if sections and grid.get("process"):
+        if any(not isinstance(p, str) for p in grid["process"]):
+            raise GridError("corners.process already holds bundles; `sections` applies to bare section names")
+        grid["process"] = [process_bundle(p, sections) for p in grid["process"]]
     if ic is not None:
         if "units" in grid:
             raise GridError("a start-state axis cannot cross a `units` corner list")

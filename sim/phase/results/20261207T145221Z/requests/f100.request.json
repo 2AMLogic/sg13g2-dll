@@ -1,0 +1,4213 @@
+{
+  "_comment": [
+    "DLL row bench base request (issue #28), written by sim/harness/dllbench.py.",
+    "Limits are the spec's target-column pass windows; a stand-in DUT result is a result about the stand-in only. Simulated, never measured."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/tb_f100.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "5e-12 2e-06 0 2e-11"
+  },
+  "measurements": [
+    {
+      "name": "d8_01",
+      "spice": ".meas tran d8_01 trig v(inn) val=0.5 rise=1934 targ v(tn8) val=0.5 rise=1934",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_02",
+      "spice": ".meas tran d8_02 trig v(inn) val=0.5 rise=1935 targ v(tn8) val=0.5 rise=1935",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_03",
+      "spice": ".meas tran d8_03 trig v(inn) val=0.5 rise=1936 targ v(tn8) val=0.5 rise=1936",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_04",
+      "spice": ".meas tran d8_04 trig v(inn) val=0.5 rise=1937 targ v(tn8) val=0.5 rise=1937",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_05",
+      "spice": ".meas tran d8_05 trig v(inn) val=0.5 rise=1938 targ v(tn8) val=0.5 rise=1938",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_06",
+      "spice": ".meas tran d8_06 trig v(inn) val=0.5 rise=1939 targ v(tn8) val=0.5 rise=1939",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_07",
+      "spice": ".meas tran d8_07 trig v(inn) val=0.5 rise=1940 targ v(tn8) val=0.5 rise=1940",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_08",
+      "spice": ".meas tran d8_08 trig v(inn) val=0.5 rise=1941 targ v(tn8) val=0.5 rise=1941",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_09",
+      "spice": ".meas tran d8_09 trig v(inn) val=0.5 rise=1942 targ v(tn8) val=0.5 rise=1942",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_10",
+      "spice": ".meas tran d8_10 trig v(inn) val=0.5 rise=1943 targ v(tn8) val=0.5 rise=1943",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_11",
+      "spice": ".meas tran d8_11 trig v(inn) val=0.5 rise=1944 targ v(tn8) val=0.5 rise=1944",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_12",
+      "spice": ".meas tran d8_12 trig v(inn) val=0.5 rise=1945 targ v(tn8) val=0.5 rise=1945",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_13",
+      "spice": ".meas tran d8_13 trig v(inn) val=0.5 rise=1946 targ v(tn8) val=0.5 rise=1946",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_14",
+      "spice": ".meas tran d8_14 trig v(inn) val=0.5 rise=1947 targ v(tn8) val=0.5 rise=1947",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_15",
+      "spice": ".meas tran d8_15 trig v(inn) val=0.5 rise=1948 targ v(tn8) val=0.5 rise=1948",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_16",
+      "spice": ".meas tran d8_16 trig v(inn) val=0.5 rise=1949 targ v(tn8) val=0.5 rise=1949",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_17",
+      "spice": ".meas tran d8_17 trig v(inn) val=0.5 rise=1950 targ v(tn8) val=0.5 rise=1950",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_18",
+      "spice": ".meas tran d8_18 trig v(inn) val=0.5 rise=1951 targ v(tn8) val=0.5 rise=1951",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_19",
+      "spice": ".meas tran d8_19 trig v(inn) val=0.5 rise=1952 targ v(tn8) val=0.5 rise=1952",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_20",
+      "spice": ".meas tran d8_20 trig v(inn) val=0.5 rise=1953 targ v(tn8) val=0.5 rise=1953",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_21",
+      "spice": ".meas tran d8_21 trig v(inn) val=0.5 rise=1954 targ v(tn8) val=0.5 rise=1954",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_22",
+      "spice": ".meas tran d8_22 trig v(inn) val=0.5 rise=1955 targ v(tn8) val=0.5 rise=1955",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_23",
+      "spice": ".meas tran d8_23 trig v(inn) val=0.5 rise=1956 targ v(tn8) val=0.5 rise=1956",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_24",
+      "spice": ".meas tran d8_24 trig v(inn) val=0.5 rise=1957 targ v(tn8) val=0.5 rise=1957",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_25",
+      "spice": ".meas tran d8_25 trig v(inn) val=0.5 rise=1958 targ v(tn8) val=0.5 rise=1958",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_26",
+      "spice": ".meas tran d8_26 trig v(inn) val=0.5 rise=1959 targ v(tn8) val=0.5 rise=1959",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_27",
+      "spice": ".meas tran d8_27 trig v(inn) val=0.5 rise=1960 targ v(tn8) val=0.5 rise=1960",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_28",
+      "spice": ".meas tran d8_28 trig v(inn) val=0.5 rise=1961 targ v(tn8) val=0.5 rise=1961",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_29",
+      "spice": ".meas tran d8_29 trig v(inn) val=0.5 rise=1962 targ v(tn8) val=0.5 rise=1962",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_30",
+      "spice": ".meas tran d8_30 trig v(inn) val=0.5 rise=1963 targ v(tn8) val=0.5 rise=1963",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_31",
+      "spice": ".meas tran d8_31 trig v(inn) val=0.5 rise=1964 targ v(tn8) val=0.5 rise=1964",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_32",
+      "spice": ".meas tran d8_32 trig v(inn) val=0.5 rise=1965 targ v(tn8) val=0.5 rise=1965",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_33",
+      "spice": ".meas tran d8_33 trig v(inn) val=0.5 rise=1966 targ v(tn8) val=0.5 rise=1966",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_34",
+      "spice": ".meas tran d8_34 trig v(inn) val=0.5 rise=1967 targ v(tn8) val=0.5 rise=1967",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_35",
+      "spice": ".meas tran d8_35 trig v(inn) val=0.5 rise=1968 targ v(tn8) val=0.5 rise=1968",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_36",
+      "spice": ".meas tran d8_36 trig v(inn) val=0.5 rise=1969 targ v(tn8) val=0.5 rise=1969",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_37",
+      "spice": ".meas tran d8_37 trig v(inn) val=0.5 rise=1970 targ v(tn8) val=0.5 rise=1970",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_38",
+      "spice": ".meas tran d8_38 trig v(inn) val=0.5 rise=1971 targ v(tn8) val=0.5 rise=1971",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_39",
+      "spice": ".meas tran d8_39 trig v(inn) val=0.5 rise=1972 targ v(tn8) val=0.5 rise=1972",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_40",
+      "spice": ".meas tran d8_40 trig v(inn) val=0.5 rise=1973 targ v(tn8) val=0.5 rise=1973",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_41",
+      "spice": ".meas tran d8_41 trig v(inn) val=0.5 rise=1974 targ v(tn8) val=0.5 rise=1974",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_42",
+      "spice": ".meas tran d8_42 trig v(inn) val=0.5 rise=1975 targ v(tn8) val=0.5 rise=1975",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_43",
+      "spice": ".meas tran d8_43 trig v(inn) val=0.5 rise=1976 targ v(tn8) val=0.5 rise=1976",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_44",
+      "spice": ".meas tran d8_44 trig v(inn) val=0.5 rise=1977 targ v(tn8) val=0.5 rise=1977",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_45",
+      "spice": ".meas tran d8_45 trig v(inn) val=0.5 rise=1978 targ v(tn8) val=0.5 rise=1978",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_46",
+      "spice": ".meas tran d8_46 trig v(inn) val=0.5 rise=1979 targ v(tn8) val=0.5 rise=1979",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_47",
+      "spice": ".meas tran d8_47 trig v(inn) val=0.5 rise=1980 targ v(tn8) val=0.5 rise=1980",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_48",
+      "spice": ".meas tran d8_48 trig v(inn) val=0.5 rise=1981 targ v(tn8) val=0.5 rise=1981",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_49",
+      "spice": ".meas tran d8_49 trig v(inn) val=0.5 rise=1982 targ v(tn8) val=0.5 rise=1982",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_50",
+      "spice": ".meas tran d8_50 trig v(inn) val=0.5 rise=1983 targ v(tn8) val=0.5 rise=1983",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_51",
+      "spice": ".meas tran d8_51 trig v(inn) val=0.5 rise=1984 targ v(tn8) val=0.5 rise=1984",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_52",
+      "spice": ".meas tran d8_52 trig v(inn) val=0.5 rise=1985 targ v(tn8) val=0.5 rise=1985",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_53",
+      "spice": ".meas tran d8_53 trig v(inn) val=0.5 rise=1986 targ v(tn8) val=0.5 rise=1986",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_54",
+      "spice": ".meas tran d8_54 trig v(inn) val=0.5 rise=1987 targ v(tn8) val=0.5 rise=1987",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_55",
+      "spice": ".meas tran d8_55 trig v(inn) val=0.5 rise=1988 targ v(tn8) val=0.5 rise=1988",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_56",
+      "spice": ".meas tran d8_56 trig v(inn) val=0.5 rise=1989 targ v(tn8) val=0.5 rise=1989",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_57",
+      "spice": ".meas tran d8_57 trig v(inn) val=0.5 rise=1990 targ v(tn8) val=0.5 rise=1990",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_58",
+      "spice": ".meas tran d8_58 trig v(inn) val=0.5 rise=1991 targ v(tn8) val=0.5 rise=1991",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_59",
+      "spice": ".meas tran d8_59 trig v(inn) val=0.5 rise=1992 targ v(tn8) val=0.5 rise=1992",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_60",
+      "spice": ".meas tran d8_60 trig v(inn) val=0.5 rise=1993 targ v(tn8) val=0.5 rise=1993",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_61",
+      "spice": ".meas tran d8_61 trig v(inn) val=0.5 rise=1994 targ v(tn8) val=0.5 rise=1994",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_62",
+      "spice": ".meas tran d8_62 trig v(inn) val=0.5 rise=1995 targ v(tn8) val=0.5 rise=1995",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_63",
+      "spice": ".meas tran d8_63 trig v(inn) val=0.5 rise=1996 targ v(tn8) val=0.5 rise=1996",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_64",
+      "spice": ".meas tran d8_64 trig v(inn) val=0.5 rise=1997 targ v(tn8) val=0.5 rise=1997",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_01",
+      "spice": ".meas tran c_01 param='abs(d8_01-1e-09)'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_02",
+      "spice": ".meas tran c_02 param='max(c_01,abs(d8_02-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_03",
+      "spice": ".meas tran c_03 param='max(c_02,abs(d8_03-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_04",
+      "spice": ".meas tran c_04 param='max(c_03,abs(d8_04-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_05",
+      "spice": ".meas tran c_05 param='max(c_04,abs(d8_05-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_06",
+      "spice": ".meas tran c_06 param='max(c_05,abs(d8_06-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_07",
+      "spice": ".meas tran c_07 param='max(c_06,abs(d8_07-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_08",
+      "spice": ".meas tran c_08 param='max(c_07,abs(d8_08-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_09",
+      "spice": ".meas tran c_09 param='max(c_08,abs(d8_09-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_10",
+      "spice": ".meas tran c_10 param='max(c_09,abs(d8_10-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_11",
+      "spice": ".meas tran c_11 param='max(c_10,abs(d8_11-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_12",
+      "spice": ".meas tran c_12 param='max(c_11,abs(d8_12-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_13",
+      "spice": ".meas tran c_13 param='max(c_12,abs(d8_13-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_14",
+      "spice": ".meas tran c_14 param='max(c_13,abs(d8_14-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_15",
+      "spice": ".meas tran c_15 param='max(c_14,abs(d8_15-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_16",
+      "spice": ".meas tran c_16 param='max(c_15,abs(d8_16-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_17",
+      "spice": ".meas tran c_17 param='max(c_16,abs(d8_17-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_18",
+      "spice": ".meas tran c_18 param='max(c_17,abs(d8_18-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_19",
+      "spice": ".meas tran c_19 param='max(c_18,abs(d8_19-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_20",
+      "spice": ".meas tran c_20 param='max(c_19,abs(d8_20-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_21",
+      "spice": ".meas tran c_21 param='max(c_20,abs(d8_21-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_22",
+      "spice": ".meas tran c_22 param='max(c_21,abs(d8_22-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_23",
+      "spice": ".meas tran c_23 param='max(c_22,abs(d8_23-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_24",
+      "spice": ".meas tran c_24 param='max(c_23,abs(d8_24-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_25",
+      "spice": ".meas tran c_25 param='max(c_24,abs(d8_25-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_26",
+      "spice": ".meas tran c_26 param='max(c_25,abs(d8_26-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_27",
+      "spice": ".meas tran c_27 param='max(c_26,abs(d8_27-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_28",
+      "spice": ".meas tran c_28 param='max(c_27,abs(d8_28-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_29",
+      "spice": ".meas tran c_29 param='max(c_28,abs(d8_29-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_30",
+      "spice": ".meas tran c_30 param='max(c_29,abs(d8_30-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_31",
+      "spice": ".meas tran c_31 param='max(c_30,abs(d8_31-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_32",
+      "spice": ".meas tran c_32 param='max(c_31,abs(d8_32-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_33",
+      "spice": ".meas tran c_33 param='max(c_32,abs(d8_33-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_34",
+      "spice": ".meas tran c_34 param='max(c_33,abs(d8_34-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_35",
+      "spice": ".meas tran c_35 param='max(c_34,abs(d8_35-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_36",
+      "spice": ".meas tran c_36 param='max(c_35,abs(d8_36-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_37",
+      "spice": ".meas tran c_37 param='max(c_36,abs(d8_37-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_38",
+      "spice": ".meas tran c_38 param='max(c_37,abs(d8_38-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_39",
+      "spice": ".meas tran c_39 param='max(c_38,abs(d8_39-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_40",
+      "spice": ".meas tran c_40 param='max(c_39,abs(d8_40-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_41",
+      "spice": ".meas tran c_41 param='max(c_40,abs(d8_41-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_42",
+      "spice": ".meas tran c_42 param='max(c_41,abs(d8_42-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_43",
+      "spice": ".meas tran c_43 param='max(c_42,abs(d8_43-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_44",
+      "spice": ".meas tran c_44 param='max(c_43,abs(d8_44-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_45",
+      "spice": ".meas tran c_45 param='max(c_44,abs(d8_45-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_46",
+      "spice": ".meas tran c_46 param='max(c_45,abs(d8_46-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_47",
+      "spice": ".meas tran c_47 param='max(c_46,abs(d8_47-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_48",
+      "spice": ".meas tran c_48 param='max(c_47,abs(d8_48-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_49",
+      "spice": ".meas tran c_49 param='max(c_48,abs(d8_49-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_50",
+      "spice": ".meas tran c_50 param='max(c_49,abs(d8_50-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_51",
+      "spice": ".meas tran c_51 param='max(c_50,abs(d8_51-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_52",
+      "spice": ".meas tran c_52 param='max(c_51,abs(d8_52-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_53",
+      "spice": ".meas tran c_53 param='max(c_52,abs(d8_53-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_54",
+      "spice": ".meas tran c_54 param='max(c_53,abs(d8_54-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_55",
+      "spice": ".meas tran c_55 param='max(c_54,abs(d8_55-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_56",
+      "spice": ".meas tran c_56 param='max(c_55,abs(d8_56-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_57",
+      "spice": ".meas tran c_57 param='max(c_56,abs(d8_57-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_58",
+      "spice": ".meas tran c_58 param='max(c_57,abs(d8_58-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_59",
+      "spice": ".meas tran c_59 param='max(c_58,abs(d8_59-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_60",
+      "spice": ".meas tran c_60 param='max(c_59,abs(d8_60-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_61",
+      "spice": ".meas tran c_61 param='max(c_60,abs(d8_61-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_62",
+      "spice": ".meas tran c_62 param='max(c_61,abs(d8_62-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_63",
+      "spice": ".meas tran c_63 param='max(c_62,abs(d8_63-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_64",
+      "spice": ".meas tran c_64 param='max(c_63,abs(d8_64-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "perr",
+      "spice": ".meas tran perr param='c_64/1e-09'",
+      "unit": "",
+      "optional": true,
+      "limits": {
+        "max": 0.02
+      }
+    },
+    {
+      "name": "vcmax",
+      "spice": ".meas tran vcmax max v(vc) from=1.933e-06 to=1.997e-06",
+      "unit": "V"
+    },
+    {
+      "name": "vcmin",
+      "spice": ".meas tran vcmin min v(vc) from=1.933e-06 to=1.997e-06",
+      "unit": "V"
+    },
+    {
+      "name": "vcpp",
+      "spice": ".meas tran vcpp param='vcmax-vcmin'",
+      "unit": "V",
+      "limits": {
+        "max": 0.005
+      }
+    },
+    {
+      "name": "rail_hi",
+      "spice": ".meas tran rail_hi min v(vrh) from=1.933e-06 to=1.997e-06",
+      "unit": "V",
+      "limits": {
+        "min": 0.05
+      }
+    },
+    {
+      "name": "rail_lo",
+      "spice": ".meas tran rail_lo min v(vc) from=1.933e-06 to=1.997e-06",
+      "unit": "V",
+      "limits": {
+        "min": 0.05
+      }
+    },
+    {
+      "name": "lock_end",
+      "spice": ".meas tran lock_end find v(lockn) at=1.997e-06",
+      "unit": ""
+    },
+    {
+      "name": "d0_01",
+      "spice": ".meas tran d0_01 trig v(inn) val=0.5 rise=1934 targ v(tn0) val=0.5 rise=1934",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_02",
+      "spice": ".meas tran d0_02 trig v(inn) val=0.5 rise=1935 targ v(tn0) val=0.5 rise=1935",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_03",
+      "spice": ".meas tran d0_03 trig v(inn) val=0.5 rise=1936 targ v(tn0) val=0.5 rise=1936",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_04",
+      "spice": ".meas tran d0_04 trig v(inn) val=0.5 rise=1937 targ v(tn0) val=0.5 rise=1937",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_05",
+      "spice": ".meas tran d0_05 trig v(inn) val=0.5 rise=1938 targ v(tn0) val=0.5 rise=1938",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_06",
+      "spice": ".meas tran d0_06 trig v(inn) val=0.5 rise=1939 targ v(tn0) val=0.5 rise=1939",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_07",
+      "spice": ".meas tran d0_07 trig v(inn) val=0.5 rise=1940 targ v(tn0) val=0.5 rise=1940",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_08",
+      "spice": ".meas tran d0_08 trig v(inn) val=0.5 rise=1941 targ v(tn0) val=0.5 rise=1941",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_09",
+      "spice": ".meas tran d0_09 trig v(inn) val=0.5 rise=1942 targ v(tn0) val=0.5 rise=1942",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_10",
+      "spice": ".meas tran d0_10 trig v(inn) val=0.5 rise=1943 targ v(tn0) val=0.5 rise=1943",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_11",
+      "spice": ".meas tran d0_11 trig v(inn) val=0.5 rise=1944 targ v(tn0) val=0.5 rise=1944",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_12",
+      "spice": ".meas tran d0_12 trig v(inn) val=0.5 rise=1945 targ v(tn0) val=0.5 rise=1945",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_13",
+      "spice": ".meas tran d0_13 trig v(inn) val=0.5 rise=1946 targ v(tn0) val=0.5 rise=1946",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_14",
+      "spice": ".meas tran d0_14 trig v(inn) val=0.5 rise=1947 targ v(tn0) val=0.5 rise=1947",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_15",
+      "spice": ".meas tran d0_15 trig v(inn) val=0.5 rise=1948 targ v(tn0) val=0.5 rise=1948",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_16",
+      "spice": ".meas tran d0_16 trig v(inn) val=0.5 rise=1949 targ v(tn0) val=0.5 rise=1949",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_17",
+      "spice": ".meas tran d0_17 trig v(inn) val=0.5 rise=1950 targ v(tn0) val=0.5 rise=1950",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_18",
+      "spice": ".meas tran d0_18 trig v(inn) val=0.5 rise=1951 targ v(tn0) val=0.5 rise=1951",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_19",
+      "spice": ".meas tran d0_19 trig v(inn) val=0.5 rise=1952 targ v(tn0) val=0.5 rise=1952",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_20",
+      "spice": ".meas tran d0_20 trig v(inn) val=0.5 rise=1953 targ v(tn0) val=0.5 rise=1953",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_21",
+      "spice": ".meas tran d0_21 trig v(inn) val=0.5 rise=1954 targ v(tn0) val=0.5 rise=1954",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_22",
+      "spice": ".meas tran d0_22 trig v(inn) val=0.5 rise=1955 targ v(tn0) val=0.5 rise=1955",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_23",
+      "spice": ".meas tran d0_23 trig v(inn) val=0.5 rise=1956 targ v(tn0) val=0.5 rise=1956",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_24",
+      "spice": ".meas tran d0_24 trig v(inn) val=0.5 rise=1957 targ v(tn0) val=0.5 rise=1957",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_25",
+      "spice": ".meas tran d0_25 trig v(inn) val=0.5 rise=1958 targ v(tn0) val=0.5 rise=1958",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_26",
+      "spice": ".meas tran d0_26 trig v(inn) val=0.5 rise=1959 targ v(tn0) val=0.5 rise=1959",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_27",
+      "spice": ".meas tran d0_27 trig v(inn) val=0.5 rise=1960 targ v(tn0) val=0.5 rise=1960",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_28",
+      "spice": ".meas tran d0_28 trig v(inn) val=0.5 rise=1961 targ v(tn0) val=0.5 rise=1961",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_29",
+      "spice": ".meas tran d0_29 trig v(inn) val=0.5 rise=1962 targ v(tn0) val=0.5 rise=1962",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_30",
+      "spice": ".meas tran d0_30 trig v(inn) val=0.5 rise=1963 targ v(tn0) val=0.5 rise=1963",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_31",
+      "spice": ".meas tran d0_31 trig v(inn) val=0.5 rise=1964 targ v(tn0) val=0.5 rise=1964",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_32",
+      "spice": ".meas tran d0_32 trig v(inn) val=0.5 rise=1965 targ v(tn0) val=0.5 rise=1965",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_33",
+      "spice": ".meas tran d0_33 trig v(inn) val=0.5 rise=1966 targ v(tn0) val=0.5 rise=1966",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_34",
+      "spice": ".meas tran d0_34 trig v(inn) val=0.5 rise=1967 targ v(tn0) val=0.5 rise=1967",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_35",
+      "spice": ".meas tran d0_35 trig v(inn) val=0.5 rise=1968 targ v(tn0) val=0.5 rise=1968",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_36",
+      "spice": ".meas tran d0_36 trig v(inn) val=0.5 rise=1969 targ v(tn0) val=0.5 rise=1969",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_37",
+      "spice": ".meas tran d0_37 trig v(inn) val=0.5 rise=1970 targ v(tn0) val=0.5 rise=1970",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_38",
+      "spice": ".meas tran d0_38 trig v(inn) val=0.5 rise=1971 targ v(tn0) val=0.5 rise=1971",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_39",
+      "spice": ".meas tran d0_39 trig v(inn) val=0.5 rise=1972 targ v(tn0) val=0.5 rise=1972",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_40",
+      "spice": ".meas tran d0_40 trig v(inn) val=0.5 rise=1973 targ v(tn0) val=0.5 rise=1973",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_41",
+      "spice": ".meas tran d0_41 trig v(inn) val=0.5 rise=1974 targ v(tn0) val=0.5 rise=1974",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_42",
+      "spice": ".meas tran d0_42 trig v(inn) val=0.5 rise=1975 targ v(tn0) val=0.5 rise=1975",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_43",
+      "spice": ".meas tran d0_43 trig v(inn) val=0.5 rise=1976 targ v(tn0) val=0.5 rise=1976",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_44",
+      "spice": ".meas tran d0_44 trig v(inn) val=0.5 rise=1977 targ v(tn0) val=0.5 rise=1977",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_45",
+      "spice": ".meas tran d0_45 trig v(inn) val=0.5 rise=1978 targ v(tn0) val=0.5 rise=1978",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_46",
+      "spice": ".meas tran d0_46 trig v(inn) val=0.5 rise=1979 targ v(tn0) val=0.5 rise=1979",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_47",
+      "spice": ".meas tran d0_47 trig v(inn) val=0.5 rise=1980 targ v(tn0) val=0.5 rise=1980",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_48",
+      "spice": ".meas tran d0_48 trig v(inn) val=0.5 rise=1981 targ v(tn0) val=0.5 rise=1981",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_49",
+      "spice": ".meas tran d0_49 trig v(inn) val=0.5 rise=1982 targ v(tn0) val=0.5 rise=1982",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_50",
+      "spice": ".meas tran d0_50 trig v(inn) val=0.5 rise=1983 targ v(tn0) val=0.5 rise=1983",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_51",
+      "spice": ".meas tran d0_51 trig v(inn) val=0.5 rise=1984 targ v(tn0) val=0.5 rise=1984",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_52",
+      "spice": ".meas tran d0_52 trig v(inn) val=0.5 rise=1985 targ v(tn0) val=0.5 rise=1985",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_53",
+      "spice": ".meas tran d0_53 trig v(inn) val=0.5 rise=1986 targ v(tn0) val=0.5 rise=1986",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_54",
+      "spice": ".meas tran d0_54 trig v(inn) val=0.5 rise=1987 targ v(tn0) val=0.5 rise=1987",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_55",
+      "spice": ".meas tran d0_55 trig v(inn) val=0.5 rise=1988 targ v(tn0) val=0.5 rise=1988",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_56",
+      "spice": ".meas tran d0_56 trig v(inn) val=0.5 rise=1989 targ v(tn0) val=0.5 rise=1989",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_57",
+      "spice": ".meas tran d0_57 trig v(inn) val=0.5 rise=1990 targ v(tn0) val=0.5 rise=1990",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_58",
+      "spice": ".meas tran d0_58 trig v(inn) val=0.5 rise=1991 targ v(tn0) val=0.5 rise=1991",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_59",
+      "spice": ".meas tran d0_59 trig v(inn) val=0.5 rise=1992 targ v(tn0) val=0.5 rise=1992",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_60",
+      "spice": ".meas tran d0_60 trig v(inn) val=0.5 rise=1993 targ v(tn0) val=0.5 rise=1993",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_61",
+      "spice": ".meas tran d0_61 trig v(inn) val=0.5 rise=1994 targ v(tn0) val=0.5 rise=1994",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_62",
+      "spice": ".meas tran d0_62 trig v(inn) val=0.5 rise=1995 targ v(tn0) val=0.5 rise=1995",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_63",
+      "spice": ".meas tran d0_63 trig v(inn) val=0.5 rise=1996 targ v(tn0) val=0.5 rise=1996",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d0_64",
+      "spice": ".meas tran d0_64 trig v(inn) val=0.5 rise=1997 targ v(tn0) val=0.5 rise=1997",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_01",
+      "spice": ".meas tran d1_01 trig v(inn) val=0.5 rise=1934 targ v(tn1) val=0.5 rise=1934",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_02",
+      "spice": ".meas tran d1_02 trig v(inn) val=0.5 rise=1935 targ v(tn1) val=0.5 rise=1935",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_03",
+      "spice": ".meas tran d1_03 trig v(inn) val=0.5 rise=1936 targ v(tn1) val=0.5 rise=1936",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_04",
+      "spice": ".meas tran d1_04 trig v(inn) val=0.5 rise=1937 targ v(tn1) val=0.5 rise=1937",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_05",
+      "spice": ".meas tran d1_05 trig v(inn) val=0.5 rise=1938 targ v(tn1) val=0.5 rise=1938",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_06",
+      "spice": ".meas tran d1_06 trig v(inn) val=0.5 rise=1939 targ v(tn1) val=0.5 rise=1939",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_07",
+      "spice": ".meas tran d1_07 trig v(inn) val=0.5 rise=1940 targ v(tn1) val=0.5 rise=1940",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_08",
+      "spice": ".meas tran d1_08 trig v(inn) val=0.5 rise=1941 targ v(tn1) val=0.5 rise=1941",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_09",
+      "spice": ".meas tran d1_09 trig v(inn) val=0.5 rise=1942 targ v(tn1) val=0.5 rise=1942",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_10",
+      "spice": ".meas tran d1_10 trig v(inn) val=0.5 rise=1943 targ v(tn1) val=0.5 rise=1943",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_11",
+      "spice": ".meas tran d1_11 trig v(inn) val=0.5 rise=1944 targ v(tn1) val=0.5 rise=1944",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_12",
+      "spice": ".meas tran d1_12 trig v(inn) val=0.5 rise=1945 targ v(tn1) val=0.5 rise=1945",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_13",
+      "spice": ".meas tran d1_13 trig v(inn) val=0.5 rise=1946 targ v(tn1) val=0.5 rise=1946",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_14",
+      "spice": ".meas tran d1_14 trig v(inn) val=0.5 rise=1947 targ v(tn1) val=0.5 rise=1947",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_15",
+      "spice": ".meas tran d1_15 trig v(inn) val=0.5 rise=1948 targ v(tn1) val=0.5 rise=1948",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_16",
+      "spice": ".meas tran d1_16 trig v(inn) val=0.5 rise=1949 targ v(tn1) val=0.5 rise=1949",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_17",
+      "spice": ".meas tran d1_17 trig v(inn) val=0.5 rise=1950 targ v(tn1) val=0.5 rise=1950",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_18",
+      "spice": ".meas tran d1_18 trig v(inn) val=0.5 rise=1951 targ v(tn1) val=0.5 rise=1951",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_19",
+      "spice": ".meas tran d1_19 trig v(inn) val=0.5 rise=1952 targ v(tn1) val=0.5 rise=1952",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_20",
+      "spice": ".meas tran d1_20 trig v(inn) val=0.5 rise=1953 targ v(tn1) val=0.5 rise=1953",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_21",
+      "spice": ".meas tran d1_21 trig v(inn) val=0.5 rise=1954 targ v(tn1) val=0.5 rise=1954",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_22",
+      "spice": ".meas tran d1_22 trig v(inn) val=0.5 rise=1955 targ v(tn1) val=0.5 rise=1955",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_23",
+      "spice": ".meas tran d1_23 trig v(inn) val=0.5 rise=1956 targ v(tn1) val=0.5 rise=1956",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_24",
+      "spice": ".meas tran d1_24 trig v(inn) val=0.5 rise=1957 targ v(tn1) val=0.5 rise=1957",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_25",
+      "spice": ".meas tran d1_25 trig v(inn) val=0.5 rise=1958 targ v(tn1) val=0.5 rise=1958",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_26",
+      "spice": ".meas tran d1_26 trig v(inn) val=0.5 rise=1959 targ v(tn1) val=0.5 rise=1959",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_27",
+      "spice": ".meas tran d1_27 trig v(inn) val=0.5 rise=1960 targ v(tn1) val=0.5 rise=1960",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_28",
+      "spice": ".meas tran d1_28 trig v(inn) val=0.5 rise=1961 targ v(tn1) val=0.5 rise=1961",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_29",
+      "spice": ".meas tran d1_29 trig v(inn) val=0.5 rise=1962 targ v(tn1) val=0.5 rise=1962",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_30",
+      "spice": ".meas tran d1_30 trig v(inn) val=0.5 rise=1963 targ v(tn1) val=0.5 rise=1963",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_31",
+      "spice": ".meas tran d1_31 trig v(inn) val=0.5 rise=1964 targ v(tn1) val=0.5 rise=1964",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_32",
+      "spice": ".meas tran d1_32 trig v(inn) val=0.5 rise=1965 targ v(tn1) val=0.5 rise=1965",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_33",
+      "spice": ".meas tran d1_33 trig v(inn) val=0.5 rise=1966 targ v(tn1) val=0.5 rise=1966",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_34",
+      "spice": ".meas tran d1_34 trig v(inn) val=0.5 rise=1967 targ v(tn1) val=0.5 rise=1967",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_35",
+      "spice": ".meas tran d1_35 trig v(inn) val=0.5 rise=1968 targ v(tn1) val=0.5 rise=1968",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_36",
+      "spice": ".meas tran d1_36 trig v(inn) val=0.5 rise=1969 targ v(tn1) val=0.5 rise=1969",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_37",
+      "spice": ".meas tran d1_37 trig v(inn) val=0.5 rise=1970 targ v(tn1) val=0.5 rise=1970",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_38",
+      "spice": ".meas tran d1_38 trig v(inn) val=0.5 rise=1971 targ v(tn1) val=0.5 rise=1971",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_39",
+      "spice": ".meas tran d1_39 trig v(inn) val=0.5 rise=1972 targ v(tn1) val=0.5 rise=1972",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_40",
+      "spice": ".meas tran d1_40 trig v(inn) val=0.5 rise=1973 targ v(tn1) val=0.5 rise=1973",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_41",
+      "spice": ".meas tran d1_41 trig v(inn) val=0.5 rise=1974 targ v(tn1) val=0.5 rise=1974",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_42",
+      "spice": ".meas tran d1_42 trig v(inn) val=0.5 rise=1975 targ v(tn1) val=0.5 rise=1975",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_43",
+      "spice": ".meas tran d1_43 trig v(inn) val=0.5 rise=1976 targ v(tn1) val=0.5 rise=1976",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_44",
+      "spice": ".meas tran d1_44 trig v(inn) val=0.5 rise=1977 targ v(tn1) val=0.5 rise=1977",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_45",
+      "spice": ".meas tran d1_45 trig v(inn) val=0.5 rise=1978 targ v(tn1) val=0.5 rise=1978",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_46",
+      "spice": ".meas tran d1_46 trig v(inn) val=0.5 rise=1979 targ v(tn1) val=0.5 rise=1979",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_47",
+      "spice": ".meas tran d1_47 trig v(inn) val=0.5 rise=1980 targ v(tn1) val=0.5 rise=1980",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_48",
+      "spice": ".meas tran d1_48 trig v(inn) val=0.5 rise=1981 targ v(tn1) val=0.5 rise=1981",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_49",
+      "spice": ".meas tran d1_49 trig v(inn) val=0.5 rise=1982 targ v(tn1) val=0.5 rise=1982",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_50",
+      "spice": ".meas tran d1_50 trig v(inn) val=0.5 rise=1983 targ v(tn1) val=0.5 rise=1983",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_51",
+      "spice": ".meas tran d1_51 trig v(inn) val=0.5 rise=1984 targ v(tn1) val=0.5 rise=1984",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_52",
+      "spice": ".meas tran d1_52 trig v(inn) val=0.5 rise=1985 targ v(tn1) val=0.5 rise=1985",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_53",
+      "spice": ".meas tran d1_53 trig v(inn) val=0.5 rise=1986 targ v(tn1) val=0.5 rise=1986",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_54",
+      "spice": ".meas tran d1_54 trig v(inn) val=0.5 rise=1987 targ v(tn1) val=0.5 rise=1987",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_55",
+      "spice": ".meas tran d1_55 trig v(inn) val=0.5 rise=1988 targ v(tn1) val=0.5 rise=1988",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_56",
+      "spice": ".meas tran d1_56 trig v(inn) val=0.5 rise=1989 targ v(tn1) val=0.5 rise=1989",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_57",
+      "spice": ".meas tran d1_57 trig v(inn) val=0.5 rise=1990 targ v(tn1) val=0.5 rise=1990",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_58",
+      "spice": ".meas tran d1_58 trig v(inn) val=0.5 rise=1991 targ v(tn1) val=0.5 rise=1991",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_59",
+      "spice": ".meas tran d1_59 trig v(inn) val=0.5 rise=1992 targ v(tn1) val=0.5 rise=1992",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_60",
+      "spice": ".meas tran d1_60 trig v(inn) val=0.5 rise=1993 targ v(tn1) val=0.5 rise=1993",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_61",
+      "spice": ".meas tran d1_61 trig v(inn) val=0.5 rise=1994 targ v(tn1) val=0.5 rise=1994",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_62",
+      "spice": ".meas tran d1_62 trig v(inn) val=0.5 rise=1995 targ v(tn1) val=0.5 rise=1995",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_63",
+      "spice": ".meas tran d1_63 trig v(inn) val=0.5 rise=1996 targ v(tn1) val=0.5 rise=1996",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d1_64",
+      "spice": ".meas tran d1_64 trig v(inn) val=0.5 rise=1997 targ v(tn1) val=0.5 rise=1997",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_01",
+      "spice": ".meas tran d2_01 trig v(inn) val=0.5 rise=1934 targ v(tn2) val=0.5 rise=1934",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_02",
+      "spice": ".meas tran d2_02 trig v(inn) val=0.5 rise=1935 targ v(tn2) val=0.5 rise=1935",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_03",
+      "spice": ".meas tran d2_03 trig v(inn) val=0.5 rise=1936 targ v(tn2) val=0.5 rise=1936",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_04",
+      "spice": ".meas tran d2_04 trig v(inn) val=0.5 rise=1937 targ v(tn2) val=0.5 rise=1937",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_05",
+      "spice": ".meas tran d2_05 trig v(inn) val=0.5 rise=1938 targ v(tn2) val=0.5 rise=1938",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_06",
+      "spice": ".meas tran d2_06 trig v(inn) val=0.5 rise=1939 targ v(tn2) val=0.5 rise=1939",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_07",
+      "spice": ".meas tran d2_07 trig v(inn) val=0.5 rise=1940 targ v(tn2) val=0.5 rise=1940",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_08",
+      "spice": ".meas tran d2_08 trig v(inn) val=0.5 rise=1941 targ v(tn2) val=0.5 rise=1941",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_09",
+      "spice": ".meas tran d2_09 trig v(inn) val=0.5 rise=1942 targ v(tn2) val=0.5 rise=1942",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_10",
+      "spice": ".meas tran d2_10 trig v(inn) val=0.5 rise=1943 targ v(tn2) val=0.5 rise=1943",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_11",
+      "spice": ".meas tran d2_11 trig v(inn) val=0.5 rise=1944 targ v(tn2) val=0.5 rise=1944",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_12",
+      "spice": ".meas tran d2_12 trig v(inn) val=0.5 rise=1945 targ v(tn2) val=0.5 rise=1945",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_13",
+      "spice": ".meas tran d2_13 trig v(inn) val=0.5 rise=1946 targ v(tn2) val=0.5 rise=1946",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_14",
+      "spice": ".meas tran d2_14 trig v(inn) val=0.5 rise=1947 targ v(tn2) val=0.5 rise=1947",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_15",
+      "spice": ".meas tran d2_15 trig v(inn) val=0.5 rise=1948 targ v(tn2) val=0.5 rise=1948",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_16",
+      "spice": ".meas tran d2_16 trig v(inn) val=0.5 rise=1949 targ v(tn2) val=0.5 rise=1949",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_17",
+      "spice": ".meas tran d2_17 trig v(inn) val=0.5 rise=1950 targ v(tn2) val=0.5 rise=1950",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_18",
+      "spice": ".meas tran d2_18 trig v(inn) val=0.5 rise=1951 targ v(tn2) val=0.5 rise=1951",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_19",
+      "spice": ".meas tran d2_19 trig v(inn) val=0.5 rise=1952 targ v(tn2) val=0.5 rise=1952",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_20",
+      "spice": ".meas tran d2_20 trig v(inn) val=0.5 rise=1953 targ v(tn2) val=0.5 rise=1953",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_21",
+      "spice": ".meas tran d2_21 trig v(inn) val=0.5 rise=1954 targ v(tn2) val=0.5 rise=1954",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_22",
+      "spice": ".meas tran d2_22 trig v(inn) val=0.5 rise=1955 targ v(tn2) val=0.5 rise=1955",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_23",
+      "spice": ".meas tran d2_23 trig v(inn) val=0.5 rise=1956 targ v(tn2) val=0.5 rise=1956",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_24",
+      "spice": ".meas tran d2_24 trig v(inn) val=0.5 rise=1957 targ v(tn2) val=0.5 rise=1957",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_25",
+      "spice": ".meas tran d2_25 trig v(inn) val=0.5 rise=1958 targ v(tn2) val=0.5 rise=1958",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_26",
+      "spice": ".meas tran d2_26 trig v(inn) val=0.5 rise=1959 targ v(tn2) val=0.5 rise=1959",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_27",
+      "spice": ".meas tran d2_27 trig v(inn) val=0.5 rise=1960 targ v(tn2) val=0.5 rise=1960",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_28",
+      "spice": ".meas tran d2_28 trig v(inn) val=0.5 rise=1961 targ v(tn2) val=0.5 rise=1961",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_29",
+      "spice": ".meas tran d2_29 trig v(inn) val=0.5 rise=1962 targ v(tn2) val=0.5 rise=1962",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_30",
+      "spice": ".meas tran d2_30 trig v(inn) val=0.5 rise=1963 targ v(tn2) val=0.5 rise=1963",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_31",
+      "spice": ".meas tran d2_31 trig v(inn) val=0.5 rise=1964 targ v(tn2) val=0.5 rise=1964",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_32",
+      "spice": ".meas tran d2_32 trig v(inn) val=0.5 rise=1965 targ v(tn2) val=0.5 rise=1965",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_33",
+      "spice": ".meas tran d2_33 trig v(inn) val=0.5 rise=1966 targ v(tn2) val=0.5 rise=1966",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_34",
+      "spice": ".meas tran d2_34 trig v(inn) val=0.5 rise=1967 targ v(tn2) val=0.5 rise=1967",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_35",
+      "spice": ".meas tran d2_35 trig v(inn) val=0.5 rise=1968 targ v(tn2) val=0.5 rise=1968",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_36",
+      "spice": ".meas tran d2_36 trig v(inn) val=0.5 rise=1969 targ v(tn2) val=0.5 rise=1969",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_37",
+      "spice": ".meas tran d2_37 trig v(inn) val=0.5 rise=1970 targ v(tn2) val=0.5 rise=1970",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_38",
+      "spice": ".meas tran d2_38 trig v(inn) val=0.5 rise=1971 targ v(tn2) val=0.5 rise=1971",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_39",
+      "spice": ".meas tran d2_39 trig v(inn) val=0.5 rise=1972 targ v(tn2) val=0.5 rise=1972",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_40",
+      "spice": ".meas tran d2_40 trig v(inn) val=0.5 rise=1973 targ v(tn2) val=0.5 rise=1973",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_41",
+      "spice": ".meas tran d2_41 trig v(inn) val=0.5 rise=1974 targ v(tn2) val=0.5 rise=1974",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_42",
+      "spice": ".meas tran d2_42 trig v(inn) val=0.5 rise=1975 targ v(tn2) val=0.5 rise=1975",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_43",
+      "spice": ".meas tran d2_43 trig v(inn) val=0.5 rise=1976 targ v(tn2) val=0.5 rise=1976",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_44",
+      "spice": ".meas tran d2_44 trig v(inn) val=0.5 rise=1977 targ v(tn2) val=0.5 rise=1977",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_45",
+      "spice": ".meas tran d2_45 trig v(inn) val=0.5 rise=1978 targ v(tn2) val=0.5 rise=1978",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_46",
+      "spice": ".meas tran d2_46 trig v(inn) val=0.5 rise=1979 targ v(tn2) val=0.5 rise=1979",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_47",
+      "spice": ".meas tran d2_47 trig v(inn) val=0.5 rise=1980 targ v(tn2) val=0.5 rise=1980",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_48",
+      "spice": ".meas tran d2_48 trig v(inn) val=0.5 rise=1981 targ v(tn2) val=0.5 rise=1981",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_49",
+      "spice": ".meas tran d2_49 trig v(inn) val=0.5 rise=1982 targ v(tn2) val=0.5 rise=1982",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_50",
+      "spice": ".meas tran d2_50 trig v(inn) val=0.5 rise=1983 targ v(tn2) val=0.5 rise=1983",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_51",
+      "spice": ".meas tran d2_51 trig v(inn) val=0.5 rise=1984 targ v(tn2) val=0.5 rise=1984",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_52",
+      "spice": ".meas tran d2_52 trig v(inn) val=0.5 rise=1985 targ v(tn2) val=0.5 rise=1985",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_53",
+      "spice": ".meas tran d2_53 trig v(inn) val=0.5 rise=1986 targ v(tn2) val=0.5 rise=1986",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_54",
+      "spice": ".meas tran d2_54 trig v(inn) val=0.5 rise=1987 targ v(tn2) val=0.5 rise=1987",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_55",
+      "spice": ".meas tran d2_55 trig v(inn) val=0.5 rise=1988 targ v(tn2) val=0.5 rise=1988",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_56",
+      "spice": ".meas tran d2_56 trig v(inn) val=0.5 rise=1989 targ v(tn2) val=0.5 rise=1989",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_57",
+      "spice": ".meas tran d2_57 trig v(inn) val=0.5 rise=1990 targ v(tn2) val=0.5 rise=1990",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_58",
+      "spice": ".meas tran d2_58 trig v(inn) val=0.5 rise=1991 targ v(tn2) val=0.5 rise=1991",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_59",
+      "spice": ".meas tran d2_59 trig v(inn) val=0.5 rise=1992 targ v(tn2) val=0.5 rise=1992",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_60",
+      "spice": ".meas tran d2_60 trig v(inn) val=0.5 rise=1993 targ v(tn2) val=0.5 rise=1993",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_61",
+      "spice": ".meas tran d2_61 trig v(inn) val=0.5 rise=1994 targ v(tn2) val=0.5 rise=1994",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_62",
+      "spice": ".meas tran d2_62 trig v(inn) val=0.5 rise=1995 targ v(tn2) val=0.5 rise=1995",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_63",
+      "spice": ".meas tran d2_63 trig v(inn) val=0.5 rise=1996 targ v(tn2) val=0.5 rise=1996",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d2_64",
+      "spice": ".meas tran d2_64 trig v(inn) val=0.5 rise=1997 targ v(tn2) val=0.5 rise=1997",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_01",
+      "spice": ".meas tran d3_01 trig v(inn) val=0.5 rise=1934 targ v(tn3) val=0.5 rise=1934",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_02",
+      "spice": ".meas tran d3_02 trig v(inn) val=0.5 rise=1935 targ v(tn3) val=0.5 rise=1935",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_03",
+      "spice": ".meas tran d3_03 trig v(inn) val=0.5 rise=1936 targ v(tn3) val=0.5 rise=1936",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_04",
+      "spice": ".meas tran d3_04 trig v(inn) val=0.5 rise=1937 targ v(tn3) val=0.5 rise=1937",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_05",
+      "spice": ".meas tran d3_05 trig v(inn) val=0.5 rise=1938 targ v(tn3) val=0.5 rise=1938",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_06",
+      "spice": ".meas tran d3_06 trig v(inn) val=0.5 rise=1939 targ v(tn3) val=0.5 rise=1939",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_07",
+      "spice": ".meas tran d3_07 trig v(inn) val=0.5 rise=1940 targ v(tn3) val=0.5 rise=1940",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_08",
+      "spice": ".meas tran d3_08 trig v(inn) val=0.5 rise=1941 targ v(tn3) val=0.5 rise=1941",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_09",
+      "spice": ".meas tran d3_09 trig v(inn) val=0.5 rise=1942 targ v(tn3) val=0.5 rise=1942",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_10",
+      "spice": ".meas tran d3_10 trig v(inn) val=0.5 rise=1943 targ v(tn3) val=0.5 rise=1943",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_11",
+      "spice": ".meas tran d3_11 trig v(inn) val=0.5 rise=1944 targ v(tn3) val=0.5 rise=1944",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_12",
+      "spice": ".meas tran d3_12 trig v(inn) val=0.5 rise=1945 targ v(tn3) val=0.5 rise=1945",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_13",
+      "spice": ".meas tran d3_13 trig v(inn) val=0.5 rise=1946 targ v(tn3) val=0.5 rise=1946",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_14",
+      "spice": ".meas tran d3_14 trig v(inn) val=0.5 rise=1947 targ v(tn3) val=0.5 rise=1947",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_15",
+      "spice": ".meas tran d3_15 trig v(inn) val=0.5 rise=1948 targ v(tn3) val=0.5 rise=1948",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_16",
+      "spice": ".meas tran d3_16 trig v(inn) val=0.5 rise=1949 targ v(tn3) val=0.5 rise=1949",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_17",
+      "spice": ".meas tran d3_17 trig v(inn) val=0.5 rise=1950 targ v(tn3) val=0.5 rise=1950",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_18",
+      "spice": ".meas tran d3_18 trig v(inn) val=0.5 rise=1951 targ v(tn3) val=0.5 rise=1951",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_19",
+      "spice": ".meas tran d3_19 trig v(inn) val=0.5 rise=1952 targ v(tn3) val=0.5 rise=1952",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_20",
+      "spice": ".meas tran d3_20 trig v(inn) val=0.5 rise=1953 targ v(tn3) val=0.5 rise=1953",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_21",
+      "spice": ".meas tran d3_21 trig v(inn) val=0.5 rise=1954 targ v(tn3) val=0.5 rise=1954",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_22",
+      "spice": ".meas tran d3_22 trig v(inn) val=0.5 rise=1955 targ v(tn3) val=0.5 rise=1955",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_23",
+      "spice": ".meas tran d3_23 trig v(inn) val=0.5 rise=1956 targ v(tn3) val=0.5 rise=1956",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_24",
+      "spice": ".meas tran d3_24 trig v(inn) val=0.5 rise=1957 targ v(tn3) val=0.5 rise=1957",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_25",
+      "spice": ".meas tran d3_25 trig v(inn) val=0.5 rise=1958 targ v(tn3) val=0.5 rise=1958",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_26",
+      "spice": ".meas tran d3_26 trig v(inn) val=0.5 rise=1959 targ v(tn3) val=0.5 rise=1959",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_27",
+      "spice": ".meas tran d3_27 trig v(inn) val=0.5 rise=1960 targ v(tn3) val=0.5 rise=1960",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_28",
+      "spice": ".meas tran d3_28 trig v(inn) val=0.5 rise=1961 targ v(tn3) val=0.5 rise=1961",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_29",
+      "spice": ".meas tran d3_29 trig v(inn) val=0.5 rise=1962 targ v(tn3) val=0.5 rise=1962",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_30",
+      "spice": ".meas tran d3_30 trig v(inn) val=0.5 rise=1963 targ v(tn3) val=0.5 rise=1963",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_31",
+      "spice": ".meas tran d3_31 trig v(inn) val=0.5 rise=1964 targ v(tn3) val=0.5 rise=1964",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_32",
+      "spice": ".meas tran d3_32 trig v(inn) val=0.5 rise=1965 targ v(tn3) val=0.5 rise=1965",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_33",
+      "spice": ".meas tran d3_33 trig v(inn) val=0.5 rise=1966 targ v(tn3) val=0.5 rise=1966",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_34",
+      "spice": ".meas tran d3_34 trig v(inn) val=0.5 rise=1967 targ v(tn3) val=0.5 rise=1967",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_35",
+      "spice": ".meas tran d3_35 trig v(inn) val=0.5 rise=1968 targ v(tn3) val=0.5 rise=1968",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_36",
+      "spice": ".meas tran d3_36 trig v(inn) val=0.5 rise=1969 targ v(tn3) val=0.5 rise=1969",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_37",
+      "spice": ".meas tran d3_37 trig v(inn) val=0.5 rise=1970 targ v(tn3) val=0.5 rise=1970",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_38",
+      "spice": ".meas tran d3_38 trig v(inn) val=0.5 rise=1971 targ v(tn3) val=0.5 rise=1971",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_39",
+      "spice": ".meas tran d3_39 trig v(inn) val=0.5 rise=1972 targ v(tn3) val=0.5 rise=1972",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_40",
+      "spice": ".meas tran d3_40 trig v(inn) val=0.5 rise=1973 targ v(tn3) val=0.5 rise=1973",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_41",
+      "spice": ".meas tran d3_41 trig v(inn) val=0.5 rise=1974 targ v(tn3) val=0.5 rise=1974",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_42",
+      "spice": ".meas tran d3_42 trig v(inn) val=0.5 rise=1975 targ v(tn3) val=0.5 rise=1975",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_43",
+      "spice": ".meas tran d3_43 trig v(inn) val=0.5 rise=1976 targ v(tn3) val=0.5 rise=1976",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_44",
+      "spice": ".meas tran d3_44 trig v(inn) val=0.5 rise=1977 targ v(tn3) val=0.5 rise=1977",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_45",
+      "spice": ".meas tran d3_45 trig v(inn) val=0.5 rise=1978 targ v(tn3) val=0.5 rise=1978",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_46",
+      "spice": ".meas tran d3_46 trig v(inn) val=0.5 rise=1979 targ v(tn3) val=0.5 rise=1979",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_47",
+      "spice": ".meas tran d3_47 trig v(inn) val=0.5 rise=1980 targ v(tn3) val=0.5 rise=1980",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_48",
+      "spice": ".meas tran d3_48 trig v(inn) val=0.5 rise=1981 targ v(tn3) val=0.5 rise=1981",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_49",
+      "spice": ".meas tran d3_49 trig v(inn) val=0.5 rise=1982 targ v(tn3) val=0.5 rise=1982",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_50",
+      "spice": ".meas tran d3_50 trig v(inn) val=0.5 rise=1983 targ v(tn3) val=0.5 rise=1983",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_51",
+      "spice": ".meas tran d3_51 trig v(inn) val=0.5 rise=1984 targ v(tn3) val=0.5 rise=1984",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_52",
+      "spice": ".meas tran d3_52 trig v(inn) val=0.5 rise=1985 targ v(tn3) val=0.5 rise=1985",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_53",
+      "spice": ".meas tran d3_53 trig v(inn) val=0.5 rise=1986 targ v(tn3) val=0.5 rise=1986",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_54",
+      "spice": ".meas tran d3_54 trig v(inn) val=0.5 rise=1987 targ v(tn3) val=0.5 rise=1987",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_55",
+      "spice": ".meas tran d3_55 trig v(inn) val=0.5 rise=1988 targ v(tn3) val=0.5 rise=1988",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_56",
+      "spice": ".meas tran d3_56 trig v(inn) val=0.5 rise=1989 targ v(tn3) val=0.5 rise=1989",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_57",
+      "spice": ".meas tran d3_57 trig v(inn) val=0.5 rise=1990 targ v(tn3) val=0.5 rise=1990",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_58",
+      "spice": ".meas tran d3_58 trig v(inn) val=0.5 rise=1991 targ v(tn3) val=0.5 rise=1991",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_59",
+      "spice": ".meas tran d3_59 trig v(inn) val=0.5 rise=1992 targ v(tn3) val=0.5 rise=1992",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_60",
+      "spice": ".meas tran d3_60 trig v(inn) val=0.5 rise=1993 targ v(tn3) val=0.5 rise=1993",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_61",
+      "spice": ".meas tran d3_61 trig v(inn) val=0.5 rise=1994 targ v(tn3) val=0.5 rise=1994",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_62",
+      "spice": ".meas tran d3_62 trig v(inn) val=0.5 rise=1995 targ v(tn3) val=0.5 rise=1995",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_63",
+      "spice": ".meas tran d3_63 trig v(inn) val=0.5 rise=1996 targ v(tn3) val=0.5 rise=1996",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d3_64",
+      "spice": ".meas tran d3_64 trig v(inn) val=0.5 rise=1997 targ v(tn3) val=0.5 rise=1997",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_01",
+      "spice": ".meas tran d4_01 trig v(inn) val=0.5 rise=1934 targ v(tn4) val=0.5 rise=1934",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_02",
+      "spice": ".meas tran d4_02 trig v(inn) val=0.5 rise=1935 targ v(tn4) val=0.5 rise=1935",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_03",
+      "spice": ".meas tran d4_03 trig v(inn) val=0.5 rise=1936 targ v(tn4) val=0.5 rise=1936",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_04",
+      "spice": ".meas tran d4_04 trig v(inn) val=0.5 rise=1937 targ v(tn4) val=0.5 rise=1937",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_05",
+      "spice": ".meas tran d4_05 trig v(inn) val=0.5 rise=1938 targ v(tn4) val=0.5 rise=1938",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_06",
+      "spice": ".meas tran d4_06 trig v(inn) val=0.5 rise=1939 targ v(tn4) val=0.5 rise=1939",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_07",
+      "spice": ".meas tran d4_07 trig v(inn) val=0.5 rise=1940 targ v(tn4) val=0.5 rise=1940",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_08",
+      "spice": ".meas tran d4_08 trig v(inn) val=0.5 rise=1941 targ v(tn4) val=0.5 rise=1941",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_09",
+      "spice": ".meas tran d4_09 trig v(inn) val=0.5 rise=1942 targ v(tn4) val=0.5 rise=1942",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_10",
+      "spice": ".meas tran d4_10 trig v(inn) val=0.5 rise=1943 targ v(tn4) val=0.5 rise=1943",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_11",
+      "spice": ".meas tran d4_11 trig v(inn) val=0.5 rise=1944 targ v(tn4) val=0.5 rise=1944",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_12",
+      "spice": ".meas tran d4_12 trig v(inn) val=0.5 rise=1945 targ v(tn4) val=0.5 rise=1945",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_13",
+      "spice": ".meas tran d4_13 trig v(inn) val=0.5 rise=1946 targ v(tn4) val=0.5 rise=1946",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_14",
+      "spice": ".meas tran d4_14 trig v(inn) val=0.5 rise=1947 targ v(tn4) val=0.5 rise=1947",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_15",
+      "spice": ".meas tran d4_15 trig v(inn) val=0.5 rise=1948 targ v(tn4) val=0.5 rise=1948",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_16",
+      "spice": ".meas tran d4_16 trig v(inn) val=0.5 rise=1949 targ v(tn4) val=0.5 rise=1949",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_17",
+      "spice": ".meas tran d4_17 trig v(inn) val=0.5 rise=1950 targ v(tn4) val=0.5 rise=1950",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_18",
+      "spice": ".meas tran d4_18 trig v(inn) val=0.5 rise=1951 targ v(tn4) val=0.5 rise=1951",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_19",
+      "spice": ".meas tran d4_19 trig v(inn) val=0.5 rise=1952 targ v(tn4) val=0.5 rise=1952",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_20",
+      "spice": ".meas tran d4_20 trig v(inn) val=0.5 rise=1953 targ v(tn4) val=0.5 rise=1953",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_21",
+      "spice": ".meas tran d4_21 trig v(inn) val=0.5 rise=1954 targ v(tn4) val=0.5 rise=1954",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_22",
+      "spice": ".meas tran d4_22 trig v(inn) val=0.5 rise=1955 targ v(tn4) val=0.5 rise=1955",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_23",
+      "spice": ".meas tran d4_23 trig v(inn) val=0.5 rise=1956 targ v(tn4) val=0.5 rise=1956",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_24",
+      "spice": ".meas tran d4_24 trig v(inn) val=0.5 rise=1957 targ v(tn4) val=0.5 rise=1957",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_25",
+      "spice": ".meas tran d4_25 trig v(inn) val=0.5 rise=1958 targ v(tn4) val=0.5 rise=1958",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_26",
+      "spice": ".meas tran d4_26 trig v(inn) val=0.5 rise=1959 targ v(tn4) val=0.5 rise=1959",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_27",
+      "spice": ".meas tran d4_27 trig v(inn) val=0.5 rise=1960 targ v(tn4) val=0.5 rise=1960",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_28",
+      "spice": ".meas tran d4_28 trig v(inn) val=0.5 rise=1961 targ v(tn4) val=0.5 rise=1961",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_29",
+      "spice": ".meas tran d4_29 trig v(inn) val=0.5 rise=1962 targ v(tn4) val=0.5 rise=1962",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_30",
+      "spice": ".meas tran d4_30 trig v(inn) val=0.5 rise=1963 targ v(tn4) val=0.5 rise=1963",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_31",
+      "spice": ".meas tran d4_31 trig v(inn) val=0.5 rise=1964 targ v(tn4) val=0.5 rise=1964",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_32",
+      "spice": ".meas tran d4_32 trig v(inn) val=0.5 rise=1965 targ v(tn4) val=0.5 rise=1965",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_33",
+      "spice": ".meas tran d4_33 trig v(inn) val=0.5 rise=1966 targ v(tn4) val=0.5 rise=1966",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_34",
+      "spice": ".meas tran d4_34 trig v(inn) val=0.5 rise=1967 targ v(tn4) val=0.5 rise=1967",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_35",
+      "spice": ".meas tran d4_35 trig v(inn) val=0.5 rise=1968 targ v(tn4) val=0.5 rise=1968",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_36",
+      "spice": ".meas tran d4_36 trig v(inn) val=0.5 rise=1969 targ v(tn4) val=0.5 rise=1969",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_37",
+      "spice": ".meas tran d4_37 trig v(inn) val=0.5 rise=1970 targ v(tn4) val=0.5 rise=1970",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_38",
+      "spice": ".meas tran d4_38 trig v(inn) val=0.5 rise=1971 targ v(tn4) val=0.5 rise=1971",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_39",
+      "spice": ".meas tran d4_39 trig v(inn) val=0.5 rise=1972 targ v(tn4) val=0.5 rise=1972",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_40",
+      "spice": ".meas tran d4_40 trig v(inn) val=0.5 rise=1973 targ v(tn4) val=0.5 rise=1973",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_41",
+      "spice": ".meas tran d4_41 trig v(inn) val=0.5 rise=1974 targ v(tn4) val=0.5 rise=1974",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_42",
+      "spice": ".meas tran d4_42 trig v(inn) val=0.5 rise=1975 targ v(tn4) val=0.5 rise=1975",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_43",
+      "spice": ".meas tran d4_43 trig v(inn) val=0.5 rise=1976 targ v(tn4) val=0.5 rise=1976",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_44",
+      "spice": ".meas tran d4_44 trig v(inn) val=0.5 rise=1977 targ v(tn4) val=0.5 rise=1977",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_45",
+      "spice": ".meas tran d4_45 trig v(inn) val=0.5 rise=1978 targ v(tn4) val=0.5 rise=1978",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_46",
+      "spice": ".meas tran d4_46 trig v(inn) val=0.5 rise=1979 targ v(tn4) val=0.5 rise=1979",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_47",
+      "spice": ".meas tran d4_47 trig v(inn) val=0.5 rise=1980 targ v(tn4) val=0.5 rise=1980",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_48",
+      "spice": ".meas tran d4_48 trig v(inn) val=0.5 rise=1981 targ v(tn4) val=0.5 rise=1981",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_49",
+      "spice": ".meas tran d4_49 trig v(inn) val=0.5 rise=1982 targ v(tn4) val=0.5 rise=1982",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_50",
+      "spice": ".meas tran d4_50 trig v(inn) val=0.5 rise=1983 targ v(tn4) val=0.5 rise=1983",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_51",
+      "spice": ".meas tran d4_51 trig v(inn) val=0.5 rise=1984 targ v(tn4) val=0.5 rise=1984",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_52",
+      "spice": ".meas tran d4_52 trig v(inn) val=0.5 rise=1985 targ v(tn4) val=0.5 rise=1985",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_53",
+      "spice": ".meas tran d4_53 trig v(inn) val=0.5 rise=1986 targ v(tn4) val=0.5 rise=1986",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_54",
+      "spice": ".meas tran d4_54 trig v(inn) val=0.5 rise=1987 targ v(tn4) val=0.5 rise=1987",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_55",
+      "spice": ".meas tran d4_55 trig v(inn) val=0.5 rise=1988 targ v(tn4) val=0.5 rise=1988",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_56",
+      "spice": ".meas tran d4_56 trig v(inn) val=0.5 rise=1989 targ v(tn4) val=0.5 rise=1989",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_57",
+      "spice": ".meas tran d4_57 trig v(inn) val=0.5 rise=1990 targ v(tn4) val=0.5 rise=1990",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_58",
+      "spice": ".meas tran d4_58 trig v(inn) val=0.5 rise=1991 targ v(tn4) val=0.5 rise=1991",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_59",
+      "spice": ".meas tran d4_59 trig v(inn) val=0.5 rise=1992 targ v(tn4) val=0.5 rise=1992",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_60",
+      "spice": ".meas tran d4_60 trig v(inn) val=0.5 rise=1993 targ v(tn4) val=0.5 rise=1993",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_61",
+      "spice": ".meas tran d4_61 trig v(inn) val=0.5 rise=1994 targ v(tn4) val=0.5 rise=1994",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_62",
+      "spice": ".meas tran d4_62 trig v(inn) val=0.5 rise=1995 targ v(tn4) val=0.5 rise=1995",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_63",
+      "spice": ".meas tran d4_63 trig v(inn) val=0.5 rise=1996 targ v(tn4) val=0.5 rise=1996",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d4_64",
+      "spice": ".meas tran d4_64 trig v(inn) val=0.5 rise=1997 targ v(tn4) val=0.5 rise=1997",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_01",
+      "spice": ".meas tran d5_01 trig v(inn) val=0.5 rise=1934 targ v(tn5) val=0.5 rise=1934",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_02",
+      "spice": ".meas tran d5_02 trig v(inn) val=0.5 rise=1935 targ v(tn5) val=0.5 rise=1935",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_03",
+      "spice": ".meas tran d5_03 trig v(inn) val=0.5 rise=1936 targ v(tn5) val=0.5 rise=1936",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_04",
+      "spice": ".meas tran d5_04 trig v(inn) val=0.5 rise=1937 targ v(tn5) val=0.5 rise=1937",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_05",
+      "spice": ".meas tran d5_05 trig v(inn) val=0.5 rise=1938 targ v(tn5) val=0.5 rise=1938",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_06",
+      "spice": ".meas tran d5_06 trig v(inn) val=0.5 rise=1939 targ v(tn5) val=0.5 rise=1939",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_07",
+      "spice": ".meas tran d5_07 trig v(inn) val=0.5 rise=1940 targ v(tn5) val=0.5 rise=1940",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_08",
+      "spice": ".meas tran d5_08 trig v(inn) val=0.5 rise=1941 targ v(tn5) val=0.5 rise=1941",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_09",
+      "spice": ".meas tran d5_09 trig v(inn) val=0.5 rise=1942 targ v(tn5) val=0.5 rise=1942",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_10",
+      "spice": ".meas tran d5_10 trig v(inn) val=0.5 rise=1943 targ v(tn5) val=0.5 rise=1943",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_11",
+      "spice": ".meas tran d5_11 trig v(inn) val=0.5 rise=1944 targ v(tn5) val=0.5 rise=1944",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_12",
+      "spice": ".meas tran d5_12 trig v(inn) val=0.5 rise=1945 targ v(tn5) val=0.5 rise=1945",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_13",
+      "spice": ".meas tran d5_13 trig v(inn) val=0.5 rise=1946 targ v(tn5) val=0.5 rise=1946",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_14",
+      "spice": ".meas tran d5_14 trig v(inn) val=0.5 rise=1947 targ v(tn5) val=0.5 rise=1947",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_15",
+      "spice": ".meas tran d5_15 trig v(inn) val=0.5 rise=1948 targ v(tn5) val=0.5 rise=1948",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_16",
+      "spice": ".meas tran d5_16 trig v(inn) val=0.5 rise=1949 targ v(tn5) val=0.5 rise=1949",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_17",
+      "spice": ".meas tran d5_17 trig v(inn) val=0.5 rise=1950 targ v(tn5) val=0.5 rise=1950",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_18",
+      "spice": ".meas tran d5_18 trig v(inn) val=0.5 rise=1951 targ v(tn5) val=0.5 rise=1951",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_19",
+      "spice": ".meas tran d5_19 trig v(inn) val=0.5 rise=1952 targ v(tn5) val=0.5 rise=1952",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_20",
+      "spice": ".meas tran d5_20 trig v(inn) val=0.5 rise=1953 targ v(tn5) val=0.5 rise=1953",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_21",
+      "spice": ".meas tran d5_21 trig v(inn) val=0.5 rise=1954 targ v(tn5) val=0.5 rise=1954",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_22",
+      "spice": ".meas tran d5_22 trig v(inn) val=0.5 rise=1955 targ v(tn5) val=0.5 rise=1955",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_23",
+      "spice": ".meas tran d5_23 trig v(inn) val=0.5 rise=1956 targ v(tn5) val=0.5 rise=1956",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_24",
+      "spice": ".meas tran d5_24 trig v(inn) val=0.5 rise=1957 targ v(tn5) val=0.5 rise=1957",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_25",
+      "spice": ".meas tran d5_25 trig v(inn) val=0.5 rise=1958 targ v(tn5) val=0.5 rise=1958",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_26",
+      "spice": ".meas tran d5_26 trig v(inn) val=0.5 rise=1959 targ v(tn5) val=0.5 rise=1959",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_27",
+      "spice": ".meas tran d5_27 trig v(inn) val=0.5 rise=1960 targ v(tn5) val=0.5 rise=1960",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_28",
+      "spice": ".meas tran d5_28 trig v(inn) val=0.5 rise=1961 targ v(tn5) val=0.5 rise=1961",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_29",
+      "spice": ".meas tran d5_29 trig v(inn) val=0.5 rise=1962 targ v(tn5) val=0.5 rise=1962",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_30",
+      "spice": ".meas tran d5_30 trig v(inn) val=0.5 rise=1963 targ v(tn5) val=0.5 rise=1963",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_31",
+      "spice": ".meas tran d5_31 trig v(inn) val=0.5 rise=1964 targ v(tn5) val=0.5 rise=1964",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_32",
+      "spice": ".meas tran d5_32 trig v(inn) val=0.5 rise=1965 targ v(tn5) val=0.5 rise=1965",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_33",
+      "spice": ".meas tran d5_33 trig v(inn) val=0.5 rise=1966 targ v(tn5) val=0.5 rise=1966",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_34",
+      "spice": ".meas tran d5_34 trig v(inn) val=0.5 rise=1967 targ v(tn5) val=0.5 rise=1967",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_35",
+      "spice": ".meas tran d5_35 trig v(inn) val=0.5 rise=1968 targ v(tn5) val=0.5 rise=1968",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_36",
+      "spice": ".meas tran d5_36 trig v(inn) val=0.5 rise=1969 targ v(tn5) val=0.5 rise=1969",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_37",
+      "spice": ".meas tran d5_37 trig v(inn) val=0.5 rise=1970 targ v(tn5) val=0.5 rise=1970",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_38",
+      "spice": ".meas tran d5_38 trig v(inn) val=0.5 rise=1971 targ v(tn5) val=0.5 rise=1971",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_39",
+      "spice": ".meas tran d5_39 trig v(inn) val=0.5 rise=1972 targ v(tn5) val=0.5 rise=1972",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_40",
+      "spice": ".meas tran d5_40 trig v(inn) val=0.5 rise=1973 targ v(tn5) val=0.5 rise=1973",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_41",
+      "spice": ".meas tran d5_41 trig v(inn) val=0.5 rise=1974 targ v(tn5) val=0.5 rise=1974",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_42",
+      "spice": ".meas tran d5_42 trig v(inn) val=0.5 rise=1975 targ v(tn5) val=0.5 rise=1975",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_43",
+      "spice": ".meas tran d5_43 trig v(inn) val=0.5 rise=1976 targ v(tn5) val=0.5 rise=1976",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_44",
+      "spice": ".meas tran d5_44 trig v(inn) val=0.5 rise=1977 targ v(tn5) val=0.5 rise=1977",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_45",
+      "spice": ".meas tran d5_45 trig v(inn) val=0.5 rise=1978 targ v(tn5) val=0.5 rise=1978",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_46",
+      "spice": ".meas tran d5_46 trig v(inn) val=0.5 rise=1979 targ v(tn5) val=0.5 rise=1979",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_47",
+      "spice": ".meas tran d5_47 trig v(inn) val=0.5 rise=1980 targ v(tn5) val=0.5 rise=1980",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_48",
+      "spice": ".meas tran d5_48 trig v(inn) val=0.5 rise=1981 targ v(tn5) val=0.5 rise=1981",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_49",
+      "spice": ".meas tran d5_49 trig v(inn) val=0.5 rise=1982 targ v(tn5) val=0.5 rise=1982",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_50",
+      "spice": ".meas tran d5_50 trig v(inn) val=0.5 rise=1983 targ v(tn5) val=0.5 rise=1983",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_51",
+      "spice": ".meas tran d5_51 trig v(inn) val=0.5 rise=1984 targ v(tn5) val=0.5 rise=1984",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_52",
+      "spice": ".meas tran d5_52 trig v(inn) val=0.5 rise=1985 targ v(tn5) val=0.5 rise=1985",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_53",
+      "spice": ".meas tran d5_53 trig v(inn) val=0.5 rise=1986 targ v(tn5) val=0.5 rise=1986",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_54",
+      "spice": ".meas tran d5_54 trig v(inn) val=0.5 rise=1987 targ v(tn5) val=0.5 rise=1987",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_55",
+      "spice": ".meas tran d5_55 trig v(inn) val=0.5 rise=1988 targ v(tn5) val=0.5 rise=1988",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_56",
+      "spice": ".meas tran d5_56 trig v(inn) val=0.5 rise=1989 targ v(tn5) val=0.5 rise=1989",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_57",
+      "spice": ".meas tran d5_57 trig v(inn) val=0.5 rise=1990 targ v(tn5) val=0.5 rise=1990",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_58",
+      "spice": ".meas tran d5_58 trig v(inn) val=0.5 rise=1991 targ v(tn5) val=0.5 rise=1991",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_59",
+      "spice": ".meas tran d5_59 trig v(inn) val=0.5 rise=1992 targ v(tn5) val=0.5 rise=1992",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_60",
+      "spice": ".meas tran d5_60 trig v(inn) val=0.5 rise=1993 targ v(tn5) val=0.5 rise=1993",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_61",
+      "spice": ".meas tran d5_61 trig v(inn) val=0.5 rise=1994 targ v(tn5) val=0.5 rise=1994",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_62",
+      "spice": ".meas tran d5_62 trig v(inn) val=0.5 rise=1995 targ v(tn5) val=0.5 rise=1995",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_63",
+      "spice": ".meas tran d5_63 trig v(inn) val=0.5 rise=1996 targ v(tn5) val=0.5 rise=1996",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d5_64",
+      "spice": ".meas tran d5_64 trig v(inn) val=0.5 rise=1997 targ v(tn5) val=0.5 rise=1997",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_01",
+      "spice": ".meas tran d6_01 trig v(inn) val=0.5 rise=1934 targ v(tn6) val=0.5 rise=1934",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_02",
+      "spice": ".meas tran d6_02 trig v(inn) val=0.5 rise=1935 targ v(tn6) val=0.5 rise=1935",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_03",
+      "spice": ".meas tran d6_03 trig v(inn) val=0.5 rise=1936 targ v(tn6) val=0.5 rise=1936",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_04",
+      "spice": ".meas tran d6_04 trig v(inn) val=0.5 rise=1937 targ v(tn6) val=0.5 rise=1937",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_05",
+      "spice": ".meas tran d6_05 trig v(inn) val=0.5 rise=1938 targ v(tn6) val=0.5 rise=1938",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_06",
+      "spice": ".meas tran d6_06 trig v(inn) val=0.5 rise=1939 targ v(tn6) val=0.5 rise=1939",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_07",
+      "spice": ".meas tran d6_07 trig v(inn) val=0.5 rise=1940 targ v(tn6) val=0.5 rise=1940",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_08",
+      "spice": ".meas tran d6_08 trig v(inn) val=0.5 rise=1941 targ v(tn6) val=0.5 rise=1941",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_09",
+      "spice": ".meas tran d6_09 trig v(inn) val=0.5 rise=1942 targ v(tn6) val=0.5 rise=1942",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_10",
+      "spice": ".meas tran d6_10 trig v(inn) val=0.5 rise=1943 targ v(tn6) val=0.5 rise=1943",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_11",
+      "spice": ".meas tran d6_11 trig v(inn) val=0.5 rise=1944 targ v(tn6) val=0.5 rise=1944",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_12",
+      "spice": ".meas tran d6_12 trig v(inn) val=0.5 rise=1945 targ v(tn6) val=0.5 rise=1945",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_13",
+      "spice": ".meas tran d6_13 trig v(inn) val=0.5 rise=1946 targ v(tn6) val=0.5 rise=1946",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_14",
+      "spice": ".meas tran d6_14 trig v(inn) val=0.5 rise=1947 targ v(tn6) val=0.5 rise=1947",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_15",
+      "spice": ".meas tran d6_15 trig v(inn) val=0.5 rise=1948 targ v(tn6) val=0.5 rise=1948",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_16",
+      "spice": ".meas tran d6_16 trig v(inn) val=0.5 rise=1949 targ v(tn6) val=0.5 rise=1949",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_17",
+      "spice": ".meas tran d6_17 trig v(inn) val=0.5 rise=1950 targ v(tn6) val=0.5 rise=1950",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_18",
+      "spice": ".meas tran d6_18 trig v(inn) val=0.5 rise=1951 targ v(tn6) val=0.5 rise=1951",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_19",
+      "spice": ".meas tran d6_19 trig v(inn) val=0.5 rise=1952 targ v(tn6) val=0.5 rise=1952",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_20",
+      "spice": ".meas tran d6_20 trig v(inn) val=0.5 rise=1953 targ v(tn6) val=0.5 rise=1953",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_21",
+      "spice": ".meas tran d6_21 trig v(inn) val=0.5 rise=1954 targ v(tn6) val=0.5 rise=1954",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_22",
+      "spice": ".meas tran d6_22 trig v(inn) val=0.5 rise=1955 targ v(tn6) val=0.5 rise=1955",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_23",
+      "spice": ".meas tran d6_23 trig v(inn) val=0.5 rise=1956 targ v(tn6) val=0.5 rise=1956",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_24",
+      "spice": ".meas tran d6_24 trig v(inn) val=0.5 rise=1957 targ v(tn6) val=0.5 rise=1957",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_25",
+      "spice": ".meas tran d6_25 trig v(inn) val=0.5 rise=1958 targ v(tn6) val=0.5 rise=1958",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_26",
+      "spice": ".meas tran d6_26 trig v(inn) val=0.5 rise=1959 targ v(tn6) val=0.5 rise=1959",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_27",
+      "spice": ".meas tran d6_27 trig v(inn) val=0.5 rise=1960 targ v(tn6) val=0.5 rise=1960",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_28",
+      "spice": ".meas tran d6_28 trig v(inn) val=0.5 rise=1961 targ v(tn6) val=0.5 rise=1961",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_29",
+      "spice": ".meas tran d6_29 trig v(inn) val=0.5 rise=1962 targ v(tn6) val=0.5 rise=1962",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_30",
+      "spice": ".meas tran d6_30 trig v(inn) val=0.5 rise=1963 targ v(tn6) val=0.5 rise=1963",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_31",
+      "spice": ".meas tran d6_31 trig v(inn) val=0.5 rise=1964 targ v(tn6) val=0.5 rise=1964",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_32",
+      "spice": ".meas tran d6_32 trig v(inn) val=0.5 rise=1965 targ v(tn6) val=0.5 rise=1965",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_33",
+      "spice": ".meas tran d6_33 trig v(inn) val=0.5 rise=1966 targ v(tn6) val=0.5 rise=1966",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_34",
+      "spice": ".meas tran d6_34 trig v(inn) val=0.5 rise=1967 targ v(tn6) val=0.5 rise=1967",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_35",
+      "spice": ".meas tran d6_35 trig v(inn) val=0.5 rise=1968 targ v(tn6) val=0.5 rise=1968",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_36",
+      "spice": ".meas tran d6_36 trig v(inn) val=0.5 rise=1969 targ v(tn6) val=0.5 rise=1969",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_37",
+      "spice": ".meas tran d6_37 trig v(inn) val=0.5 rise=1970 targ v(tn6) val=0.5 rise=1970",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_38",
+      "spice": ".meas tran d6_38 trig v(inn) val=0.5 rise=1971 targ v(tn6) val=0.5 rise=1971",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_39",
+      "spice": ".meas tran d6_39 trig v(inn) val=0.5 rise=1972 targ v(tn6) val=0.5 rise=1972",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_40",
+      "spice": ".meas tran d6_40 trig v(inn) val=0.5 rise=1973 targ v(tn6) val=0.5 rise=1973",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_41",
+      "spice": ".meas tran d6_41 trig v(inn) val=0.5 rise=1974 targ v(tn6) val=0.5 rise=1974",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_42",
+      "spice": ".meas tran d6_42 trig v(inn) val=0.5 rise=1975 targ v(tn6) val=0.5 rise=1975",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_43",
+      "spice": ".meas tran d6_43 trig v(inn) val=0.5 rise=1976 targ v(tn6) val=0.5 rise=1976",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_44",
+      "spice": ".meas tran d6_44 trig v(inn) val=0.5 rise=1977 targ v(tn6) val=0.5 rise=1977",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_45",
+      "spice": ".meas tran d6_45 trig v(inn) val=0.5 rise=1978 targ v(tn6) val=0.5 rise=1978",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_46",
+      "spice": ".meas tran d6_46 trig v(inn) val=0.5 rise=1979 targ v(tn6) val=0.5 rise=1979",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_47",
+      "spice": ".meas tran d6_47 trig v(inn) val=0.5 rise=1980 targ v(tn6) val=0.5 rise=1980",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_48",
+      "spice": ".meas tran d6_48 trig v(inn) val=0.5 rise=1981 targ v(tn6) val=0.5 rise=1981",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_49",
+      "spice": ".meas tran d6_49 trig v(inn) val=0.5 rise=1982 targ v(tn6) val=0.5 rise=1982",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_50",
+      "spice": ".meas tran d6_50 trig v(inn) val=0.5 rise=1983 targ v(tn6) val=0.5 rise=1983",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_51",
+      "spice": ".meas tran d6_51 trig v(inn) val=0.5 rise=1984 targ v(tn6) val=0.5 rise=1984",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_52",
+      "spice": ".meas tran d6_52 trig v(inn) val=0.5 rise=1985 targ v(tn6) val=0.5 rise=1985",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_53",
+      "spice": ".meas tran d6_53 trig v(inn) val=0.5 rise=1986 targ v(tn6) val=0.5 rise=1986",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_54",
+      "spice": ".meas tran d6_54 trig v(inn) val=0.5 rise=1987 targ v(tn6) val=0.5 rise=1987",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_55",
+      "spice": ".meas tran d6_55 trig v(inn) val=0.5 rise=1988 targ v(tn6) val=0.5 rise=1988",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_56",
+      "spice": ".meas tran d6_56 trig v(inn) val=0.5 rise=1989 targ v(tn6) val=0.5 rise=1989",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_57",
+      "spice": ".meas tran d6_57 trig v(inn) val=0.5 rise=1990 targ v(tn6) val=0.5 rise=1990",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_58",
+      "spice": ".meas tran d6_58 trig v(inn) val=0.5 rise=1991 targ v(tn6) val=0.5 rise=1991",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_59",
+      "spice": ".meas tran d6_59 trig v(inn) val=0.5 rise=1992 targ v(tn6) val=0.5 rise=1992",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_60",
+      "spice": ".meas tran d6_60 trig v(inn) val=0.5 rise=1993 targ v(tn6) val=0.5 rise=1993",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_61",
+      "spice": ".meas tran d6_61 trig v(inn) val=0.5 rise=1994 targ v(tn6) val=0.5 rise=1994",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_62",
+      "spice": ".meas tran d6_62 trig v(inn) val=0.5 rise=1995 targ v(tn6) val=0.5 rise=1995",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_63",
+      "spice": ".meas tran d6_63 trig v(inn) val=0.5 rise=1996 targ v(tn6) val=0.5 rise=1996",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d6_64",
+      "spice": ".meas tran d6_64 trig v(inn) val=0.5 rise=1997 targ v(tn6) val=0.5 rise=1997",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_01",
+      "spice": ".meas tran d7_01 trig v(inn) val=0.5 rise=1934 targ v(tn7) val=0.5 rise=1934",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_02",
+      "spice": ".meas tran d7_02 trig v(inn) val=0.5 rise=1935 targ v(tn7) val=0.5 rise=1935",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_03",
+      "spice": ".meas tran d7_03 trig v(inn) val=0.5 rise=1936 targ v(tn7) val=0.5 rise=1936",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_04",
+      "spice": ".meas tran d7_04 trig v(inn) val=0.5 rise=1937 targ v(tn7) val=0.5 rise=1937",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_05",
+      "spice": ".meas tran d7_05 trig v(inn) val=0.5 rise=1938 targ v(tn7) val=0.5 rise=1938",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_06",
+      "spice": ".meas tran d7_06 trig v(inn) val=0.5 rise=1939 targ v(tn7) val=0.5 rise=1939",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_07",
+      "spice": ".meas tran d7_07 trig v(inn) val=0.5 rise=1940 targ v(tn7) val=0.5 rise=1940",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_08",
+      "spice": ".meas tran d7_08 trig v(inn) val=0.5 rise=1941 targ v(tn7) val=0.5 rise=1941",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_09",
+      "spice": ".meas tran d7_09 trig v(inn) val=0.5 rise=1942 targ v(tn7) val=0.5 rise=1942",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_10",
+      "spice": ".meas tran d7_10 trig v(inn) val=0.5 rise=1943 targ v(tn7) val=0.5 rise=1943",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_11",
+      "spice": ".meas tran d7_11 trig v(inn) val=0.5 rise=1944 targ v(tn7) val=0.5 rise=1944",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_12",
+      "spice": ".meas tran d7_12 trig v(inn) val=0.5 rise=1945 targ v(tn7) val=0.5 rise=1945",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_13",
+      "spice": ".meas tran d7_13 trig v(inn) val=0.5 rise=1946 targ v(tn7) val=0.5 rise=1946",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_14",
+      "spice": ".meas tran d7_14 trig v(inn) val=0.5 rise=1947 targ v(tn7) val=0.5 rise=1947",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_15",
+      "spice": ".meas tran d7_15 trig v(inn) val=0.5 rise=1948 targ v(tn7) val=0.5 rise=1948",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_16",
+      "spice": ".meas tran d7_16 trig v(inn) val=0.5 rise=1949 targ v(tn7) val=0.5 rise=1949",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_17",
+      "spice": ".meas tran d7_17 trig v(inn) val=0.5 rise=1950 targ v(tn7) val=0.5 rise=1950",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_18",
+      "spice": ".meas tran d7_18 trig v(inn) val=0.5 rise=1951 targ v(tn7) val=0.5 rise=1951",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_19",
+      "spice": ".meas tran d7_19 trig v(inn) val=0.5 rise=1952 targ v(tn7) val=0.5 rise=1952",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_20",
+      "spice": ".meas tran d7_20 trig v(inn) val=0.5 rise=1953 targ v(tn7) val=0.5 rise=1953",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_21",
+      "spice": ".meas tran d7_21 trig v(inn) val=0.5 rise=1954 targ v(tn7) val=0.5 rise=1954",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_22",
+      "spice": ".meas tran d7_22 trig v(inn) val=0.5 rise=1955 targ v(tn7) val=0.5 rise=1955",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_23",
+      "spice": ".meas tran d7_23 trig v(inn) val=0.5 rise=1956 targ v(tn7) val=0.5 rise=1956",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_24",
+      "spice": ".meas tran d7_24 trig v(inn) val=0.5 rise=1957 targ v(tn7) val=0.5 rise=1957",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_25",
+      "spice": ".meas tran d7_25 trig v(inn) val=0.5 rise=1958 targ v(tn7) val=0.5 rise=1958",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_26",
+      "spice": ".meas tran d7_26 trig v(inn) val=0.5 rise=1959 targ v(tn7) val=0.5 rise=1959",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_27",
+      "spice": ".meas tran d7_27 trig v(inn) val=0.5 rise=1960 targ v(tn7) val=0.5 rise=1960",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_28",
+      "spice": ".meas tran d7_28 trig v(inn) val=0.5 rise=1961 targ v(tn7) val=0.5 rise=1961",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_29",
+      "spice": ".meas tran d7_29 trig v(inn) val=0.5 rise=1962 targ v(tn7) val=0.5 rise=1962",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_30",
+      "spice": ".meas tran d7_30 trig v(inn) val=0.5 rise=1963 targ v(tn7) val=0.5 rise=1963",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_31",
+      "spice": ".meas tran d7_31 trig v(inn) val=0.5 rise=1964 targ v(tn7) val=0.5 rise=1964",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_32",
+      "spice": ".meas tran d7_32 trig v(inn) val=0.5 rise=1965 targ v(tn7) val=0.5 rise=1965",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_33",
+      "spice": ".meas tran d7_33 trig v(inn) val=0.5 rise=1966 targ v(tn7) val=0.5 rise=1966",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_34",
+      "spice": ".meas tran d7_34 trig v(inn) val=0.5 rise=1967 targ v(tn7) val=0.5 rise=1967",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_35",
+      "spice": ".meas tran d7_35 trig v(inn) val=0.5 rise=1968 targ v(tn7) val=0.5 rise=1968",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_36",
+      "spice": ".meas tran d7_36 trig v(inn) val=0.5 rise=1969 targ v(tn7) val=0.5 rise=1969",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_37",
+      "spice": ".meas tran d7_37 trig v(inn) val=0.5 rise=1970 targ v(tn7) val=0.5 rise=1970",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_38",
+      "spice": ".meas tran d7_38 trig v(inn) val=0.5 rise=1971 targ v(tn7) val=0.5 rise=1971",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_39",
+      "spice": ".meas tran d7_39 trig v(inn) val=0.5 rise=1972 targ v(tn7) val=0.5 rise=1972",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_40",
+      "spice": ".meas tran d7_40 trig v(inn) val=0.5 rise=1973 targ v(tn7) val=0.5 rise=1973",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_41",
+      "spice": ".meas tran d7_41 trig v(inn) val=0.5 rise=1974 targ v(tn7) val=0.5 rise=1974",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_42",
+      "spice": ".meas tran d7_42 trig v(inn) val=0.5 rise=1975 targ v(tn7) val=0.5 rise=1975",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_43",
+      "spice": ".meas tran d7_43 trig v(inn) val=0.5 rise=1976 targ v(tn7) val=0.5 rise=1976",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_44",
+      "spice": ".meas tran d7_44 trig v(inn) val=0.5 rise=1977 targ v(tn7) val=0.5 rise=1977",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_45",
+      "spice": ".meas tran d7_45 trig v(inn) val=0.5 rise=1978 targ v(tn7) val=0.5 rise=1978",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_46",
+      "spice": ".meas tran d7_46 trig v(inn) val=0.5 rise=1979 targ v(tn7) val=0.5 rise=1979",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_47",
+      "spice": ".meas tran d7_47 trig v(inn) val=0.5 rise=1980 targ v(tn7) val=0.5 rise=1980",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_48",
+      "spice": ".meas tran d7_48 trig v(inn) val=0.5 rise=1981 targ v(tn7) val=0.5 rise=1981",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_49",
+      "spice": ".meas tran d7_49 trig v(inn) val=0.5 rise=1982 targ v(tn7) val=0.5 rise=1982",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_50",
+      "spice": ".meas tran d7_50 trig v(inn) val=0.5 rise=1983 targ v(tn7) val=0.5 rise=1983",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_51",
+      "spice": ".meas tran d7_51 trig v(inn) val=0.5 rise=1984 targ v(tn7) val=0.5 rise=1984",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_52",
+      "spice": ".meas tran d7_52 trig v(inn) val=0.5 rise=1985 targ v(tn7) val=0.5 rise=1985",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_53",
+      "spice": ".meas tran d7_53 trig v(inn) val=0.5 rise=1986 targ v(tn7) val=0.5 rise=1986",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_54",
+      "spice": ".meas tran d7_54 trig v(inn) val=0.5 rise=1987 targ v(tn7) val=0.5 rise=1987",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_55",
+      "spice": ".meas tran d7_55 trig v(inn) val=0.5 rise=1988 targ v(tn7) val=0.5 rise=1988",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_56",
+      "spice": ".meas tran d7_56 trig v(inn) val=0.5 rise=1989 targ v(tn7) val=0.5 rise=1989",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_57",
+      "spice": ".meas tran d7_57 trig v(inn) val=0.5 rise=1990 targ v(tn7) val=0.5 rise=1990",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_58",
+      "spice": ".meas tran d7_58 trig v(inn) val=0.5 rise=1991 targ v(tn7) val=0.5 rise=1991",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_59",
+      "spice": ".meas tran d7_59 trig v(inn) val=0.5 rise=1992 targ v(tn7) val=0.5 rise=1992",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_60",
+      "spice": ".meas tran d7_60 trig v(inn) val=0.5 rise=1993 targ v(tn7) val=0.5 rise=1993",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_61",
+      "spice": ".meas tran d7_61 trig v(inn) val=0.5 rise=1994 targ v(tn7) val=0.5 rise=1994",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_62",
+      "spice": ".meas tran d7_62 trig v(inn) val=0.5 rise=1995 targ v(tn7) val=0.5 rise=1995",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_63",
+      "spice": ".meas tran d7_63 trig v(inn) val=0.5 rise=1996 targ v(tn7) val=0.5 rise=1996",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d7_64",
+      "spice": ".meas tran d7_64 trig v(inn) val=0.5 rise=1997 targ v(tn7) val=0.5 rise=1997",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "s0",
+      "spice": ".meas tran s0 param='(d0_01+d0_02+d0_03+d0_04+d0_05+d0_06+d0_07+d0_08+d0_09+d0_10+d0_11+d0_12+d0_13+d0_14+d0_15+d0_16+d0_17+d0_18+d0_19+d0_20+d0_21+d0_22+d0_23+d0_24+d0_25+d0_26+d0_27+d0_28+d0_29+d0_30+d0_31+d0_32+d0_33+d0_34+d0_35+d0_36+d0_37+d0_38+d0_39+d0_40+d0_41+d0_42+d0_43+d0_44+d0_45+d0_46+d0_47+d0_48+d0_49+d0_50+d0_51+d0_52+d0_53+d0_54+d0_55+d0_56+d0_57+d0_58+d0_59+d0_60+d0_61+d0_62+d0_63+d0_64)/64'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "s1",
+      "spice": ".meas tran s1 param='(d1_01+d1_02+d1_03+d1_04+d1_05+d1_06+d1_07+d1_08+d1_09+d1_10+d1_11+d1_12+d1_13+d1_14+d1_15+d1_16+d1_17+d1_18+d1_19+d1_20+d1_21+d1_22+d1_23+d1_24+d1_25+d1_26+d1_27+d1_28+d1_29+d1_30+d1_31+d1_32+d1_33+d1_34+d1_35+d1_36+d1_37+d1_38+d1_39+d1_40+d1_41+d1_42+d1_43+d1_44+d1_45+d1_46+d1_47+d1_48+d1_49+d1_50+d1_51+d1_52+d1_53+d1_54+d1_55+d1_56+d1_57+d1_58+d1_59+d1_60+d1_61+d1_62+d1_63+d1_64)/64'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "s2",
+      "spice": ".meas tran s2 param='(d2_01+d2_02+d2_03+d2_04+d2_05+d2_06+d2_07+d2_08+d2_09+d2_10+d2_11+d2_12+d2_13+d2_14+d2_15+d2_16+d2_17+d2_18+d2_19+d2_20+d2_21+d2_22+d2_23+d2_24+d2_25+d2_26+d2_27+d2_28+d2_29+d2_30+d2_31+d2_32+d2_33+d2_34+d2_35+d2_36+d2_37+d2_38+d2_39+d2_40+d2_41+d2_42+d2_43+d2_44+d2_45+d2_46+d2_47+d2_48+d2_49+d2_50+d2_51+d2_52+d2_53+d2_54+d2_55+d2_56+d2_57+d2_58+d2_59+d2_60+d2_61+d2_62+d2_63+d2_64)/64'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "s3",
+      "spice": ".meas tran s3 param='(d3_01+d3_02+d3_03+d3_04+d3_05+d3_06+d3_07+d3_08+d3_09+d3_10+d3_11+d3_12+d3_13+d3_14+d3_15+d3_16+d3_17+d3_18+d3_19+d3_20+d3_21+d3_22+d3_23+d3_24+d3_25+d3_26+d3_27+d3_28+d3_29+d3_30+d3_31+d3_32+d3_33+d3_34+d3_35+d3_36+d3_37+d3_38+d3_39+d3_40+d3_41+d3_42+d3_43+d3_44+d3_45+d3_46+d3_47+d3_48+d3_49+d3_50+d3_51+d3_52+d3_53+d3_54+d3_55+d3_56+d3_57+d3_58+d3_59+d3_60+d3_61+d3_62+d3_63+d3_64)/64'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "s4",
+      "spice": ".meas tran s4 param='(d4_01+d4_02+d4_03+d4_04+d4_05+d4_06+d4_07+d4_08+d4_09+d4_10+d4_11+d4_12+d4_13+d4_14+d4_15+d4_16+d4_17+d4_18+d4_19+d4_20+d4_21+d4_22+d4_23+d4_24+d4_25+d4_26+d4_27+d4_28+d4_29+d4_30+d4_31+d4_32+d4_33+d4_34+d4_35+d4_36+d4_37+d4_38+d4_39+d4_40+d4_41+d4_42+d4_43+d4_44+d4_45+d4_46+d4_47+d4_48+d4_49+d4_50+d4_51+d4_52+d4_53+d4_54+d4_55+d4_56+d4_57+d4_58+d4_59+d4_60+d4_61+d4_62+d4_63+d4_64)/64'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "s5",
+      "spice": ".meas tran s5 param='(d5_01+d5_02+d5_03+d5_04+d5_05+d5_06+d5_07+d5_08+d5_09+d5_10+d5_11+d5_12+d5_13+d5_14+d5_15+d5_16+d5_17+d5_18+d5_19+d5_20+d5_21+d5_22+d5_23+d5_24+d5_25+d5_26+d5_27+d5_28+d5_29+d5_30+d5_31+d5_32+d5_33+d5_34+d5_35+d5_36+d5_37+d5_38+d5_39+d5_40+d5_41+d5_42+d5_43+d5_44+d5_45+d5_46+d5_47+d5_48+d5_49+d5_50+d5_51+d5_52+d5_53+d5_54+d5_55+d5_56+d5_57+d5_58+d5_59+d5_60+d5_61+d5_62+d5_63+d5_64)/64'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "s6",
+      "spice": ".meas tran s6 param='(d6_01+d6_02+d6_03+d6_04+d6_05+d6_06+d6_07+d6_08+d6_09+d6_10+d6_11+d6_12+d6_13+d6_14+d6_15+d6_16+d6_17+d6_18+d6_19+d6_20+d6_21+d6_22+d6_23+d6_24+d6_25+d6_26+d6_27+d6_28+d6_29+d6_30+d6_31+d6_32+d6_33+d6_34+d6_35+d6_36+d6_37+d6_38+d6_39+d6_40+d6_41+d6_42+d6_43+d6_44+d6_45+d6_46+d6_47+d6_48+d6_49+d6_50+d6_51+d6_52+d6_53+d6_54+d6_55+d6_56+d6_57+d6_58+d6_59+d6_60+d6_61+d6_62+d6_63+d6_64)/64'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "s7",
+      "spice": ".meas tran s7 param='(d7_01+d7_02+d7_03+d7_04+d7_05+d7_06+d7_07+d7_08+d7_09+d7_10+d7_11+d7_12+d7_13+d7_14+d7_15+d7_16+d7_17+d7_18+d7_19+d7_20+d7_21+d7_22+d7_23+d7_24+d7_25+d7_26+d7_27+d7_28+d7_29+d7_30+d7_31+d7_32+d7_33+d7_34+d7_35+d7_36+d7_37+d7_38+d7_39+d7_40+d7_41+d7_42+d7_43+d7_44+d7_45+d7_46+d7_47+d7_48+d7_49+d7_50+d7_51+d7_52+d7_53+d7_54+d7_55+d7_56+d7_57+d7_58+d7_59+d7_60+d7_61+d7_62+d7_63+d7_64)/64'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "s8",
+      "spice": ".meas tran s8 param='(d8_01+d8_02+d8_03+d8_04+d8_05+d8_06+d8_07+d8_08+d8_09+d8_10+d8_11+d8_12+d8_13+d8_14+d8_15+d8_16+d8_17+d8_18+d8_19+d8_20+d8_21+d8_22+d8_23+d8_24+d8_25+d8_26+d8_27+d8_28+d8_29+d8_30+d8_31+d8_32+d8_33+d8_34+d8_35+d8_36+d8_37+d8_38+d8_39+d8_40+d8_41+d8_42+d8_43+d8_44+d8_45+d8_46+d8_47+d8_48+d8_49+d8_50+d8_51+d8_52+d8_53+d8_54+d8_55+d8_56+d8_57+d8_58+d8_59+d8_60+d8_61+d8_62+d8_63+d8_64)/64'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "sp0",
+      "spice": ".meas tran sp0 param='s1-s0'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "sperr0",
+      "spice": ".meas tran sperr0 param='abs(sp0-1.25e-10)/1e-09'",
+      "unit": "",
+      "optional": true,
+      "limits": {
+        "max": 0.02
+      }
+    },
+    {
+      "name": "sp1",
+      "spice": ".meas tran sp1 param='s2-s1'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "sperr1",
+      "spice": ".meas tran sperr1 param='abs(sp1-1.25e-10)/1e-09'",
+      "unit": "",
+      "optional": true,
+      "limits": {
+        "max": 0.02
+      }
+    },
+    {
+      "name": "sp2",
+      "spice": ".meas tran sp2 param='s3-s2'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "sperr2",
+      "spice": ".meas tran sperr2 param='abs(sp2-1.25e-10)/1e-09'",
+      "unit": "",
+      "optional": true,
+      "limits": {
+        "max": 0.02
+      }
+    },
+    {
+      "name": "sp3",
+      "spice": ".meas tran sp3 param='s4-s3'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "sperr3",
+      "spice": ".meas tran sperr3 param='abs(sp3-1.25e-10)/1e-09'",
+      "unit": "",
+      "optional": true,
+      "limits": {
+        "max": 0.02
+      }
+    },
+    {
+      "name": "sp4",
+      "spice": ".meas tran sp4 param='s5-s4'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "sperr4",
+      "spice": ".meas tran sperr4 param='abs(sp4-1.25e-10)/1e-09'",
+      "unit": "",
+      "optional": true,
+      "limits": {
+        "max": 0.02
+      }
+    },
+    {
+      "name": "sp5",
+      "spice": ".meas tran sp5 param='s6-s5'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "sperr5",
+      "spice": ".meas tran sperr5 param='abs(sp5-1.25e-10)/1e-09'",
+      "unit": "",
+      "optional": true,
+      "limits": {
+        "max": 0.02
+      }
+    },
+    {
+      "name": "sp6",
+      "spice": ".meas tran sp6 param='s7-s6'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "sperr6",
+      "spice": ".meas tran sperr6 param='abs(sp6-1.25e-10)/1e-09'",
+      "unit": "",
+      "optional": true,
+      "limits": {
+        "max": 0.02
+      }
+    },
+    {
+      "name": "sp7",
+      "spice": ".meas tran sp7 param='s8-s7'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "sperr7",
+      "spice": ".meas tran sperr7 param='abs(sp7-1.25e-10)/1e-09'",
+      "unit": "",
+      "optional": true,
+      "limits": {
+        "max": 0.02
+      }
+    },
+    {
+      "name": "sterr",
+      "spice": ".meas tran sterr param='abs(s8-1e-09)/1e-09'",
+      "unit": "",
+      "optional": true,
+      "limits": {
+        "max": 0.02
+      }
+    },
+    {
+      "name": "ic_seen",
+      "spice": ".meas tran ic_seen find v(icseen) at=50p",
+      "unit": ""
+    },
+    {
+      "name": "vton_seen",
+      "spice": ".meas tran vton_seen find v(ton) at=50p",
+      "unit": ""
+    },
+    {
+      "name": "vtdis_seen",
+      "spice": ".meas tran vtdis_seen find v(tdis) at=50p",
+      "unit": ""
+    },
+    {
+      "name": "vtre_seen",
+      "spice": ".meas tran vtre_seen find v(tre) at=50p",
+      "unit": ""
+    },
+    {
+      "name": "vtclk_seen",
+      "spice": ".meas tran vtclk_seen find v(tclk) at=50p",
+      "unit": ""
+    },
+    {
+      "name": "tclk_edge",
+      "spice": ".meas tran tclk_edge when v(inn)=0.5 rise=1",
+      "unit": "s"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 3000
+  },
+  "batch": {
+    "job_ceiling_check": "split"
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_tt",
+          "sections": [
+            "mos_tt",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2,
+          "vic": -1.0,
+          "vton": 200.0,
+          "vtdis": 100000,
+          "vtre": 100000,
+          "vtclk": -1.0
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08,
+          "vic": -1.0,
+          "vton": 200.0,
+          "vtdis": 100000,
+          "vtre": 100000,
+          "vtclk": -1.0
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ff",
+          "sections": [
+            "mos_ff",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 1.32,
+          "vic": -1.0,
+          "vton": 200.0,
+          "vtdis": 100000,
+          "vtre": 100000,
+          "vtclk": -1.0
+        }
+      }
+    ]
+  }
+}

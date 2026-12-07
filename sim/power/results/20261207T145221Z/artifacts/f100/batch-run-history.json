@@ -1,0 +1,35 @@
+{
+  "closed": true,
+  "declared_hosts": 1,
+  "fingerprint": "e9c5586076d0db864f569321077da8cc1441556e215e2f0c71d0433143356a87",
+  "from_start": true,
+  "jobs": [
+    {
+      "job_id": "klt-sim-c3433290ab5d",
+      "launched": true,
+      "launched_at": "2026-12-07T14:53:00.623536+00:00",
+      "terminal_states": {
+        "failed": "2026-12-07T15:22:25.375888+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-28fc9fd186f6",
+      "launched": true,
+      "launched_at": "2026-12-07T14:53:00.458000+00:00",
+      "terminal_states": {
+        "failed": "2026-12-07T15:15:16.759784+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-50ffb7ea45a9",
+      "launched": true,
+      "launched_at": "2026-12-07T14:53:00.412626+00:00",
+      "terminal_states": {
+        "failed": "2026-12-07T15:21:26.949855+00:00"
+      }
+    }
+  ],
+  "observed_rounds": 1,
+  "request_sha256": "ad158542ca6ae4acd6450dd8122a4c2e6a94c2cd58b0a30646c82cb13c278b9d",
+  "schema_version": 1
+}

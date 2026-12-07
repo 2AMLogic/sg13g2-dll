@@ -40,7 +40,8 @@ def ic_corner(corner_id, st, **over):
     vals = {probe_of(a): ic[a] for a in dllbench.AXES}
     vals["tclk_edge"] = max(ic["vtclk"], 0.0) * 1e-9
     vals.update({"perr": 0.005, "vcpp": 1e-6, "d8_64": 1.005e-9,
-                 "rail_hi": 0.3, "rail_lo": 0.4, "lock_end": 1.0})
+                 "rail_hi": 0.3, "rail_lo": 0.4, "lock_end": 1.0, "sterr": 0.001,
+                 **{f"sperr{k}": 0.001 for k in range(dllbench.TAPS - 1)}})
     vals.update(over)
     return {"corner_id": corner_id,
             "supply_v": dict(ic, Vdd=1.2),
@@ -191,10 +192,15 @@ class Build(unittest.TestCase):
     def test_false_lock_grid_is_five_frequencies_nine_states_45_corners(self):
         out = self.build("false-lock")
         man = evidence.load(os.path.join(out, "manifest.json"))
-        self.assertEqual([r["tag"] for r in man["requests"]], ["f080", "f090", "f100", "f110", "f120"])
+        # state 5d starts the input clock late, so each frequency is two requests: the eight states whose clock
+        # starts at 0, and 5d windowed on its own clock (c200: 200 ns)
+        self.assertEqual([r["tag"] for r in man["requests"]],
+                         [t for f in ("f080", "f090", "f100", "f110", "f120") for t in (f, f + "c200")])
         req = evidence.load(os.path.join(out, "requests", "f100.request.json"))
-        self.assertEqual(len(req["corners"]["supply_v"]["vic"]), 3 * 9)
-        self.assertEqual(len(req["corners"]["process"]) * len(req["corners"]["temperature_c"]) * 27, 405)
+        late = evidence.load(os.path.join(out, "requests", "f100c200.request.json"))
+        self.assertEqual(len(req["corners"]["supply_v"]["vic"]), 3 * 8)
+        self.assertEqual(len(late["corners"]["supply_v"]["vic"]), 3)
+        self.assertEqual(len(req["corners"]["process"]) * len(req["corners"]["temperature_c"]) * 24, 360)
 
     def test_start_state_4_tracks_frequency(self):
         dut = evidence.load(DUT)
@@ -245,7 +251,7 @@ class Build(unittest.TestCase):
             for r in man["requests"]:  # every frequency of the sweep uses the column's run
                 req = evidence.load(os.path.join(out, "requests", r["tag"] + ".request.json"))
                 self.assertAlmostEqual(float(req["analysis"]["args"].split()[1]), run)
-                self.assertEqual(r["window"]["j_end"], dllbench.window_end(r["period_s"], run))
+                self.assertEqual(r["window"]["j_end"], dllbench.window_end(r["period_s"], run, r["clock_start_s"]))
                 self.assertLessEqual((r["window"]["j_end"] + 1) * r["period_s"], run)
 
     def test_unknown_column_is_refused_at_build(self):
@@ -413,7 +419,8 @@ class PowerVerdict(unittest.TestCase):
         evidence.render() wrote into this append-only file, and the table and
         the verdict are each separated from it by exactly one blank line."""
         _, _, text = self.graded_record(full=True)
-        self.assertIn("| 1 | 0 | - | 0 |\n\n## f100.envelope.json (corners)\n"
+        self.assertIn("| 1 | 0 | - | 0 |\n\nPer corner (SIMULATED;", text)
+        self.assertIn("\n\n## f100.envelope.json (corners)\n"
                       "- status: pass; corners: 1/1 pass\n"
                       "- ngspice (as run): ngspice 44\n- backend: unrecorded\n\n## Verdict\n", text)
         self.assertNotIn("None", text)
@@ -541,6 +548,12 @@ class LockRows(unittest.TestCase):
     INCONSISTENT = "corner(s) with LOCK inconsistent with the row-8 result at the end of the run"
     ABSENT = "corner(s) with no lock_end measurement"
 
+    def states_run(self, out):
+        """The start-state runs of a saved build: every request's states, the
+        ones the manifest kept after presets that coincide were run once."""
+        man = evidence.load(os.path.join(out, "manifest.json"))
+        return sum(len(r["states"]) for r in man["requests"])
+
     def corner_vals(self, req, lock_at, lock_rise, perr=0.001, d8=None, lock_end=1.0, drop_ls=False):
         """Sampled values: delay settles at cycle `lock_at`, LOCK rises at
         cycle `lock_rise` (None: never)."""
@@ -583,44 +596,45 @@ class LockRows(unittest.TestCase):
         return out
 
     def record(self, bench, per_corner=None, **kw):
+        """(exit status, record.md, start-state runs) of one graded synthetic run."""
         out = self.saved_run(bench, per_corner, **kw)
         status = dllbench.grade(os.path.join(SIM, bench), out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
-            return status, fh.read()
+            return status, fh.read(), self.states_run(out)
 
     def test_a_prompt_lock_with_timely_lock_passes(self):
-        status, text = self.record("lock-time", lock_at=160, lock_rise=288)
+        status, text, _ = self.record("lock-time", lock_at=160, lock_rise=288)
         self.assertEqual(status, 0, text)
         self.assertIn("row 7 on this DUT", text)
         self.assertNotIn("NOT all corners pass", text)
 
     def test_a_slow_lock_fails_row_7(self):
         # lock settles at cycle 1200: 1.2 us at 1 GHz, over the 1 us limit
-        status, text = self.record("lock-time", lock_at=1200, lock_rise=1328)
+        status, text, _ = self.record("lock-time", lock_at=1200, lock_rise=1328)
         self.assertEqual(status, 6, text)
         self.assertRegex(text, r"row 7 .*NOT all corners pass")
         self.assertIn("- harness: PASS", text)
 
     def test_no_lock_time_fails_row_7(self):
-        status, text = self.record("lock-time", lock_at=None, lock_rise=None, perr=0.5, lock_end=0.0)
+        status, text, _ = self.record("lock-time", lock_at=None, lock_rise=None, perr=0.5, lock_end=0.0)
         self.assertEqual(status, 6, text)
         self.assertRegex(text, r"row 7 .*NOT all corners pass")
 
     def test_lock_stuck_low_in_a_passing_run_fails_row_12(self):
-        status, text = self.record("lock-time", lock_at=160, lock_rise=None, lock_end=0.0)
+        status, text, _ = self.record("lock-time", lock_at=160, lock_rise=None, lock_end=0.0)
         self.assertEqual(status, 6, text)
         self.assertRegex(text, r"row 12 end-of-run LOCK .*NOT all corners pass")
 
     def test_lock_high_in_a_failing_run_fails_row_12(self):
         # delay locks at 2 T: row 8 fails, LOCK must stay low
-        status, text = self.record("lock-time", lock_at=160, lock_rise=160, d8=2 * self.T, perr=0.0)
+        status, text, _ = self.record("lock-time", lock_at=160, lock_rise=160, d8=2 * self.T, perr=0.0)
         self.assertEqual(status, 6, text)
         self.assertRegex(text, r"row 12 end-of-run LOCK .*NOT all corners pass")
         self.assertRegex(text, r"row 12 128-cycle LOCK latency .*NOT all corners pass")
 
     def test_a_late_lock_rise_fails_the_latency(self):
         # lock at 160, LOCK only at 304 (> 160 + 128 cycles); end-of-run LOCK is high
-        status, text = self.record("lock-time", lock_at=160, lock_rise=304)
+        status, text, _ = self.record("lock-time", lock_at=160, lock_rise=304)
         self.assertEqual(status, 6, text)
         self.assertRegex(text, r"row 12 128-cycle LOCK latency .*NOT all corners pass")
         self.assertRegex(text, r"row 12 end-of-run LOCK on this DUT: all corners pass")
@@ -633,30 +647,30 @@ class LockRows(unittest.TestCase):
         return next(l for l in text.splitlines() if l.startswith(self.LATENCY))
 
     def test_missing_ls_samples_count_as_insufficient_evidence(self):
-        status, text = self.record("lock-time", lock_at=160, lock_rise=288, drop_ls=True)
+        status, text, n = self.record("lock-time", lock_at=160, lock_rise=288, drop_ls=True)
         self.assertEqual(status, 6, text)
         self.assertIn("- harness: PASS", text)
         line = self.latency_line(text)
-        self.assertIn(f"9 {self.NO_EVID}", line)
+        self.assertIn(f"{n} {self.NO_EVID}", line)
         self.assertNotIn(self.WRONG, line)
         self.assertRegex(text, r"row 7 on this DUT .*all corners pass")
         self.assertRegex(text, r"row 12 end-of-run LOCK on this DUT: all corners pass")
 
     def test_wrong_level_keeps_the_wrong_timing_reason_only(self):
-        _, text = self.record("lock-time", lock_at=160, lock_rise=None, lock_end=0.0)
+        _, text, n = self.record("lock-time", lock_at=160, lock_rise=None, lock_end=0.0)
         line = self.latency_line(text)
-        self.assertIn(f"9 {self.WRONG}", line)
+        self.assertIn(f"{n} {self.WRONG}", line)
         self.assertNotIn(self.NO_EVID, line)
 
     def test_mixed_record_reports_each_count_once_per_corner(self):
-        status, text = self.record(
+        status, text, n = self.record(
             "lock-time", lock_at=160, lock_rise=288,
             per_corner=lambda i, st: {"drop_ls": True} if i % 2 == 0 else {"lock_rise": None})
         self.assertEqual(status, 6, text)
         line = self.latency_line(text)
         wrong = int(re.search(rf"(\d+) {re.escape(self.WRONG)}", line).group(1))
         absent = int(re.search(rf"(\d+) {re.escape(self.NO_EVID)}", line).group(1))
-        self.assertEqual((wrong + absent, wrong > 0, absent > 0), (9, True, True), line)
+        self.assertEqual((wrong + absent, wrong > 0, absent > 0), (n, True, True), line)
 
     def test_latency_helper_row8_pass_branch(self):
         st = {"ref_ns": 0.0}
@@ -682,28 +696,31 @@ class LockRows(unittest.TestCase):
         self.assertFalse(f(dict(w, ls_64=1.0)))            # a measured high beats a missing sample
 
     def test_false_lock_bench_grades_end_of_run_and_says_latency_is_not_graded(self):
-        status, text = self.record("false-lock", lock_at=160, lock_rise=160, lock_end=0.0)
+        # 45 start-state runs over the five frequencies, less the two presets
+        # that coincide with another state's on the stand-in (see
+        # test_coinciding_presets_run_once_and_are_named): 43
+        status, text, n = self.record("false-lock", lock_at=160, lock_rise=160, lock_end=0.0)
         self.assertEqual(status, 6, text)
         self.assertIn("- harness: PASS", text)
         self.assertRegex(text, r"row 12 128-cycle LOCK latency on this DUT: NOT GRADED")
         self.assertEqual(self.end_of_run_line(text),
-                         f"{self.END_OF_RUN}NOT all corners pass (45 {self.INCONSISTENT}; a result, not a harness fault)")
+                         f"{self.END_OF_RUN}NOT all corners pass ({n} {self.INCONSISTENT}; a result, not a harness fault)")
 
     def test_a_missing_lock_end_fails_row_12_as_absent_evidence(self):
-        status, text = self.record("false-lock", lock_at=160, lock_rise=160, lock_end=None)
+        status, text, n = self.record("false-lock", lock_at=160, lock_rise=160, lock_end=None)
         self.assertEqual(status, 6, text)
         self.assertIn("- harness: PASS", text)
         line = self.end_of_run_line(text)
-        self.assertEqual(line, f"{self.END_OF_RUN}NOT all corners pass (45 {self.ABSENT}; a result, not a harness fault)")
+        self.assertEqual(line, f"{self.END_OF_RUN}NOT all corners pass ({n} {self.ABSENT}; a result, not a harness fault)")
         self.assertNotIn("inconsistent", line)
 
     def test_missing_and_inconsistent_lock_are_counted_apart(self):
-        status, text = self.record("false-lock", lock_at=160, lock_rise=160,
-                                  per_corner=lambda i, st: {"lock_end": None if st["name"] == "s2_max_rail" else 0.0})
+        status, text, n = self.record("false-lock", lock_at=160, lock_rise=160,
+                                      per_corner=lambda i, st: {"lock_end": None if st["name"] == "s2_max_rail" else 0.0})
         self.assertEqual(status, 6, text)
         self.assertIn("- harness: PASS", text)
         self.assertEqual(self.end_of_run_line(text),
-                         f"{self.END_OF_RUN}NOT all corners pass (40 {self.INCONSISTENT}, 5 {self.ABSENT}; a result, not a harness fault)")
+                         f"{self.END_OF_RUN}NOT all corners pass ({n - 5} {self.INCONSISTENT}, 5 {self.ABSENT}; a result, not a harness fault)")
 
     def test_the_graded_rows_come_from_the_saved_run_not_the_bench_directory(self):
         """One saved slow-lock run, graded with every bench directory (issue #252).
@@ -751,12 +768,23 @@ class HarnessArity(unittest.TestCase):
         out = os.path.join(scratch_dir(self), "o")
         dllbench.build(os.path.join(SIM, bench), out, DUT, 1e9, 0.02, 5.0, "/osdi")
         man = evidence.load(os.path.join(out, "manifest.json"))
+        ran = 0
         for req in man["requests"]:
             use = [st for st in req["states"] if states is None or st["name"] in states]
-            self.assertTrue(use, f"{bench} declares none of {states}")
+            if not use:
+                continue  # a request none of the restricted states fall in
+            ran += 1
             env = ic_envelope([ic_corner(f"tt_27_1v2_{st['name']}", st, **over) for st in use])
             with open(os.path.join(out, f"{req['tag']}.envelope.json"), "w", encoding="utf-8") as fh:
                 json.dump(env, fh)
+        self.assertTrue(ran, f"{bench} declares none of {states}")
+        for req in man["requests"]:
+            path = os.path.join(out, f"{req['tag']}.envelope.json")
+            if not os.path.exists(path):  # the request has no state in `states`: nothing ran, nothing to grade
+                man["requests"] = [r for r in man["requests"] if os.path.exists(os.path.join(out, f"{r['tag']}.envelope.json"))]
+                with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
+                    json.dump(man, fh)
+                break
         rc = dllbench.grade(os.path.join(SIM, bench), out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             return rc, fh.read()
@@ -803,10 +831,13 @@ class HarnessArity(unittest.TestCase):
     def test_declared_arity_is_per_axis_not_the_state_count(self):
         out = os.path.join(scratch_dir(self), "o")
         dllbench.build(os.path.join(SIM, "false-lock"), out, DUT, 1e9, 0.02, 5.0, "/osdi")
-        req = evidence.load(os.path.join(out, "manifest.json"))["requests"][0]
-        self.assertEqual(len(req["states"]), 9)
-        declared = {a: len({st["ic"][a] for st in req["states"]}) for a in dllbench.AXES}
-        self.assertEqual(declared, {"vic": 6, "vton": 2, "vtdis": 2, "vtre": 2, "vtclk": 2})
+        reqs = {r["tag"]: r for r in evidence.load(os.path.join(out, "manifest.json"))["requests"]}
+        self.assertEqual(len(reqs["f100"]["states"]), 8)
+        self.assertEqual(len(reqs["f100c200"]["states"]), 1)
+        declared = {a: len({st["ic"][a] for st in reqs["f100"]["states"]}) for a in dllbench.AXES}
+        self.assertEqual(declared, {"vic": 6, "vton": 2, "vtdis": 2, "vtre": 2, "vtclk": 1})
+        self.assertEqual({a: len({st["ic"][a] for st in reqs["f100c200"]["states"]}) for a in dllbench.AXES},
+                         {"vic": 1, "vton": 1, "vtdis": 1, "vtre": 1, "vtclk": 1})
 
 
 if __name__ == "__main__":
