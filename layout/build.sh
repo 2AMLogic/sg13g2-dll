@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# layout/build.sh -- rebuild all three cell layouts, verify the committed
-# GDS streams reproduce byte-for-byte, refresh the committed klt drc / klt
-# lvs envelopes, and append a run record under layout/runs/ (issue #190).
+# layout/build.sh -- rebuild every cell layout, verify the committed GDS
+# streams (and flat LVS references) reproduce byte-for-byte, refresh the
+# committed klt drc / klt lvs envelopes, and append a run record under
+# layout/runs/ (issue #190; the logic leaves and the PFD, issue #366).
 #
 # Usage (from anywhere; the script locates the repo root itself):
 #   layout/build.sh            rebuild + verify + refresh envelopes
@@ -22,7 +23,13 @@ export PDK="${PDK:-ihp-sg13g2}"
 export PDK_ROOT="${PDK_ROOT:-$HOME/share/pdk}"
 KLT="${KLT:-scripts/klt.sh}"
 GEN="${GEN:-uv run --with klayout==0.30.13 python3}"
-CELLS="loop_filter cp_bias cp"
+# Dependency order: a Block (pfd) reads the committed streams of the leaves
+# it instantiates, so every leaf is rebuilt first. The #190 cells stay first
+# so their streams are unchanged witnesses of the shared flow.
+CELLS="loop_filter cp_bias cp
+       inv_lv inv2x_lv inv4x_lv nand2_lv nand2x_lv nand3_lv
+       edgedet srlatch srlatch_buf dffr_lv timeout_cnt refmask win_det
+       pfd"
 
 record=0
 [ "${1:-}" = "--record" ] && record=1
@@ -76,28 +83,41 @@ print(status)
     REPORT_STATUS=$status
 }
 
+# verify_reproduces <file> <label>: a committed file must rebuild byte-for-
+# byte (LAYOUT_REGEN=1 accepts a deliberate change); an uncommitted one just
+# reports its hash.
+verify_reproduces() {
+    local file=$1 label=$2 built committed
+    built=$(sha256sum "$file" | cut -d' ' -f1)
+    if git ls-files --error-unmatch "$file" >/dev/null 2>&1; then
+        committed=$(git show "HEAD:$file" | sha256sum | cut -d' ' -f1)
+        if [ "$built" != "$committed" ] && [ "${LAYOUT_REGEN:-0}" = 1 ]; then
+            echo "  $label changed vs HEAD (LAYOUT_REGEN=1; commit it): $built"
+        elif [ "$built" != "$committed" ]; then
+            echo "FAIL: $file drifted from HEAD" >&2
+            echo "  committed $committed" >&2
+            echo "  rebuilt   $built" >&2
+            exit 1
+        else
+            echo "  $label reproduces HEAD (sha256 $built)"
+        fi
+    else
+        echo "  $label not yet committed (sha256 $built)"
+    fi
+}
+
 for cell in $CELLS; do
     echo "== $cell"
     $GEN "layout/$cell/generate.py" >/dev/null
 
     # A clean-clone rebuild must reproduce each committed stream. Compare
     # against HEAD when the stream is committed; record the fresh hash either
-    # way so a first run doubles as the provenance record.
-    built=$(sha256sum "layout/$cell/$cell.gds" | cut -d' ' -f1)
-    if git ls-files --error-unmatch "layout/$cell/$cell.gds" >/dev/null 2>&1; then
-        committed=$(git show "HEAD:layout/$cell/$cell.gds" | sha256sum | cut -d' ' -f1)
-        if [ "$built" != "$committed" ] && [ "${LAYOUT_REGEN:-0}" = 1 ]; then
-            echo "  gds changed vs HEAD (LAYOUT_REGEN=1; commit the new stream): $built"
-        elif [ "$built" != "$committed" ]; then
-            echo "FAIL: layout/$cell/$cell.gds drifted from HEAD" >&2
-            echo "  committed $committed" >&2
-            echo "  rebuilt   $built" >&2
-            exit 1
-        else
-            echo "  gds reproduces HEAD (sha256 $built)"
-        fi
-    else
-        echo "  gds not yet committed (sha256 $built)"
+    # way so a first run doubles as the provenance record. A composite leaf
+    # also writes its flat LVS reference (layout/flatref.py); it is checked
+    # the same way.
+    verify_reproduces "layout/$cell/$cell.gds" gds
+    if [ -f "layout/$cell/lvs_reference.spice" ]; then
+        verify_reproduces "layout/$cell/lvs_reference.spice" "flat lvs reference"
     fi
 
     $GEN layout/check_psd.py "layout/$cell/$cell.gds"
@@ -107,6 +127,7 @@ for cell in $CELLS; do
     publish_report "$cell" lvs match "$KLT" lvs "layout/$cell/lvs_request.json" --format json
     lvs_status=$REPORT_STATUS
 
+    built=$(sha256sum "layout/$cell/$cell.gds" | cut -d' ' -f1)
     SUMMARY+=("$cell gds=$built drc=$drc_status lvs=$lvs_status")
 done
 

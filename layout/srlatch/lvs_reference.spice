@@ -1,0 +1,16 @@
+* flat LVS reference for srlatch: subckt srlatch of design/netlist/supervisor.spice with its
+* sub-circuits inlined by layout/flatref.py (issue #366); do not edit.
+.subckt srlatch S R Q QB VDD VSS
+XMP.XIS SB S VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN.XIS SB S VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMP.XIR RB R VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN.XIR RB R VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMP1.XNQ Q SB VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMP2.XNQ Q QB VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN1.XNQ Q SB XNQ.mid VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMN2.XNQ XNQ.mid QB VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMP1.XNQB QB RB VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMP2.XNQB QB Q VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN1.XNQB QB RB XNQB.mid VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMN2.XNQB XNQB.mid Q VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+.ends srlatch
