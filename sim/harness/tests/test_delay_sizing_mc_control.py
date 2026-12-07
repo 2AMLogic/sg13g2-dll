@@ -96,6 +96,16 @@ def _drop_first_id(env):
     del env["corners"][0]["corner_id"]
 
 
+def _duplicate_measurement(name, position, delta):
+    def edit(env):
+        measurements = env["corners"][-1]["measurements"]
+        index = next(i for i, m in enumerate(measurements) if m["name"] == name)
+        duplicate = measurements[index].copy()
+        duplicate["value"] += delta
+        measurements.insert(index if position == "before" else index + 1, duplicate)
+    return edit
+
+
 def _declare_n(n):
     def edit(env):
         env["environment"]["monte_carlo"]["n"] = n
@@ -159,6 +169,18 @@ class DelaySizingMcControl(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertEqual(_verdicts(record), dict(A=("True", "False"), B=("True", "True")))
         self.assertEqual(_errors(record), [f"a control: {MC0} measurement values differ between repeat runs"])
+
+    def test_duplicate_measurement_is_diagnosed_in_either_order(self):
+        last_id = MC0.removesuffix("mc0") + "mc31"
+        for tag, label in ((A_CTL, "a control"), (A_REP, "a control repeat")):
+            for name, delta in (("dr3", 1e-12), ("df3", 1e-12), ("iavg", 1e-6), ("dr3", 0)):
+                for position in ("before", "after"):
+                    with self.subTest(tag=tag, name=name, delta=delta, position=position):
+                        rc, record = self._grade(**{tag: _duplicate_measurement(name, position, delta)})
+                        self.assertEqual(rc, 1)
+                        spread = "False" if tag == A_CTL and name != "iavg" else "True"
+                        self.assertEqual(_verdicts(record), dict(A=(spread, "False"), B=PASS["B"]))
+                        self.assertEqual(_errors(record), [f"{label}: {last_id} duplicate measurement {name!r}"])
 
     def test_reordered_control_measurement_arrays_keep_zero_spread(self):
         rc, record = self._grade(**{A_CTL: _reverse_measurements, A_REP: _reverse_measurements})

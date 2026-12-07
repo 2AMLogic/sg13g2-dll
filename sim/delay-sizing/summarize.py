@@ -9,6 +9,7 @@ Exit 1 on a missing/errored envelope or diagnostic; unmet targets are recorded,
 not hidden (a target miss alone is not an error of the run).
 """
 import glob, json, math, os, sys
+from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "harness"))
@@ -130,6 +131,29 @@ def sd(v):
     return math.sqrt(sum((x - mu) ** 2 for x in v) / (n - 1)) if n > 1 else 0.0
 
 
+def check_control_samples(tag, env, bad):
+    """Report coverage and key errors. Return (repeat keys valid, tap names unique)."""
+    n = evidence.mc_facts(env)["n"]
+    if n is None:
+        bad.append(f"{tag}: envelope does not record monte_carlo n")
+    ids = evidence.check_sample_ids(tag, env)
+    bad.extend(ids)
+    if n is not None:
+        bad.extend(evidence.check_sample_count(tag, env, n))
+
+    duplicates = set()
+    for i, corner in enumerate(env.get("corners", [])):
+        counts = Counter(m["name"] for m in corner.get("measurements", []))
+        for name, count in counts.items():
+            if count > 1:
+                sample = corner.get("corner_id") or f"sample {i}"
+                bad.append(f"{tag}: {sample} duplicate measurement {name!r}")
+                duplicates.add(name)
+    repeat_keys_ok = not ids and not duplicates
+    tap_names_ok = not any(name.startswith(("dr", "df")) for name in duplicates)
+    return repeat_keys_ok, tap_names_ok
+
+
 def control_line(v, ctl, rep, bad):
     """Grade candidate `v`'s negative control (`ctl`) and its repeat (`rep`):
     problems go to `bad`, the record line comes back.
@@ -138,33 +162,28 @@ def control_line(v, ctl, rep, bad):
     equal those of every other. The repeat verdict is the shared
     `evidence.check_reproducible` -- every named measurement by corner ID,
     `iavg` included (#240, operator ruling option a). Each control must first
-    hold unique sample IDs and the `n` distinct samples its own envelope declares.
+    hold the `n` distinct samples its own envelope declares, with unique
+    sample IDs and unique measurement names within each sample.
     """
     name, rep_name = f"{v} control", f"{v} control repeat"
-    taps = [{k: x for k, x in evidence.mvals(cr).items() if k.startswith(("dr", "df"))} for cr in ctl["corners"]]
-    allsame = all(t == taps[0] for t in taps)
-
-    def coverage(tag, env):
-        """Sample IDs, then the sample count THIS envelope declares for itself."""
-        n = evidence.mc_facts(env)["n"]
-        found = [] if n is not None else [f"{tag}: envelope does not record monte_carlo n"]
-        ids = evidence.check_sample_ids(tag, env)
-        return found + ids + ([] if n is None else evidence.check_sample_count(tag, env, n)), not ids
-
-    problems, _ = coverage(name, ctl)
+    samples = ctl.get("corners", [])
+    ctl_keys_ok, tap_names_ok = check_control_samples(name, ctl, bad)
+    allsame = False
+    if tap_names_ok:
+        taps = [{k: x for k, x in evidence.mvals(cr).items() if k.startswith(("dr", "df"))} for cr in samples]
+        allsame = all(t == taps[0] for t in taps)
     identical = False
     if rep is None or "error" in rep:
-        problems.append(f"{rep_name}: missing/error")
+        bad.append(f"{rep_name}: missing/error")
     else:
-        rep_problems, rep_ids_ok = coverage(rep_name, rep)
-        problems += rep_problems
-        # Reproducibility keys samples by ID: compare only when both sides have valid ones.
-        if rep_ids_ok and not evidence.check_sample_ids(name, ctl):
+        rep_keys_ok, _ = check_control_samples(rep_name, rep, bad)
+        if ctl_keys_ok and rep_keys_ok:
             diff = evidence.check_reproducible(name, ctl, rep)
             identical = not diff
-            problems += diff
-    bad += problems + ([] if allsame else [f"{name}: tap delays differ across samples"])
-    return (f"Negative control (`mos_ss`, same seed/n): {len(taps)} runs, sigma exactly 0 across samples: **{allsame}**; "
+            bad.extend(diff)
+    if tap_names_ok and not allsame:
+        bad.append(f"{name}: tap delays differ across samples")
+    return (f"Negative control (`mos_ss`, same seed/n): {len(samples)} runs, sigma exactly 0 across samples: **{allsame}**; "
             f"repeat run identical: **{identical}**.")
 
 
