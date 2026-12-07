@@ -18,14 +18,20 @@
 #      BENCH_CAPACITY_WAIT_S   wait for fleet capacity (default 900)
 #      BENCH_MAX_JOBS   cap on the fleet jobs of a split grid that are in flight at once
 #                       (default: none; a DUT with a per-unit bound is split to one unit per job)
+#      BENCH_MAX_UNITS  with a DUT that carries a per-unit bound, a grid above this many units
+#                       (default 60) is refused before the first submit unless BENCH_CONFIRM_UNITS
+#                       names the grid's exact unit count: each unit is a fleet job of tens of
+#                       minutes (false-lock on dll_top is 1575)
+#      BENCH_CONFIRM_UNITS=<n>  the acknowledgement BENCH_MAX_UNITS asks for
 #      BENCH_RESULTS_DIR       default <bench>/results/<UTC stamp>
 #      BENCH_BUILD_ONLY=1      build the requests, submit nothing
 #      BENCH_REDUCED_SET=1     fast-iteration form: the reduced_set corners of sim/corners.json
 #                       at f0, from the bench's reduced_states. Never a recorded spec result.
 # Exit: 0 pass; 1 harness fault (diagnostic, missing envelope, axis not applied,
-#       or a corner the simulator ERRORED on); 3 missing prerequisite; 6 harness
-#       fine but no pass verdict -- a corner FAILED its limits, or the row is
-#       NOT GRADED on this DUT; record.md says which.
+#       or a corner the simulator ERRORED on); 2 a grid over BENCH_MAX_UNITS
+#       without BENCH_CONFIRM_UNITS, nothing submitted; 3 missing prerequisite;
+#       6 harness fine but no pass verdict -- a corner FAILED its limits, or the
+#       row is NOT GRADED on this DUT; record.md says which.
 # shellcheck shell=bash
 
 _BENCH_HARNESS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -48,6 +54,15 @@ bench_main() {
   if [[ -n "${BENCH_BUILD_ONLY:-}" ]]; then
     echo "run.sh: requests built in ${out} (BENCH_BUILD_ONLY, nothing submitted)" >&2
     return 0
+  fi
+  # An expensive grid is a deliberate act: with a per-unit bound every unit is
+  # its own fleet job, so a large one is refused before the first submit.
+  local grid_units bound
+  read -r grid_units bound < <(python3 -I "${_BENCH_HARNESS_DIR}/dllbench.py" units "${out}")
+  if [[ "${bound}" != "-" && "${grid_units}" -gt "${BENCH_MAX_UNITS:-60}" && "${BENCH_CONFIRM_UNITS:-}" != "${grid_units}" ]]; then
+    echo "run.sh: REFUSED -- ${grid_units} units at up to ${bound} s each is ${grid_units} fleet jobs." >&2
+    echo "run.sh: set BENCH_CONFIRM_UNITS=${grid_units} to submit them, BENCH_REDUCED_SET=1 for the fast-iteration form, or BENCH_BUILD_ONLY=1 to build only." >&2
+    return 2
   fi
   local backend=()
   [[ -z "${BENCH_BACKEND:-}" ]] || backend=(--backend "${BENCH_BACKEND}")

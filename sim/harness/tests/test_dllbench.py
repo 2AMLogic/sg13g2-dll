@@ -413,7 +413,8 @@ class PowerVerdict(unittest.TestCase):
         evidence.render() wrote into this append-only file, and the table and
         the verdict are each separated from it by exactly one blank line."""
         _, _, text = self.graded_record(full=True)
-        self.assertIn("| 1 | 0 | - | 0 |\n\n## f100.envelope.json (corners)\n"
+        self.assertIn("| 1 | 0 | - | 0 |\n\nPer corner (SIMULATED;", text)
+        self.assertIn("\n\n## f100.envelope.json (corners)\n"
                       "- status: pass; corners: 1/1 pass\n"
                       "- ngspice (as run): ngspice 44\n- backend: unrecorded\n\n## Verdict\n", text)
         self.assertNotIn("None", text)

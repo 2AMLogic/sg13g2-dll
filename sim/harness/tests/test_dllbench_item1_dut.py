@@ -289,7 +289,8 @@ class ReducedSet(unittest.TestCase):
         self.assertIn("never a recorded spec result (spec/decisions/0001)", text)
         self.assertIn("- harness: PASS", text)
         self.assertIn("| f100 | s5b_enable_while_running | 1 | 0 | 0 | 0 | 1 | 0 | - | 0 |", text)
-        self.assertIn("rows 10 on this DUT: NOT all corners pass (a result, not a harness fault)", text)
+        self.assertIn("rows 10 on this DUT: NOT all corners pass (1 corner(s) not locked in the window, so no figure "
+                      "there is the row's; a result, not a harness fault)", text)
 
 
 class AbsentEdges(unittest.TestCase):
@@ -316,6 +317,80 @@ class AbsentEdges(unittest.TestCase):
         self.assertIsNone(f["delay_periods"])
         self.assertFalse(f["row8_pass"])
         self.assertTrue(f["lock_ok"])
+
+
+class CornerTable(unittest.TestCase):
+    """record.md carries one row per simulated corner with the figures the bench's rows grade."""
+
+    def table(self, bench, **vals):
+        out = build(self, bench, reduced=True)
+        man = evidence.load(os.path.join(out, "manifest.json"))
+        req = man["requests"][0]
+        st = req["states"][0]
+        v = {probe_of(a): st["ic"][a] for a in dllbench.AXES}
+        v.update({"tclk_edge": 5e-11, "perr": 0.5, "vcpp": 1e-3, "d8_64": 0.74e-9, "rail_hi": 0.3, "rail_lo": 0.9,
+                  "lock_end": 0.0, "vcmin": 0.7, "vcmax": 0.9})
+        v.update(vals)
+        corner = {"corner_id": "x", "status": "pass", "process": "mos_ff", "supply_v": {"Vdd": 1.32, **st["ic"]},
+                  "temperature_c": -40, "diagnostics": [], "measurements": [{"name": k, "value": x} for k, x in v.items()]}
+        env = {"status": "fail", "passed": 0, "failed": 1, "errored": 0, "corner_count": 1,
+               "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": [corner]}
+        with open(os.path.join(out, "f100.envelope.json"), "w", encoding="utf-8") as fh:
+            json.dump(env, fh)
+        dllbench.grade(os.path.join(SIM, bench), out)
+        with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        head = text.index("\nPer corner (SIMULATED;")
+        return [l for l in text[head:].splitlines() if l.startswith("|")][2:]
+
+    def test_every_profile_carries_the_predicate_figures_and_its_own(self):
+        base = ["f100", "mos_ff / 1.32 V / -40 C", "s5b_enable_while_running", "740.0", "0.74", "50.00 %", "0.7000",
+                "0.9000", "1.00", "no", "low"]
+        self.assertEqual(self.table("false-lock"), ["| " + " | ".join(base) + " |"])
+        self.assertEqual(self.table("lock-time"), ["| " + " | ".join(base[:4] + ["-", *base[4:]]) + " |"])
+        row = self.table("power", pavg=1.234)[0]
+        self.assertTrue(row.startswith("| " + " | ".join(base) + " |"), row)
+        self.assertTrue(row.endswith(" | 1.234 |"), row)
+        self.assertTrue(self.table("power")[0].endswith(" | - |"))
+        phase = self.table("phase", **{f"s{k}": (k + 1) * 125e-12 for k in range(9)}, sperr0=0.01, sperr7=0.03, sterr=0.005)[0]
+        self.assertTrue(phase.startswith("| " + " | ".join(base) + " |"), phase)
+        self.assertTrue(phase.endswith(" | 125.0 / 250.0 / 375.0 / 500.0 / 625.0 / 750.0 / 875.0 / 1000.0 / 1125.0 | 3.00 % | 0.50 % |"), phase)
+
+    def test_the_row_verdict_names_what_was_missed(self):
+        def graded(bench, meas_status, **vals):
+            out = build(self, bench, reduced=True)
+            man = evidence.load(os.path.join(out, "manifest.json"))
+            st = man["requests"][0]["states"][0]
+            v = {probe_of(a): st["ic"][a] for a in dllbench.AXES}
+            v.update({"tclk_edge": 5e-11, "perr": 0.001, "vcpp": 1e-6, "d8_64": 1e-9, "rail_hi": 0.3, "rail_lo": 0.9,
+                      "lock_end": 1.0, "pavg": 6.0, "sterr": 0.001})
+            v.update(vals)
+            corner = {"corner_id": "x", "status": "fail", "process": "mos_tt", "supply_v": {"Vdd": 1.2, **st["ic"]},
+                      "temperature_c": 27, "diagnostics": [],
+                      "measurements": [{"name": k, "value": x, "status": meas_status.get(k, "pass")} for k, x in v.items()]}
+            env = {"status": "fail", "passed": 0, "failed": 1, "errored": 0, "corner_count": 1,
+                   "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": [corner]}
+            with open(os.path.join(out, "f100.envelope.json"), "w", encoding="utf-8") as fh:
+                json.dump(env, fh)
+            self.assertEqual(dllbench.grade(os.path.join(SIM, bench), out), 6)
+            with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
+                return next(l for l in fh if l.startswith("- rows ")).rstrip("\n")
+
+        line = graded("power", {"pavg": "fail"})
+        self.assertIn("1 corner(s) over the power limit; a result, not a harness fault", line)
+        line = graded("power", {}, perr=0.5)
+        self.assertIn("1 corner(s) not locked in the window, so no figure there is the row's; a result", line)
+        line = graded("power", {"pavg": "fail"}, perr=0.5)
+        self.assertIn("1 corner(s) over the power limit; 1 corner(s) not locked in the window", line)
+        line = graded("phase", {"sperr3": "fail"}, sperr3=0.05)
+        self.assertIn("1 corner(s) over a phase-spacing or static-phase limit; a result, not a harness fault", line)
+
+    def test_a_rail_park_and_a_missing_figure_read_as_they_are(self):
+        row = self.table("power", rail_lo=0.01, vcmin=None, pavg=None)[0]
+        self.assertEqual(row.split(" | ")[6:11], ["-", "0.9000", "1.00", "yes", "low"])
+        self.assertTrue(row.endswith(" | - |"), row)
+        self.assertEqual(self.table("false-lock", d8_64=None)[0].split(" | ")[3:6], ["-", "-", "50.00 %"])
+        self.assertEqual(self.table("lock-time")[0].split(" | ")[4], "-")  # no lock time in a run that never locked
 
 
 class Notices(unittest.TestCase):
@@ -366,6 +441,28 @@ class Notices(unittest.TestCase):
             self.assertIn("- harness: FAIL", text, diag)
             self.assertIn("NO VERDICT", text, diag)
             self.assertIn(f"[{diag['code']}]", text, diag)
+
+
+class ExpensiveGrids(unittest.TestCase):
+    """With a per-unit bound a grid is one fleet job per unit: the runner refuses a large one until it is acknowledged."""
+
+    def test_units_counts_every_start_state_run_and_names_the_bound(self):
+        bound = evidence.load(DUT)["timeout_s"]
+        self.assertEqual(dllbench.units(build(self, "false-lock")), (315 * 5, bound))
+        self.assertEqual(dllbench.units(build(self, "lock-time")), (315, bound))
+        self.assertEqual(dllbench.units(build(self, "power")), (45, bound))
+        self.assertEqual(dllbench.units(build(self, "lock-time", reduced=True)), (3, bound))
+        self.assertEqual(dllbench.units(build(self, "power", dut=STANDIN)), (45, None))
+
+    def test_the_runner_refuses_a_large_grid_before_the_first_submit(self):
+        with open(os.path.join(HARNESS, "bench-run.sh"), encoding="utf-8") as fh:
+            runner = fh.read()
+        refusal = runner.index("read -r grid_units bound < <(python3 -I")
+        submit = runner.index("sim_submit ")
+        self.assertLess(refusal, submit)
+        self.assertIn('"${bound}" != "-" && "${grid_units}" -gt "${BENCH_MAX_UNITS:-60}" && "${BENCH_CONFIRM_UNITS:-}" != "${grid_units}"', runner)
+        self.assertIn("return 2", runner[refusal:submit])
+        self.assertIn("BENCH_CONFIRM_UNITS=<n>", runner)
 
 
 class ShardedBatchProvenance(unittest.TestCase):
