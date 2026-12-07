@@ -1,0 +1,3102 @@
+{
+  "completed_at": "2026-12-07T15:22:26.291657+00:00",
+  "corners": [
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-28/sim/power/results/20261207T145221Z/artifacts/f100/klt-sim-c3433290ab5d/mos_tt_Vdd1p200_vicn1p000_vtclkn1p000_vtdis100000p000_vton200p000_vtre100000p000V_27C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-28/sim/power/results/20261207T145221Z/artifacts/f100/klt-sim-c3433290ab5d/mos_tt_Vdd1p200_vicn1p000_vtclkn1p000_vtdis100000p000_vton200p000_vtre100000p000V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/27C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "d8_01",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_02",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_03",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_04",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_05",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_06",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_07",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_08",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_09",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_10",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_11",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_12",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_13",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_14",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_15",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_16",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_17",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_18",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_19",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_20",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_21",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_22",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_23",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_24",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_25",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_26",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_27",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_28",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_29",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_30",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_31",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_32",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_33",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_34",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_35",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_36",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_37",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_38",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_39",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_40",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_41",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_42",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_43",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_44",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_45",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_46",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_47",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_48",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_49",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_50",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_51",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_52",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_53",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_54",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_55",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_56",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_57",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_58",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_59",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_60",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_61",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_62",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_63",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_64",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.43403e-10
+        },
+        {
+          "margin": null,
+          "name": "c_01",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_02",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_03",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_04",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_05",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_06",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_07",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_08",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_09",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_10",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_11",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_12",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_13",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_14",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_15",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_16",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_17",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_18",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_19",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_20",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_21",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_22",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_23",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_24",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_25",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_26",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_27",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_28",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_29",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_30",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_31",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_32",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_33",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_34",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_35",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_36",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_37",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_38",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_39",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_40",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_41",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_42",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_43",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_44",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_45",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_46",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_47",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_48",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_49",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_50",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_51",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_52",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_53",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_54",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_55",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_56",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_57",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_58",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_59",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_60",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_61",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_62",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_63",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": null,
+          "name": "c_64",
+          "status": "pass",
+          "unit": "s",
+          "value": 2.56597e-10
+        },
+        {
+          "margin": -0.23659700000000003,
+          "name": "perr",
+          "status": "fail",
+          "unit": "",
+          "value": 0.256597
+        },
+        {
+          "margin": null,
+          "name": "vcmax",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19877
+        },
+        {
+          "margin": null,
+          "name": "vcmin",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19866
+        },
+        {
+          "margin": 0.004896031,
+          "name": "vcpp",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.000103969
+        },
+        {
+          "margin": -0.048767200000000004,
+          "name": "rail_hi",
+          "status": "fail",
+          "unit": "V",
+          "value": 0.0012328
+        },
+        {
+          "margin": 1.14866,
+          "name": "rail_lo",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.19866
+        },
+        {
+          "margin": null,
+          "name": "lock_end",
+          "status": "pass",
+          "unit": "",
+          "value": 5.66073e-08
+        },
+        {
+          "margin": 3.1755,
+          "name": "pavg",
+          "status": "pass",
+          "unit": "mW",
+          "value": 1.8245
+        },
+        {
+          "margin": null,
+          "name": "ic_seen",
+          "status": "pass",
+          "unit": "",
+          "value": -1.0
+        },
+        {
+          "margin": null,
+          "name": "vton_seen",
+          "status": "pass",
+          "unit": "",
+          "value": 200.0
+        },
+        {
+          "margin": null,
+          "name": "vtdis_seen",
+          "status": "pass",
+          "unit": "",
+          "value": 100000.0
+        },
+        {
+          "margin": null,
+          "name": "vtre_seen",
+          "status": "pass",
+          "unit": "",
+          "value": 100000.0
+        },
+        {
+          "margin": null,
+          "name": "vtclk_seen",
+          "status": "pass",
+          "unit": "",
+          "value": -1.0
+        },
+        {
+          "margin": null,
+          "name": "tclk_edge",
+          "status": "pass",
+          "unit": "s",
+          "value": 5e-11
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 3720495104,
+      "process": "mos_tt",
+      "runtime_s": 1721.073,
+      "status": "fail",
+      "supply_v": {
+        "Vdd": 1.2,
+        "vic": -1.0,
+        "vtclk": -1.0,
+        "vtdis": 100000,
+        "vton": 200.0,
+        "vtre": 100000
+      },
+      "temperature_c": 27
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-28/sim/power/results/20261207T145221Z/artifacts/f100/klt-sim-28fc9fd186f6/mos_ss_Vdd1p080_vicn1p000_vtclkn1p000_vtdis100000p000_vton200p000_vtre100000p000V_125C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-28/sim/power/results/20261207T145221Z/artifacts/f100/klt-sim-28fc9fd186f6/mos_ss_Vdd1p080_vicn1p000_vtclkn1p000_vtdis100000p000_vton200p000_vtre100000p000V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/125C",
+      "diagnostics": [
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via dynamic gmin stepping",
+          "recovered_via": "dynamic_gmin_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "d8_01",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_02",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_03",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_04",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_05",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_06",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_07",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_08",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_09",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_10",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_11",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_12",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_13",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_14",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_15",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_16",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_17",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_18",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_19",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_20",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_21",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_22",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_23",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_24",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_25",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_26",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_27",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_28",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_29",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_30",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_31",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_32",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_33",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_34",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_35",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_36",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_37",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_38",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_39",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_40",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_41",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_42",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_43",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_44",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_45",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_46",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_47",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_48",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_49",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_50",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_51",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_52",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_53",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_54",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_55",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_56",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_57",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_58",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_59",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_60",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_61",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_62",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_63",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "d8_64",
+          "status": "pass",
+          "unit": "s",
+          "value": 1.3128e-09
+        },
+        {
+          "margin": null,
+          "name": "c_01",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12799e-10
+        },
+        {
+          "margin": null,
+          "name": "c_02",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12799e-10
+        },
+        {
+          "margin": null,
+          "name": "c_03",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12799e-10
+        },
+        {
+          "margin": null,
+          "name": "c_04",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12799e-10
+        },
+        {
+          "margin": null,
+          "name": "c_05",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12799e-10
+        },
+        {
+          "margin": null,
+          "name": "c_06",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12799e-10
+        },
+        {
+          "margin": null,
+          "name": "c_07",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_08",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_09",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_10",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_11",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_12",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_13",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_14",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_15",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_16",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_17",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_18",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_19",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_20",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_21",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_22",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_23",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_24",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_25",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_26",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_27",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_28",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_29",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_30",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_31",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_32",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_33",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_34",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_35",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_36",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_37",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_38",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_39",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_40",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_41",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_42",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_43",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_44",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_45",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_46",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_47",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_48",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_49",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_50",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_51",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.128e-10
+        },
+        {
+          "margin": null,
+          "name": "c_52",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12801e-10
+        },
+        {
+          "margin": null,
+          "name": "c_53",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12801e-10
+        },
+        {
+          "margin": null,
+          "name": "c_54",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12801e-10
+        },
+        {
+          "margin": null,
+          "name": "c_55",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12801e-10
+        },
+        {
+          "margin": null,
+          "name": "c_56",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12801e-10
+        },
+        {
+          "margin": null,
+          "name": "c_57",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12801e-10
+        },
+        {
+          "margin": null,
+          "name": "c_58",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12801e-10
+        },
+        {
+          "margin": null,
+          "name": "c_59",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12801e-10
+        },
+        {
+          "margin": null,
+          "name": "c_60",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12801e-10
+        },
+        {
+          "margin": null,
+          "name": "c_61",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12801e-10
+        },
+        {
+          "margin": null,
+          "name": "c_62",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12801e-10
+        },
+        {
+          "margin": null,
+          "name": "c_63",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12801e-10
+        },
+        {
+          "margin": null,
+          "name": "c_64",
+          "status": "pass",
+          "unit": "s",
+          "value": 3.12801e-10
+        },
+        {
+          "margin": -0.292801,
+          "name": "perr",
+          "status": "fail",
+          "unit": "",
+          "value": 0.312801
+        },
+        {
+          "margin": null,
+          "name": "vcmax",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.718527
+        },
+        {
+          "margin": null,
+          "name": "vcmin",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.717139
+        },
+        {
+          "margin": 0.00361126,
+          "name": "vcpp",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.00138874
+        },
+        {
+          "margin": 0.311473,
+          "name": "rail_hi",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.361473
+        },
+        {
+          "margin": 0.6671389999999999,
+          "name": "rail_lo",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.717139
+        },
+        {
+          "margin": null,
+          "name": "lock_end",
+          "status": "pass",
+          "unit": "",
+          "value": 7.61869e-07
+        },
+        {
+          "margin": 3.27599,
+          "name": "pavg",
+          "status": "pass",
+          "unit": "mW",
+          "value": 1.72401
+        },
+        {
+          "margin": null,
+          "name": "ic_seen",
+          "status": "pass",
+          "unit": "",
+          "value": -1.0
+        },
+        {
+          "margin": null,
+          "name": "vton_seen",
+          "status": "pass",
+          "unit": "",
+          "value": 200.0
+        },
+        {
+          "margin": null,
+          "name": "vtdis_seen",
+          "status": "pass",
+          "unit": "",
+          "value": 100000.0
+        },
+        {
+          "margin": null,
+          "name": "vtre_seen",
+          "status": "pass",
+          "unit": "",
+          "value": 100000.0
+        },
+        {
+          "margin": null,
+          "name": "vtclk_seen",
+          "status": "pass",
+          "unit": "",
+          "value": -1.0
+        },
+        {
+          "margin": null,
+          "name": "tclk_edge",
+          "status": "pass",
+          "unit": "s",
+          "value": 5e-11
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 3721105408,
+      "process": "mos_ss",
+      "runtime_s": 1283.477,
+      "status": "fail",
+      "supply_v": {
+        "Vdd": 1.08,
+        "vic": -1.0,
+        "vtclk": -1.0,
+        "vtdis": 100000,
+        "vton": 200.0,
+        "vtre": 100000
+      },
+      "temperature_c": 125
+    },
+    {
+      "artifacts": {
+        "deck": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-28/sim/power/results/20261207T145221Z/artifacts/f100/klt-sim-50ffb7ea45a9/mos_ff_Vdd1p320_vicn1p000_vtclkn1p000_vtdis100000p000_vton200p000_vtre100000p000V_n40C/corner.cir",
+        "log": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-28/sim/power/results/20261207T145221Z/artifacts/f100/klt-sim-50ffb7ea45a9/mos_ff_Vdd1p320_vicn1p000_vtclkn1p000_vtdis100000p000_vton200p000_vtre100000p000V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null
+      },
+      "corner_id": "mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/-40C",
+      "diagnostics": [
+        {
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed",
+          "severity": "warning"
+        },
+        {
+          "code": "dc_homotopy_recovery",
+          "message": "DC operating point recovered via source stepping after dynamic gmin stepping failed, true gmin stepping failed",
+          "recovered_via": "source_stepping",
+          "severity": "info"
+        }
+      ],
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "margin": null,
+          "name": "d8_01",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.2726e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_02",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.27927e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_03",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.29362e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_04",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.29868e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_05",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.30861e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_06",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.32109e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_07",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.3271e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_08",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.34239e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_09",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.35078e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_10",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.36249e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_11",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.38063e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_12",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.39015e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_13",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.40813e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_14",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.42641e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_15",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.43761e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_16",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.45539e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_17",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.47522e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_18",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.49818e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_19",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.5198e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_20",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.53562e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_21",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.56178e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_22",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.58342e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_23",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.61087e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_24",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.62846e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_25",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.66371e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_26",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.68764e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_27",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.71462e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_28",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.75476e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_29",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.78212e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_30",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.82632e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_31",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.84834e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_32",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.91715e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_33",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.9266e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_34",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.01579e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_35",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.03918e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_36",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.10779e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_37",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.15563e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_38",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.19179e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_39",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.27975e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_40",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.34187e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_41",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.41875e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_42",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.5035e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_43",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.59594e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_44",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.67542e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_45",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.78211e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_46",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.87709e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_47",
+          "status": "pass",
+          "unit": "s",
+          "value": 6.98486e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_48",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.10433e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_49",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.22309e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_50",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.35251e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_51",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.49053e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_52",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.59212e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_53",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.75087e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_54",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.88052e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_55",
+          "status": "pass",
+          "unit": "s",
+          "value": 8.02458e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_56",
+          "status": "pass",
+          "unit": "s",
+          "value": 7.13249e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_57",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.07931e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_58",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.07766e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_59",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.079e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_60",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.08595e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_61",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.08696e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_62",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.1007e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_63",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.10178e-10
+        },
+        {
+          "margin": null,
+          "name": "d8_64",
+          "status": "pass",
+          "unit": "s",
+          "value": 5.10274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_01",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_02",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_03",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_04",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_05",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_06",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_07",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_08",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_09",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_10",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_11",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_12",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_13",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_14",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_15",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_16",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_17",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_18",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_19",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_20",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_21",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_22",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_23",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_24",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_25",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_26",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_27",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_28",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_29",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_30",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_31",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_32",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_33",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_34",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_35",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_36",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_37",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_38",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_39",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_40",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_41",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_42",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_43",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_44",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_45",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_46",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_47",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_48",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_49",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_50",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_51",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_52",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_53",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_54",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_55",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_56",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.7274e-10
+        },
+        {
+          "margin": null,
+          "name": "c_57",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.92069e-10
+        },
+        {
+          "margin": null,
+          "name": "c_58",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.92234e-10
+        },
+        {
+          "margin": null,
+          "name": "c_59",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.92234e-10
+        },
+        {
+          "margin": null,
+          "name": "c_60",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.92234e-10
+        },
+        {
+          "margin": null,
+          "name": "c_61",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.92234e-10
+        },
+        {
+          "margin": null,
+          "name": "c_62",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.92234e-10
+        },
+        {
+          "margin": null,
+          "name": "c_63",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.92234e-10
+        },
+        {
+          "margin": null,
+          "name": "c_64",
+          "status": "pass",
+          "unit": "s",
+          "value": 4.92234e-10
+        },
+        {
+          "margin": -0.472234,
+          "name": "perr",
+          "status": "fail",
+          "unit": "",
+          "value": 0.492234
+        },
+        {
+          "margin": null,
+          "name": "vcmax",
+          "status": "pass",
+          "unit": "V",
+          "value": 1.32782
+        },
+        {
+          "margin": null,
+          "name": "vcmin",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.611535
+        },
+        {
+          "margin": -0.711285,
+          "name": "vcpp",
+          "status": "fail",
+          "unit": "V",
+          "value": 0.716285
+        },
+        {
+          "margin": -0.05781999,
+          "name": "rail_hi",
+          "status": "fail",
+          "unit": "V",
+          "value": -0.00781999
+        },
+        {
+          "margin": 0.561535,
+          "name": "rail_lo",
+          "status": "pass",
+          "unit": "V",
+          "value": 0.611535
+        },
+        {
+          "margin": null,
+          "name": "lock_end",
+          "status": "pass",
+          "unit": "",
+          "value": 4.32752e-08
+        },
+        {
+          "margin": 1.80045,
+          "name": "pavg",
+          "status": "pass",
+          "unit": "mW",
+          "value": 3.19955
+        },
+        {
+          "margin": null,
+          "name": "ic_seen",
+          "status": "pass",
+          "unit": "",
+          "value": -1.0
+        },
+        {
+          "margin": null,
+          "name": "vton_seen",
+          "status": "pass",
+          "unit": "",
+          "value": 200.0
+        },
+        {
+          "margin": null,
+          "name": "vtdis_seen",
+          "status": "pass",
+          "unit": "",
+          "value": 100000.0
+        },
+        {
+          "margin": null,
+          "name": "vtre_seen",
+          "status": "pass",
+          "unit": "",
+          "value": 100000.0
+        },
+        {
+          "margin": null,
+          "name": "vtclk_seen",
+          "status": "pass",
+          "unit": "",
+          "value": -1.0
+        },
+        {
+          "margin": null,
+          "name": "tclk_edge",
+          "status": "pass",
+          "unit": "s",
+          "value": 5e-11
+        }
+      ],
+      "monte_carlo": null,
+      "peak_rss_bytes": 3738824704,
+      "process": "mos_ff",
+      "runtime_s": 1621.398,
+      "status": "fail",
+      "supply_v": {
+        "Vdd": 1.32,
+        "vic": -1.0,
+        "vtclk": -1.0,
+        "vtdis": 100000,
+        "vton": 200.0,
+        "vtre": 100000
+      },
+      "temperature_c": -40
+    }
+  ],
+  "engine_version": "47",
+  "fingerprint": "e9c5586076d0db864f569321077da8cc1441556e215e2f0c71d0433143356a87",
+  "netlist_sha256": "7e18631cf3dfe40bf1f1cd4f7213816033ea8b3a70bf8426956586b61829c1d0",
+  "schema_version": 1,
+  "units_sha256": "ca9cd0fe037c0ff00dcfe5eb975a2d11a1216be307ee94adef80b7a44ee87d93"
+}

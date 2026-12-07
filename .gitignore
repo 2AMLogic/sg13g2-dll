@@ -12,6 +12,9 @@ sim/build/
 # klt sim scratch: one identical line (`set num_threads=1`) per simulated
 # unit. Not part of the results contract in sim/README.md.
 sim/*/results/*/artifacts/**/.spiceinit
+# klt sim scratch of a split run: each shard's own report.json, merged into
+# the request's <tag>.envelope.json (the report of record).
+sim/*/results/*/artifacts/**/report.json
 # synthesis / P&R scratch
 flow/build/
 # local klt install, created by the setup script
