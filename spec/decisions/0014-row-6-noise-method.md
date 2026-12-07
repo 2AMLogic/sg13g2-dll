@@ -433,16 +433,21 @@ What the bench does, and what item 5 means:
 - Both validated stamps carry the pair. At `20261115T041503Z` the two readings
   at `IA_1 = 1.015449e-06 A` are 7.032760e-03 V and 6.341570e-03 V, 10.9 %
   apart (mean 6.687165e-03 V); at `20261115T004032Z`, at `IA_1 = 1.131573e-06 A`,
-  7.131810e-03 V and 7.619750e-03 V, 6.4 % apart (mean 7.375780e-03 V). The
+  7.131810e-03 V and 7.619750e-03 V, 6.8 % apart (mean 7.375780e-03 V); both spreads are the readings'
+  difference relative to the smaller reading. The
   same two-reading mean is what the `sigma_v` criterion above relies on when
   it bounds the calibration uncertainty at ~±4 % ("the calibration averages
   two refinement readings").
 
 Why the wording matters: row 6 is a jitter result, and every jitter number
-states the method that produced it. Every seeded-run figure in this record
-(the `sigma_v` means and the `sigma_t` values) was taken at an `IA` fixed by
-the two-reading calibration, and no validated stamp was produced by a single
-refinement reading. A reader or agent reproducing row 6 from item 5 as written
+states the method that produced it. Every seeded-run figure the record reports
+as a validated result (the `sigma_v` means and `sigma_t` values of
+`20261115T004032Z` and `20261115T041503Z`) was taken at an `IA` fixed by the
+two-reading calibration, and no validated stamp was produced by a single
+refinement reading. The earlier evidence stamps were not: `20261114T233835Z`
+ran at a density-derived amplitude and `20261115T000238Z` at a probe-only `IA`
+with no refinement run; the record keeps them as falsified/superseded
+evidence. A reader or agent reproducing row 6 from item 5 as written
 would build a one-refinement-run bench, whose amplitude carries the
 single-reading scatter instead of removing it — by arithmetic on the recorded
 readings, a one-reading `IA` sits −4.9 % or +5.4 % from the recorded `IA` at
