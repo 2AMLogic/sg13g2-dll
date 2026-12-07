@@ -404,12 +404,16 @@ class Cli(unittest.TestCase):
     def test_reduced_set_passives_matching_nothing_exits_2_and_writes_nothing(self):
         src = self.write_json("corners.json", REDUCED)
         out = os.path.join(self.d, "o.json")
-        r = self.run_cli(
-            self.base, "-o", out, "--corners", src, "--reduced-set-passives", "mos_ff"
-        )
-        self.assertEqual(r.returncode, 2)
-        self.assertIn("none of", r.stderr)
-        self.assertFalse(os.path.exists(out))
+        for selection in (
+            ("--reduced-set-passives", "mos_ff"),
+            ("--reduced-set-passives", ""),
+            ("--reduced-set-passives=",),
+        ):
+            with self.subTest(selection=selection):
+                r = self.run_cli(self.base, "-o", out, "--corners", src, *selection)
+                self.assertEqual(r.returncode, 2, r.stderr)
+                self.assertIn("none of", r.stderr)
+                self.assertFalse(os.path.exists(out))
 
     def test_corner_selectors_are_mutually_exclusive(self):
         out = os.path.join(self.d, "o.json")

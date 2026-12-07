@@ -324,8 +324,8 @@ def main(argv=None):
     pick.add_argument(
         "--reduced-set-passives",
         nargs="?",
-        const="",
-        default=None,
+        default=argparse.SUPPRESS,
+        type=lambda sections: sections.split(","),
         metavar="SECTIONS",
         help="as --reduced-set, the typical passive sections beside each MOS section; only the comma-listed sections when SECTIONS is given (none matching is refused)",
     )
@@ -345,9 +345,8 @@ def main(argv=None):
             corners = load_reduced_corner(corners_path, args.reduced_corner)
         elif args.reduced_set:
             corners = load_reduced_set(corners_path)
-        elif args.reduced_set_passives is not None:
-            sections = args.reduced_set_passives
-            corners = reduced_set_units(corners_path, sections.split(",") if sections else None)
+        elif hasattr(args, "reduced_set_passives"):
+            corners = reduced_set_units(corners_path, args.reduced_set_passives)
         elif not args.no_corners:
             corners = load_corners(corners_path)
         mc = None
