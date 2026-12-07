@@ -9,14 +9,19 @@
 # failed submit fails the run), then grades the envelopes into record.md.
 # Nothing here launches ngspice.
 #
-# Env: BENCH_DUT        DUT descriptor (default sim/standin/dut.json, the STAND-IN)
+# Env: BENCH_DUT        DUT descriptor (default sim/dut/dll_top.json, the item-1 netlist;
+#                       sim/standin/dut.json is the behavioural stand-in)
 #      BENCH_F0_HZ      column frequency: 1e9 target (default), 5e8 fallback, 2e9 stretch
 #      BENCH_TOL        phase tolerance as a fraction of T (default 0.02)
 #      BENCH_PMAX_MW    power limit (default 5)
 #      BENCH_BACKEND    override klt's own routing (default: unset)
 #      BENCH_CAPACITY_WAIT_S   wait for fleet capacity (default 900)
+#      BENCH_MAX_JOBS   cap on the fleet jobs of a split grid that are in flight at once
+#                       (default: none; a DUT with a per-unit bound is split to one unit per job)
 #      BENCH_RESULTS_DIR       default <bench>/results/<UTC stamp>
 #      BENCH_BUILD_ONLY=1      build the requests, submit nothing
+#      BENCH_REDUCED_SET=1     fast-iteration form: the reduced_set corners of sim/corners.json
+#                       at f0, from the bench's reduced_states. Never a recorded spec result.
 # Exit: 0 pass; 1 harness fault (diagnostic, missing envelope, axis not applied,
 #       or a corner the simulator ERRORED on); 3 missing prerequisite; 6 harness
 #       fine but no pass verdict -- a corner FAILED its limits, or the row is
@@ -32,10 +37,12 @@ bench_main() {
   source "${_BENCH_HARNESS_DIR}/preflight.sh"
   sim_preflight
   local stamp out rc=0 tag req
+  local reduced=()
+  [[ -z "${BENCH_REDUCED_SET:-}" ]] || reduced=(--reduced-set)
   stamp="$(date -u +%Y%m%dT%H%M%SZ)"
   out="${BENCH_RESULTS_DIR:-${bench}/results/${stamp}}"
   python3 -I "${_BENCH_HARNESS_DIR}/dllbench.py" build "${bench}" "${out}" \
-      --dut "${BENCH_DUT:-${_BENCH_HARNESS_DIR}/../standin/dut.json}" \
+      --dut "${BENCH_DUT:-${_BENCH_HARNESS_DIR}/../dut/dll_top.json}" "${reduced[@]}" \
       --f0 "${BENCH_F0_HZ:-1e9}" --tol "${BENCH_TOL:-0.02}" --pmax-mw "${BENCH_PMAX_MW:-5}" \
       --osdi-dir "${SG13G2_OSDI_DIR}" || exit $?
   if [[ -n "${BENCH_BUILD_ONLY:-}" ]]; then
@@ -44,6 +51,7 @@ bench_main() {
   fi
   local backend=()
   [[ -z "${BENCH_BACKEND:-}" ]] || backend=(--backend "${BENCH_BACKEND}")
+  [[ -z "${BENCH_MAX_JOBS:-}" ]] || backend+=(--max-concurrent-jobs "${BENCH_MAX_JOBS}")
   for req in "${out}"/requests/*.request.json; do
     tag="$(basename "${req}" .request.json)"
     sim_submit "${out}" "${tag}" "${req}" \

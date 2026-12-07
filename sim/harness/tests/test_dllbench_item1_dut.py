@@ -1,0 +1,409 @@
+"""The item-1 DUT behind the row benches (issue #28, repoint): no simulator.
+
+    python3 -I -m unittest discover -s sim/harness/tests -p 'test_dllbench_item1_dut.py'
+
+The row benches' default DUT is design/netlist/dll_top.spice behind its bench
+wrapper, described by sim/dut/dll_top.json. These tests pin what that repoint
+changes in a built request set: the staged netlist and its identity, the
+passive sections beside every MOS corner, the inverted control polarity and the
+measured delay law that place the start states, the per-unit bound with its
+batch split, presets that coincide running once, the reduced-set form, and the
+absent-edge and simulator-notice paths a transistor-level DUT reaches and the
+stand-in does not.
+"""
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HARNESS = os.path.dirname(HERE)
+SIM = os.path.dirname(HARNESS)
+ROOT = os.path.dirname(SIM)
+sys.path.insert(0, HARNESS)
+
+import dllbench  # noqa: E402
+import evidence  # noqa: E402
+import gridspec  # noqa: E402
+
+DUT = os.path.join(SIM, "dut", "dll_top.json")
+STANDIN = os.path.join(SIM, "standin", "dut.json")
+DESIGN_NETLIST = os.path.join(ROOT, "design", "netlist", "dll_top.spice")
+WRAPPER = os.path.join(SIM, "dut", "dll_top_bench.spice")
+PASSIVES = [{"lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ"},
+            {"lib": "libs.tech/ngspice/models/cornerCAP.lib", "section": "cap_typ"}]
+
+
+def scratch(case):
+    tmp = tempfile.TemporaryDirectory()
+    case.addCleanup(tmp.cleanup)
+    return tmp.name
+
+
+def build(case, bench, dut=DUT, **kw):
+    out = os.path.join(scratch(case), "o")
+    dllbench.build(os.path.join(SIM, bench), out, dut, kw.get("f0", 1e9), 0.02, 5.0, "/osdi",
+                   reduced=kw.get("reduced", False))
+    return out
+
+
+def sha256(path):
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
+def probe_of(axis):
+    return "ic_seen" if axis == "vic" else f"{axis}_seen"
+
+
+class Descriptor(unittest.TestCase):
+    def test_the_descriptor_names_the_export_behind_its_wrapper(self):
+        dut = evidence.load(DUT)
+        self.assertFalse(dut["stand_in"])
+        self.assertTrue(dut["supply_current"])
+        self.assertEqual(dut["name"], "dll_top")
+        self.assertEqual(dut["subckt"], "dll_top_bench")
+        self.assertEqual(dut["netlist"], ["../../design/netlist/dll_top.spice", "dll_top_bench.spice"])
+        self.assertEqual(dut["sections"], PASSIVES)
+        for path in dllbench.dut_files(dut, os.path.dirname(DUT)):
+            self.assertTrue(os.path.isfile(path), path)
+
+    def test_the_wrapper_gives_the_export_the_testbench_port_contract(self):
+        dut = evidence.load(DUT)
+        with open(WRAPPER, encoding="utf-8") as fh:
+            wrapper = fh.read()
+        subckt = next(l for l in wrapper.splitlines() if l.startswith(".subckt dll_top_bench"))
+        self.assertEqual(subckt.split()[2:], dut["ports"], "the wrapper's ports are the descriptor's, in order")
+        self.assertEqual(dut["ports"], evidence.load(STANDIN)["ports"], "and the stand-in's: the testbench drives both alike")
+        instance = next(l for l in wrapper.splitlines() if l.startswith("XDUT "))
+        self.assertEqual(instance.split()[1:-1], dut["ports"] + ["vbp", "0"])
+        self.assertEqual(instance.split()[-1], "dll_top")
+        with open(DESIGN_NETLIST, encoding="utf-8") as fh:
+            top = next(l for l in fh if l.startswith(".subckt dll_top "))
+        self.assertEqual(top.split()[2:], ["VDD", "REF", "EN", *[f"T{k}" for k in range(9)], "LOCK", "VCTRL", "VBP", "VSS"])
+        self.assertRegex(wrapper, r"(?m)^BVBP vbp 0 V = v\(vdd\)-v\(vc\)$")
+
+    def test_the_wrapper_is_the_default_dut_and_the_stand_in_stays_selectable(self):
+        self.assertEqual(dllbench.DEFAULT_DUT, DUT)
+        self.assertTrue(os.path.isfile(STANDIN))
+        with open(os.path.join(HARNESS, "bench-run.sh"), encoding="utf-8") as fh:
+            self.assertIn('--dut "${BENCH_DUT:-${_BENCH_HARNESS_DIR}/../dut/dll_top.json}"', fh.read())
+
+
+class DelayLaw(unittest.TestCase):
+    def test_the_law_is_a_table_that_falls_with_the_control_voltage(self):
+        dut = evidence.load(DUT)
+        pts = dllbench.delay_law_points(dut)
+        self.assertEqual(pts, sorted(pts))
+        self.assertEqual(pts[-1][0], 1.0)
+        self.assertEqual([d for _, d in pts], sorted((d for _, d in pts), reverse=True))
+
+    def test_short_delay_is_at_the_high_rail_the_stand_in_s_opposite(self):
+        self.assertEqual(dllbench.vc_at_min_delay(evidence.load(DUT)), 1.0)
+        self.assertEqual(dllbench.vc_at_min_delay(evidence.load(STANDIN)), 0.0)
+        for state, want in (("s1_min_rail", 1.0), ("s2_max_rail", 0.0), ("s3_mid", 0.5)):
+            self.assertEqual(dllbench.state_axes(state, 1e-9, evidence.load(DUT))["vic"], want, state)
+        self.assertEqual(dllbench.state_axes("s1_min_rail", 1e-9, evidence.load(STANDIN))["vic"], 0.0)
+
+    def test_a_delay_inside_the_law_is_interpolated(self):
+        dut = evidence.load(DUT)
+        inside = 0.5 * (0.8100e-9 + 0.9014e-9)  # midway between two points at tt
+        x = dllbench.vc_for_delay(dut, inside / 1.5, 1.5)
+        self.assertAlmostEqual(x, 0.5 * (0.58333 + 0.66667), places=4)
+
+    def test_a_boundary_the_line_cannot_reach_is_clipped_to_the_law_s_nearest_end(self):
+        dut = evidence.load(DUT)
+        for scale in (0.8, 0.9, 1.0, 1.1, 1.2):
+            period = 1.0 / (1e9 * scale)
+            # 0.5 T is under the line's minimum delay at every frequency of row 2
+            self.assertLess(0.5 * period, dllbench.delay_law_points(dut)[-1][1])
+            self.assertEqual(dllbench.vc_for_delay(dut, period, 0.5), 1.0, scale)
+            # 1.5 T is over its largest tabulated delay: the lowest tabulated control voltage
+            self.assertEqual(dllbench.vc_for_delay(dut, period, 1.5), 0.5, scale)
+        self.assertEqual(dllbench.state_axes("s4a_half_T", 1e-9, dut)["vic"], 1.0)
+        self.assertEqual(dllbench.state_axes("s4b_one_and_half_T", 1e-9, dut)["vic"], 0.5)
+
+    def test_the_linear_law_still_reads_as_two_points(self):
+        dut = evidence.load(STANDIN)
+        law = dut["delay_law"]
+        self.assertEqual(dllbench.delay_law_points(dut), [(0.0, law["min_s"]), (1.0, law["min_s"] + law["span_s"])])
+        self.assertAlmostEqual(dllbench.vc_for_delay(dut, 1e-9, 1.5), (1.5e-9 - law["min_s"]) / law["span_s"])
+
+
+class Built(unittest.TestCase):
+    def test_the_staged_netlist_is_the_export_then_the_wrapper_and_the_manifest_names_it(self):
+        out = build(self, "phase")
+        man = evidence.load(os.path.join(out, "manifest.json"))
+        self.assertEqual([n["file"] for n in man["dut_netlists"]],
+                         ["design/netlist/dll_top.spice", "sim/dut/dll_top_bench.spice"])
+        self.assertEqual([n["sha256"] for n in man["dut_netlists"]], [sha256(DESIGN_NETLIST), sha256(WRAPPER)])
+        with open(os.path.join(DESIGN_NETLIST), encoding="utf-8") as fh:
+            first = fh.readline()
+        with open(os.path.join(out, "decks", "dut", "dll_top.spice"), encoding="utf-8") as fh:
+            staged = fh.read()
+        self.assertTrue(staged.startswith(first))
+        self.assertTrue(staged.rstrip().endswith(".ends dll_top_bench"))
+        with open(os.path.join(out, "decks", "tb_f100.spice"), encoding="utf-8") as fh:
+            deck = fh.read()
+        self.assertIn(".include dut/dll_top.spice\nXdut vdd in en tap0 tap1 tap2 tap3 tap4 tap5 tap6 tap7 tap8 lock vc dll_top_bench", deck)
+        self.assertIn("DUT: dll_top (item-1 netlist)", deck)
+
+    def test_every_mos_corner_carries_the_passive_sections_and_checks_clean(self):
+        for bench in ("phase", "lock-time", "false-lock", "power"):
+            out = build(self, bench)
+            self.assertEqual(dllbench.check(out), 0, bench)
+            req = evidence.load(os.path.join(out, "requests", "f100.request.json"))
+            self.assertEqual(req["corners"]["process"], [{"name": p, "sections": [p, *PASSIVES]}
+                                                         for p in ("mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs")], bench)
+            base = evidence.load(os.path.join(out, "base", "f100.base.request.json"))
+            self.assertEqual(base["corners"] if "corners" in base else None, None, "the base request still owns no corner axis")
+
+    def test_the_stand_in_keeps_bare_corners_and_no_per_unit_bound(self):
+        out = build(self, "power", dut=STANDIN)
+        req = evidence.load(os.path.join(out, "requests", "f100.request.json"))
+        self.assertEqual(req["corners"]["process"], ["mos_tt", "mos_ss", "mos_ff", "mos_sf", "mos_fs"])
+        self.assertNotIn("timeout_s", req["options"])
+        self.assertNotIn("batch", req)
+        self.assertEqual(req["analysis"]["args"].split()[3], dllbench.fnum(dllbench.TMAX_S))
+        with open(os.path.join(out, "decks", "dut", "dll_standin.spice"), encoding="utf-8") as fh:
+            self.assertIn("STAND-IN, not the item-1 netlist", fh.read())
+
+    def test_the_per_unit_bound_rides_with_the_batch_split_and_the_deck_s_step(self):
+        dut = evidence.load(DUT)
+        for bench in ("phase", "false-lock"):
+            out = build(self, bench)
+            for req_path in sorted(os.listdir(os.path.join(out, "requests"))):
+                req = evidence.load(os.path.join(out, "requests", req_path))
+                self.assertEqual(req["options"]["timeout_s"], dut["timeout_s"])
+                self.assertEqual(req["batch"], {"job_ceiling_check": "split"})
+                self.assertEqual(req["analysis"]["args"].split()[3], dllbench.fnum(dut["tmax_s"]))
+            man = evidence.load(os.path.join(out, "manifest.json"))
+            self.assertEqual((man["timeout_s"], man["tmax_s"]), (dut["timeout_s"], dut["tmax_s"]))
+            self.assertEqual(dllbench.check(out), 0)
+
+    def test_a_unit_that_cannot_fit_one_fleet_job_is_refused_at_build(self):
+        d = scratch(self)
+        os.makedirs(os.path.join(d, "sim"))
+        shutil.copytree(os.path.join(SIM, "dut"), os.path.join(d, "sim", "dut"))
+        shutil.copytree(os.path.join(ROOT, "design"), os.path.join(d, "design"))
+        path = os.path.join(d, "sim", "dut", "dll_top.json")
+        dut = evidence.load(path)
+        dut["timeout_s"] = dllbench.FLEET_JOB_CEILING_S - 120 + 1
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(dut, fh)
+        with self.assertRaisesRegex(dllbench.BenchError, "job ceiling"):
+            build(self, "power", dut=path)
+        dut["timeout_s"] = dllbench.FLEET_JOB_CEILING_S - 120
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(dut, fh)
+        self.assertEqual(dllbench.check(build(self, "power", dut=path)), 0)
+
+    def test_start_state_presets_that_coincide_run_once_and_are_named(self):
+        out = build(self, "false-lock")
+        man = evidence.load(os.path.join(out, "manifest.json"))
+        for req in man["requests"]:
+            names = [s["name"] for s in req["states"]]
+            self.assertEqual(len(names), len(set(names)))
+            self.assertEqual(req["state_aliases"], {"s4a_half_T": "s1_min_rail", "s4b_one_and_half_T": "s3_mid"}, req["tag"])
+            self.assertNotIn("s4a_half_T", names)
+        grid = evidence.load(os.path.join(out, "requests", "f100.request.json"))
+        self.assertEqual(len(grid["corners"]["supply_v"]["vic"]), 3 * 7)
+        self.assertEqual(dllbench.check(out), 0)
+
+    def test_the_stand_in_s_own_half_t_boundary_is_the_rail_above_1_1_f0(self):
+        """0.5 T at 1.1 and 1.2 f0 is under the stand-in's minimum delay too: its state 4a is state 1 there, and the build says so."""
+        out = build(self, "false-lock", dut=STANDIN)
+        man = evidence.load(os.path.join(out, "manifest.json"))
+        for req in man["requests"]:
+            alias = {"s4a_half_T": "s1_min_rail"} if req["tag"] in ("f110", "f120") else {}
+            self.assertEqual(req["state_aliases"], alias, req["tag"])
+            self.assertEqual(len(req["states"]), 9 - len(alias), req["tag"])
+        self.assertEqual(dllbench.check(out), 0)
+
+    def test_the_record_names_the_netlist_the_step_and_the_aliases(self):
+        out = build(self, "false-lock")
+        man = evidence.load(os.path.join(out, "manifest.json"))
+        man["requests"] = [man["requests"][2]]
+        with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
+            json.dump(man, fh)
+        dllbench.grade(os.path.join(SIM, "false-lock"), out)
+        with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertNotIn("STAND-IN", text)
+        self.assertIn(f"- DUT netlist as run: `design/netlist/dll_top.spice` (`sha256:{sha256(DESIGN_NETLIST)}`)", text)
+        self.assertIn(f"`sim/dut/dll_top_bench.spice` (`sha256:{sha256(WRAPPER)}`)", text)
+        self.assertIn("VBP` comes from an ideal source at VDD - VCTRL", text)
+        self.assertIn("transient max step 20 ps", text)
+        self.assertIn("per-unit simulator bound 3000 s", text)
+        self.assertIn("- start-state presets that coincide on this DUT (each run once): `s4a_half_T` = `s1_min_rail`, `s4b_one_and_half_T` = `s3_mid`", text)
+        self.assertIn("no envelope (klt sim failed before reporting", text)
+        self.assertIn("- harness: FAIL", text)
+
+
+class ReducedSet(unittest.TestCase):
+    def test_the_reduced_form_is_the_reduced_corners_from_the_bench_s_reduced_states(self):
+        for bench in ("phase", "lock-time", "false-lock", "power"):
+            out = build(self, bench, reduced=True)
+            man = evidence.load(os.path.join(out, "manifest.json"))
+            self.assertTrue(man["reduced_set"], bench)
+            self.assertEqual(man["corners_per_state"], 3)
+            self.assertEqual([r["tag"] for r in man["requests"]], ["f100"], bench)
+            req = evidence.load(os.path.join(out, "requests", "f100.request.json"))
+            self.assertEqual([s["name"] for s in man["requests"][0]["states"]], ["s5b_enable_while_running"], bench)
+            self.assertEqual(len(req["corners"]["units"]), 3, bench)
+            self.assertEqual(dllbench.check(out), 0, bench)
+            for unit, corner in zip(req["corners"]["units"], evidence.load(os.path.join(SIM, "corners.json"))["reduced_set"]["corners"]):
+                self.assertEqual(unit["process"], {"name": corner["process"], "sections": [corner["process"], *PASSIVES]})
+                self.assertEqual((unit["supply_v"]["Vdd"], unit["temperature_c"]), (corner["Vdd"], corner["temperature_c"]))
+                axes = man["requests"][0]["states"][0]["ic"]
+                self.assertEqual({a: unit["supply_v"][a] for a in dllbench.AXES}, axes)
+                self.assertEqual(axes["vton"], 200.0)
+                self.assertEqual(axes["vic"], -1.0)
+
+    def test_the_reduced_record_says_it_is_never_a_spec_result(self):
+        out = build(self, "power", reduced=True)
+        man = evidence.load(os.path.join(out, "manifest.json"))
+        req = man["requests"][0]
+        st = req["states"][0]
+        corner = {"corner_id": "mos_tt/1.200V/27C", "status": "pass", "process": "mos_tt",
+                  "supply_v": {"Vdd": 1.2, **st["ic"]}, "temperature_c": 27, "diagnostics": [],
+                  "measurements": [{"name": "perr", "value": 0.5}, {"name": "vcpp", "value": 1e-3},
+                                   {"name": "d8_64", "value": 0.74e-9}, {"name": "rail_hi", "value": 0.3},
+                                   {"name": "rail_lo", "value": 0.9}, {"name": "lock_end", "value": 0.0},
+                                   {"name": "pavg", "value": 1.5}]}
+        corner["measurements"] += [{"name": probe_of(a), "value": st["ic"][a]} for a in dllbench.AXES]
+        corner["measurements"].append({"name": "tclk_edge", "value": 5e-11})
+        env = {"status": "fail", "passed": 0, "failed": 1, "errored": 0, "corner_count": 1,
+               "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": [corner]}
+        with open(os.path.join(out, "f100.envelope.json"), "w", encoding="utf-8") as fh:
+            json.dump(env, fh)
+        self.assertEqual(dllbench.grade(os.path.join(SIM, "power"), out), 6)
+        with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn("**REDUCED SET.**", text)
+        self.assertIn("never a recorded spec result (spec/decisions/0001)", text)
+        self.assertIn("- harness: PASS", text)
+        self.assertIn("| f100 | s5b_enable_while_running | 1 | 0 | 0 | 0 | 1 | 0 | - | 0 |", text)
+        self.assertIn("rows 10 on this DUT: NOT all corners pass (a result, not a harness fault)", text)
+
+
+class AbsentEdges(unittest.TestCase):
+    """A delay line parked where a tap has no edge: the figure is absent, not a simulator failure."""
+
+    def cards(self, bench):
+        req = evidence.load(os.path.join(build(self, bench), "requests", "f100.request.json"))
+        return {m["name"]: m for m in req["measurements"]}
+
+    def test_every_edge_triggered_card_is_optional_and_no_always_present_card_is(self):
+        for bench in ("phase", "lock-time", "false-lock", "power"):
+            cards = self.cards(bench)
+            for name, m in cards.items():
+                edge_based = bool(re.fullmatch(r"d\d_\d\d|c_\d\d|perr|s\d|sp\d|sperr\d|sterr|ds_\d+", name))
+                self.assertEqual(bool(m.get("optional")), edge_based, f"{bench}:{name}")
+            self.assertIn("limits", cards["perr"])
+            self.assertIn("limits", cards["vcpp"])
+
+    def test_an_absent_predicate_reads_not_locked_and_fails_row_8(self):
+        st = {"name": "s2_max_rail", "ic": {}, "ref_ns": 0.0}
+        vals = {"vcpp": 1e-6, "rail_hi": 0.3, "rail_lo": 0.4, "lock_end": 0.0}
+        f = dllbench.grade_corner("predicate", 1e-9, st, vals, 0.02)
+        self.assertFalse(f["locked"])
+        self.assertIsNone(f["delay_periods"])
+        self.assertFalse(f["row8_pass"])
+        self.assertTrue(f["lock_ok"])
+
+
+class Notices(unittest.TestCase):
+    """A recovered operating point is quoted, not faulted; an error diagnostic still is."""
+
+    def graded(self, diagnostics, **corner_over):
+        out = build(self, "false-lock", reduced=True)
+        man = evidence.load(os.path.join(out, "manifest.json"))
+        req = man["requests"][0]
+        st = req["states"][0]
+        ic = st["ic"]
+        vals = {probe_of(a): ic[a] for a in dllbench.AXES}
+        vals.update({"tclk_edge": 5e-11, "perr": 0.5, "vcpp": 1e-6, "d8_64": 0.74e-9,
+                     "rail_hi": 0.3, "rail_lo": 1.19, "lock_end": 0.0})
+        vals.update(corner_over)
+        corner = {"corner_id": "mos_tt/1.200V/27C", "status": "pass", "process": "mos_tt",
+                  "supply_v": {"Vdd": 1.2, **ic}, "temperature_c": 27, "diagnostics": diagnostics,
+                  "measurements": [{"name": k, "value": v} for k, v in vals.items()]}
+        env = {"status": "fail", "passed": 0, "failed": 1, "errored": 0, "corner_count": 1,
+               "diagnostic_counts": {"by_severity": {d.get("severity", "none"): 1 for d in diagnostics}},
+               "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": [corner]}
+        with open(os.path.join(out, "f100.envelope.json"), "w", encoding="utf-8") as fh:
+            json.dump(env, fh)
+        status = dllbench.grade(os.path.join(SIM, "false-lock"), out)
+        with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
+            return status, fh.read()
+
+    def test_a_recovered_operating_point_is_a_notice_and_the_rows_still_get_a_verdict(self):
+        rec = {"severity": "warning", "code": "nonconvergence", "message": "Warning: Dynamic gmin stepping failed",
+               "recovered_via": "source stepping"}
+        status, text = self.graded([rec])
+        self.assertEqual(status, 6)
+        self.assertIn("- harness: PASS", text)
+        self.assertIn("Simulator notices the envelopes recorded (no error-severity diagnostic; graded anyway):", text)
+        self.assertIn("- f100.envelope.json mos_tt/1.200V/27C: [nonconvergence] Warning: Dynamic gmin stepping failed (recovered via source stepping)", text)
+        self.assertIn("row 12 end-of-run LOCK on this DUT: all corners pass", text)
+        info = {"severity": "info", "code": "measurement_absent", "message": "optional measurement 'd8_01' produced no value"}
+        status, text = self.graded([rec, info])
+        self.assertEqual(status, 6)
+        self.assertIn("- harness: PASS", text)
+        self.assertIn("[measurement_absent] optional measurement 'd8_01'", text)
+
+    def test_an_error_severity_or_unlabelled_diagnostic_is_a_harness_fault(self):
+        for diag in ({"severity": "error", "code": "timestep_too_small", "message": "aborted"},
+                     {"code": "mystery", "message": "no severity at all"}):
+            status, text = self.graded([diag])
+            self.assertEqual(status, 1, diag)
+            self.assertIn("- harness: FAIL", text, diag)
+            self.assertIn("NO VERDICT", text, diag)
+            self.assertIn(f"[{diag['code']}]", text, diag)
+
+
+class ShardedBatchProvenance(unittest.TestCase):
+    def remote(self):
+        return {"job_ids": ["klt-sim-a", "klt-sim-b"], "runner_compatibility": "match",
+                "fleet": [{"job_id": "klt-sim-a", "instance_type": "c7i.2xlarge", "lifecycle": "spot"}, None,
+                          {"job_id": "klt-sim-b", "instance_type": "c7i.xlarge", "lifecycle": "spot"}]}
+
+    def test_a_split_run_records_its_jobs_and_never_a_null_shard(self):
+        facts = evidence.remote_facts(self.remote())
+        self.assertEqual(facts, {"job_ids": ["klt-sim-a", "klt-sim-b"], "instance_types": ["c7i.2xlarge", "c7i.xlarge"],
+                                 "lifecycles": ["spot"]})
+        lines = evidence.environment_lines({"f100": {"engine": "ngspice", "engine_version": "47",
+                                                     "backend": {"resolved": "batch"}, "remote": self.remote()}})
+        self.assertEqual(lines[-1], '- batch jobs: {"f100": ' + json.dumps(facts) + "}")
+
+    def test_a_one_job_run_keeps_its_single_block(self):
+        single = {"job_id": "klt-sim-1", "instance_type": "c7i.2xlarge", "ami_id": "ami-1234", "lifecycle": "spot"}
+        self.assertEqual(evidence.remote_facts(single), single)
+        self.assertEqual(evidence.remote_facts({}), {k: None for k in ("job_id", "instance_type", "ami_id", "lifecycle")})
+        self.assertEqual(evidence.remote_facts(None), {k: None for k in ("job_id", "instance_type", "ami_id", "lifecycle")})
+
+
+class Bundle(unittest.TestCase):
+    def test_a_bare_section_stays_bare_and_a_bundled_one_names_its_own_libraries(self):
+        self.assertEqual(gridspec.process_bundle("mos_tt", []), "mos_tt")
+        self.assertEqual(gridspec.process_bundle("mos_tt", PASSIVES), {"name": "mos_tt", "sections": ["mos_tt", *PASSIVES]})
+        base = {"netlist": "d", "models": {"pdk": "ihp-sg13g2", "lib": "l"}}
+        req = gridspec.build_request(base, {"process": ["mos_tt", "mos_ss"], "temperature_c": [27], "supply_v": {"Vdd": [1.2]}},
+                                     sections=PASSIVES)
+        self.assertEqual([p["name"] for p in req["corners"]["process"]], ["mos_tt", "mos_ss"])
+        self.assertEqual(req["corners"]["process"][0]["sections"], ["mos_tt", *PASSIVES])
+        self.assertEqual(gridspec.build_request(base, {"process": ["mos_tt"]}, sections=None)["corners"]["process"], ["mos_tt"])
+
+    def test_sections_do_not_stack_on_a_bundle_twice(self):
+        with self.assertRaises(gridspec.GridError):
+            gridspec.build_request({"netlist": "d"}, {"process": [gridspec.process_bundle("mos_tt", PASSIVES)]}, sections=PASSIVES)
+
+
+if __name__ == "__main__":
+    unittest.main()

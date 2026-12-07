@@ -1,0 +1,37 @@
+{
+  "_comment": [
+    "DUT descriptor read by sim/harness/dllbench.py: the item-1 netlist, design/netlist/dll_top.spice, behind the bench wrapper dll_top_bench.spice in this directory. The row benches' default DUT since issue #28's repoint; sim/standin/dut.json is the behavioural stand-in and stays selectable with BENCH_DUT.",
+    "netlist lists the files staged, in order, as decks/dut/dll_top.spice of a built request set: the committed export first, so the set carries the exact netlist it ran against and the manifest carries its sha256. Freshness of the export is item 1's check (design/netlist.sh --check), not this descriptor's.",
+    "sections are selected beside every process corner of sim/corners.json: the design's rppd resistors and MIM capacitor need the res_typ and cap_typ sections, which the corner file's MOS-only process axis does not carry (sim/dll-top-smoke/run.sh adds the same two).",
+    "delay_law.points is the nominal tap-N delay law the row-8 start states are placed with (dllbench.py vc_for_delay): delay from the REF rising edge to the T8 rising edge at VDD/2, in seconds, against vc/Vdd, at tt / 1.20 V / 27 C. Both sources are simulated, on the committed cell (candidate B at 4x, decision 0020): sim/delay-sizing/results/20261107T222553Z-full, T0 to T8 with 30 ps input edges, at vc/Vdd 0.50 to 0.90, each point carrying +169 ps, the difference between that method and the closed loop at vc/Vdd 0.9 (the 0.740 ns of sim/dll-top-smoke/results/20261206T214650Z, REF to T8 with the spec's 100 ps input edges at the minimum delay, against 0.571 ns); and that smoke run's 0.740 ns at vc/Vdd 1.0. Below vc/Vdd 0.50 the tt line swallows a falling edge at 1 GHz (the sizing record's dead zone), so the law stops there. The law falls with vc: VCTRL high is the short-delay end (design/README.md), the opposite of the stand-in's.",
+    "tmax_s is the transient's maximum step for this DUT (the deck's tstep stays 5 ps): 20 ps, the step the committed netlist has run at (sim/dll-top-smoke, .tran 20p 300n), not the harness's 10 ps. Cost decides it: the fleet ran 300 ns of this netlist in 322 to 347 s per unit at 20 ps (ngspice 47, about 1.1 s per ns), so a 2 us unit is about 2300 s there and fits one fleet job; at 10 ps a 120 ns probe took 12009 timepoints (the step is what bounds them) and 1.7 s per ns, about 4200 s for 2 us, past the fleet's 3600 s whole-job ceiling with no job shape that can carry one unit. The step is not free: on one unrecorded local probe (tt, REF to T8, cycle 20) the delay read 735.4 ps at 10 ps and 743.5 ps at 20 ps, 8 ps apart against a 20 ps tolerance in rows 4 and 5. No step-convergence check is recorded; until one is, a row 4 or row 5 figure from this DUT carries that numerical uncertainty and the record states the step it ran with.",
+    "timeout_s is klt's per-unit simulator bound for this DUT (dllbench.py attaches it with the batch split it needs). Basis: the same smoke rate at 20 ps, about 2300 s for a 2 us unit at the slowest of the three reduced corners; 3000 s leaves a third on top and, with klt's 120 s, stays inside the 3600 s job ceiling. The 500 MHz column's 10 us run is about 11500 s at that rate and cannot run as one unit on this fleet at either step. A unit that needs longer is killed and reported, never silently truncated."
+  ],
+  "name": "dll_top",
+  "stand_in": false,
+  "note": "the item-1 netlist `design/netlist/dll_top.spice` behind its bench wrapper `sim/dut/dll_top_bench.spice`; `VBP` comes from an ideal source at VDD - VCTRL because no cell of the design generates it (design/NOTES.md)",
+  "netlist": [
+    "../../design/netlist/dll_top.spice",
+    "dll_top_bench.spice"
+  ],
+  "subckt": "dll_top_bench",
+  "ports": ["vdd", "in", "en", "tap0", "tap1", "tap2", "tap3", "tap4", "tap5", "tap6", "tap7", "tap8", "lock", "vc"],
+  "delay_law": {
+    "points": [
+      [0.5, 1.2172e-9],
+      [0.58333, 0.9014e-9],
+      [0.66667, 0.8100e-9],
+      [0.75, 0.7715e-9],
+      [0.83333, 0.7508e-9],
+      [0.9, 0.7403e-9],
+      [1.0, 0.740e-9]
+    ]
+  },
+  "sections": [
+    {"lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ"},
+    {"lib": "libs.tech/ngspice/models/cornerCAP.lib", "section": "cap_typ"}
+  ],
+  "supply_current": true,
+  "tmax_s": 2e-11,
+  "timeout_s": 3000
+}
