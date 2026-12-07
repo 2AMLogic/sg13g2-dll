@@ -1,0 +1,4 @@
+{
+  "engine": "klayout", "layout": { "file": "inv2x_lv.gds", "deck": "sg13g2", "top": "inv2x_lv" },
+  "reference": { "netlist": "../../design/netlist/pfd.spice", "deck": "sg13g2", "form": "subckt-call", "top": "INV2X_LV" }
+}

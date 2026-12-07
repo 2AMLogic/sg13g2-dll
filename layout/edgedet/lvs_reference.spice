@@ -1,0 +1,16 @@
+* flat LVS reference for edgedet: subckt edgedet of design/netlist/pfd.spice with its
+* sub-circuits inlined by layout/flatref.py (issue #366); do not edit.
+.subckt edgedet X OUT VDD VSS
+XMPD1 d1 X VDD VDD sg13_lv_pmos w=1u l=0.16u ng=1 m=1
+XMND1 d1 X VSS VSS sg13_lv_nmos w=0.5u l=0.16u ng=1 m=1
+XMPD2 d2 d1 VDD VDD sg13_lv_pmos w=1u l=0.16u ng=1 m=1
+XMND2 d2 d1 VSS VSS sg13_lv_nmos w=0.5u l=0.16u ng=1 m=1
+XMPD3 d3 d2 VDD VDD sg13_lv_pmos w=1u l=0.16u ng=1 m=1
+XMND3 d3 d2 VSS VSS sg13_lv_nmos w=0.5u l=0.16u ng=1 m=1
+XMP1.XN1 ntmp X VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMP2.XN1 ntmp d3 VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN1.XN1 ntmp X XN1.mid VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMN2.XN1 XN1.mid d3 VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMP.XOUT OUT ntmp VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN.XOUT OUT ntmp VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+.ends edgedet

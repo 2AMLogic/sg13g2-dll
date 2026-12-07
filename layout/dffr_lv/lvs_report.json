@@ -1,0 +1,256 @@
+{
+  "schema_version": 2,
+  "engine": "klayout",
+  "layout": {
+    "path": "layout/dffr_lv/dffr_lv.gds",
+    "scope": "repo"
+  },
+  "reference": "lvs_reference.spice",
+  "top": "dffr_lv",
+  "reference_top": "DFFR_LV",
+  "reference_conversion": {
+    "form": "subckt-call",
+    "deck": "sg13g2",
+    "device_map": null
+  },
+  "parameter_tolerance": null,
+  "options": {
+    "combine_devices": false,
+    "combine_devices_per_circuit": null,
+    "combine_devices_max_attempts": 5,
+    "flatten_layout": false,
+    "flatten_reference": false,
+    "netgen_setup": null,
+    "parameter_tolerance": null,
+    "compare_parameters": null,
+    "power_connectivity": null,
+    "anchor_top_level_pins": null,
+    "strict_top_level_pin_count": false,
+    "compare_mos_flavour": false,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ],
+    "finfet_bulk": null
+  },
+  "hints_applied": null,
+  "constant_nets_applied": null,
+  "status": "match",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "reference.form is 'subckt-call', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": {
+    "status": "verified",
+    "reason": null,
+    "device_classes": [],
+    "device_count": 0,
+    "findings": [],
+    "finding_count": 0
+  },
+  "device_parameter_coverage": [],
+  "mismatch_count": 0,
+  "error_count": 0,
+  "category_counts": {},
+  "category_error_counts": {},
+  "counts": {
+    "nets": {
+      "layout": 27,
+      "reference": 27,
+      "matched": 27
+    },
+    "devices": {
+      "layout": 44,
+      "reference": 44,
+      "matched": 44
+    },
+    "pins": {
+      "layout": 7,
+      "reference": 7,
+      "matched": 7
+    }
+  },
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "cap_cmim",
+    "rfcmim",
+    "cap_cmomi",
+    "cap_cmomf",
+    "resistor",
+    "dantenna",
+    "dpantenna"
+  ],
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.14",
+    "netgen_binary": null,
+    "layout_sha256": "914f61781882c29f7ba3df70ba7db1de0a0c600a28e0269fab1f086214208ccb",
+    "reference_sha256": "9b3ece3dd1d674b3c7d9e1fd68c41e92e334b0e349ef7c493b0456c754e1e0f0",
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.8.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "sg13g2",
+      "content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:914f61781882c29f7ba3df70ba7db1de0a0c600a28e0269fab1f086214208ccb",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true
+  },
+  "mismatches": [],
+  "net_correspondence": [
+    {
+      "layout": "CK",
+      "reference": "CK",
+      "pin": true
+    },
+    {
+      "layout": "\\$15",
+      "reference": "CKB",
+      "pin": false
+    },
+    {
+      "layout": "CLRB",
+      "reference": "CLRB",
+      "pin": true
+    },
+    {
+      "layout": "D",
+      "reference": "D",
+      "pin": true
+    },
+    {
+      "layout": "\\$17",
+      "reference": "DN",
+      "pin": false
+    },
+    {
+      "layout": "Q",
+      "reference": "Q",
+      "pin": true
+    },
+    {
+      "layout": "QB",
+      "reference": "QB",
+      "pin": true
+    },
+    {
+      "layout": "\\$21",
+      "reference": "QM",
+      "pin": false
+    },
+    {
+      "layout": "\\$20",
+      "reference": "QMB",
+      "pin": false
+    },
+    {
+      "layout": "\\$19",
+      "reference": "RM",
+      "pin": false
+    },
+    {
+      "layout": "\\$22",
+      "reference": "RS",
+      "pin": false
+    },
+    {
+      "layout": "\\$25",
+      "reference": "SM",
+      "pin": false
+    },
+    {
+      "layout": "\\$26",
+      "reference": "SS",
+      "pin": false
+    },
+    {
+      "layout": "VDD",
+      "reference": "VDD",
+      "pin": true
+    },
+    {
+      "layout": "VSS",
+      "reference": "VSS",
+      "pin": true
+    },
+    {
+      "layout": "\\$6",
+      "reference": "XQB_M1",
+      "pin": false
+    },
+    {
+      "layout": "\\$5",
+      "reference": "XQB_M2",
+      "pin": false
+    },
+    {
+      "layout": "\\$10",
+      "reference": "XQMB_M1",
+      "pin": false
+    },
+    {
+      "layout": "\\$9",
+      "reference": "XQMB_M2",
+      "pin": false
+    },
+    {
+      "layout": "\\$8",
+      "reference": "XQM_MID",
+      "pin": false
+    },
+    {
+      "layout": "\\$4",
+      "reference": "XQ_MID",
+      "pin": false
+    },
+    {
+      "layout": "\\$7",
+      "reference": "XRM_MID",
+      "pin": false
+    },
+    {
+      "layout": "\\$3",
+      "reference": "XRS_MID",
+      "pin": false
+    },
+    {
+      "layout": "\\$13",
+      "reference": "XSM_M1",
+      "pin": false
+    },
+    {
+      "layout": "\\$12",
+      "reference": "XSM_M2",
+      "pin": false
+    },
+    {
+      "layout": "\\$2",
+      "reference": "XSS_M1",
+      "pin": false
+    },
+    {
+      "layout": "\\$11",
+      "reference": "XSS_M2",
+      "pin": false
+    }
+  ]
+}

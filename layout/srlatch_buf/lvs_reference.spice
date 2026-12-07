@@ -1,0 +1,18 @@
+* flat LVS reference for srlatch_buf: subckt srlatch_buf of design/netlist/pfd.spice with its
+* sub-circuits inlined by layout/flatref.py (issue #366); do not edit.
+.subckt srlatch_buf S R Q QB QN VDD VSS
+XMP.XIS SB S VDD VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMN.XIS SB S VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMP.XIR RB R VDD VDD sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XMN.XIR RB R VSS VSS sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+XMPQ1 QN SB VDD VDD sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XMPQ2 QN QB VDD VDD sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XMNQ1 QN SB midq VSS sg13_lv_nmos w=4u l=0.13u ng=1 m=1
+XMNQ2 midq QB VSS VSS sg13_lv_nmos w=4u l=0.13u ng=1 m=1
+XMPB1 QB RB VDD VDD sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XMPB2 QB QN VDD VDD sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XMNB1 QB RB midb VSS sg13_lv_nmos w=4u l=0.13u ng=1 m=1
+XMNB2 midb QN VSS VSS sg13_lv_nmos w=4u l=0.13u ng=1 m=1
+XMP.XOQ Q QB VDD VDD sg13_lv_pmos w=4u l=0.13u ng=1 m=1
+XMN.XOQ Q QB VSS VSS sg13_lv_nmos w=2u l=0.13u ng=1 m=1
+.ends srlatch_buf
