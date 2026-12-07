@@ -1,0 +1,187 @@
+{
+  "_comment": [
+    "nand2_lv DC-transfer probe, issue #230: the switching threshold of the nand2_lv that reads the vmov_cmp stillness flags sa/sb (decision 0019, filed there as 0017), standalone, at the reduced-set corners tt/ss/ff (MOS sections only: the two cells have no passive devices).",
+    "Deck = design/netlist/lock_detector.spice (committed export, nand2_lv and inv_lv used verbatim) + the probe body in decks/nand2trip.spice: every instance shares one .dc sweep of Va 0..1.32 V at 0.5 mV (it covers 0..rail at every corner). XNR: A1 swept, A2 at the corner's own rail (v(vdd)), the transfer the issue asked for; XNS: the pins swapped; XNC: both inputs swept together, the in-circuit quiet condition, because sa and sb rest at one level and move together; XNC2 -> XI: that common-mode NAND into the restoring inv_lv of vmov_cmp, on supply taps Vn / Vi; XIV: inv_lv alone.",
+    "The trip is the swept input at which the output crosses 50 % of the corner's own rail (WHEN cards against the deck's half / y99 / y01 reference nodes, which follow v(vdd); never a per-corner literal, so the one request grades every corner). The 99 % and 1 % levels bound the transition and Vin = Vout is the classical switching threshold. The *_min_<corner> cards read the NAND and the restored output with both inputs at that corner's flag minimum of the #196 DC sweep (sa_min_085, on the 0.5 mV grid); the i*_0600_<corner> cards read the gate's and the inverter's supply current with both inputs at that corner's flag level at VCTRL = 0.600 V (sa_0600, on the grid). Each is meant for its own corner.",
+    "Margins sa_min - V_trip are arithmetic on this envelope and that one; they are not computed here. A probe, never a graded spec result (sim/corners.json); typical devices, no mismatch. Simulated, never measured."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/nand2trip.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "dc",
+    "args": "Va 0 1.32 0.0005"
+  },
+  "measurements": [
+    {
+      "name": "vtrip_a1",
+      "unit": "V",
+      "spice": ".meas dc vtrip_a1 find v(ar) when v(yr)=v(half) fall=1"
+    },
+    {
+      "name": "vtrip_a2",
+      "unit": "V",
+      "spice": ".meas dc vtrip_a2 find v(ar) when v(ys)=v(half) fall=1"
+    },
+    {
+      "name": "vtrip_cm",
+      "unit": "V",
+      "spice": ".meas dc vtrip_cm find v(ar) when v(yc)=v(half) fall=1"
+    },
+    {
+      "name": "vtrip_inv",
+      "unit": "V",
+      "spice": ".meas dc vtrip_inv find v(ar) when v(yiv)=v(half) fall=1"
+    },
+    {
+      "name": "vtrip_path_cm",
+      "unit": "V",
+      "spice": ".meas dc vtrip_path_cm find v(ar) when v(yi)=v(half) rise=1"
+    },
+    {
+      "name": "vin_a1_y99",
+      "unit": "V",
+      "spice": ".meas dc vin_a1_y99 find v(ar) when v(yr)=v(y99) fall=1"
+    },
+    {
+      "name": "vin_a1_y01",
+      "unit": "V",
+      "spice": ".meas dc vin_a1_y01 find v(ar) when v(yr)=v(y01) fall=1"
+    },
+    {
+      "name": "vin_cm_y99",
+      "unit": "V",
+      "spice": ".meas dc vin_cm_y99 find v(ar) when v(yc)=v(y99) fall=1"
+    },
+    {
+      "name": "vin_cm_y01",
+      "unit": "V",
+      "spice": ".meas dc vin_cm_y01 find v(ar) when v(yc)=v(y01) fall=1"
+    },
+    {
+      "name": "vm_a1",
+      "unit": "V",
+      "spice": ".meas dc vm_a1 find v(ar) when par('v(yr)-v(ar)')=0 cross=1"
+    },
+    {
+      "name": "vm_cm",
+      "unit": "V",
+      "spice": ".meas dc vm_cm find v(ar) when par('v(yc)-v(ar)')=0 cross=1"
+    },
+    {
+      "name": "yc_min_tt",
+      "unit": "V",
+      "spice": ".meas dc yc_min_tt find v(yc) at=0.7065"
+    },
+    {
+      "name": "yi_min_tt",
+      "unit": "V",
+      "spice": ".meas dc yi_min_tt find v(yi) at=0.7065"
+    },
+    {
+      "name": "yc_min_ss",
+      "unit": "V",
+      "spice": ".meas dc yc_min_ss find v(yc) at=0.6010"
+    },
+    {
+      "name": "yi_min_ss",
+      "unit": "V",
+      "spice": ".meas dc yi_min_ss find v(yi) at=0.6010"
+    },
+    {
+      "name": "yc_min_ff",
+      "unit": "V",
+      "spice": ".meas dc yc_min_ff find v(yc) at=0.7925"
+    },
+    {
+      "name": "yi_min_ff",
+      "unit": "V",
+      "spice": ".meas dc yi_min_ff find v(yi) at=0.7925"
+    },
+    {
+      "name": "inand_0600_tt",
+      "unit": "A",
+      "spice": ".meas dc inand_0600_tt find i(Vn) at=0.7465"
+    },
+    {
+      "name": "iinv_0600_tt",
+      "unit": "A",
+      "spice": ".meas dc iinv_0600_tt find i(Vi) at=0.7465"
+    },
+    {
+      "name": "inand_0600_ss",
+      "unit": "A",
+      "spice": ".meas dc inand_0600_ss find i(Vn) at=0.6655"
+    },
+    {
+      "name": "iinv_0600_ss",
+      "unit": "A",
+      "spice": ".meas dc iinv_0600_ss find i(Vi) at=0.6655"
+    },
+    {
+      "name": "inand_0600_ff",
+      "unit": "A",
+      "spice": ".meas dc inand_0600_ff find i(Vn) at=0.8245"
+    },
+    {
+      "name": "iinv_0600_ff",
+      "unit": "A",
+      "spice": ".meas dc iinv_0600_ff find i(Vi) at=0.8245"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 300
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_tt",
+          "sections": [
+            "mos_tt"
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ss",
+          "sections": [
+            "mos_ss"
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ff",
+          "sections": [
+            "mos_ff"
+          ]
+        },
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 1.32
+        }
+      }
+    ]
+  }
+}

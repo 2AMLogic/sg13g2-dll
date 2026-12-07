@@ -4,8 +4,28 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-07
+
+- **PR #360**: fix: state the noise report's calibration procedure in one place
+- **PR #358**: feat(design): add dll_top, resize the delay cell per 0020, attest item 1
+
+### 2026-12-06
+
+- **PR #353**: refactor(sim): read ramp-probe corners from sim/corners.json
+- **PR #351**: refactor: fold netlist.sh expected_subckts into its BLOCKS rows
+- **PR #343**: docs(sim): vmov_cmp step threshold at candidate in-lock VCTRL biases
+- **PR #349**: chore(loom): resync installed Loom to v0.20.95
+
 ### 2026-12-05
 
+- **PR #345**: feat(sim): add the lock-detector slow-ramp release probe
+- **Issue #320** (closed): Check lock-detector release on a slow VCTRL ramp across the 64-cycle predicate window
+- **PR #344**: fix: raise vmov_cmp ss quiet margin via per-flag inv_lv + NOR2
+- **Issue #340** (closed): vmov_cmp: raise the sa/sb quiet margin into nand2_lv at ss (11 mV at the low-VCTRL flag minimum)
+- **PR #341**: docs(sim): nand2_lv trip measured; sa/sb quiet margin thin at ss
+- **Issue #230** (closed): Measure the vmov_cmp stillness flags' logic-level margin into nand2_lv (sa/sb are analog mid-rail levels)
+- **PR #229**: feat: replica-referenced threshold stage restores vmov_cmp STILL at ss
+- **Issue #196** (closed): Restore lock-detector VCTRL movement sensing at the ss smoke operating point
 - **PR #338**: chore(loom): resync installed Loom to v0.20.92
 - **PR #337**: fix(sim): scale lock-detector bench clocks with the corner supply
 

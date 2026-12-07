@@ -1,0 +1,38 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-bbf998eb7e2c/inputs/cornerMOSlv.lib mos_ff
+.include /var/tmp/eda-job-klt-sim-bbf998eb7e2c/inputs/netlist.cir
+.temp -40
+.meas dc vtrip_a1 find v(ar) when v(yr)=v(half) rise=1
+.meas dc vtrip_a2 find v(ar) when v(ys)=v(half) rise=1
+.meas dc vtrip_path_cm find v(ar) when v(yi)=v(half) rise=1
+.meas dc vtrip_san_cm find v(ar) when v(san_c)=v(half) fall=1
+.meas dc vtrip_inv find v(ar) when v(yiv)=v(half) fall=1
+.meas dc vtrip_old_path_cm find v(ar) when v(yi_old)=v(half) rise=1
+.meas dc vin_a1_y01 find v(ar) when v(yr)=v(y01) rise=1
+.meas dc vin_a1_y99 find v(ar) when v(yr)=v(y99) rise=1
+.meas dc vin_cm_y01 find v(ar) when v(yi)=v(y01) rise=1
+.meas dc vin_cm_y99 find v(ar) when v(yi)=v(y99) rise=1
+.meas dc vm_inv find v(ar) when par('v(san_c)-v(ar)')=0 cross=1
+.meas dc san_min_tt find v(san_c) at=0.7730
+.meas dc yi_min_tt find v(yi) at=0.7730
+.meas dc san_min_ss find v(san_c) at=0.6810
+.meas dc yi_min_ss find v(yi) at=0.6810
+.meas dc san_min_ff find v(san_c) at=0.8760
+.meas dc yi_min_ff find v(yi) at=0.8760
+.meas dc iinv_0600_tt find i(Vi) at=0.7930
+.meas dc inor_0600_tt find i(Vn) at=0.7930
+.meas dc iinv_0600_ss find i(Vi) at=0.7055
+.meas dc inor_0600_ss find i(Vn) at=0.7055
+.meas dc iinv_0600_ff find i(Vi) at=0.8950
+.meas dc inor_0600_ff find i(Vn) at=0.8950
+.control
+pre_osdi /var/tmp/eda-job-klt-sim-bbf998eb7e2c/inputs/psp103.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-bbf998eb7e2c/inputs/psp103_nqs.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-bbf998eb7e2c/inputs/r3_cmc.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-bbf998eb7e2c/inputs/mosvar.osdi
+save all
+alter Vdd=1.32
+dc Va 0 1.32 0.0005
+quit
+.endc
+.end

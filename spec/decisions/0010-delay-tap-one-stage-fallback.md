@@ -1,6 +1,6 @@
 # 0010 — Delay line: two stages per tap does not reach 1 GHz at ss; propose one stage per tap
 
-- **Status**: proposed (needs ratification; the spec is not changed here)
+- **Status**: rejected by [0020](0020-delay-tap-two-stage-widened-starving-devices.md) (operator ruling 2026-12-06: two stages per tap kept, starving devices widened). The finding below stands and is the record of why the 1x cell was resized; the proposal was not taken.
 - **Date**: 2026-11-05
 - **Decided by**: Builder agent, issue #23
 - **Related**: 0004 (topology, falsifiable), 0007 (lv devices)

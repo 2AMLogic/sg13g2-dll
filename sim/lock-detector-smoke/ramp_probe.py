@@ -1,0 +1,719 @@
+#!/usr/bin/env python3
+"""lock-detector slow-ramp probe (issue #320): make its decks and requests, evaluate its envelopes.
+
+    ramp_probe.py make OUT_DIR [--osdi-dir DIR]
+    ramp_probe.py collect OUT_DIR
+    ramp_probe.py evaluate OUT_DIR
+
+Row 12's lock predicate needs less than 5 mV peak to peak on VCTRL over 64
+consecutive input cycles. The ``vmov_cmp`` sensor compares VCTRL through a
+low-pass of about 10 ns, so it sees only slope x tau of a slow ramp. This tool
+builds the diagnostic that measures what the sensor does with one, and grades
+the result against the predicate itself.
+
+``make`` writes five decks and five ``klt sim`` requests into a new OUT_DIR
+(``decks/<case>.spice``, ``requests/<case>.request.json``): the committed
+``design/netlist/lock_detector.spice`` followed by a body that keeps TAPN one
+period behind REF at 1 GHz, holds VCTRL quiet at 0.600 V for 300 ns, then
+ramps it linearly for 300 ns at 0, +-4 or +-6 mV per 64 cycles (``flat``,
+``up4``, ``dn4``, ``up6``, ``dn6``) and holds the end value flat to 800 ns.
+Each request is the ``sim/corners.json`` reduced set (tt / ss / ff) as
+``corners.units`` with the bench's typical passive sections. It refuses an
+existing OUT_DIR (results are append-only) and a DIR without the four OSDI
+models (exit 3). The decks are then submitted to the batch fleet by hand, one
+``klt sim --batch-set`` with ``-o OUT_DIR/artifacts``; the request records what
+was run.
+
+``collect`` moves each member's ``artifacts/<case>/report.json`` (or
+``artifacts/<case>.request/report.json`` under a klt 0.9.x client) to
+``<case>.envelope.json`` (exit 3 rather than overwrite one, 1 if a member's
+report did not come back).
+
+``evaluate`` reads OUT_DIR's decks and ``<case>.envelope.json`` and writes
+``timings.json``: at every REF rising crossing with 64 periods of history it
+takes max minus min of the deck's VCTRL over those periods, finds the first
+and last edge where that span is at least 5 mV, counts 128 cycles from the
+first, and classifies the 50 %-of-supply crossings of ``lock`` as an on-time,
+late or absent release, a reassertion while the violation persists, and a
+recovery after it. A baseline that never acquired, or a TAPN phase outside
+2 % of a period on any cycle, is inconclusive rather than a miss. The requests
+also read the OTA pair's input differential inside ``vmov_cmp``,
+``v(xdut.xmov.vsa) - v(xdut.xmov.vsb)``, over 364-599 ns, where every 64-cycle
+window lies inside the ramp: the signal the low-pass leaves for the comparator.
+
+The envelope carries the crossing times and the window levels; this tool only
+reads them. Simulated, never measured. A probe, not a graded spec result.
+"""
+
+import argparse
+import hashlib
+import itertools
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SIM = os.path.dirname(HERE)
+NETLIST = os.path.join(HERE, "..", "..", "design", "netlist", "lock_detector.spice")
+CORNERS = os.path.join(SIM, "corners.json")
+sys.path.insert(0, os.path.join(SIM, "harness"))
+
+import gridspec  # noqa: E402
+
+PERIOD = 1e-9
+EDGE0 = 0.515e-9
+EDGE_COUNT = 800
+WINDOW = 64
+LAG = 128
+SPAN_LIMIT = 5e-3
+PHASE_TOL = 0.02
+BASE = 300e-9
+RAMP_END = 600e-9
+TSTOP = 800e-9
+SERIES_FROM = 296
+MID_RAMP_EDGE = 480
+VBASE = 0.600
+CASES = {"flat": 0.0, "up4": 4e-3, "dn4": -4e-3, "up6": 6e-3, "dn6": -6e-3}
+OSDI = ("psp103", "psp103_nqs", "r3_cmc", "mosvar")
+HALF = {"frac_of": "Vdd", "fraction": 0.5}
+SERIES = (
+    ("t_ref", "v(ref)", "rise"),
+    ("t_tapn", "v(tapn)", "rise"),
+    ("t_still", "v(xdut.still)", "either"),
+    ("t_good", "v(xdut.good)", "either"),
+    ("t_to", "v(xdut.to)", "rise"),
+    ("t_lock", "v(lock)", "either"),
+)
+SCALARS = (
+    ("lock_at_base_end", "find v(lock) at=299.9n"),
+    ("still_at_base_end", "find v(xdut.still) at=299.9n"),
+    ("still_min_ramp", "min v(xdut.still) from=300n to=600n"),
+    ("good_min_ramp", "min v(xdut.good) from=300n to=600n"),
+    ("lock_min_ramp", "min v(lock) from=300n to=600n"),
+    ("lock_max_ramp", "max v(lock) from=300n to=600n"),
+    ("still_min_hold", "min v(xdut.still) from=600n to=800n"),
+    ("lock_min_hold", "min v(lock) from=600n to=800n"),
+    ("lock_max_hold", "max v(lock) from=600n to=800n"),
+    ("lock_at_end", "find v(lock) at=799.9n"),
+    ("still_at_end", "find v(xdut.still) at=799.9n"),
+    ("vctrl_min_run", "min v(vctrl) from=0 to=800n"),
+    ("vctrl_max_run", "max v(vctrl) from=0 to=800n"),
+    (
+        "lag_max_ramp",
+        "max par('v(xdut.xmov.vsa)-v(xdut.xmov.vsb)') from=364n to=599n",
+    ),
+    ("lag_min_ramp", "min par('v(xdut.xmov.vsa)-v(xdut.xmov.vsb)') from=364n to=599n"),
+)
+BRACKET = re.compile(r"vmax_e(\d+)$")
+
+_SUFFIX = {
+    "a": 1e-18,
+    "f": 1e-15,
+    "p": 1e-12,
+    "n": 1e-9,
+    "u": 1e-6,
+    "m": 1e-3,
+    "k": 1e3,
+    "meg": 1e6,
+    "g": 1e9,
+    "t": 1e12,
+}
+_SPICE_NUM = re.compile(r"([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)([a-zA-Z]*)")
+
+
+def ns(t):
+    """Seconds as a SPICE card time: ``353.515n``."""
+    if t == 0:
+        return "0"
+    return f"{t * 1e9:.3f}".rstrip("0").rstrip(".") + "n"
+
+
+def spice_number(token):
+    m = _SPICE_NUM.fullmatch(token)
+    if not m:
+        raise ValueError(f"not a SPICE number: {token!r}")
+    suffix = m.group(2).lower()
+    if suffix and suffix not in _SUFFIX:
+        raise ValueError(f"unknown SPICE suffix {m.group(2)!r} in {token!r}")
+    return float(m.group(1)) * _SUFFIX.get(suffix, 1.0)
+
+
+def pwl(slope):
+    """VCTRL as (time, volts): quiet, one linear ramp of ``slope`` V per 64 cycles, flat."""
+    end = VBASE + slope * (RAMP_END - BASE) / (WINDOW * PERIOD)
+    return [(0.0, VBASE), (BASE, VBASE), (RAMP_END, end), (TSTOP, end)]
+
+
+def pwl_text(points):
+    def volt(v):
+        return f"{v:.6f}".rstrip("0").rstrip(".")
+
+    return "PWL(" + " ".join(f"{ns(t)} {volt(v)}" for t, v in points) + ")"
+
+
+def parse_pwl(line):
+    """The (time, volts) pairs of a ``PWL(...)`` card in ``line``."""
+    inner = re.search(r"PWL\(([^)]*)\)", line).group(1).split()
+    return [
+        (spice_number(inner[i]), spice_number(inner[i + 1]))
+        for i in range(0, len(inner), 2)
+    ]
+
+
+def pwl_value(points, t):
+    if t <= points[0][0]:
+        return points[0][1]
+    for (t0, v0), (t1, v1) in itertools.pairwise(points):
+        if t <= t1:
+            return v0 if t1 == t0 else v0 + (v1 - v0) * (t - t0) / (t1 - t0)
+    return points[-1][1]
+
+
+def pwl_span(points, t_lo, t_hi):
+    """max minus min of the piecewise-linear ``points`` over [t_lo, t_hi]."""
+    ts = [t_lo, t_hi] + [t for t, _ in points if t_lo < t < t_hi]
+    vs = [pwl_value(points, t) for t in ts]
+    return max(vs) - min(vs)
+
+
+def edge(k):
+    return EDGE0 + k * PERIOD
+
+
+def violation_edges(points):
+    """(first, last) REF edge of the ideal grid whose 64-period VCTRL span reaches 5 mV."""
+    false = [
+        k
+        for k in range(WINDOW, EDGE_COUNT)
+        if pwl_span(points, edge(k - WINDOW), edge(k)) >= SPAN_LIMIT
+    ]
+    return (false[0], false[-1]) if false else (None, None)
+
+
+def _span_note(points):
+    first, last = violation_edges(points)
+    if first is None:
+        peak = abs(pwl_span(points, edge(MID_RAMP_EDGE - WINDOW), edge(MID_RAMP_EDGE)))
+        return f"* REF rising edge: its largest value is {peak * 1e3:g} mV, so it never reaches 5 mV."
+    return (
+        "* REF rising edge: below 5 mV up to edge "
+        f"{first - 1}, at least 5 mV from edge {first} to edge {last}, below again from edge "
+        f"{last + 1}."
+    )
+
+
+def body(case):
+    """The probe's bench body: the issue #54 smoke stimulus without its error term."""
+    points = pwl(CASES[case])
+    return "\n".join(
+        [
+            "",
+            "",
+            f"* lock-detector slow-ramp probe body, case {case} (issue #320). Not a design.",
+            "* Deck = design/netlist/lock_detector.spice (the committed export) + this body.",
+            "* 1 GHz (T = 1 ns). REF and TAPN swing 0 .. v(vdd) (issue #336) and TAPN is REF",
+            "* delayed by exactly one period, so the phase clause of the predicate holds throughout.",
+            "* VCTRL is an ideal source: quiet at 0.600 V for 0-300 ns (baseline), a linear ramp of",
+            f"* {CASES[case] * 1e3:+g} mV per 64 cycles from 300 to 600 ns ({points[2][1]:.6f} V at 600 ns), then",
+            "* that value held flat to 800 ns. LOCK drives 20 fF. Rolling 64-cycle VCTRL span at each",
+            _span_note(points),
+            "* Simulated, never measured.",
+            "Vdd vdd 0 1.2",
+            "Vck ck 0 PULSE(0 1 0.5n 30p 30p 0.47n 1n)",
+            "Vt0 t0 0 PULSE(0 1 1.5n 30p 30p 0.47n 1n)",
+            "Bref ref 0 V = v(vdd)*v(ck)",
+            "Btapn tapn 0 V = v(vdd)*v(t0)",
+            f"Vctrl vctrl 0 {pwl_text(points)}",
+            "XDUT ref tapn vctrl lock vdd 0 lock_detector",
+            "Cl lock 0 20f",
+            "",
+        ]
+    )
+
+
+def _crossing(name, signal, direction, **window):
+    entry = {
+        "name": name,
+        "crossings": {"signal": signal, "level": dict(HALF), "edge": direction},
+    }
+    entry["crossings"].update(window)
+    return entry
+
+
+def corners():
+    return gridspec.reduced_set_units(CORNERS)["units"]
+
+
+def request(case, osdi_dir):
+    """The ``klt sim`` request of one case: capture, row-12-derived gates and the level readings."""
+    points = pwl(CASES[case])
+    first, last = violation_edges(points)
+    meas = [
+        _crossing(name, signal, direction, max=4000)
+        for name, signal, direction in SERIES
+    ]
+    meas.append(
+        dict(
+            _crossing("t_lock_rise_base", "v(lock)", "rise", to=ns(BASE), max=10),
+            limits={"min": 1},
+        )
+    )
+    meas.append(
+        dict(
+            _crossing("t_lock_fall_base", "v(lock)", "fall", to=ns(BASE), max=10),
+            limits={"max": 0},
+        )
+    )
+    if first is None:
+        meas.append(
+            dict(
+                _crossing(
+                    "t_lock_fall_unexpected",
+                    "v(lock)",
+                    "fall",
+                    **{"from": ns(BASE), "to": ns(TSTOP)},
+                    max=100,
+                ),
+                limits={"max": 0},
+            )
+        )
+        brackets = (MID_RAMP_EDGE,)
+        gate = (
+            "a ramp whose rolling 64-cycle VCTRL span stays below 5 mV releases nothing (no LOCK "
+            "fall from 300 ns to the end)."
+        )
+    else:
+        deadline = ns(edge(first + LAG))
+        meas.append(
+            dict(
+                _crossing(
+                    "t_lock_fall_release",
+                    "v(lock)",
+                    "fall",
+                    **{"from": ns(edge(first)), "to": deadline},
+                    max=100,
+                ),
+                limits={"min": 1},
+            )
+        )
+        meas.append(
+            _crossing(
+                "t_lock_fall_late",
+                "v(lock)",
+                "fall",
+                **{"from": deadline, "to": ns(TSTOP)},
+                max=100,
+            )
+        )
+        brackets = (first - 1, first, last, last + 1)
+        gate = (
+            f"LOCK falls within 128 cycles of the first edge whose 64-cycle span is at least 5 mV "
+            f"(edge {first}, {ns(edge(first))}): one fall by edge {first + LAG} ({deadline})."
+        )
+    for k in brackets:
+        lo, hi = ns(edge(k - WINDOW)), ns(edge(k))
+        meas.append(
+            {
+                "name": f"vmax_e{k}",
+                "unit": "V",
+                "spice": f".meas tran vmax_e{k} max v(vctrl) from={lo} to={hi}",
+            }
+        )
+        meas.append(
+            {
+                "name": f"vmin_e{k}",
+                "unit": "V",
+                "spice": f".meas tran vmin_e{k} min v(vctrl) from={lo} to={hi}",
+            }
+        )
+    for name, card in SCALARS:
+        meas.append({"name": name, "unit": "V", "spice": f".meas tran {name} {card}"})
+    return {
+        "_comment": [
+            f"lock-detector slow-ramp probe, case {case} (issue #320): a diagnostic, NOT a graded",
+            "spec result (sim/corners.json: the reduced set is never a recorded result) and NOT the",
+            "tt smoke gate. Deck = design/netlist/lock_detector.spice (the committed export; the",
+            f"envelope's netlist_identity) + the body of decks/{case}.spice: TAPN one period behind REF at",
+            "1 GHz on rail-scaled clocks, VCTRL quiet at 0.600 V for 300 ns, then a linear ramp of",
+            f"{CASES[case] * 1e3:+g} mV per 64 cycles to 600 ns, then flat to 800 ns. LOCK drives 20 fF.",
+            "Capture = 50 %-of-Vdd crossings of REF, TAPN, STILL, good, to and LOCK. Gates derived from",
+            "row 12, not spec numbers: the baseline is acquired (a LOCK rise and no fall before 300 ns);",
+            gate,
+            "The vmax_e*/vmin_e* pairs read the window's max and min of v(vctrl) at the edges that",
+            "bracket each 5 mV crossing; the level cards read STILL, good and LOCK inside the ramp.",
+            "Submitted --backend batch --wait-for-capacity 600. Simulated, never measured.",
+            "Regenerate: python3 -I sim/lock-detector-smoke/ramp_probe.py make <new dir>",
+        ],
+        "engine": "ngspice",
+        "netlist": f"../decks/{case}.spice",
+        "netlist_source": "schematic",
+        "models": {
+            "pdk": "ihp-sg13g2",
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+        },
+        "analysis": {"kind": "tran", "args": f"20p {ns(TSTOP)}"},
+        "measurements": meas,
+        "options": {
+            "osdi_preload": [os.path.join(osdi_dir, name + ".osdi") for name in OSDI],
+            "stage_model_inputs": True,
+            "keep_artifacts": True,
+            "timeout_s": 1800,
+        },
+        "corners": {"units": corners()},
+    }
+
+
+def make(out_dir, osdi_dir):
+    models = [os.path.join(osdi_dir, name + ".osdi") for name in OSDI]
+    missing = next((m for m in models if not os.path.isfile(m)), None)
+    if missing:
+        print(
+            f"ramp_probe.py: FAIL -- OSDI model {missing} is missing; set --osdi-dir or "
+            "SG13G2_OSDI_DIR (build them: sim/harness/common/build-osdi.sh).",
+            file=sys.stderr,
+        )
+        return 3
+    if os.path.exists(out_dir):
+        print(
+            f"ramp_probe.py: FAIL -- {out_dir} exists; results are append-only.",
+            file=sys.stderr,
+        )
+        return 3
+    with open(NETLIST, encoding="utf-8") as fh:
+        netlist = fh.read()
+    os.makedirs(os.path.join(out_dir, "decks"))
+    os.makedirs(os.path.join(out_dir, "requests"))
+    for case in CASES:
+        with open(
+            os.path.join(out_dir, "decks", f"{case}.spice"), "w", encoding="utf-8"
+        ) as fh:
+            fh.write(netlist + body(case))
+        with open(
+            os.path.join(out_dir, "requests", f"{case}.request.json"),
+            "w",
+            encoding="utf-8",
+        ) as fh:
+            json.dump(request(case, osdi_dir), fh, indent=2)
+            fh.write("\n")
+    digest = hashlib.sha256(netlist.encode("utf-8")).hexdigest()
+    print(f"ramp_probe.py: wrote {len(CASES)} decks and requests to {out_dir}")
+    print(f"ramp_probe.py: netlist {NETLIST} sha256 {digest}")
+    return 0
+
+
+def collect(out_dir):
+    """Move each member's ``artifacts/<case>/report.json`` up to ``<case>.envelope.json``.
+
+    A klt 0.9.x client leaves the report under ``artifacts/<case>.request/``; both spellings are
+    read. All or nothing on an existing envelope: nothing moves if any would be overwritten.
+    """
+    sources = {
+        c: next(
+            (
+                p
+                for p in (
+                    os.path.join(out_dir, "artifacts", c, "report.json"),
+                    os.path.join(out_dir, "artifacts", c + ".request", "report.json"),
+                )
+                if os.path.isfile(p)
+            ),
+            os.path.join(out_dir, "artifacts", c, "report.json"),
+        )
+        for c in CASES
+    }
+    targets = {c: os.path.join(out_dir, f"{c}.envelope.json") for c in CASES}
+    taken = [c for c, dst in targets.items() if os.path.exists(dst)]
+    if taken:
+        print(
+            f"ramp_probe.py: FAIL -- {targets[taken[0]]} exists; results are append-only.",
+            file=sys.stderr,
+        )
+        return 3
+    rc = 0
+    for case, src in sources.items():
+        if os.path.isfile(src):
+            os.replace(src, targets[case])
+        else:
+            print(f"ramp_probe.py: FAIL -- {src} is missing.", file=sys.stderr)
+            rc = 1
+    return rc
+
+
+def _set(target, cls, **fields):
+    target["class"] = cls
+    target.update(fields)
+
+
+def judge(points, t_ref, t_tapn, lock, tstop):
+    """Grade one unit's LOCK crossings against the predicate the deck's own VCTRL defines.
+
+    ``lock`` is [(time, "rise" | "fall")]. Windows end at the measured REF crossings.
+    """
+    n = len(t_ref)
+    spans = [pwl_span(points, t_ref[k - WINDOW], t_ref[k]) for k in range(WINDOW, n)]
+    pairs = min(len(t_tapn), n)
+    phase_err = [(t_tapn[k] - t_ref[k]) - PERIOD for k in range(pairs)]
+    phase_ok = pairs >= n - 1 and all(abs(e) <= PHASE_TOL * PERIOD for e in phase_err)
+    dev = max((abs(t - edge(k)) for k, t in enumerate(t_ref)), default=None)
+    false = [WINDOW + i for i, s in enumerate(spans) if s >= SPAN_LIMIT]
+
+    before = [(t, e) for t, e in lock if t <= BASE]
+    acquired = bool(before) and before[-1][1] == "rise"
+    out = {
+        "edge_count": n,
+        "ref_grid_max_dev_s": dev,
+        "phase_ok": phase_ok,
+        "phase_err_max_s": max((abs(e) for e in phase_err), default=None),
+        "acquired": acquired,
+        "lock_rise_base_s": next((t for t, e in before if e == "rise"), None),
+        "span_max": max(spans, default=0.0),
+        "first_false_edge": false[0] if false else None,
+        "last_false_edge": false[-1] if false else None,
+        "first_false_s": t_ref[false[0]] if false else None,
+        "last_false_s": t_ref[false[-1]] if false else None,
+        "release_deadline_s": t_ref[false[0] + LAG]
+        if false and false[0] + LAG < n
+        else None,
+        "recovery_deadline_s": t_ref[false[-1] + 1 + LAG]
+        if false and false[-1] + 1 + LAG < n
+        else None,
+        "release": {
+            "class": None,
+            "time_s": None,
+            "lag_s": None,
+            "lag_cycles": None,
+            "observed_until_s": tstop,
+            "reason": None,
+        },
+        "reasserted_during_violation_s": [],
+        "lookback_violation_s": [],
+        "recovery": {
+            "class": "not-released",
+            "time_s": None,
+            "deadline_s": None,
+            "observed_until_s": tstop,
+        },
+        "lock_events_s": [[t, e] for t, e in lock],
+    }
+    release, recovery = out["release"], out["recovery"]
+    recovery["deadline_s"] = out["recovery_deadline_s"]
+    if not acquired:
+        _set(release, "inconclusive", reason="baseline")
+    elif not phase_ok:
+        _set(release, "inconclusive", reason="phase")
+    elif not false:
+        falls = [t for t, e in lock if e == "fall" and BASE < t <= tstop]
+        if falls:
+            _set(release, "unexpected-release", time_s=falls[0])
+        else:
+            _set(release, "held")
+    else:
+        first, last = false[0], false[-1]
+        t_v, t_dead, t_last = t_ref[first], out["release_deadline_s"], t_ref[last]
+        release["observed_until_s"] = t_last
+        falls = [t for t, e in lock if e == "fall" and t >= t_v]
+        if not falls:
+            _set(release, "absent")
+        else:
+            t_f = falls[0]
+            _set(
+                release,
+                "late" if t_dead is not None and t_f > t_dead else "on-time",
+                time_s=t_f,
+                lag_s=t_f - t_v,
+                lag_cycles=(t_f - t_v) / PERIOD,
+            )
+            after = [(t, e) for t, e in lock if t > t_f]
+            early = [t for t, e in after if e == "rise" and t <= t_last]
+            out["reasserted_during_violation_s"] = early
+            out["lookback_violation_s"] = [
+                t for t in early if t - LAG * PERIOD > t_ref[first - 1]
+            ]
+            rises = [(t, e) for t, e in after if e == "rise" and t > t_last]
+            if rises:
+                t_r = rises[0][0]
+                _set(
+                    recovery,
+                    "late"
+                    if out["recovery_deadline_s"] is not None
+                    and t_r > out["recovery_deadline_s"]
+                    else "on-time",
+                    time_s=t_r,
+                )
+            else:
+                _set(recovery, "absent")
+    return out
+
+
+def _series(points, t_ref):
+    return {
+        str(k): round(pwl_span(points, t_ref[k - WINDOW], t_ref[k]), 9)
+        for k in range(max(SERIES_FROM, WINDOW), len(t_ref))
+    }
+
+
+def evaluate_unit(points, corner):
+    """One corner of the envelope as a timing record (``error`` if it cannot be judged)."""
+    meas = {m["name"]: m for m in corner.get("measurements", [])}
+
+    def times(name):
+        return list((meas.get(name) or {}).get("crossings", {}).get("times", []))
+
+    def series(name):
+        c = (meas.get(name) or {}).get("crossings", {})
+        return list(zip(c.get("times", []), c.get("edges", [])))
+
+    def value(name):
+        return (meas.get(name) or {}).get("value")
+
+    unit = {
+        "unit_status": corner.get("status"),
+        "still_events_s": [[t, e] for t, e in series("t_still")],
+        "good_events_s": [[t, e] for t, e in series("t_good")],
+        "to_rises_s": times("t_to"),
+    }
+    for name, _ in SCALARS:
+        unit[name] = value(name)
+    t_ref = times("t_ref")
+    if len(t_ref) != EDGE_COUNT:
+        unit["error"] = (
+            f"REF crossings missing or short ({len(t_ref)} of {EDGE_COUNT} edges); cannot judge"
+        )
+        return unit
+    unit.update(judge(points, t_ref, times("t_tapn"), series("t_lock"), TSTOP))
+    unit["span_series"] = _series(points, t_ref)
+    for name, entry in meas.items():
+        found = BRACKET.match(name)
+        if found and entry.get("value") is not None:
+            k = int(found.group(1))
+            vmin = value(f"vmin_e{k}")
+            if vmin is not None:
+                exact = pwl_span(points, t_ref[k - WINDOW], t_ref[k])
+                unit[f"sim_span_residual_e{k}"] = entry["value"] - vmin - exact
+    return unit
+
+
+def evaluate(out_dir):
+    """Grade every ``<case>.envelope.json`` under OUT_DIR into OUT_DIR/timings.json."""
+    units = []
+    cases = {}
+    for case, slope in CASES.items():
+        with open(
+            os.path.join(out_dir, "decks", f"{case}.spice"), encoding="utf-8"
+        ) as fh:
+            line = next(l for l in fh if l.startswith("Vctrl vctrl"))
+        points = parse_pwl(line)
+        with open(
+            os.path.join(out_dir, f"{case}.envelope.json"), encoding="utf-8"
+        ) as fh:
+            env = json.load(fh)
+        remote = (env.get("environment") or {}).get("remote") or {}
+        cases[case] = {
+            "slope_v_per_window": slope,
+            "vctrl_end_v": points[2][1],
+            "first_false_edge": violation_edges(points)[0],
+            "job_id": remote.get("job_id"),
+            "status": env.get("status"),
+        }
+        for corner in env.get("corners", []):
+            unit = {
+                "case": case,
+                "corner_id": corner.get("corner_id"),
+                "process": corner.get("process"),
+                "supply_v": corner.get("supply_v"),
+                "temperature_c": corner.get("temperature_c"),
+            }
+            unit.update(evaluate_unit(points, corner))
+            units.append(unit)
+    timings = {
+        "issue": 320,
+        "predicate": {
+            "window_cycles": WINDOW,
+            "span_limit_v": SPAN_LIMIT,
+            "lag_cycles": LAG,
+            "phase_tol": PHASE_TOL,
+        },
+        "cases": cases,
+        "units": units,
+    }
+    with open(os.path.join(out_dir, "timings.json"), "w", encoding="utf-8") as fh:
+        json.dump(timings, fh, indent=1, sort_keys=True)
+        fh.write("\n")
+    return timings
+
+
+def _ns(t):
+    return "none" if t is None else f"{t * 1e9:.3f} ns"
+
+
+def _v(v, digits=4):
+    return "none" if v is None else f"{v:.{digits}f} V"
+
+
+def summary(timings):
+    """Markdown lines: one row per unit, in case then corner order."""
+    lines = [
+        (
+            "| case | corner | first span >= 5 mV | release deadline | STILL min in ramp | "
+            "LOCK min in ramp | release | lag | reasserted in violation | recovery |"
+        ),
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for u in timings["units"]:
+        if "error" in u:
+            lines.append(
+                f"| {u['case']} | {u['corner_id']} | -- | -- | -- | -- | error: {u['error']} | -- | -- | -- |"
+            )
+            continue
+        r, rec = u["release"], u["recovery"]
+        lag = "none" if r["lag_cycles"] is None else f"{r['lag_cycles']:.1f} cycles"
+        again = (
+            ", ".join(f"{t * 1e9:.3f}" for t in u["reasserted_during_violation_s"])
+            or "none"
+        )
+        lines.append(
+            f"| {u['case']} | {u['corner_id']} | "
+            + (
+                f"edge {u['first_false_edge']}, {u['first_false_s'] * 1e9:.3f} ns"
+                if u["first_false_edge"] is not None
+                else "never"
+            )
+            + f" | {_ns(u['release_deadline_s'])} | {_v(u['still_min_ramp'])} | "
+            f"{_v(u['lock_min_ramp'])} | {r['class']}"
+            + (f" ({r['reason']})" if r["reason"] else "")
+            + f" | {lag} | {again} | {rec['class']} |"
+        )
+    return lines
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    m = sub.add_parser("make", help="write the decks and requests into a new OUT_DIR")
+    m.add_argument("out_dir")
+    m.add_argument("--osdi-dir", default=os.environ.get("SG13G2_OSDI_DIR"))
+    c = sub.add_parser(
+        "collect", help="move each member report to <case>.envelope.json"
+    )
+    c.add_argument("out_dir")
+    e = sub.add_parser("evaluate", help="grade OUT_DIR's envelopes into timings.json")
+    e.add_argument("out_dir")
+    args = ap.parse_args(argv)
+    if args.cmd == "make":
+        if not args.osdi_dir:
+            print(
+                "ramp_probe.py: FAIL -- no OSDI directory (--osdi-dir or SG13G2_OSDI_DIR).",
+                file=sys.stderr,
+            )
+            return 3
+        return make(args.out_dir, args.osdi_dir)
+    if args.cmd == "collect":
+        return collect(args.out_dir)
+    timings = evaluate(args.out_dir)
+    print("\n".join(summary(timings)))
+    return 1 if any("error" in u for u in timings["units"]) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

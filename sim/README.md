@@ -79,6 +79,11 @@ error, never a local fallback.
     (all three, as `corners.units`) read `reduced_set.corners` out of that same
     file, so a fast-iteration bench never restates the corner values in a file
     of its own. A section that is not in the reduced set is refused, not run.
+    `--reduced-set-passives [SECTIONS]` is that list with the typical passive
+    sections (`res_typ`, `cap_typ`) beside each MOS section -- only the
+    comma-listed sections when `SECTIONS` is given, and a list naming none of
+    the reduced set is refused; `gridspec.reduced_set_units` is the same
+    reader for a bench that builds its request in Python.
     (`spec/decisions/0001`: the reduced set is fast iteration only, never a
     recorded result. A Monte Carlo model section such as `mos_ss_mismatch` is
     not a corner, so it still comes from a `--corners` file --
@@ -162,4 +167,17 @@ UP/DN current, leakage and dump-buffer tracking per reduced-set corner, one `klt
 
 ## Delay-tap sizing (`sim/delay-sizing/`)
 
-Decision 0010's two delay-tap candidates (A: one stage per tap, B: two stages with widened starving devices) on the `delay-sanity` bench method, ss/tt/ff at 1 GHz and 500 MHz, with Monte Carlo matching. See `sim/delay-sizing/README.md` and `results/20261107T231500Z-comparison/comparison.md` (issue #67). Simulated only; 0010 is not ratified here.
+Decision 0010's two delay-tap candidates (A: one stage per tap, B: two stages with widened starving devices) on the `delay-sanity` bench method, ss/tt/ff at 1 GHz and 500 MHz, with Monte Carlo matching. See `sim/delay-sizing/README.md` and `results/20261107T231500Z-comparison/comparison.md` (issue #67). Simulated only.
+Decision 0020 (operator ruling 2026-12-06) then selected B at 4x and rejected 0010; the
+committed `delay_cell` is that cell, and `make_bench.py` pins its candidates to the 1x
+drawing they were defined against.
+
+## dll_top closed-loop smoke (`sim/dll-top-smoke/`)
+
+The first bench that runs `design/netlist/dll_top.spice` as one loop (issue #58):
+delay line, PFD, charge pump and bias, loop filter, supervisor and lock detector at
+1 GHz, from the minimum-delay start, over the reduced corner set in one `klt sim`
+request. Nine smoke gates grade the start-up and a failed gate names the first stage
+that stopped the loop; the gates are fixed in `summarize.py` and tested in
+`sim/harness/tests/`. `VBP` comes from an ideal source because no cell generates it.
+A diagnostic, not a graded result. See `sim/dll-top-smoke/README.md` and `design/NOTES.md`.

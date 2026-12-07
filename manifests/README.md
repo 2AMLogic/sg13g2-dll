@@ -1,7 +1,7 @@
 # Block manifest and tier-verdict record
 
 - `sg13g2-dll.json` — block manifest (`kind: analog`). The evidence map cites
-  item 10 only; every other T1 row is `no_evidence`. Evidence PRs add
+  items 1 and 10; every other T1 row is `no_evidence`. Evidence PRs add
   citations here and regenerate the record in the same diff.
 - `sg13g2-dll.signoff.json` — verdict of record, output of
   `klt signoff --manifest manifests/sg13g2-dll.json --format json`.
@@ -13,6 +13,14 @@
 - `item-10-inventory.json` — repo-hygiene inventory; `evidence/item-10-repo-hygiene.json`
   is its `klt signoff --attest 10` envelope, cited by the manifest under
   `evidence."10"` with the inventory's content hash pinned.
+- `item-1-design-sources.json` — design-sources inventory: every schematic and
+  symbol under `design/`, its generator, and the ten netlists of
+  `design/netlist.sh`, each with `design/netlist.sh --check --top <block>` as
+  its freshness check; `evidence/item-1-design-sources.json` is its
+  `klt signoff --attest 1` envelope, cited under `evidence."1"` the same way.
+  `design/tools/item1_inventory.py` generates it from `design/` and the `BLOCKS`
+  rows of `design/netlist.sh` and `check-signoff.sh --write` rewrites it, so
+  never edit the JSON: add the cell or the row, then run `--write`.
 
 The pin covers the records in this directory and nothing else.
 `scripts/check-signoff.sh` is the only caller of `scripts/klt.sh`, which runs
@@ -24,3 +32,6 @@ which version that was (see `sim/README.md`); the netlist export records none,
 because it strips klt's `** klt-netlist-inputs:` provenance header on purpose
 (`design/NOTES.md`). CI (`.github/workflows/signoff.yml`) runs
 `scripts/check-signoff.sh`; regenerate with `scripts/check-signoff.sh --write`.
+Item 1's freshness checks re-export netlists, so they need xschem, klt and the
+PDK: the inventory marks them `local_only`, `--write` runs them, and CI's check
+carries their committed outcome while still re-hashing every inventoried file.

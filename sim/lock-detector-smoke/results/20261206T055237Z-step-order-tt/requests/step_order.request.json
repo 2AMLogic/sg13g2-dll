@@ -1,0 +1,743 @@
+{
+  "_comment": [
+    "Single tt diagnostic, 0.600 V, pre- and post-#340 vmov_cmp on a shared step source. Repeat the 4 mV quartet before and after 5 and 8 mV. The two loads on each revision use separate sensor instances."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/step_order.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "20p 2100n"
+  },
+  "measurements": [
+    {
+      "name": "quiet_old",
+      "spice": ".meas tran quiet_old find v(still_old) at=95n",
+      "unit": "V"
+    },
+    {
+      "name": "quiet_new",
+      "spice": ".meas tran quiet_new find v(still_new) at=95n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s01",
+      "spice": ".meas tran still_old_s01 min v(still_old) from=101n to=160n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s01",
+      "spice": ".meas tran end_old_s01 find v(still_old) at=195n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s01",
+      "spice": ".meas tran good_old_s01 min v(good_old) from=101n to=160n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s01",
+      "spice": ".meas tran still_new_s01 min v(still_new) from=101n to=160n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s01",
+      "spice": ".meas tran end_new_s01 find v(still_new) at=195n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s01",
+      "spice": ".meas tran good_new_s01 min v(good_new) from=101n to=160n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s02",
+      "spice": ".meas tran still_old_s02 min v(still_old) from=201n to=260n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s02",
+      "spice": ".meas tran end_old_s02 find v(still_old) at=295n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s02",
+      "spice": ".meas tran good_old_s02 min v(good_old) from=201n to=260n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s02",
+      "spice": ".meas tran still_new_s02 min v(still_new) from=201n to=260n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s02",
+      "spice": ".meas tran end_new_s02 find v(still_new) at=295n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s02",
+      "spice": ".meas tran good_new_s02 min v(good_new) from=201n to=260n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s03",
+      "spice": ".meas tran still_old_s03 min v(still_old) from=301n to=360n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s03",
+      "spice": ".meas tran end_old_s03 find v(still_old) at=395n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s03",
+      "spice": ".meas tran good_old_s03 min v(good_old) from=301n to=360n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s03",
+      "spice": ".meas tran still_new_s03 min v(still_new) from=301n to=360n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s03",
+      "spice": ".meas tran end_new_s03 find v(still_new) at=395n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s03",
+      "spice": ".meas tran good_new_s03 min v(good_new) from=301n to=360n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s04",
+      "spice": ".meas tran still_old_s04 min v(still_old) from=401n to=460n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s04",
+      "spice": ".meas tran end_old_s04 find v(still_old) at=495n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s04",
+      "spice": ".meas tran good_old_s04 min v(good_old) from=401n to=460n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s04",
+      "spice": ".meas tran still_new_s04 min v(still_new) from=401n to=460n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s04",
+      "spice": ".meas tran end_new_s04 find v(still_new) at=495n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s04",
+      "spice": ".meas tran good_new_s04 min v(good_new) from=401n to=460n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s05",
+      "spice": ".meas tran still_old_s05 min v(still_old) from=501n to=560n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s05",
+      "spice": ".meas tran end_old_s05 find v(still_old) at=595n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s05",
+      "spice": ".meas tran good_old_s05 min v(good_old) from=501n to=560n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_old_s05",
+      "spice": ".meas tran vsb_old_s05 find v(xold.vsb) at=499n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s05",
+      "spice": ".meas tran still_new_s05 min v(still_new) from=501n to=560n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s05",
+      "spice": ".meas tran end_new_s05 find v(still_new) at=595n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s05",
+      "spice": ".meas tran good_new_s05 min v(good_new) from=501n to=560n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_new_s05",
+      "spice": ".meas tran vsb_new_s05 find v(xnew.vsb) at=499n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s06",
+      "spice": ".meas tran still_old_s06 min v(still_old) from=601n to=660n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s06",
+      "spice": ".meas tran end_old_s06 find v(still_old) at=695n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s06",
+      "spice": ".meas tran good_old_s06 min v(good_old) from=601n to=660n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_old_s06",
+      "spice": ".meas tran vsb_old_s06 find v(xold.vsb) at=599n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s06",
+      "spice": ".meas tran still_new_s06 min v(still_new) from=601n to=660n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s06",
+      "spice": ".meas tran end_new_s06 find v(still_new) at=695n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s06",
+      "spice": ".meas tran good_new_s06 min v(good_new) from=601n to=660n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_new_s06",
+      "spice": ".meas tran vsb_new_s06 find v(xnew.vsb) at=599n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s07",
+      "spice": ".meas tran still_old_s07 min v(still_old) from=701n to=760n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s07",
+      "spice": ".meas tran end_old_s07 find v(still_old) at=795n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s07",
+      "spice": ".meas tran good_old_s07 min v(good_old) from=701n to=760n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_old_s07",
+      "spice": ".meas tran vsb_old_s07 find v(xold.vsb) at=699n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s07",
+      "spice": ".meas tran still_new_s07 min v(still_new) from=701n to=760n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s07",
+      "spice": ".meas tran end_new_s07 find v(still_new) at=795n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s07",
+      "spice": ".meas tran good_new_s07 min v(good_new) from=701n to=760n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_new_s07",
+      "spice": ".meas tran vsb_new_s07 find v(xnew.vsb) at=699n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s08",
+      "spice": ".meas tran still_old_s08 min v(still_old) from=801n to=860n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s08",
+      "spice": ".meas tran end_old_s08 find v(still_old) at=895n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s08",
+      "spice": ".meas tran good_old_s08 min v(good_old) from=801n to=860n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_old_s08",
+      "spice": ".meas tran vsb_old_s08 find v(xold.vsb) at=799n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s08",
+      "spice": ".meas tran still_new_s08 min v(still_new) from=801n to=860n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s08",
+      "spice": ".meas tran end_new_s08 find v(still_new) at=895n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s08",
+      "spice": ".meas tran good_new_s08 min v(good_new) from=801n to=860n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_new_s08",
+      "spice": ".meas tran vsb_new_s08 find v(xnew.vsb) at=799n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s09",
+      "spice": ".meas tran still_old_s09 min v(still_old) from=901n to=960n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s09",
+      "spice": ".meas tran end_old_s09 find v(still_old) at=995n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s09",
+      "spice": ".meas tran good_old_s09 min v(good_old) from=901n to=960n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s09",
+      "spice": ".meas tran still_new_s09 min v(still_new) from=901n to=960n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s09",
+      "spice": ".meas tran end_new_s09 find v(still_new) at=995n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s09",
+      "spice": ".meas tran good_new_s09 min v(good_new) from=901n to=960n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s10",
+      "spice": ".meas tran still_old_s10 min v(still_old) from=1001n to=1060n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s10",
+      "spice": ".meas tran end_old_s10 find v(still_old) at=1095n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s10",
+      "spice": ".meas tran good_old_s10 min v(good_old) from=1001n to=1060n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s10",
+      "spice": ".meas tran still_new_s10 min v(still_new) from=1001n to=1060n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s10",
+      "spice": ".meas tran end_new_s10 find v(still_new) at=1095n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s10",
+      "spice": ".meas tran good_new_s10 min v(good_new) from=1001n to=1060n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s11",
+      "spice": ".meas tran still_old_s11 min v(still_old) from=1101n to=1160n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s11",
+      "spice": ".meas tran end_old_s11 find v(still_old) at=1195n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s11",
+      "spice": ".meas tran good_old_s11 min v(good_old) from=1101n to=1160n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s11",
+      "spice": ".meas tran still_new_s11 min v(still_new) from=1101n to=1160n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s11",
+      "spice": ".meas tran end_new_s11 find v(still_new) at=1195n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s11",
+      "spice": ".meas tran good_new_s11 min v(good_new) from=1101n to=1160n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s12",
+      "spice": ".meas tran still_old_s12 min v(still_old) from=1201n to=1260n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s12",
+      "spice": ".meas tran end_old_s12 find v(still_old) at=1295n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s12",
+      "spice": ".meas tran good_old_s12 min v(good_old) from=1201n to=1260n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s12",
+      "spice": ".meas tran still_new_s12 min v(still_new) from=1201n to=1260n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s12",
+      "spice": ".meas tran end_new_s12 find v(still_new) at=1295n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s12",
+      "spice": ".meas tran good_new_s12 min v(good_new) from=1201n to=1260n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s13",
+      "spice": ".meas tran still_old_s13 min v(still_old) from=1301n to=1360n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s13",
+      "spice": ".meas tran end_old_s13 find v(still_old) at=1395n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s13",
+      "spice": ".meas tran good_old_s13 min v(good_old) from=1301n to=1360n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s13",
+      "spice": ".meas tran still_new_s13 min v(still_new) from=1301n to=1360n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s13",
+      "spice": ".meas tran end_new_s13 find v(still_new) at=1395n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s13",
+      "spice": ".meas tran good_new_s13 min v(good_new) from=1301n to=1360n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s14",
+      "spice": ".meas tran still_old_s14 min v(still_old) from=1401n to=1460n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s14",
+      "spice": ".meas tran end_old_s14 find v(still_old) at=1495n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s14",
+      "spice": ".meas tran good_old_s14 min v(good_old) from=1401n to=1460n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s14",
+      "spice": ".meas tran still_new_s14 min v(still_new) from=1401n to=1460n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s14",
+      "spice": ".meas tran end_new_s14 find v(still_new) at=1495n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s14",
+      "spice": ".meas tran good_new_s14 min v(good_new) from=1401n to=1460n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s15",
+      "spice": ".meas tran still_old_s15 min v(still_old) from=1501n to=1560n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s15",
+      "spice": ".meas tran end_old_s15 find v(still_old) at=1595n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s15",
+      "spice": ".meas tran good_old_s15 min v(good_old) from=1501n to=1560n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s15",
+      "spice": ".meas tran still_new_s15 min v(still_new) from=1501n to=1560n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s15",
+      "spice": ".meas tran end_new_s15 find v(still_new) at=1595n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s15",
+      "spice": ".meas tran good_new_s15 min v(good_new) from=1501n to=1560n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s16",
+      "spice": ".meas tran still_old_s16 min v(still_old) from=1601n to=1660n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s16",
+      "spice": ".meas tran end_old_s16 find v(still_old) at=1695n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s16",
+      "spice": ".meas tran good_old_s16 min v(good_old) from=1601n to=1660n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s16",
+      "spice": ".meas tran still_new_s16 min v(still_new) from=1601n to=1660n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s16",
+      "spice": ".meas tran end_new_s16 find v(still_new) at=1695n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s16",
+      "spice": ".meas tran good_new_s16 min v(good_new) from=1601n to=1660n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s17",
+      "spice": ".meas tran still_old_s17 min v(still_old) from=1701n to=1760n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s17",
+      "spice": ".meas tran end_old_s17 find v(still_old) at=1795n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s17",
+      "spice": ".meas tran good_old_s17 min v(good_old) from=1701n to=1760n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_old_s17",
+      "spice": ".meas tran vsb_old_s17 find v(xold.vsb) at=1699n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s17",
+      "spice": ".meas tran still_new_s17 min v(still_new) from=1701n to=1760n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s17",
+      "spice": ".meas tran end_new_s17 find v(still_new) at=1795n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s17",
+      "spice": ".meas tran good_new_s17 min v(good_new) from=1701n to=1760n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_new_s17",
+      "spice": ".meas tran vsb_new_s17 find v(xnew.vsb) at=1699n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s18",
+      "spice": ".meas tran still_old_s18 min v(still_old) from=1801n to=1860n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s18",
+      "spice": ".meas tran end_old_s18 find v(still_old) at=1895n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s18",
+      "spice": ".meas tran good_old_s18 min v(good_old) from=1801n to=1860n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_old_s18",
+      "spice": ".meas tran vsb_old_s18 find v(xold.vsb) at=1799n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s18",
+      "spice": ".meas tran still_new_s18 min v(still_new) from=1801n to=1860n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s18",
+      "spice": ".meas tran end_new_s18 find v(still_new) at=1895n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s18",
+      "spice": ".meas tran good_new_s18 min v(good_new) from=1801n to=1860n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_new_s18",
+      "spice": ".meas tran vsb_new_s18 find v(xnew.vsb) at=1799n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s19",
+      "spice": ".meas tran still_old_s19 min v(still_old) from=1901n to=1960n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s19",
+      "spice": ".meas tran end_old_s19 find v(still_old) at=1995n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s19",
+      "spice": ".meas tran good_old_s19 min v(good_old) from=1901n to=1960n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_old_s19",
+      "spice": ".meas tran vsb_old_s19 find v(xold.vsb) at=1899n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s19",
+      "spice": ".meas tran still_new_s19 min v(still_new) from=1901n to=1960n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s19",
+      "spice": ".meas tran end_new_s19 find v(still_new) at=1995n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s19",
+      "spice": ".meas tran good_new_s19 min v(good_new) from=1901n to=1960n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_new_s19",
+      "spice": ".meas tran vsb_new_s19 find v(xnew.vsb) at=1899n",
+      "unit": "V"
+    },
+    {
+      "name": "still_old_s20",
+      "spice": ".meas tran still_old_s20 min v(still_old) from=2001n to=2060n",
+      "unit": "V"
+    },
+    {
+      "name": "end_old_s20",
+      "spice": ".meas tran end_old_s20 find v(still_old) at=2095n",
+      "unit": "V"
+    },
+    {
+      "name": "good_old_s20",
+      "spice": ".meas tran good_old_s20 min v(good_old) from=2001n to=2060n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_old_s20",
+      "spice": ".meas tran vsb_old_s20 find v(xold.vsb) at=1999n",
+      "unit": "V"
+    },
+    {
+      "name": "still_new_s20",
+      "spice": ".meas tran still_new_s20 min v(still_new) from=2001n to=2060n",
+      "unit": "V"
+    },
+    {
+      "name": "end_new_s20",
+      "spice": ".meas tran end_new_s20 find v(still_new) at=2095n",
+      "unit": "V"
+    },
+    {
+      "name": "good_new_s20",
+      "spice": ".meas tran good_new_s20 min v(good_new) from=2001n to=2060n",
+      "unit": "V"
+    },
+    {
+      "name": "vsb_new_s20",
+      "spice": ".meas tran vsb_new_s20 find v(xnew.vsb) at=1999n",
+      "unit": "V"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "@OSDI_DIR@/psp103.osdi",
+      "@OSDI_DIR@/psp103_nqs.osdi",
+      "@OSDI_DIR@/r3_cmc.osdi",
+      "@OSDI_DIR@/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 1200
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_tt",
+          "sections": [
+            "mos_tt",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2
+        }
+      }
+    ]
+  }
+}

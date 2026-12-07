@@ -72,7 +72,8 @@ class BuildPublish(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         for f in self.reports:
             self.assertEqual(stat.S_IMODE(f.stat().st_mode), 0o644, f)
-        self.assertEqual(list((self.tmp / "layout" / "runs").glob(".current*")), [])
+        self.assertFalse((self.tmp / "layout" / "runs").exists(),
+                         "a plain build created layout/runs")
 
     def _rejected(self, **kw):
         before = {f: sha(f) for f in self.reports}
@@ -93,7 +94,8 @@ class BuildPublish(unittest.TestCase):
 
     def test_concurrent_summary_isolated(self):
         # Two real overlapping builds: B fails on its first cell while A is
-        # still running; B's exit trap must not touch A's summary.
+        # still running; B's exit trap must not touch A's summary, which
+        # lives in A's own process.
         runs = self.tmp / "layout" / "runs"
         started = self.tmp / "a-started"
         e = dict(os.environ, KLT=str(self.tmp / "klt-stub.sh"), GEN="true",
@@ -114,10 +116,12 @@ class BuildPublish(unittest.TestCase):
         self.assertEqual(a.returncode, 0, err)
         records = list(runs.glob("*/record.md"))
         self.assertEqual(len(records), 1)
-        text = records[0].read_text()
-        for c in CELLS:
-            self.assertIn(c + " gds=", text)
-        self.assertEqual(list(runs.glob(".current*")), [])
+        self.assertEqual([p.name for p in runs.iterdir()], [records[0].parent.name])
+        self.assertEqual([p.name for p in records[0].parent.iterdir()],
+                         ["record.md"])
+        gds_sha = {c: sha(self.tmp / "layout" / c / f"{c}.gds") for c in CELLS}
+        rows = [f"{c} gds={gds_sha[c]} drc=clean lvs=match" for c in CELLS]
+        self.assertIn("\n".join(rows) + "\n", records[0].read_text())
 
 
 if __name__ == "__main__":

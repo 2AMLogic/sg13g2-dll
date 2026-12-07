@@ -1,0 +1,41 @@
+* dll_top smoke bench body (issue #58). run.sh prepends design/netlist/dll_top.spice
+* (the committed export) to make decks/dll_1GHz.spice. Not a design.
+* 1 GHz (T = 1 ns). Stimulus per spec/target-spec.md "Conventions": the corner's
+* own supply on Vdd (klt sim alters `Vdd` by name), REF an ideal 50 % duty clock
+* with 100 ps rise/fall swinging 0..VDD, 20 fF to VSS on every tap and on LOCK.
+*   0 .. 5 ns : EN low. The supervisor must hold RST and pull VCTRL to VDD, the
+*               minimum-delay start of 0005 part 1.
+*   5 ns ..   : EN high. RST must release, the PFD and charge pump must pull
+*               VCTRL down until tap N lags REF by one period, and LOCK must rise.
+* VBP is the delay line's PMOS-head bias, VDD - VCTRL in every sizing record. No
+* cell generates it (dll_top exposes it as a port); the ideal source here stands
+* in for that cell.
+* The `*n` nodes are signals divided by this corner's VDD, so a measurement can
+* cross at 0.5 (VDD/2) at every corner.
+Vdd vdd 0 1.2
+Ven enr 0 PWL(0 0 5n 0 5.1n 1)
+Ben en 0 V = v(vdd)*v(enr)
+Vck ckr 0 PULSE(0 1 1n 100p 100p 400p 1n)
+Bref ref 0 V = v(vdd)*v(ckr)
+BVBP vbp 0 V = v(vdd)-v(vctrl)
+XDUT vdd ref en t0 t1 t2 t3 t4 t5 t6 t7 t8 lock vctrl vbp 0 dll_top
+Cl0 t0 0 20f
+Cl1 t1 0 20f
+Cl2 t2 0 20f
+Cl3 t3 0 20f
+Cl4 t4 0 20f
+Cl5 t5 0 20f
+Cl6 t6 0 20f
+Cl7 t7 0 20f
+Cl8 t8 0 20f
+Cll lock 0 20f
+Bn_ref refn 0 V = v(ref)/v(vdd)
+Bn_t8 t8n 0 V = v(t8)/v(vdd)
+Bn_rst rstn 0 V = v(xdut.rst)/v(vdd)
+Bn_refm refmn 0 V = v(xdut.refm)/v(vdd)
+Bn_lock lockn 0 V = v(lock)/v(vdd)
+Bn_vc vcn 0 V = v(vctrl)/v(vdd)
+Bn_over overn 0 V = v(xdut.xsup.over)/v(vdd)
+Bn_bup b_upn 0 V = v(xdut.xsup.xwin.b_up)/v(vdd)
+Bn_aup a_upn 0 V = v(xdut.xsup.xwin.a_up)/v(vdd)
+Bn_adn a_dnn 0 V = v(xdut.xsup.xwin.a_dn)/v(vdd)

@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "status": "fail",
+  "request_count": 5,
+  "max_in_flight": 4,
+  "submitted": 5,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/requests/up6.request.json",
+      "status": "fail",
+      "exit_code": 3,
+      "job_id": "klt-sim-1902fb902184",
+      "job_ids": [
+        "klt-sim-1902fb902184"
+      ],
+      "report": "sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/artifacts/up6.request/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-1902fb902184",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/requests/dn6.request.json",
+      "status": "fail",
+      "exit_code": 3,
+      "job_id": "klt-sim-ea0e22c7bb0c",
+      "job_ids": [
+        "klt-sim-ea0e22c7bb0c"
+      ],
+      "report": "sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/artifacts/dn6.request/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ea0e22c7bb0c",
+          "last_state": "failed",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/requests/flat.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-436aadb8deac",
+      "job_ids": [
+        "klt-sim-436aadb8deac"
+      ],
+      "report": "sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/artifacts/flat.request/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-436aadb8deac",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/requests/up4.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-f6d11e6a8164",
+      "job_ids": [
+        "klt-sim-f6d11e6a8164"
+      ],
+      "report": "sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/artifacts/up4.request/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-f6d11e6a8164",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "request": "sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/requests/dn4.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-51cfe8c61872",
+      "job_ids": [
+        "klt-sim-51cfe8c61872"
+      ],
+      "report": "sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/artifacts/dn4.request/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-51cfe8c61872",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

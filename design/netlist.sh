@@ -6,7 +6,8 @@
 #   design/netlist.sh --top <block>   # restrict to one top
 #
 # The single exporter for every block of this design (issue #24's PFD/charge
-# pump/bias/filter and issue #23's delay cell, tap buffer and delay line).
+# pump/bias/filter, issue #23's delay cell, tap buffer and delay line, and
+# issue #58's dll_top, which instantiates all of them).
 # Each top is netlisted with its full hierarchy into one self-contained,
 # includable file (`klt netlist --block`) under design/netlist/. xschem is only
 # ever run through `klt netlist`, which forces the headless flags and kills a
@@ -38,23 +39,22 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "${HERE}/.." && pwd)"
 OUT_DIR="${HERE}/netlist"
 
-# Tops and the .subckt set each export must contain (connectivity guard: a
-# hierarchy that silently lost a branch fails the run).
-BLOCKS=(pfd cp cp_bias loop_filter delay_cell tap_buffer delay_line supervisor lock_detector)
-expected_subckts() {
-  case "$1" in
-    pfd)         echo "pfd edgedet srlatch_buf nand2_lv inv_lv inv2x_lv nand2x_lv inv4x_lv" ;;
-    cp)          echo "cp cp_leg_p cp_leg_n cp_dumpbuf inv_lv" ;;
-    cp_bias)     echo "cp_bias" ;;
-    loop_filter) echo "loop_filter" ;;
-    delay_cell)  echo "delay_cell" ;;
-    tap_buffer)  echo "tap_buffer" ;;
-    delay_line)  echo "delay_line delay_cell tap_buffer" ;;
-    supervisor)  echo "supervisor win_det rail_cmp timeout_cnt refmask dffr_fast dffr_lv nand3x_lv nand3_lv nand2x_lv nand2_lv inv_lv inv2x_lv edgedet srlatch" ;;
-    lock_detector) echo "lock_detector vmov_cmp dffr_lv nand3_lv nand2_lv inv_lv inv2x_lv edgedet srlatch" ;;
-    *)           echo "" ;;
-  esac
-}
+# One row per export, in export order: the top first, then every other .subckt
+# the export must contain. The first word names the export (and its --top
+# selector); every word, the top included, is checked against the raw netlist
+# (connectivity guard: a hierarchy that silently lost a branch fails the run).
+BLOCKS=(
+  "pfd edgedet srlatch_buf nand2_lv inv_lv inv2x_lv nand2x_lv inv4x_lv"
+  "cp cp_leg_p cp_leg_n cp_dumpbuf inv_lv"
+  "cp_bias"
+  "loop_filter"
+  "delay_cell"
+  "tap_buffer"
+  "delay_line delay_cell tap_buffer"
+  "supervisor win_det rail_cmp timeout_cnt refmask dffr_fast dffr_lv nand3x_lv nand3_lv nand2_lv inv_lv inv2x_lv edgedet srlatch"
+  "lock_detector vmov_cmp dffr_lv nand3_lv nand2_lv inv_lv inv2x_lv edgedet srlatch"
+  "dll_top delay_line delay_cell tap_buffer pfd edgedet srlatch_buf nand2_lv nand2x_lv inv_lv inv2x_lv inv4x_lv cp cp_leg_p cp_leg_n cp_dumpbuf cp_bias loop_filter supervisor win_det rail_cmp timeout_cnt refmask dffr_fast dffr_lv nand3x_lv nand3_lv srlatch lock_detector vmov_cmp"
+)
 
 CHECK=0
 TOP=""
@@ -73,17 +73,27 @@ command -v klt >/dev/null || { echo "netlist.sh: klt not on PATH" >&2; exit 1; }
 [[ -n "${PDK_ROOT:-}" ]] || { echo "netlist.sh: no SG13G2 PDK found (set PDK_ROOT)" >&2; exit 1; }
 
 if [[ -n "${TOP}" ]]; then
-  case " ${BLOCKS[*]} " in *" ${TOP} "*) BLOCKS=("${TOP}") ;; *) echo "netlist.sh: unknown block '${TOP}'" >&2; exit 2 ;; esac
+  SELECTED=""
+  for row in "${BLOCKS[@]}"; do
+    if [[ "${row%% *}" == "${TOP}" ]]; then SELECTED="${row}"; fi
+  done
+  if [[ -z "${SELECTED}" ]]; then
+    echo "netlist.sh: unknown block '${TOP}'" >&2; exit 2
+  fi
+  BLOCKS=("${SELECTED}")
 fi
 
 TMP="$(mktemp -d /tmp/sg13g2-dll-netlist.XXXXXX)"
 trap 'rm -rf "${TMP}"' EXIT
 
 export_block() {
-  local blk="$1" cell raw out
+  local blk cell raw out
+  local -a required
+  read -r -a required <<< "$1"
+  blk="${required[0]}"
   raw="${TMP}/${blk}.raw"; out="${TMP}/${blk}.spice"
   klt netlist "${HERE}/${blk}.sch" -o "${raw}" --block --rcfile "${HERE}/xschemrc" >/dev/null
-  for cell in $(expected_subckts "${blk}"); do
+  for cell in "${required[@]}"; do
     grep -qiE "^\.subckt +${cell}( |$)" "${raw}" \
       || { echo "netlist.sh: .subckt ${cell} missing from the ${blk} export" >&2; return 1; }
   done
@@ -96,9 +106,9 @@ export_block() {
       if (parent != "win_det" || tolower($1) != "xbup") exit 1
       uses++
     }
-    END { if (uses != (block == "supervisor" ? 1 : 0)) exit 1 }
+    END { if (uses != ((block == "supervisor" || block == "dll_top") ? 1 : 0)) exit 1 }
   ' "${raw}"; then
-    echo "netlist.sh: ${blk}: dffr_fast must be used only at supervisor's win_det.XBUP" >&2
+    echo "netlist.sh: ${blk}: dffr_fast must be used only at win_det.XBUP (once in supervisor and dll_top)" >&2
     return 1
   fi
   if grep -qE '^\.subckt .*\bnet[0-9]+\b' "${raw}" || grep -q 'IS MISSING' "${raw}"; then
@@ -124,8 +134,9 @@ if [[ ${CHECK} -eq 1 ]]; then
     rc=3
   fi
 fi
-for blk in "${BLOCKS[@]}"; do
-  export_block "${blk}" || { rc=1; continue; }
+for row in "${BLOCKS[@]}"; do
+  blk="${row%% *}"
+  export_block "${row}" || { rc=1; continue; }
   if [[ ${CHECK} -eq 1 ]]; then
     if ! diff -u "${OUT_DIR}/${blk}.spice" "${TMP}/${blk}.spice" > "${TMP}/${blk}.diff" 2>&1; then
       echo "netlist.sh: STALE design/netlist/${blk}.spice (re-run design/netlist.sh)" >&2

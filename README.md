@@ -9,7 +9,8 @@ open-source xschem + ngspice flow.
 
 **Schematics and initial cell layouts.** The spec is proposed (ratification pending, issue #41).
 `design/` holds the xschem schematics and exported netlists for the delay
-line, delay cell, tap buffer, PFD, charge pump, bias and loop filter. `sim/`
+line, delay cell, tap buffer, PFD, charge pump, bias, loop filter,
+false-lock supervisor, lock detector and `dll_top`, which assembles them. `sim/`
 holds the PVT corner set, the PDK smoke and delay-sanity benches, and the
 row benches (false lock, lock range, lock time, jitter, phase, power) over a
 shared harness. The charge pump, its bias circuit and the loop filter each have
@@ -115,6 +116,7 @@ design/netlist.sh                     # regenerate design/netlist/*.spice from t
 design/netlist.sh --check             # fail if a committed netlist is stale
 sim/pdk-smoke/run.sh                  # SG13G2 device-family smoke
 sim/delay-sanity/run.sh               # delay vs control voltage per tap
+sim/dll-top-smoke/run.sh              # dll_top closed-loop start-up, reduced corner set
 scripts/check-signoff.sh              # re-run the T1 signoff, byte-compare the records
 scripts/check-signoff.sh --write      # regenerate the signoff records
 ```
