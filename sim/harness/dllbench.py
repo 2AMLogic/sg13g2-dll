@@ -652,28 +652,38 @@ def corner_table(profile, corners):
     return out
 
 
-def optional_absence_only(env, optional_names):
-    """True when a `pass_partial` rollup is explained solely by absent optional
-    measurements: no errored or inconclusive corner, every corner itself a
-    graded pass or fail, and every measurement that is neither a pass nor a fail
-    one of the declared-optional edge cards (a tap with no edge in its window).
-    At least one such absence must exist, so a partial result nothing explains
-    stays a fault, as does an absent required figure."""
-    if env.get("errored") or env.get("inconclusive") or "error" in env:
+def optional_absence_only(env, cards, expected_corners):
+    """Recognize klt's pass_partial for a complete run with absent optional cards."""
+    corners = env.get("corners", [])
+    if (env.get("passed") != expected_corners or env.get("corner_count") != expected_corners
+            or len(corners) != expected_corners or env.get("failed") or env.get("errored") or env.get("inconclusive")):
         return False
-    absent = 0
-    for c in env.get("corners", []):
-        if c.get("status") not in ("pass", "fail"):
+
+    coverage = env.get("coverage") or {}
+    skips = coverage.get("skipped")
+    if (coverage.get("known") is not True or coverage.get("unknown") or not skips
+            or any(skip.get("reason") != "unavailable_measurement" for skip in skips)):
+        return False
+
+    declared = {card["name"] for card in cards}
+    optional = {card["name"] for card in cards if card.get("optional")}
+    found_absence = False
+    seen_corners = set()
+    for corner in corners:
+        cid = corner.get("corner_id")
+        if not cid or cid in seen_corners or corner.get("status") != "pass":
             return False
-        for m in c.get("measurements", []):
-            if m.get("status") in ("pass", "fail", None):
-                if m.get("status") is None and m.get("value") is None:
-                    return False
+        seen_corners.add(cid)
+        measurements = corner.get("measurements", [])
+        if len(measurements) != len(declared) or {m.get("name") for m in measurements} != declared:
+            return False
+        for m in measurements:
+            if m.get("status") == "pass" and m.get("value") is not None:
                 continue
-            if m.get("name") not in optional_names:
+            if m["name"] not in optional or m.get("status") != "absent" or m.get("value") is not None:
                 return False
-            absent += 1
-    return absent > 0
+            found_absence = True
+    return found_absence
 
 
 def grade(bench_dir, out):
@@ -719,9 +729,8 @@ def grade(bench_dir, out):
         results = ("fail",)
         if env.get("status") == "pass_partial":
             rpath = os.path.join(out, "requests", f"{req['tag']}.request.json")
-            opt = ({m["name"] for m in evidence.load(rpath)["measurements"] if m.get("optional")}
-                   if os.path.isfile(rpath) else set())
-            if optional_absence_only(env, opt):
+            expected = manifest_corners(manifest) * len(req["states"])
+            if os.path.isfile(rpath) and optional_absence_only(env, evidence.load(rpath)["measurements"], expected):
                 results = ("fail", "pass_partial")
         problems += evidence.basic_problems(os.path.basename(path), env, result_status=results,
                                             notice_severity=evidence.NOTICE_SEVERITY)

@@ -550,56 +550,78 @@ class Bundle(unittest.TestCase):
             gridspec.build_request({"netlist": "d"}, {"process": [gridspec.process_bundle("mos_tt", PASSIVES)]}, sections=PASSIVES)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ReviewRound(unittest.TestCase):
     """Cases a review of #384 reached on documented inputs: a partial klt rollup, a late-starting clock,
     manifests saved by the previous builder, and a column whose run cannot fit the fleet's job ceiling."""
 
-    def graded_reduced(self, bench, absent, envelope_status, corner_status="pass"):
+    def partial_run(self, bench):
         out = build(self, bench, reduced=True)
         man = evidence.load(os.path.join(out, "manifest.json"))
         req = man["requests"][0]
-        st = req["states"][0]
-        v = {probe_of(a): st["ic"][a] for a in dllbench.AXES}
-        v.update({"tclk_edge": 5e-11, "vcpp": 1e-6, "vcmax": 0.7, "vcmin": 0.7, "rail_hi": 0.3, "rail_lo": 0.6,
-                  "lock_end": 0.0})
-        for k in absent:
-            v[k] = None
-        corner = {"corner_id": "x", "status": corner_status, "process": "mos_tt", "supply_v": {"Vdd": 1.2, **st["ic"]},
-                  "temperature_c": 27, "diagnostics": [{"severity": "info", "code": "measurement_absent",
-                                                        "message": "optional measurement absent"}],
-                  "measurements": [{"name": k, "value": x, "status": "absent" if x is None else "pass"}
-                                   for k, x in v.items()]}
-        env = {"status": envelope_status, "passed": 1, "failed": 0, "errored": 0, "inconclusive": 0, "corner_count": 1,
-               "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": [corner]}
+        request = evidence.load(os.path.join(out, "requests", f"{req['tag']}.request.json"))
+        # Match klt 0.10.0 with a DC-low tap: each optional card is present
+        # with status "absent", including cards without limits.
+        corners = []
+        skipped = []
+        for i, unit in enumerate(request["corners"]["units"]):
+            cid = f"corner-{i}"
+            v = {probe_of(a): unit["supply_v"][a] for a in dllbench.AXES}
+            v.update(tclk_edge=5e-11, rail_lo=0.6, rail_hi=0.6, vcmin=0.6, vcmax=0.6)
+            measurements = []
+            for card in request["measurements"]:
+                name = card["name"]
+                if card.get("optional"):
+                    measurements.append({"name": name, "value": None, "status": "absent"})
+                    skipped.append({"reason": "unavailable_measurement"})
+                else:
+                    measurements.append({"name": name, "value": v.get(name, 0.0), "status": "pass"})
+            corners.append({"corner_id": cid, "status": "pass", "supply_v": unit["supply_v"],
+                            "measurements": measurements})
+        env = {"status": "pass_partial", "passed": len(corners), "failed": 0, "errored": 0, "inconclusive": 0,
+               "corner_count": len(corners), "coverage": {"known": True, "skipped": skipped},
+               "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": corners}
+        return out, req, env
+
+    def grade_partial(self, out, req, env):
         with open(os.path.join(out, f"{req['tag']}.envelope.json"), "w", encoding="utf-8") as fh:
             json.dump(env, fh)
-        rc = dllbench.grade(os.path.join(SIM, bench), out)
+        rc = dllbench.grade(None, out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             return rc, fh.read()
 
     def test_a_tap_with_no_edge_is_a_completed_run_with_a_failed_row_8(self):
         """klt rolls a corner whose only absent figures are optional into `pass_partial`."""
         for bench in ("false-lock", "lock-time", "phase", "power"):
-            rc, text = self.graded_reduced(bench, ("perr", "sterr") if bench == "phase" else ("perr",), "pass_partial")
+            rc, text = self.grade_partial(*self.partial_run(bench))
             self.assertEqual(rc, 6, bench)
             self.assertIn("- harness: PASS", text, bench)
             self.assertNotIn("NO VERDICT", text, bench)
             self.assertIn("NOT all corners pass", text, bench)
 
-    def test_a_partial_rollup_stays_a_fault_when_a_required_figure_is_what_is_absent(self):
-        rc, text = self.graded_reduced("false-lock", ("perr", "vcpp"), "pass_partial")
-        self.assertEqual(rc, 1)
-        self.assertIn("NO VERDICT", text)
-        self.assertIn("- harness: FAIL", text)
-
-    def test_a_partial_rollup_stays_a_fault_when_a_corner_did_not_complete(self):
-        rc, text = self.graded_reduced("false-lock", ("perr",), "pass_partial", corner_status="error")
-        self.assertEqual(rc, 1)
-        self.assertIn("- harness: FAIL", text)
+    def test_optional_absence_does_not_mask_an_incomplete_run(self):
+        for defect in ("required absent", "required omitted", "corner missing", "corner error",
+                       "coverage skip", "optional error"):
+            with self.subTest(defect=defect):
+                out, req, env = self.partial_run("false-lock")
+                corner = env["corners"][0]
+                measures = {m["name"]: m for m in corner["measurements"]}
+                if defect == "required absent":
+                    measures["vcpp"].update(status="absent", value=None)
+                elif defect == "required omitted":
+                    corner["measurements"].remove(measures["tclk_edge"])
+                elif defect == "corner missing":
+                    env["corners"].pop()
+                    env["passed"] = env["corner_count"] = len(env["corners"])
+                elif defect == "corner error":
+                    corner["status"] = "error"
+                elif defect == "coverage skip":
+                    env["coverage"]["skipped"].append({"reason": "unrecognized_limit_key"})
+                elif defect == "optional error":
+                    measures["perr"]["status"] = "error"
+                rc, text = self.grade_partial(out, req, env)
+                self.assertEqual(rc, 1)
+                self.assertIn("- harness: FAIL", text)
+                self.assertIn("NO VERDICT", text)
 
     def test_the_late_clock_state_is_windowed_on_its_own_clock(self):
         for bench in ("false-lock", "lock-time"):
@@ -650,3 +672,7 @@ class ReviewRound(unittest.TestCase):
             self.assertIn("job ceiling", str(ctx.exception))
         out = build(self, "phase", reduced=True)  # the 1 GHz column keeps its 3000 s bound
         self.assertEqual(dllbench.units(out), (3, 3000))
+
+
+if __name__ == "__main__":
+    unittest.main()
