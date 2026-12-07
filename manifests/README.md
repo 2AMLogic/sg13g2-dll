@@ -18,6 +18,9 @@
   `design/netlist.sh`, each with `design/netlist.sh --check --top <block>` as
   its freshness check; `evidence/item-1-design-sources.json` is its
   `klt signoff --attest 1` envelope, cited under `evidence."1"` the same way.
+  `design/tools/item1_inventory.py` generates it from `design/` and the `BLOCKS`
+  rows of `design/netlist.sh` and `check-signoff.sh --write` rewrites it, so
+  never edit the JSON: add the cell or the row, then run `--write`.
 
 The pin covers the records in this directory and nothing else.
 `scripts/check-signoff.sh` is the only caller of `scripts/klt.sh`, which runs
