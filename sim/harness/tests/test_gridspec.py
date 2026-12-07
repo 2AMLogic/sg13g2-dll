@@ -439,6 +439,17 @@ class Evidence(unittest.TestCase):
         self.assertEqual(evidence.check_sample_count("c", same_id_twice, 2),
                          ["c: expected 2 distinct Monte Carlo samples, got 1"])
 
+    def test_sample_ids(self):
+        """Each sample needs a nonempty ID, unique within its envelope."""
+        ok = {"corners": [corner("x", None, m=1.0), corner("y", None, m=1.0)]}
+        self.assertEqual(evidence.check_sample_ids("c", ok), [])
+        dup = {"corners": [corner("x", None, m=1.0), corner("x", None, m=2.0)]}
+        self.assertEqual(evidence.check_sample_ids("c", dup), ["c: corner_id 'x' appears 2 times"])
+        bad = {"corners": [{"measurements": []}, corner("", None, m=1.0)]}
+        self.assertEqual(evidence.check_sample_ids("c", bad),
+                         ["c: sample 0 has no corner_id", "c: sample 1 has no corner_id"])
+        self.assertEqual(evidence.check_sample_count("c", bad, 0), [])
+
     def test_ic_applied(self):
         ok = {"corners": [corner("a", {"vic": 0.0}, v0=0.0), corner("b", {"vic": 1.2}, v0=1.2)]}
         self.assertEqual(evidence.check_ic_applied("i", ok, "vic", "v0"), [])

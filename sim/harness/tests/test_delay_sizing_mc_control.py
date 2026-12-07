@@ -83,6 +83,32 @@ def _truncate(k):
     return edit
 
 
+def _prepend_conflicting_duplicate(env):
+    """A 33rd row repeating the first sample's ID with `dr3` 1 ps later."""
+    dup = json.loads(json.dumps(env["corners"][0]))
+    for m in dup["measurements"]:
+        if m["name"] == "dr3":
+            m["value"] += 1e-12
+    env["corners"].insert(0, dup)
+
+
+def _drop_first_id(env):
+    del env["corners"][0]["corner_id"]
+
+
+def _declare_n(n):
+    def edit(env):
+        env["environment"]["monte_carlo"]["n"] = n
+    return edit
+
+
+def _both(*fns):
+    def edit(env):
+        for f in fns:
+            f(env)
+    return edit
+
+
 def _to_error(env):
     env.clear()
     env["error"] = {"code": "synthetic", "message": "engine failed"}
@@ -163,6 +189,34 @@ class DelaySizingMcControl(unittest.TestCase):
         self.assertEqual(_errors(record), [
             "a control repeat: expected 32 distinct Monte Carlo samples, got 1",
             "a control: repeat run has different corners"])
+
+    def test_extra_conflicting_repeat_row_is_diagnosed(self):
+        rc, record = self._grade(**{A_REP: _prepend_conflicting_duplicate})
+        self.assertEqual(rc, 1)
+        self.assertEqual(_verdicts(record), dict(A=("True", "False"), B=("True", "True")))
+        self.assertEqual(_errors(record), [f"a control repeat: corner_id '{MC0}' appears 2 times"])
+
+    def test_duplicate_id_in_the_control_is_diagnosed(self):
+        rc, record = self._grade(**{A_CTL: _prepend_conflicting_duplicate})
+        self.assertEqual(rc, 1)
+        self.assertEqual(_verdicts(record)["A"][1], "False")
+        self.assertIn(f"a control: corner_id '{MC0}' appears 2 times", _errors(record))
+
+    def test_missing_corner_id_is_diagnosed_not_a_crash(self):
+        for tag, label in ((A_REP, "a control repeat"), (A_CTL, "a control")):
+            with self.subTest(tag=tag):
+                rc, record = self._grade(**{tag: _drop_first_id})
+                self.assertEqual(rc, 1)
+                self.assertEqual(_verdicts(record)["A"][1], "False")
+                self.assertEqual(_verdicts(record)["B"], ("True", "True"))
+                self.assertIn(f"{label}: sample 0 has no corner_id", _errors(record))
+                self.assertIn(f"{label}: expected 32 distinct Monte Carlo samples, got 31", _errors(record))
+
+    def test_repeat_declares_its_own_sample_count(self):
+        """Control declares n=1 and holds 1; the repeat still declares 32."""
+        rc, record = self._grade(**{A_CTL: _both(_truncate(1), _declare_n(1)), A_REP: _truncate(1)})
+        self.assertEqual(rc, 1)
+        self.assertEqual(_errors(record), ["a control repeat: expected 32 distinct Monte Carlo samples, got 1"])
 
     def test_missing_or_errored_repeat_is_not_identical(self):
         for why in ("missing", "error"):

@@ -140,6 +140,28 @@ def check_reproducible(name, env_a, env_b):
     return [f"{name}: {cid} measurement values differ between repeat runs" for cid in a if a[cid] != b[cid]]
 
 
+def _valid_id(c):
+    cid = c.get("corner_id")
+    return isinstance(cid, str) and bool(cid)
+
+
+def check_sample_ids(name, env):
+    """Every sample in the `corners` array carries a nonempty, unique `corner_id`.
+
+    `check_reproducible` keys samples by ID: a missing ID raises there, and a
+    repeated one is collapsed so an extra conflicting row is never compared.
+    A caller validates both envelopes here first (#240).
+    """
+    problems, seen = [], {}
+    for i, c in enumerate(env.get("corners", [])):
+        if not _valid_id(c):
+            problems.append(f"{name}: sample {i} has no corner_id")
+        else:
+            seen[c["corner_id"]] = seen.get(c["corner_id"], 0) + 1
+    problems += [f"{name}: corner_id {cid!r} appears {k} times" for cid, k in seen.items() if k > 1]
+    return problems
+
+
 def check_sample_count(name, env, n):
     """The `corners` array holds `n` distinct corner IDs.
 
@@ -147,7 +169,7 @@ def check_sample_count(name, env, n):
     reads: a control whose array was cut short keeps its declared count, and two
     equally cut copies then repeat "identically" (#240).
     """
-    got = len({c.get("corner_id") for c in env.get("corners", [])})
+    got = len({c["corner_id"] for c in env.get("corners", []) if _valid_id(c)})
     return [] if got == n else [f"{name}: expected {n} distinct Monte Carlo samples, got {got}"]
 
 

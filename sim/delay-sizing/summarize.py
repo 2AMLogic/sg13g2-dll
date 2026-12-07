@@ -138,25 +138,31 @@ def control_line(v, ctl, rep, bad):
     equal those of every other. The repeat verdict is the shared
     `evidence.check_reproducible` -- every named measurement by corner ID,
     `iavg` included (#240, operator ruling option a). Each control must first
-    hold the `n` distinct samples the control request asked for.
+    hold unique sample IDs and the `n` distinct samples its own envelope declares.
     """
     name, rep_name = f"{v} control", f"{v} control repeat"
     taps = [{k: x for k, x in evidence.mvals(cr).items() if k.startswith(("dr", "df"))} for cr in ctl["corners"]]
     allsame = all(t == taps[0] for t in taps)
-    n = evidence.mc_facts(ctl)["n"]
 
     def coverage(tag, env):
-        return [] if n is None else evidence.check_sample_count(tag, env, n)
+        """Sample IDs, then the sample count THIS envelope declares for itself."""
+        n = evidence.mc_facts(env)["n"]
+        found = [] if n is not None else [f"{tag}: envelope does not record monte_carlo n"]
+        ids = evidence.check_sample_ids(tag, env)
+        return found + ids + ([] if n is None else evidence.check_sample_count(tag, env, n)), not ids
 
-    problems = [] if n is not None else [f"{name}: envelope does not record monte_carlo n"]
-    problems += coverage(name, ctl)
+    problems, _ = coverage(name, ctl)
     identical = False
     if rep is None or "error" in rep:
         problems.append(f"{rep_name}: missing/error")
     else:
-        diff = evidence.check_reproducible(name, ctl, rep)
-        identical = not diff
-        problems += coverage(rep_name, rep) + diff
+        rep_problems, rep_ids_ok = coverage(rep_name, rep)
+        problems += rep_problems
+        # Reproducibility keys samples by ID: compare only when both sides have valid ones.
+        if rep_ids_ok and not evidence.check_sample_ids(name, ctl):
+            diff = evidence.check_reproducible(name, ctl, rep)
+            identical = not diff
+            problems += diff
     bad += problems + ([] if allsame else [f"{name}: tap delays differ across samples"])
     return (f"Negative control (`mos_ss`, same seed/n): {len(taps)} runs, sigma exactly 0 across samples: **{allsame}**; "
             f"repeat run identical: **{identical}**.")
