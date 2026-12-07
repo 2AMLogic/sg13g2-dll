@@ -18,6 +18,7 @@ netlists are guarded separately by design/netlist.sh --check.
 from __future__ import annotations
 
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,6 +32,9 @@ XSCHEM_HEADER = "v {xschem version=3.4.8RC file_version=1.3"
 NMOS = {"D": (20, -30), "G": (-20, 0), "S": (20, 30), "B": (20, 0)}
 PMOS = {"D": (20, 30), "G": (-20, 0), "S": (20, -30), "B": (20, 0)}
 CAP = {"c0": (0, -30), "c1": (0, 30)}
+
+# Half-height the 220 row pitch leaves for a PDK device symbol (pins at +/- 30).
+DEVICE_HH = 90
 
 DEVICE_SYMS = {
     "nmos": ("sg13g2_pr/sg13_lv_nmos.sym", "sg13_lv_nmos", NMOS),
@@ -113,6 +117,35 @@ class Symbol:
         return "\n".join(lines) + "\n"
 
 
+def _int(v):
+    """`-60.0` -> -60: the hand-written symbols sit on integer coordinates."""
+    return int(v) if v == int(v) else v
+
+
+_FILE_SYMBOLS = {}
+
+
+def file_symbol(name):
+    """Pin geometry of a hand-written symbol, design/<name>.sym (the delay-line
+    cells), for a cell that instantiates one: CELLS does not hold it. Pins come
+    back in the file's order, which is the netlist's pin order."""
+    if name not in _FILE_SYMBOLS:
+        path = os.path.join(DESIGN, f"{name}.sym")
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        sym = Symbol.__new__(Symbol)
+        sym.name, sym.ports, sym.pos, sym.hh = name, [], {}, 0.0
+        for x1, y1, x2, y2, pin, direction in re.findall(
+                r"^B 5 (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) \{name=(\S+) dir=(\S+)\}", text, re.M):
+            sym.ports.append(Port(pin, {"in": "i", "out": "o", "inout": "io"}[direction], None))
+            sym.pos[pin] = tuple(_int((float(a) + float(b)) / 2) for a, b in ((x1, x2), (y1, y2)))
+        for _, y1, _, y2 in re.findall(r"^L 4 (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) \{\}", text, re.M):
+            sym.hh = max(sym.hh, abs(float(y1)), abs(float(y2)))
+        sym.hh = _int(sym.hh)
+        _FILE_SYMBOLS[name] = sym
+    return _FILE_SYMBOLS[name]
+
+
 class Cell:
     """A schematic: ports, device and sub-cell instances, a title note."""
 
@@ -147,42 +180,55 @@ class Cell:
             n[0] += 1
             lines.append(f"C {{lab_pin.sym}} {x} {y} 0 0 {{name=l{n[0]} lab={net}}}")
 
-        col, row = 0, 0
-        for it in self.items:
-            x, y = 300 * col, 220 * row
-            col += 1
-            if col == 5:
-                col, row = 0, row + 1
-            if it[0] == "mos":
-                _, inst, kind, w, l, conn = it
-                sympath, model, offs = DEVICE_SYMS["nmos" if kind == "n" else "pmos"]
-                lines.append(
-                    f"C {{{sympath}}} {x} {y} 0 0 {{name={inst} model={model} w={w} l={l} ng=1 m=1 spiceprefix=X}}"
-                )
-                for term in ("D", "G", "S", "B"):
-                    dx, dy = offs[term]
-                    lab(x + dx, y + dy, conn[term])
-            elif it[0] == "cap":
-                _, inst, w, l, c0, c1, m = it
-                lines.append(
-                    f"C {{sg13g2_pr/cap_cmim.sym}} {x} {y} 0 0 {{name={inst} model=cap_cmim w={w} l={l} m={m} spiceprefix=X}}"
-                )
-                lab(x, y - 30, c0)
-                lab(x, y + 30, c1)
-            elif it[0] == "res":
-                _, inst, w, l, p, m, body = it
-                lines.append(
-                    f"C {{sg13g2_pr/rppd.sym}} {x} {y} 0 0 {{name={inst} model=rppd w={w} l={l} body={body} b=0 m=1 spiceprefix=X}}"
-                )
-                lab(x, y - 30, p)
-                lab(x, y + 30, m)
-            else:
-                _, inst, cell, conn = it
-                sym = lib[cell].sym
-                lines.append(f"C {{{cell}.sym}} {x} {y} 0 0 {{name={inst}}}")
-                for p in sym.ports:
-                    dx, dy = sym.pos[p.name]
-                    lab(x + dx, y + dy, conn[p.name])
+        def symbol_of(cell):
+            return lib[cell].sym if cell in lib else file_symbol(cell)
+
+        def half_height(item):
+            return symbol_of(item[2]).hh if item[0] == "sub" else DEVICE_HH
+
+        # Five items per row on a 300 x 220 grid. A row is placed 220 below the
+        # one above it, or further when the two rows' half heights (the leaves
+        # are 70, delay_line 200, devices DEVICE_HH) leave less than 20 between
+        # them, so no pin of two instances shares a point.
+        rows = [self.items[i:i + 5] for i in range(0, len(self.items), 5)]
+        ys, above = [], DEVICE_HH
+        for row in rows:
+            tall = max(half_height(it) for it in row)
+            ys.append(ys[-1] + max(220, above + tall + 20) if ys else 0)
+            above = tall
+        for r, row in enumerate(rows):
+            for col, it in enumerate(row):
+                x, y = 300 * col, ys[r]
+                if it[0] == "mos":
+                    _, inst, kind, w, l, conn = it
+                    sympath, model, offs = DEVICE_SYMS["nmos" if kind == "n" else "pmos"]
+                    lines.append(
+                        f"C {{{sympath}}} {x} {y} 0 0 {{name={inst} model={model} w={w} l={l} ng=1 m=1 spiceprefix=X}}"
+                    )
+                    for term in ("D", "G", "S", "B"):
+                        dx, dy = offs[term]
+                        lab(x + dx, y + dy, conn[term])
+                elif it[0] == "cap":
+                    _, inst, w, l, c0, c1, m = it
+                    lines.append(
+                        f"C {{sg13g2_pr/cap_cmim.sym}} {x} {y} 0 0 {{name={inst} model=cap_cmim w={w} l={l} m={m} spiceprefix=X}}"
+                    )
+                    lab(x, y - 30, c0)
+                    lab(x, y + 30, c1)
+                elif it[0] == "res":
+                    _, inst, w, l, p, m, body = it
+                    lines.append(
+                        f"C {{sg13g2_pr/rppd.sym}} {x} {y} 0 0 {{name={inst} model=rppd w={w} l={l} body={body} b=0 m=1 spiceprefix=X}}"
+                    )
+                    lab(x, y - 30, p)
+                    lab(x, y + 30, m)
+                else:
+                    _, inst, cell, conn = it
+                    sym = symbol_of(cell)
+                    lines.append(f"C {{{cell}.sym}} {x} {y} 0 0 {{name={inst}}}")
+                    for p in sym.ports:
+                        dx, dy = sym.pos[p.name]
+                        lab(x + dx, y + dy, conn[p.name])
         # port pins down the left edge, in port order (= .subckt pin order)
         for i, p in enumerate(self.ports):
             sym = {"i": "ipin", "o": "opin", "io": "iopin"}[p.direction]

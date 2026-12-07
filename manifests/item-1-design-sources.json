@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "kind": "t1-attestation-inventory",
+  "t1_item": 1,
+  "description": "Design sources for sg13g2-dll: every schematic and symbol under design/ and the generator that draws 25 of them (design/tools/), plus the netlist design/netlist.sh exports for each of its ten tops. A derived netlist is fresh when design/netlist.sh --check --top <block> exits 0: it re-exports the block and diffs, and runs mksch.py --check over the generated drawings. Those checks need xschem, klt and the PDK, so they are local_only: run at --attest, skipped (but still hash-checked) under --attest --check in CI.",
+  "sources": [
+    "design/cp.sch",
+    "design/cp_bias.sch",
+    "design/cp_dumpbuf.sch",
+    "design/cp_leg_n.sch",
+    "design/cp_leg_p.sch",
+    "design/delay_cell.sch",
+    "design/delay_line.sch",
+    "design/dffr_lv.sch",
+    "design/dll_top.sch",
+    "design/edgedet.sch",
+    "design/inv2x_lv.sch",
+    "design/inv4x_lv.sch",
+    "design/inv_lv.sch",
+    "design/lock_detector.sch",
+    "design/loop_filter.sch",
+    "design/nand2_lv.sch",
+    "design/nand2x_lv.sch",
+    "design/nand3_lv.sch",
+    "design/pfd.sch",
+    "design/rail_cmp.sch",
+    "design/refmask.sch",
+    "design/srlatch.sch",
+    "design/srlatch_buf.sch",
+    "design/supervisor.sch",
+    "design/tap_buffer.sch",
+    "design/timeout_cnt.sch",
+    "design/vmov_cmp.sch",
+    "design/win_det.sch",
+    "design/cp.sym",
+    "design/cp_bias.sym",
+    "design/cp_dumpbuf.sym",
+    "design/cp_leg_n.sym",
+    "design/cp_leg_p.sym",
+    "design/delay_cell.sym",
+    "design/delay_line.sym",
+    "design/dffr_lv.sym",
+    "design/dll_top.sym",
+    "design/edgedet.sym",
+    "design/inv2x_lv.sym",
+    "design/inv4x_lv.sym",
+    "design/inv_lv.sym",
+    "design/lock_detector.sym",
+    "design/loop_filter.sym",
+    "design/nand2_lv.sym",
+    "design/nand2x_lv.sym",
+    "design/nand3_lv.sym",
+    "design/pfd.sym",
+    "design/rail_cmp.sym",
+    "design/refmask.sym",
+    "design/srlatch.sym",
+    "design/srlatch_buf.sym",
+    "design/supervisor.sym",
+    "design/tap_buffer.sym",
+    "design/timeout_cnt.sym",
+    "design/vmov_cmp.sym",
+    "design/win_det.sym",
+    "design/tools/cells.py",
+    "design/tools/mksch.py"
+  ],
+  "derived": [
+    {
+      "path": "design/netlist/pfd.spice",
+      "generator": "design/netlist.sh (klt netlist --block)",
+      "check": {
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "pfd"
+        ],
+        "local_only": true
+      }
+    },
+    {
+      "path": "design/netlist/cp.spice",
+      "generator": "design/netlist.sh (klt netlist --block)",
+      "check": {
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "cp"
+        ],
+        "local_only": true
+      }
+    },
+    {
+      "path": "design/netlist/cp_bias.spice",
+      "generator": "design/netlist.sh (klt netlist --block)",
+      "check": {
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "cp_bias"
+        ],
+        "local_only": true
+      }
+    },
+    {
+      "path": "design/netlist/loop_filter.spice",
+      "generator": "design/netlist.sh (klt netlist --block)",
+      "check": {
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "loop_filter"
+        ],
+        "local_only": true
+      }
+    },
+    {
+      "path": "design/netlist/delay_cell.spice",
+      "generator": "design/netlist.sh (klt netlist --block)",
+      "check": {
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "delay_cell"
+        ],
+        "local_only": true
+      }
+    },
+    {
+      "path": "design/netlist/tap_buffer.spice",
+      "generator": "design/netlist.sh (klt netlist --block)",
+      "check": {
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "tap_buffer"
+        ],
+        "local_only": true
+      }
+    },
+    {
+      "path": "design/netlist/delay_line.spice",
+      "generator": "design/netlist.sh (klt netlist --block)",
+      "check": {
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "delay_line"
+        ],
+        "local_only": true
+      }
+    },
+    {
+      "path": "design/netlist/supervisor.spice",
+      "generator": "design/netlist.sh (klt netlist --block)",
+      "check": {
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "supervisor"
+        ],
+        "local_only": true
+      }
+    },
+    {
+      "path": "design/netlist/lock_detector.spice",
+      "generator": "design/netlist.sh (klt netlist --block)",
+      "check": {
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "lock_detector"
+        ],
+        "local_only": true
+      }
+    },
+    {
+      "path": "design/netlist/dll_top.spice",
+      "generator": "design/netlist.sh (klt netlist --block)",
+      "check": {
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "dll_top"
+        ],
+        "local_only": true
+      }
+    }
+  ]
+}

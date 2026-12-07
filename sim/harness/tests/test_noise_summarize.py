@@ -13,10 +13,16 @@ These tests re-run `summarize` on a scratch copy of the committed
 `20261115T041503Z` corpus (append-only evidence: the committed tree itself is
 never written) with `SG13G2_OSDI_DIR` scrubbed from the environment, and pin:
 
-- the scratch record reproduces the committed `record.md` line-for-line
-  (except the UTC stamp line, which carries the wall clock of the re-run, and
-  the PDK line, which carries the live `sim/pdk.json` pin rather than the pin
-  of the run that was committed);
+- the scratch record reproduces the committed `record.md` line-for-line, with
+  three exceptions only: the UTC stamp line, which carries the wall clock of the
+  re-run; the PDK line, which carries the live `sim/pdk.json` pin rather than the
+  pin of the run that was committed; and -- the one approved wording change
+  (#250) -- the Method section's `Equivalent` paragraph, whose archived text
+  says one refinement run where the record's own Injection calibration reports
+  the mean of two. The expectation carries exactly that paragraph replaced;
+- the calibration paragraph on replay reports the mean of the two refinement
+  probes at the staged amplitudes, and the graded failure is still the pooled
+  sigma_t one;
 - the final amplitude in the scratch record matches the staged calibration
   commands when rounding the first amplitude affects the second;
 - a mutated `osdi_preload` sha256 in the envelope moves the OSDI line, the
@@ -36,6 +42,7 @@ Nothing here simulates.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -48,6 +55,29 @@ NOISE_METHOD = os.path.join(SIM, "noise-method")
 RESULTS = os.path.join(NOISE_METHOD, "results", "20261115T041503Z")
 STAMP_LINE = 7  # 0-based index of "- Stamp: ... (UTC ...)", line 8: the re-run's wall clock
 PDK_LINE = 10  # 0-based index of "- PDK: ... (sim/pdk.json)", line 11: the live sim/pdk.json pin
+# #250: the Method section's `Equivalent` paragraph as the archived record
+# carries it, and as the generator writes it after the approved shortening. The
+# archived text describes a procedure (one refinement run) that its own
+# Injection calibration section contradicts (the mean of two); the evidence is
+# append-only, so the replay expectation is the archived text with exactly this
+# paragraph replaced.
+EQUIVALENT_ARCHIVED = (
+    "- Equivalent: ONE shunt `trnoise` current source at the stage output node",
+    "  (`Ieq out 0 dc=0 trnoise(IA 1p)`), sized by per-deck calibration: a probe run at",
+    "  IA = 1e-09 A measures the delivered output rms, and one refinement run at the",
+    "  scaled amplitude corrects the residual non-linearity of the scaling; IA scales",
+    "  linearly (LTI network) to reproduce sigma_v. The sizing is measured on the same",
+    "  deck that the seeded runs use, so no transfer-function model of the injection",
+    "  path is needed.",
+)
+EQUIVALENT_APPROVED = (
+    "- Equivalent: ONE shunt `trnoise` current source at the stage output node",
+    "  (`Ieq out 0 dc=0 trnoise(IA 1p)`), sized by per-deck calibration: IA scales",
+    "  linearly (LTI network) to reproduce sigma_v, and the sizing is measured on the",
+    "  same deck that the seeded runs use, so no transfer-function model of the",
+    "  injection path is needed. The procedure, the readings it averages and the IA",
+    "  it applies are in Injection calibration below.",
+)
 
 
 def run_summarize(*args, script=None):
@@ -95,13 +125,50 @@ def record_lines(out_dir):
         return fh.read().splitlines()
 
 
+def vmrms_of(out_dir, tag):
+    """The monitor-node rms a run's envelope recorded."""
+    with open(os.path.join(out_dir, f"{tag}.envelope.json"), encoding="utf-8") as fh:
+        corner = json.load(fh)["corners"][0]
+    return next(r["value"] for r in corner["measurements"] if r["name"] == "vmrms")
+
+
+def staged_amplitudes(out_dir):
+    """The `trnoise` amplitude literal of each staged deck: the current its runs applied."""
+    amps = []
+    for deck in ("nm_sigma.spice", "nm_edge.spice"):
+        with open(os.path.join(out_dir, "decks", deck), encoding="utf-8") as fh:
+            amps += re.findall(r"trnoise\((\S+) 1p\)", fh.read())
+    return amps
+
+
 class RecordReproduction(unittest.TestCase):
+    def approved_expectation(self):
+        """The committed record with its `Equivalent` paragraph replaced by the
+        approved one (#250). The archived paragraph must be there exactly once:
+        the exception is pinned to that text and to nothing else."""
+        committed = record_lines(RESULTS)
+        old = list(EQUIVALENT_ARCHIVED)
+        starts = [
+            i
+            for i in range(len(committed) - len(old) + 1)
+            if committed[i : i + len(old)] == old
+        ]
+        self.assertEqual(
+            len(starts), 1, "archived `Equivalent` paragraph not found exactly once"
+        )
+        start = starts[0]
+        return (
+            committed[:start]
+            + list(EQUIVALENT_APPROVED)
+            + committed[start + len(old) :]
+        )
+
     def test_summarize_reproduces_committed_record_without_osdi_dir(self):
         root, scratch = scratch_copy()
         self.addCleanup(shutil.rmtree, root, True)
         proc = run_summarize("summarize", scratch)
         self.assertEqual(proc.returncode, 1, proc.stderr)  # the corpus is a graded FAIL
-        committed = record_lines(RESULTS)
+        committed = self.approved_expectation()
         produced = record_lines(scratch)
         self.assertEqual(len(produced), len(committed))
         self.assertTrue(
@@ -117,6 +184,48 @@ class RecordReproduction(unittest.TestCase):
             if i in (STAMP_LINE, PDK_LINE):
                 continue
             self.assertEqual(got, want, f"record.md line {i + 1} differs")
+
+    def test_replay_keeps_the_two_probe_calibration_and_the_pooled_jitter_failure(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1, proc.stderr)
+        lines = record_lines(scratch)
+
+        # run.sh stages the refinement runs at the `calibrate` output of the probe run.
+        staged = run_summarize("calibrate", scratch, "sigma-probe", "1e-9")
+        self.assertEqual(staged.returncode, 0, staged.stderr)
+        readings = [
+            vmrms_of(scratch, tag) for tag in ("sigma-refine1", "sigma-refine2")
+        ]
+        refinement = next(
+            l for l in lines if l.startswith("- Two refinement runs at IA_1 = ")
+        )
+        self.assertTrue(
+            refinement.startswith(
+                f"- Two refinement runs at IA_1 = {staged.stdout.strip()} A deliver"
+                f" {sum(readings) / len(readings):.6e} V mean"
+            ),
+            refinement,
+        )
+
+        # The seeded decks carry the final amplitude the record states.
+        final = next(l for l in lines if l.startswith("- Final amplitude:"))
+        applied = final.rsplit(" = ", 1)[-1]
+        self.assertEqual(
+            [f"{amp} A" for amp in staged_amplitudes(RESULTS)], [applied, applied]
+        )
+
+        # The graded failure is the archived pooled sigma_t one, and only it.
+        self.assertEqual(
+            [l for l in lines if l.startswith("- FAIL: ")],
+            [
+                (
+                    "- FAIL: pooled sigma_t 1.328167e-13 s outside ±25 % (fixed in 0014"
+                    " before the run) of 2.211482e-13 s"
+                )
+            ],
+        )
 
     def test_final_amplitude_matches_staged_deck_calibration(self):
         root, scratch = scratch_copy()
