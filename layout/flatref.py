@@ -68,10 +68,19 @@ def flatten(text, top):
     pins, body = blocks[top]
     out = []
 
+    spelled = {}   # (path, lowercase node) -> the first spelling seen
+
     def resolve(t, mapping, path):
         """A node token: mapped if the level's mapping names it, else an
-        internal node of the level's body, so prefixed with its path."""
-        return mapping[t] if t in mapping else (".".join(path + [t]) if path else t)
+        internal node of the level's body, so prefixed with its path.
+        SPICE node names are case-insensitive: the mapping is keyed by the
+        lowercased formal pin, and an internal node keeps one spelling per
+        level, so `A` and `a` are the same net at every depth."""
+        key = t.lower()
+        if key in mapping:
+            return mapping[key]
+        t = spelled.setdefault((tuple(path), key), t)
+        return ".".join(path + [t]) if path else t
 
     def emit(body, mapping, path):
         for line in body:
@@ -86,7 +95,7 @@ def flatten(text, top):
                 if len(args) != len(cpins):
                     raise ValueError(
                         f"{head}: {len(args)} nodes for {target} ({len(cpins)} pins)")
-                emit(cbody, dict(zip(cpins, (resolve(a, mapping, path) for a in args))),
+                emit(cbody, dict(zip((p.lower() for p in cpins), (resolve(a, mapping, path) for a in args))),
                      path + [head])
                 continue
             name = head if not path else head + "." + ".".join(path)
@@ -97,7 +106,7 @@ def flatten(text, top):
             out.append(" ".join([name] + [resolve(t, mapping, path) for t in cards]
                                 + [model] + params))
 
-    emit(body, dict(zip(pins, pins)), [])
+    emit(body, {p.lower(): p for p in pins}, [])
     return "\n".join([f".subckt {top} {' '.join(pins)}"] + out + [f".ends {top}"]) + "\n"
 
 

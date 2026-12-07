@@ -17,17 +17,19 @@ copied without its labels, see layout/common.py `Block`), so XED_UP/XED_DN
 and XLU/XLD are literally the same cell geometry. The floorplan is mirror
 symmetric about the reset logic, and the DN path is the UP path mirrored:
 
-    | XED_UP | XLU |   XNR | XR1   | XLD | XED_DN |
-                                  ^ axis
+    | XED_UP | XLU |  (gap)  | XNR | XR1 | XLD | XED_DN |
+                                 ^ axis (centre of XNR)
 
 `check_mirror_pair` asserts both pairs: same child cell, transforms mirrored
 about the axis, and every layer's shapes in the UP active area equal the DN
 active area's after mirroring. up_qb and dn_qb are single-pin nets in the
 schematic (the lightly loaded latch complements) and are left unconnected.
 
-Routing (common.Block): leaves VDD-aligned in one row, every signal net one
-Metal2 track above them, each leaf pin one Metal1 stub in a leaf margin
-access column. klt lvs extracts flat, so the request flattens the reference.
+Routing (common.Block): leaves VDD-aligned in one row, signal nets on Metal2
+tracks above them, each leaf pin one Metal1 stub in a leaf margin access
+column (a mirrored leaf takes its columns from the right). The UP/DN pairs
+share one track each, and the reset net is a trunk-and-branch tree about the
+axis, so every pair of matched connections has equal wiring. klt lvs extracts flat, so the request flattens the reference.
 
 Run from the repo root (build.sh builds the leaves first):
 
@@ -43,6 +45,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from common import CHILD_GAP, Block, leaf_info  # noqa: E402
+from matched import check_matched_routes, check_tree_paths  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "pfd.gds")
@@ -50,14 +53,14 @@ LEAF = {c: os.path.join(HERE, "..", c, c + ".gds")
         for c in ("edgedet", "srlatch_buf", "nand2x_lv", "inv4x_lv")}
 width = {c: leaf_info(g).x1 - leaf_info(g).x0 for c, g in LEAF.items()}
 
-# Mirror-symmetric floorplan: the left group is XED_UP then XLU; the centre
-# group (reset logic) is centred on the axis; the right group is its mirror.
+# Mirror-symmetric floorplan: the NAND is centred on the axis, so its two
+# inputs (and the latch QN paths into them) are mirror images; the reset
+# inverter sits right of the NAND with an equal empty slot left of it, which
+# keeps the latches and edge detectors mirror images about the axis.
 X_ED_UP = 0.0
 X_LU = X_ED_UP + width["edgedet"] + CHILD_GAP
-LEFT_W = X_LU + width["srlatch_buf"] - X_ED_UP
-CENTRE_W = width["nand2x_lv"] + CHILD_GAP + width["inv4x_lv"]
-X_NR = X_ED_UP + LEFT_W + CHILD_GAP
-AXIS = X_NR + CENTRE_W / 2
+X_NR = X_LU + width["srlatch_buf"] + 2 * CHILD_GAP + width["inv4x_lv"]
+AXIS = X_NR + width["nand2x_lv"] / 2
 
 c = Block("pfd", ["REF", "FB", "UP", "DN", "VDD", "VSS"], HERE)
 ed_up = c.child(LEAF["edgedet"], "edgedet", "XED_UP", X_ED_UP)
@@ -66,8 +69,8 @@ nr = c.child(LEAF["nand2x_lv"], "nand2x_lv", "XNR", X_NR)
 r1 = c.child(LEAF["inv4x_lv"], "inv4x_lv", "XR1",
              X_NR + width["nand2x_lv"] + CHILD_GAP)
 # The right group is the left group mirrored about AXIS (the same child
-# cells under mirrored transforms), so the latch sits next to the axis and
-# the edge detector last; the gap to the centre group is CHILD_GAP a side.
+# cells under mirrored transforms), so the latch sits next to the centre
+# group and the edge detector last.
 ld = c.mirror_child(lu, AXIS, "XLD")
 ed_dn = c.mirror_child(ed_up, AXIS, "XED_DN")
 
@@ -82,7 +85,19 @@ c.connect("DN", (ld, "Q"))
 c.connect("up_qn", (lu, "QN"), (nr, "A1"))
 c.connect("dn_qn", (ld, "QN"), (nr, "A2"))
 
+# Matched wiring (#366): each UP/DN pair shares one track (equal stub height,
+# mirrored stub columns, equal span); the reset net is a tree whose trunk
+# runs from XR1.Y to the axis and whose two branches run to the latches.
+for a, b in (("REF", "FB"), ("set_up", "set_dn"), ("UP", "DN"), ("up_qn", "dn_qn")):
+    c.share_track(a, b)
+c.tree("reset", AXIS, r1)
+
 c.check_mirror_pair(ed_up, ed_dn, AXIS)
 c.check_mirror_pair(lu, ld, AXIS)
 c.write(OUT)
+# The routed geometry, not just the placement: each pair's drawn Metal2 spans
+# match, and the reset branches are equal path lengths from XR1.Y.
+for a, b in (("REF", "FB"), ("set_up", "set_dn"), ("UP", "DN"), ("up_qn", "dn_qn")):
+    check_matched_routes(c.routes[a], c.routes[b], a, b)
+check_tree_paths(c.routes["reset"], AXIS, "XR1.Y")
 print("wrote", OUT, "axis", round(AXIS, 3))

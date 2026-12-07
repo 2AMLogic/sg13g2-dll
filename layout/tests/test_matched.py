@@ -9,7 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import flatref  # noqa: E402
-from matched import check_mirror_pair, mirror_transform  # noqa: E402
+from matched import (  # noqa: E402
+    check_matched_routes, check_mirror_pair, check_tree_paths, mirror_transform)
 
 AXIS = 48.755
 UP = ("edgedet", (False, 95010, -10540))          # XED_UP: R0 at (95.01, -10.54)
@@ -57,6 +58,54 @@ class MatchedPair(unittest.TestCase):
             check_mirror_pair(UP, dn, AXIS + 0.5)
 
 
+def _route(stubs, segs):
+    return {"stubs": stubs, "segs": segs}
+
+
+class MatchedRoutes(unittest.TestCase):
+    """Routed geometry (PFD, #366): matched connections have equal wiring."""
+
+    def pair(self, hi_dn=85.31 + 0.0):
+        up = _route([("XED_UP.OUT", 0.95, -4.57, 1.4), ("XLU.S", 19.89, -11.07, 1.4)],
+                    [(1.4, 0.95, 19.89)])
+        dn = _route([("XED_DN.OUT", 104.25, -4.57, 1.4), ("XLD.S", hi_dn, -11.07, 1.4)],
+                    [(1.4, hi_dn, 104.25)])
+        return up, dn
+
+    def test_equal_pair_passes(self):
+        check_matched_routes(*self.pair(), "set_up", "set_dn")
+
+    def test_lengthened_pair_fails(self):
+        up, dn = self.pair(hi_dn=80.0)
+        with self.assertRaises(AssertionError):
+            check_matched_routes(up, dn, "set_up", "set_dn")
+
+    def test_different_track_height_fails(self):
+        up, dn = self.pair()
+        dn["stubs"][0] = ("XED_DN.OUT", 104.25, -4.57, 2.1)
+        with self.assertRaises(AssertionError):
+            check_matched_routes(up, dn, "set_up", "set_dn")
+
+    def reset(self, ld_x=84.71):
+        return _route([("XR1.Y", 58.39, -8.27, 2.8), ("XLU.R", 20.49, -9.67, 3.5),
+                       ("XLD.R", ld_x, -9.67, 3.5)],
+                      [(2.8, 52.6, 58.39), (3.5, 20.49, ld_x)])
+
+    def test_balanced_reset_tree_passes(self):
+        check_tree_paths(self.reset(), 52.6, "XR1.Y")
+
+    def test_lengthened_reset_branch_fails(self):
+        with self.assertRaises(AssertionError):
+            check_tree_paths(self.reset(ld_x=86.0), 52.6, "XR1.Y")
+
+    def test_unbalanced_single_track_reset_fails(self):
+        # the old routing: one track, XR1.Y at 50.70 between taps 20.49/58.39
+        old = _route([("XR1.Y", 50.70, -8.27, 7.0), ("XLU.R", 20.49, -9.67, 7.0),
+                      ("XLD.R", 58.39, -9.67, 7.0)], [(7.0, 20.49, 58.39)])
+        with self.assertRaises(AssertionError):
+            check_tree_paths(old, 50.70, "XR1.Y")
+
+
 NETLIST = """\n* header
 .subckt top A Y VDD VSS
 *.ipin A
@@ -102,6 +151,19 @@ class FlatReference(unittest.TestCase):
 
     def test_top_matches_case_insensitively_and_keeps_its_defined_spelling(self):
         self.assertTrue(flatref.flatten(NETLIST, "TOP").startswith(".subckt top A Y"))
+
+    def test_pin_connectivity_is_case_insensitive(self):
+        # SPICE node names are case-insensitive: a lower-case use of a formal
+        # pin must resolve to the caller's net at every level.
+        lower = NETLIST.replace("XMP Y A VDD VDD", "XMP Y a VDD VDD")
+        self.assertEqual(flatref.flatten(lower, "top"), flatref.flatten(NETLIST, "top"))
+        lower = NETLIST.replace("XMP1 Y A1 VDD", "XMP1 Y a1 VDD")
+        self.assertEqual(flatref.flatten(lower, "top"), flatref.flatten(NETLIST, "top"))
+
+    def test_internal_node_spelling_is_one_net(self):
+        mixed = NETLIST.replace("XMN2 mid A2", "XMN2 MID A2")
+        flat = flatref.flatten(mixed, "top")
+        self.assertIn("XMN2.X3 X3.mid Y VSS", flat)
 
     def test_is_a_pure_function_of_its_text(self):
         self.assertEqual(flatref.flatten(NETLIST, "top"), flatref.flatten(NETLIST, "top"))

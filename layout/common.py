@@ -868,6 +868,10 @@ class Inst:
         return (lo * DBU, (self.dy + b.bottom) * DBU, hi * DBU, (self.dy + b.top) * DBU)
 
 
+def pin_name(inst, pin):
+    return f"{inst.name}.{pin}"
+
+
 class Block(Cell):
     """A block assembled from built Leaf streams (issue #366).
 
@@ -892,6 +896,8 @@ class Block(Cell):
         self.y_vdd = 0.0
         self.insts = []       # Inst, in placement order
         self.nets = {}        # net -> [(Inst, pin)]
+        self.pairs = []       # (net_a, net_b): two nets drawn on one track
+        self.trees = {}       # net -> (axis_x, source Inst)
         self.bounds = None
 
     def child(self, gds, cell_name, inst_name, x, mirror=False):
@@ -936,6 +942,19 @@ class Block(Cell):
             self.nets.setdefault(net, []).append((inst, pin))
         return net
 
+    def share_track(self, net_a, net_b):
+        """Draw two nets on ONE Metal2 track (disjoint x ranges), so the
+        stubs of a matched pair have equal height as well as equal span."""
+        self.pairs.append((net_a, net_b))
+
+    def tree(self, net, axis_x, source):
+        """Route `net` as a symmetric tree: the pins of Inst `source` on a
+        trunk track, every other pin on a branch track, the two joined by one
+        Metal1 jumper at x = axis_x. A source-to-sink path is then trunk +
+        the sink's distance from the axis, equal for sinks mirrored about
+        the axis (the matched-load rule for a net with two mirrored loads)."""
+        self.trees[net] = (axis_x, source)
+
     def build(self):
         if not self.insts:
             return
@@ -943,11 +962,28 @@ class Block(Cell):
         x1 = max(i.x1 for i in self.insts) + LABEL_MARGIN
         y_vss = min(i.pin_y("VSS") for i in self.insts) - TRACK_PITCH
         signal = list(self.nets)
-        track_y = {n: self.y_vdd + TRACK_PITCH * (k + 1) for k, n in enumerate(signal)}
 
-        # One access column per stub per leaf, taken in column order.
+        # Track slots: one per net, except a shared pair (one slot) and a
+        # tree (a trunk slot then a branch slot).
+        slot = {}
+        n_slots = 0
+        for net in signal:
+            if net in slot:
+                continue
+            slot[net] = n_slots
+            for a, b in self.pairs:
+                if net == a and b in self.nets:
+                    slot[b] = n_slots
+            n_slots += 2 if net in self.trees else 1
+
+        def slot_y(k):
+            return self.y_vdd + TRACK_PITCH * (k + 1)
+
+        # One access column per stub per leaf, taken in column order; a
+        # mirrored leaf takes them from its right, so a mirrored pair's
+        # stubs are mirror images of each other.
         columns = {id(i): i.columns() for i in self.insts}
-        stubs = []   # (net, inst, pin, x)
+        stubs = []   # (net, inst, pin, x, y_track)
         for net in signal:
             for inst, pin in self.nets[net]:
                 if pin not in inst.info.pins:
@@ -955,33 +991,71 @@ class Block(Cell):
                 if not columns[id(inst)]:
                     raise AssertionError(
                         f"{self.name}: {inst.name} ran out of access columns")
-                stubs.append((net, inst, pin, columns[id(inst)].pop(0)))
+                col = columns[id(inst)].pop(-1 if inst.mirror else 0)
+                k = slot[net]
+                if net in self.trees and inst is not self.trees[net][1]:
+                    k += 1
+                stubs.append((net, inst, pin, col, slot_y(k)))
 
-        # m2 adds 0.3 past its declared ends: declare them so every track
-        # spans exactly [x0, x1].
+        # Metal2 segments, one per (net, track): the span of its stubs (plus
+        # the tree axis). m2 adds 0.3 past both declared ends.
+        segs = {}   # (net, y) -> [x_lo, x_hi]
+        for net, inst, pin, x, y in stubs:
+            lo, hi = segs.setdefault((net, y), [x, x])
+            segs[(net, y)] = [min(lo, x), max(hi, x)]
+        for net, (axis_x, _src) in self.trees.items():
+            for (n, y), r in segs.items():
+                if n == net:
+                    r[0], r[1] = min(r[0], axis_x), max(r[1], axis_x)
+        by_y = {}
+        for (net, y), (lo, hi) in segs.items():
+            for (o_lo, o_hi, o_net) in by_y.get(y, []):
+                if lo - 0.3 < o_hi + 0.3 + CLEAR_M2 and o_lo - 0.3 < hi + 0.3 + CLEAR_M2:
+                    raise AssertionError(
+                        f"{self.name}: nets {net} and {o_net} overlap on one track")
+            by_y.setdefault(y, []).append((lo, hi, net))
+
+        x_pin = {}   # net -> (x, y) of its first segment's left end
         tx0, tx1 = x0 + 0.3, x1 - 0.3
         self.m2("VDD", self.y_vdd, tx0, tx1)
         self.m2("VSS", y_vss, tx0, tx1)
-        for net, y in track_y.items():
-            self.m2(net, y, tx0, tx1)
-        for net, inst, pin, x in stubs:
+        for (net, y), (lo, hi) in segs.items():
+            self.m2(net, y, lo, hi)
+            x_pin.setdefault(net, (lo, y))
+        for net, (axis_x, _src) in self.trees.items():
+            ys = sorted(y for (n, y) in segs if n == net)
+            self._m1(net, axis_x - W1 / 2, ys[0] - 0.15, axis_x + W1 / 2, ys[-1] + 0.15)
+            for y in ys:
+                self.via(net, axis_x, y)
+        for net, inst, pin, x, y_track in stubs:
             y_pin = inst.pin_y(pin)
-            self._m1(net, x - W1 / 2, y_pin - 0.15, x + W1 / 2, track_y[net] + 0.15)
+            self._m1(net, x - W1 / 2, y_pin - 0.15, x + W1 / 2, y_track + 0.15)
             self.via(net, x, y_pin)
-            self.via(net, x, track_y[net])
+            self.via(net, x, y_track)
         for inst in self.insts:
-            x, y_pin = inst.columns()[0], inst.pin_y("VSS")
+            x, y_pin = inst.columns()[-1 if inst.mirror else 0], inst.pin_y("VSS")
             self._m1("VSS", x - W1 / 2, y_vss - 0.15, x + W1 / 2, y_pin + 0.15)
             self.via("VSS", x, y_pin)
             self.via("VSS", x, y_vss)
         for pin in self.pins:
-            y = {"VDD": self.y_vdd, "VSS": y_vss}.get(pin, track_y.get(pin))
-            if y is None:
+            if pin == "VDD":
+                self.label(pin, x0 + ACCESS_X[0], self.y_vdd)
+            elif pin == "VSS":
+                self.label(pin, x0 + ACCESS_X[0], y_vss)
+            elif pin in x_pin:
+                self.label(pin, *x_pin[pin])
+            else:
                 raise AssertionError(f"{self.name}: pin {pin} has no net")
-            self.label(pin, x0 + ACCESS_X[0], y)
-        self.track_y = dict(track_y, VDD=self.y_vdd, VSS=y_vss)
+        self.routes = {}   # net -> {"stubs": [(x, y_pin, y_track)], "segs": [(y, lo, hi)]}
+        for net, inst, pin, x, y_track in stubs:
+            r = self.routes.setdefault(net, {"stubs": [], "segs": []})
+            r["stubs"].append((pin_name(inst, pin), x, inst.pin_y(pin), y_track))
+        for (net, y), (lo, hi) in segs.items():
+            self.routes[net]["segs"].append((y, lo, hi))
+        self.track_y = {n: y for (n, y) in segs}
+        self.track_y.update(VDD=self.y_vdd, VSS=y_vss)
         self.bounds = (x0, x1, y_vss,
-                       max(track_y.values()) if track_y else self.y_vdd)
+                       slot_y(n_slots - 1) if n_slots else self.y_vdd)
 
     def check_mirror_pair(self, inst_a, inst_b, axis_x):
         """The matched-pair rule over the placed leaves AND the drawn stream:
