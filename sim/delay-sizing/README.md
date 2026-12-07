@@ -19,5 +19,8 @@ Notes:
 - `full` exits non-zero by design: Vc points in the dead zone produce no edge, as in the `delay-sanity` baseline. Those are recorded as "no edge", not dropped.
 - The 3x runs have **no `fine` counterpart**, so their coarse ff lines are not superseded and no ff claim should be read off them (the ss/1 GHz question #114 asks is resolved cleanly on the coarse grid). Candidate A is scale-independent and its rows in `20261114T071858Z-full/` reproduce the 4x run's figure for figure, which is the cross-check that the two runs are comparable despite different client klt versions.
 - The coarse `full` grid steps over the dead-zone edge at ff, so its "NOT covered" lines are superseded by `fine`; both are kept.
+- Since decision 0020 the committed `delay_cell` is candidate B at 4x. `make_bench.py` pins the candidates' four starving
+  widths to the 1x drawing they were defined against (`STARVE_W1X`), so an `a` or `b` deck is still the cell its committed
+  record simulated; `base` is whatever cell is committed and no longer regresses `sim/delay-sanity/results/20261105T080322Z/`.
 - An earlier run whose decks defined `delay_cell` twice (the committed `delay_line.spice` export embeds copies of its sub-cells) was discarded and re-run after the generator was fixed. The numbers were identical.
 - The recorded runs above predate `run.sh` calling `design/netlist.sh --check` (issue #71): the gate exited 3 on every block under the host klt regardless of content, so it was skipped. When the gate was made version-independent, the only difference in all nine diffs was klt's `** klt-netlist-inputs:` header line — the committed netlists these decks read were content-current, so the recorded numbers stand.

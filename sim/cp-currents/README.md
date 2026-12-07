@@ -30,6 +30,8 @@ Results (append-only, simulated, never measured), exit 6 on a failed criterion:
 - `20261106T182524Z` after the issue #62 redraw (`cp_bias` MR 2.2u/4u, unity-gain `cp_dumpbuf`) and a
   stimulus fix (`Bup`/`Bdn` `pwl()` lists now end with an explicit `400n,0` point: ngspice extrapolates
   the last slope, which drove UP/DN to about -175 V after the charge pulses); **the record to cite**.
-  K1-K6 pass at all three corners.
+  K1–K6 passed at all three corners with the pinned 1x delay line. The 4x cell
+  selected for `dll_top` gives K4 = 0.1073 at ff on the finer 1 GHz sweep,
+  above the 0.1 limit. [4x bounded-step re-grade](../../spec/decisions/0020-delay-tap-two-stage-widened-starving-devices.md#bounded-step-re-grade-for-the-4x-cell)
 
 Outcome of the first three runs: K1 and K5 failed; the cause and the redraw are in `spec/decisions/0012-cp-bias-currents-below-bounded-step-assumption.md`.

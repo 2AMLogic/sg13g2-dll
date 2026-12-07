@@ -31,21 +31,21 @@
         "role": "hygiene",
         "path": "README.md",
         "passed": true,
-        "content_hash": "sha256:3717328a2ca197cd32c642d56923b7ceef362f2a05dcc0b30edb2a63387016e4"
+        "content_hash": "sha256:a474d79a6aecb0635bcef14e7ab33a9c00f45f7fa7486bb59aac81427d4c1094"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "design/netlist.sh",
         "passed": true,
-        "content_hash": "sha256:e67a73ea1c852428525fd1cd8d24b867b1df8ec703f684866207e822bcfd329f"
+        "content_hash": "sha256:08a4cc7850c470cb8b51696eb183ec0e7485b34955eaaf93ba7ad7b8a2e5e3ae"
       },
       {
         "check": "present",
         "role": "hygiene",
         "path": "scripts/check-signoff.sh",
         "passed": true,
-        "content_hash": "sha256:4dd745fd1341747021c6b28676e3994ab4b4e73f867e99af799be56b01db8ec2"
+        "content_hash": "sha256:a8253638d2b516fa37e352e8ed0429987ad1b6b5ce0fd5a2dc799eff962b1787"
       },
       {
         "check": "present",
