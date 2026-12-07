@@ -5,15 +5,19 @@ generation; nothing simulates. Simulated, never measured.
 usage: make_bench.py --variant {base,a,b} --freq {500MHz,1GHz} --vth V
                      [--b-scale S] --out DIR
 
-  base  the drawn cell (two current-starved stages per tap) -- bench regression
-        against sim/delay-sanity/results/20261105T080322Z/ (rising-edge d_k)
+  base  the committed cell, as drawn (candidate B at 4x since decision 0020; it
+        no longer regresses sim/delay-sanity/results/20261105T080322Z/, whose
+        cell was the 1x drawing)
   a     candidate A: ONE inverting current-starved stage per tap (stage 1 of
-        the drawn cell, unchanged devices); odd taps are inverted vs T0
-  b     candidate B: the drawn two-stage cell with the starving devices
+        the 1x cell, unchanged devices); odd taps are inverted vs T0
+  b     candidate B: the 1x two-stage cell with the starving devices
         (head PMOS MPH*, tail NMOS MNT*) widened by --b-scale; all else drawn
 
 The decks are derived from the COMMITTED design/netlist/{delay_cell,
 delay_line,tap_buffer}.spice by text transformation; design/ is not touched.
+The candidates' four starving widths are pinned to the 1x drawing of #67/#114
+(STARVE_W1X) rather than scaled from the committed cell, which is no longer
+that drawing, so an `a` or `b` deck is the cell its committed record simulated.
 The bench body (stimulus, bias, tap loads) is the delay-sanity template
 sim/delay-sanity/decks/dl_bench.body.spice with @PERIOD@/@HALF@ filled in
 (issue #324), so the two benches cannot drift apart.
@@ -29,7 +33,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NETLIST = os.path.join(HERE, "..", "..", "design", "netlist")
 BODY = os.path.join(HERE, "..", "delay-sanity", "decks", "dl_bench.body.spice")
 FREQ = {"500MHz": ("2n", "1n"), "1GHz": ("1n", "0.5n")}
-STARVE = ("XMPH1", "XMPH2", "XMNT1", "XMNT2")
+# Starving-device widths (um) of the 1x delay_cell that candidates A and B were
+# defined against (issue #67, #114). Decision 0020 made candidate B at 4x the
+# committed cell, so these are pinned here instead of being read from it.
+STARVE_W1X = {"XMPH1": 1.5, "XMPH2": 1.5, "XMNT1": 0.75, "XMNT2": 0.75}
 
 
 def read(name):
@@ -37,14 +44,21 @@ def read(name):
         return fh.read()
 
 
-def scale_w(line, s):
-    return re.sub(r"\bw=([0-9.]+)u", lambda m: "w=%gu" % (float(m.group(1)) * s), line)
+def cell_at(cell, s):
+    """The committed cell with its four starving devices at STARVE_W1X x s."""
+    out = []
+    for ln in cell.splitlines():
+        name = ln.split(" ")[0]
+        if name in STARVE_W1X:
+            ln = re.sub(r"\bw=[0-9.]+u", "w=%gu" % (STARVE_W1X[name] * s), ln)
+        out.append(ln)
+    return out
 
 
 def cell_a(cell):
-    """Stage 1 of the drawn cell as the whole cell (mid -> OUT)."""
+    """Stage 1 of the 1x cell as the whole cell (mid -> OUT)."""
     out = [".subckt delay_cell IN VBP VBN OUT VDD VSS"]
-    for ln in cell.splitlines():
+    for ln in cell_at(cell, 1.0):
         if re.match(r"X(MPH1|MP1|MN1|MNT1)\b", ln):
             out.append(re.sub(r"\bmid\b", "OUT", ln))
     out.append(".ends")
@@ -52,12 +66,7 @@ def cell_a(cell):
 
 
 def cell_b(cell, s):
-    out = []
-    for ln in cell.splitlines():
-        if ln.split(" ")[0] in STARVE:
-            ln = scale_w(ln, s)
-        out.append(ln)
-    return "\n".join(out) + "\n"
+    return "\n".join(cell_at(cell, s)) + "\n"
 
 
 def strip_hdr(txt):

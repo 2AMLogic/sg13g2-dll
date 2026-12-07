@@ -1,6 +1,7 @@
 v {xschem version=3.4.8RC file_version=1.3
 sg13g2-dll :: delay_cell -- two current-starved inverters in series (non-inverting)
-One tap step = 2 stages (decision 0004 leaves stages-per-tap to sizing; see
+One tap step = 2 stages (decision 0020 keeps two stages per tap and widens the
+starving devices 4x; decision 0004 leaves stages-per-tap to sizing; see
 design/NOTES.md). Each stage: PMOS head (gate VBP) + inverter + NMOS tail
 (gate VBN). sg13_lv_* devices on the 1.2 V rail (decision 0007). Same family
 as sg13g2-pll vco_stage; devices and lengths re-sized, not copied.
@@ -11,10 +12,10 @@ K {}
 V {}
 S {}
 E {}
-C {sg13g2_pr/sg13_lv_pmos.sym} 0 -300 0 0 {name=MPH1 model=sg13_lv_pmos w=1.5u l=0.13u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_lv_pmos.sym} 0 -300 0 0 {name=MPH1 model=sg13_lv_pmos w=6u l=0.13u ng=1 m=1 spiceprefix=X}
 C {sg13g2_pr/sg13_lv_pmos.sym} 0 0 0 0 {name=MP1 model=sg13_lv_pmos w=1u l=0.13u ng=1 m=1 spiceprefix=X}
 C {sg13g2_pr/sg13_lv_nmos.sym} 0 300 0 0 {name=MN1 model=sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 spiceprefix=X}
-C {sg13g2_pr/sg13_lv_nmos.sym} 0 600 0 0 {name=MNT1 model=sg13_lv_nmos w=0.75u l=0.13u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_lv_nmos.sym} 0 600 0 0 {name=MNT1 model=sg13_lv_nmos w=3u l=0.13u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 20 -330 0 0 {name=l1 lab=VDD}
 C {lab_pin.sym} -20 -300 0 0 {name=l2 lab=VBP}
 C {lab_pin.sym} 20 -300 0 0 {name=l3 lab=VDD}
@@ -31,10 +32,10 @@ C {lab_pin.sym} 20 570 0 0 {name=l13 lab=nt1}
 C {lab_pin.sym} -20 600 0 0 {name=l14 lab=VBN}
 C {lab_pin.sym} 20 600 0 0 {name=l15 lab=VSS}
 C {lab_pin.sym} 20 630 0 0 {name=l16 lab=VSS}
-C {sg13g2_pr/sg13_lv_pmos.sym} 700 -300 0 0 {name=MPH2 model=sg13_lv_pmos w=1.5u l=0.13u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_lv_pmos.sym} 700 -300 0 0 {name=MPH2 model=sg13_lv_pmos w=6u l=0.13u ng=1 m=1 spiceprefix=X}
 C {sg13g2_pr/sg13_lv_pmos.sym} 700 0 0 0 {name=MP2 model=sg13_lv_pmos w=1u l=0.13u ng=1 m=1 spiceprefix=X}
 C {sg13g2_pr/sg13_lv_nmos.sym} 700 300 0 0 {name=MN2 model=sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1 spiceprefix=X}
-C {sg13g2_pr/sg13_lv_nmos.sym} 700 600 0 0 {name=MNT2 model=sg13_lv_nmos w=0.75u l=0.13u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_lv_nmos.sym} 700 600 0 0 {name=MNT2 model=sg13_lv_nmos w=3u l=0.13u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 720 -330 0 0 {name=l17 lab=VDD}
 C {lab_pin.sym} 680 -300 0 0 {name=l18 lab=VBP}
 C {lab_pin.sym} 720 -300 0 0 {name=l19 lab=VDD}

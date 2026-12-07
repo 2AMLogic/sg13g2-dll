@@ -6,7 +6,8 @@
 #   design/netlist.sh --top <block>   # restrict to one top
 #
 # The single exporter for every block of this design (issue #24's PFD/charge
-# pump/bias/filter and issue #23's delay cell, tap buffer and delay line).
+# pump/bias/filter, issue #23's delay cell, tap buffer and delay line, and
+# issue #58's dll_top, which instantiates all of them).
 # Each top is netlisted with its full hierarchy into one self-contained,
 # includable file (`klt netlist --block`) under design/netlist/. xschem is only
 # ever run through `klt netlist`, which forces the headless flags and kills a
@@ -52,6 +53,7 @@ BLOCKS=(
   "delay_line delay_cell tap_buffer"
   "supervisor win_det rail_cmp timeout_cnt refmask dffr_lv nand3_lv nand2_lv inv_lv edgedet srlatch"
   "lock_detector vmov_cmp dffr_lv nand3_lv nand2_lv inv_lv inv2x_lv edgedet srlatch"
+  "dll_top delay_line delay_cell tap_buffer pfd edgedet srlatch_buf nand2_lv nand2x_lv inv_lv inv2x_lv inv4x_lv cp cp_leg_p cp_leg_n cp_dumpbuf cp_bias loop_filter supervisor win_det rail_cmp timeout_cnt refmask dffr_lv nand3_lv srlatch lock_detector vmov_cmp"
 )
 
 CHECK=0
