@@ -297,7 +297,10 @@ optimum.
   is uncharacterized.
   In the [#189 setup sweep replay](../sim/supervisor-smoke/results/20261123T101910Z-setup/record.md),
   the ss falling-TAPH bracket moves to (70, 80] ps with the bench's ideal
-  30 ps edges and loads. The no-fault 100 ps lead clears it by ≥ 20 ps.
+  30 ps edges and loads. The no-fault 100 ps lead clears it by ≥ 20 ps on
+  that bench only; the real tap-buffer drive on the larger TAPH load is not
+  included and may erode the lead by a comparable amount. The 30 ps is not
+  credited to the D-path scaling (later master cutoff is the likelier cause).
   At that lead `b_up` peaks at 8.7 mV and `over` at 0.51 mV.
   In the [#145 full-supervisor probe replay](../sim/supervisor-smoke/results/20261123T101910Z-probe/record.md),
   RST at ss runs

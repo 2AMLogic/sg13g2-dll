@@ -56,7 +56,13 @@ assignment. It combines two changes.
 ### What moves the setup bracket
 
 The 30 ps shift is the difference between the smallest passing ss leads
-(110 and 80 ps). The sweep compares two complete cells. Widening a driver
+(110 and 80 ps). The sweep compares two complete cells. **This record does
+not credit the shift to the 2x D-path scaling.** The netlist contradicts that
+reading: `dn` and `rm` scale driver and receiver together (2.0 -> 4.0 and
+2.5 -> 5.0 µm), so those stages stay near self-loaded, while the `ckb` load
+rises from 4.5 to 6.5 µm on an unchanged `XIC`. The most plausible reading is
+a later master cutoff, that is, setup bought with hold (see below). It is
+unproven, because no run separates the contributions. Widening a driver
 also widens the load on the preceding stage. In particular, both the driver
 and the receiving input on `dn` and `rm` double in width. The regenerative
 nodes also drive fixed-size slave gates. Gate widths alone do not determine
@@ -189,7 +195,12 @@ for the tt smoke, reduced-set corners only (never a graded result; the
    `klt-sim-dd632feb59ff` ss / `klt-sim-45666f940182` tt): the ss bracket
    moves from (100, 110] ps to **(70, 80] ps** — largest failing 70 ps,
    smallest passing 80 ps — so, **at d = 0.8 T on this bench only**, the committed 100 ps
-   no-fault lead clears the ss requirement by ≥ 20 ps. The bench is one
+   no-fault lead clears the ss requirement by ≥ 20 ps **on that bench**.
+   The ≥ 20 ps is the gap between two bracket edges with ideal 30 ps sources.
+   It is not a margin: the larger TAPH load (4.0 -> 5.5 µm) on
+   `tap_buffer`'s 1.5 µm NMOS delays TAPH's own 50 % fall, which erodes the
+   100 ps lead by an amount this bench cannot see, plausibly of the order of
+   the 20 ps itself. The bench is one
    phase, ideal 30 ps edges, no tap-buffer drive on a TAPH load grown from
    4.0 to 5.5 µm, ss/tt only, no Monte Carlo, 10 ps sweep resolution; the
    figure is not a margin claim for any other delay. tt moves from (60, 80] to (40, 60] ps. At the
@@ -209,6 +220,26 @@ for the tt smoke, reduced-set corners only (never a graded result; the
    (`sim/supervisor-smoke/results/20261123T103022Z-smoke/`): all six gates
    pass on the revised netlist, including `d_mask0` 1.026 ns and
    `d_mask_timeout` 0.951 ns.
+
+## Review findings left open (EE key, head 453069e)
+
+These need new simulation, which this revision does not add. Each is open work,
+not closed by this record:
+
+- **Reorder the slave clock** (`ckb` off `ckd1`) to remove the by-construction
+  master/slave transparency at every REF fall, and probe the `b_up`-low case at
+  tt and ff, where the 40.9 ps ss overlap shrinks but the race is not covered
+  by any periodic probe.
+- **Re-bracket the setup lead with a real `tap_buffer` driving TAPH**, before any
+  headroom figure is quoted.
+- **Near-lock evidence is one corner.** The periodic phase probe is ss/1.080 V/125 C
+  at four phases 0.1 T apart. It locates neither edge of the false-reset band.
+  "Restores release" holds in situ at one phase (0.8 T) at that corner only;
+  no tt or ff periodic probe exists.
+- **Monte Carlo** on the setup bracket. A 20 ps flop setup race is
+  mismatch-dominated and the sweep resolution is 10 ps.
+- **Hold bound** for a rising TAPH through the REF edge, the direction the OVER
+  predicate needs near d = 2 T. The -50 ps control tests one polarity at one offset.
 
 ## Costs and what is not established
 
