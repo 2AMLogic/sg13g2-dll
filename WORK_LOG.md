@@ -6,6 +6,14 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-07
 
+- **PR #372**: feat(signoff): derive the item-1 inventory from design/ and BLOCKS
+- **PR #371**: chore(loom): resync installed Loom to v0.20.101
+- **Issue #58** (closed): T1 item 1 (dll_top): draw dll_top schematic, export netlist, attest item 1
+- **Issue #369** (closed): Derive the item-1 inventory from design/ and netlist.sh's BLOCKS: the hand-kept list attests 78/78 with PR #211's four new design sources unlisted
+- **Issue #352** (closed): Read the slow-ramp probe’s three PVT corners from sim/corners.json
+- **Issue #350** (closed): Declare each netlist export once with its required subcircuits
+- **Issue #276** (closed): Locate the vmov_cmp movement threshold at the in-lock VCTRL, not only at the 0.600 V bench point
+- **Issue #250** (closed): Describe refinement runs once in the row 6 noise report
 - **PR #360**: fix: state the noise report's calibration procedure in one place
 - **PR #358**: feat(design): add dll_top, resize the delay cell per 0020, attest item 1
 
