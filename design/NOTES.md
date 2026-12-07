@@ -321,7 +321,8 @@ optimum.
   the original shared sampler also falsely asserts RST at 0.9 T.
   [Slow-corner phase probe](../sim/supervisor-smoke/results/20261203T171313Z-near-lock/record.md).
 - **The closed loop shows the window detector firing on the acquisition path**
-  (`sim/dll-top-smoke/results/20261206T214650Z/`, issue #58; see "dll_top"
+  (`sim/dll-top-smoke/results/20261206T214650Z/`, issue #58, a baseline run
+  with `dffr_lv` at `win_det.XBUP`, before this sampler change; see "dll_top"
   below): with the real delay line behind it, OVER is asserted at power-up at
   tt and re-asserts RST at ff while the loop is still raising the delay. The
   smoke above drove the taps with ideal copies of REF that carry no `T0`

@@ -51,7 +51,7 @@ BLOCKS=(
   "delay_cell"
   "tap_buffer"
   "delay_line delay_cell tap_buffer"
-  "supervisor win_det rail_cmp timeout_cnt refmask dffr_fast dffr_lv nand3x_lv nand3_lv nand2_lv inv_lv inv2x_lv edgedet srlatch"
+  "supervisor win_det rail_cmp timeout_cnt refmask dffr_fast dffr_lv nand3x_lv nand3_lv nand2x_lv nand2_lv inv_lv inv2x_lv edgedet srlatch"
   "lock_detector vmov_cmp dffr_lv nand3_lv nand2_lv inv_lv inv2x_lv edgedet srlatch"
   "dll_top delay_line delay_cell tap_buffer pfd edgedet srlatch_buf nand2_lv nand2x_lv inv_lv inv2x_lv inv4x_lv cp cp_leg_p cp_leg_n cp_dumpbuf cp_bias loop_filter supervisor win_det rail_cmp timeout_cnt refmask dffr_fast dffr_lv nand3x_lv nand3_lv srlatch lock_detector vmov_cmp"
 )

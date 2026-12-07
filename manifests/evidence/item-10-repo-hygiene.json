@@ -38,7 +38,7 @@
         "role": "hygiene",
         "path": "design/netlist.sh",
         "passed": true,
-        "content_hash": "sha256:143ebdf3b64662986c4774d539eddbaea7f8964e482766ea76106d510123eb87"
+        "content_hash": "sha256:5a16bc407712e15d2ed06b8156fd233adc3c116cd5bda617a911ba2543d11851"
       },
       {
         "check": "present",
