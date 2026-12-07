@@ -1,0 +1,4 @@
+{
+  "engine": "klayout", "layout": { "file": "timeout_cnt.gds", "deck": "sg13g2", "top": "timeout_cnt" },
+  "reference": { "netlist": "lvs_reference.spice", "deck": "sg13g2", "form": "subckt-call", "top": "TIMEOUT_CNT" }
+}
