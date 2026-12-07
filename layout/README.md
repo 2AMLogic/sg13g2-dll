@@ -96,6 +96,10 @@ Rebuild everything and append a run record:
 layout/build.sh --record
 ```
 
+To reproduce the archived `win_det` match, use commit `408540a`. With
+decision 0018, the generator draws the older layout but flattens the revised
+schematic, so the build detects a change to the archived LVS reference.
+
 ## Logic leaves and the PFD (issue #366)
 
 The logic cells use the same two ingredients with a different floorplan,
@@ -224,7 +228,7 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `dffr_lv` | 44 | **clean** | `lvs_reference.spice` — **match**, 27/27, 44/44, 7/7 |
 | `timeout_cnt` | 220 | **clean** | `lvs_reference.spice` — **match**, 114/114, 220/220, 5/5 |
 | `refmask` | 52 | **clean** | `lvs_reference.spice` — **match**, 30/30, 52/52, 5/5 |
-| `win_det` | 142 | **clean** | `lvs_reference.spice` — **match**, 76/76, 142/142, 6/6 |
+| `win_det` (pre-0018 layout) | 142 | **clean** | Historical **match** against `lvs_reference.spice`, 76/76, 142/142, 6/6, with `dffr_lv` at `XBUP`. LVS is pending for the 146-device schematic with `dffr_fast` ([decision 0018](../spec/decisions/0018-win-det-taph-sampler-dffr-fast.md)). |
 | `pfd` | 58 (2 × `edgedet`, 2 × `srlatch_buf`, `nand2x_lv`, `inv4x_lv`) | **clean** | `pfd.spice` (flattened) — **match**, 33/33, 58/58, 6/6 |
 
 Every row: nets / devices / pins matched on both sides, `body_verification:

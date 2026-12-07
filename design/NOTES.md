@@ -278,14 +278,11 @@ optimum.
   failure, not a sampling-edge construction artefact (issue #189 setup probe,
   `sim/supervisor-smoke/results/20261121T004400Z-setup/`).** Sweeping the
   TAPH-fall to REF-rise lead across the committed sampler (same 30 ps slew,
-  same loads), ss captures low only for leads ≥ 110 ps and latches the stale
-  high through 100 ps — and the no-fault phase (d = 0.8 T) provides exactly
-  100 ps (50 % crossings), so the phase's whole margin budget is consumed by
-  the ss setup window. The tt control needs only (60, 80] ps on the identical
-  deck. This is distinct from the "near lock (d = T) every sampled tap edge
-  sits on the sampling edge by construction" note above, which is a
-  zero-lead-by-design condition; d = 0.8 T has a designed 100 ps lead and ss
-  eats exactly it. A probe, not a graded ss result; remedy with #148.
+  same loads), the baseline sampler captures low at ss for leads ≥ 110 ps and
+  latches the stale high through 100 ps (50 % crossings). At d = T the falling
+  TAPH edge coincides with REF rise. At d = 0.8 T the (T − d)/2 lead is 100 ps
+  at 1 GHz, below the smallest passing ss lead. The tt control needs only
+  (60, 80] ps on the identical deck. This setup probe informed #148.
 - **The ss sampler remedy landed (spec/decisions/0018, issue #195): `b_up` is
   now sampled by `dffr_fast`, and the supervisor responds at ss.** The remedy
   is confined to `win_det.XBUP` — the shared `dffr_lv` and its other consumers
@@ -327,6 +324,10 @@ optimum.
   tt and re-asserts RST at ff while the loop is still raising the delay. The
   smoke above drove the taps with ideal copies of REF that carry no `T0`
   buffer delay, which is where this differs.
+- **Layout-versus-schematic (LVS) verification is open for the 146-device
+  `win_det` in decision 0018.** The [archived LVS report](../layout/win_det/lvs_report.json)
+  covers the 142-device layout with `dffr_lv` at `XBUP`. Decision 0018
+  replaced that sampler with `dffr_fast`.
 - **Not established**: any corner other than the tt smoke corner and the ss
   probes above (no supply or temperature axis beyond those two points, no other
   frequency); the comparator threshold spread; mismatch spread of the new
