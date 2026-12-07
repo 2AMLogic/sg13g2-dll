@@ -40,7 +40,8 @@ def ic_corner(corner_id, st, **over):
     vals = {probe_of(a): ic[a] for a in dllbench.AXES}
     vals["tclk_edge"] = max(ic["vtclk"], 0.0) * 1e-9
     vals.update({"perr": 0.005, "vcpp": 1e-6, "d8_64": 1.005e-9,
-                 "rail_hi": 0.3, "rail_lo": 0.4, "lock_end": 1.0})
+                 "rail_hi": 0.3, "rail_lo": 0.4, "lock_end": 1.0, "sterr": 0.001,
+                 **{f"sperr{k}": 0.001 for k in range(dllbench.TAPS - 1)}})
     vals.update(over)
     return {"corner_id": corner_id,
             "supply_v": dict(ic, Vdd=1.2),

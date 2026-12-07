@@ -319,6 +319,51 @@ class AbsentEdges(unittest.TestCase):
         self.assertTrue(f["lock_ok"])
 
 
+class AbsentFigureVerdict(unittest.TestCase):
+    """klt does not evaluate a limit on an absent optional measurement, so a corner whose edge-derived
+    figures are all absent (vcpp and the rails still passing) must not let the limit rows read "all corners
+    pass", nor exit 0: its predicate was never evaluated."""
+
+    def graded(self, bench, absent):
+        out = build(self, bench, reduced=True)
+        man = evidence.load(os.path.join(out, "manifest.json"))
+        for req in man["requests"]:
+            corners = []
+            for st in req["states"]:
+                v = {probe_of(a): st["ic"][a] for a in dllbench.AXES}
+                v.update({"tclk_edge": 5e-11, "perr": 0.001, "vcpp": 1e-6, "d8_64": 1e-9, "rail_hi": 0.3,
+                          "rail_lo": 0.9, "lock_end": 0.0, "pavg": 6.0, "sterr": 0.001,
+                          **{f"sperr{k}": 0.001 for k in range(dllbench.TAPS - 1)}})
+                for k in list(v):
+                    if k in absent or re.fullmatch(r"d\d_\d\d|c_\d\d|s\d|sp\d|ds_\d+", k):
+                        del v[k]
+                corners.append({"corner_id": "x", "status": "pass", "process": "mos_tt",
+                                "supply_v": {"Vdd": 1.2, **st["ic"]}, "temperature_c": 27, "diagnostics": [],
+                                "measurements": [{"name": k, "value": x, "status": "pass"} for k, x in v.items()]})
+            env = {"status": "pass", "passed": len(corners), "failed": 0, "errored": 0, "corner_count": len(corners),
+                   "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": corners}
+            with open(os.path.join(out, f"{req['tag']}.envelope.json"), "w", encoding="utf-8") as fh:
+                json.dump(env, fh)
+        rc = dllbench.grade(os.path.join(SIM, bench), out)
+        with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
+            return rc, fh.read()
+
+    def test_false_lock_rows_do_not_pass_when_the_predicate_was_never_evaluated(self):
+        rc, text = self.graded("false-lock", {"perr"})
+        self.assertNotEqual(rc, 0)
+        line = next(l for l in text.splitlines() if l.startswith("- rows 1, 2, 8 "))
+        self.assertNotIn(": all corners pass", line)
+        self.assertIn("NOT all corners pass", line)
+        self.assertIn("limit was never evaluated", line)
+
+    def test_phase_rows_do_not_pass_when_the_static_phase_figures_are_absent(self):
+        rc, text = self.graded("phase", {"perr", "sterr", *(f"sperr{k}" for k in range(dllbench.TAPS - 1))})
+        self.assertNotEqual(rc, 0)
+        line = next(l for l in text.splitlines() if l.startswith("- rows 3, 4, 5 "))
+        self.assertNotIn(": all corners pass", line)
+        self.assertIn("limit was never evaluated", line)
+
+
 class CornerTable(unittest.TestCase):
     """record.md carries one row per simulated corner with the figures the bench's rows grade."""
 
@@ -363,7 +408,8 @@ class CornerTable(unittest.TestCase):
             st = man["requests"][0]["states"][0]
             v = {probe_of(a): st["ic"][a] for a in dllbench.AXES}
             v.update({"tclk_edge": 5e-11, "perr": 0.001, "vcpp": 1e-6, "d8_64": 1e-9, "rail_hi": 0.3, "rail_lo": 0.9,
-                      "lock_end": 1.0, "pavg": 6.0, "sterr": 0.001})
+                      "lock_end": 1.0, "pavg": 6.0, "sterr": 0.001,
+                      **{f"sperr{k}": 0.001 for k in range(dllbench.TAPS - 1)}})
             v.update(vals)
             corner = {"corner_id": "x", "status": "fail", "process": "mos_tt", "supply_v": {"Vdd": 1.2, **st["ic"]},
                       "temperature_c": 27, "diagnostics": [],

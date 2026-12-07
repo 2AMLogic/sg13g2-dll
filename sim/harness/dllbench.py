@@ -525,6 +525,15 @@ def lock_latency_ok(period, st, vals, j_end, row8_pass, lock_time_s):
     return None
 
 
+def limit_figures(profile):
+    """The limit-bearing measurements that are optional (absent when a tap has no
+    edge): a corner missing any of them has not been graded on that limit."""
+    names = ["perr"]
+    if profile == "phase":
+        names += [f"sperr{k}" for k in range(TAPS - 1)] + ["sterr"]
+    return names
+
+
 def grade_corner(profile, period, st, vals, tol, j_end=None, limit=None):
     """Per-corner facts: predicate, delay in periods, rails, LOCK, lock time
     (row 7 against `limit` when given) and the row-12 LOCK latency."""
@@ -634,6 +643,10 @@ def grade(bench_dir, out):
     over, unlocked = {"power": 0, "phase": 0}, {"power": 0, "phase": 0}
     own = {"power": {"pavg"}, "phase": {"sterr", *(f"sperr{k}" for k in range(TAPS - 1))}}
     r7_bad = r12_end_bad = r12_end_absent = r12_lat_bad = r12_lat_absent = 0
+    # Corners where a limit-bearing figure is absent. klt does not evaluate a
+    # limit on an absent optional measurement, so nothing else notices: the
+    # corner reads "pass" with the predicate never evaluated.
+    unevaluated = []
     limit = lock_limit(manifest["f0_hz"])
     for req in manifest["requests"]:
         path = os.path.join(out, f"{req['tag']}.envelope.json")
@@ -663,6 +676,10 @@ def grade(bench_dir, out):
             vals = evidence.mvals(c)
             f = grade_corner(manifest["profile"], req["period_s"], st, vals, tol, req["window"]["j_end"], limit)
             corners.append((req["tag"], st["name"], req["period_s"], c, vals, f))
+            absent_limits = [n for n in limit_figures(manifest["profile"]) if vals.get(n) is None]
+            if absent_limits:
+                unevaluated.append(f"{req['tag']}/{st['name']} ({', '.join(absent_limits[:3])}"
+                                   f"{', ...' if len(absent_limits) > 3 else ''} absent)")
             if manifest["profile"] in own:
                 over[manifest["profile"]] += any(m.get("status") == "fail" and m.get("name") in own[manifest["profile"]]
                                                  for m in c.get("measurements", []))
@@ -741,7 +758,7 @@ def grade(bench_dir, out):
                for _, env in items if "error" not in env]
     rows = list(manifest["rows"])
     sampled = manifest["profile"] == "samples"
-    rows_ok = (not problems and not any(failing) and not (7 in rows and sampled and r7_bad)
+    rows_ok = (not problems and not any(failing) and not unevaluated and not (7 in rows and sampled and r7_bad)
                and not (12 in rows and (r12_end_bad or r12_end_absent or r12_lat_bad or r12_lat_absent)))
     graded = rows_graded(manifest)
 
@@ -756,7 +773,7 @@ def grade(bench_dir, out):
         if not graded:
             rows_verdict = ("NOT GRADED on this DUT -- it does not declare `supply_current: true`, so the deck's "
                             "v(pw) is identically zero: `pavg` carries no limit and is recorded, not graded")
-        elif not problems and not any(failing):
+        elif not problems and not any(failing) and not unevaluated:
             rows_verdict = "all corners pass"
         elif problems:
             # a fault outranks the row verdict: an errored corner, an unreadable
@@ -771,6 +788,9 @@ def grade(bench_dir, out):
                 why.append(f"{over[manifest['profile']]} corner(s) over {what}")
             if unlocked.get(manifest["profile"]):
                 why.append(f"{unlocked[manifest['profile']]} corner(s) not locked in the window, so no figure there is the row's")
+            if unevaluated:
+                why.append(f"{len(unevaluated)} corner(s) where a limit-bearing figure was absent, so its limit was "
+                           f"never evaluated: {'; '.join(unevaluated[:6])}{'; ...' if len(unevaluated) > 6 else ''}")
             rows_verdict = "NOT all corners pass (" + ("; ".join(why) + "; " if why else "") + "a result, not a harness fault)"
         row_lines.append(f"- rows {', '.join(str(r) for r in limit_rows)} on this DUT: {rows_verdict}")
     elif any(failing) and not problems:
