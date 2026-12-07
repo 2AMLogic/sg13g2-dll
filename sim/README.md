@@ -79,6 +79,11 @@ error, never a local fallback.
     (all three, as `corners.units`) read `reduced_set.corners` out of that same
     file, so a fast-iteration bench never restates the corner values in a file
     of its own. A section that is not in the reduced set is refused, not run.
+    `--reduced-set-passives [SECTIONS]` is that list with the typical passive
+    sections (`res_typ`, `cap_typ`) beside each MOS section -- only the
+    comma-listed sections when `SECTIONS` is given, and a list naming none of
+    the reduced set is refused; `gridspec.reduced_set_units` is the same
+    reader for a bench that builds its request in Python.
     (`spec/decisions/0001`: the reduced set is fast iteration only, never a
     recorded result. A Monte Carlo model section such as `mos_ss_mismatch` is
     not a corner, so it still comes from a `--corners` file --

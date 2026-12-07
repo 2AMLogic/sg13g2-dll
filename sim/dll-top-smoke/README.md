@@ -52,7 +52,8 @@ and the gates are still graded.
 
 A one-corner debug probe may run locally: `DT_BACKEND=local DT_CORNERS=mos_tt
 DT_RESULTS_DIR=<scratch dir> sim/dll-top-smoke/run.sh`. Its result is not
-recorded. `DT_CORNERS` takes any comma list of reduced-set sections.
+recorded. `DT_CORNERS` takes any comma list of reduced-set sections; an empty
+value is refused before submission, not read as all.
 
 ## Results
 

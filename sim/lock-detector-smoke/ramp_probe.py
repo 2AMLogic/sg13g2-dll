@@ -75,10 +75,6 @@ SERIES_FROM = 296
 MID_RAMP_EDGE = 480
 VBASE = 0.600
 CASES = {"flat": 0.0, "up4": 4e-3, "dn4": -4e-3, "up6": 6e-3, "dn6": -6e-3}
-PASSIVES = (
-    ("libs.tech/ngspice/models/cornerRES.lib", "res_typ"),
-    ("libs.tech/ngspice/models/cornerCAP.lib", "cap_typ"),
-)
 OSDI = ("psp103", "psp103_nqs", "r3_cmc", "mosvar")
 HALF = {"frac_of": "Vdd", "fraction": 0.5}
 SERIES = (
@@ -246,21 +242,7 @@ def _crossing(name, signal, direction, **window):
 
 
 def corners():
-    units = []
-    for corner in gridspec.load_reduced_set(CORNERS)["units"]:
-        section = corner["process"]
-        units.append(
-            {
-                "process": {
-                    "name": section,
-                    "sections": [section]
-                    + [{"lib": lib, "section": sec} for lib, sec in PASSIVES],
-                },
-                "temperature_c": corner["temperature_c"],
-                "supply_v": corner["supply_v"],
-            }
-        )
-    return units
+    return gridspec.reduced_set_units(CORNERS)["units"]
 
 
 def request(case, osdi_dir):

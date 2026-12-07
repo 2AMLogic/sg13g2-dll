@@ -10,7 +10,8 @@
 #
 # Env: DT_BACKEND          backend override. Leave unset for the fleet; `local`
 #                         is for a ONE-corner debug probe (pass DT_CORNERS too)
-#      DT_CORNERS          comma list of reduced_set sections to run (default all)
+#      DT_CORNERS          comma list of reduced_set sections to run (default all);
+#                         an empty value is refused, not read as all
 #      DT_CAPACITY_WAIT_S  wait for fleet capacity (default 600)
 #      DT_RESULTS_DIR      results directory for this invocation
 # Exit: 0 every gate passed at every corner, 3 missing prerequisite,
@@ -38,25 +39,17 @@ cp "${SIM_DIR}/corners.json" "${OUT}/"
 # with the passive sections every corner of this design needs added beside each
 # MOS section (the rppd ladder and low-pass, the MIM loop capacitor), per
 # sim/corners.json whose corner axes are MOS x supply x temperature only.
-python3 -I -c '
-import sys
-sys.path.insert(0, sys.argv[1])
-import gridspec
-want = sys.argv[3].split(",") if sys.argv[3] != "all" else None
-res = {"lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ"}
-cap = {"lib": "libs.tech/ngspice/models/cornerCAP.lib", "section": "cap_typ"}
-units = []
-for u in gridspec.load_reduced_set(sys.argv[2])["units"]:
-    if want is None or u["process"] in want:
-        u = dict(u)
-        u["process"] = {"name": u["process"], "sections": [u["process"], dict(res), dict(cap)]}
-        units.append(u)
-if not units:
-    sys.exit("run.sh: FAIL -- no reduced_set corner matches " + sys.argv[3])
-base = gridspec.evidence.load(sys.argv[4])
-gridspec.write_request(gridspec.build_request(base, corners={"units": units}), sys.argv[5])
-' "${SIM_DIR}/harness" "${SIM_DIR}/corners.json" "${DT_CORNERS:-all}" \
-  "${OUT}/requests/dll.base.request.json" "${OUT}/requests/dll.request.json"
+#
+# DT_CORNERS: unset or `all` selects every reduced_set corner (the bare flag);
+# any other value, an empty one included, is forwarded as the quoted section
+# list, so an empty value fails before submission (gridspec exits 2 and writes
+# nothing) rather than being read as `all`.
+PASSIVES_ARGS=(--reduced-set-passives)
+if [[ -n "${DT_CORNERS+set}" && "${DT_CORNERS}" != "all" ]]; then
+  PASSIVES_ARGS=("--reduced-set-passives=${DT_CORNERS}")
+fi
+python3 -I "${SIM_DIR}/harness/gridspec.py" "${OUT}/requests/dll.base.request.json" \
+    -o "${OUT}/requests/dll.request.json" "${PASSIVES_ARGS[@]}"
 
 # The fleet's capacity wait applies to batch submits only (klt refuses it with
 # another backend); a local one-corner probe runs at once.

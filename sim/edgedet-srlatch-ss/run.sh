@@ -39,23 +39,8 @@ sim_stage_inputs "${HERE}" "${OUT}" requests
 # added beside each MOS section (cornerRES res_typ + cornerCAP cap_typ, the
 # same sections sim/lock-detector-smoke/requests/ld.request.json carries, per
 # sim/corners.json whose corner axes are MOS x supply x temperature only).
-python3 -I -c '
-import sys
-sys.path.insert(0, sys.argv[1])
-import gridspec
-res = {"lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ"}
-cap = {"lib": "libs.tech/ngspice/models/cornerCAP.lib", "section": "cap_typ"}
-units = []
-for u in gridspec.load_reduced_set(sys.argv[2])["units"]:
-    if u["process"] in ("mos_ss", "mos_tt"):
-        u = dict(u)
-        u["process"] = {"name": u["process"], "sections": [u["process"], dict(res), dict(cap)]}
-        units.append(u)
-base = gridspec.evidence.load(sys.argv[3])
-req = gridspec.build_request(base, corners={"units": units})
-gridspec.write_request(req, sys.argv[4])
-' "${SIM_DIR}/harness" "${SIM_DIR}/corners.json" \
-  "${OUT}/requests/esrl.base.request.json" "${OUT}/requests/esrl.request.json"
+python3 -I "${SIM_DIR}/harness/gridspec.py" "${OUT}/requests/esrl.base.request.json" \
+    -o "${OUT}/requests/esrl.request.json" --reduced-set-passives mos_ss,mos_tt
 
 rc=0
 sim_submit "${OUT}" esrl "${OUT}/requests/esrl.request.json" \
