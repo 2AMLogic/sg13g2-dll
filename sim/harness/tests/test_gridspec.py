@@ -161,6 +161,58 @@ class ReducedSet(CornersFileBase):
             gridspec.build_request(BASE, units, ic={"VC": [0.3, 0.6]})
 
 
+PASSIVES = [
+    {"lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ"},
+    {"lib": "libs.tech/ngspice/models/cornerCAP.lib", "section": "cap_typ"},
+]
+
+
+class ReducedSetUnits(CornersFileBase):
+    """The reduced set as `corners.units`, the typical passive sections beside each MOS section.
+
+    Before issue #361 the edgedet-srlatch-ss runner and the lock-detector ramp
+    probe each carried its own copy of this adapter, and the copies already
+    differed where no test pinned them: one submitted an empty units list when
+    its filter matched nothing, the other had no filter at all.
+    """
+
+    def test_typical_passives_beside_every_corner_in_file_order(self):
+        path = self.write(REDUCED)
+        self.assertEqual(
+            gridspec.reduced_set_units(path),
+            {"units": [
+                {
+                    "process": {"name": "mos_tt", "sections": ["mos_tt", *PASSIVES]},
+                    "temperature_c": 27,
+                    "supply_v": {"Vdd": 1.20},
+                },
+                {
+                    "process": {"name": "mos_ss", "sections": ["mos_ss", *PASSIVES]},
+                    "temperature_c": 125,
+                    "supply_v": {"Vdd": 1.08},
+                },
+            ]},
+        )
+
+    def test_section_filter_keeps_file_order_and_refuses_no_match(self):
+        path = self.write(REDUCED)
+        every = gridspec.reduced_set_units(path)["units"]
+        # The file's order (tt, ss), not the filter's.
+        both = gridspec.reduced_set_units(path, ["mos_ss", "mos_tt"])["units"]
+        self.assertEqual([u["process"]["name"] for u in both], ["mos_tt", "mos_ss"])
+        self.assertEqual(gridspec.reduced_set_units(path, ["mos_ss"])["units"], [every[1]])
+        # A filter that matches nothing is refused, never submitted as "units": [].
+        for processes in ([], ["mos_ff"], ["mos_ff", "mos_sf"]):
+            with self.assertRaises(gridspec.GridError, msg=repr(processes)) as cm:
+                gridspec.reduced_set_units(path, processes)
+            self.assertIn("none of", str(cm.exception))
+        # One bare string is a typo, not a one-section filter (a substring match
+        # would accept it).
+        with self.assertRaises(gridspec.GridError) as cm:
+            gridspec.reduced_set_units(path, "mos_ss")
+        self.assertIn("list of sections", str(cm.exception))
+
+
 class BuildRequest(unittest.TestCase):
     def test_corner_sweep_only(self):
         req = gridspec.build_request(BASE, CORNERS)
@@ -332,9 +384,36 @@ class Cli(unittest.TestCase):
         self.assertIn("not in reduced_set.corners", r.stderr)
         self.assertFalse(os.path.exists(out))
 
+    def test_reduced_set_passives_writes_the_selected_units(self):
+        # The call sim/edgedet-srlatch-ss/run.sh makes: the ss corner plus its
+        # tt control, in the file's order, the passive sections beside each.
+        src = self.write_json("corners.json", REDUCED)
+        out = os.path.join(self.d, "o.request.json")
+        r = self.run_cli(
+            self.base, "-o", out, "--corners", src, "--reduced-set-passives", "mos_ss,mos_tt"
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(
+            evidence.load(out)["corners"],
+            gridspec.reduced_set_units(src, ["mos_ss", "mos_tt"]),
+        )
+        r = self.run_cli(self.base, "-o", out, "--corners", src, "--reduced-set-passives")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(evidence.load(out)["corners"], gridspec.reduced_set_units(src))
+
+    def test_reduced_set_passives_matching_nothing_exits_2_and_writes_nothing(self):
+        src = self.write_json("corners.json", REDUCED)
+        out = os.path.join(self.d, "o.json")
+        r = self.run_cli(
+            self.base, "-o", out, "--corners", src, "--reduced-set-passives", "mos_ff"
+        )
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("none of", r.stderr)
+        self.assertFalse(os.path.exists(out))
+
     def test_corner_selectors_are_mutually_exclusive(self):
         out = os.path.join(self.d, "o.json")
-        for extra in (("--no-corners",), ("--reduced-set",)):
+        for extra in (("--no-corners",), ("--reduced-set",), ("--reduced-set-passives",)):
             r = self.run_cli(self.base, "-o", out, "--reduced-corner", "mos_ss", *extra)
             self.assertEqual(r.returncode, 2)
             self.assertFalse(os.path.exists(out))
