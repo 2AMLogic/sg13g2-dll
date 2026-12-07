@@ -4,6 +4,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-07
+
+- **PR #360**: fix: state the noise report's calibration procedure in one place
+- **PR #358**: feat(design): add dll_top, resize the delay cell per 0020, attest item 1
+
 ### 2026-12-06
 
 - **PR #353**: refactor(sim): read ramp-probe corners from sim/corners.json
