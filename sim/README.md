@@ -24,9 +24,12 @@ sim/harness/common/build-osdi.sh              # build them if not
 ```
 
 The OSDI binaries `build-osdi.sh` produces target OSDI v0.4 and need
-ngspice >= 44. A host with an older ngspice (the dispatch worker has 42)
-cannot run them locally (`osdi_abi_mismatch`); the smoke runs on the batch
-fleet instead.
+ngspice >= 44 (`sim/pdk.json`, `ngspice.needed_for_openvaf_reloaded_osdi`).
+That is the requirement. The 47 the row benches quote is a recorded-run
+version and a pin, not a requirement (see "Cold start" under "DLL row
+benches"). A host with an older ngspice (the dispatch worker has 42) cannot
+run them locally (`osdi_abi_mismatch`); the smoke runs on the batch fleet
+instead.
 
 ## Device smoke (`sim/pdk-smoke/`)
 
@@ -148,7 +151,7 @@ sim/harness/cold-start.sh
 
 The full grids are run per bench (`sim/<bench>/run.sh`, see each README). `BENCH_REDUCED_SET=1` runs the fast-iteration form instead: the three `reduced_set` corners of `sim/corners.json` at f0, from the bench's `reduced_states`, never a recorded spec result (decision 0001). `sim/inventory.json` is the `klt signoff --attest 9 --inventory` file (schema read from klt 0.8.1.dev55); it lists the item-1 benches and no stand-in file, and still does not satisfy item 9 while row 6 has no deck.
 
-The row-bench inventory lists ngspice 47, klt 0.10.0 and OpenVAF-Reloaded v24.0.1mob. The benches invoke the `klt` on `PATH`; `scripts/klt.sh` pins the separate signoff grader (see `manifests/README.md`). For the four reduced-set runs dated 20261207T145221Z, the envelopes record ngspice 47 in `environment.engine_version`, klt 0.10.0 on the fleet workers and the submitting client's version in `provenance.klt_version`. For an older run, consult its own evidence. For example, `sim/pdk-smoke/results/20261017T220308Z/` records klt 0.7.1.dev1743, and the four delay-sizing submit runs record klt 0.9.2.dev247 in `tool-versions.txt`.
+Of the ngspice versions this README quotes, only `>= 44` is a requirement: what loading the OSDI v0.4 models takes ("PDK pin and OSDI device models" above). No later version is a requirement on record. The pin is `sim/inventory.json` `pins.tools`: ngspice 47, klt 0.10.0 and OpenVAF-Reloaded v24.0.1mob, the tool versions the row-bench inventory declares. That pin declares a version and does not enforce one: `klt signoff` checks a literal tool pin for shape only (since 0.10.0 it also compares `pins.tools.klt` with the running build), and nothing in this repository reads `pins.tools.ngspice`. The recorded-run version is the one a run's own envelope states in `environment.engine_version`: 47 for the four reduced-set runs dated 20261207T145221Z, with klt 0.10.0 on the fleet workers and the submitting client's version in `provenance.klt_version`. The benches invoke the `klt` on `PATH`; `scripts/klt.sh` pins the separate signoff grader (see `manifests/README.md`). For an older run, consult its own evidence. For example, `sim/pdk-smoke/results/20261017T220308Z/` records klt 0.7.1.dev1743, and the four delay-sizing submit runs record klt 0.9.2.dev247 in `tool-versions.txt`.
 
 ## PFD fit gate (`sim/pfd-fit/`)
 

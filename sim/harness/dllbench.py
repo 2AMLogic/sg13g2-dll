@@ -747,8 +747,8 @@ def grade(bench_dir, out):
             corners.append((req["tag"], st["name"], req["period_s"], c, vals, f))
             absent_limits = [n for n in limit_figures(manifest["profile"]) if vals.get(n) is None]
             if absent_limits:
-                unevaluated.append(f"{req['tag']}/{st['name']} ({', '.join(absent_limits[:3])}"
-                                   f"{', ...' if len(absent_limits) > 3 else ''} absent)")
+                unevaluated.append(f"{req['tag']}/{st['name']} {c['corner_id']}: {', '.join(absent_limits[:3])}"
+                                   f"{', ...' if len(absent_limits) > 3 else ''} absent")
             if manifest["profile"] in own:
                 over[manifest["profile"]] += any(m.get("status") == "fail" and m.get("name") in own[manifest["profile"]]
                                                  for m in c.get("measurements", []))
