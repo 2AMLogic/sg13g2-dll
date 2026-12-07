@@ -1,0 +1,2942 @@
+{
+  "_comment": [
+    "DLL row bench base request (issue #28), written by sim/harness/dllbench.py.",
+    "Limits are the spec's target-column pass windows; a stand-in DUT result is a result about the stand-in only. Simulated, never measured."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/tb_f100.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "5e-12 2e-06 0 2e-11"
+  },
+  "measurements": [
+    {
+      "name": "d8_01",
+      "spice": ".meas tran d8_01 trig v(inn) val=0.5 rise=1934 targ v(tn8) val=0.5 rise=1934",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_02",
+      "spice": ".meas tran d8_02 trig v(inn) val=0.5 rise=1935 targ v(tn8) val=0.5 rise=1935",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_03",
+      "spice": ".meas tran d8_03 trig v(inn) val=0.5 rise=1936 targ v(tn8) val=0.5 rise=1936",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_04",
+      "spice": ".meas tran d8_04 trig v(inn) val=0.5 rise=1937 targ v(tn8) val=0.5 rise=1937",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_05",
+      "spice": ".meas tran d8_05 trig v(inn) val=0.5 rise=1938 targ v(tn8) val=0.5 rise=1938",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_06",
+      "spice": ".meas tran d8_06 trig v(inn) val=0.5 rise=1939 targ v(tn8) val=0.5 rise=1939",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_07",
+      "spice": ".meas tran d8_07 trig v(inn) val=0.5 rise=1940 targ v(tn8) val=0.5 rise=1940",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_08",
+      "spice": ".meas tran d8_08 trig v(inn) val=0.5 rise=1941 targ v(tn8) val=0.5 rise=1941",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_09",
+      "spice": ".meas tran d8_09 trig v(inn) val=0.5 rise=1942 targ v(tn8) val=0.5 rise=1942",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_10",
+      "spice": ".meas tran d8_10 trig v(inn) val=0.5 rise=1943 targ v(tn8) val=0.5 rise=1943",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_11",
+      "spice": ".meas tran d8_11 trig v(inn) val=0.5 rise=1944 targ v(tn8) val=0.5 rise=1944",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_12",
+      "spice": ".meas tran d8_12 trig v(inn) val=0.5 rise=1945 targ v(tn8) val=0.5 rise=1945",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_13",
+      "spice": ".meas tran d8_13 trig v(inn) val=0.5 rise=1946 targ v(tn8) val=0.5 rise=1946",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_14",
+      "spice": ".meas tran d8_14 trig v(inn) val=0.5 rise=1947 targ v(tn8) val=0.5 rise=1947",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_15",
+      "spice": ".meas tran d8_15 trig v(inn) val=0.5 rise=1948 targ v(tn8) val=0.5 rise=1948",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_16",
+      "spice": ".meas tran d8_16 trig v(inn) val=0.5 rise=1949 targ v(tn8) val=0.5 rise=1949",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_17",
+      "spice": ".meas tran d8_17 trig v(inn) val=0.5 rise=1950 targ v(tn8) val=0.5 rise=1950",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_18",
+      "spice": ".meas tran d8_18 trig v(inn) val=0.5 rise=1951 targ v(tn8) val=0.5 rise=1951",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_19",
+      "spice": ".meas tran d8_19 trig v(inn) val=0.5 rise=1952 targ v(tn8) val=0.5 rise=1952",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_20",
+      "spice": ".meas tran d8_20 trig v(inn) val=0.5 rise=1953 targ v(tn8) val=0.5 rise=1953",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_21",
+      "spice": ".meas tran d8_21 trig v(inn) val=0.5 rise=1954 targ v(tn8) val=0.5 rise=1954",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_22",
+      "spice": ".meas tran d8_22 trig v(inn) val=0.5 rise=1955 targ v(tn8) val=0.5 rise=1955",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_23",
+      "spice": ".meas tran d8_23 trig v(inn) val=0.5 rise=1956 targ v(tn8) val=0.5 rise=1956",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_24",
+      "spice": ".meas tran d8_24 trig v(inn) val=0.5 rise=1957 targ v(tn8) val=0.5 rise=1957",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_25",
+      "spice": ".meas tran d8_25 trig v(inn) val=0.5 rise=1958 targ v(tn8) val=0.5 rise=1958",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_26",
+      "spice": ".meas tran d8_26 trig v(inn) val=0.5 rise=1959 targ v(tn8) val=0.5 rise=1959",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_27",
+      "spice": ".meas tran d8_27 trig v(inn) val=0.5 rise=1960 targ v(tn8) val=0.5 rise=1960",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_28",
+      "spice": ".meas tran d8_28 trig v(inn) val=0.5 rise=1961 targ v(tn8) val=0.5 rise=1961",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_29",
+      "spice": ".meas tran d8_29 trig v(inn) val=0.5 rise=1962 targ v(tn8) val=0.5 rise=1962",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_30",
+      "spice": ".meas tran d8_30 trig v(inn) val=0.5 rise=1963 targ v(tn8) val=0.5 rise=1963",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_31",
+      "spice": ".meas tran d8_31 trig v(inn) val=0.5 rise=1964 targ v(tn8) val=0.5 rise=1964",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_32",
+      "spice": ".meas tran d8_32 trig v(inn) val=0.5 rise=1965 targ v(tn8) val=0.5 rise=1965",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_33",
+      "spice": ".meas tran d8_33 trig v(inn) val=0.5 rise=1966 targ v(tn8) val=0.5 rise=1966",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_34",
+      "spice": ".meas tran d8_34 trig v(inn) val=0.5 rise=1967 targ v(tn8) val=0.5 rise=1967",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_35",
+      "spice": ".meas tran d8_35 trig v(inn) val=0.5 rise=1968 targ v(tn8) val=0.5 rise=1968",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_36",
+      "spice": ".meas tran d8_36 trig v(inn) val=0.5 rise=1969 targ v(tn8) val=0.5 rise=1969",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_37",
+      "spice": ".meas tran d8_37 trig v(inn) val=0.5 rise=1970 targ v(tn8) val=0.5 rise=1970",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_38",
+      "spice": ".meas tran d8_38 trig v(inn) val=0.5 rise=1971 targ v(tn8) val=0.5 rise=1971",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_39",
+      "spice": ".meas tran d8_39 trig v(inn) val=0.5 rise=1972 targ v(tn8) val=0.5 rise=1972",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_40",
+      "spice": ".meas tran d8_40 trig v(inn) val=0.5 rise=1973 targ v(tn8) val=0.5 rise=1973",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_41",
+      "spice": ".meas tran d8_41 trig v(inn) val=0.5 rise=1974 targ v(tn8) val=0.5 rise=1974",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_42",
+      "spice": ".meas tran d8_42 trig v(inn) val=0.5 rise=1975 targ v(tn8) val=0.5 rise=1975",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_43",
+      "spice": ".meas tran d8_43 trig v(inn) val=0.5 rise=1976 targ v(tn8) val=0.5 rise=1976",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_44",
+      "spice": ".meas tran d8_44 trig v(inn) val=0.5 rise=1977 targ v(tn8) val=0.5 rise=1977",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_45",
+      "spice": ".meas tran d8_45 trig v(inn) val=0.5 rise=1978 targ v(tn8) val=0.5 rise=1978",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_46",
+      "spice": ".meas tran d8_46 trig v(inn) val=0.5 rise=1979 targ v(tn8) val=0.5 rise=1979",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_47",
+      "spice": ".meas tran d8_47 trig v(inn) val=0.5 rise=1980 targ v(tn8) val=0.5 rise=1980",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_48",
+      "spice": ".meas tran d8_48 trig v(inn) val=0.5 rise=1981 targ v(tn8) val=0.5 rise=1981",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_49",
+      "spice": ".meas tran d8_49 trig v(inn) val=0.5 rise=1982 targ v(tn8) val=0.5 rise=1982",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_50",
+      "spice": ".meas tran d8_50 trig v(inn) val=0.5 rise=1983 targ v(tn8) val=0.5 rise=1983",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_51",
+      "spice": ".meas tran d8_51 trig v(inn) val=0.5 rise=1984 targ v(tn8) val=0.5 rise=1984",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_52",
+      "spice": ".meas tran d8_52 trig v(inn) val=0.5 rise=1985 targ v(tn8) val=0.5 rise=1985",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_53",
+      "spice": ".meas tran d8_53 trig v(inn) val=0.5 rise=1986 targ v(tn8) val=0.5 rise=1986",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_54",
+      "spice": ".meas tran d8_54 trig v(inn) val=0.5 rise=1987 targ v(tn8) val=0.5 rise=1987",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_55",
+      "spice": ".meas tran d8_55 trig v(inn) val=0.5 rise=1988 targ v(tn8) val=0.5 rise=1988",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_56",
+      "spice": ".meas tran d8_56 trig v(inn) val=0.5 rise=1989 targ v(tn8) val=0.5 rise=1989",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_57",
+      "spice": ".meas tran d8_57 trig v(inn) val=0.5 rise=1990 targ v(tn8) val=0.5 rise=1990",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_58",
+      "spice": ".meas tran d8_58 trig v(inn) val=0.5 rise=1991 targ v(tn8) val=0.5 rise=1991",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_59",
+      "spice": ".meas tran d8_59 trig v(inn) val=0.5 rise=1992 targ v(tn8) val=0.5 rise=1992",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_60",
+      "spice": ".meas tran d8_60 trig v(inn) val=0.5 rise=1993 targ v(tn8) val=0.5 rise=1993",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_61",
+      "spice": ".meas tran d8_61 trig v(inn) val=0.5 rise=1994 targ v(tn8) val=0.5 rise=1994",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_62",
+      "spice": ".meas tran d8_62 trig v(inn) val=0.5 rise=1995 targ v(tn8) val=0.5 rise=1995",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_63",
+      "spice": ".meas tran d8_63 trig v(inn) val=0.5 rise=1996 targ v(tn8) val=0.5 rise=1996",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "d8_64",
+      "spice": ".meas tran d8_64 trig v(inn) val=0.5 rise=1997 targ v(tn8) val=0.5 rise=1997",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_01",
+      "spice": ".meas tran c_01 param='abs(d8_01-1e-09)'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_02",
+      "spice": ".meas tran c_02 param='max(c_01,abs(d8_02-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_03",
+      "spice": ".meas tran c_03 param='max(c_02,abs(d8_03-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_04",
+      "spice": ".meas tran c_04 param='max(c_03,abs(d8_04-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_05",
+      "spice": ".meas tran c_05 param='max(c_04,abs(d8_05-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_06",
+      "spice": ".meas tran c_06 param='max(c_05,abs(d8_06-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_07",
+      "spice": ".meas tran c_07 param='max(c_06,abs(d8_07-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_08",
+      "spice": ".meas tran c_08 param='max(c_07,abs(d8_08-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_09",
+      "spice": ".meas tran c_09 param='max(c_08,abs(d8_09-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_10",
+      "spice": ".meas tran c_10 param='max(c_09,abs(d8_10-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_11",
+      "spice": ".meas tran c_11 param='max(c_10,abs(d8_11-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_12",
+      "spice": ".meas tran c_12 param='max(c_11,abs(d8_12-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_13",
+      "spice": ".meas tran c_13 param='max(c_12,abs(d8_13-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_14",
+      "spice": ".meas tran c_14 param='max(c_13,abs(d8_14-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_15",
+      "spice": ".meas tran c_15 param='max(c_14,abs(d8_15-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_16",
+      "spice": ".meas tran c_16 param='max(c_15,abs(d8_16-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_17",
+      "spice": ".meas tran c_17 param='max(c_16,abs(d8_17-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_18",
+      "spice": ".meas tran c_18 param='max(c_17,abs(d8_18-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_19",
+      "spice": ".meas tran c_19 param='max(c_18,abs(d8_19-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_20",
+      "spice": ".meas tran c_20 param='max(c_19,abs(d8_20-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_21",
+      "spice": ".meas tran c_21 param='max(c_20,abs(d8_21-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_22",
+      "spice": ".meas tran c_22 param='max(c_21,abs(d8_22-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_23",
+      "spice": ".meas tran c_23 param='max(c_22,abs(d8_23-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_24",
+      "spice": ".meas tran c_24 param='max(c_23,abs(d8_24-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_25",
+      "spice": ".meas tran c_25 param='max(c_24,abs(d8_25-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_26",
+      "spice": ".meas tran c_26 param='max(c_25,abs(d8_26-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_27",
+      "spice": ".meas tran c_27 param='max(c_26,abs(d8_27-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_28",
+      "spice": ".meas tran c_28 param='max(c_27,abs(d8_28-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_29",
+      "spice": ".meas tran c_29 param='max(c_28,abs(d8_29-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_30",
+      "spice": ".meas tran c_30 param='max(c_29,abs(d8_30-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_31",
+      "spice": ".meas tran c_31 param='max(c_30,abs(d8_31-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_32",
+      "spice": ".meas tran c_32 param='max(c_31,abs(d8_32-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_33",
+      "spice": ".meas tran c_33 param='max(c_32,abs(d8_33-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_34",
+      "spice": ".meas tran c_34 param='max(c_33,abs(d8_34-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_35",
+      "spice": ".meas tran c_35 param='max(c_34,abs(d8_35-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_36",
+      "spice": ".meas tran c_36 param='max(c_35,abs(d8_36-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_37",
+      "spice": ".meas tran c_37 param='max(c_36,abs(d8_37-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_38",
+      "spice": ".meas tran c_38 param='max(c_37,abs(d8_38-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_39",
+      "spice": ".meas tran c_39 param='max(c_38,abs(d8_39-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_40",
+      "spice": ".meas tran c_40 param='max(c_39,abs(d8_40-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_41",
+      "spice": ".meas tran c_41 param='max(c_40,abs(d8_41-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_42",
+      "spice": ".meas tran c_42 param='max(c_41,abs(d8_42-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_43",
+      "spice": ".meas tran c_43 param='max(c_42,abs(d8_43-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_44",
+      "spice": ".meas tran c_44 param='max(c_43,abs(d8_44-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_45",
+      "spice": ".meas tran c_45 param='max(c_44,abs(d8_45-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_46",
+      "spice": ".meas tran c_46 param='max(c_45,abs(d8_46-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_47",
+      "spice": ".meas tran c_47 param='max(c_46,abs(d8_47-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_48",
+      "spice": ".meas tran c_48 param='max(c_47,abs(d8_48-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_49",
+      "spice": ".meas tran c_49 param='max(c_48,abs(d8_49-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_50",
+      "spice": ".meas tran c_50 param='max(c_49,abs(d8_50-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_51",
+      "spice": ".meas tran c_51 param='max(c_50,abs(d8_51-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_52",
+      "spice": ".meas tran c_52 param='max(c_51,abs(d8_52-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_53",
+      "spice": ".meas tran c_53 param='max(c_52,abs(d8_53-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_54",
+      "spice": ".meas tran c_54 param='max(c_53,abs(d8_54-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_55",
+      "spice": ".meas tran c_55 param='max(c_54,abs(d8_55-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_56",
+      "spice": ".meas tran c_56 param='max(c_55,abs(d8_56-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_57",
+      "spice": ".meas tran c_57 param='max(c_56,abs(d8_57-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_58",
+      "spice": ".meas tran c_58 param='max(c_57,abs(d8_58-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_59",
+      "spice": ".meas tran c_59 param='max(c_58,abs(d8_59-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_60",
+      "spice": ".meas tran c_60 param='max(c_59,abs(d8_60-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_61",
+      "spice": ".meas tran c_61 param='max(c_60,abs(d8_61-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_62",
+      "spice": ".meas tran c_62 param='max(c_61,abs(d8_62-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_63",
+      "spice": ".meas tran c_63 param='max(c_62,abs(d8_63-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "c_64",
+      "spice": ".meas tran c_64 param='max(c_63,abs(d8_64-1e-09))'",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "perr",
+      "spice": ".meas tran perr param='c_64/1e-09'",
+      "unit": "",
+      "optional": true,
+      "limits": {
+        "max": 0.02
+      }
+    },
+    {
+      "name": "vcmax",
+      "spice": ".meas tran vcmax max v(vc) from=1.933e-06 to=1.997e-06",
+      "unit": "V"
+    },
+    {
+      "name": "vcmin",
+      "spice": ".meas tran vcmin min v(vc) from=1.933e-06 to=1.997e-06",
+      "unit": "V"
+    },
+    {
+      "name": "vcpp",
+      "spice": ".meas tran vcpp param='vcmax-vcmin'",
+      "unit": "V",
+      "limits": {
+        "max": 0.005
+      }
+    },
+    {
+      "name": "rail_hi",
+      "spice": ".meas tran rail_hi min v(vrh) from=1.933e-06 to=1.997e-06",
+      "unit": "V",
+      "limits": {
+        "min": 0.05
+      }
+    },
+    {
+      "name": "rail_lo",
+      "spice": ".meas tran rail_lo min v(vc) from=1.933e-06 to=1.997e-06",
+      "unit": "V",
+      "limits": {
+        "min": 0.05
+      }
+    },
+    {
+      "name": "lock_end",
+      "spice": ".meas tran lock_end find v(lockn) at=1.997e-06",
+      "unit": ""
+    },
+    {
+      "name": "te_16",
+      "spice": ".meas tran te_16 when v(inn)=0.5 rise=16",
+      "unit": "s"
+    },
+    {
+      "name": "ds_16",
+      "spice": ".meas tran ds_16 trig v(inn) val=0.5 rise=16 targ v(tn8) val=0.5 rise=16",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_16",
+      "spice": ".meas tran ls_16 find v(lockn) when v(inn)=0.5 rise=16",
+      "unit": ""
+    },
+    {
+      "name": "te_32",
+      "spice": ".meas tran te_32 when v(inn)=0.5 rise=32",
+      "unit": "s"
+    },
+    {
+      "name": "ds_32",
+      "spice": ".meas tran ds_32 trig v(inn) val=0.5 rise=32 targ v(tn8) val=0.5 rise=32",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_32",
+      "spice": ".meas tran ls_32 find v(lockn) when v(inn)=0.5 rise=32",
+      "unit": ""
+    },
+    {
+      "name": "te_48",
+      "spice": ".meas tran te_48 when v(inn)=0.5 rise=48",
+      "unit": "s"
+    },
+    {
+      "name": "ds_48",
+      "spice": ".meas tran ds_48 trig v(inn) val=0.5 rise=48 targ v(tn8) val=0.5 rise=48",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_48",
+      "spice": ".meas tran ls_48 find v(lockn) when v(inn)=0.5 rise=48",
+      "unit": ""
+    },
+    {
+      "name": "te_64",
+      "spice": ".meas tran te_64 when v(inn)=0.5 rise=64",
+      "unit": "s"
+    },
+    {
+      "name": "ds_64",
+      "spice": ".meas tran ds_64 trig v(inn) val=0.5 rise=64 targ v(tn8) val=0.5 rise=64",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_64",
+      "spice": ".meas tran ls_64 find v(lockn) when v(inn)=0.5 rise=64",
+      "unit": ""
+    },
+    {
+      "name": "te_80",
+      "spice": ".meas tran te_80 when v(inn)=0.5 rise=80",
+      "unit": "s"
+    },
+    {
+      "name": "ds_80",
+      "spice": ".meas tran ds_80 trig v(inn) val=0.5 rise=80 targ v(tn8) val=0.5 rise=80",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_80",
+      "spice": ".meas tran ls_80 find v(lockn) when v(inn)=0.5 rise=80",
+      "unit": ""
+    },
+    {
+      "name": "te_96",
+      "spice": ".meas tran te_96 when v(inn)=0.5 rise=96",
+      "unit": "s"
+    },
+    {
+      "name": "ds_96",
+      "spice": ".meas tran ds_96 trig v(inn) val=0.5 rise=96 targ v(tn8) val=0.5 rise=96",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_96",
+      "spice": ".meas tran ls_96 find v(lockn) when v(inn)=0.5 rise=96",
+      "unit": ""
+    },
+    {
+      "name": "te_112",
+      "spice": ".meas tran te_112 when v(inn)=0.5 rise=112",
+      "unit": "s"
+    },
+    {
+      "name": "ds_112",
+      "spice": ".meas tran ds_112 trig v(inn) val=0.5 rise=112 targ v(tn8) val=0.5 rise=112",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_112",
+      "spice": ".meas tran ls_112 find v(lockn) when v(inn)=0.5 rise=112",
+      "unit": ""
+    },
+    {
+      "name": "te_128",
+      "spice": ".meas tran te_128 when v(inn)=0.5 rise=128",
+      "unit": "s"
+    },
+    {
+      "name": "ds_128",
+      "spice": ".meas tran ds_128 trig v(inn) val=0.5 rise=128 targ v(tn8) val=0.5 rise=128",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_128",
+      "spice": ".meas tran ls_128 find v(lockn) when v(inn)=0.5 rise=128",
+      "unit": ""
+    },
+    {
+      "name": "te_144",
+      "spice": ".meas tran te_144 when v(inn)=0.5 rise=144",
+      "unit": "s"
+    },
+    {
+      "name": "ds_144",
+      "spice": ".meas tran ds_144 trig v(inn) val=0.5 rise=144 targ v(tn8) val=0.5 rise=144",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_144",
+      "spice": ".meas tran ls_144 find v(lockn) when v(inn)=0.5 rise=144",
+      "unit": ""
+    },
+    {
+      "name": "te_160",
+      "spice": ".meas tran te_160 when v(inn)=0.5 rise=160",
+      "unit": "s"
+    },
+    {
+      "name": "ds_160",
+      "spice": ".meas tran ds_160 trig v(inn) val=0.5 rise=160 targ v(tn8) val=0.5 rise=160",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_160",
+      "spice": ".meas tran ls_160 find v(lockn) when v(inn)=0.5 rise=160",
+      "unit": ""
+    },
+    {
+      "name": "te_176",
+      "spice": ".meas tran te_176 when v(inn)=0.5 rise=176",
+      "unit": "s"
+    },
+    {
+      "name": "ds_176",
+      "spice": ".meas tran ds_176 trig v(inn) val=0.5 rise=176 targ v(tn8) val=0.5 rise=176",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_176",
+      "spice": ".meas tran ls_176 find v(lockn) when v(inn)=0.5 rise=176",
+      "unit": ""
+    },
+    {
+      "name": "te_192",
+      "spice": ".meas tran te_192 when v(inn)=0.5 rise=192",
+      "unit": "s"
+    },
+    {
+      "name": "ds_192",
+      "spice": ".meas tran ds_192 trig v(inn) val=0.5 rise=192 targ v(tn8) val=0.5 rise=192",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_192",
+      "spice": ".meas tran ls_192 find v(lockn) when v(inn)=0.5 rise=192",
+      "unit": ""
+    },
+    {
+      "name": "te_208",
+      "spice": ".meas tran te_208 when v(inn)=0.5 rise=208",
+      "unit": "s"
+    },
+    {
+      "name": "ds_208",
+      "spice": ".meas tran ds_208 trig v(inn) val=0.5 rise=208 targ v(tn8) val=0.5 rise=208",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_208",
+      "spice": ".meas tran ls_208 find v(lockn) when v(inn)=0.5 rise=208",
+      "unit": ""
+    },
+    {
+      "name": "te_224",
+      "spice": ".meas tran te_224 when v(inn)=0.5 rise=224",
+      "unit": "s"
+    },
+    {
+      "name": "ds_224",
+      "spice": ".meas tran ds_224 trig v(inn) val=0.5 rise=224 targ v(tn8) val=0.5 rise=224",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_224",
+      "spice": ".meas tran ls_224 find v(lockn) when v(inn)=0.5 rise=224",
+      "unit": ""
+    },
+    {
+      "name": "te_240",
+      "spice": ".meas tran te_240 when v(inn)=0.5 rise=240",
+      "unit": "s"
+    },
+    {
+      "name": "ds_240",
+      "spice": ".meas tran ds_240 trig v(inn) val=0.5 rise=240 targ v(tn8) val=0.5 rise=240",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_240",
+      "spice": ".meas tran ls_240 find v(lockn) when v(inn)=0.5 rise=240",
+      "unit": ""
+    },
+    {
+      "name": "te_256",
+      "spice": ".meas tran te_256 when v(inn)=0.5 rise=256",
+      "unit": "s"
+    },
+    {
+      "name": "ds_256",
+      "spice": ".meas tran ds_256 trig v(inn) val=0.5 rise=256 targ v(tn8) val=0.5 rise=256",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_256",
+      "spice": ".meas tran ls_256 find v(lockn) when v(inn)=0.5 rise=256",
+      "unit": ""
+    },
+    {
+      "name": "te_272",
+      "spice": ".meas tran te_272 when v(inn)=0.5 rise=272",
+      "unit": "s"
+    },
+    {
+      "name": "ds_272",
+      "spice": ".meas tran ds_272 trig v(inn) val=0.5 rise=272 targ v(tn8) val=0.5 rise=272",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_272",
+      "spice": ".meas tran ls_272 find v(lockn) when v(inn)=0.5 rise=272",
+      "unit": ""
+    },
+    {
+      "name": "te_288",
+      "spice": ".meas tran te_288 when v(inn)=0.5 rise=288",
+      "unit": "s"
+    },
+    {
+      "name": "ds_288",
+      "spice": ".meas tran ds_288 trig v(inn) val=0.5 rise=288 targ v(tn8) val=0.5 rise=288",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_288",
+      "spice": ".meas tran ls_288 find v(lockn) when v(inn)=0.5 rise=288",
+      "unit": ""
+    },
+    {
+      "name": "te_304",
+      "spice": ".meas tran te_304 when v(inn)=0.5 rise=304",
+      "unit": "s"
+    },
+    {
+      "name": "ds_304",
+      "spice": ".meas tran ds_304 trig v(inn) val=0.5 rise=304 targ v(tn8) val=0.5 rise=304",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_304",
+      "spice": ".meas tran ls_304 find v(lockn) when v(inn)=0.5 rise=304",
+      "unit": ""
+    },
+    {
+      "name": "te_320",
+      "spice": ".meas tran te_320 when v(inn)=0.5 rise=320",
+      "unit": "s"
+    },
+    {
+      "name": "ds_320",
+      "spice": ".meas tran ds_320 trig v(inn) val=0.5 rise=320 targ v(tn8) val=0.5 rise=320",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_320",
+      "spice": ".meas tran ls_320 find v(lockn) when v(inn)=0.5 rise=320",
+      "unit": ""
+    },
+    {
+      "name": "te_336",
+      "spice": ".meas tran te_336 when v(inn)=0.5 rise=336",
+      "unit": "s"
+    },
+    {
+      "name": "ds_336",
+      "spice": ".meas tran ds_336 trig v(inn) val=0.5 rise=336 targ v(tn8) val=0.5 rise=336",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_336",
+      "spice": ".meas tran ls_336 find v(lockn) when v(inn)=0.5 rise=336",
+      "unit": ""
+    },
+    {
+      "name": "te_352",
+      "spice": ".meas tran te_352 when v(inn)=0.5 rise=352",
+      "unit": "s"
+    },
+    {
+      "name": "ds_352",
+      "spice": ".meas tran ds_352 trig v(inn) val=0.5 rise=352 targ v(tn8) val=0.5 rise=352",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_352",
+      "spice": ".meas tran ls_352 find v(lockn) when v(inn)=0.5 rise=352",
+      "unit": ""
+    },
+    {
+      "name": "te_368",
+      "spice": ".meas tran te_368 when v(inn)=0.5 rise=368",
+      "unit": "s"
+    },
+    {
+      "name": "ds_368",
+      "spice": ".meas tran ds_368 trig v(inn) val=0.5 rise=368 targ v(tn8) val=0.5 rise=368",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_368",
+      "spice": ".meas tran ls_368 find v(lockn) when v(inn)=0.5 rise=368",
+      "unit": ""
+    },
+    {
+      "name": "te_384",
+      "spice": ".meas tran te_384 when v(inn)=0.5 rise=384",
+      "unit": "s"
+    },
+    {
+      "name": "ds_384",
+      "spice": ".meas tran ds_384 trig v(inn) val=0.5 rise=384 targ v(tn8) val=0.5 rise=384",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_384",
+      "spice": ".meas tran ls_384 find v(lockn) when v(inn)=0.5 rise=384",
+      "unit": ""
+    },
+    {
+      "name": "te_400",
+      "spice": ".meas tran te_400 when v(inn)=0.5 rise=400",
+      "unit": "s"
+    },
+    {
+      "name": "ds_400",
+      "spice": ".meas tran ds_400 trig v(inn) val=0.5 rise=400 targ v(tn8) val=0.5 rise=400",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_400",
+      "spice": ".meas tran ls_400 find v(lockn) when v(inn)=0.5 rise=400",
+      "unit": ""
+    },
+    {
+      "name": "te_416",
+      "spice": ".meas tran te_416 when v(inn)=0.5 rise=416",
+      "unit": "s"
+    },
+    {
+      "name": "ds_416",
+      "spice": ".meas tran ds_416 trig v(inn) val=0.5 rise=416 targ v(tn8) val=0.5 rise=416",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_416",
+      "spice": ".meas tran ls_416 find v(lockn) when v(inn)=0.5 rise=416",
+      "unit": ""
+    },
+    {
+      "name": "te_432",
+      "spice": ".meas tran te_432 when v(inn)=0.5 rise=432",
+      "unit": "s"
+    },
+    {
+      "name": "ds_432",
+      "spice": ".meas tran ds_432 trig v(inn) val=0.5 rise=432 targ v(tn8) val=0.5 rise=432",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_432",
+      "spice": ".meas tran ls_432 find v(lockn) when v(inn)=0.5 rise=432",
+      "unit": ""
+    },
+    {
+      "name": "te_448",
+      "spice": ".meas tran te_448 when v(inn)=0.5 rise=448",
+      "unit": "s"
+    },
+    {
+      "name": "ds_448",
+      "spice": ".meas tran ds_448 trig v(inn) val=0.5 rise=448 targ v(tn8) val=0.5 rise=448",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_448",
+      "spice": ".meas tran ls_448 find v(lockn) when v(inn)=0.5 rise=448",
+      "unit": ""
+    },
+    {
+      "name": "te_464",
+      "spice": ".meas tran te_464 when v(inn)=0.5 rise=464",
+      "unit": "s"
+    },
+    {
+      "name": "ds_464",
+      "spice": ".meas tran ds_464 trig v(inn) val=0.5 rise=464 targ v(tn8) val=0.5 rise=464",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_464",
+      "spice": ".meas tran ls_464 find v(lockn) when v(inn)=0.5 rise=464",
+      "unit": ""
+    },
+    {
+      "name": "te_480",
+      "spice": ".meas tran te_480 when v(inn)=0.5 rise=480",
+      "unit": "s"
+    },
+    {
+      "name": "ds_480",
+      "spice": ".meas tran ds_480 trig v(inn) val=0.5 rise=480 targ v(tn8) val=0.5 rise=480",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_480",
+      "spice": ".meas tran ls_480 find v(lockn) when v(inn)=0.5 rise=480",
+      "unit": ""
+    },
+    {
+      "name": "te_496",
+      "spice": ".meas tran te_496 when v(inn)=0.5 rise=496",
+      "unit": "s"
+    },
+    {
+      "name": "ds_496",
+      "spice": ".meas tran ds_496 trig v(inn) val=0.5 rise=496 targ v(tn8) val=0.5 rise=496",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_496",
+      "spice": ".meas tran ls_496 find v(lockn) when v(inn)=0.5 rise=496",
+      "unit": ""
+    },
+    {
+      "name": "te_512",
+      "spice": ".meas tran te_512 when v(inn)=0.5 rise=512",
+      "unit": "s"
+    },
+    {
+      "name": "ds_512",
+      "spice": ".meas tran ds_512 trig v(inn) val=0.5 rise=512 targ v(tn8) val=0.5 rise=512",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_512",
+      "spice": ".meas tran ls_512 find v(lockn) when v(inn)=0.5 rise=512",
+      "unit": ""
+    },
+    {
+      "name": "te_528",
+      "spice": ".meas tran te_528 when v(inn)=0.5 rise=528",
+      "unit": "s"
+    },
+    {
+      "name": "ds_528",
+      "spice": ".meas tran ds_528 trig v(inn) val=0.5 rise=528 targ v(tn8) val=0.5 rise=528",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_528",
+      "spice": ".meas tran ls_528 find v(lockn) when v(inn)=0.5 rise=528",
+      "unit": ""
+    },
+    {
+      "name": "te_544",
+      "spice": ".meas tran te_544 when v(inn)=0.5 rise=544",
+      "unit": "s"
+    },
+    {
+      "name": "ds_544",
+      "spice": ".meas tran ds_544 trig v(inn) val=0.5 rise=544 targ v(tn8) val=0.5 rise=544",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_544",
+      "spice": ".meas tran ls_544 find v(lockn) when v(inn)=0.5 rise=544",
+      "unit": ""
+    },
+    {
+      "name": "te_560",
+      "spice": ".meas tran te_560 when v(inn)=0.5 rise=560",
+      "unit": "s"
+    },
+    {
+      "name": "ds_560",
+      "spice": ".meas tran ds_560 trig v(inn) val=0.5 rise=560 targ v(tn8) val=0.5 rise=560",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_560",
+      "spice": ".meas tran ls_560 find v(lockn) when v(inn)=0.5 rise=560",
+      "unit": ""
+    },
+    {
+      "name": "te_576",
+      "spice": ".meas tran te_576 when v(inn)=0.5 rise=576",
+      "unit": "s"
+    },
+    {
+      "name": "ds_576",
+      "spice": ".meas tran ds_576 trig v(inn) val=0.5 rise=576 targ v(tn8) val=0.5 rise=576",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_576",
+      "spice": ".meas tran ls_576 find v(lockn) when v(inn)=0.5 rise=576",
+      "unit": ""
+    },
+    {
+      "name": "te_592",
+      "spice": ".meas tran te_592 when v(inn)=0.5 rise=592",
+      "unit": "s"
+    },
+    {
+      "name": "ds_592",
+      "spice": ".meas tran ds_592 trig v(inn) val=0.5 rise=592 targ v(tn8) val=0.5 rise=592",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_592",
+      "spice": ".meas tran ls_592 find v(lockn) when v(inn)=0.5 rise=592",
+      "unit": ""
+    },
+    {
+      "name": "te_608",
+      "spice": ".meas tran te_608 when v(inn)=0.5 rise=608",
+      "unit": "s"
+    },
+    {
+      "name": "ds_608",
+      "spice": ".meas tran ds_608 trig v(inn) val=0.5 rise=608 targ v(tn8) val=0.5 rise=608",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_608",
+      "spice": ".meas tran ls_608 find v(lockn) when v(inn)=0.5 rise=608",
+      "unit": ""
+    },
+    {
+      "name": "te_624",
+      "spice": ".meas tran te_624 when v(inn)=0.5 rise=624",
+      "unit": "s"
+    },
+    {
+      "name": "ds_624",
+      "spice": ".meas tran ds_624 trig v(inn) val=0.5 rise=624 targ v(tn8) val=0.5 rise=624",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_624",
+      "spice": ".meas tran ls_624 find v(lockn) when v(inn)=0.5 rise=624",
+      "unit": ""
+    },
+    {
+      "name": "te_640",
+      "spice": ".meas tran te_640 when v(inn)=0.5 rise=640",
+      "unit": "s"
+    },
+    {
+      "name": "ds_640",
+      "spice": ".meas tran ds_640 trig v(inn) val=0.5 rise=640 targ v(tn8) val=0.5 rise=640",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_640",
+      "spice": ".meas tran ls_640 find v(lockn) when v(inn)=0.5 rise=640",
+      "unit": ""
+    },
+    {
+      "name": "te_656",
+      "spice": ".meas tran te_656 when v(inn)=0.5 rise=656",
+      "unit": "s"
+    },
+    {
+      "name": "ds_656",
+      "spice": ".meas tran ds_656 trig v(inn) val=0.5 rise=656 targ v(tn8) val=0.5 rise=656",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_656",
+      "spice": ".meas tran ls_656 find v(lockn) when v(inn)=0.5 rise=656",
+      "unit": ""
+    },
+    {
+      "name": "te_672",
+      "spice": ".meas tran te_672 when v(inn)=0.5 rise=672",
+      "unit": "s"
+    },
+    {
+      "name": "ds_672",
+      "spice": ".meas tran ds_672 trig v(inn) val=0.5 rise=672 targ v(tn8) val=0.5 rise=672",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_672",
+      "spice": ".meas tran ls_672 find v(lockn) when v(inn)=0.5 rise=672",
+      "unit": ""
+    },
+    {
+      "name": "te_688",
+      "spice": ".meas tran te_688 when v(inn)=0.5 rise=688",
+      "unit": "s"
+    },
+    {
+      "name": "ds_688",
+      "spice": ".meas tran ds_688 trig v(inn) val=0.5 rise=688 targ v(tn8) val=0.5 rise=688",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_688",
+      "spice": ".meas tran ls_688 find v(lockn) when v(inn)=0.5 rise=688",
+      "unit": ""
+    },
+    {
+      "name": "te_704",
+      "spice": ".meas tran te_704 when v(inn)=0.5 rise=704",
+      "unit": "s"
+    },
+    {
+      "name": "ds_704",
+      "spice": ".meas tran ds_704 trig v(inn) val=0.5 rise=704 targ v(tn8) val=0.5 rise=704",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_704",
+      "spice": ".meas tran ls_704 find v(lockn) when v(inn)=0.5 rise=704",
+      "unit": ""
+    },
+    {
+      "name": "te_720",
+      "spice": ".meas tran te_720 when v(inn)=0.5 rise=720",
+      "unit": "s"
+    },
+    {
+      "name": "ds_720",
+      "spice": ".meas tran ds_720 trig v(inn) val=0.5 rise=720 targ v(tn8) val=0.5 rise=720",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_720",
+      "spice": ".meas tran ls_720 find v(lockn) when v(inn)=0.5 rise=720",
+      "unit": ""
+    },
+    {
+      "name": "te_736",
+      "spice": ".meas tran te_736 when v(inn)=0.5 rise=736",
+      "unit": "s"
+    },
+    {
+      "name": "ds_736",
+      "spice": ".meas tran ds_736 trig v(inn) val=0.5 rise=736 targ v(tn8) val=0.5 rise=736",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_736",
+      "spice": ".meas tran ls_736 find v(lockn) when v(inn)=0.5 rise=736",
+      "unit": ""
+    },
+    {
+      "name": "te_752",
+      "spice": ".meas tran te_752 when v(inn)=0.5 rise=752",
+      "unit": "s"
+    },
+    {
+      "name": "ds_752",
+      "spice": ".meas tran ds_752 trig v(inn) val=0.5 rise=752 targ v(tn8) val=0.5 rise=752",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_752",
+      "spice": ".meas tran ls_752 find v(lockn) when v(inn)=0.5 rise=752",
+      "unit": ""
+    },
+    {
+      "name": "te_768",
+      "spice": ".meas tran te_768 when v(inn)=0.5 rise=768",
+      "unit": "s"
+    },
+    {
+      "name": "ds_768",
+      "spice": ".meas tran ds_768 trig v(inn) val=0.5 rise=768 targ v(tn8) val=0.5 rise=768",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_768",
+      "spice": ".meas tran ls_768 find v(lockn) when v(inn)=0.5 rise=768",
+      "unit": ""
+    },
+    {
+      "name": "te_784",
+      "spice": ".meas tran te_784 when v(inn)=0.5 rise=784",
+      "unit": "s"
+    },
+    {
+      "name": "ds_784",
+      "spice": ".meas tran ds_784 trig v(inn) val=0.5 rise=784 targ v(tn8) val=0.5 rise=784",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_784",
+      "spice": ".meas tran ls_784 find v(lockn) when v(inn)=0.5 rise=784",
+      "unit": ""
+    },
+    {
+      "name": "te_800",
+      "spice": ".meas tran te_800 when v(inn)=0.5 rise=800",
+      "unit": "s"
+    },
+    {
+      "name": "ds_800",
+      "spice": ".meas tran ds_800 trig v(inn) val=0.5 rise=800 targ v(tn8) val=0.5 rise=800",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_800",
+      "spice": ".meas tran ls_800 find v(lockn) when v(inn)=0.5 rise=800",
+      "unit": ""
+    },
+    {
+      "name": "te_816",
+      "spice": ".meas tran te_816 when v(inn)=0.5 rise=816",
+      "unit": "s"
+    },
+    {
+      "name": "ds_816",
+      "spice": ".meas tran ds_816 trig v(inn) val=0.5 rise=816 targ v(tn8) val=0.5 rise=816",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_816",
+      "spice": ".meas tran ls_816 find v(lockn) when v(inn)=0.5 rise=816",
+      "unit": ""
+    },
+    {
+      "name": "te_832",
+      "spice": ".meas tran te_832 when v(inn)=0.5 rise=832",
+      "unit": "s"
+    },
+    {
+      "name": "ds_832",
+      "spice": ".meas tran ds_832 trig v(inn) val=0.5 rise=832 targ v(tn8) val=0.5 rise=832",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_832",
+      "spice": ".meas tran ls_832 find v(lockn) when v(inn)=0.5 rise=832",
+      "unit": ""
+    },
+    {
+      "name": "te_848",
+      "spice": ".meas tran te_848 when v(inn)=0.5 rise=848",
+      "unit": "s"
+    },
+    {
+      "name": "ds_848",
+      "spice": ".meas tran ds_848 trig v(inn) val=0.5 rise=848 targ v(tn8) val=0.5 rise=848",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_848",
+      "spice": ".meas tran ls_848 find v(lockn) when v(inn)=0.5 rise=848",
+      "unit": ""
+    },
+    {
+      "name": "te_864",
+      "spice": ".meas tran te_864 when v(inn)=0.5 rise=864",
+      "unit": "s"
+    },
+    {
+      "name": "ds_864",
+      "spice": ".meas tran ds_864 trig v(inn) val=0.5 rise=864 targ v(tn8) val=0.5 rise=864",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_864",
+      "spice": ".meas tran ls_864 find v(lockn) when v(inn)=0.5 rise=864",
+      "unit": ""
+    },
+    {
+      "name": "te_880",
+      "spice": ".meas tran te_880 when v(inn)=0.5 rise=880",
+      "unit": "s"
+    },
+    {
+      "name": "ds_880",
+      "spice": ".meas tran ds_880 trig v(inn) val=0.5 rise=880 targ v(tn8) val=0.5 rise=880",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_880",
+      "spice": ".meas tran ls_880 find v(lockn) when v(inn)=0.5 rise=880",
+      "unit": ""
+    },
+    {
+      "name": "te_896",
+      "spice": ".meas tran te_896 when v(inn)=0.5 rise=896",
+      "unit": "s"
+    },
+    {
+      "name": "ds_896",
+      "spice": ".meas tran ds_896 trig v(inn) val=0.5 rise=896 targ v(tn8) val=0.5 rise=896",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_896",
+      "spice": ".meas tran ls_896 find v(lockn) when v(inn)=0.5 rise=896",
+      "unit": ""
+    },
+    {
+      "name": "te_912",
+      "spice": ".meas tran te_912 when v(inn)=0.5 rise=912",
+      "unit": "s"
+    },
+    {
+      "name": "ds_912",
+      "spice": ".meas tran ds_912 trig v(inn) val=0.5 rise=912 targ v(tn8) val=0.5 rise=912",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_912",
+      "spice": ".meas tran ls_912 find v(lockn) when v(inn)=0.5 rise=912",
+      "unit": ""
+    },
+    {
+      "name": "te_928",
+      "spice": ".meas tran te_928 when v(inn)=0.5 rise=928",
+      "unit": "s"
+    },
+    {
+      "name": "ds_928",
+      "spice": ".meas tran ds_928 trig v(inn) val=0.5 rise=928 targ v(tn8) val=0.5 rise=928",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_928",
+      "spice": ".meas tran ls_928 find v(lockn) when v(inn)=0.5 rise=928",
+      "unit": ""
+    },
+    {
+      "name": "te_944",
+      "spice": ".meas tran te_944 when v(inn)=0.5 rise=944",
+      "unit": "s"
+    },
+    {
+      "name": "ds_944",
+      "spice": ".meas tran ds_944 trig v(inn) val=0.5 rise=944 targ v(tn8) val=0.5 rise=944",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_944",
+      "spice": ".meas tran ls_944 find v(lockn) when v(inn)=0.5 rise=944",
+      "unit": ""
+    },
+    {
+      "name": "te_960",
+      "spice": ".meas tran te_960 when v(inn)=0.5 rise=960",
+      "unit": "s"
+    },
+    {
+      "name": "ds_960",
+      "spice": ".meas tran ds_960 trig v(inn) val=0.5 rise=960 targ v(tn8) val=0.5 rise=960",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_960",
+      "spice": ".meas tran ls_960 find v(lockn) when v(inn)=0.5 rise=960",
+      "unit": ""
+    },
+    {
+      "name": "te_976",
+      "spice": ".meas tran te_976 when v(inn)=0.5 rise=976",
+      "unit": "s"
+    },
+    {
+      "name": "ds_976",
+      "spice": ".meas tran ds_976 trig v(inn) val=0.5 rise=976 targ v(tn8) val=0.5 rise=976",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_976",
+      "spice": ".meas tran ls_976 find v(lockn) when v(inn)=0.5 rise=976",
+      "unit": ""
+    },
+    {
+      "name": "te_992",
+      "spice": ".meas tran te_992 when v(inn)=0.5 rise=992",
+      "unit": "s"
+    },
+    {
+      "name": "ds_992",
+      "spice": ".meas tran ds_992 trig v(inn) val=0.5 rise=992 targ v(tn8) val=0.5 rise=992",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_992",
+      "spice": ".meas tran ls_992 find v(lockn) when v(inn)=0.5 rise=992",
+      "unit": ""
+    },
+    {
+      "name": "te_1008",
+      "spice": ".meas tran te_1008 when v(inn)=0.5 rise=1008",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1008",
+      "spice": ".meas tran ds_1008 trig v(inn) val=0.5 rise=1008 targ v(tn8) val=0.5 rise=1008",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1008",
+      "spice": ".meas tran ls_1008 find v(lockn) when v(inn)=0.5 rise=1008",
+      "unit": ""
+    },
+    {
+      "name": "te_1024",
+      "spice": ".meas tran te_1024 when v(inn)=0.5 rise=1024",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1024",
+      "spice": ".meas tran ds_1024 trig v(inn) val=0.5 rise=1024 targ v(tn8) val=0.5 rise=1024",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1024",
+      "spice": ".meas tran ls_1024 find v(lockn) when v(inn)=0.5 rise=1024",
+      "unit": ""
+    },
+    {
+      "name": "te_1040",
+      "spice": ".meas tran te_1040 when v(inn)=0.5 rise=1040",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1040",
+      "spice": ".meas tran ds_1040 trig v(inn) val=0.5 rise=1040 targ v(tn8) val=0.5 rise=1040",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1040",
+      "spice": ".meas tran ls_1040 find v(lockn) when v(inn)=0.5 rise=1040",
+      "unit": ""
+    },
+    {
+      "name": "te_1056",
+      "spice": ".meas tran te_1056 when v(inn)=0.5 rise=1056",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1056",
+      "spice": ".meas tran ds_1056 trig v(inn) val=0.5 rise=1056 targ v(tn8) val=0.5 rise=1056",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1056",
+      "spice": ".meas tran ls_1056 find v(lockn) when v(inn)=0.5 rise=1056",
+      "unit": ""
+    },
+    {
+      "name": "te_1072",
+      "spice": ".meas tran te_1072 when v(inn)=0.5 rise=1072",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1072",
+      "spice": ".meas tran ds_1072 trig v(inn) val=0.5 rise=1072 targ v(tn8) val=0.5 rise=1072",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1072",
+      "spice": ".meas tran ls_1072 find v(lockn) when v(inn)=0.5 rise=1072",
+      "unit": ""
+    },
+    {
+      "name": "te_1088",
+      "spice": ".meas tran te_1088 when v(inn)=0.5 rise=1088",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1088",
+      "spice": ".meas tran ds_1088 trig v(inn) val=0.5 rise=1088 targ v(tn8) val=0.5 rise=1088",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1088",
+      "spice": ".meas tran ls_1088 find v(lockn) when v(inn)=0.5 rise=1088",
+      "unit": ""
+    },
+    {
+      "name": "te_1104",
+      "spice": ".meas tran te_1104 when v(inn)=0.5 rise=1104",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1104",
+      "spice": ".meas tran ds_1104 trig v(inn) val=0.5 rise=1104 targ v(tn8) val=0.5 rise=1104",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1104",
+      "spice": ".meas tran ls_1104 find v(lockn) when v(inn)=0.5 rise=1104",
+      "unit": ""
+    },
+    {
+      "name": "te_1120",
+      "spice": ".meas tran te_1120 when v(inn)=0.5 rise=1120",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1120",
+      "spice": ".meas tran ds_1120 trig v(inn) val=0.5 rise=1120 targ v(tn8) val=0.5 rise=1120",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1120",
+      "spice": ".meas tran ls_1120 find v(lockn) when v(inn)=0.5 rise=1120",
+      "unit": ""
+    },
+    {
+      "name": "te_1136",
+      "spice": ".meas tran te_1136 when v(inn)=0.5 rise=1136",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1136",
+      "spice": ".meas tran ds_1136 trig v(inn) val=0.5 rise=1136 targ v(tn8) val=0.5 rise=1136",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1136",
+      "spice": ".meas tran ls_1136 find v(lockn) when v(inn)=0.5 rise=1136",
+      "unit": ""
+    },
+    {
+      "name": "te_1152",
+      "spice": ".meas tran te_1152 when v(inn)=0.5 rise=1152",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1152",
+      "spice": ".meas tran ds_1152 trig v(inn) val=0.5 rise=1152 targ v(tn8) val=0.5 rise=1152",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1152",
+      "spice": ".meas tran ls_1152 find v(lockn) when v(inn)=0.5 rise=1152",
+      "unit": ""
+    },
+    {
+      "name": "te_1168",
+      "spice": ".meas tran te_1168 when v(inn)=0.5 rise=1168",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1168",
+      "spice": ".meas tran ds_1168 trig v(inn) val=0.5 rise=1168 targ v(tn8) val=0.5 rise=1168",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1168",
+      "spice": ".meas tran ls_1168 find v(lockn) when v(inn)=0.5 rise=1168",
+      "unit": ""
+    },
+    {
+      "name": "te_1184",
+      "spice": ".meas tran te_1184 when v(inn)=0.5 rise=1184",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1184",
+      "spice": ".meas tran ds_1184 trig v(inn) val=0.5 rise=1184 targ v(tn8) val=0.5 rise=1184",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1184",
+      "spice": ".meas tran ls_1184 find v(lockn) when v(inn)=0.5 rise=1184",
+      "unit": ""
+    },
+    {
+      "name": "te_1200",
+      "spice": ".meas tran te_1200 when v(inn)=0.5 rise=1200",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1200",
+      "spice": ".meas tran ds_1200 trig v(inn) val=0.5 rise=1200 targ v(tn8) val=0.5 rise=1200",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1200",
+      "spice": ".meas tran ls_1200 find v(lockn) when v(inn)=0.5 rise=1200",
+      "unit": ""
+    },
+    {
+      "name": "te_1216",
+      "spice": ".meas tran te_1216 when v(inn)=0.5 rise=1216",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1216",
+      "spice": ".meas tran ds_1216 trig v(inn) val=0.5 rise=1216 targ v(tn8) val=0.5 rise=1216",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1216",
+      "spice": ".meas tran ls_1216 find v(lockn) when v(inn)=0.5 rise=1216",
+      "unit": ""
+    },
+    {
+      "name": "te_1232",
+      "spice": ".meas tran te_1232 when v(inn)=0.5 rise=1232",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1232",
+      "spice": ".meas tran ds_1232 trig v(inn) val=0.5 rise=1232 targ v(tn8) val=0.5 rise=1232",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1232",
+      "spice": ".meas tran ls_1232 find v(lockn) when v(inn)=0.5 rise=1232",
+      "unit": ""
+    },
+    {
+      "name": "te_1248",
+      "spice": ".meas tran te_1248 when v(inn)=0.5 rise=1248",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1248",
+      "spice": ".meas tran ds_1248 trig v(inn) val=0.5 rise=1248 targ v(tn8) val=0.5 rise=1248",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1248",
+      "spice": ".meas tran ls_1248 find v(lockn) when v(inn)=0.5 rise=1248",
+      "unit": ""
+    },
+    {
+      "name": "te_1264",
+      "spice": ".meas tran te_1264 when v(inn)=0.5 rise=1264",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1264",
+      "spice": ".meas tran ds_1264 trig v(inn) val=0.5 rise=1264 targ v(tn8) val=0.5 rise=1264",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1264",
+      "spice": ".meas tran ls_1264 find v(lockn) when v(inn)=0.5 rise=1264",
+      "unit": ""
+    },
+    {
+      "name": "te_1280",
+      "spice": ".meas tran te_1280 when v(inn)=0.5 rise=1280",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1280",
+      "spice": ".meas tran ds_1280 trig v(inn) val=0.5 rise=1280 targ v(tn8) val=0.5 rise=1280",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1280",
+      "spice": ".meas tran ls_1280 find v(lockn) when v(inn)=0.5 rise=1280",
+      "unit": ""
+    },
+    {
+      "name": "te_1296",
+      "spice": ".meas tran te_1296 when v(inn)=0.5 rise=1296",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1296",
+      "spice": ".meas tran ds_1296 trig v(inn) val=0.5 rise=1296 targ v(tn8) val=0.5 rise=1296",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1296",
+      "spice": ".meas tran ls_1296 find v(lockn) when v(inn)=0.5 rise=1296",
+      "unit": ""
+    },
+    {
+      "name": "te_1312",
+      "spice": ".meas tran te_1312 when v(inn)=0.5 rise=1312",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1312",
+      "spice": ".meas tran ds_1312 trig v(inn) val=0.5 rise=1312 targ v(tn8) val=0.5 rise=1312",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1312",
+      "spice": ".meas tran ls_1312 find v(lockn) when v(inn)=0.5 rise=1312",
+      "unit": ""
+    },
+    {
+      "name": "te_1328",
+      "spice": ".meas tran te_1328 when v(inn)=0.5 rise=1328",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1328",
+      "spice": ".meas tran ds_1328 trig v(inn) val=0.5 rise=1328 targ v(tn8) val=0.5 rise=1328",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1328",
+      "spice": ".meas tran ls_1328 find v(lockn) when v(inn)=0.5 rise=1328",
+      "unit": ""
+    },
+    {
+      "name": "te_1344",
+      "spice": ".meas tran te_1344 when v(inn)=0.5 rise=1344",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1344",
+      "spice": ".meas tran ds_1344 trig v(inn) val=0.5 rise=1344 targ v(tn8) val=0.5 rise=1344",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1344",
+      "spice": ".meas tran ls_1344 find v(lockn) when v(inn)=0.5 rise=1344",
+      "unit": ""
+    },
+    {
+      "name": "te_1360",
+      "spice": ".meas tran te_1360 when v(inn)=0.5 rise=1360",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1360",
+      "spice": ".meas tran ds_1360 trig v(inn) val=0.5 rise=1360 targ v(tn8) val=0.5 rise=1360",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1360",
+      "spice": ".meas tran ls_1360 find v(lockn) when v(inn)=0.5 rise=1360",
+      "unit": ""
+    },
+    {
+      "name": "te_1376",
+      "spice": ".meas tran te_1376 when v(inn)=0.5 rise=1376",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1376",
+      "spice": ".meas tran ds_1376 trig v(inn) val=0.5 rise=1376 targ v(tn8) val=0.5 rise=1376",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1376",
+      "spice": ".meas tran ls_1376 find v(lockn) when v(inn)=0.5 rise=1376",
+      "unit": ""
+    },
+    {
+      "name": "te_1392",
+      "spice": ".meas tran te_1392 when v(inn)=0.5 rise=1392",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1392",
+      "spice": ".meas tran ds_1392 trig v(inn) val=0.5 rise=1392 targ v(tn8) val=0.5 rise=1392",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1392",
+      "spice": ".meas tran ls_1392 find v(lockn) when v(inn)=0.5 rise=1392",
+      "unit": ""
+    },
+    {
+      "name": "te_1408",
+      "spice": ".meas tran te_1408 when v(inn)=0.5 rise=1408",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1408",
+      "spice": ".meas tran ds_1408 trig v(inn) val=0.5 rise=1408 targ v(tn8) val=0.5 rise=1408",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1408",
+      "spice": ".meas tran ls_1408 find v(lockn) when v(inn)=0.5 rise=1408",
+      "unit": ""
+    },
+    {
+      "name": "te_1424",
+      "spice": ".meas tran te_1424 when v(inn)=0.5 rise=1424",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1424",
+      "spice": ".meas tran ds_1424 trig v(inn) val=0.5 rise=1424 targ v(tn8) val=0.5 rise=1424",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1424",
+      "spice": ".meas tran ls_1424 find v(lockn) when v(inn)=0.5 rise=1424",
+      "unit": ""
+    },
+    {
+      "name": "te_1440",
+      "spice": ".meas tran te_1440 when v(inn)=0.5 rise=1440",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1440",
+      "spice": ".meas tran ds_1440 trig v(inn) val=0.5 rise=1440 targ v(tn8) val=0.5 rise=1440",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1440",
+      "spice": ".meas tran ls_1440 find v(lockn) when v(inn)=0.5 rise=1440",
+      "unit": ""
+    },
+    {
+      "name": "te_1456",
+      "spice": ".meas tran te_1456 when v(inn)=0.5 rise=1456",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1456",
+      "spice": ".meas tran ds_1456 trig v(inn) val=0.5 rise=1456 targ v(tn8) val=0.5 rise=1456",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1456",
+      "spice": ".meas tran ls_1456 find v(lockn) when v(inn)=0.5 rise=1456",
+      "unit": ""
+    },
+    {
+      "name": "te_1472",
+      "spice": ".meas tran te_1472 when v(inn)=0.5 rise=1472",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1472",
+      "spice": ".meas tran ds_1472 trig v(inn) val=0.5 rise=1472 targ v(tn8) val=0.5 rise=1472",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1472",
+      "spice": ".meas tran ls_1472 find v(lockn) when v(inn)=0.5 rise=1472",
+      "unit": ""
+    },
+    {
+      "name": "te_1488",
+      "spice": ".meas tran te_1488 when v(inn)=0.5 rise=1488",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1488",
+      "spice": ".meas tran ds_1488 trig v(inn) val=0.5 rise=1488 targ v(tn8) val=0.5 rise=1488",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1488",
+      "spice": ".meas tran ls_1488 find v(lockn) when v(inn)=0.5 rise=1488",
+      "unit": ""
+    },
+    {
+      "name": "te_1504",
+      "spice": ".meas tran te_1504 when v(inn)=0.5 rise=1504",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1504",
+      "spice": ".meas tran ds_1504 trig v(inn) val=0.5 rise=1504 targ v(tn8) val=0.5 rise=1504",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1504",
+      "spice": ".meas tran ls_1504 find v(lockn) when v(inn)=0.5 rise=1504",
+      "unit": ""
+    },
+    {
+      "name": "te_1520",
+      "spice": ".meas tran te_1520 when v(inn)=0.5 rise=1520",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1520",
+      "spice": ".meas tran ds_1520 trig v(inn) val=0.5 rise=1520 targ v(tn8) val=0.5 rise=1520",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1520",
+      "spice": ".meas tran ls_1520 find v(lockn) when v(inn)=0.5 rise=1520",
+      "unit": ""
+    },
+    {
+      "name": "te_1536",
+      "spice": ".meas tran te_1536 when v(inn)=0.5 rise=1536",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1536",
+      "spice": ".meas tran ds_1536 trig v(inn) val=0.5 rise=1536 targ v(tn8) val=0.5 rise=1536",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1536",
+      "spice": ".meas tran ls_1536 find v(lockn) when v(inn)=0.5 rise=1536",
+      "unit": ""
+    },
+    {
+      "name": "te_1552",
+      "spice": ".meas tran te_1552 when v(inn)=0.5 rise=1552",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1552",
+      "spice": ".meas tran ds_1552 trig v(inn) val=0.5 rise=1552 targ v(tn8) val=0.5 rise=1552",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1552",
+      "spice": ".meas tran ls_1552 find v(lockn) when v(inn)=0.5 rise=1552",
+      "unit": ""
+    },
+    {
+      "name": "te_1568",
+      "spice": ".meas tran te_1568 when v(inn)=0.5 rise=1568",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1568",
+      "spice": ".meas tran ds_1568 trig v(inn) val=0.5 rise=1568 targ v(tn8) val=0.5 rise=1568",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1568",
+      "spice": ".meas tran ls_1568 find v(lockn) when v(inn)=0.5 rise=1568",
+      "unit": ""
+    },
+    {
+      "name": "te_1584",
+      "spice": ".meas tran te_1584 when v(inn)=0.5 rise=1584",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1584",
+      "spice": ".meas tran ds_1584 trig v(inn) val=0.5 rise=1584 targ v(tn8) val=0.5 rise=1584",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1584",
+      "spice": ".meas tran ls_1584 find v(lockn) when v(inn)=0.5 rise=1584",
+      "unit": ""
+    },
+    {
+      "name": "te_1600",
+      "spice": ".meas tran te_1600 when v(inn)=0.5 rise=1600",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1600",
+      "spice": ".meas tran ds_1600 trig v(inn) val=0.5 rise=1600 targ v(tn8) val=0.5 rise=1600",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1600",
+      "spice": ".meas tran ls_1600 find v(lockn) when v(inn)=0.5 rise=1600",
+      "unit": ""
+    },
+    {
+      "name": "te_1616",
+      "spice": ".meas tran te_1616 when v(inn)=0.5 rise=1616",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1616",
+      "spice": ".meas tran ds_1616 trig v(inn) val=0.5 rise=1616 targ v(tn8) val=0.5 rise=1616",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1616",
+      "spice": ".meas tran ls_1616 find v(lockn) when v(inn)=0.5 rise=1616",
+      "unit": ""
+    },
+    {
+      "name": "te_1632",
+      "spice": ".meas tran te_1632 when v(inn)=0.5 rise=1632",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1632",
+      "spice": ".meas tran ds_1632 trig v(inn) val=0.5 rise=1632 targ v(tn8) val=0.5 rise=1632",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1632",
+      "spice": ".meas tran ls_1632 find v(lockn) when v(inn)=0.5 rise=1632",
+      "unit": ""
+    },
+    {
+      "name": "te_1648",
+      "spice": ".meas tran te_1648 when v(inn)=0.5 rise=1648",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1648",
+      "spice": ".meas tran ds_1648 trig v(inn) val=0.5 rise=1648 targ v(tn8) val=0.5 rise=1648",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1648",
+      "spice": ".meas tran ls_1648 find v(lockn) when v(inn)=0.5 rise=1648",
+      "unit": ""
+    },
+    {
+      "name": "te_1664",
+      "spice": ".meas tran te_1664 when v(inn)=0.5 rise=1664",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1664",
+      "spice": ".meas tran ds_1664 trig v(inn) val=0.5 rise=1664 targ v(tn8) val=0.5 rise=1664",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1664",
+      "spice": ".meas tran ls_1664 find v(lockn) when v(inn)=0.5 rise=1664",
+      "unit": ""
+    },
+    {
+      "name": "te_1680",
+      "spice": ".meas tran te_1680 when v(inn)=0.5 rise=1680",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1680",
+      "spice": ".meas tran ds_1680 trig v(inn) val=0.5 rise=1680 targ v(tn8) val=0.5 rise=1680",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1680",
+      "spice": ".meas tran ls_1680 find v(lockn) when v(inn)=0.5 rise=1680",
+      "unit": ""
+    },
+    {
+      "name": "te_1696",
+      "spice": ".meas tran te_1696 when v(inn)=0.5 rise=1696",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1696",
+      "spice": ".meas tran ds_1696 trig v(inn) val=0.5 rise=1696 targ v(tn8) val=0.5 rise=1696",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1696",
+      "spice": ".meas tran ls_1696 find v(lockn) when v(inn)=0.5 rise=1696",
+      "unit": ""
+    },
+    {
+      "name": "te_1712",
+      "spice": ".meas tran te_1712 when v(inn)=0.5 rise=1712",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1712",
+      "spice": ".meas tran ds_1712 trig v(inn) val=0.5 rise=1712 targ v(tn8) val=0.5 rise=1712",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1712",
+      "spice": ".meas tran ls_1712 find v(lockn) when v(inn)=0.5 rise=1712",
+      "unit": ""
+    },
+    {
+      "name": "te_1728",
+      "spice": ".meas tran te_1728 when v(inn)=0.5 rise=1728",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1728",
+      "spice": ".meas tran ds_1728 trig v(inn) val=0.5 rise=1728 targ v(tn8) val=0.5 rise=1728",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1728",
+      "spice": ".meas tran ls_1728 find v(lockn) when v(inn)=0.5 rise=1728",
+      "unit": ""
+    },
+    {
+      "name": "te_1744",
+      "spice": ".meas tran te_1744 when v(inn)=0.5 rise=1744",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1744",
+      "spice": ".meas tran ds_1744 trig v(inn) val=0.5 rise=1744 targ v(tn8) val=0.5 rise=1744",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1744",
+      "spice": ".meas tran ls_1744 find v(lockn) when v(inn)=0.5 rise=1744",
+      "unit": ""
+    },
+    {
+      "name": "te_1760",
+      "spice": ".meas tran te_1760 when v(inn)=0.5 rise=1760",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1760",
+      "spice": ".meas tran ds_1760 trig v(inn) val=0.5 rise=1760 targ v(tn8) val=0.5 rise=1760",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1760",
+      "spice": ".meas tran ls_1760 find v(lockn) when v(inn)=0.5 rise=1760",
+      "unit": ""
+    },
+    {
+      "name": "te_1776",
+      "spice": ".meas tran te_1776 when v(inn)=0.5 rise=1776",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1776",
+      "spice": ".meas tran ds_1776 trig v(inn) val=0.5 rise=1776 targ v(tn8) val=0.5 rise=1776",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1776",
+      "spice": ".meas tran ls_1776 find v(lockn) when v(inn)=0.5 rise=1776",
+      "unit": ""
+    },
+    {
+      "name": "te_1792",
+      "spice": ".meas tran te_1792 when v(inn)=0.5 rise=1792",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1792",
+      "spice": ".meas tran ds_1792 trig v(inn) val=0.5 rise=1792 targ v(tn8) val=0.5 rise=1792",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1792",
+      "spice": ".meas tran ls_1792 find v(lockn) when v(inn)=0.5 rise=1792",
+      "unit": ""
+    },
+    {
+      "name": "te_1808",
+      "spice": ".meas tran te_1808 when v(inn)=0.5 rise=1808",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1808",
+      "spice": ".meas tran ds_1808 trig v(inn) val=0.5 rise=1808 targ v(tn8) val=0.5 rise=1808",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1808",
+      "spice": ".meas tran ls_1808 find v(lockn) when v(inn)=0.5 rise=1808",
+      "unit": ""
+    },
+    {
+      "name": "te_1824",
+      "spice": ".meas tran te_1824 when v(inn)=0.5 rise=1824",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1824",
+      "spice": ".meas tran ds_1824 trig v(inn) val=0.5 rise=1824 targ v(tn8) val=0.5 rise=1824",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1824",
+      "spice": ".meas tran ls_1824 find v(lockn) when v(inn)=0.5 rise=1824",
+      "unit": ""
+    },
+    {
+      "name": "te_1840",
+      "spice": ".meas tran te_1840 when v(inn)=0.5 rise=1840",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1840",
+      "spice": ".meas tran ds_1840 trig v(inn) val=0.5 rise=1840 targ v(tn8) val=0.5 rise=1840",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1840",
+      "spice": ".meas tran ls_1840 find v(lockn) when v(inn)=0.5 rise=1840",
+      "unit": ""
+    },
+    {
+      "name": "te_1856",
+      "spice": ".meas tran te_1856 when v(inn)=0.5 rise=1856",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1856",
+      "spice": ".meas tran ds_1856 trig v(inn) val=0.5 rise=1856 targ v(tn8) val=0.5 rise=1856",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1856",
+      "spice": ".meas tran ls_1856 find v(lockn) when v(inn)=0.5 rise=1856",
+      "unit": ""
+    },
+    {
+      "name": "te_1872",
+      "spice": ".meas tran te_1872 when v(inn)=0.5 rise=1872",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1872",
+      "spice": ".meas tran ds_1872 trig v(inn) val=0.5 rise=1872 targ v(tn8) val=0.5 rise=1872",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1872",
+      "spice": ".meas tran ls_1872 find v(lockn) when v(inn)=0.5 rise=1872",
+      "unit": ""
+    },
+    {
+      "name": "te_1888",
+      "spice": ".meas tran te_1888 when v(inn)=0.5 rise=1888",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1888",
+      "spice": ".meas tran ds_1888 trig v(inn) val=0.5 rise=1888 targ v(tn8) val=0.5 rise=1888",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1888",
+      "spice": ".meas tran ls_1888 find v(lockn) when v(inn)=0.5 rise=1888",
+      "unit": ""
+    },
+    {
+      "name": "te_1904",
+      "spice": ".meas tran te_1904 when v(inn)=0.5 rise=1904",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1904",
+      "spice": ".meas tran ds_1904 trig v(inn) val=0.5 rise=1904 targ v(tn8) val=0.5 rise=1904",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1904",
+      "spice": ".meas tran ls_1904 find v(lockn) when v(inn)=0.5 rise=1904",
+      "unit": ""
+    },
+    {
+      "name": "te_1920",
+      "spice": ".meas tran te_1920 when v(inn)=0.5 rise=1920",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1920",
+      "spice": ".meas tran ds_1920 trig v(inn) val=0.5 rise=1920 targ v(tn8) val=0.5 rise=1920",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1920",
+      "spice": ".meas tran ls_1920 find v(lockn) when v(inn)=0.5 rise=1920",
+      "unit": ""
+    },
+    {
+      "name": "te_1936",
+      "spice": ".meas tran te_1936 when v(inn)=0.5 rise=1936",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1936",
+      "spice": ".meas tran ds_1936 trig v(inn) val=0.5 rise=1936 targ v(tn8) val=0.5 rise=1936",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1936",
+      "spice": ".meas tran ls_1936 find v(lockn) when v(inn)=0.5 rise=1936",
+      "unit": ""
+    },
+    {
+      "name": "te_1952",
+      "spice": ".meas tran te_1952 when v(inn)=0.5 rise=1952",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1952",
+      "spice": ".meas tran ds_1952 trig v(inn) val=0.5 rise=1952 targ v(tn8) val=0.5 rise=1952",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1952",
+      "spice": ".meas tran ls_1952 find v(lockn) when v(inn)=0.5 rise=1952",
+      "unit": ""
+    },
+    {
+      "name": "te_1968",
+      "spice": ".meas tran te_1968 when v(inn)=0.5 rise=1968",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1968",
+      "spice": ".meas tran ds_1968 trig v(inn) val=0.5 rise=1968 targ v(tn8) val=0.5 rise=1968",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1968",
+      "spice": ".meas tran ls_1968 find v(lockn) when v(inn)=0.5 rise=1968",
+      "unit": ""
+    },
+    {
+      "name": "te_1984",
+      "spice": ".meas tran te_1984 when v(inn)=0.5 rise=1984",
+      "unit": "s"
+    },
+    {
+      "name": "ds_1984",
+      "spice": ".meas tran ds_1984 trig v(inn) val=0.5 rise=1984 targ v(tn8) val=0.5 rise=1984",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "ls_1984",
+      "spice": ".meas tran ls_1984 find v(lockn) when v(inn)=0.5 rise=1984",
+      "unit": ""
+    },
+    {
+      "name": "ic_seen",
+      "spice": ".meas tran ic_seen find v(icseen) at=50p",
+      "unit": ""
+    },
+    {
+      "name": "vton_seen",
+      "spice": ".meas tran vton_seen find v(ton) at=50p",
+      "unit": ""
+    },
+    {
+      "name": "vtdis_seen",
+      "spice": ".meas tran vtdis_seen find v(tdis) at=50p",
+      "unit": ""
+    },
+    {
+      "name": "vtre_seen",
+      "spice": ".meas tran vtre_seen find v(tre) at=50p",
+      "unit": ""
+    },
+    {
+      "name": "vtclk_seen",
+      "spice": ".meas tran vtclk_seen find v(tclk) at=50p",
+      "unit": ""
+    },
+    {
+      "name": "tclk_edge",
+      "spice": ".meas tran tclk_edge when v(inn)=0.5 rise=1",
+      "unit": "s"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 3000
+  },
+  "batch": {
+    "job_ceiling_check": "split"
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_tt",
+          "sections": [
+            "mos_tt",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2,
+          "vic": -1.0,
+          "vton": 200.0,
+          "vtdis": 100000,
+          "vtre": 100000,
+          "vtclk": -1.0
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08,
+          "vic": -1.0,
+          "vton": 200.0,
+          "vtdis": 100000,
+          "vtre": 100000,
+          "vtclk": -1.0
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ff",
+          "sections": [
+            "mos_ff",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 1.32,
+          "vic": -1.0,
+          "vton": 200.0,
+          "vtdis": 100000,
+          "vtre": 100000,
+          "vtclk": -1.0
+        }
+      }
+    ]
+  }
+}

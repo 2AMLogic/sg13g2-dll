@@ -8,5 +8,8 @@
   "freq_scales": [
     1.0
   ],
-  "start_states": "all"
+  "start_states": "all",
+  "reduced_states": [
+    "s5b_enable_while_running"
+  ]
 }
