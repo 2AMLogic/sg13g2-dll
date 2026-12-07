@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 1,
-  "summary": "T1 item 1 (Design sources): 78/78 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 1 (Design sources): 82/82 attestation checks passed (klt signoff --attest)",
   "source": "manifests/item-1-design-sources.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 78,
-    "passed_count": 78,
+    "check_count": 82,
+    "passed_count": 82,
     "checks": [
       {
         "check": "present",
@@ -109,6 +109,20 @@
         "path": "design/delay_line.sym",
         "passed": true,
         "content_hash": "sha256:34a89f1cf26ea47396ce1791f0c6d7c1b816c906e1816e7ca77b63883ea16a78"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/dffr_fast.sch",
+        "passed": true,
+        "content_hash": "sha256:8834d0d9af090c110f3302bb8bdb1ed40a793d75abfab47a16d4b476b55ca79a"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/dffr_fast.sym",
+        "passed": true,
+        "content_hash": "sha256:390324dfef9b51586c7d35b5aa48bbb1692b25ac2e4b4828676263a7e0bd4816"
       },
       {
         "check": "present",
@@ -267,6 +281,20 @@
       {
         "check": "present",
         "role": "source",
+        "path": "design/nand3x_lv.sch",
+        "passed": true,
+        "content_hash": "sha256:1a793268cc95f0ef18b777f136048d4d9a9b1c53c5465d4553e6f99324aefd21"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/nand3x_lv.sym",
+        "passed": true,
+        "content_hash": "sha256:332fbbe62411612222d9204a76a0689a41051fc0ccbce9b3e3b48ab0369d1c33"
+      },
+      {
+        "check": "present",
+        "role": "source",
         "path": "design/pfd.sch",
         "passed": true,
         "content_hash": "sha256:8f94a4c80790d2ca30720e116c78b5a8224ecc05a60abd6c5544150109a5dc0f"
@@ -381,7 +409,7 @@
         "role": "source",
         "path": "design/tools/cells.py",
         "passed": true,
-        "content_hash": "sha256:36b542dd467237becbf2f607832bfcb4b010fc62245aad0f8d7a8493ff2c5c9a"
+        "content_hash": "sha256:bd55d30fe87bb703afd6305efb94fc0500b35b1254a09b23432280568fdf14ff"
       },
       {
         "check": "present",
@@ -409,7 +437,7 @@
         "role": "source",
         "path": "design/win_det.sch",
         "passed": true,
-        "content_hash": "sha256:3ed4fa905b29e18263306e8221b65e15baf006fbbe4e8912fb50361769d02eb7"
+        "content_hash": "sha256:c583dfc84c766110fe6035e19be480dc74bfa2e4eec76bf05a2f8eee5ebbb19b"
       },
       {
         "check": "present",
@@ -451,7 +479,7 @@
         "role": "derived",
         "path": "design/netlist/dll_top.spice",
         "passed": true,
-        "content_hash": "sha256:21b15ab7f263664ab04c35428793ce488d81fe5e1493c09af718219375845b43"
+        "content_hash": "sha256:d3cca2c4f29a35366ec8beba43d7f8931cf1a5462c01d6e31ebaf223e172eb0a"
       },
       {
         "check": "present",
@@ -479,7 +507,7 @@
         "role": "derived",
         "path": "design/netlist/supervisor.spice",
         "passed": true,
-        "content_hash": "sha256:281ab16ce9c1c1d432221f3a423401d14bef63f03540a40dd0a3779c3a49d773"
+        "content_hash": "sha256:567be887ad74152b5b9991f6b93573106e341e03bed6110ba552b5f68613a884"
       },
       {
         "check": "present",
@@ -660,7 +688,7 @@
         "path": "manifests/item-1-design-sources.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:57206833e05e18e66c824ba1d221720b308bb39c5056de6ff6cb732c717b02bd"
+      "content_hash": "sha256:2df8ddc1fdbb21b426d3425b53045708dfd458c8eaa91ff43cdd3453542dc165"
     }
   }
 }
