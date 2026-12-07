@@ -31,12 +31,12 @@ json_from_stdout() {  # strip any uvx install notices before the first '{'
     python3 -c 'import sys; s=sys.stdin.read(); sys.stdout.write(s[s.index("{"):])'
 }
 
-mkdir -p layout/runs
-# Per-invocation summary: concurrent builds must never share or delete each
-# other's file, so allocate it with mktemp and remove only our own on exit.
-CURRENT=$(mktemp layout/runs/.current.XXXXXX)
+# Per-cell run-summary rows, kept in this process's memory: concurrent builds
+# never share or delete each other's summary, and a plain build writes
+# nothing under layout/runs/.
+SUMMARY=()
 SCRATCH=""
-cleanup() { rm -f "$CURRENT" ${SCRATCH:+"$SCRATCH"}; }
+cleanup() { rm -f ${SCRATCH:+"$SCRATCH"}; }
 trap 'cleanup' EXIT
 
 # publish_report <cell> <name> <expected-status> <cmd...>
@@ -107,7 +107,7 @@ for cell in $CELLS; do
     publish_report "$cell" lvs match "$KLT" lvs "layout/$cell/lvs_request.json" --format json
     lvs_status=$REPORT_STATUS
 
-    echo "$cell gds=$built drc=$drc_status lvs=$lvs_status" >> "$CURRENT"
+    SUMMARY+=("$cell gds=$built drc=$drc_status lvs=$lvs_status")
 done
 
 if [ "$record" = 1 ]; then
@@ -127,7 +127,7 @@ if [ "$record" = 1 ]; then
         echo "next to each GDS are this run's envelopes; the sha256 below binds"
         echo "them to the stream that produced them."
         echo
-        cat "$CURRENT"
+        printf '%s\n' "${SUMMARY[@]}"
     } > "$dir/record.md"
     echo "run record: $dir/record.md"
 fi
