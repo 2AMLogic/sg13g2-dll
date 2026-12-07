@@ -4,7 +4,7 @@ Spec rows 3, 4 and 5: output phases, adjacent-tap spacing and static phase error
 
 Simulated, never measured.
 
-For taps 0..8 the delay from input edge j to tap edge j is measured on the 64-cycle window and averaged (`s0`..`s8`). Row 4: each of the 8 adjacent spacings `sp0`..`sp7` (tap7 to the reference tap8 included) within T/8 +- tol*T (`sperr*`). Row 5: `sterr` = |s8 - T|/T <= tol. Row 3 is structural: the DUT descriptor lists tap0..tap7 as outputs and tap8 as the reference, checked in `sim/harness/tests/test_dllbench.py`. Every tap and LOCK drive 20 fF to VSS. This is the **schematic** result; the post-layout extracted result is the graded one for row 4 and is recorded separately (other T1 items). Monte Carlo is a separate recorded result and is not in this bench.
+For taps 0..8 the delay from input edge j to tap edge j is measured on the 64-cycle window and averaged (`s0`..`s8`). Row 4: each of the 8 adjacent spacings `sp0`..`sp7` (tap7 to the reference tap8 included) within T/8 +- tol*T (`sperr*`). Row 5: `sterr` = |s8 - T|/T <= tol. Row 3 is structural: the DUT descriptor lists tap0..tap7 as outputs and tap8 as the reference, checked in `sim/harness/tests/test_dllbench.py`, and for the item-1 netlist also against its bench wrapper and the export's own port list in `sim/harness/tests/test_dllbench_item1_dut.py`. Every tap and LOCK drive 20 fF to VSS. This is the **schematic** result; the post-layout extracted result is the graded one for row 4 and is recorded separately (other T1 items). Monte Carlo is a separate recorded result and is not in this bench.
 
 ## Cold start
 
