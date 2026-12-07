@@ -326,7 +326,7 @@ class AbsentFigureVerdict(unittest.TestCase):
     figures are all absent (vcpp and the rails still passing) must not let the limit rows read "all corners
     pass", nor exit 0: its predicate was never evaluated."""
 
-    def graded(self, bench, absent):
+    def graded(self, bench, absent, corner_ids=("x",)):
         out = build(self, bench, reduced=True)
         man = evidence.load(os.path.join(out, "manifest.json"))
         for req in man["requests"]:
@@ -339,9 +339,10 @@ class AbsentFigureVerdict(unittest.TestCase):
                 for k in list(v):
                     if k in absent or re.fullmatch(r"d\d_\d\d|c_\d\d|s\d|sp\d|ds_\d+", k):
                         del v[k]
-                corners.append({"corner_id": "x", "status": "pass", "process": "mos_tt",
-                                "supply_v": {"Vdd": 1.2, **st["ic"]}, "temperature_c": 27, "diagnostics": [],
-                                "measurements": [{"name": k, "value": x, "status": "pass"} for k, x in v.items()]})
+                for cid in corner_ids:
+                    corners.append({"corner_id": cid, "status": "pass", "process": "mos_tt",
+                                    "supply_v": {"Vdd": 1.2, **st["ic"]}, "temperature_c": 27, "diagnostics": [],
+                                    "measurements": [{"name": k, "value": x, "status": "pass"} for k, x in v.items()]})
             env = {"status": "pass", "passed": len(corners), "failed": 0, "errored": 0, "corner_count": len(corners),
                    "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": corners}
             with open(os.path.join(out, f"{req['tag']}.envelope.json"), "w", encoding="utf-8") as fh:
@@ -364,6 +365,18 @@ class AbsentFigureVerdict(unittest.TestCase):
         line = next(l for l in text.splitlines() if l.startswith("- rows 3, 4, 5 "))
         self.assertNotIn(": all corners pass", line)
         self.assertIn("limit was never evaluated", line)
+
+    def test_the_verdict_names_each_unevaluated_corner_by_its_corner_id(self):
+        ids = ("mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/27C",
+               "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/125C",
+               "mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/-40C")
+        rc, text = self.graded("false-lock", {"perr"}, ids)
+        self.assertNotEqual(rc, 0)
+        line = next(l for l in text.splitlines() if l.startswith("- rows 1, 2, 8 "))
+        self.assertEqual(line, "- rows 1, 2, 8 on this DUT: NOT all corners pass (3 corner(s) where a limit-bearing "
+                         "figure was absent, so its limit was never evaluated: "
+                         + "; ".join(f"f100/s5b_enable_while_running {cid}: perr absent" for cid in ids)
+                         + "; a result, not a harness fault)")
 
 
 class CornerTable(unittest.TestCase):
