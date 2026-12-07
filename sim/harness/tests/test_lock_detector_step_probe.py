@@ -1,0 +1,187 @@
+"""Simulator-free checks for the five-bias VCTRL step probe."""
+
+import importlib.util
+import io
+import json
+import shutil
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from copy import deepcopy
+from pathlib import Path
+
+BENCH = Path(__file__).resolve().parents[2] / "lock-detector-smoke"
+SPEC = importlib.util.spec_from_file_location("step_probe", BENCH / "step_probe.py")
+probe = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(probe)
+
+
+class StepProbeTests(unittest.TestCase):
+    def test_translated_deck_keeps_quiet_interval_and_returns_to_centre(self):
+        deck = probe.deck("0783", "* test netlist\n", "new")
+        self.assertTrue(deck.startswith("* test netlist\n"))
+        self.assertIn("PWL(0 0.7830 100n 0.7830 100.2n 0.7860", deck)
+        self.assertIn("1300n 0.7830 1400n 0.7830 1400.2n 0.7840", deck)
+        self.assertIn("2500.2n 0.7830 2600n 0.7830)", deck)
+        self.assertIn("XGN vdd vdd stillg badg vdd 0 nand3_lv", deck)
+
+    def test_request_inherits_control_and_adds_late_gate_cards(self):
+        path = BENCH / "results/20261124T024845Z-stepprobe/requests/vmov_step.request.json"
+        reference = json.loads(path.read_bytes())
+        req = probe.request("0895", reference, "new")
+        self.assertEqual(req["corners"], reference["corners"])
+        self.assertEqual(req["netlist"], "../decks/vmov_step_0895.spice")
+        self.assertEqual(req["analysis"]["args"], "20p 2600n")
+        self.assertEqual(reference["analysis"]["args"], "20p 1300n")
+        cards = {m["name"]: m for m in req["measurements"]}
+        self.assertEqual(len(cards), 196)
+        for card in reference["measurements"]:
+            self.assertEqual(cards[card["name"]], card)
+        crossing = cards["badg_x50_s24_up4mV"]["crossings"]
+        self.assertEqual((crossing["from"], crossing["to"]), ("2501n", "2595n"))
+        self.assertEqual(crossing["level"], {"frac_of": "Vdd", "fraction": 0.5})
+        self.assertTrue(all(s.startswith("@OSDI_DIR@/") for s in req["options"]["osdi_preload"]))
+
+    def test_record_tables_from_in_memory_envelopes(self):
+        # Supply-scaled readings for a held edge, a partial swing at exactly 1 %,
+        # and a full drop. The half-rail crossing times are in seconds.
+        def envelope(first_min):
+            corners = []
+            for process, supply, temp in (("mos_tt", 1.20, 27), ("mos_ss", 1.08, 125), ("mos_ff", 1.32, -40)):
+                values = {"still_quiet_95n": supply, "badg_quiet_95n": 0.0}
+                crossings = []
+                for index, size in probe.EDGES:
+                    edge = probe.step_tag(index, size)
+                    fraction = {1: first_min, 2: 0.01, 3: 0.0}.get(index, 1.0)
+                    dropped = index == 3
+                    values.update(
+                        {
+                            f"still_min_{edge}": fraction * supply,
+                            f"still_end_s{index:02d}": supply,
+                            f"stillg_min_{edge}": fraction * supply,
+                            f"badg_max_{edge}": supply if dropped else 0.0,
+                            f"badg_end_s{index:02d}": 0.0,
+                            f"goodg_min_{edge}": 0.1 * supply if dropped else supply,
+                        }
+                    )
+                    for node in ("still", "badg"):
+                        crossings.append(
+                            {
+                                "name": f"{node}_x50_{edge}",
+                                "crossings": {
+                                    "times": [303e-9, (308 if node == "still" else 307) * 1e-9]
+                                    if dropped
+                                    else [],
+                                },
+                            }
+                        )
+                corners.append(
+                    {
+                        "process": process,
+                        "supply_v": {"Vdd": supply},
+                        "temperature_c": temp,
+                        "measurements": [{"name": k, "value": v} for k, v in values.items()] + crossings,
+                    }
+                )
+            return {
+                "environment": {
+                    "remote": {"job_id": "example", "client_launched_at": "2026-12-01T12:00:00Z"},
+                    "netlist_sha256": "digest",
+                    "netlist_identity": "sensor",
+                },
+                "corners": corners,
+            }
+
+        env = envelope(0.99)
+        run = {tag: probe.envelope_data(env) for tag, _, _ in probe.CENTRES}
+        pre = {tag: probe.envelope_data(envelope(0.5)) for tag, _, _ in probe.CENTRES}
+        control = deepcopy(env)
+        names = {"still_quiet_95n"}
+        for i, size in probe.EDGES[:12]:
+            names.update((f"still_min_{probe.step_tag(i, size)}", f"still_end_s{i:02d}"))
+        for corner in control["corners"]:
+            corner["measurements"] = [m for m in corner["measurements"] if m["name"] in names]
+
+        lines = probe.table_lines(run, control, pre, "346")
+        self.assertIn(
+            "| +3 mV (s01) | 99.0 H (pre-#340 P) | 99.0 H (pre-#340 P) | 99.0 H (pre-#340 P) |", lines
+        )
+        self.assertIn("| −3 mV (s02) | 1.0 P | 1.0 P | 1.0 P |", lines)
+        self.assertIn("| −3 mV (s03) | <1 D · 5.0 ns | <1 D · 5.0 ns | <1 D · 5.0 ns |", lines)
+        self.assertIn("| 0.783 V | ss | 3 mV | 1 / 4 | 3.0 | 5.0 | 1.00 |", lines)
+        self.assertTrue(any("15 of 360 edges (pre-#340 15)" in line and "P→H 15" in line for line in lines))
+
+    def test_archive_checks_and_stale_evidence(self):
+        results = BENCH / "results"
+        control = results / "20261124T024845Z-stepprobe"
+        baseline = results / "20261205T145942Z-biasstep"
+        repeat = results / "20261206T150748Z-biasstep-post340"
+        digest = "5bb219ec885d7159f3b736f7d31b9fd43408bd1713161f5583974dbaebf9f627"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            netlist = root / "lock_detector.spice"
+            # The original single-centre control embeds the exact pre-#340 netlist.
+            raw = (control / "decks/vmov_step.spice").read_bytes()
+            netlist.write_bytes(raw.split(b"\n* vmov_cmp VCTRL step probe body ", 1)[0])
+            args = [
+                "--reference",
+                str(control),
+                "--netlist",
+                str(netlist),
+                "--sha256",
+                digest,
+                "--archive-format",
+                "276",
+            ]
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(probe.main([str(baseline), *args, "--check"]), 0)
+                scratch = root / "generated"
+                self.assertEqual(probe.main([str(scratch), *args]), 0)
+            for path in scratch.glob("*/*"):
+                self.assertEqual(path.read_bytes(), (baseline / path.relative_to(scratch)).read_bytes())
+
+            # Exercise the repeat on *only* its data, independent of the working design netlist.
+            netlist.write_bytes(
+                (repeat / "decks/vmov_step_0600.spice")
+                .read_bytes()
+                .split(b"\n* vmov_cmp VCTRL step probe body ", 1)[0]
+            )
+            shutil.copytree(
+                repeat, root / "repeat", ignore=shutil.ignore_patterns("artifacts", "*.py", "__pycache__")
+            )
+            args = [
+                str(root / "repeat"),
+                "--reference",
+                str(results / "20261205T155120Z-stepprobe"),
+                "--compare",
+                str(baseline),
+                "--netlist",
+                str(netlist),
+                "--archive-format",
+                "346",
+                "--sha256",
+                "1ee0e3e6da1f4f9f94c22eff667975d307bca933349aa9bc46d785347508de36",
+                "--check",
+            ]
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(probe.main(args), 0)
+            for rel, original, changed in (
+                ("record.md", b"| +3 mV (s01) |", b"| +3 mV (s03) |"),
+                ("requests/vmov_step_0783.request.json", b"20p 2600n", b"10p 2600n"),
+                ("vmov_step_1000.envelope.json", b'"netlist_sha256": "', b'"netlist_sha256": "wrong'),
+                ("decks/vmov_step_0600.spice", b"Cl still 0 20f", b"Cl still 0 21f"),
+            ):
+                with self.subTest(rel=rel):
+                    path = root / "repeat" / rel
+                    data = path.read_bytes()
+                    altered = data.replace(original, changed, 1)
+                    self.assertNotEqual(data, altered)
+                    path.write_bytes(altered)
+                    with redirect_stderr(io.StringIO()):
+                        self.assertEqual(probe.main(args), 3)
+                    self.assertEqual(path.read_bytes(), altered)
+                    path.write_bytes(data)
+
+            netlist.write_bytes(b"unverified design\n")
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(probe.main(args), 3)
