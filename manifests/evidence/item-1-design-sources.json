@@ -1,0 +1,666 @@
+{
+  "schema_version": 1,
+  "kind": "generic",
+  "status": "pass",
+  "t1_item": 1,
+  "summary": "T1 item 1 (Design sources): 78/78 attestation checks passed (klt signoff --attest)",
+  "source": "manifests/item-1-design-sources.json",
+  "attestation": {
+    "producer": "klt signoff --attest",
+    "inventory_schema_version": 1,
+    "hash_algorithm": "sha256-raw-bytes",
+    "check_count": 78,
+    "passed_count": 78,
+    "checks": [
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/cp.sch",
+        "passed": true,
+        "content_hash": "sha256:7815babdadb0c43d0712f0226e635c979804acc6df03049acc938c63f1307051"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/cp.sym",
+        "passed": true,
+        "content_hash": "sha256:bc228d43076cafc2ee817ad00dd85a28dfa09ecff7817c05481aeb702a61d60d"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/cp_bias.sch",
+        "passed": true,
+        "content_hash": "sha256:c071a4a9ba5cd902995fa2829603fc1fb85372cff42f36d837914c6913190c9d"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/cp_bias.sym",
+        "passed": true,
+        "content_hash": "sha256:b3805b760e65acbc03dbb8f1ec86c48f12957a0a5d215fd1cfdfe04a9c2db1de"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/cp_dumpbuf.sch",
+        "passed": true,
+        "content_hash": "sha256:fcb2bfac4c941cc38ff997dddd26813d71850c564aca794dd8cbc490f75866db"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/cp_dumpbuf.sym",
+        "passed": true,
+        "content_hash": "sha256:69e1080249d336d715a7594de09051a022c789a23c55c11397933e7e0a8749c7"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/cp_leg_n.sch",
+        "passed": true,
+        "content_hash": "sha256:90403f7bdc03adbe16d837a2f00d04ec6dcb08287c28998e4c5c21f95fa04b9d"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/cp_leg_n.sym",
+        "passed": true,
+        "content_hash": "sha256:8643b3b7c036d0d036d04d651ba2accbdea23dcd2f59b6f98ba58c57d4ab93e2"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/cp_leg_p.sch",
+        "passed": true,
+        "content_hash": "sha256:b0cf00830ee3ce5a574ccd6b3908553495b5791ea958e4472b32c3e53cc5685a"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/cp_leg_p.sym",
+        "passed": true,
+        "content_hash": "sha256:9e45db8c50f305cb9f6bb953ab8a597b6a8ff1587e8b97a6e8bb5749f1a7bd25"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/delay_cell.sch",
+        "passed": true,
+        "content_hash": "sha256:0e70a7b57233b7e1c8c51703b998d6a368a71cdc3ab7510e781d6f75c2b5ee57"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/delay_cell.sym",
+        "passed": true,
+        "content_hash": "sha256:a6f8d2941237220c9d5341b970694d01ae0d1c70979dc3d466c91fda803e44e5"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/delay_line.sch",
+        "passed": true,
+        "content_hash": "sha256:bbc93b9e7aea8a307cc717de0e42a1d27222fbea3f8a1000b00acb0479f5d39a"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/delay_line.sym",
+        "passed": true,
+        "content_hash": "sha256:34a89f1cf26ea47396ce1791f0c6d7c1b816c906e1816e7ca77b63883ea16a78"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/dffr_lv.sch",
+        "passed": true,
+        "content_hash": "sha256:5d4b01cb738508ee43579a9d7c7a72faa0605d83a5768e7c196a4d83ce6ad3dc"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/dffr_lv.sym",
+        "passed": true,
+        "content_hash": "sha256:b9742cc3e5607e755a57c10c0f2030efe3ead6a6fd1d85d993baee0d3f69327f"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/dll_top.sch",
+        "passed": true,
+        "content_hash": "sha256:81565cb8f3ec0a1ea430cf7db21f61f910060a45608989105f3f0ffa00778248"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/dll_top.sym",
+        "passed": true,
+        "content_hash": "sha256:ef71dee166f6cf12e00b576802721b82142841c31882f8351e76ec6fba38b4c3"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/edgedet.sch",
+        "passed": true,
+        "content_hash": "sha256:611838115cd49b4fa6fbf3087986fd7ce0466640384125306089375782572688"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/edgedet.sym",
+        "passed": true,
+        "content_hash": "sha256:2e4522fca7d7d07430d123b7be5d78bddd5cb5be7f1960f049027c9453311e99"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/inv2x_lv.sch",
+        "passed": true,
+        "content_hash": "sha256:eb0a1addca79f152565ce006316953c8ebdae5d9229e8609bbcf3bb79430bb3b"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/inv2x_lv.sym",
+        "passed": true,
+        "content_hash": "sha256:4c4e3f70d2006d3fdbe2ae6efde9070fa4519c25f7bb738e7fe6f5ae5fbee613"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/inv4x_lv.sch",
+        "passed": true,
+        "content_hash": "sha256:d15d261aa7b7fa2e500da07318920f4257e95638f4e81a758d22e9654e5a2658"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/inv4x_lv.sym",
+        "passed": true,
+        "content_hash": "sha256:9e735f4fb16721de8dd227d9c1860d7af6a2bd1f532b0758e05e291dce38b138"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/inv_lv.sch",
+        "passed": true,
+        "content_hash": "sha256:7c6ddb32f385a999b59d74c9aa0c578f1557e356960362ab455fbb94705aa895"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/inv_lv.sym",
+        "passed": true,
+        "content_hash": "sha256:64b713b293f10f9208a8ff251ab3d934abbcf2b938cc6ae39de4f24be7ed99ea"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/lock_detector.sch",
+        "passed": true,
+        "content_hash": "sha256:e1f06a0e1a91f82cbae7a038782a4e727514c2172a10a04235b7a6064e7484c5"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/lock_detector.sym",
+        "passed": true,
+        "content_hash": "sha256:5c7892e36cac884fc5dab53ef306281455d2b42ae0869442ab2b7b9a0d360d3f"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/loop_filter.sch",
+        "passed": true,
+        "content_hash": "sha256:91c128055546f39d53fa679ed8a10369b247c2e9a8706189748d59a44d3a47bc"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/loop_filter.sym",
+        "passed": true,
+        "content_hash": "sha256:284c16c643ee30d121947c979ea5e0e8231b4f39b3379b2f93ffc6a29b36a5b5"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/nand2_lv.sch",
+        "passed": true,
+        "content_hash": "sha256:ac0a0464f79c6a247c2a06b59be7feccdbe44583258065c89e207445aaa2c725"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/nand2_lv.sym",
+        "passed": true,
+        "content_hash": "sha256:11b7096680b191fd3fb61d9c08c4dcad82afee0aad83481c25df5c0fa2bae0e3"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/nand2x_lv.sch",
+        "passed": true,
+        "content_hash": "sha256:771ec710e4a3621c4fcb79a9c6001dba116178340e8fd259cbd8f67c545c02da"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/nand2x_lv.sym",
+        "passed": true,
+        "content_hash": "sha256:1677defca9fbac0ce53881a905748cb691e4835f19e669bbf8ac3303596b583e"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/nand3_lv.sch",
+        "passed": true,
+        "content_hash": "sha256:42902db43bec22f79d7555273ccc3b299c923ed680d5b3d4d36bb1aa92c16854"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/nand3_lv.sym",
+        "passed": true,
+        "content_hash": "sha256:59fe692286d3670d4ffc8f059f5c2a617577d67a89c23e0e85fbfa9558d69190"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/pfd.sch",
+        "passed": true,
+        "content_hash": "sha256:8f94a4c80790d2ca30720e116c78b5a8224ecc05a60abd6c5544150109a5dc0f"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/pfd.sym",
+        "passed": true,
+        "content_hash": "sha256:c6a1ebd1280736945dace0e896274540f057e41972436909166f4d87db92a735"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/rail_cmp.sch",
+        "passed": true,
+        "content_hash": "sha256:40ec7a026ba99e5bf3c23affae4d4fba92fb9c771925a3fe2fac7891facafdab"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/rail_cmp.sym",
+        "passed": true,
+        "content_hash": "sha256:047f3e30d8db6cf50c30212882c92fd1eb04e9e6340f8ef6609ead079c7b4bbe"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/refmask.sch",
+        "passed": true,
+        "content_hash": "sha256:ff6ae0390255ffb5dfcb5549abfb59821e67fd4c384fd2a4a81007683139e1e9"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/refmask.sym",
+        "passed": true,
+        "content_hash": "sha256:c949eed8a95ac97e15ff08e386f1f2295df430e27f0298d9a4e34fcbb040aa9f"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/srlatch.sch",
+        "passed": true,
+        "content_hash": "sha256:5121c3f6067b5c8dd8343469f5c6973ac99631575747d50ef7e98adcd4b4052f"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/srlatch.sym",
+        "passed": true,
+        "content_hash": "sha256:4156b53ed570d908e2e71835925c84e4cc6dfc5e5e465b7b387584b44687e68b"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/srlatch_buf.sch",
+        "passed": true,
+        "content_hash": "sha256:1e4e4887c1d56c3d3595f4c3b721bb7d76428826691794cfe3319cf70d73101a"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/srlatch_buf.sym",
+        "passed": true,
+        "content_hash": "sha256:460fb9b0ea62de3b099544f7eb7d1d3fc84f7fc3b174425eb4570f3810e5fb4d"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/supervisor.sch",
+        "passed": true,
+        "content_hash": "sha256:b6f3c00de974c9fa5aef6d116a1b3bdf41483a73fa3f2b5edc9f9937672fed45"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/supervisor.sym",
+        "passed": true,
+        "content_hash": "sha256:50651da8d3d2023f2b199bbcc5457e5ef718784164d441d3a4b83426def83a4a"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/tap_buffer.sch",
+        "passed": true,
+        "content_hash": "sha256:f091a8c8224ec217247aad205f378d0ceebc22c5eec4d4eed840bb0293080618"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/tap_buffer.sym",
+        "passed": true,
+        "content_hash": "sha256:3180a893feffbbaedcaa4428134b4f5f38fd23ec6de2822eaeacbcfa7dccd651"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/timeout_cnt.sch",
+        "passed": true,
+        "content_hash": "sha256:ed9c6f96b514da29d636c01b1f2bca7a6eab04ad28ed94d273d48a5bc0bd0372"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/timeout_cnt.sym",
+        "passed": true,
+        "content_hash": "sha256:9a5809b09ef2549b00d2933a2c4b6f1f9909acc20c08a4bb0034749d24bea97b"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/tools/cells.py",
+        "passed": true,
+        "content_hash": "sha256:36b542dd467237becbf2f607832bfcb4b010fc62245aad0f8d7a8493ff2c5c9a"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/tools/mksch.py",
+        "passed": true,
+        "content_hash": "sha256:9a14c9b24282a588f4c8e2bf290b0891610fa47d67db9a385e49f618b7684da1"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/vmov_cmp.sch",
+        "passed": true,
+        "content_hash": "sha256:68d6408e5cc845914df30e43a5b2aa0f8475df59c1358d49a9e9429382b057af"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/vmov_cmp.sym",
+        "passed": true,
+        "content_hash": "sha256:08d381f7afbcfac3b4618ae0d87127f101985e1b510d2362fcc08132f942a649"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/win_det.sch",
+        "passed": true,
+        "content_hash": "sha256:3ed4fa905b29e18263306e8221b65e15baf006fbbe4e8912fb50361769d02eb7"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/win_det.sym",
+        "passed": true,
+        "content_hash": "sha256:e0d0049700e0ca8a126892fb98b0628481c4e1848d2d1e97ecac9d389f1f706b"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/cp.spice",
+        "passed": true,
+        "content_hash": "sha256:48eb02dff91c5f314f09c1f408536fc51f01b2ac450ab0807efe06bae03c6a4a"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/cp_bias.spice",
+        "passed": true,
+        "content_hash": "sha256:f29645ea5234c7a90b5a34c60535fa32d1aa5982ee88840fa82520f034fcb5d3"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/delay_cell.spice",
+        "passed": true,
+        "content_hash": "sha256:945fcf1638ec12fe702e2cb376f1cb39e2815416b6a5b25b364f30bf3c983f52"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/delay_line.spice",
+        "passed": true,
+        "content_hash": "sha256:e02c65a5fb85085a862732c5c50647434ffde6f6bd346261997281bef44693a1"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/dll_top.spice",
+        "passed": true,
+        "content_hash": "sha256:21b15ab7f263664ab04c35428793ce488d81fe5e1493c09af718219375845b43"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/lock_detector.spice",
+        "passed": true,
+        "content_hash": "sha256:1ee0e3e6da1f4f9f94c22eff667975d307bca933349aa9bc46d785347508de36"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/loop_filter.spice",
+        "passed": true,
+        "content_hash": "sha256:9dbaeb026c53fc070cf393dc2dffadbca8376d803c07bee6749acf6b4517e08d"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/pfd.spice",
+        "passed": true,
+        "content_hash": "sha256:218423053287320d97e41fea5fdc97328f6a08c061f8834ae768e3519714829d"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/supervisor.spice",
+        "passed": true,
+        "content_hash": "sha256:281ab16ce9c1c1d432221f3a423401d14bef63f03540a40dd0a3779c3a49d773"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/tap_buffer.spice",
+        "passed": true,
+        "content_hash": "sha256:2073b90f27198dbc7e786bf13b36c683acbde18223f7c4e0012d330c314b151d"
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/cp.spice",
+        "generator": "design/netlist.sh (klt netlist --block)",
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "cp"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/cp_bias.spice",
+        "generator": "design/netlist.sh (klt netlist --block)",
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "cp_bias"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/delay_cell.spice",
+        "generator": "design/netlist.sh (klt netlist --block)",
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "delay_cell"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/delay_line.spice",
+        "generator": "design/netlist.sh (klt netlist --block)",
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "delay_line"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/dll_top.spice",
+        "generator": "design/netlist.sh (klt netlist --block)",
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "dll_top"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/lock_detector.spice",
+        "generator": "design/netlist.sh (klt netlist --block)",
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "lock_detector"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/loop_filter.spice",
+        "generator": "design/netlist.sh (klt netlist --block)",
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "loop_filter"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/pfd.spice",
+        "generator": "design/netlist.sh (klt netlist --block)",
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "pfd"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/supervisor.spice",
+        "generator": "design/netlist.sh (klt netlist --block)",
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "supervisor"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/tap_buffer.spice",
+        "generator": "design/netlist.sh (klt netlist --block)",
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "tap_buffer"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.8.0",
+    "klayout_version": null,
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "path": {
+        "path": "manifests/item-1-design-sources.json",
+        "scope": "repo"
+      },
+      "content_hash": "sha256:57206833e05e18e66c824ba1d221720b308bb39c5056de6ff6cb732c717b02bd"
+    }
+  }
+}

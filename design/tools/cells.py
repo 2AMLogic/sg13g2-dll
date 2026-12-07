@@ -1,4 +1,5 @@
-"""Cell definitions for design/ (PFD, charge pump, bias, loop filter, false-lock supervisor).
+"""Cell definitions for design/ (PFD, charge pump, bias, loop filter, false-lock
+supervisor, lock detector, dll_top).
 
 Every device is `sg13_lv_*` (1.2 V thin oxide, spec/decisions/0007). Topology of
 the PFD and charge pump is the one adopted from `2AMLogic/sg13g2-pll` @
@@ -365,3 +366,26 @@ c.sub("XET", "edgedet", X="to", OUT="pt", VDD="VDD", VSS="VSS")
 c.sub("XLAT", "srlatch", S="pt", R="bad", Q="lockq", QB="lockqb", VDD="VDD", VSS="VSS")
 c.sub("XO1", "inv_lv", A="lockq", Y="lockn", VDD="VDD", VSS="VSS")
 c.sub("XO2", "inv2x_lv", A="lockn", Y="LOCK", VDD="VDD", VSS="VSS")
+
+# -------------------------------------------------------------------- top level --
+# The assembly #58 asks for, from the blocks above and the hand-written delay_line.
+# Wiring that is a design choice, not a pin-for-pin consequence:
+# - the delay line runs from the raw REF, so the taps keep toggling through a
+#   supervisor reset; only the PFD's REF is the masked REFM (0008).
+# - TAPH, the half-period reference of 0005 part 3, is tap N/2 = T4.
+# - the lock detector and the supervisor count raw REF cycles.
+# - VBN is VCTRL (0008: NMOS-starved tail). VBP, VDD - VCTRL in every sizing
+#   record, is a PORT: no cell of this design generates it. See design/NOTES.md.
+TAPS = [f"T{k}" for k in range(9)]
+
+c = add(Cell("dll_top",
+             "VDD:io:t REF:i:l EN:i:l " + " ".join(f"{t}:o:r" for t in TAPS)
+             + " LOCK:o:r VCTRL:io:l VBP:i:l VSS:io:b",
+             "DLL top level (issue #58): delay line, PFD, charge pump and its bias, loop filter, false-lock supervisor and lock detector; VBP is a port because no cell generates it"))
+c.sub("XDL", "delay_line", IN="REF", VBP="VBP", VBN="VCTRL", VDD="VDD", VSS="VSS", **{t: t for t in TAPS})
+c.sub("XPFD", "pfd", REF="refm", FB="T8", UP="up", DN="dn", VDD="VDD", VSS="VSS")
+c.sub("XCP", "cp", UP="up", DN="dn", IBP="ibp", ICP="icp", IBN="ibn", ICN="icn", VOUT="VCTRL", VDD="VDD", VSS="VSS")
+c.sub("XBIAS", "cp_bias", IBP="ibp", ICP="icp", IBN="ibn", ICN="icn", VDD="VDD", VSS="VSS")
+c.sub("XLF", "loop_filter", VCTRL="VCTRL", VSS="VSS")
+c.sub("XSUP", "supervisor", REF="REF", TAPN="T8", TAPH="T4", EN="EN", VCTRL="VCTRL", REFM="refm", RST="rst", VDD="VDD", VSS="VSS")
+c.sub("XLOCK", "lock_detector", REF="REF", TAPN="T8", VCTRL="VCTRL", LOCK="LOCK", VDD="VDD", VSS="VSS")
