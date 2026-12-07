@@ -1,0 +1,4 @@
+{
+  "engine": "klayout", "layout": { "file": "dffr_lv.gds", "deck": "sg13g2", "top": "dffr_lv" },
+  "reference": { "netlist": "lvs_reference.spice", "deck": "sg13g2", "form": "subckt-call", "top": "DFFR_LV" }
+}

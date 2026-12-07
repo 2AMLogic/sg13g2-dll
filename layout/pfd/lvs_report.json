@@ -1,0 +1,302 @@
+{
+  "schema_version": 2,
+  "engine": "klayout",
+  "layout": {
+    "path": "layout/pfd/pfd.gds",
+    "scope": "repo"
+  },
+  "reference": "../../design/netlist/pfd.spice",
+  "top": "pfd",
+  "reference_top": "PFD",
+  "reference_conversion": {
+    "form": "subckt-call",
+    "deck": "sg13g2",
+    "device_map": null
+  },
+  "parameter_tolerance": null,
+  "options": {
+    "combine_devices": false,
+    "combine_devices_per_circuit": null,
+    "combine_devices_max_attempts": 5,
+    "flatten_layout": false,
+    "flatten_reference": true,
+    "netgen_setup": null,
+    "parameter_tolerance": null,
+    "compare_parameters": null,
+    "power_connectivity": null,
+    "anchor_top_level_pins": null,
+    "strict_top_level_pin_count": false,
+    "compare_mos_flavour": false,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ],
+    "finfet_bulk": null
+  },
+  "hints_applied": null,
+  "constant_nets_applied": null,
+  "status": "match",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "reference.form is 'subckt-call', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": {
+    "status": "verified",
+    "reason": null,
+    "device_classes": [],
+    "device_count": 0,
+    "findings": [],
+    "finding_count": 0
+  },
+  "device_parameter_coverage": [],
+  "mismatch_count": 1,
+  "error_count": 0,
+  "category_counts": {
+    "topology.flattened": 1
+  },
+  "category_error_counts": {},
+  "counts": {
+    "nets": {
+      "layout": 33,
+      "reference": 33,
+      "matched": 33
+    },
+    "devices": {
+      "layout": 58,
+      "reference": 58,
+      "matched": 58
+    },
+    "pins": {
+      "layout": 6,
+      "reference": 6,
+      "matched": 6
+    }
+  },
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "cap_cmim",
+    "rfcmim",
+    "cap_cmomi",
+    "cap_cmomf",
+    "resistor",
+    "dantenna",
+    "dpantenna"
+  ],
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.14",
+    "netgen_binary": null,
+    "layout_sha256": "fb1cd6a9ec33ff187a64f8bf754abc1ea0797086245a25f4c8f8df24872226fc",
+    "reference_sha256": "218423053287320d97e41fea5fdc97328f6a08c061f8834ae768e3519714829d",
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.8.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "sg13g2",
+      "content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:fb1cd6a9ec33ff187a64f8bf754abc1ea0797086245a25f4c8f8df24872226fc",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true
+  },
+  "mismatches": [
+    {
+      "category": "topology.flattened",
+      "severity": "warning",
+      "description": "options.flatten_reference flattened the reference netlist before comparing: 8 circuit(s) were collapsed into 1 top-level circuit(s), substituting every subcircuit-call instance in place -- this compare verified topology only after removing the original hierarchy boundaries on this side (see docs/cli/lvs.md, \"topology.flattened\")",
+      "side": "reference",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    }
+  ],
+  "net_correspondence": [
+    {
+      "layout": "DN",
+      "reference": "DN",
+      "pin": true
+    },
+    {
+      "layout": "\\$14",
+      "reference": "DN_QB",
+      "pin": false
+    },
+    {
+      "layout": "\\$16",
+      "reference": "DN_QN",
+      "pin": false
+    },
+    {
+      "layout": "\\$23",
+      "reference": "ED_DN_D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$31",
+      "reference": "ED_DN_D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$30",
+      "reference": "ED_DN_D3",
+      "pin": false
+    },
+    {
+      "layout": "\\$22",
+      "reference": "ED_DN_N1_MID",
+      "pin": false
+    },
+    {
+      "layout": "\\$29",
+      "reference": "ED_DN_NTMP",
+      "pin": false
+    },
+    {
+      "layout": "\\$25",
+      "reference": "ED_UP_D1",
+      "pin": false
+    },
+    {
+      "layout": "\\$26",
+      "reference": "ED_UP_D2",
+      "pin": false
+    },
+    {
+      "layout": "\\$27",
+      "reference": "ED_UP_D3",
+      "pin": false
+    },
+    {
+      "layout": "\\$19",
+      "reference": "ED_UP_N1_MID",
+      "pin": false
+    },
+    {
+      "layout": "\\$28",
+      "reference": "ED_UP_NTMP",
+      "pin": false
+    },
+    {
+      "layout": "FB",
+      "reference": "FB",
+      "pin": true
+    },
+    {
+      "layout": "\\$4",
+      "reference": "LD_MIDB",
+      "pin": false
+    },
+    {
+      "layout": "\\$5",
+      "reference": "LD_MIDQ",
+      "pin": false
+    },
+    {
+      "layout": "\\$15",
+      "reference": "LD_RB",
+      "pin": false
+    },
+    {
+      "layout": "\\$17",
+      "reference": "LD_SB",
+      "pin": false
+    },
+    {
+      "layout": "\\$3",
+      "reference": "LU_MIDB",
+      "pin": false
+    },
+    {
+      "layout": "\\$2",
+      "reference": "LU_MIDQ",
+      "pin": false
+    },
+    {
+      "layout": "\\$9",
+      "reference": "LU_RB",
+      "pin": false
+    },
+    {
+      "layout": "\\$7",
+      "reference": "LU_SB",
+      "pin": false
+    },
+    {
+      "layout": "\\$20",
+      "reference": "NR_MID",
+      "pin": false
+    },
+    {
+      "layout": "REF",
+      "reference": "REF",
+      "pin": true
+    },
+    {
+      "layout": "\\$8",
+      "reference": "RESET",
+      "pin": false
+    },
+    {
+      "layout": "\\$32",
+      "reference": "RESET_N0",
+      "pin": false
+    },
+    {
+      "layout": "\\$18",
+      "reference": "SET_DN",
+      "pin": false
+    },
+    {
+      "layout": "\\$6",
+      "reference": "SET_UP",
+      "pin": false
+    },
+    {
+      "layout": "UP",
+      "reference": "UP",
+      "pin": true
+    },
+    {
+      "layout": "\\$10",
+      "reference": "UP_QB",
+      "pin": false
+    },
+    {
+      "layout": "\\$11",
+      "reference": "UP_QN",
+      "pin": false
+    },
+    {
+      "layout": "VDD",
+      "reference": "VDD",
+      "pin": true
+    },
+    {
+      "layout": "VSS",
+      "reference": "VSS",
+      "pin": true
+    }
+  ]
+}

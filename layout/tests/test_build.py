@@ -2,7 +2,8 @@
 
 Runs a copy of build.sh in a throwaway git checkout with stub KLT / GEN, so no
 KLayout, klt or PDK is needed. Covers: exact verdict comparison, preserved
-report mode, and per-invocation run summaries.
+report mode, per-invocation run summaries, and the reproducibility gate on a
+cell's flat LVS reference (issue #366).
 """
 import hashlib
 import os
@@ -15,7 +16,11 @@ import unittest
 from pathlib import Path
 
 BUILD = Path(__file__).resolve().parent.parent / "build.sh"
-CELLS = ("loop_filter", "cp_bias", "cp")
+CELLS = ("loop_filter", "cp_bias", "cp",
+         "inv_lv", "inv2x_lv", "inv4x_lv", "nand2_lv", "nand2x_lv", "nand3_lv",
+         "edgedet", "srlatch", "srlatch_buf", "dffr_lv", "timeout_cnt",
+         "refmask", "win_det", "pfd")
+FLAT = "edgedet"   # a cell whose generator also writes lvs_reference.spice
 
 
 def sha(p):
@@ -62,8 +67,10 @@ class BuildPublish(unittest.TestCase):
                         for c in CELLS for n in ("drc", "lvs")]
 
     def run_build(self, drc='{"status":"clean"}', lvs='{"status":"match"}', **env):
-        e = dict(os.environ, KLT=str(self.tmp / "klt-stub.sh"), GEN="true",
-                 DRC_OUT=drc, LVS_OUT=lvs, **env)
+        e = dict(os.environ, KLT=str(self.tmp / "klt-stub.sh"),
+                 DRC_OUT=drc, LVS_OUT=lvs)
+        e.setdefault("GEN", "true")
+        e.update(env)
         return subprocess.run(["bash", str(self.tmp / "layout" / "build.sh")],
                               env=e, capture_output=True, text=True)
 
@@ -90,6 +97,46 @@ class BuildPublish(unittest.TestCase):
     def test_wrong_verdict_and_bad_json_rejected(self):
         self._rejected(drc='{"status":"dirty"}')
         self._rejected(lvs="not json {")
+
+    def _flat_reference_tracked(self):
+        ref = self.tmp / "layout" / FLAT / "lvs_reference.spice"
+        ref.write_text(".subckt edgedet\n")
+        git = lambda *a: subprocess.run(  # noqa: E731
+            ["git", "-C", str(self.tmp), "-c", "user.name=t", "-c", "user.email=t@t", *a],
+            check=True, capture_output=True)
+        git("add", "-A")
+        git("commit", "-q", "-m", "flat ref")
+        return ref
+
+    def test_flat_reference_drift_rejected(self):
+        self._flat_reference_tracked()
+        # GEN now writes a different flat reference for FLAT: the build must
+        # refuse it (and leave every committed report untouched).
+        gen = self.tmp / "gen.sh"
+        gen.write_text('#!/usr/bin/env bash\ncase "$1" in *%s/generate.py)'
+                       ' printf ".subckt edgedet\\nXDRIFT\\n" > "$(dirname "$1")/lvs_reference.spice";;'
+                       ' esac\ntrue\n' % FLAT)
+        gen.chmod(0o755)
+        r = self.run_build(GEN=str(gen))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("lvs_reference.spice drifted from HEAD", r.stderr)
+        # like a drifted GDS, the rebuilt file stays on disk; the committed
+        # one is untouched
+        committed = subprocess.run(
+            ["git", "-C", str(self.tmp), "show", f"HEAD:layout/{FLAT}/lvs_reference.spice"],
+            check=True, capture_output=True, text=True).stdout
+        self.assertEqual(committed, ".subckt edgedet\n")
+
+    def test_flat_reference_change_accepted_with_regen(self):
+        self._flat_reference_tracked()
+        gen = self.tmp / "gen.sh"
+        gen.write_text('#!/usr/bin/env bash\ncase "$1" in *%s/generate.py)'
+                       ' printf ".subckt edgedet\\nXNEW\\n" > "$(dirname "$1")/lvs_reference.spice";;'
+                       ' esac\ntrue\n' % FLAT)
+        gen.chmod(0o755)
+        r = self.run_build(GEN=str(gen), LAYOUT_REGEN="1")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("flat lvs reference changed vs HEAD", r.stdout)
 
     def test_concurrent_summary_isolated(self):
         # Two real overlapping builds: B fails on its first cell while A is

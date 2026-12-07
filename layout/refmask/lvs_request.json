@@ -1,0 +1,4 @@
+{
+  "engine": "klayout", "layout": { "file": "refmask.gds", "deck": "sg13g2", "top": "refmask" },
+  "reference": { "netlist": "lvs_reference.spice", "deck": "sg13g2", "form": "subckt-call", "top": "REFMASK" }
+}

@@ -1,19 +1,25 @@
-# layout — cp, cp_bias and loop_filter GDS with per-cell klt drc / klt lvs
+# layout — cell GDS with per-cell klt drc / klt lvs
 
-Issue #190's deliverable: the repo's first physical layouts, one per cell
-for the three cells whose schematics the pending delay-tap ruling (#58)
-cannot change. Each cell directory holds a re-runnable generator and the
-GDS it writes; every result below is machine-checked, not asserted.
+Two landings share this directory and one flow. Issue #190's deliverable,
+the repo's first physical layouts: `cp`, `cp_bias` and `loop_filter`, the
+three cells whose schematics the pending delay-tap ruling (#58) cannot
+change. Issue #366 (T1 item 2, slice 2 of #25): the thirteen logic leaves of
+the PFD, supervisor and lock detector and the PFD block itself. Each cell
+directory holds a re-runnable generator and the GDS it writes; every result
+below is machine-checked, not asserted.
 
 ```
 layout/
   common.py                 shared flow: klt gen part runner, placement,
                             interconnect primitives, body ties, collision
-                            self-check (layout/common.py's docstring states
-                            the geometry conventions and their provenance)
-  build.sh                  rebuild all three cells, verify each committed
-                            stream reproduces byte-for-byte, refresh the
-                            committed envelopes, append layout/runs/ record
+                            self-check; the standard-cell Leaf, the gate
+                            plans and the Block assembler (issue #366)
+  flatref.py                flat per-cell LVS references for composite leaves
+  matched.py                the matched-pair rule (pure Python, unit-tested)
+  build.sh                  rebuild every cell in dependency order, verify
+                            each committed stream reproduces byte-for-byte,
+                            refresh the committed envelopes, append a
+                            layout/runs/ record
   loop_filter/
     generate.py             one cap_array unit + the two pin labels
     loop_filter.gds         committed, deterministic stream
@@ -22,12 +28,19 @@ layout/
     lvs_report.json         committed klt lvs envelope (status: match)
   cp_bias/                  same shape, 6 devices in 3 matched blocks
   cp/                       same shape, 24 devices in 14 matched blocks
+  inv_lv/ ... win_det/      same shape per logic leaf (issue #366); the
+                            composite leaves also carry lvs_reference.spice
+  pfd/                      the PFD block, same shape
+  tests/                    stdlib unit tests (build.sh, flatref, matched)
   runs/<timestamp>/record.md  append-only run records from build.sh
 ```
 
-Not here: `dll_top`, `pfd`, `supervisor`, `lock_detector`, the delay line
-and tap buffers — items 2/3/4 of the block manifest grade `dll_top`, which
-stays with #25/#26/#27; a note listing these sub-cells is posted on #25.
+Not here: `supervisor`, `lock_detector` and their analog cells `rail_cmp`
+and `vmov_cmp` (follow-ups of #366), `dll_top` assembly (#367), the delay
+line and tap buffers (#365, #25) — items 2/3/4 of the block manifest grade
+`dll_top`, which stays with #25/#26/#27. **Extraction and post-layout
+grading are not in #366 either**: every number below is a DRC/LVS verdict
+on a drawn stream, never a simulated or measured figure.
 
 ## Flow
 
@@ -83,6 +96,74 @@ Rebuild everything and append a run record:
 layout/build.sh --record
 ```
 
+## Logic leaves and the PFD (issue #366)
+
+The logic cells use the same two ingredients with a different floorplan,
+`common.Leaf`, drawn by each leaf's `generate.py` from a device list read
+off `design/netlist/*.spice`:
+
+- **Device footprints** are `klt gen mos_array` blocks without dummies: a
+  logic gate has no in-cell match to protect. One block per gate per
+  flavor, its units in the same order in both rows, so the pull-down and
+  the pull-up of one input share a column. `common.inv` / `nand2` / `nand3`
+  / `dffr` are the placement recipes; a composite leaf (`edgedet`,
+  `srlatch`, `srlatch_buf`, `dffr_lv`, `timeout_cnt`, `refmask`, `win_det`)
+  is drawn flat as its list of gates, the way `cp` is drawn flat.
+- **Floorplan**: the nfet row sits at y = 0 with its gate tabs up; the pfet
+  row is the same block mirrored (gate tabs down) above a channel of Metal2
+  tracks; one full-width track per signal net, then the VSS rail under the
+  nfet stack nodes, and the VDD rail over the n+ well ties. Every
+  connection is one straight vertical Metal1 stub from a pad to its net's
+  track, with one Via1 where they meet: sources leave on the side away from
+  the gate tab (nfet down, pfet up) and are 0.30 µm wide; drains leaving on
+  the tab side run beside the 0.42 µm gate pad with a foot over their own
+  pad; series-stack nodes join below the row. The channel order is chosen
+  so an nfet-side stub and a pfet-side stub of different nets in one
+  column never overlap (the pfet-side net's track lies above), and
+  `Cell.check` verifies every Metal1 pair. The body ties are `cp`'s: one
+  p+ island per leaf for the nfets, one n+ island above each pfet block
+  (under `check_psd.py` as for every cell). A gate tied to a rail (a DFF
+  with `CLRB=VDD`) reaches the rail through a channel track linked to it in
+  the leaf's margin.
+- **Leaf margins**: every track and rail spans the full leaf width and the
+  `MARGIN` bands hold no Metal1 except the leaf's own rail-link columns.
+  That is the pin interface a block uses.
+
+`common.Block` assembles a block from built leaf streams (the PFD). The
+leaves are placed in one row with their VDD rails on one line — each leaf's
+VDD rail is a full-width track, so the block's rail runs through all of
+them — and every signal net is one Metal2 track above the row, reached
+from each leaf pin by one Metal1 stub in a leaf access column (`ACCESS_X`
+from either edge), with a Via1 on the pin's own track and on the net's.
+The block's VSS rail runs under the row with one drop per leaf. A leaf's
+labels name nets *inside* the leaf, so the block copies each leaf without
+its labels and labels only its own pins (klayout-tools#9298 below).
+
+**The PFD's matched pairs.** `pfd/generate.py` places `XED_UP`, `XLU`, the
+reset NAND and inverter, then `XLD` and `XED_DN` as `mirror_child` of `XLU`
+and `XED_UP` about the block's axis: the same child cell (the leaf's own
+committed stream) under the mirrored transform, so the UP and DN paths see
+the same geometry. `check_mirror_pair` asserts it twice — on the placement
+(transforms mirrored to the dbu) and on the drawn stream (every layer's
+shapes in the UP active area equal the DN area's after mirroring) — and
+`layout/tests/test_matched.py` exercises the failing case: an `XED_DN`
+one dbu off, unmirrored, shifted, redrawn as another cell, or mirrored
+about the wrong axis each raise.
+
+**Flat LVS references.** klt lvs extracts every layout flat, so a leaf
+whose subckt instantiates other subckts can only be compared against a
+flattened reference; and in klt 0.8.0 `flatten_reference` runs before
+`reference.top` is resolved, which removes any non-root subcircuit
+(klayout-tools#9297). A leaf whose subckt is a root of its committed
+netlist is compared directly (`pfd.spice` for the PFD-local cells,
+`supervisor.spice` for `nand3_lv`, `reference.top` selecting the subckt;
+`pfd` itself flattens like `cp`). A composite leaf compares against
+`lvs_reference.spice` beside its GDS: `layout/flatref.py` inlines that
+subckt of the committed netlist into one flat `.subckt`, the generator
+rewrites it on every run, and `build.sh` checks it reproduces HEAD like
+the stream. `layout/tests/test_matched.py` pins the flattener's output on
+a small hierarchy, and `test_build.py` covers the drift gate.
+
 A clean-clone rebuild reproduces each committed stream's sha256
 byte-for-byte (GDS timestamps are disabled at write; the per-cell sha256
 values are in `runs/<latest>/record.md` and in each run record). If a
@@ -106,6 +187,14 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
   [klayout-tools#1962](https://github.com/2AMLogic/klayout-tools/issues/1962#issuecomment-7055580984)
   (the #199 same-facing-port limitation also applies). Interconnect is
   therefore hand-drawn, as below.
+- **Issue #366 (the PFD and the logic leaves), checked before drawing:**
+  `2AMLogic/sg13g2-pll` at the `reuse.lock.json` commit `83e59fe` holds a
+  placement-only `compose.pfd` over its own PFD's footprints (`pfd_nfet
+  w2/w4 l0.5`, `pfd_pfet w5/w10 l0.5`: a different device set, since the
+  topology adopted here was redrawn on this design's cells, decision 0006),
+  no routed or verified cell — nothing to take beyond the footprint flow
+  above. The layout follows `design/pfd.sch` (decision 0006: adopted and
+  redrawn, no second PFD sized), and its device set is the netlist's.
 - `2AMLogic/sg13g2-bandgap` `layout/` (per-cell directory shape): **taken**
   — this directory mirrors its `layout/<cell>/{generate.py,<cell>.gds,
   drc_report.json,lvs_request.json,lvs_report.json}` convention, and its
@@ -118,22 +207,48 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 
 ## Results (committed envelopes, re-runnable)
 
-| cell | devices | klt drc (`--deck sg13g2`) | klt lvs vs `design/netlist/<cell>.spice` |
+| cell | devices | klt drc (`--deck sg13g2`) | klt lvs reference and result |
 | --- | --- | --- | --- |
-| `loop_filter` | 1 `cap_cmim` | **clean** (0 violations) | **match** — nets 2/2, devices 1/1, pins 2/2 |
-| `cp_bias` | 6 (3 nfet, 3 pfet) | **clean** (0 violations) | **match** — nets 6/6, devices 6/6, pins 6/6 |
-| `cp` | 24 (12 nfet, 12 pfet) | **clean** (0 violations) | **match** — nets 20/20, devices 24/24, pins 9/9 |
+| `loop_filter` | 1 `cap_cmim` | **clean** (0 violations) | `loop_filter.spice` — **match**, nets 2/2, devices 1/1, pins 2/2 |
+| `cp_bias` | 6 (3 nfet, 3 pfet) | **clean** (0 violations) | `cp_bias.spice` — **match**, nets 6/6, devices 6/6, pins 6/6 |
+| `cp` | 24 (12 nfet, 12 pfet) | **clean** (0 violations) | `cp.spice` (flattened) — **match**, nets 20/20, devices 24/24, pins 9/9 |
+| `inv_lv` | 2 | **clean** | `pfd.spice` `INV_LV` — **match**, 4/4 nets, 2/2 devices, 4/4 pins |
+| `inv2x_lv` | 2 | **clean** | `pfd.spice` `INV2X_LV` — **match**, 4/4, 2/2, 4/4 |
+| `inv4x_lv` | 2 | **clean** | `pfd.spice` `INV4X_LV` — **match**, 4/4, 2/2, 4/4 |
+| `nand2_lv` | 4 | **clean** | `pfd.spice` `NAND2_LV` — **match**, 6/6, 4/4, 5/5 |
+| `nand2x_lv` | 4 | **clean** | `pfd.spice` `NAND2X_LV` — **match**, 6/6, 4/4, 5/5 |
+| `nand3_lv` | 6 | **clean** | `supervisor.spice` `NAND3_LV` — **match**, 8/8, 6/6, 6/6 |
+| `edgedet` | 12 | **clean** | `lvs_reference.spice` — **match**, 9/9, 12/12, 4/4 |
+| `srlatch` | 12 | **clean** | `lvs_reference.spice` — **match**, 10/10, 12/12, 6/6 |
+| `srlatch_buf` | 14 | **clean** | `lvs_reference.spice` — **match**, 11/11, 14/14, 7/7 |
+| `dffr_lv` | 44 | **clean** | `lvs_reference.spice` — **match**, 27/27, 44/44, 7/7 |
+| `timeout_cnt` | 220 | **clean** | `lvs_reference.spice` — **match**, 114/114, 220/220, 5/5 |
+| `refmask` | 52 | **clean** | `lvs_reference.spice` — **match**, 30/30, 52/52, 5/5 |
+| `win_det` | 142 | **clean** | `lvs_reference.spice` — **match**, 76/76, 142/142, 6/6 |
+| `pfd` | 58 (2 × `edgedet`, 2 × `srlatch_buf`, `nand2x_lv`, `inv4x_lv`) | **clean** | `pfd.spice` (flattened) — **match**, 33/33, 58/58, 6/6 |
 
-LVS references are the committed schematic netlists read directly
+Every row: nets / devices / pins matched on both sides, `body_verification:
+verified`. LVS references are the committed schematic netlists read directly
 (`reference.form: "subckt-call"`, `reference.deck: "sg13g2"`, the PDK
-device calls converted by klt; `cp.spice` is hierarchical, so its request
-sets `options.flatten_reference: true`, disclosed by the report as
-`topology.flattened`). Netlist commits the layouts were checked against:
+device calls converted by klt) or, for the composite leaves, the flat
+reference derived from them; a hierarchical root (`cp`, `pfd`) sets
+`options.flatten_reference: true`, disclosed by the report as
+`topology.flattened`. Netlist commits the layouts were checked against:
 `loop_filter.spice` at `fcb2d9b` (2026-10-27), `cp_bias.spice` and
-`cp.spice` at `1c48a42` (2026-11-06). `cp` itself is still **`adopting`**
+`cp.spice` at `1c48a42` (2026-11-06), `pfd.spice` at `886bdc5` (2026-11-23),
+`supervisor.spice` at `bd438f7` (2026-11-15). `cp` itself is still **`adopting`**
 in `reuse.lock.json` (its remaining gate is charge-per-pulse grading, per `reuse.lock.json`):
 if a later ruling changes a CP device size, re-run `layout/build.sh` — the
 generators, not the streams, are the source of truth.
+
+**`cp`'s stream changed once in #366.** `Part.pad_d` derived a drain pad's
+x from the gate length; for `l < 0.28 µm` the generator pads the S/D metal
+clear of the gate, which puts the pad 0.12 µm further right. `cp`'s four
+`l = 0.13` blocks (`cp_in`, `cp_ip`, `cp_lns`, `cp_lps`) drew their drain
+stubs on the derived position — still on the pad, so the old stream was
+clean and matched — and now centre them on the real pad. The stream was
+regenerated with `LAYOUT_REGEN=1 layout/build.sh` and re-verified; `cp_bias`
+and `loop_filter` (no such block) are byte-identical to #190.
 
 ### Disclosures required by issue #190
 
@@ -194,8 +309,20 @@ carries its own power/ground pins and nets that take part in the ordinary
 compare ("this check exists to cover the signal-only `gate-level-verilog`
 form"). No power connectivity is left unverified by this.
 
-**LVS `body_verification.status`**: `verified` on all three cells — the
+**LVS `body_verification.status`**: `verified` on every cell — the
 drawn p+/n+ body-tie islands resolve every MOS body to a named rail.
+
+**Disclosures of the #366 cells** (identical in all fourteen reports): DRC
+`coverage.layers_in_stream_without_rules` is `10/25` only (the pin labels;
+no dummies, so no `99/50`), `coverage.rules_skipped` is the `cp` list above
+(the streams draw no Metal3+ / MIM / TopMetal), same deck hash. The
+`mos_array` `drc_hints` carry the `sd_implant_present: false` note; the
+pfet pSD is drawn by `common.py` and checked by `check_psd.py` as for
+`cp`. LVS `power_connectivity.status` is `unchecked` for the same reason
+as above. Further LVS warnings, none affecting a verdict: `nand3_lv` — the
+deck's routine "device class has no counterpart and no devices" note for
+`RPPD`, because `supervisor.spice` also carries `rail_cmp`'s resistor
+cards; `pfd` — `topology.flattened` (8 circuits collapsed into 1).
 
 Further LVS disclosures the reports carry (all `severity: warning`, none
 affect the verdict): `loop_filter` — `device.geometry_not_compared` (the
@@ -223,13 +350,26 @@ known, deliberate, and invisible to both verdicts.
 
 ## Friction filed
 
-One gap hit while standing this flow up, filed per the friction protocol
+Gaps hit while standing this flow up, filed per the friction protocol
 (generic tool description, cross-confirmed on the existing open tracker
 issue rather than duplicating):
 [klayout-tools#1962 (comment)](https://github.com/2AMLogic/klayout-tools/issues/1962#issuecomment-7055580984)
 — `klt gen-compose` cannot bus multi-pin nets across same-row blocks even
 with per-net routing planes and waypoints, which is why interconnect is
 hand-drawn here rather than composed.
+
+Two more from #366, both reproduced on a two-inverter chain (klt 0.8.0):
+
+- [klayout-tools#9297](https://github.com/2AMLogic/klayout-tools/issues/9297)
+  — `klt lvs` applies `flatten_reference` before resolving `reference.top`,
+  so a non-root subcircuit of a library netlist can be compared neither
+  with flattening (its top is gone) nor without it (the layout extracts
+  flat). Worked around here with `flatref.py`.
+- [klayout-tools#9298](https://github.com/2AMLogic/klayout-tools/issues/9298)
+  — pin labels inside child cells are gathered into the top circuit and
+  promote an internal net to a top-level pin, and a hierarchical layout
+  extracts flat regardless. Worked around here with label-free leaf copies
+  in `Block`.
 
 Second gap, found in review of the first version of this PR: the generator
 draws no pfet S/D implant and the curated deck passes its implant-derived
@@ -241,3 +381,15 @@ and LVS `match` —
 A separate deck gap allows coincident pSD and Activ edges inside NWell to
 pass curated DRC with zero enclosure. A three-rectangle reproducer and an
 enclosed control are documented upstream. [klayout-tools#7640](https://github.com/2AMLogic/klayout-tools/issues/7640)
+
+## What #366 leaves open
+
+`rail_cmp`, `vmov_cmp` (24 + 5 `rppd` units and a 20 × 20 µm MiM),
+`lock_detector` and `supervisor` are follow-ups of #366. They are not
+blocked by the pinned klt: one `klt gen res_array` unit with
+`flavor: rppd` (`length_um: 8`, `width_um: 0.5`) draws DRC `clean` and
+LVS-matches its `X.. n1 n2 VSS rppd w=0.5u l=8u m=1 b=0` card (3/3 nets,
+1/1 device, 3/3 pins, body `verified`; only the resistor class's routine
+"secondary parameters not compared" and "placeholder value" warnings). They
+need their own placement style (mirrors, followers, a tapped ladder), not
+the standard-cell `Leaf`. #367 (`dll_top` assembly) waits on them.
