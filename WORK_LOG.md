@@ -4,7 +4,26 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-08
+
+- **PR #359**: fix(sim): grade delay-sizing MC controls via the shared repeat check
+- **Issue #240** (closed): Use the shared repeat check for delay-sizing Monte Carlo controls
+
 ### 2026-12-07
+
+- **PR #388**: chore(loom): resync installed Loom to v0.20.108
+- **PR #387**: fix(sim): name unevaluated corners; say which ngspice figure is which
+- **PR #384**: feat(sim): run the DLL row benches against the item-1 netlist
+- **PR #373**: docs: amend 0014 so method item 5 names the two-reading refinement
+- **PR #380**: feat(layout): lay out the PFD and its thirteen logic leaves
+- **PR #362**: refactor(sim): build reduced-set units with passives once in gridspec
+- **PR #375**: refactor: replace layout build's temp run summary with a Bash array
+- **PR #374**: chore(loom): resync installed Loom to v0.20.103
+- **Issue #386** (closed): sim/README.md states two ngspice versions; the absent-figure verdict line does not name its corners
+- **Issue #363** (closed): Decision 0014 method item 5 still says one refinement run; the bench averages two
+- **Issue #385** (closed): Pin a Ruff configuration (line length) so "format checks passed" claims are reproducible
+- **Issue #361** (closed): Build the reduced set's passive sections in gridspec once: the edgedet-srlatch-ss runner and the ramp probe each carry a copy
+- **Issue #370** (closed): Keep layout build run summaries in memory
 
 - **PR #372**: feat(signoff): derive the item-1 inventory from design/ and BLOCKS
 - **PR #371**: chore(loom): resync installed Loom to v0.20.101
