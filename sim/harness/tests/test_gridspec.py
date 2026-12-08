@@ -533,6 +533,42 @@ class Evidence(unittest.TestCase):
                          ["c: sample 0 has no corner_id", "c: sample 1 has no corner_id"])
         self.assertEqual(evidence.check_sample_count("c", bad, 0), [])
 
+    def test_measurement_names(self):
+        """A sample names each measurement once: `mvals` would keep only the last row."""
+        ok = {"corners": [corner("x", None, m=1.0), corner("y", None, m=2.0, n=3.0)]}
+        self.assertEqual(evidence.check_measurement_names("c", ok), [])
+        dup = {"corners": [{"corner_id": "x", "measurements": [{"name": "m", "value": 1.0}, {"name": "m", "value": 2.0}]}]}
+        self.assertEqual(evidence.check_measurement_names("c", dup), ["c: x duplicate measurement 'm'"])
+        anon = {"corners": [{"measurements": [{"name": "m", "value": 1.0}, {"name": "m", "value": 1.0}]}]}
+        self.assertEqual(evidence.check_measurement_names("c", anon), ["c: sample 0 duplicate measurement 'm'"])
+
+    def test_sample_coverage(self):
+        """`n` samples in every PVT group, and the groups together are the rolled-up
+        `corner_count` (issue #382). `n` is per group: the harness example's control
+        runs two model sections, so the array holds 2n corners."""
+        def group(process, *ids):
+            return [dict(corner(i, None, m=1.0), process=process, temperature_c=27) for i in ids]
+
+        def env(corners, n, corner_count):
+            return dict(mc_env({"a": 0.0}, n=n), corners=corners, corner_count=corner_count)
+
+        one = env(group("a", "a1", "a2"), 2, 2)
+        two = env(one["corners"] + group("b", "b1", "b2"), 2, 4)
+        self.assertEqual(evidence.check_sample_coverage("c", one), [])
+        self.assertEqual(evidence.check_sample_coverage("c", two), [])
+        # cut inside a group: named only when the envelope has more than one
+        self.assertEqual(evidence.check_sample_coverage("c", env(one["corners"][:1], 2, 2)),
+                         ["c: expected 2 distinct Monte Carlo samples, got 1"])
+        self.assertEqual(evidence.check_sample_coverage("c", env(two["corners"][:3], 2, 4)),
+                         ["c (b/27 C): expected 2 distinct Monte Carlo samples, got 1"])
+        # a whole group gone: the rest are complete, so the rollup is what counts
+        self.assertEqual(evidence.check_sample_coverage("c", env(two["corners"][:2], 2, 4)),
+                         ["c: expected 4 distinct Monte Carlo samples, got 2"])
+        self.assertEqual(evidence.check_sample_coverage("c", env(two["corners"][:2], None, 4)),
+                         ["c: expected 4 distinct Monte Carlo samples, got 2"])
+        self.assertEqual(evidence.check_sample_coverage("c", env(group("a", "a1", "a2", "a3"), 2, 3)),
+                         ["c: expected 2 distinct Monte Carlo samples, got 3"])
+
     def test_ic_applied(self):
         ok = {"corners": [corner("a", {"vic": 0.0}, v0=0.0), corner("b", {"vic": 1.2}, v0=1.2)]}
         self.assertEqual(evidence.check_ic_applied("i", ok, "vic", "v0"), [])

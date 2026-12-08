@@ -108,7 +108,9 @@ error, never a local fallback.
     repeat identically.
 - `sim/harness/evidence.py` grades envelopes (diagnostics, recorded seed/`n`,
   start-state axis took effect, negative control, repeat identity) and writes
-  `record.md`.
+  `record.md`. A control and its repeat are each checked on their own before
+  the comparison: `n` samples in every process corner, unique sample IDs and
+  one row per measurement name.
 - Unit tests (no simulator): `python3 -I -m unittest discover -s sim/harness/tests`
 
 ### Cold start: example bench (`sim/harness-example/`)
