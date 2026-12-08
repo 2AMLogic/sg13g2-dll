@@ -49,6 +49,11 @@ low, `XNO` unmasked, at tt and ff as well as ss.
   elaborated corner decks are archived here.
 - The overlap column is `t(ckd fall) - t(ckb rise)` at the same REF fall,
   half-rail crossings of `xwin.xbup.ckb` / `ckd`.
+  Alignment (to recover the table from the stored crossings): all three
+  requests take the fourth `ckb` rise and the third `ckd` fall, so add the 1 ns
+  period to the `ckd` fall before subtracting. At ss DELTA = 0 the stored times
+  4.07738 ns (`ckb`) and 3.11832 ns (`ckd`) give (3.11832 + 1.0) - 4.07738 =
+  0.04094 ns, i.e. the 40.94 ps overlap (`ckb` rises first).
 
 ## Result table
 

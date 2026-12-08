@@ -57,21 +57,22 @@ assignment. It combines two changes.
 
 The 30 ps shift is the difference between the smallest passing ss leads
 (110 and 80 ps). The sweep compares two complete cells. **This record does
-not credit the shift to the 2x D-path scaling.** The netlist contradicts that
-reading: `dn` and `rm` scale driver and receiver together (2.0 -> 4.0 and
-2.5 -> 5.0 µm), so those stages stay near self-loaded, while the `ckb` load
-rises from 4.5 to 6.5 µm on an unchanged `XIC`. The most plausible reading is
-a later master cutoff, that is, setup bought with hold (see below). It is
-unproven, because no run separates the contributions. Widening a driver
-also widens the load on the preceding stage. In particular, both the driver
-and the receiving input on `dn` and `rm` double in width. The regenerative
-nodes also drive fixed-size slave gates. Gate widths alone do not determine
+not credit the shift to the 2x D-path scaling, and it does not rank the
+candidate causes.** In the netlist, `dn` and `rm` scale driver and receiver
+together (2.0 -> 4.0 and 2.5 -> 5.0 µm), so those two stages stay near
+self-loaded. `qm` and `qmb` do not: each also drives unscaled slave gates, so
+load per unit of drive falls from 5.0 to 3.75 µm (`qm`) and from 4.0 to 3.0 µm
+(`qmb`). Faster master regeneration and a later master cutoff (the `ckb` load
+rises from 4.5 to 6.5 µm on an unchanged `XIC`) are both plausible, and the
+same before/after run also changes the slave clock. Their shares of the 30 ps
+are **unresolved**; no run separates them. Gate widths alone do not determine
 how much faster the data propagates.
 
 There is a second way to win the setup race. The unchanged `XIC` drives
 4.5 µm of gate width on `ckb` in the shared cell and 6.5 µm in the variant.
-A later master cutoff can accept data closer to REF rise while requiring
-the old data to remain stable longer *after* REF rise. A rising TAPH then
+If a later master cutoff contributes, it can accept data closer to REF rise
+while requiring the old data to remain stable longer *after* REF rise (setup
+bought with hold). A rising TAPH then
 has the short `XSM → XQM` path into a still-open master. The delayed slave
 can also give the master longer to resolve before its state appears at Q.
 The replays do not separate data-path delay, clock cutoff and slave enable.
@@ -133,16 +134,20 @@ tt control, RST asserts 68 ps later for the over-delay fault and releases
 
 This record does **not** close 0005 part 3, and no cell speed can. Falling
 TAPH leads REF rise by (T − d)/2, which goes to zero as d approaches T.
-With the bracket above, ss capture is shown only for leads ≥ 80 ps, that
-is d ≤ 0.84 T, and the failing 70 ps lead puts d ≥ 0.86 T in the failing
-region. `b_up` can therefore hold a stale high across roughly (0.84 T, T)
-at ss, and OVER/RST can assert there (observed at 0.9 T, above). At tt the
-bracket (40, 60] ps gives capture shown for d ≤ 0.88 T; the region above
-that is **untested** at tt. The bound comes from the lead geometry, so
-a faster cell moves its edge toward T but does not remove it.
+The setup deck fixes TAPN and varies one falling TAPH edge, so it brackets the
+sampler, not the supervisor. Converting its leads with (T − d)/2 gives
+**isolated-bench estimates only**: ss capture shown for leads ≥ 80 ps (d ≤
+0.84 T) and a failing 70 ps lead (d ≥ 0.86 T); tt bracket (40, 60] ps (d ≤
+0.88 T shown, above that untested). The conversion cannot establish which
+other phases make RST assert, because the periodic deck moves both taps and
+scores the full predicate. The supervisor claim rests on the measured ss
+phases alone: RST low at 0.8 T, high at 0.9 T, low at T, and high at the
+1.8 T fault. Neither edge of the false-reset band is located; the continuous
+boundaries stay with #321 and #389. The lead geometry says a faster cell
+moves any such edge toward T but does not remove it.
 
 Consequence for acquisition: 0005 parts 1 and 2 start at minimum delay and
-ramp d up through T. If that ramp enters the band above, `set` latches
+ramp d up through T. If that ramp enters the false-reset band, `set` latches
 (it clears only on `nhi`), VCTRL rails and the attempt restarts. This
 record does not show that acquisition escapes that band at ss; the
 false reset at 0.9 T is open work (#321), and #321 should be read as
