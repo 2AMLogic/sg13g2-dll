@@ -251,15 +251,19 @@ def check_sample_coverage(name, env):
     return problems
 
 
-def check_control_envelope(name, env):
-    """One negative-control envelope on its own, before any repeat comparison:
-    every sample carries a nonempty, unique `corner_id`, names each measurement
-    once, and every PVT group ran the samples the envelope declares.
+def check_mc_samples(name, env):
+    """One Monte Carlo envelope's samples read on their own -- a graded envelope,
+    or a negative control before any repeat comparison: every sample carries a
+    nonempty, unique `corner_id`, names each measurement once, and every PVT
+    group ran the samples the envelope declares.
 
     -> (problems, keys valid). `check_reproducible` keys samples by `corner_id`
     and measurements by name -- a missing key raises there and a repeated one
     is silently collapsed -- so a caller compares two envelopes only when both
-    come back keys valid (#240, #382).
+    come back keys valid (#240, #382). `check_mc_recorded` and
+    `check_signal_present` read `environment.monte_carlo` and the sigma
+    rollups, so on their own they pass a `corners` array that never held the
+    samples it declares (#392).
     """
     keys = check_sample_ids(name, env) + check_measurement_names(name, env)
     return keys + check_sample_coverage(name, env), not keys
@@ -477,6 +481,7 @@ def main(argv=None):
             continue
         if kind(env, ic_source) == "mc":
             problems += check_mc_recorded(name, env) + check_signal_present(name, env)
+            problems += check_mc_samples(name, env)[0]
         if kind(env, ic_source) == "ic":
             problems += check_ic_applied(name, env, ic_source, ic_meas)
     if args.control:
@@ -485,11 +490,11 @@ def main(argv=None):
         problems += basic_problems(args.control, ctl)
         if "error" not in ctl:
             problems += check_negative_control(args.control, ctl)
-            ctl_problems, ctl_ok = check_control_envelope(args.control, ctl)
+            ctl_problems, ctl_ok = check_mc_samples(args.control, ctl)
             problems += ctl_problems
             if args.control_repeat:
                 rep = load(args.control_repeat)
-                rep_problems, rep_ok = check_control_envelope(args.control_repeat, rep)
+                rep_problems, rep_ok = check_mc_samples(args.control_repeat, rep)
                 problems += check_mc_recorded(args.control_repeat, rep) + rep_problems
                 if ctl_ok and rep_ok:
                     problems += check_reproducible(args.control, ctl, rep)
