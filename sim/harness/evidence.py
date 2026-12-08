@@ -99,6 +99,24 @@ def check_expected_count(name, env, n):
     return [f"{name}: expected {n}/{n} pass, got passed={env.get('passed')}/{env.get('corner_count')}"]
 
 
+def check_samples_present(name, env):
+    """The `corners` array holds at least one sample, whatever the envelope's kind.
+
+    Read off the array, not a declared count: an emptied envelope also zeroes
+    its own `corner_count`/`passed` and keeps `status` "pass", so no number it
+    records about itself is left to cross -- `basic_problems` reads that status
+    and each corner's diagnostics, and an empty array has no corner to carry
+    one. A Monte Carlo envelope is read against the `n` it declares
+    (`check_sample_coverage`); a corner or start-state sweep declares none, and
+    the reading cannot go by `kind()`: an `ic` envelope is recognised by
+    `ic_source` in some corner's `supply_v`, so emptied it reads "corners" and
+    `check_ic_applied` never runs (issue #396). Zero samples is not evidence.
+    """
+    if env.get("corners"):
+        return []
+    return [f"{name}: corners array holds no sample"]
+
+
 def mc_facts(env):
     """Seed, sample count, vary and scope as recorded in the envelope."""
     mc = (env.get("environment") or {}).get("monte_carlo") or {}
@@ -484,6 +502,7 @@ def main(argv=None):
         problems += basic_problems(name, env)
         if "error" in env:
             continue
+        problems += check_samples_present(name, env)
         if kind(env, ic_source) == "mc":
             problems += check_mc_recorded(name, env) + check_signal_present(name, env)
             problems += check_mc_samples(name, env)[0]
