@@ -34,12 +34,17 @@ layout/
   rail_cmp/                 the supervisor's rail comparator (issue #376): 24 rppd
                             ladder + two OTAs + inverter chains + NAND, same
                             shape plus lvs_reference.spice; see below
-  tests/                    stdlib unit tests (build.sh, flatref, matched)
+  supervisor/               the supervisor block (issue #379): rail_cmp, win_det,
+                            the logic leaves and the XMRST pull-up assembled
+                            with common.Block, same shape; see below
+  tests/                    stdlib unit tests (build.sh, flatref, matched,
+                            the committed rail_cmp and supervisor streams)
   runs/<timestamp>/record.md  append-only run records from build.sh
 ```
 
-Not here: `supervisor`, `lock_detector` and their analog cell `vmov_cmp`
-(follow-ups of #366; `rail_cmp` landed with #376, section below), `dll_top` assembly (#367), the delay
+Not here: `lock_detector` and its analog cell `vmov_cmp` (follow-ups of
+#366; `rail_cmp` landed with #376 and `supervisor` with #379, sections
+below), `dll_top` assembly (#367), the delay
 line and tap buffers (#365, #25) — items 2/3/4 of the block manifest grade
 `dll_top`, which stays with #25/#26/#27. **Extraction and post-layout
 grading are not in #366 either**: every number below is a DRC/LVS verdict
@@ -140,7 +145,9 @@ from each leaf pin by one Metal1 stub in a leaf access column (`ACCESS_X`
 from either edge), with a Via1 on the pin's own track and on the net's.
 The block's VSS rail runs under the row with one drop per leaf. A leaf's
 labels name nets *inside* the leaf, so the block copies each leaf without
-its labels and labels only its own pins (klayout-tools#9298 below).
+its labels and labels only its own pins (klayout-tools#9298 below). A flat
+cell that is not a Leaf (`rail_cmp`) joins a Block through explicit riser
+columns instead of the access columns (the supervisor, below).
 
 **The PFD's matched pairs.** `pfd/generate.py` places `XED_UP`, `XLU`, the
 reset NAND and inverter, then `XLD` and `XED_DN` as `mirror_child` of `XLU`
@@ -197,6 +204,46 @@ rather than committing drift silently.
   `device.placeholder_value` warnings in the envelope); this is a DRC/LVS verdict
   on a drawn stream, not extraction or post-layout grading.
 
+## supervisor (issue #379)
+
+`design/netlist/supervisor.spice` `supervisor`, assembled by
+`supervisor/generate.py` with `common.Block` from the committed streams of
+its leaves, as the PFD is: `rail_cmp`, `win_det`, `timeout_cnt`, `refmask`,
+`edgedet`, `srlatch`, `nand3_lv`, two `nand2_lv` and five `inv_lv`, in one
+VDD-aligned row about 768 x 101 um (the leaves hang from the VDD line to
+their own depths; the counter is the deepest at 86 um). The 21 signal nets
+are Metal2 tracks above the row. The block has no matched pairs, so the
+PFD's mirror and equal-wiring rules do not apply to it.
+
+- **rail_cmp under the row**: a flat cell, not a Leaf, so `Block.child`
+  takes an explicit `dy` and `risers` for it. It sits at the left end with
+  its ladder's top track 0.30 um under the block's VDD rail. Its connected
+  pins (VCTRL, NHI, NEAR) rise from their own tracks through Metal1-free
+  columns of the cell to the block's tracks; its own VDD spine and bottom
+  VSS track are extended to the block's rails the same way. `Block.child`
+  checks each riser column against the cell's Metal1 and the via onto the
+  pin's track when the cell is placed. NLO is a single-pin net in the
+  schematic and is left unconnected, as the PFD's `up_qb`/`dn_qb` are.
+- **XMRST**, the VCTRL reset pull-up (20 x 0.13 um pfet), is one `klt gen
+  mos_array` block drawn in the block, mirrored like a Leaf's pfet row:
+  the source rises to the VDD rail, the drain to the VCTRL track, the gate
+  down to a jog track and up a riser column to the RSTB track
+  (`Block.track_reach` makes both tracks reach it). Its n+ well tie rises
+  to the VDD rail, so LVS reports its body `verified` like every other
+  pfet's. `layout/tests/test_supervisor.py` checks the committed stream
+  labels exactly the subckt's pins and that the tie's Metal1 pad carries a
+  Via1 onto the VDD rail.
+- **LVS**: `supervisor.spice` read directly with
+  `options.flatten_reference: true` (the subckt instantiates the leaves and
+  is its netlist's root, as `pfd` is).
+- **Disclosures**: DRC `coverage.layers_in_stream_without_rules` is
+  `10/25` (pin labels), `28/0`, `111/0`, `128/0` (the ladder resistor's
+  SalBlock / EXTBlock / PolyRes, as in `rail_cmp`'s stream) and `99/50`
+  (dummy columns); `rules_skipped` is the `cp` list above, same deck hash. LVS
+  warnings, none affecting the verdict: `topology.flattened` (11 circuits
+  collapsed into 1) and `rail_cmp`'s two `rppd` notes
+  (`device.geometry_not_compared`, `device.placeholder_value`).
+
 ## Reuse check (issue #190 "Before drawing")
 
 Per the workspace reuse rule, checked before drawing, outcome recorded
@@ -222,6 +269,12 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
   no routed or verified cell — nothing to take beyond the footprint flow
   above. The layout follows `design/pfd.sch` (decision 0006: adopted and
   redrawn, no second PFD sized), and its device set is the netlist's.
+- **Issue #379 (the supervisor block), checked before drawing:**
+  `2AMLogic/sg13g2-pll` at the same commit holds no supervisor at all (a
+  PLL needs no false-lock supervisor; nothing under `design/` or `layout/`
+  names one), so there is nothing to take: the block is this design's own
+  (decisions 0005 and 0008), assembled from its committed leaf streams with
+  `common.Block` as the PFD is.
 - `2AMLogic/sg13g2-bandgap` `layout/` (per-cell directory shape): **taken**
   — this directory mirrors its `layout/<cell>/{generate.py,<cell>.gds,
   drc_report.json,lvs_request.json,lvs_report.json}` convention, and its
@@ -253,6 +306,7 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `refmask` | 52 | **clean** | `lvs_reference.spice` — **match**, 30/30, 52/52, 5/5 |
 | `win_det` | 142 | **clean** | `lvs_reference.spice` — **match**, 76/76, 142/142, 6/6 |
 | `pfd` | 58 (2 × `edgedet`, 2 × `srlatch_buf`, `nand2x_lv`, `inv4x_lv`) | **clean** | `pfd.spice` (flattened) — **match**, 33/33, 58/58, 6/6 |
+| `supervisor` | 521 (`rail_cmp` with 24 `rppd`, `win_det` 142, `timeout_cnt` 220, `refmask` 52, `edgedet`, `srlatch`, `nand3_lv`, 2 × `nand2_lv`, 5 × `inv_lv`, `XMRST`) | **clean** | `supervisor.spice` (flattened) — **match**, 279/279, 521/521, 9/9 |
 
 Every row: nets / devices / pins matched on both sides, `body_verification:
 verified`. LVS references are the committed schematic netlists read directly
@@ -409,11 +463,20 @@ A separate deck gap allows coincident pSD and Activ edges inside NWell to
 pass curated DRC with zero enclosure. A three-rectangle reproducer and an
 enclosed control are documented upstream. [klayout-tools#7640](https://github.com/2AMLogic/klayout-tools/issues/7640)
 
+From #379, hit while tying XMRST's well: on the pinned klt 0.8.0 a Via1
+that lands on no Metal1 at all passes `klt drc` **clean** (the stub had
+stopped short of its via; only LVS caught the open, as an unverified body
+and a split net). Known and fixed upstream after the 0.8.0 cut
+(klayout-tools#6065, in v0.10.0); cross-confirmed on the tracker with a
+three-shape reproduction rather than duplicated:
+[klayout-tools#5916 (comment)](https://github.com/2AMLogic/klayout-tools/issues/5916#issuecomment-7520872021).
+Until the pin moves, LVS — not DRC — is the check for an orphan via here.
+
 ## What #366 leaves open
 
-`rail_cmp`, `vmov_cmp` (24 + 5 `rppd` units and a 20 × 20 µm MiM),
-`lock_detector` and `supervisor` are follow-ups of #366. They are not
-blocked by the pinned klt: one `klt gen res_array` unit with
+Of the #366 follow-ups, `rail_cmp` landed with #376 and `supervisor` with
+#379 (sections above); `vmov_cmp` (5 `rppd` units and a 20 × 20 µm MiM) and
+`lock_detector` remain. They are not blocked by the pinned klt: one `klt gen res_array` unit with
 `flavor: rppd` (`length_um: 8`, `width_um: 0.5`) draws DRC `clean` and
 LVS-matches its `X.. n1 n2 VSS rppd w=0.5u l=8u m=1 b=0` card (3/3 nets,
 1/1 device, 3/3 pins, body `verified`; only the resistor class's routine

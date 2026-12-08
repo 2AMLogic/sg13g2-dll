@@ -2,7 +2,8 @@
 # layout/build.sh -- rebuild every cell layout, verify the committed GDS
 # streams (and flat LVS references) reproduce byte-for-byte, refresh the
 # committed klt drc / klt lvs envelopes, and append a run record under
-# layout/runs/ (issue #190; the logic leaves and the PFD, issue #366).
+# layout/runs/ (issue #190; the logic leaves and the PFD, issue #366; the
+# supervisor, issue #379).
 #
 # Usage (from anywhere; the script locates the repo root itself):
 #   layout/build.sh            rebuild + verify + refresh envelopes
@@ -29,7 +30,7 @@ GEN="${GEN:-uv run --with klayout==0.30.13 python3}"
 CELLS="loop_filter cp_bias cp
        inv_lv inv2x_lv inv4x_lv nand2_lv nand2x_lv nand3_lv
        edgedet srlatch srlatch_buf dffr_lv timeout_cnt refmask win_det
-       pfd rail_cmp"
+       pfd rail_cmp supervisor"
 
 record=0
 [ "${1:-}" = "--record" ] && record=1
