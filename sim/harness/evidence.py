@@ -233,8 +233,11 @@ def check_sample_coverage(name, env):
     reads each group's corners against `n`. A group cut out entirely leaves the
     others complete, so the whole array is then read against the rollup; that
     reading is skipped when a group is already short, so one cut reports once
-    (#382). An envelope recording no `n` gets the rollup reading only --
-    `check_mc_recorded` names the missing fact.
+    (#382). An array holding no sample at all has no group to be short and,
+    with the rollups edited to agree, no rollup to be crossed, so a declared
+    `n` is read against the empty array itself (#394). An envelope recording
+    no `n` gets the rollup reading only -- `check_mc_recorded` names the
+    missing fact.
     """
     n = mc_facts(env)["n"]
     groups = {}
@@ -242,6 +245,8 @@ def check_sample_coverage(name, env):
         groups.setdefault(_pvt(c), []).append(c)
     problems = []
     if n is not None:
+        if not groups:
+            problems += check_sample_count(name, env, n)
         for corners in groups.values():
             label = f"{name} ({corners_of({'corners': corners})})" if len(groups) > 1 else name
             problems += check_sample_count(label, {"corners": corners}, n)

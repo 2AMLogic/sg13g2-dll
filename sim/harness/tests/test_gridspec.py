@@ -568,6 +568,13 @@ class Evidence(unittest.TestCase):
                          ["c: expected 4 distinct Monte Carlo samples, got 2"])
         self.assertEqual(evidence.check_sample_coverage("c", env(group("a", "a1", "a2", "a3"), 2, 3)),
                          ["c: expected 2 distinct Monte Carlo samples, got 3"])
+        # no sample at all, rollups edited to agree: no group is short and the
+        # rollup reads 0 == 0, so the declared n is read against the empty
+        # array (issue #394); without a declared n the missing fact is
+        # check_mc_recorded's to name
+        self.assertEqual(evidence.check_sample_coverage("c", env([], 2, 0)),
+                         ["c: expected 2 distinct Monte Carlo samples, got 0"])
+        self.assertEqual(evidence.check_sample_coverage("c", env([], None, 0)), [])
 
     def test_ic_applied(self):
         ok = {"corners": [corner("a", {"vic": 0.0}, v0=0.0), corner("b", {"vic": 1.2}, v0=1.2)]}
