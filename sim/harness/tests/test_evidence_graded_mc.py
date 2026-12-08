@@ -182,16 +182,14 @@ class GradedMcCli(unittest.TestCase):
 
     def test_graded_envelope_emptied_with_matching_rollups_fails(self):
         """Issue #394: no sample at all and the rollups edited to agree, so no
-        PVT group is short and the rollup reads 0 == 0. The kind-independent
-        zero-sample reading every graded envelope now gets names the emptied
-        array first (issue #396); the declared `n` still reads it here. Only
-        the graded envelope is named; the control pair still passes in the
-        same run."""
+        PVT group is short and the rollup reads 0 == 0. Only the graded envelope
+        is named; the control pair still passes in the same run. The coverage
+        reading names it once, with the declared count; the generic zero-sample
+        reading (issue #396) stays silent where it already did."""
         for source in SOURCES:
             s, mc = SETS[source], SETS[source]["mc"]
             with self.subTest(source=source):
-                self._assert_fails(source, [f"{mc}.envelope.json: corners array holds no sample",
-                                             _coverage(mc, s["n"], 0)], **{mc: _empty_samples})
+                self._assert_fails(source, [_coverage(mc, s["n"], 0)], **{mc: _empty_samples})
 
     def test_whole_group_cut_from_a_graded_envelope_fails_against_the_rollup(self):
         """Each remaining group is complete, so only the rolled-up count sees the cut."""

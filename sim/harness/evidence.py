@@ -502,10 +502,15 @@ def main(argv=None):
         problems += basic_problems(name, env)
         if "error" in env:
             continue
-        problems += check_samples_present(name, env)
+        present = check_samples_present(name, env)
         if kind(env, ic_source) == "mc":
             problems += check_mc_recorded(name, env) + check_signal_present(name, env)
-            problems += check_mc_samples(name, env)[0]
+            mc_problems = check_mc_samples(name, env)[0]
+            # The coverage reading names an emptied array with the count the
+            # envelope declares; the generic reading would repeat it.
+            problems += mc_problems or present
+        else:
+            problems += present
         if kind(env, ic_source) == "ic":
             problems += check_ic_applied(name, env, ic_source, ic_meas)
     if args.control:
