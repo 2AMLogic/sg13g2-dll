@@ -183,7 +183,9 @@ class GradedMcCli(unittest.TestCase):
     def test_graded_envelope_emptied_with_matching_rollups_fails(self):
         """Issue #394: no sample at all and the rollups edited to agree, so no
         PVT group is short and the rollup reads 0 == 0. Only the graded envelope
-        is named; the control pair still passes in the same run."""
+        is named; the control pair still passes in the same run. The coverage
+        reading names it once, with the declared count; the generic zero-sample
+        reading (issue #396) stays silent where it already did."""
         for source in SOURCES:
             s, mc = SETS[source], SETS[source]["mc"]
             with self.subTest(source=source):

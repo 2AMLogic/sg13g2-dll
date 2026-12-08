@@ -596,6 +596,18 @@ class Evidence(unittest.TestCase):
         self.assertTrue(evidence.check_expected_count("x", ok, 1))
         self.assertEqual(evidence.tag_of("/a/b/inv_lv.envelope.json"), "inv_lv")
 
+    def test_samples_present(self):
+        """At least one sample off the `corners` array, whatever the kind: the
+        rollups and `status` are not consulted (issue #396)."""
+        gone = ["c: corners array holds no sample"]
+        self.assertEqual(evidence.check_samples_present("c", {"corners": [corner("x", None, m=1.0)]}), [])
+        self.assertEqual(evidence.check_samples_present("c", dict(mc_env({"a": 0.0}), corners=[corner("x", None, m=1.0)])), [])
+        # emptied with the rollups edited to agree; emptied with them intact
+        # (`mc_env` rolls 4/4 up over an empty array); no array at all
+        self.assertEqual(evidence.check_samples_present("c", {"corners": [], "status": "pass", "corner_count": 0, "passed": 0}), gone)
+        self.assertEqual(evidence.check_samples_present("c", mc_env({"a": 0.0})), gone)
+        self.assertEqual(evidence.check_samples_present("c", {"status": "pass"}), gone)
+
     def test_measurement_rows(self):
         env = {"corners": [dict(corner(c, None, v=v), status="pass") for c, v in (("tt", 1.5), ("ss", None))]}
         rows = evidence.measurement_rows([("d/inv_lv.envelope.json", env)])
