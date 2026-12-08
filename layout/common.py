@@ -985,7 +985,11 @@ class Block(Cell):
     def check_column(self, inst, x, y0, y1):
         """Assert a Metal1 riser at x (child frame) over y0..y1 (child frame)
         clears the child's own Metal1 by CLEAR_M1 either side."""
-        band = kdb.Box(U(x - W1 / 2 - CLEAR_M1), U(y0), U(x + W1 / 2 + CLEAR_M1), U(y1))
+        # inst.region() is in the block frame: translate the child-frame band.
+        xb = inst.block_x(x)
+        yb0, yb1 = inst.dy * DBU + y0, inst.dy * DBU + y1
+        band = kdb.Box(U(xb - W1 / 2 - CLEAR_M1), U(yb0),
+                       U(xb + W1 / 2 + CLEAR_M1), U(yb1))
         if not inst.region(M1).interacting(kdb.Region(band)).is_empty():
             raise AssertionError(
                 f"{self.name}: {inst.name} riser column x={x:.3f} is not free of "

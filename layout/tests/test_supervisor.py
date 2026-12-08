@@ -4,6 +4,7 @@ a drawn n+ tie. Skipped where klayout is not installed (the rest of this
 directory is stdlib-only).
 """
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -13,6 +14,7 @@ except ImportError:  # pragma: no cover
     kdb = None
 
 LAYOUT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(LAYOUT))
 GDS = LAYOUT / "supervisor" / "supervisor.gds"
 NETLIST = LAYOUT.parent / "design" / "netlist" / "supervisor.spice"
 ACTIV, NSD, NWELL, M1, VIA1, M2, M2_TEXT = (1, 0), (7, 0), (31, 0), (8, 0), (19, 0), (10, 0), (10, 25)
@@ -69,6 +71,21 @@ class Supervisor(unittest.TestCase):
         rail = kdb.Region([p for p in self.reg(M2).each() if p.bbox().contains(pos)])
         vias = self.reg(VIA1).inside(pad) & self.reg(VIA1).inside(rail)
         self.assertFalse(vias.is_empty(), "the XMRST well tie has no via onto the VDD rail")
+
+    def test_check_column_fires_on_a_riser_crossing_the_cells_metal1(self):
+        # The guard compares a child-frame band with block-frame Metal1; a
+        # frame mix-up made it pass every column. x=9.0 crosses rail_cmp's own
+        # Metal1 over the riser window and must raise; the committed risers
+        # must pass.
+        from common import Block
+        blk = Block("probe", ["VDD", "VSS"], str(LAYOUT / "supervisor"))
+        inst = blk.child(str(LAYOUT / "rail_cmp" / "rail_cmp.gds"), "rail_cmp",
+                         "XRAIL", 0.0, dy=-40.1, risers={})
+        window = (13.85, 39.8)
+        with self.assertRaises(AssertionError):
+            blk.check_column(inst, 9.0, *window)
+        for x in (35.0, 142.1, 142.7):
+            blk.check_column(inst, x, *window)
 
 
 if __name__ == "__main__":
