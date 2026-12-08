@@ -335,7 +335,9 @@ class Cell:
         """n+ well tie for one placed pfet block: extend the block's NWell
         past its lower corner, put an nSD island inside the extension,
         drop to the Metal2 track. The extension overlaps the block's own
-        well (one merged net), so the pfet bodies resolve to `net`."""
+        well (one merged net), so the pfet bodies resolve to `net`. The
+        track normally lies under the block; one over it (a Block's VDD
+        rail) is reached by rising from the island instead."""
         bb = placed.bbox()
         ab = placed.activ_bottom()
         if side == "right":
@@ -352,7 +354,10 @@ class Cell:
         self.rect(CONT, ix0 + c, iy0 + c, ix1 - c, iy1 - c)
         self.rect(M1, ix0 - 0.2, iy0 + 0.1, ix1 + 0.2, iy1 - 0.1)
         xc = (ix0 + ix1) / 2
-        self._m1(net, xc - W1 / 2, y_track - 0.15, xc + W1 / 2, iy0 + 0.2)
+        if y_track < iy0:
+            self._m1(net, xc - W1 / 2, y_track - 0.15, xc + W1 / 2, iy0 + 0.2)
+        else:
+            self._m1(net, xc - W1 / 2, iy0 + 0.2, xc + W1 / 2, y_track + 0.15)
         self.via(net, xc, y_track)
 
     # -- self-check + output ----------------------------------------------------
@@ -808,6 +813,7 @@ class LeafInfo:
         m2 = kdb.Region(top.begin_shapes_rec(ly.layer(*M2)))
         bb = m2.bbox()
         self.x0, self.x1 = bb.left * DBU, bb.right * DBU
+        self.y0, self.y1 = bb.bottom * DBU, bb.top * DBU
         self.pins = {}
         for s in top.begin_shapes_rec(ly.layer(*M2_TEXT)).each():
             if not s.shape().is_text():
@@ -835,12 +841,17 @@ def leaf_info(gds):
 
 
 class Inst:
-    """One placed leaf: its child cell, transform and derived geometry."""
+    """One placed leaf: its child cell, transform and derived geometry.
 
-    def __init__(self, name, info, trans, cell_index):
+    `risers` (pin -> x in the child frame) marks a flat cell whose pins are
+    reached through explicit Metal1-free columns instead of the leaf access
+    columns (Block.child); it takes no automatic VSS drop."""
+
+    def __init__(self, name, info, trans, cell_index, risers=None):
         self.name, self.info, self.trans = name, info, trans
         self.cell_index = cell_index
         self.mirror, self.dx, self.dy = trans
+        self.risers = risers
 
     @property
     def x0(self):   # the leaf bounds' left edge, block frame
@@ -855,11 +866,34 @@ class Inst:
     def pin_y(self, pin):
         return self.dy * DBU + self.info.pins[pin]
 
+    def block_x(self, x):
+        """Child-frame x in the block frame."""
+        return (self.dx - U(x)) * DBU if self.mirror else (self.dx + U(x)) * DBU
+
+    def region(self, layer):
+        """The child's shapes on `layer`, in the block frame (not merged)."""
+        reg = kdb.Region()
+        for s in self.info.shapes.get(layer, ()):
+            reg.insert(s.polygon)
+        return reg.transformed(
+            kdb.Trans(kdb.Trans.M90 if self.mirror else kdb.Trans.R0, self.dx, self.dy))
+
     def columns(self):
         """Pin-access columns: ACCESS_X in from either edge, Metal1-free over
         the leaf's whole height (see Leaf)."""
         x0, x1 = self.x0, self.x1
         return [x0 + ACCESS_X[0], x0 + ACCESS_X[1], x1 - ACCESS_X[1], x1 - ACCESS_X[0]]
+
+    def take_column(self, free, pin):
+        """The x of the Metal1 stub reaching `pin`: its riser column, else
+        the next free access column of `free` (a mirrored leaf takes its
+        columns from the right)."""
+        if self.risers is not None:
+            return self.block_x(self.risers[pin])
+        if not free:
+            raise AssertionError(
+                f"{self.name} ran out of access columns")
+        return free.pop(-1 if self.mirror else 0)
 
     def feol_box(self):
         b = self.info.feol
@@ -887,6 +921,14 @@ class Block(Cell):
 
     klt lvs extracts a layout flat, so the result is compared against the
     flattened schematic netlist (`options.flatten_reference`).
+
+    A flat cell that is not a standard-cell leaf (`rail_cmp` in the
+    supervisor) is placed with an explicit `dy` and `risers`: it sits clear
+    of the row's rails, and each of its connected pins rises from its own
+    track through a Metal1-free column of the cell to the block's track.
+    Such a cell takes no access columns and no automatic VSS drop (its rails
+    are joined by drops the block's generator draws), and does not count
+    towards the VSS rail's place, which stays under the lowest leaf.
     """
 
     def __init__(self, name, pins, here):
@@ -894,16 +936,21 @@ class Block(Cell):
         self.pins = list(pins)
         self.here = here
         self.y_vdd = 0.0
+        self.y_vss = None    # the VSS rail y, fixed by build()
         self.insts = []       # Inst, in placement order
         self.nets = {}        # net -> [(Inst, pin)]
         self.pairs = []       # (net_a, net_b): two nets drawn on one track
         self.trees = {}       # net -> (axis_x, source Inst)
+        self.reach = {}       # net -> [x]: track ends past the leaf pins
         self.bounds = None
 
-    def child(self, gds, cell_name, inst_name, x, mirror=False):
+    def child(self, gds, cell_name, inst_name, x, mirror=False, dy=None, risers=None):
         """Place the leaf stream `gds` as child cell `cell_name` (one cell
         per stream, so two instances are the same geometry) with the leaf
-        bounds' left edge at x; `mirror` flips it about a vertical axis."""
+        bounds' left edge at x; `mirror` flips it about a vertical axis.
+        `dy` is an explicit y translation (um) instead of the VDD-aligned
+        one; `risers` maps each connected pin to the x (child frame) of its
+        Metal1-free column (see Inst)."""
         info = leaf_info(gds)
         cell = self._part_cells.get(cell_name)
         if cell is None:
@@ -913,18 +960,36 @@ class Block(Cell):
                 for s in shapes:
                     cell.shapes(tli).insert(s)
             self._part_cells[cell_name] = cell
-        dy = U(self.y_vdd - info.pins["VDD"])
+        dy = U(self.y_vdd - info.pins["VDD"]) if dy is None else U(dy)
         if mirror:
             # mirrored bounds are [dx - x1c, dx - x0c]: left edge x needs dx = x + x1c
             trans = (True, U(x + info.x1), dy)
         else:
             trans = (False, U(x - info.x0), dy)
-        inst = Inst(inst_name, info, trans, cell.cell_index())
+        inst = Inst(inst_name, info, trans, cell.cell_index(), risers)
         self.top.insert(kdb.CellInstArray(
             cell.cell_index(),
             kdb.Trans(kdb.Trans.M90 if mirror else kdb.Trans.R0, trans[1], trans[2])))
         self.insts.append(inst)
+        for pin in risers or ():
+            self.check_column(inst, risers[pin], info.pins[pin] - 0.15, info.y1 + 0.2)
+            xb, yb = inst.block_x(risers[pin]), inst.pin_y(pin)
+            track = inst.region(M2).covering(kdb.Box(
+                U(xb - VIA / 2), U(yb - VIA / 2), U(xb + VIA / 2), U(yb + VIA / 2)))
+            if track.is_empty():
+                raise AssertionError(
+                    f"{self.name}: {inst_name} riser for {pin} at x={risers[pin]} "
+                    f"is not on the pin's Metal2 track")
         return inst
+
+    def check_column(self, inst, x, y0, y1):
+        """Assert a Metal1 riser at x (child frame) over y0..y1 (child frame)
+        clears the child's own Metal1 by CLEAR_M1 either side."""
+        band = kdb.Box(U(x - W1 / 2 - CLEAR_M1), U(y0), U(x + W1 / 2 + CLEAR_M1), U(y1))
+        if not inst.region(M1).interacting(kdb.Region(band)).is_empty():
+            raise AssertionError(
+                f"{self.name}: {inst.name} riser column x={x:.3f} is not free of "
+                f"the cell's Metal1 over y [{y0:.3f}, {y1:.3f}]")
 
     def mirror_child(self, inst, axis_x, inst_name):
         """The mirror image of placed leaf `inst` about x = axis_x: the same
@@ -941,6 +1006,13 @@ class Block(Cell):
         for inst, pin in pins:
             self.nets.setdefault(net, []).append((inst, pin))
         return net
+
+    def track_reach(self, net, *xs):
+        """Points x the net's track must also reach: a device drawn in the
+        block itself (not a leaf pin) whose stub rises to the track there."""
+        if net not in self.nets:
+            raise ValueError(f"{self.name}: reach on {net}, which has no pin")
+        self.reach.setdefault(net, []).extend(xs)
 
     def share_track(self, net_a, net_b):
         """Draw two nets on ONE Metal2 track (disjoint x ranges), so the
@@ -960,7 +1032,8 @@ class Block(Cell):
             return
         x0 = min(i.x0 for i in self.insts) - LABEL_MARGIN
         x1 = max(i.x1 for i in self.insts) + LABEL_MARGIN
-        y_vss = min(i.pin_y("VSS") for i in self.insts) - TRACK_PITCH
+        y_vss = min(i.pin_y("VSS") for i in self.insts if i.risers is None) - TRACK_PITCH
+        self.y_vss = y_vss
         signal = list(self.nets)
 
         # Track slots: one per net, except a shared pair (one slot) and a
@@ -982,20 +1055,17 @@ class Block(Cell):
         # One access column per stub per leaf, taken in column order; a
         # mirrored leaf takes them from its right, so a mirrored pair's
         # stubs are mirror images of each other.
-        columns = {id(i): i.columns() for i in self.insts}
+        free = {id(i): i.columns() for i in self.insts}
         stubs = []   # (net, inst, pin, x, y_track)
         for net in signal:
             for inst, pin in self.nets[net]:
                 if pin not in inst.info.pins:
                     raise ValueError(f"{inst.name} has no pin {pin}")
-                if not columns[id(inst)]:
-                    raise AssertionError(
-                        f"{self.name}: {inst.name} ran out of access columns")
-                col = columns[id(inst)].pop(-1 if inst.mirror else 0)
                 k = slot[net]
                 if net in self.trees and inst is not self.trees[net][1]:
                     k += 1
-                stubs.append((net, inst, pin, col, slot_y(k)))
+                stubs.append((net, inst, pin, inst.take_column(free[id(inst)], pin),
+                              slot_y(k)))
 
         # Metal2 segments, one per (net, track): the span of its stubs (plus
         # the tree axis). m2 adds 0.3 past both declared ends.
@@ -1003,6 +1073,10 @@ class Block(Cell):
         for net, inst, pin, x, y in stubs:
             lo, hi = segs.setdefault((net, y), [x, x])
             segs[(net, y)] = [min(lo, x), max(hi, x)]
+        for net, xs in self.reach.items():
+            y = slot_y(slot[net])
+            lo, hi = segs.setdefault((net, y), [min(xs), max(xs)])
+            segs[(net, y)] = [min(lo, min(xs)), max(hi, max(xs))]
         for net, (axis_x, _src) in self.trees.items():
             for (n, y), r in segs.items():
                 if n == net:
@@ -1033,6 +1107,8 @@ class Block(Cell):
             self.via(net, x, y_pin)
             self.via(net, x, y_track)
         for inst in self.insts:
+            if inst.risers is not None:
+                continue   # a riser cell joins the rails by its own drops
             x, y_pin = inst.columns()[-1 if inst.mirror else 0], inst.pin_y("VSS")
             self._m1("VSS", x - W1 / 2, y_vss - 0.15, x + W1 / 2, y_pin + 0.15)
             self.via("VSS", x, y_pin)
