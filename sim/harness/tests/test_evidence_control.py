@@ -10,7 +10,10 @@ on its own first -- the control also when no repeat is given: unique nonempty
 sample IDs, one row per measurement name, and the sample count the envelope
 itself declares. That count is `n` per PVT group, not per envelope: a control
 crossed with two model sections runs n x 2 corners, so the literal "array
-length equals monte_carlo.n" would fail the clean harness-example pair.
+length equals monte_carlo.n" would fail the clean harness-example pair. An
+array emptied outright with the rollups edited to agree (`corner_count: 0`) is
+read against the declared n too: no group is short and the rollup reads 0 == 0
+(issue #394).
 
 These tests run the CLI on scratch copies of two committed control pairs
 (append-only evidence: the committed tree is never written): the delay-sizing
@@ -71,6 +74,13 @@ def _drop_other_groups(env):
     """Keep only the first sample's PVT group, whole; the rollups stay."""
     keep = env["corners"][0]["process"]
     env["corners"] = [c for c in env["corners"] if c.get("process") == keep]
+
+
+def _empty_samples(env):
+    """No sample at all, with the rollups edited to agree (`corner_count: 0`, `passed: 0`)."""
+    env["corners"] = []
+    env["corner_count"] = 0
+    env["passed"] = 0
 
 
 def _prepend_conflicting_duplicate(env):
@@ -201,6 +211,22 @@ class ControlPairCli(unittest.TestCase):
         _, ctl, rep, _, _, _ = PAIRS["harness-example"]
         self._assert_fails("harness-example", [_coverage(ctl, 16, 8), _coverage(rep, 16, 8)],
                            **{ctl: _drop_other_groups, rep: _drop_other_groups})
+
+    def test_emptied_control_pair_fails_on_sample_coverage(self):
+        """Issue #394: no PVT group to be short and a rollup of 0 == 0, so two
+        emptied copies used to repeat "identically" and pass."""
+        for source in SOURCES:
+            _, ctl, rep, _, _, n = PAIRS[source]
+            with self.subTest(source=source):
+                self._assert_fails(source, [_coverage(ctl, n, 0), _coverage(rep, n, 0)],
+                                   **{ctl: _empty_samples, rep: _empty_samples})
+
+    def test_emptied_lone_control_is_diagnosed(self):
+        """Without a repeat there is no comparison to hide behind either."""
+        for source in SOURCES:
+            _, ctl, _, _, _, n = PAIRS[source]
+            with self.subTest(source=source):
+                self._assert_fails(source, [_coverage(ctl, n, 0)], repeat=False, **{ctl: _empty_samples})
 
     def test_partly_cut_group_is_named(self):
         """Of two PVT groups the repeat's second is cut to 2 of its 8 samples: the

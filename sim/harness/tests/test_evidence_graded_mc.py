@@ -9,7 +9,10 @@ left intact graded PASS: the same hole, on the graded path (issue #392). The
 graded envelope now gets the control's reading -- unique nonempty sample IDs,
 one row per measurement name, `n` distinct samples in every PVT group and the
 groups together the rolled-up `corner_count` -- and a cut graded envelope is
-the only one named: the control pair in the same run still passes.
+the only one named: the control pair in the same run still passes. An array
+emptied outright with the rollups edited to agree (`corner_count: 0`) leaves no
+short group and a rollup of 0 == 0, so it is read against the declared `n` the
+same way (issue #394).
 
 These tests run the CLI on scratch copies of committed envelopes (append-only
 evidence: the committed tree is never written): the harness-example set
@@ -77,6 +80,13 @@ def _drop_other_groups(env):
     """Keep only the first sample's PVT group, whole; the rollups stay."""
     keep = env["corners"][0]["process"]
     env["corners"] = [c for c in env["corners"] if c.get("process") == keep]
+
+
+def _empty_samples(env):
+    """No sample at all, with the rollups edited to agree (`corner_count: 0`, `passed: 0`)."""
+    env["corners"] = []
+    env["corner_count"] = 0
+    env["passed"] = 0
 
 
 def _prepend_conflicting_duplicate(env):
@@ -169,6 +179,15 @@ class GradedMcCli(unittest.TestCase):
             s, mc = SETS[source], SETS[source]["mc"]
             with self.subTest(source=source):
                 self._assert_fails(source, [_coverage(mc, s["n"], 1)], **{mc: _truncate(1)})
+
+    def test_graded_envelope_emptied_with_matching_rollups_fails(self):
+        """Issue #394: no sample at all and the rollups edited to agree, so no
+        PVT group is short and the rollup reads 0 == 0. Only the graded envelope
+        is named; the control pair still passes in the same run."""
+        for source in SOURCES:
+            s, mc = SETS[source], SETS[source]["mc"]
+            with self.subTest(source=source):
+                self._assert_fails(source, [_coverage(mc, s["n"], 0)], **{mc: _empty_samples})
 
     def test_whole_group_cut_from_a_graded_envelope_fails_against_the_rollup(self):
         """Each remaining group is complete, so only the rolled-up count sees the cut."""
