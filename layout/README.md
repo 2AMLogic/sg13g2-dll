@@ -31,12 +31,15 @@ layout/
   inv_lv/ ... win_det/      same shape per logic leaf (issue #366); the
                             composite leaves also carry lvs_reference.spice
   pfd/                      the PFD block, same shape
+  rail_cmp/                 the supervisor's rail comparator (issue #376): 24 rppd
+                            ladder + two OTAs + inverter chains + NAND, same
+                            shape plus lvs_reference.spice; see below
   tests/                    stdlib unit tests (build.sh, flatref, matched)
   runs/<timestamp>/record.md  append-only run records from build.sh
 ```
 
-Not here: `supervisor`, `lock_detector` and their analog cells `rail_cmp`
-and `vmov_cmp` (follow-ups of #366), `dll_top` assembly (#367), the delay
+Not here: `supervisor`, `lock_detector` and their analog cell `vmov_cmp`
+(follow-ups of #366; `rail_cmp` landed with #376, section below), `dll_top` assembly (#367), the delay
 line and tap buffers (#365, #25) — items 2/3/4 of the block manifest grade
 `dll_top`, which stays with #25/#26/#27. **Extraction and post-layout
 grading are not in #366 either**: every number below is a DRC/LVS verdict
@@ -169,6 +172,30 @@ byte-for-byte (GDS timestamps are disabled at write; the per-cell sha256
 values are in `runs/<latest>/record.md` and in each run record). If a
 rebuild ever disagrees with the committed stream, `build.sh` exits non-zero
 rather than committing drift silently.
+
+## rail_cmp (issue #376)
+
+`design/netlist/supervisor.spice` `rail_cmp`, drawn flat by
+`rail_cmp/generate.py` from the same two ingredients:
+
+- **Ladder**: one `klt gen res_array` row (`flavor rppd`, 24 units 0.5 x 8 um,
+  `series=true`, 9.34 um pitch, about 224 um): the 23 joints are `refh`,
+  `lad1..lad21`, `refl`, each dropped by its own Metal1 stub to its own
+  Metal2 track and labelled; the two ends drop to VDD / VSS tracks.
+  `layout/tests/test_rail_cmp.py` checks the 23 taps sit on 23 distinct tracks.
+- **OTAs**: every matched pair (followers, current sources, input pair,
+  mirror load, switches, mirror) is one `mos_array` row with a dummy column
+  at each end; each tail device sits between its pair's sources. One row,
+  one orientation: gate tracks above, source/drain tracks below, channel
+  columns in the gaps link a net's two tracks.
+- **Digital**: the six inverters and the NAND are one `common.Leaf`
+  (`rail_cmp/parts/rail_dig.gds`, regenerated, gitignored), placed as a child
+  cell with its rails joined to this cell's.
+- **LVS**: the subckt instantiates `inv_lv`/`nand2_lv`, so it compares against
+  `rail_cmp/lvs_reference.spice` (`layout/flatref.py`). The `rppd` parameters
+  (R, L, W) are not compared by klt 0.8.0 (`device.geometry_not_compared`,
+  `device.placeholder_value` warnings in the envelope); this is a DRC/LVS verdict
+  on a drawn stream, not extraction or post-layout grading.
 
 ## Reuse check (issue #190 "Before drawing")
 

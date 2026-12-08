@@ -29,7 +29,7 @@ GEN="${GEN:-uv run --with klayout==0.30.13 python3}"
 CELLS="loop_filter cp_bias cp
        inv_lv inv2x_lv inv4x_lv nand2_lv nand2x_lv nand3_lv
        edgedet srlatch srlatch_buf dffr_lv timeout_cnt refmask win_det
-       pfd"
+       pfd rail_cmp"
 
 record=0
 [ "${1:-}" = "--record" ] && record=1
