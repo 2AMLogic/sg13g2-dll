@@ -1,21 +1,25 @@
 # layout — cell GDS with per-cell klt drc / klt lvs
 
-Two landings share this directory and one flow. Issue #190's deliverable,
+Three landings share this directory and one flow. Issue #190's deliverable,
 the repo's first physical layouts: `cp`, `cp_bias` and `loop_filter`, the
 three cells whose schematics the pending delay-tap ruling (#58) cannot
 change. Issue #366 (T1 item 2, slice 2 of #25): the thirteen logic leaves of
-the PFD, supervisor and lock detector and the PFD block itself. Each cell
-directory holds a re-runnable generator and the GDS it writes; every result
-below is machine-checked, not asserted.
+the PFD, supervisor and lock detector and the PFD block itself. Issue #365
+(T1 item 2, slice 1 of #25): `delay_cell`, `tap_buffer` and the `delay_line`
+array. Each cell directory holds a re-runnable generator and the GDS it
+writes; every result below is machine-checked, not asserted.
 
 ```
 layout/
   common.py                 shared flow: klt gen part runner, placement,
                             interconnect primitives, body ties, collision
                             self-check; the standard-cell Leaf, the gate
-                            plans and the Block assembler (issue #366)
+                            plans and the Block assembler (issue #366); the
+                            narrow-unit footprint and the regular-array rule
+                            (issue #365)
   flatref.py                flat per-cell LVS references for composite leaves
-  matched.py                the matched-pair rule (pure Python, unit-tested)
+  matched.py                the matched-pair and regular-array rules (pure
+                            Python, unit-tested)
   build.sh                  rebuild every cell in dependency order, verify
                             each committed stream reproduces byte-for-byte,
                             refresh the committed envelopes, append a
@@ -37,17 +41,20 @@ layout/
   supervisor/               the supervisor block (issue #379): rail_cmp, win_det,
                             the logic leaves and the XMRST pull-up assembled
                             with common.Block, same shape; see below
+  tap_buffer/               the delay line's two leaves and its array (issue
+  delay_cell/               #365), same shape; see below
+  delay_line/
   tests/                    stdlib unit tests (build.sh, flatref, matched,
-                            the committed rail_cmp and supervisor streams)
+                            the committed rail_cmp, supervisor and delay_line
+                            streams)
   runs/<timestamp>/record.md  append-only run records from build.sh
 ```
 
 Not here: `lock_detector` and its analog cell `vmov_cmp` (follow-ups of
 #366; `rail_cmp` landed with #376 and `supervisor` with #379, sections
-below), `dll_top` assembly (#367), the delay
-line and tap buffers (#365, #25) — items 2/3/4 of the block manifest grade
-`dll_top`, which stays with #25/#26/#27. **Extraction and post-layout
-grading are not in #366 either**: every number below is a DRC/LVS verdict
+below), `dll_top` assembly (#367) — items 2/3/4 of the block manifest grade
+`dll_top`, which stays with #25/#26/#27. **Extraction and post-layout phase
+grading are not in #365 either**: every number below is a DRC/LVS verdict
 on a drawn stream, never a simulated or measured figure.
 
 ## Flow
@@ -57,7 +64,9 @@ Two ingredients per cell, both committed and re-runnable:
 1. **Device footprints: `klt gen`** (pinned `klt 0.8.0` via `scripts/klt.sh`,
    PDK `ihp-sg13g2` per `sim/pdk.json`). Every `sg13_lv_*` MOS is a
    `mos_array` block (matched units, dummy columns each end where the cell
-   has an in-cell match, `gate_contact` so gates land on Metal1 pads); the
+   has an in-cell match, `gate_contact` so gates land on Metal1 pads), but
+   for the one unit below the generator's width floor, drawn by hand in the
+   same frame (`NarrowPart`, under Delay line); the
    loop filter's `cap_cmim` is one `cap_array` unit
    (`num=1, plate_w_um=26, plate_h_um=26`). Requests are in each
    `generate.py`; each run also drops the generator report under
@@ -125,7 +134,9 @@ off `design/netlist/*.spice`:
   track, with one Via1 where they meet: sources leave on the side away from
   the gate tab (nfet down, pfet up) and are 0.30 µm wide; drains leaving on
   the tab side run beside the 0.42 µm gate pad with a foot over their own
-  pad; series-stack nodes join below the row. The channel order is chosen
+  pad (right of the tab; a source that must leave on the tab side, the
+  delay cell's, runs on its left — issue #365 below); series-stack nodes
+  join below the row. The channel order is chosen
   so an nfet-side stub and a pfet-side stub of different nets in one
   column never overlap (the pfet-side net's track lies above), and
   `Cell.check` verifies every Metal1 pair. The body ties are `cp`'s: one
@@ -244,6 +255,85 @@ PFD's mirror and equal-wiring rules do not apply to it.
   collapsed into 1) and `rail_cmp`'s two `rppd` notes
   (`device.geometry_not_compared`, `device.placeholder_value`).
 
+## Delay line (issue #365)
+
+`design/netlist/delay_line.spice`: the `delay_cell`, the `tap_buffer` and
+the `delay_line` that places them, drawn against the committed decision-0020
+widths (open #357 may change them; the generators are the source of truth,
+re-run `layout/build.sh`). Phase accuracy is a layout property, so the
+array's regularity is asserted, not described.
+
+- **`tap_buffer`**: two inverters (0.5/0.25 um, then 3/1.5 um) as one
+  `common.Leaf`. Its 0.25 um nfet is below `klt gen mos_array`'s width floor
+  (klt 0.8.0 refuses `w_um < 0.42`, a generator-side limit: contact 0.16 +
+  2 x 0.13 margin, not a deck rule — `Act.a` is 0.15 and `Cnt.c` 0.07). It
+  is drawn by hand as a `common.NarrowPart` in the generator's own unit
+  frame, with the documented dog-bone recipe (klayout-tools#1574's fallback,
+  `examples/dogbone-terminal`): only the S/D diffusion and pads widen to
+  0.32 um, hanging below the channel line, so each contact keeps a 0.08 um
+  Activ enclosure, the gate's landing pad keeps the generator's 0.10 um
+  clearance and 0.11 um of unwidened shoulder separates each head from the
+  gate. The channel under the gate is 0.25 um, which is the `W` klt lvs
+  compares (`klt extract`: `w_um 0.25, l_um 0.13`). `layout/tests/
+  test_delay_line.py` pins that geometry on the committed stream. `Leaf.mos`
+  takes this path for any single unit below the floor; nothing else in the
+  repo needs it.
+- **`delay_cell`**: the two current-starved stages as one `Leaf` with four
+  blocks — the two 0.5 um inverters over their two 1 um pfets, the two 3 um
+  tails and the two 6 um heads as 2-unit blocks. A starved pfet's source
+  hangs on its head's drain (`nh1`/`nh2`), not on VDD, so it leaves toward
+  the channel beside its gate tab: `Leaf._narrow_x` now runs a *source* on
+  the left of the tab as it always ran a drain on the right. In a 2-unit
+  block that left run would sit 0.10 um from the neighbour's drain run, so
+  XMP1 and XMP2 are two instances of one 1-unit block a BLOCK_GAP apart.
+  The tails' nodes (`nt1`/`nt2`) join below the nfet row; the heads' nodes
+  cross the channel to the starved pfets' sources.
+- **`delay_line`**: one period repeated — `[delay cell][gap][tap buffer]
+  [gap]`, 23.94 um — assembled with `common.Block`. XC1..XC8 and XDUM are
+  the same child cell at the same orientation, each one period right of the
+  last, XBk sits at the same place in every period, and XB0 one period left
+  of XC1, so the array is periodic from the reference buffer to the dummy
+  and no delay cell is an edge cell (decision 0004 item 1). Every class of
+  per-tap net shares one Metal2 track (`Block.share_track`, now taking any
+  number of nets): the stage-to-stage nets `IN`, `n1..n8` on one, the tap
+  outputs `T0..T8` on one, `VBP` and `VBN` one each, running the width of
+  the block. A delay cell takes VBP in its first access column, IN in its
+  second, OUT in its third and VBN in its last, so two stage-to-stage nets
+  on the shared track end 11.3 um apart.
+- **The regular-array rule** (`Block.check_regular_array`): the eight
+  placements are one cell at one orientation one period apart
+  (`matched.check_regular_array`, stdlib, on the `(cell, (mirror, dx, dy))`
+  tuples), and every layer's shapes in each period's window equal period
+  1's once carried back by its offset (`check_translated_windows`). The
+  window starts half a gap before the cell and is one period wide, so it
+  holds XCk, XBk and the wiring between them and is cut where only the buses
+  and the stage-to-stage track run on to XC(k+1); it spans the block's
+  height, so the VSS drops are compared too. Pin labels are not compared (a
+  regular array's members carry different names). `layout/tests/
+  test_delay_line.py` exercises the failing cases: a mirrored member, one
+  off its line, one dbu off, an uneven pitch, a redrawn copy and a wrong
+  pitch each raise, and on the committed stream a member moved one dbu
+  fails both halves, a rotated member fails the placement half, and a
+  redrawn Metal1 shape in period 8 fails the stream half. XDUM's `dumout`
+  is a single-pin net in the schematic and is left unconnected, as the
+  supervisor's NLO and the PFD's `up_qb`/`dn_qb` are.
+- **LVS**: `delay_cell` and `tap_buffer` are non-root subcircuits of
+  `delay_line.spice` that instantiate no other subckt, so the committed
+  netlist is read directly with `reference.top` selecting them (as
+  `nand3_lv` reads `supervisor.spice`); `delay_line` is that netlist's root
+  and instantiates the two, so it reads with `options.flatten_reference:
+  true` (as `pfd` and `supervisor` do). Every row: `body_verification:
+  verified`.
+- **Disclosures**: DRC `coverage.layers_in_stream_without_rules` is `10/25`
+  only (pin labels; no dummies), `coverage.rules_skipped` is the `cp` list
+  above, same deck hash. The seven `mos_array` part reports carry the
+  usual `sd_implant_present: false` note (the pfet pSD is drawn by
+  `common.py`, under `check_psd.py` as for every cell); the narrow unit
+  has no klt report, only the hand-drawn note in its place. LVS
+  `power_connectivity.status` is `unchecked` for the usual reason;
+  `delay_line` carries `topology.flattened` (3 circuits collapsed into 1),
+  none affecting a verdict.
+
 ## Reuse check (issue #190 "Before drawing")
 
 Per the workspace reuse rule, checked before drawing, outcome recorded
@@ -275,6 +365,15 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
   names one), so there is nothing to take: the block is this design's own
   (decisions 0005 and 0008), assembled from its committed leaf streams with
   `common.Block` as the PFD is.
+- **Issue #365 (the delay line), checked before drawing:**
+  `2AMLogic/sg13g2-pll` at the same commit holds a `vco` block in the
+  placement-only flow above (`BLOCK_ORDER` in `layout/bin/pll_layout.py`):
+  `compose.vco` over its own `vco_nfet_*`/`vco_pfet_*` footprints, the
+  sg13_hv `vco_stage` set that decision 0004 adopted as a family and
+  redrew on this design's sg13_lv devices and lengths. Nothing of it is
+  routed or verified on sg13g2, so there is nothing to take beyond the
+  footprint flow; the delay line is drawn on `design/delay_line.sch` with
+  the Leaf and Block machinery of #366.
 - `2AMLogic/sg13g2-bandgap` `layout/` (per-cell directory shape): **taken**
   — this directory mirrors its `layout/<cell>/{generate.py,<cell>.gds,
   drc_report.json,lvs_request.json,lvs_report.json}` convention, and its
@@ -307,6 +406,9 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `win_det` | 142 | **clean** | `lvs_reference.spice` — **match**, 76/76, 142/142, 6/6 |
 | `pfd` | 58 (2 × `edgedet`, 2 × `srlatch_buf`, `nand2x_lv`, `inv4x_lv`) | **clean** | `pfd.spice` (flattened) — **match**, 33/33, 58/58, 6/6 |
 | `supervisor` | 521 (`rail_cmp` with 24 `rppd`, `win_det` 142, `timeout_cnt` 220, `refmask` 52, `edgedet`, `srlatch`, `nand3_lv`, 2 × `nand2_lv`, 5 × `inv_lv`, `XMRST`) | **clean** | `supervisor.spice` (flattened) — **match**, 279/279, 521/521, 9/9 |
+| `tap_buffer` | 4 (2 nfet, 2 pfet; one nfet the hand-drawn 0.25 um unit) | **clean** | `delay_line.spice` `TAP_BUFFER` — **match**, 5/5, 4/4, 4/4 |
+| `delay_cell` | 8 (4 nfet, 4 pfet) | **clean** | `delay_line.spice` `DELAY_CELL` — **match**, 11/11, 8/8, 6/6 |
+| `delay_line` | 108 (9 × `delay_cell` 8, 9 × `tap_buffer` 4) | **clean** | `delay_line.spice` (flattened) — **match**, 77/77, 108/108, 14/14 |
 
 Every row: nets / devices / pins matched on both sides, `body_verification:
 verified`. LVS references are the committed schematic netlists read directly
@@ -317,7 +419,8 @@ reference derived from them; a hierarchical root (`cp`, `pfd`) sets
 `topology.flattened`. Netlist commits the layouts were checked against:
 `loop_filter.spice` at `fcb2d9b` (2026-10-27), `cp_bias.spice` and
 `cp.spice` at `1c48a42` (2026-11-06), `pfd.spice` at `886bdc5` (2026-11-23),
-`supervisor.spice` at `bd438f7` (2026-11-15). `cp` itself is still **`adopting`**
+`supervisor.spice` at `bd438f7` (2026-11-15), `delay_line.spice` at `daddb47`
+(2026-12-06, decision 0020's widths). `cp` itself is still **`adopting`**
 in `reuse.lock.json` (its remaining gate is charge-per-pulse grading, per `reuse.lock.json`):
 if a later ruling changes a CP device size, re-run `layout/build.sh` — the
 generators, not the streams, are the source of truth.
@@ -471,6 +574,15 @@ and a split net). Known and fixed upstream after the 0.8.0 cut
 three-shape reproduction rather than duplicated:
 [klayout-tools#5916 (comment)](https://github.com/2AMLogic/klayout-tools/issues/5916#issuecomment-7520872021).
 Until the pin moves, LVS — not DRC — is the check for an orphan via here.
+
+From #365, the tap buffer's 0.25 um nfet: `klt gen mos_array` refuses
+`w_um` below 0.42 on every family (klayout-tools#322, #1574, #3283, #4851,
+all closed as wording or as the documented hand-drawn recipe). The pin
+(0.8.0) carries no dog-bone option, so the unit is `common.NarrowPart`, the
+documented fallback (`examples/dogbone-terminal`), checked by `klt drc`,
+`klt lvs` and `layout/tests/test_delay_line.py`; cross-confirmed on the
+existing tracker rather than duplicated. If #357 or a pin bump changes a
+width below 0.42 again, `Leaf.mos` takes the same path.
 
 ## What #366 leaves open
 

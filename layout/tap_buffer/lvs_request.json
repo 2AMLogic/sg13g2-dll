@@ -1,0 +1,5 @@
+{
+  "engine": "klayout",
+  "layout": { "file": "tap_buffer.gds", "deck": "sg13g2", "top": "tap_buffer" },
+  "reference": { "netlist": "../../design/netlist/delay_line.spice", "deck": "sg13g2", "form": "subckt-call", "top": "TAP_BUFFER" }
+}

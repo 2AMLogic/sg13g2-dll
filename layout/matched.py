@@ -2,8 +2,8 @@
 """The matched-pair rule for blocks built from Leaf streams (issue #366).
 
 Stdlib only, so the unit tests run without klayout: `common.py` imports
-these two functions and `Block.check_mirror_pair` adds the drawn-geometry
-comparison on top.
+these functions and `Block.check_mirror_pair` /
+`Block.check_regular_array` add the drawn-geometry comparison on top.
 """
 
 from __future__ import annotations
@@ -38,6 +38,28 @@ def check_mirror_pair(pair_a, pair_b, axis_x):
         raise AssertionError(
             f"matched pair is not mirrored about x={axis_x:.3f}: "
             f"placed {tb}, expected {want}")
+
+
+def check_regular_array(placements, pitch):
+    """The regular-array rule (issue #365, the delay line's XC1..XC8): every
+    placement is the same cell at the first member's orientation, each one
+    `pitch` um right of the one before. A placement is (cell, (mirror, dx,
+    dy)) in dbu. A redrawn copy, a mirrored or shifted member, or a pitch
+    that is not constant raises AssertionError."""
+    cells = {cell for cell, _ in placements}
+    if len(cells) != 1:
+        raise AssertionError(
+            f"regular array is not one cell geometry: {sorted(cells)}")
+    mirror0, dx0, dy0 = placements[0][1]
+    for k, (_cell, (mirror, dx, dy)) in enumerate(placements):
+        if (mirror, dy) != (mirror0, dy0):
+            raise AssertionError(
+                f"regular array member {k} is not in member 0's orientation:"
+                f" placed {(mirror, dx, dy)}, expected mirror {mirror0}, dy {dy0}")
+        if dx - dx0 != k * U(pitch):
+            raise AssertionError(
+                f"regular array member {k} is not {pitch:.3f} um right of"
+                f" member 0: dx {dx}, expected {dx0 + k * U(pitch)}")
 
 
 def _span(route):
