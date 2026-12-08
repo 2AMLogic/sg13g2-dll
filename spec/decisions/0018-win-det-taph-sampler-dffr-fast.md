@@ -226,10 +226,19 @@ for the tt smoke, reduced-set corners only (never a graded result; the
 These need new simulation, which this revision does not add. Each is open work,
 not closed by this record:
 
-- **Reorder the slave clock** (`ckb` off `ckd1`) to remove the by-construction
-  master/slave transparency at every REF fall, and probe the `b_up`-low case at
-  tt and ff, where the 40.9 ps ss overlap shrinks but the race is not covered
-  by any periodic probe.
+- **REF-fall transparency: bounded by simulation, not removed.** The
+  `ckb`-before-`ckd` overlap is structural for this clock chain. The earlier
+  wording that moving `ckb` off `ckd1` would remove it is withdrawn, since
+  `ckd1` and `ckb` are the same function of CK and `ckd` is one `inv_lv`
+  later. A remedy that does remove it gates the slave enable with CK itself
+  (CK AND `ckd`); it is not made here. Instead the case the earlier evidence
+  could not reach is probed ([REF-fall probe](../../sim/supervisor-smoke/results/20261208T034312Z-refall/record.md)):
+  rising TAPH through the overlap with `b_up` low and `a_up`/`a_dn_n` high,
+  13 offsets (-60 to +100 ps) at each of ss, tt and ff. The overlap is 41, 24
+  and 16 ps at ss, tt and ff. `b_up` peaks at 9.6, 11.7 and 14.9 mV and OVER
+  at 0.17 mV or less, with no excursion toward half rail and no dependence
+  on the offset. Limits: nominal devices, ideal-source TAPH, 10-20 ps offset
+  steps, a reduced corner set, no Monte Carlo.
 - **Re-bracket the setup lead with a real `tap_buffer` driving TAPH**, before any
   headroom figure is quoted.
 - **Near-lock evidence is one corner.** The periodic phase probe is ss/1.080 V/125 C
@@ -261,9 +270,8 @@ drive is part of #41.
 - **Not established**: the attribution of the 30 ps shift to the 2x
   D-path scaling (the scaled stages feed scaled loads, and the heavier
   `ckb` and the `ckd` pair also buy setup at the cost of hold); rising-TAPH
-  feedthrough with `b_up` low (the 40.9 ps `ckb`/`ckd` overlap at REF fall
-  is not shown harmless, since a latching `set` has no bound on a short
-  glitch); mismatch spread (no Monte Carlo run — the bracket is a
+  feedthrough with `b_up` low beyond the REF-fall probe's limits (nominal
+  devices, offset steps of 10-20 ps, ideal drive; the overlap itself remains); mismatch spread (no Monte Carlo run — the bracket is a
   nominal-corner bracket); hold-time behaviour of `b_up` (TAPH rising through
   the REF edge — the direction the window needs at d near 2 T); falling-edge
   feedthrough with real tap slews and mismatch (#213); the ff

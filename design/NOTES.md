@@ -205,7 +205,9 @@ VCTRL high), `VCTRL` is the loop-filter node the pull-up acts on.
   and the falling TAPH edge leads REF rise by only (T − d)/2. If `b_up`
   retains a high while `a_up` and `a_dn_n` are both high, the predicate
   asserts at a legal delay. At d = T, rising TAPH also coincides with REF
-  fall, when the delayed slave clock can leave both latches transparent. `OVER` is used as a level, not an edge, so a
+  fall, when the delayed slave clock can leave both latches transparent. A rising-TAPH, `b_up`-low probe
+  at ss/tt/ff (`sim/supervisor-smoke/results/20261208T034312Z-refall/`, simulated, 13 offsets, nominal
+  devices) saw `b_up` peak at 14.9 mV or less and OVER at 0.17 mV or less; the overlap itself is not removed. `OVER` is used as a level, not an edge, so a
   persistent over-delay keeps the reset asserted until the line is back under
   range.
 - **Rail time-out (0005 part 3).** `NEAR` = VCTRL within ~50 mV of either rail.
