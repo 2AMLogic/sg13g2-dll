@@ -1,0 +1,119 @@
+{
+  "_comment": [
+    "sg13g2-dll vbp_gen DC-transfer bench (issue #356) BASE request: no corners (the harness owns that axis). run.sh adds them with `gridspec.py --reduced-set-passives` (the MOS section plus the typical rppd and MIM sections the cell's resistors and compensation capacitor need). Measurements carry no limits; sim/vbp-bias/summarize.py grades them against the criteria of spec/decisions/0021-delay-line-pmos-head-bias.md. Simulated, never measured. @OSDI_DIR@ is substituted by run.sh."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/vbp_bench.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "dc",
+    "args": "Vc 0.5 0.98 0.01"
+  },
+  "measurements": [
+    {
+      "name": "e_max",
+      "spice": ".meas dc e_max max v(err) from=0.5 to=0.9",
+      "unit": "V"
+    },
+    {
+      "name": "e_min",
+      "spice": ".meas dc e_min min v(err) from=0.5 to=0.9",
+      "unit": "V"
+    },
+    {
+      "name": "vbp_0",
+      "spice": ".meas dc vbp_0 find v(vbp) at=0.50",
+      "unit": "V"
+    },
+    {
+      "name": "vbp_1",
+      "spice": ".meas dc vbp_1 find v(vbp) at=0.54",
+      "unit": "V"
+    },
+    {
+      "name": "vbp_2",
+      "spice": ".meas dc vbp_2 find v(vbp) at=0.58",
+      "unit": "V"
+    },
+    {
+      "name": "vbp_3",
+      "spice": ".meas dc vbp_3 find v(vbp) at=0.62",
+      "unit": "V"
+    },
+    {
+      "name": "vbp_4",
+      "spice": ".meas dc vbp_4 find v(vbp) at=0.66",
+      "unit": "V"
+    },
+    {
+      "name": "vbp_5",
+      "spice": ".meas dc vbp_5 find v(vbp) at=0.70",
+      "unit": "V"
+    },
+    {
+      "name": "vbp_6",
+      "spice": ".meas dc vbp_6 find v(vbp) at=0.74",
+      "unit": "V"
+    },
+    {
+      "name": "vbp_7",
+      "spice": ".meas dc vbp_7 find v(vbp) at=0.78",
+      "unit": "V"
+    },
+    {
+      "name": "vbp_8",
+      "spice": ".meas dc vbp_8 find v(vbp) at=0.82",
+      "unit": "V"
+    },
+    {
+      "name": "vbp_9",
+      "spice": ".meas dc vbp_9 find v(vbp) at=0.86",
+      "unit": "V"
+    },
+    {
+      "name": "vbp_10",
+      "spice": ".meas dc vbp_10 find v(vbp) at=0.90",
+      "unit": "V"
+    },
+    {
+      "name": "vbp_o094",
+      "spice": ".meas dc vbp_o094 find v(vbp) at=0.94",
+      "unit": "V"
+    },
+    {
+      "name": "vbp_o098",
+      "spice": ".meas dc vbp_o098 find v(vbp) at=0.98",
+      "unit": "V"
+    },
+    {
+      "name": "ic_max",
+      "spice": ".meas dc ic_max max i(Vc) from=0.5 to=0.9",
+      "unit": "A"
+    },
+    {
+      "name": "ic_min",
+      "spice": ".meas dc ic_min min i(Vc) from=0.5 to=0.9",
+      "unit": "A"
+    },
+    {
+      "name": "ivdd_mid",
+      "spice": ".meas dc ivdd_mid find i(Vdd) at=0.7",
+      "unit": "A"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "@OSDI_DIR@/psp103.osdi",
+      "@OSDI_DIR@/psp103_nqs.osdi",
+      "@OSDI_DIR@/r3_cmc.osdi",
+      "@OSDI_DIR@/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 600
+  }
+}
