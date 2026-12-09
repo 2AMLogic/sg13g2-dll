@@ -293,6 +293,22 @@ class Cell:
         self.top.insert(kdb.CellInstArray(cell.cell_index(), trans))
         return _Placed(part, ox, oy, flip)
 
+    def check_mirror_pair(self, inst_a, inst_b, axis_x):
+        """The matched-pair rule over a hand-planned pair of
+        `kdb.CellInstArray`s: the same child cell with mirrored transforms
+        (`matched.check_mirror_pair`), and every layer's drawn shapes inside
+        a's bbox equal those inside b's bbox after mirroring about axis_x
+        (`check_mirrored_windows`)."""
+        def placed(i):
+            t = i.trans
+            return (self.ly.cell(i.cell_index).name,
+                    (t.is_mirror(), t.disp.x, t.disp.y))
+        check_mirror_pair(placed(inst_a), placed(inst_b), axis_x)
+        check_mirrored_windows(
+            self.ly, self.top, inst_a.bbox(self.ly), inst_b.bbox(self.ly),
+            axis_x, f"{self.name}: {{layer}} differs between the two mirrored "
+            f"instances of {self.ly.cell(inst_a.cell_index).name}")
+
     def _draw_psd(self, cell, src, stop):
         """Draw the p+ select (pSD) over a pfet block's Activ.
 
@@ -1244,22 +1260,12 @@ class Block(Cell):
         check_mirror_pair((inst_a.cell_index, inst_a.trans),
                           (inst_b.cell_index, inst_b.trans), axis_x)
         ba, bb = inst_a.feol_box(), inst_b.feol_box()
-        mirror = kdb.Trans(kdb.Trans.M90, U(2 * axis_x), 0)
-
-        def inside(box):
-            return kdb.Region(kdb.Box(U(box[0]), U(box[1]), U(box[2]), U(box[3])))
-
-        for li in self.ly.layer_indexes():
-            info = self.ly.get_info(li)
-            if (info.layer, info.datatype) == M2_TEXT:
-                continue
-            reg = kdb.Region(self.top.begin_shapes_rec(li))
-            ra = reg.interacting(inside(ba))
-            rb = reg.interacting(inside(bb))
-            if not (ra.transformed(mirror) ^ rb).is_empty():
-                raise AssertionError(
-                    f"{self.name}: layer {info.layer}/{info.datatype} differs "
-                    f"between {inst_a.name} and {inst_b.name} after mirroring")
+        check_mirrored_windows(
+            self.ly, self.top,
+            kdb.Box(U(ba[0]), U(ba[1]), U(ba[2]), U(ba[3])),
+            kdb.Box(U(bb[0]), U(bb[1]), U(bb[2]), U(bb[3])), axis_x,
+            f"{self.name}: {{layer}} differs between {inst_a.name} and "
+            f"{inst_b.name} after mirroring", interacting=True)
 
     def check_regular_array(self, insts, pitch, box):
         """The regular-array rule (issue #365) over the placed leaves AND the
@@ -1278,6 +1284,31 @@ class Block(Cell):
     def write(self, path):
         self.build()
         super().write(path)
+
+
+def check_mirrored_windows(ly, top, win_a, win_b, axis_x, message,
+                           interacting=False):
+    """Every layer's shapes in win_a equal those in win_b after mirroring
+    about x = axis_x um (the drawn-stream half of the matched-pair rule,
+    shared by Block.check_mirror_pair and Cell.check_mirror_pair). With
+    `interacting`, a window selects whole shapes that touch it; otherwise it
+    clips. M2_TEXT is skipped. `message` is formatted with layer="L/D" and
+    raised as AssertionError on the first differing layer."""
+    mirror = kdb.Trans(kdb.Trans.M90, U(2 * axis_x), 0)
+    for li in ly.layer_indexes():
+        info = ly.get_info(li)
+        if (info.layer, info.datatype) == M2_TEXT:
+            continue
+        reg = kdb.Region(top.begin_shapes_rec(li))
+        if interacting:
+            ra = reg.interacting(kdb.Region(win_a))
+            rb = reg.interacting(kdb.Region(win_b))
+        else:
+            ra = reg & kdb.Region(win_a)
+            rb = reg & kdb.Region(win_b)
+        if not (ra.transformed(mirror) ^ rb).is_empty():
+            raise AssertionError(message.format(
+                layer=f"layer {info.layer}/{info.datatype}"))
 
 
 def check_translated_windows(ly, top, windows):
