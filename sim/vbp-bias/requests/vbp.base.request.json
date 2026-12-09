@@ -16,12 +16,12 @@
   "measurements": [
     {
       "name": "e_max",
-      "spice": ".meas dc e_max max v(err) from=0.5 to=0.9",
+      "spice": ".meas dc e_max max v(err) from=0.495 to=0.905",
       "unit": "V"
     },
     {
       "name": "e_min",
-      "spice": ".meas dc e_min min v(err) from=0.5 to=0.9",
+      "spice": ".meas dc e_min min v(err) from=0.495 to=0.905",
       "unit": "V"
     },
     {
@@ -91,12 +91,12 @@
     },
     {
       "name": "ic_max",
-      "spice": ".meas dc ic_max max i(Vc) from=0.5 to=0.9",
+      "spice": ".meas dc ic_max max i(Vc) from=0.495 to=0.905",
       "unit": "A"
     },
     {
       "name": "ic_min",
-      "spice": ".meas dc ic_min min i(Vc) from=0.5 to=0.9",
+      "spice": ".meas dc ic_min min i(Vc) from=0.495 to=0.905",
       "unit": "A"
     },
     {

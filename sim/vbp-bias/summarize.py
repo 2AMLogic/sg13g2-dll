@@ -64,8 +64,8 @@ def main(argv):
         open(os.path.join(out, "record.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
         print("\n".join(lines))
         return 6
-    head = ("| corner | VDD | max e mV | min e mV | limit mV | i(VCTRL) max nA | I(VDD) at 0.70 V uA |")
-    lines += [head, "|" + "---|" * 7]
+    head = ("| corner | VDD | max e mV | min e mV | worst |e| mV | limit mV | i(VCTRL) max nA | I(VDD) at 0.70 V uA |")
+    lines += [head, "|" + "---|" * 8]
     fails, rows = [], []
     for c, v in vals:
         pr = str(c.get("process") or "")
@@ -73,17 +73,18 @@ def main(argv):
         vdd = c.get("supply_v", {}).get("Vdd")
         name = f"{pr}/{vdd}V/{c.get('temperature_c')}C"
         lim = e_lim(key)
-        worst = max(abs(v["e_max"]), abs(v["e_min"]))
+        samples = [v[f"vbp_{k}"] - (vdd - x) for k, x in enumerate(GRID)]
+        worst = max(abs(v["e_max"]), abs(v["e_min"]), *(abs(e) for e in samples))
         iload = max(abs(v["ic_max"]), abs(v["ic_min"]))
         if worst > lim:
             fails.append(f"{name}: B1 max |e| {worst*1e3:.1f} mV > {lim*1e3:.1f} mV")
         if iload > I_LOAD_MAX:
             fails.append(f"{name}: B2 |i(VCTRL)| {iload*1e9:.2f} nA > {I_LOAD_MAX*1e9:.0f} nA")
-        lines.append(f"| {name} | {vdd} | {v['e_max']*1e3:.2f} | {v['e_min']*1e3:.2f} | {lim*1e3:.1f} | "
+        lines.append(f"| {name} | {vdd} | {v['e_max']*1e3:.2f} | {v['e_min']*1e3:.2f} | {worst*1e3:.2f} | {lim*1e3:.1f} | "
                      f"{iload*1e9:.3f} | {-v['ivdd_mid']*1e6:.1f} |")
         rows.append((name, vdd, v))
     lines += ["", "VBP and tracking error e = VBP - (VDD - VCTRL) at the sample points "
-              "(e in mV; the max/min above are over the whole 10 mV grid):", "",
+              "(e in mV; the max/min above are over the whole 10 mV grid, \"worst\" also takes these samples):", "",
               "| corner | " + " | ".join(f"{x:.2f}" for x in GRID) + " | 0.94 (info) | 0.98 (info) |",
               "|" + "---|" * (len(GRID) + 3)]
     for name, vdd, v in rows:
