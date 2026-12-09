@@ -519,9 +519,8 @@ line's PMOS-head bias `VBP` is internal (`vbp_gen`).
   the symbol file, and spaces rows by the symbols' heights so no two pins share
   a point (`design/tools/tests/`).
 - **Port order** follows the stand-in of `sim/standin/dut.json` (`vdd in en
-  tap0..tap8 lock vc`), then `VSS`. Repointing the row benches at this
-  netlist (#28) is a wrapper that ties `VSS` to 0; the existing wrapper still
-  passes an ideal `vbp` and needs that repoint.
+  tap0..tap8 lock vc`), then `VSS`. The #28 wrapper
+  (`sim/dut/dll_top_bench.spice`) ties `VSS` to 0 and drives no bias source.
 
 ## Evidence status
 

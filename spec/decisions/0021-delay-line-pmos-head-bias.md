@@ -38,7 +38,7 @@ B1–B3 pass at all three corners. At ss the error grows toward the top of the i
 - **Only the reduced set.** sf and fs, the other 39 of the 45 corners, resistor ratio mismatch, offset spread and Monte Carlo are not run. The ratio of the two `rppd` resistors and of the reference divider sets the error floor; a 0.25 % mismatch is about 1.5 mV.
 - **No separate stability run.** There is no AC or step bench for the two amplifiers. The closed-loop smoke below ran with the cell in place and shows no oscillation signature in the gates, which is not a margin.
 - **Reset state.** With VCTRL at VDD, the supervisor's minimum-delay start, the ideal relation gives VBP = 0. The cell is outside its interval there and its VBP is about 0.18 to 0.23 V at 0.98 V (ss, tt), so the head is slightly less on than in the ideal-source records.
-- **Supply current.** 122 to 175 µA at VCTRL 0.70 V, against 1.67 mA (tt) to 2.6 mA (ff) for the whole smoke deck. It is not in any power figure yet.
+- **Supply current.** 122 to 175 µA at VCTRL 0.70 V, against 1.67 mA (tt) to 2.6 mA (ff) for the whole smoke deck. It is not in the recorded power figure (`sim/power/results/20261207T145221Z/`, which predates the cell); it is in any later run.
 - **An earlier prototype was discarded.** Its first op-amps used single devices up to 64 µm. The PDK model is valid to about 10 µm per device (see 0020), and those runs gave non-physical rail limits. Every device in `vbp_ota` is 10 µm or less, with parallel instances for width.
 - **Layout.** Matched resistors and an unmatched-device-free reference are layout properties; none of this is extracted.
 
@@ -48,5 +48,5 @@ B1–B3 pass at all three corners. At ss the error grows toward the top of the i
 
 ## Consequences
 
-- `design/NOTES.md` and `design/README.md` no longer describe VBP as a port. `sim/dut/dll_top_bench.spice` (the #28 wrapper) still passes `vbp` positionally and still defines the ideal source; its repoint belongs to #28 and needs that item's inventory refreshed with it.
+- `design/NOTES.md` and `design/README.md` no longer describe VBP as a port. `sim/dut/dll_top_bench.spice` (the #28 wrapper) is repointed in the same change: it passes the 15-node `dll_top` pin list, ties `VSS` to 0 and drives no bias source.
 - Item-1 attestation (`manifests/item-1-design-sources.json` and its evidence) is regenerated with the changed schematics and netlist.

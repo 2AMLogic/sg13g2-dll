@@ -4,7 +4,7 @@ Spec row 10: average supply power over the 64 locked cycles at f0, over all 45 c
 
 Simulated, never measured.
 
-One request, 45 units, `pavg` in mW from `-i(Vdd)*v(vdd)`, on the item-1 netlist (`supply_current: true` in its descriptor, so the limit is attached). The tt / 1.20 V / 27 C value is in the same table. `VBP` is an ideal voltage source in the bench wrapper, so the power of a bias generator that does not exist yet is not in the figure. `BENCH_PMAX_MW` sets the column's limit.
+One request, 45 units, `pavg` in mW from `-i(Vdd)*v(vdd)`, on the item-1 netlist (`supply_current: true` in its descriptor, so the limit is attached). The tt / 1.20 V / 27 C value is in the same table. The wrapper drives no bias source, so the supply current of `vbp_gen` is in the figure. `BENCH_PMAX_MW` sets the column's limit.
 
 The harness enforces that: the limit is attached to `pavg` only when the DUT descriptor declares `supply_current: true`. The stand-in draws no supply current (`sim/standin/dut.json` declares `false`): there the value is recorded with no limit and `record.md` reports row 10 **NOT GRADED on this DUT** rather than claiming a pass against a 0 mW reading.
 
@@ -23,4 +23,4 @@ Exit codes: 0 pass; 2 a grid over `BENCH_MAX_UNITS` (60) without `BENCH_CONFIRM_
 
 ## Results
 
-`results/20261207T145221Z/`: reduced set, start state 5b (enable at 200 ns while the clock runs), 2 us, three fleet jobs (klt 0.10.0, ngspice 47, c7i.4xlarge spot; each unit 1283 to 1721 s). **Simulated, never measured; not a spec result.** Harness PASS. Average supply power over the last 64 cycles 1.825 mW (tt / 1.20 V / 27 C), 1.724 mW (ss / 1.08 V / 125 C) and 3.200 mW (ff / 1.32 V / -40 C), each under the 5 mW limit. No corner was locked, so row 10 reads NOT all corners pass: the row grades the power of a locked loop, and these are an unlocked one (held in reset at tt, resetting repeatedly at ff). The full grid (45 units) has not been run.
+`results/20261207T145221Z/`: reduced set, start state 5b (enable at 200 ns while the clock runs), 2 us, three fleet jobs (klt 0.10.0, ngspice 47, c7i.4xlarge spot; each unit 1283 to 1721 s). **Simulated, never measured; not a spec result.** Harness PASS. Average supply power over the last 64 cycles 1.825 mW (tt / 1.20 V / 27 C), 1.724 mW (ss / 1.08 V / 125 C) and 3.200 mW (ff / 1.32 V / -40 C), each under the 5 mW limit. No corner was locked, so row 10 reads NOT all corners pass: the row grades the power of a locked loop, and these are an unlocked one (held in reset at tt, resetting repeatedly at ff). The full grid (45 units) has not been run. This record predates `vbp_gen` (it ran with an ideal `VBP` source), so its figures do not include the bias generator's supply current.
