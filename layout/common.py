@@ -507,6 +507,7 @@ BLOCK_GAP = 1.50       # activ-to-activ gap between a row's blocks: keeps the
 MARGIN = 2.50          # leaf edge to its first shape: the parent's access
                        # columns, then the leaf's own rail-link columns
 ACCESS_X = (0.35, 0.95)  # access-column offsets from either leaf edge
+SPARE_X = 1.55           # fifth column, from the edge a mirrored leaf takes from
 LINK_X = 0.50           # first rail-link column, left of the first activ's
                        # S pad edge (0.35 clear of it); VDD link, then VSS
 LINK_PITCH = 0.50
@@ -961,6 +962,7 @@ class Inst:
         self.cell_index = cell_index
         self.mirror, self.dx, self.dy = trans
         self.risers = risers
+        self.spare_used = False
 
     @property
     def x0(self):   # the leaf bounds' left edge, block frame
@@ -1000,9 +1002,27 @@ class Inst:
         if self.risers is not None:
             return self.block_x(self.risers[pin])
         if not free:
-            raise AssertionError(
-                f"{self.name} ran out of access columns")
+            return self.spare_column()
         return free.pop(-1 if self.mirror else 0)
+
+    def spare_column(self):
+        """A fifth access column, SPARE_X in from the edge a mirrored leaf
+        takes its columns from (the side the four ACCESS_X columns leave
+        free of stubs), for a leaf with five connected terminals (the lock
+        detector's last counter stage, issue #378). It is taken once, and
+        only after the four ACCESS_X columns; asserted Metal1-free over the
+        leaf's whole height like them."""
+        if self.spare_used:
+            raise AssertionError(f"{self.name} ran out of access columns")
+        self.spare_used = True
+        x = self.x1 - SPARE_X if self.mirror else self.x0 + SPARE_X
+        band = kdb.Box(U(x - W1 / 2 - CLEAR_M1), U(self.dy * DBU + self.info.y0),
+                       U(x + W1 / 2 + CLEAR_M1), U(self.dy * DBU + self.info.y1))
+        if not self.region(M1).interacting(kdb.Region(band)).is_empty():
+            raise AssertionError(
+                f"{self.name}: spare access column x={x:.3f} is not free of "
+                f"the leaf's Metal1")
+        return x
 
     def feol_box(self):
         b = self.info.feol
@@ -1048,6 +1068,7 @@ class Block(Cell):
         self.y_vss = None    # the VSS rail y, fixed by build()
         self.insts = []       # Inst, in placement order
         self.nets = {}        # net -> [(Inst, pin)]
+        self.ties = []        # (rail, Inst, pin): a pin tied to VDD/VSS (#378)
         self.groups = []      # (net, ...): nets drawn on one track
         self.trees = {}       # net -> (axis_x, source Inst)
         self.reach = {}       # net -> [x]: track ends past the leaf pins
@@ -1117,7 +1138,10 @@ class Block(Cell):
     def connect(self, net, *pins):
         """Join (Inst, pin) terminals to `net`."""
         for inst, pin in pins:
-            self.nets.setdefault(net, []).append((inst, pin))
+            if net in RAILS:   # a supply tie: a stub to the rail, no track
+                self.ties.append((net, inst, pin))
+            else:
+                self.nets.setdefault(net, []).append((inst, pin))
         return net
 
     def track_reach(self, net, *xs):
@@ -1189,6 +1213,10 @@ class Block(Cell):
 
         # Metal2 segments, one per (net, track): the span of its stubs (plus
         # the tree axis). m2 adds 0.3 past both declared ends.
+        # Supply ties: a pin stub straight to the block rail (no track).
+        ties = [(net, inst, pin, inst.take_column(free[id(inst)], pin),
+                 self.y_vdd if net == "VDD" else y_vss)
+                for net, inst, pin in self.ties]
         segs = {}   # (net, y) -> [x_lo, x_hi]
         for net, inst, pin, x, y in stubs:
             lo, hi = segs.setdefault((net, y), [x, x])
@@ -1221,9 +1249,12 @@ class Block(Cell):
             self._m1(net, axis_x - W1 / 2, ys[0] - 0.15, axis_x + W1 / 2, ys[-1] + 0.15)
             for y in ys:
                 self.via(net, axis_x, y)
-        for net, inst, pin, x, y_track in stubs:
+        for net, inst, pin, x, y_track in stubs + ties:
             y_pin = inst.pin_y(pin)
-            self._m1(net, x - W1 / 2, y_pin - 0.15, x + W1 / 2, y_track + 0.15)
+            # The track is above the pin for a signal stub and a VDD tie, below
+            # it for a VSS tie: extend 0.15 um past both ends either way.
+            lo, hi = min(y_pin, y_track) - 0.15, max(y_pin, y_track) + 0.15
+            self._m1(net, x - W1 / 2, lo, x + W1 / 2, hi)
             self.via(net, x, y_pin)
             self.via(net, x, y_track)
         for inst in self.insts:
