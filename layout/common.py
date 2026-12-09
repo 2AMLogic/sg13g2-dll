@@ -1251,7 +1251,10 @@ class Block(Cell):
                 self.via(net, axis_x, y)
         for net, inst, pin, x, y_track in stubs + ties:
             y_pin = inst.pin_y(pin)
-            self._m1(net, x - W1 / 2, y_pin - 0.15, x + W1 / 2, y_track + 0.15)
+            # The track is above the pin for a signal stub and a VDD tie, below
+            # it for a VSS tie: extend 0.15 um past both ends either way.
+            lo, hi = min(y_pin, y_track) - 0.15, max(y_pin, y_track) + 0.15
+            self._m1(net, x - W1 / 2, lo, x + W1 / 2, hi)
             self.via(net, x, y_pin)
             self.via(net, x, y_track)
         for inst in self.insts:
