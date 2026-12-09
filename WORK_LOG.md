@@ -6,6 +6,7 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-08
 
+- **PR #402**: feat(layout): delay_cell, tap_buffer and the delay_line array, DRC clean and LVS match
 - **PR #400**: feat(layout): supervisor block from its leaves, DRC clean and LVS match
 - **PR #399**: feat(layout): rail_cmp comparator layout (DRC clean, LVS match)
 - **PR #398**: chore(loom): resync installed Loom to v0.20.112
@@ -14,6 +15,7 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #393**: fix(sim): check a graded Monte Carlo envelope's samples, not only its rollups
 - **PR #391**: fix(sim): validate control envelopes before the repeat comparison
 - **PR #359**: fix(sim): grade delay-sizing MC controls via the shared repeat check
+- **Issue #365** (closed): Layout the regular delay-line array: delay_cell, tap_buffer, delay_line (T1 item 2, slice 1 of #25)
 - **Issue #379** (closed): Layout supervisor from its leaves, with the XMRST pull-up (follow-up of #366, blocked by #376)
 - **Issue #376** (closed): Layout rail_cmp: the 24-unit rppd ladder and the two rail OTAs (follow-up of #366)
 - **Issue #396** (closed): evidence.py grades PASS for a PVT / IC envelope with an empty corners array (the non-MC half of #394)
