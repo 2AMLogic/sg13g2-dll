@@ -1,5 +1,5 @@
 v {xschem version=3.4.8RC file_version=1.3
-dll_top -- DLL top level (issue #58): delay line, PFD, charge pump and its bias, loop filter, false-lock supervisor and lock detector; VBP is a port because no cell generates it
+dll_top -- DLL top level (issue #58): delay line, PFD, charge pump and its bias, loop filter, false-lock supervisor and lock detector, and the delay line's PMOS-head bias generator (vbp_gen)
 }
 G {}
 K {}
@@ -8,7 +8,7 @@ S {}
 E {}
 C {delay_line.sym} 0 0 0 0 {name=XDL}
 C {lab_pin.sym} -60 -120 0 0 {name=l1 lab=REF}
-C {lab_pin.sym} -60 -80 0 0 {name=l2 lab=VBP}
+C {lab_pin.sym} -60 -80 0 0 {name=l2 lab=vbp}
 C {lab_pin.sym} -60 -40 0 0 {name=l3 lab=VCTRL}
 C {lab_pin.sym} 60 -180 0 0 {name=l4 lab=T0}
 C {lab_pin.sym} 60 -140 0 0 {name=l5 lab=T1}
@@ -48,23 +48,28 @@ C {lab_pin.sym} 900 60 0 0 {name=l35 lab=VSS}
 C {loop_filter.sym} 1200 0 0 0 {name=XLF}
 C {lab_pin.sym} 1200 -40 0 0 {name=l36 lab=VCTRL}
 C {lab_pin.sym} 1200 40 0 0 {name=l37 lab=VSS}
-C {supervisor.sym} 0 290 0 0 {name=XSUP}
-C {lab_pin.sym} -60 250 0 0 {name=l38 lab=REF}
-C {lab_pin.sym} -60 270 0 0 {name=l39 lab=T8}
-C {lab_pin.sym} -60 290 0 0 {name=l40 lab=T4}
-C {lab_pin.sym} -60 310 0 0 {name=l41 lab=EN}
-C {lab_pin.sym} -60 330 0 0 {name=l42 lab=VCTRL}
-C {lab_pin.sym} 60 280 0 0 {name=l43 lab=refm}
-C {lab_pin.sym} 60 300 0 0 {name=l44 lab=rst}
-C {lab_pin.sym} 0 220 0 0 {name=l45 lab=VDD}
-C {lab_pin.sym} 0 360 0 0 {name=l46 lab=VSS}
-C {lock_detector.sym} 300 290 0 0 {name=XLOCK}
-C {lab_pin.sym} 240 270 0 0 {name=l47 lab=REF}
-C {lab_pin.sym} 240 290 0 0 {name=l48 lab=T8}
-C {lab_pin.sym} 240 310 0 0 {name=l49 lab=VCTRL}
-C {lab_pin.sym} 360 290 0 0 {name=l50 lab=LOCK}
-C {lab_pin.sym} 300 240 0 0 {name=l51 lab=VDD}
-C {lab_pin.sym} 300 340 0 0 {name=l52 lab=VSS}
+C {vbp_gen.sym} 0 290 0 0 {name=XVBP}
+C {lab_pin.sym} -60 290 0 0 {name=l38 lab=VCTRL}
+C {lab_pin.sym} 60 290 0 0 {name=l39 lab=vbp}
+C {lab_pin.sym} 0 250 0 0 {name=l40 lab=VDD}
+C {lab_pin.sym} 0 330 0 0 {name=l41 lab=VSS}
+C {supervisor.sym} 300 290 0 0 {name=XSUP}
+C {lab_pin.sym} 240 250 0 0 {name=l42 lab=REF}
+C {lab_pin.sym} 240 270 0 0 {name=l43 lab=T8}
+C {lab_pin.sym} 240 290 0 0 {name=l44 lab=T4}
+C {lab_pin.sym} 240 310 0 0 {name=l45 lab=EN}
+C {lab_pin.sym} 240 330 0 0 {name=l46 lab=VCTRL}
+C {lab_pin.sym} 360 280 0 0 {name=l47 lab=refm}
+C {lab_pin.sym} 360 300 0 0 {name=l48 lab=rst}
+C {lab_pin.sym} 300 220 0 0 {name=l49 lab=VDD}
+C {lab_pin.sym} 300 360 0 0 {name=l50 lab=VSS}
+C {lock_detector.sym} 600 290 0 0 {name=XLOCK}
+C {lab_pin.sym} 540 270 0 0 {name=l51 lab=REF}
+C {lab_pin.sym} 540 290 0 0 {name=l52 lab=T8}
+C {lab_pin.sym} 540 310 0 0 {name=l53 lab=VCTRL}
+C {lab_pin.sym} 660 290 0 0 {name=l54 lab=LOCK}
+C {lab_pin.sym} 600 240 0 0 {name=l55 lab=VDD}
+C {lab_pin.sym} 600 340 0 0 {name=l56 lab=VSS}
 C {iopin.sym} -400 -300 0 0 {name=p1 lab=VDD}
 C {ipin.sym} -400 -260 0 0 {name=p2 lab=REF}
 C {ipin.sym} -400 -220 0 0 {name=p3 lab=EN}
@@ -79,5 +84,4 @@ C {opin.sym} -400 100 0 0 {name=p11 lab=T7}
 C {opin.sym} -400 140 0 0 {name=p12 lab=T8}
 C {opin.sym} -400 180 0 0 {name=p13 lab=LOCK}
 C {iopin.sym} -400 220 0 0 {name=p14 lab=VCTRL}
-C {ipin.sym} -400 260 0 0 {name=p15 lab=VBP}
-C {iopin.sym} -400 300 0 0 {name=p16 lab=VSS}
+C {iopin.sym} -400 260 0 0 {name=p15 lab=VSS}
