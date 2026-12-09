@@ -7,8 +7,7 @@ false-lock supervisor and lock detector in one loop.
 **Diagnostic bench, not a graded spec result.** It runs the reduced corner set
 (`sim/corners.json`: tt, ss, ff, each with the `res_typ` and `cap_typ` sections
 this design's resistors and MIM capacitor need), which is never a recorded
-spec result (spec/decisions/0001), from one start state, with an ideal source
-where a cell is missing. Results are simulated, never measured.
+spec result (spec/decisions/0001), from one start state. Results are simulated, never measured.
 
 ## What it runs
 
@@ -20,9 +19,10 @@ where a cell is missing. Results are simulated, never measured.
   VDD (the minimum-delay start of 0005 part 1); EN high to 300 ns. A working
   loop then releases RST, pulls VCTRL down until tap N lags REF by one period,
   and raises LOCK.
-- `VBP`, the delay line's PMOS-head bias, is driven at VDD − VCTRL by an ideal
-  source: no cell of the design generates it, and `dll_top` exposes it as a
-  port (`design/NOTES.md`).
+- `VBP`, the delay line's PMOS-head bias, is generated inside `dll_top` by
+  `vbp_gen` (issue #356, `spec/decisions/0021-delay-line-pmos-head-bias.md`);
+  the deck drives no bias. Runs before 2026-12-09 drove `VBP` at VDD − VCTRL
+  with an ideal source and are kept as recorded.
 
 ## Gates
 
