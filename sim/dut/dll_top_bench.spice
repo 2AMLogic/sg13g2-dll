@@ -9,17 +9,13 @@
 *   tap N); vc is VCTRL, the loop-filter node, brought out so the benches can
 *   preset and observe it.
 *
-* VSS is tied to 0. VBP, the delay line's PMOS-head bias, is driven at
-* VDD - VCTRL by an ideal source: no cell of the design generates it and
-* dll_top exposes it as a port (design/NOTES.md, "dll_top"), the same stand-in
-* sim/dll-top-smoke/decks/dll_body.spice uses. This file is testbench wiring,
-* not a design cell: the VBP source is named here so a result states which
-* bias the line ran with, and its own supply power (none, as a voltage source)
-* is not in the row-10 figure.
+* VSS is tied to 0. VBP, the delay line's PMOS-head bias, is generated inside
+* dll_top by vbp_gen (decision 0021); it is no longer a port, so this wrapper
+* drives no bias source and the bias generator's supply current is in the
+* row-10 figure. This file is testbench wiring, not a design cell.
 *
 * sim/harness/dllbench.py stages this file after the design netlist, as
 * decks/dut/dll_top.spice of every built request set.
 .subckt dll_top_bench vdd in en tap0 tap1 tap2 tap3 tap4 tap5 tap6 tap7 tap8 lock vc
-BVBP vbp 0 V = v(vdd)-v(vc)
-XDUT vdd in en tap0 tap1 tap2 tap3 tap4 tap5 tap6 tap7 tap8 lock vc vbp 0 dll_top
+XDUT vdd in en tap0 tap1 tap2 tap3 tap4 tap5 tap6 tap7 tap8 lock vc 0 dll_top
 .ends dll_top_bench
