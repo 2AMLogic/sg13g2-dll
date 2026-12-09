@@ -46,7 +46,7 @@
     "10": {
       "bench": "sim/power",
       "status": "runnable",
-      "note": "VBP is an ideal source in the bench wrapper: the power of a bias generator that does not exist is not in the figure"
+      "note": "VBP is generated inside dll_top by vbp_gen: the bias generator's supply current is in the figure"
     },
     "11": {
       "artifact": "klt drc / klt lvs / klt pex",

@@ -81,12 +81,12 @@ class Descriptor(unittest.TestCase):
         self.assertEqual(subckt.split()[2:], dut["ports"], "the wrapper's ports are the descriptor's, in order")
         self.assertEqual(dut["ports"], evidence.load(STANDIN)["ports"], "and the stand-in's: the testbench drives both alike")
         instance = next(l for l in wrapper.splitlines() if l.startswith("XDUT "))
-        self.assertEqual(instance.split()[1:-1], dut["ports"] + ["vbp", "0"])
+        self.assertEqual(instance.split()[1:-1], dut["ports"] + ["0"])
         self.assertEqual(instance.split()[-1], "dll_top")
         with open(DESIGN_NETLIST, encoding="utf-8") as fh:
             top = next(l for l in fh if l.startswith(".subckt dll_top "))
-        self.assertEqual(top.split()[2:], ["VDD", "REF", "EN", *[f"T{k}" for k in range(9)], "LOCK", "VCTRL", "VBP", "VSS"])
-        self.assertRegex(wrapper, r"(?m)^BVBP vbp 0 V = v\(vdd\)-v\(vc\)$")
+        self.assertEqual(top.split()[2:], ["VDD", "REF", "EN", *[f"T{k}" for k in range(9)], "LOCK", "VCTRL", "VSS"])
+        self.assertNotRegex(wrapper, r"(?mi)^BVBP")
 
     def test_the_wrapper_is_the_default_dut_and_the_stand_in_stays_selectable(self):
         self.assertEqual(dllbench.DEFAULT_DUT, DUT)
@@ -239,7 +239,7 @@ class Built(unittest.TestCase):
         self.assertNotIn("STAND-IN", text)
         self.assertIn(f"- DUT netlist as run: `design/netlist/dll_top.spice` (`sha256:{sha256(DESIGN_NETLIST)}`)", text)
         self.assertIn(f"`sim/dut/dll_top_bench.spice` (`sha256:{sha256(WRAPPER)}`)", text)
-        self.assertIn("VBP` comes from an ideal source at VDD - VCTRL", text)
+        self.assertIn("VBP` is generated inside `dll_top` by `vbp_gen`", text)
         self.assertIn("transient max step 20 ps", text)
         self.assertIn("per-unit simulator bound 3000 s", text)
         self.assertIn("- start-state presets that coincide on this DUT (each run once): `s4a_half_T` = `s1_min_rail`, `s4b_one_and_half_T` = `s3_mid`", text)

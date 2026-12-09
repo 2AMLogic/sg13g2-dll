@@ -1,0 +1,13 @@
+* vbp_gen DC-transfer bench body (issue #356). run.sh prepends design/netlist/vbp_gen.spice
+* (the committed export, which carries vbp_ota). Not a design.
+* VCTRL is an ideal source swept by the request's .dc; the corner's own supply is on Vdd (klt sim
+* alters `Vdd` by name). The sweep covers 0.50 .. 0.98 V at every corner; sim/vbp-bias/summarize.py
+* grades 0.50 .. 0.90 V (decision 0021) and reports the rest. The load is the delay line's 18 head
+* PMOS gates, taken as 300 fF (DC does not depend on it).
+* `err` is the tracking error against the relation every sizing record used, VBP = VDD - VCTRL;
+* i(Vc) is the current the cell draws from VCTRL (gate-only: it must be near zero).
+Vdd vdd 0 1.2
+Vc vctrl 0 0.5
+XDUT vctrl vbp vdd 0 vbp_gen
+Cl vbp 0 300f
+Berr err 0 V = v(vbp) - (v(vdd) - v(vctrl))

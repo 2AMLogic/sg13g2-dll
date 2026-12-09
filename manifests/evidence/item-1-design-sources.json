@@ -3,14 +3,14 @@
   "kind": "generic",
   "status": "pass",
   "t1_item": 1,
-  "summary": "T1 item 1 (Design sources): 78/78 attestation checks passed (klt signoff --attest)",
+  "summary": "T1 item 1 (Design sources): 84/84 attestation checks passed (klt signoff --attest)",
   "source": "manifests/item-1-design-sources.json",
   "attestation": {
     "producer": "klt signoff --attest",
     "inventory_schema_version": 1,
     "hash_algorithm": "sha256-raw-bytes",
-    "check_count": 78,
-    "passed_count": 78,
+    "check_count": 84,
+    "passed_count": 84,
     "checks": [
       {
         "check": "present",
@@ -129,14 +129,14 @@
         "role": "source",
         "path": "design/dll_top.sch",
         "passed": true,
-        "content_hash": "sha256:81565cb8f3ec0a1ea430cf7db21f61f910060a45608989105f3f0ffa00778248"
+        "content_hash": "sha256:ebd66d70f5e7b94eac91b59d378d3903c77932addb6a2a4af1e315f42d25e85c"
       },
       {
         "check": "present",
         "role": "source",
         "path": "design/dll_top.sym",
         "passed": true,
-        "content_hash": "sha256:ef71dee166f6cf12e00b576802721b82142841c31882f8351e76ec6fba38b4c3"
+        "content_hash": "sha256:b187d761729db5d5d1a0f17f148b851186d20e416f10a09ce8e011c2007b887f"
       },
       {
         "check": "present",
@@ -381,7 +381,7 @@
         "role": "source",
         "path": "design/tools/cells.py",
         "passed": true,
-        "content_hash": "sha256:36b542dd467237becbf2f607832bfcb4b010fc62245aad0f8d7a8493ff2c5c9a"
+        "content_hash": "sha256:a65b23bd3c07dd85be49d50cd5d88383aa3d6a355169c955a4e429f755974c2d"
       },
       {
         "check": "present",
@@ -389,6 +389,34 @@
         "path": "design/tools/mksch.py",
         "passed": true,
         "content_hash": "sha256:9a14c9b24282a588f4c8e2bf290b0891610fa47d67db9a385e49f618b7684da1"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/vbp_gen.sch",
+        "passed": true,
+        "content_hash": "sha256:934c5b85e0b70e6ab61dfb7e946775e58e102c7dcd0eaaffb6f94e57f3e5d263"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/vbp_gen.sym",
+        "passed": true,
+        "content_hash": "sha256:f9cdab43aa5ae3e8d55ee73bc9aed2bba9006e467ff806d25680b047718f219b"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/vbp_ota.sch",
+        "passed": true,
+        "content_hash": "sha256:b8540c3d0935a86953c7ab34bee003a1f154aac68a51398556067c1543da6390"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "design/vbp_ota.sym",
+        "passed": true,
+        "content_hash": "sha256:d50ff1e5ab4dfbf52c187f59341d8c3a9dd427daf9d9f636b3029381cf47740b"
       },
       {
         "check": "present",
@@ -451,7 +479,7 @@
         "role": "derived",
         "path": "design/netlist/dll_top.spice",
         "passed": true,
-        "content_hash": "sha256:21b15ab7f263664ab04c35428793ce488d81fe5e1493c09af718219375845b43"
+        "content_hash": "sha256:bdfdacbc81482f618bb76fdf2cd98cf3b6077eb76c589e02d6094cc492f10d3c"
       },
       {
         "check": "present",
@@ -487,6 +515,13 @@
         "path": "design/netlist/tap_buffer.spice",
         "passed": true,
         "content_hash": "sha256:2073b90f27198dbc7e786bf13b36c683acbde18223f7c4e0012d330c314b151d"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "design/netlist/vbp_gen.spice",
+        "passed": true,
+        "content_hash": "sha256:6457cd0badf5b5cac4cc573f501cdb4461a9b80f32e59051f13ff77a02142d54"
       },
       {
         "check": "command",
@@ -647,6 +682,22 @@
         "exit_status": 0,
         "passed": true,
         "local_only": true
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "design/netlist/vbp_gen.spice",
+        "generator": "design/netlist.sh (klt netlist --block)",
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "vbp_gen"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
       }
     ]
   },
@@ -660,7 +711,7 @@
         "path": "manifests/item-1-design-sources.json",
         "scope": "repo"
       },
-      "content_hash": "sha256:57206833e05e18e66c824ba1d221720b308bb39c5056de6ff6cb732c717b02bd"
+      "content_hash": "sha256:633908400eb285a0b4cf962644af20bdb8809036bf9b911114df6543005c3926"
     }
   }
 }

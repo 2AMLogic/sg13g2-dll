@@ -13,8 +13,8 @@ ran for this block and what it showed.
 
 Pins: `delay_line IN VBP VBN T0..T8 VDD VSS`. Control is two bias pins
 (VBN = Vc, VBP = Vdd - Vc in the bench); bias generation belongs to the loop
-issue (#24), not here. #24 drew no bias cell: in `dll_top` `VBN` is wired to
-`VCTRL` and `VBP` is a port (see "dll_top" below).
+issue (#24), not here. In `dll_top` `VBN` is wired to `VCTRL` and `VBP` comes
+from `vbp_gen` (issue #356, decision 0021; see "dll_top" below).
 
 ## Choices and reasoning
 
@@ -486,11 +486,11 @@ corners; the loop does not reach one period at any of them.** Each corner's
 first failing stage is named by the bench record. Nothing here is a graded
 result, and no remedy is drawn: each finding needs its own record first.
 
-Pins: `dll_top VDD REF EN T0..T8 LOCK VCTRL VBP VSS`. `REF` is the input clock.
+Pins: `dll_top VDD REF EN T0..T8 LOCK VCTRL VSS`. `REF` is the input clock.
 `EN` must be low at power-up (the supervisor's reset latch has no other initial
 value). `T0..T8` are the buffered taps, `LOCK` the row-12 output, `VCTRL` the
-loop-filter node, brought out so a bench can preset and observe it, and `VBP`
-the delay line's PMOS-head bias.
+loop-filter node, brought out so a bench can preset and observe it. The delay
+line's PMOS-head bias `VBP` is internal (`vbp_gen`).
 
 ## Wiring
 
@@ -503,15 +503,12 @@ the delay line's PMOS-head bias.
 | `XSUP` | `supervisor` | `TAPN` is `T8`; `TAPH` is `T4`, tap N/2 (0005 part 3); `REF` is the raw `REF`. `RST` is internal |
 | `XLOCK` | `lock_detector` | `TAPN` is `T8`; `REF` is the raw `REF`, because row 12 counts input cycles |
 
-- **`VBP` is a port.** Every sizing record drives the line with `VBN = Vc` and
-  `VBP = Vdd - Vc`, and the committed cell was characterised under that
-  relation. No cell of this design produces it: #23 left bias generation to
-  #24, and #24 drew none. `dll_top` wires what 0008 fixes (`VBN` = `VCTRL`) and
-  exposes `VBP`, so the top level exercises the characterised cell and the
-  benches say where the missing cell stands in (`BVBP` in
-  `sim/dll-top-smoke/decks/dll_body.spice`). A cell that generates `VBP` is a
-  design with its own record; until it exists the block is a complete netlist
-  and not a complete circuit.
+- **`VBP` is generated inside (issue #356, decision 0021).** Every sizing
+  record drives the line with `VBN = Vc` and `VBP = Vdd - Vc`. `dll_top` wires
+  `VBN` = `VCTRL` (0008) and `vbp_gen` (a buffer and an inverting amplifier on
+  two equal `rppd` resistors) makes `VBP`; its DC transfer is graded in
+  `sim/vbp-bias/`. Earlier smoke records drove `VBP` from an ideal source and
+  stay as recorded.
 - **No test loads in the block.** 0007's 20 fF on every tap and on `LOCK` are
   bench loads. #24's first wording put them in `dll_top`; they are in the bench
   deck instead, so a bench never loads a tap twice and the layout never draws a
@@ -522,15 +519,15 @@ the delay line's PMOS-head bias.
   the symbol file, and spaces rows by the symbols' heights so no two pins share
   a point (`design/tools/tests/`).
 - **Port order** follows the stand-in of `sim/standin/dut.json` (`vdd in en
-  tap0..tap8 lock vc`), then `VBP` and `VSS`. Repointing the row benches at this
-  netlist (#28) is a wrapper that ties `VSS` to 0 and drives `VBP`.
+  tap0..tap8 lock vc`), then `VSS`. The #28 wrapper
+  (`sim/dut/dll_top_bench.spice`) ties `VSS` to 0 and drives no bias source.
 
 ## Evidence status
 
 `sim/dll-top-smoke/results/20261206T214650Z/record.md`: the committed
 `design/netlist/dll_top.spice` (`sha256:21b15ab7…` in the record), batch fleet
 job `klt-sim-b8ac75bcc19e`, ngspice 47, client klt 0.9.2, 1 GHz, EN low for
-5 ns then high to 300 ns, `VBP` from an ideal source. The bench and its gates
+5 ns then high to 300 ns, `VBP` from an ideal source (the later run `20261209T211914Z` has `vbp_gen` inside, same gate outcomes). The bench and its gates
 were committed (`d972ca4`, `ec16e83`) before the run. **Simulated, never
 measured.** Reduced corner set, one start state: not a graded result.
 
@@ -569,7 +566,7 @@ measured.** Reduced corner set, one start state: not a graded result.
 - **Not established:** lock, LOCK, static phase error or phase spacing at any
   corner; the rail time-out in the real loop (every reset in this run came
   through OVER); the start states of row 8; 500 MHz; any other corner; and the
-  line under a real `VBP` generator. The mean supply current over the last 64
+  line under a real `VBP` generator beyond the smoke of `20261209T211914Z`. The mean supply current over the last 64
   cycles was 1.52 mA (tt, held in reset), 1.55 mA (ss) and 2.46 mA (ff,
   cycling): the loop was never locked, so none of it is a row-10 figure.
 - **2026-12-07, the row benches run this netlist (#28).** Each of the four

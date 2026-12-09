@@ -183,8 +183,8 @@ def build_record(out, klt_rc):
              "Simulated, never measured. The DUT is the item-1 netlist `design/netlist/dll_top.spice`, closed loop, "
              "1 GHz, from the minimum-delay start (EN low for the first 5 ns). The gates are smoke gates fixed in "
              "`sim/dll-top-smoke/summarize.py` before this run, not spec numbers; the reduced corner set is never a "
-             "recorded spec result (spec/decisions/0001). `VBP` is driven at VDD - VCTRL by an ideal source in the "
-             "deck, because no cell of the design generates the delay line's PMOS-head bias.", ""]
+             "recorded spec result (spec/decisions/0001). The delay line's PMOS-head bias `VBP` is "
+             "generated inside `dll_top` by `vbp_gen` (issue #356); the deck drives no bias.", ""]
     env_path = os.path.join(out, "dll.envelope.json")
     try:
         env = evidence.load(env_path)
