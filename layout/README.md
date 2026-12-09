@@ -392,6 +392,7 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `cp_bias` | 6 (3 nfet, 3 pfet) | **clean** (0 violations) | `cp_bias.spice` — **match**, nets 6/6, devices 6/6, pins 6/6 |
 | `cp` | 24 (12 nfet, 12 pfet) | **clean** (0 violations) | `cp.spice` (flattened) — **match**, nets 20/20, devices 24/24, pins 9/9 |
 | `inv_lv` | 2 | **clean** | `pfd.spice` `INV_LV` — **match**, 4/4 nets, 2/2 devices, 4/4 pins |
+| `vmov_cmp` | 36 (30 MOS, 5 `rppd`, 1 `cap_cmim`) | **clean** | `lock_detector.spice` `vmov_cmp`, flattened by `layout/flatref.py` (`lvs_reference.spice`) — **match**, nets 24/24, devices 36/36; halves A and B are one cell placed as drawn and mirrored (`matched.check_mirror_pair`); the MiM plates are stacked to Metal2; pins VCTRL/STILL/VDD/VSS on full-width Metal2 tracks, Metal1-free left margin (issue #377) |
 | `inv2x_lv` | 2 | **clean** | `pfd.spice` `INV2X_LV` — **match**, 4/4, 2/2, 4/4 |
 | `inv4x_lv` | 2 | **clean** | `pfd.spice` `INV4X_LV` — **match**, 4/4, 2/2, 4/4 |
 | `nand2_lv` | 4 | **clean** | `pfd.spice` `NAND2_LV` — **match**, 6/6, 4/4, 5/5 |
