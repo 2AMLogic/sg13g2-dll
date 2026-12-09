@@ -39,6 +39,9 @@ jobs:
           "$RUNNER_TEMP/layout-venv/bin/pip" install --quiet klayout==0.30.13
       - name: Layout build-script tests
         run: |
+          # pipefail: without it the pipe to tee reports tee's status and a
+          # failing unittest run would go green (default `bash -e` shell).
+          set -o pipefail
           "$RUNNER_TEMP/layout-venv/bin/python" -I -m unittest discover -s layout/tests 2>&1 | tee "$RUNNER_TEMP/layout-tests.log"
           if grep -q 'skipped=' "$RUNNER_TEMP/layout-tests.log"; then
             echo "::error::layout tests reported skips; klayout-dependent guards did not run"
