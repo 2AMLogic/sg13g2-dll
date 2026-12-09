@@ -3,7 +3,7 @@
 # streams (and flat LVS references) reproduce byte-for-byte, refresh the
 # committed klt drc / klt lvs envelopes, and append a run record under
 # layout/runs/ (issue #190; the logic leaves and the PFD, issue #366; the
-# supervisor, issue #379; the delay line, issue #365).
+# supervisor, issue #379; the delay line, issue #365; vmov_cmp, issue #377).
 #
 # Usage (from anywhere; the script locates the repo root itself):
 #   layout/build.sh            rebuild + verify + refresh envelopes
@@ -28,7 +28,7 @@ GEN="${GEN:-uv run --with klayout==0.30.13 python3}"
 # the leaves it instantiates, so every leaf is rebuilt first. The #190 cells
 # stay first so their streams are unchanged witnesses of the shared flow.
 CELLS="loop_filter cp_bias cp
-       inv_lv inv2x_lv inv4x_lv nand2_lv nand2x_lv nand3_lv
+       inv_lv vmov_cmp inv2x_lv inv4x_lv nand2_lv nand2x_lv nand3_lv
        edgedet srlatch srlatch_buf dffr_lv timeout_cnt refmask win_det
        pfd rail_cmp supervisor
        tap_buffer delay_cell delay_line"

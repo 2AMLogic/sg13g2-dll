@@ -17,7 +17,7 @@ from pathlib import Path
 
 BUILD = Path(__file__).resolve().parent.parent / "build.sh"
 CELLS = ("loop_filter", "cp_bias", "cp",
-         "inv_lv", "inv2x_lv", "inv4x_lv", "nand2_lv", "nand2x_lv", "nand3_lv",
+         "inv_lv", "vmov_cmp", "inv2x_lv", "inv4x_lv", "nand2_lv", "nand2x_lv", "nand3_lv",
          "edgedet", "srlatch", "srlatch_buf", "dffr_lv", "timeout_cnt",
          "refmask", "win_det", "pfd", "rail_cmp", "supervisor",
          "tap_buffer", "delay_cell", "delay_line")
