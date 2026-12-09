@@ -3,7 +3,7 @@
 # streams (and flat LVS references) reproduce byte-for-byte, refresh the
 # committed klt drc / klt lvs envelopes, and append a run record under
 # layout/runs/ (issue #190; the logic leaves and the PFD, issue #366; the
-# supervisor, issue #379; the delay line, issue #365; vmov_cmp, issue #377; the lock detector, issue #378).
+# supervisor, issue #379; the delay line, issue #365; vmov_cmp, issue #377; the lock detector, issue #378; vbp_gen, issue #411).
 #
 # Usage (from anywhere; the script locates the repo root itself):
 #   layout/build.sh            rebuild + verify + refresh envelopes
@@ -32,7 +32,8 @@ CELLS="loop_filter cp_bias cp
        edgedet srlatch srlatch_buf dffr_lv timeout_cnt refmask win_det
        pfd rail_cmp supervisor
        lock_detector
-       tap_buffer delay_cell delay_line"
+       tap_buffer delay_cell delay_line
+       vbp_gen"
 
 record=0
 [ "${1:-}" = "--record" ] && record=1
