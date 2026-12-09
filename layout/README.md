@@ -41,6 +41,9 @@ layout/
   supervisor/               the supervisor block (issue #379): rail_cmp, win_det,
                             the logic leaves and the XMRST pull-up assembled
                             with common.Block, same shape; see below
+  vmov_cmp/                 the VCTRL-ripple sensor (issue #377), same shape plus
+                            lvs_reference.spice; see the results table
+  lock_detector/            the lock detector block (issue #378), same shape
   tap_buffer/               the delay line's two leaves and its array (issue
   delay_cell/               #365), same shape; see below
   delay_line/
@@ -50,9 +53,7 @@ layout/
   runs/<timestamp>/record.md  append-only run records from build.sh
 ```
 
-Not here: `lock_detector` and its analog cell `vmov_cmp` (follow-ups of
-#366; `rail_cmp` landed with #376 and `supervisor` with #379, sections
-below), `dll_top` assembly (#367) — items 2/3/4 of the block manifest grade
+Not here: `dll_top` assembly (#367) — items 2/3/4 of the block manifest grade
 `dll_top`, which stays with #25/#26/#27. **Extraction and post-layout phase
 grading are not in #365 either**: every number below is a DRC/LVS verdict
 on a drawn stream, never a simulated or measured figure.
@@ -587,12 +588,13 @@ width below 0.42 again, `Leaf.mos` takes the same path.
 
 ## What #366 leaves open
 
-Of the #366 follow-ups, `rail_cmp` landed with #376 and `supervisor` with
-#379 (sections above); `vmov_cmp` (5 `rppd` units and a 20 × 20 µm MiM) and
-`lock_detector` remain. They are not blocked by the pinned klt: one `klt gen res_array` unit with
-`flavor: rppd` (`length_um: 8`, `width_um: 0.5`) draws DRC `clean` and
-LVS-matches its `X.. n1 n2 VSS rppd w=0.5u l=8u m=1 b=0` card (3/3 nets,
-1/1 device, 3/3 pins, body `verified`; only the resistor class's routine
-"secondary parameters not compared" and "placeholder value" warnings). They
-need their own placement style (mirrors, followers, a tapped ladder), not
-the standard-cell `Leaf`. #367 (`dll_top` assembly) waits on them.
+Of the #366 follow-ups, `rail_cmp` landed with #376, `supervisor` with
+#379, `vmov_cmp` with #377 and `lock_detector` with #378 (sections above).
+The `rppd` check in this paragraph predates those cells and is kept for the record: one
+`klt gen res_array` unit with `flavor: rppd` (`length_um: 8`, `width_um: 0.5`)
+draws DRC `clean` and LVS-matches its `X.. n1 n2 VSS rppd w=0.5u l=8u m=1 b=0`
+card (3/3 nets, 1/1 device, 3/3 pins, body `verified`; only the resistor
+class's routine "secondary parameters not compared" and "placeholder value"
+warnings). The cells needed their own placement style (mirrors, followers, a
+tapped ladder), not the standard-cell `Leaf`. #367 (`dll_top` assembly) is
+what remains.

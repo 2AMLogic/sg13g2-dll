@@ -19,7 +19,7 @@ BUILD = Path(__file__).resolve().parent.parent / "build.sh"
 CELLS = ("loop_filter", "cp_bias", "cp",
          "inv_lv", "vmov_cmp", "inv2x_lv", "inv4x_lv", "nand2_lv", "nand2x_lv", "nand3_lv",
          "edgedet", "srlatch", "srlatch_buf", "dffr_lv", "timeout_cnt",
-         "refmask", "win_det", "pfd", "rail_cmp", "supervisor",
+         "refmask", "win_det", "pfd", "rail_cmp", "supervisor", "lock_detector",
          "tap_buffer", "delay_cell", "delay_line")
 FLAT = "edgedet"   # a cell whose generator also writes lvs_reference.spice
 
