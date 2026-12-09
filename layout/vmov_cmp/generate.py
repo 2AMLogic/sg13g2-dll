@@ -184,9 +184,11 @@ for li in src.layer_indexes():
     hcell.shapes(c.ly.layer(src.get_info(li))).insert(stop.shapes(li))
 TA = (False, 0, 0)
 TB = (True, U(2 * AXIS), 0)
-c.top.insert(kdb.CellInstArray(hcell.cell_index(), kdb.Trans(kdb.Trans.R0, 0, 0)))
-c.top.insert(kdb.CellInstArray(hcell.cell_index(),
-                               kdb.Trans(kdb.Trans.M90, TB[1], TB[2])))
+INST_A = kdb.CellInstArray(hcell.cell_index(), kdb.Trans(kdb.Trans.R0, 0, 0))
+INST_B = kdb.CellInstArray(hcell.cell_index(),
+                           kdb.Trans(kdb.Trans.M90, TB[1], TB[2]))
+c.top.insert(INST_A)
+c.top.insert(INST_B)
 check_mirror_pair(("vm_half", TA), ("vm_half", TB), AXIS)
 
 # --- left/right extents ------------------------------------------------------------
@@ -341,6 +343,9 @@ for net, xr in RISERS.items():
     band = kdb.Box(U(xr - 0.30), U(Y_X[net] - 0.15), U(xr + 0.30), U(y_top))
     assert m1.interacting(kdb.Region(band)).is_empty(), f"riser column of {net}"
 assert m1.interacting(kdb.Region(kdb.Box(U(PX0), U(-10), U(PX0 + 2.8), U(y_top)))).is_empty()
+
+# the drawn stream, not just the transforms: both halves' shapes mirror
+c.check_mirror_pair(INST_A, INST_B, AXIS)
 
 c.write(OUT)
 write_flat_reference(HERE, "vmov_cmp", "design/netlist/lock_detector.spice")
