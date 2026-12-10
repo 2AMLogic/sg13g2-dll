@@ -24,7 +24,7 @@
     "parameter_tolerance": null,
     "compare_parameters": null,
     "power_connectivity": null,
-    "anchor_top_level_pins": null,
+    "anchor_top_level_pins": true,
     "strict_top_level_pin_count": false,
     "compare_mos_flavour": false,
     "supply_nets": [
@@ -60,10 +60,11 @@
     "finding_count": 0
   },
   "device_parameter_coverage": [],
-  "mismatch_count": 1,
+  "mismatch_count": 2,
   "error_count": 0,
   "category_counts": {
-    "topology.flattened": 1
+    "topology.flattened": 1,
+    "topology.top_level_pins_anchored": 1
   },
   "category_error_counts": {},
   "counts": {
@@ -127,6 +128,38 @@
       "device": null,
       "property": null,
       "details": null,
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology.top_level_pins_anchored",
+      "severity": "warning",
+      "description": "14 top-level pin name(s) declared on both sides were anchored by name before comparing (options.anchor_top_level_pins): each one's layout net is asserted to match the reference net of the same-named pin, which the comparer's own topology-only net pairing does not otherwise require. Without it, two boundary nets with identical topology (e.g. two bits of a black-box macro's bus) are interchangeable and a swap between them compares clean -- see docs/cli/lvs.md, \"Top-level pin anchoring\"",
+      "side": "both",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "pins": [
+          "IN",
+          "T0",
+          "T1",
+          "T2",
+          "T3",
+          "T4",
+          "T5",
+          "T6",
+          "T7",
+          "T8",
+          "VBN",
+          "VBP",
+          "VDD",
+          "VSS"
+        ],
+        "pin_count": 14,
+        "pins_truncated": false
+      },
       "circuit": null,
       "instance": null,
       "subcircuit": null

@@ -1,4 +1,5 @@
 {
   "engine": "klayout", "layout": { "file": "rail_cmp.gds", "deck": "sg13g2", "top": "rail_cmp" },
-  "reference": { "netlist": "lvs_reference.spice", "deck": "sg13g2", "form": "subckt-call", "top": "RAIL_CMP" }
+  "reference": { "netlist": "lvs_reference.spice", "deck": "sg13g2", "form": "subckt-call", "top": "RAIL_CMP" },
+  "options": { "anchor_top_level_pins": true }
 }

@@ -1,5 +1,5 @@
 {
   "engine": "klayout", "layout": { "file": "supervisor.gds", "deck": "sg13g2", "top": "supervisor" },
   "reference": { "netlist": "../../design/netlist/supervisor.spice", "deck": "sg13g2", "form": "subckt-call" },
-  "options": { "flatten_reference": true }
+  "options": { "flatten_reference": true, "anchor_top_level_pins": true }
 }
