@@ -637,6 +637,23 @@ documented fallback (`examples/dogbone-terminal`), checked by `klt drc`,
 existing tracker rather than duplicated. If #357 or a pin bump changes a
 width below 0.42 again, `Leaf.mos` takes the same path.
 
+From #27, the `dll_top` LVS evidence (klt 0.8.0). All four were already
+tracked, so each is cross-confirmed on the existing issue rather than
+duplicated:
+
+- [klayout-tools#2595 (comment)](https://github.com/2AMLogic/klayout-tools/issues/2595#issuecomment-7573698509)
+  — `klt lvs --check` resolves a report's relative input paths against the
+  cwd, so the committed `dll_top` report checks only from `layout/dll_top/`.
+- [klayout-tools#9505 (comment)](https://github.com/2AMLogic/klayout-tools/issues/9505#issuecomment-7573699029)
+  — `body_verification: verified` with `device_count: 0`.
+- [klayout-tools#2461 (comment)](https://github.com/2AMLogic/klayout-tools/issues/2461#issuecomment-7573699352)
+  — `rppd` / `cap_cmim` geometry is not compared; the warning's
+  `options.compare_parameters` remedy would not suffice under a
+  `subckt-call` reference, whose R/C are literal-0 placeholders.
+- [klayout-tools#5757 (comment)](https://github.com/2AMLogic/klayout-tools/issues/5757#issuecomment-7573699661)
+  — `power_connectivity` is `unchecked` for `subckt-call` references, with
+  no machine-readable reason.
+
 ## What #366 leaves open
 
 Of the #366 follow-ups, `rail_cmp` landed with #376, `supervisor` with
