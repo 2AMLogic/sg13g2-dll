@@ -50,8 +50,10 @@ def main(out):
               f"- f0 {manifest['f0_hz']:.6g} Hz, run {manifest['run_s']:.6g} s, tmax {manifest['tmax_s']:.3g} s, start state s1_min_rail (loop locked window = last 64 cycles)",
               "- Estimator: sample standard deviation (n-1) of each adjacent spacing sp_k = s(k+1)-s(k) over the n draws, and of the per-draw worst |sp_k - T/8|; "
               "sigma uncertainty approximated by the chi-square 95 % interval (Wilson-Hilferty).",
-              "- Scope (decision 0023): spacing is for ports T0..T8 of the extracted `dll_top`. T4 and T8 drive an extra load only they see (20.18 fF and 40.85 fF against 2.57 fF on the others, lumped-RC estimate). "
-              "`klt extract` models no lateral coupling on the sg13g2 deck (2AMLogic/klayout-tools#9653).", ""]
+              "- Scope: spacing is for ports T0..T8 of the extracted `dll_top`, from the layout as committed (the unmatched stream: no per-tap load matching has been applied). "
+              "Summed capacitance to substrate in this extraction is about 8.8-10.0 fF on T0..T3 and T5..T7, but 95.9 fF on T4 and 153.4 fF on T8, so those two taps see roughly 10x and 16x the load of the others (top-level route plus destination block). "
+              "Decision 0023 (per-tap load matching) is proposed on PR #418, not on `main`; a matched layout needs a fresh extraction and hash. "
+"`klt extract` models no lateral coupling on the sg13g2 deck (2AMLogic/klayout-tools#9653).", ""]
     for req in manifest["requests"]:
         path = os.path.join(out, f"{req['tag']}.envelope.json")
         if not os.path.isfile(path):

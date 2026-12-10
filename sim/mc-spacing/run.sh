@@ -33,8 +33,7 @@ backend=()
 rc=0
 for req in "${out}"/requests/*.request.json; do
   tag="$(basename "${req}" .request.json)"
-  tag="${tag#f100_}"
-  sim_submit "${out}" "f100_${tag}" "${req}" "${backend[@]}" --wait-for-capacity "${MCSPACING_CAPACITY_WAIT_S:-600}" || rc=$?
+  sim_submit "${out}" "${tag}" "${req}" "${backend[@]}" --wait-for-capacity "${MCSPACING_CAPACITY_WAIT_S:-600}" || rc=$?
 done
 python3 -I "${HERE}/summarize.py" "${out}" || rc=$?
 exit "${rc}"

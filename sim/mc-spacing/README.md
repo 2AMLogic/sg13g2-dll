@@ -6,7 +6,7 @@ Post-layout Monte Carlo of the adjacent-tap spacing (issue #173; precondition of
 sim/mc-spacing/run.sh            # 102 units (3 x 32 + 3 x 2): needs MCSPACING_CONFIRM_UNITS=102; MCSPACING_BUILD_ONLY=1 builds only
 ```
 
-`summarize.py` writes `results/<UTC stamp>/record.md`: per corner the draw count, how many locked (a draw that does not lock is counted and listed, never dropped), sigma of each spacing and of the worst |sp - T/8| with the chi-square 95 % interval, and the scope caveats of decision 0023 (ports T0..T8 of the extracted `dll_top`; the T4/T8 extra load; no lateral coupling).
+`summarize.py` writes `results/<UTC stamp>/record.md`: per corner the draw count, how many locked (a draw that does not lock is counted and listed, never dropped), sigma of each spacing and of the worst |sp - T/8| with the chi-square 95 % interval, and the scope caveats (ports T0..T8 of the extracted `dll_top`; the unmatched stream, where T4 and T8 carry about 96 fF and 153 fF of substrate capacitance against 9-10 fF on the others; no lateral coupling; decision 0023's matching is proposed on PR #418, not on `main`).
 
 ## Status: NOT RUN; blocked on the extracted netlist not simulating
 
