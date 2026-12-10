@@ -58,6 +58,9 @@ class BuildPublish(unittest.TestCase):
             '  printf "%s" "$DRC_OUT";; lvs) printf "%s" "$LVS_OUT";;'
             ' version) echo stub;; esac\nexit "${KLT_RC:-0}"\n')
         klt.chmod(0o755)
+        # The top-level assembly (issue #367) has a stream but no envelopes.
+        (r / "layout" / "dll_top").mkdir()
+        (r / "layout" / "dll_top" / "dll_top.gds").write_bytes(b"gds-dll_top")
         git = lambda *a: subprocess.run(
             ["git", "-C", str(r), "-c", "user.name=t", "-c", "user.email=t@t", *a],
             check=True, capture_output=True)

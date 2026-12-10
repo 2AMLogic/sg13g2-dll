@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""Generate dll_top.gds -- the top-level assembly of design/netlist/dll_top.spice
+(issue #367, T1 item 2, slice 3 of #25).
+
+Every instance is the committed stream of its sub-cell (layout/<cell>/<cell>.gds,
+copied hierarchically without its pin labels: a child's labels name nets inside
+that child, and the top labels only its own nets). The instances, their pin
+order and the wiring are read from the committed netlist, so the assembly
+follows the netlist and not a copy of it:
+
+    XDL XPFD XCP XBIAS XLF XVBP XSUP XLOCK   (netlist order, left to right)
+
+Floorplan: one row, bottoms on y = 0, CELL_GAP between streams. Routing is a
+two-layer channel above the row:
+
+  * each connected pin reaches Metal3 through one Via2 on its own Metal2 track
+    (a pin label can sit off its track, so the Via2 goes on the track's slice
+    at the label's y, as near the label as a free column allows) and rises on
+    one Metal3 vertical to the channel;
+  * every net owns one Metal4 horizontal track in the channel, joined to its
+    verticals by Via3;
+  * `loop_filter` is a bare MIM capacitor: VCTRL is on TopMetal1 and VSS on its
+    Metal5 plate, reached by a TopVia1 / Via4 stack to Metal4 and Via3 to Metal3.
+
+The generator refuses a vertical that would touch a child's Metal3 or another
+vertical, and asserts that every pin of every multi-pin net got a connection.
+Only netlist ports are labelled (Metal4 text), on the left end of their track.
+
+This is placement and connection only: it claims no DRC or LVS closure
+(#26, #27), no extraction and no phase accuracy.
+
+Run from the repo root (build.sh builds the sub-cells first):
+
+    layout/build.sh
+    uv run --with klayout==0.30.13 python3 layout/dll_top/generate.py
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+
+import klayout.db as kdb
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+NETLIST = os.path.join(ROOT, "design", "netlist", "dll_top.spice")
+OUT = os.path.join(HERE, "dll_top.gds")
+
+DBU = 0.001
+CELL_GAP = 20.0        # um between neighbouring streams
+CHANNEL_GAP = 6.0      # um from the tallest stream to the first track
+TRACK_PITCH = 2.5      # um between channel tracks
+W_SIG, W_SUP = 0.6, 2.0   # Metal4 track widths
+W3 = 0.3               # Metal3 vertical width
+V_PITCH = 0.6          # minimum centre pitch between two Metal3 verticals
+M3_CLEAR = 0.45        # clearance kept from any child Metal3
+VIA = 0.19
+VIA_TOP = 0.42
+
+M2, M2_TEXT = (10, 0), (10, 25)
+M3, M4, M5 = (30, 0), (50, 0), (67, 0)
+VIA2, VIA3, VIA4, TVIA1 = (29, 0), (49, 0), (66, 0), (125, 0)
+M4_TEXT, M5_TEXT, TM1_TEXT = (50, 25), (67, 25), (126, 25)
+SUPPLY = ("VDD", "VSS")
+
+
+def U(x):
+    return int(round(x / DBU))
+
+
+def parse_netlist(path):
+    """-> (ports, [(inst, subckt, [net per pin], [pin names])]) for dll_top."""
+    pins_of, body, cur = {}, [], None
+    for raw in open(path):
+        line = raw.strip()
+        if line.startswith(".subckt"):
+            tok = line.split()
+            pins_of[tok[1]] = tok[2:]
+            cur = tok[1] if tok[1] == "dll_top" else None
+            continue
+        if line.startswith(".ends"):
+            cur = None
+            continue
+        if cur == "dll_top" and re.match(r"X\S+\s", line):
+            body.append(line.split())
+    insts = []
+    for tok in body:
+        sub = tok[-1]
+        nets = tok[1:-1]
+        if len(nets) != len(pins_of[sub]):
+            raise ValueError(f"{tok[0]}: {len(nets)} nets for {sub}{pins_of[sub]}")
+        insts.append((tok[0], sub, nets, pins_of[sub]))
+    return pins_of["dll_top"], insts
+
+
+class Child:
+    """One sub-cell stream: its shapes copied into the top layout, and where
+    each of its pins can be reached (child frame, then offset by (dx, dy))."""
+
+    def __init__(self, top_ly, name, sub):
+        self.name = name
+        gds = os.path.join(ROOT, "layout", sub, sub + ".gds")
+        src = kdb.Layout()
+        src.read(gds)
+        self.src_top = src.top_cell()
+        # Labels name nets inside the child: read them, then strip them.
+        flat = src.create_cell("_flat")
+        flat.copy_tree(self.src_top)
+        flat.flatten(-1, True)
+        self.labels = {}   # (layer, datatype) -> {text: (x, y)} um
+        for li in src.layer_indexes():
+            info = src.get_info(li)
+            for s in flat.shapes(li).each():
+                if s.is_text():
+                    self.labels.setdefault((info.layer, info.datatype), {})[
+                        str(s.text.string)] = (s.text.x * DBU, s.text.y * DBU)
+        self.region = {}
+        for li in src.layer_indexes():
+            info = src.get_info(li)
+            r = kdb.Region(flat.shapes(li))
+            self.region[(info.layer, info.datatype)] = r.merged()
+        bb = flat.bbox()
+        self.bbox = (bb.left * DBU, bb.bottom * DBU, bb.right * DBU, bb.top * DBU)
+        src.delete_cell(flat.cell_index())
+        for ci in [self.src_top.cell_index()] + list(self.src_top.called_cells()):
+            cell = src.cell(ci)
+            for li in src.layer_indexes():
+                for s in list(cell.shapes(li).each()):
+                    if s.is_text():
+                        cell.shapes(li).erase(s)
+        self.cell = top_ly.create_cell(sub)
+        self.cell.copy_tree(self.src_top)
+        self.dx = self.dy = 0.0
+
+    def place(self, x_left):
+        self.dx = x_left - self.bbox[0]
+        self.dy = -self.bbox[1]
+
+    def at(self, x, y):
+        return x + self.dx, y + self.dy
+
+    def x1(self):
+        return self.bbox[2] + self.dx
+
+    def top_y(self):
+        return self.bbox[3] + self.dy
+
+    def label_at(self, pin):
+        for layer in (M2_TEXT, TM1_TEXT, M5_TEXT):
+            if pin in self.labels.get(layer, {}):
+                return layer, self.labels[layer][pin]
+        raise KeyError(f"{self.name}: no label for pin {pin}")
+
+    def pin(self, pin):
+        """-> (kind, x0, x1, y): kind 'm2' with a track slice [x0, x1] at y, or
+        'm5' / 'tm1' with the point (x0 == x1) in the child frame."""
+        layer, (lx, ly) = self.label_at(pin)
+        if layer == M2_TEXT:
+            row = self.region[M2] & kdb.Region(
+                kdb.Box(U(lx - 2000), U(ly - 0.02), U(lx + 2000), U(ly + 0.02)))
+            best = None
+            for p in row.merged().each():
+                b = p.bbox()
+                lo, hi = b.left * DBU, b.right * DBU
+                d = 0.0 if lo <= lx <= hi else min(abs(lx - lo), abs(lx - hi))
+                if hi - lo >= 0.5 and (best is None or d < best[0]):
+                    best = (d, lo, hi)
+            if best is None:
+                raise AssertionError(f"{self.name}.{pin}: no Metal2 track at y={ly}")
+            return "m2", best[1], best[2], ly, lx
+        return ("tm1" if layer == TM1_TEXT else "m5"), lx, lx, ly, lx
+
+
+def main():
+    ports, insts = parse_netlist(NETLIST)
+    ly = kdb.Layout()
+    ly.dbu = DBU
+    top = ly.create_cell("dll_top")
+    layer = {k: ly.layer(kdb.LayerInfo(*k)) for k in
+             (M2, M3, M4, M5, VIA2, VIA3, VIA4, TVIA1, M4_TEXT)}
+
+    children, x = {}, 0.0
+    for name, sub, _nets, _pins in insts:
+        ch = Child(ly, name, sub)
+        ch.place(x)
+        top.insert(kdb.CellInstArray(ch.cell.cell_index(),
+                                     kdb.Trans(kdb.Trans.R0, U(ch.dx), U(ch.dy))))
+        children[name] = ch
+        x = ch.x1() + CELL_GAP
+    x_end = x - CELL_GAP
+    y_top = max(c.top_y() for c in children.values())
+
+    # Net -> connections, in netlist order. A net with one connection and no
+    # port (the supervisor's RST) has nothing to join and is left unwired.
+    nets = {}
+    for name, sub, conn, pins in insts:
+        for net, pin in zip(conn, pins):
+            if sub == "loop_filter" and pin == "VDD":
+                continue
+            nets.setdefault(net, []).append((name, pin))
+    routed = [n for n in nets if len(nets[n]) > 1 or n in ports]
+    if not all(p in routed for p in ports):
+        raise AssertionError(f"ports without a net: {[p for p in ports if p not in routed]}")
+    track_y = {n: y_top + CHANNEL_GAP + TRACK_PITCH * k for k, n in enumerate(routed)}
+
+    m3_obst = kdb.Region()
+    for ch in children.values():
+        r = ch.region.get(M3)
+        if r is not None and not r.is_empty():
+            m3_obst += r.transformed(kdb.Trans(kdb.Trans.R0, U(ch.dx), U(ch.dy)))
+    m3_obst = m3_obst.sized(U(M3_CLEAR))
+    verticals = []   # x of every Metal3 vertical so far
+
+    def rect(lay, x0, y0, x1, y1):
+        top.shapes(layer[lay]).insert(kdb.Box(U(x0), U(y0), U(x1), U(y1)))
+
+    def via(lay, cx, cy, size=VIA):
+        rect(lay, cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2)
+
+    def pick_x(lo, hi, want, y0, y1):
+        """The free Metal3 column nearest `want` in [lo, hi]."""
+        n = int(round((hi - lo) / 0.05))
+        cands = sorted((lo + 0.05 * i for i in range(n + 1)), key=lambda c: abs(c - want))
+        for cx in cands:
+            if any(abs(cx - v) < V_PITCH for v in verticals):
+                continue
+            box = kdb.Box(U(cx - W3 / 2), U(y0 - 0.3), U(cx + W3 / 2), U(y1 + 0.3))
+            if (m3_obst & kdb.Region(box)).is_empty():
+                return cx
+        raise AssertionError(f"no free Metal3 column in [{lo:.2f}, {hi:.2f}] y {y0:.2f}..{y1:.2f}")
+
+    extent = {n: [None, None] for n in routed}
+    wired = {n: 0 for n in routed}
+    # Narrow Metal2 slices first: a long rail can move to any free column, a
+    # short stub cannot, so the stubs claim theirs before the rails choose.
+    todo = [(net, inst, pin) for net in routed for inst, pin in nets[net]]
+    info = {(n, i, p): children[i].pin(p) for n, i, p in todo}
+    todo.sort(key=lambda t: info[t][2] - info[t][1])
+    for net, inst, pin in todo:
+        ty = track_y[net]
+        ch = children[inst]
+        kind, lo, hi, py, lx = info[(net, inst, pin)]
+        if kind == "m2":
+            xl, xh = ch.at(lo + 0.12, 0)[0], ch.at(hi - 0.12, 0)[0]
+            if xh < xl:
+                xl = xh = (xl + xh) / 2
+            py += ch.dy
+            try:
+                cx = pick_x(xl, xh, ch.at(lx, 0)[0], py, ty)
+            except AssertionError as err:
+                raise AssertionError(f"{inst}.{pin} ({net}): {err}") from None
+            via(VIA2, cx, py)
+            rect(M3, cx - W3 / 2, py - 0.3, cx + W3 / 2, ty + 0.3)
+        else:
+            px, py = ch.at(lo, py)
+            if kind == "tm1":
+                via(TVIA1, px, py, VIA_TOP)
+                rect(M5, px - 0.5, py - 0.5, px + 0.5, py + 0.5)
+            else:
+                px += 2.0   # inside the plate, off its edge
+            cx = pick_x(px, px, px, py, ty)
+            via(VIA4, cx, py)
+            rect(M4, cx - 0.25, py - 0.25, cx + 0.25, py + 0.25)
+            via(VIA3, cx, py)
+            rect(M3, cx - W3 / 2, py - 0.3, cx + W3 / 2, ty + 0.3)
+        via(VIA3, cx, ty)
+        verticals.append(cx)
+        e = extent[net]
+        e[0] = cx if e[0] is None else min(e[0], cx)
+        e[1] = cx if e[1] is None else max(e[1], cx)
+        wired[net] += 1
+
+    for net in routed:
+        if wired[net] != len(nets[net]):
+            raise AssertionError(f"{net}: {wired[net]} of {len(nets[net])} pins wired")
+        w = W_SUP if net in SUPPLY else W_SIG
+        ty = track_y[net]
+        lo, hi = extent[net]
+        rect(M4, lo - 0.3, ty - w / 2, hi + 0.3, ty + w / 2)
+        if net in ports:
+            top.shapes(layer[M4_TEXT]).insert(kdb.Text(net, U(lo), U(ty)))
+
+    opts = kdb.SaveLayoutOptions()
+    opts.gds2_write_timestamps = False   # byte-reproducible rebuilds
+    ly.write(OUT, opts)
+    print("wrote", OUT, "instances", len(children), "nets", len(routed),
+          "width", round(x_end, 1), "um")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
