@@ -384,6 +384,26 @@ def reduced_units(corner_path, axes, sections):
     return units
 
 
+def mc_requests(base, mc, axes, sections):
+    """[(tag, request)] for a Monte Carlo bench: per corner of `mc["corners"]`
+    ({"tag", "process", "temperature_c", "Vdd"}), the mismatch request and its
+    negative control. The mismatch section is `<process>_mismatch`."""
+    out = []
+    ic = {a: [row[a] for row in axes] for a in AXES}
+    block = {k: mc[k] for k in ("n", "seed", "vary", "seed_scope") if k in mc}
+    for c in mc["corners"]:
+        grid = {"process": [c["process"] + "_mismatch"], "temperature_c": [c["temperature_c"]],
+                "supply_v": {"Vdd": [c["Vdd"]]}}
+        req = gridspec.build_request(base, grid, ic, mc=block, sections=sections or None)
+        out.append((c["tag"], req))
+        quiet = [gridspec.process_bundle(c["process"], sections)]
+        ctl = gridspec.negative_control(req, quiet)
+        if mc.get("control_n"):
+            ctl["monte_carlo"]["n"] = mc["control_n"]
+        out.append((c["tag"] + "_ctl", ctl))
+    return out
+
+
 def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, reduced=False):
     run = run_length(f0)
     cfg = evidence.load(os.path.join(bench_dir, "bench.json"))
@@ -469,6 +489,25 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
                                 timeout_s, tmax, tclk_s)
             base_path = os.path.join(out, "base", f"{rtag}.base.request.json")
             gridspec.write_request(base, base_path)
+            if cfg.get("mc"):
+                # Monte Carlo bench (issue #173): one request per named corner, each
+                # drawing the mismatch section of that corner's process, plus its
+                # deterministic negative control (the non-mismatch section). Pass/fail
+                # limits are dropped: this bench reports sigma, it grades nothing.
+                for m in base["measurements"]:
+                    m.pop("limits", None)
+                mc_reqs = mc_requests(base, cfg["mc"], axes, sections)
+                for ctag, creq in mc_reqs:
+                    cpath = os.path.join(out, "requests", f"{rtag}_{ctag}.request.json")
+                    gridspec.write_request(gridspec.rebase_netlist(creq, os.path.dirname(base_path), cpath), cpath)
+                    manifest["requests"].append({
+                        "tag": f"{rtag}_{ctag}", "freq_hz": freq, "period_s": period, "clock_start_s": tclk_s,
+                        "mc": cfg["mc"], "control": ctag.endswith("_ctl"),
+                        "window": {"j_end": window_end(period, run, tclk_s), "samples": False},
+                        "states": [{"name": s, "ic": a, "ref_ns": enable_ref_ns(a)} for s, a in members],
+                        "state_aliases": aliases,
+                    })
+                continue
             if reduced:
                 req = gridspec.build_request(base, {"units": reduced_units(corner_path, axes, sections)})
             else:
