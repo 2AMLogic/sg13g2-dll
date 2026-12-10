@@ -141,7 +141,7 @@ c.stub_g_up("DN", lns, 0, Y_DN)
 c.vlink("DN", V_DN_A, Y_DN, Y_DN_T)
 c.m2("DN", Y_DN_T, ip.pad(1, "g")[0] - 0.3, V_DN_A)
 c.stub_g_up("DN", ip, 1, Y_DN_T)
-c.label("DN", 16.0, Y_DN_T)
+c.label("DN", V_DN_A, Y_DN_T)
 
 # UPB: IP.U0.D (mid), IN.U0.D (bottom), LPS.U0.G (top)
 c.m2("UPB", Y_UPB_M, ip.pad(0, "d")[0] - 0.3, V_UPB_A)

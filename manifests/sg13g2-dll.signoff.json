@@ -45,7 +45,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:e9bd245b2b814a18530d980728f2e1781d10be363999f752f146a22eb56b80d0",
+        "content_hash": "sha256:8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -54,7 +54,7 @@
             "path": "layout/dll_top/dll_top.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:e9bd245b2b814a18530d980728f2e1781d10be363999f752f146a22eb56b80d0",
+          "content_hash": "sha256:8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
           "source": "layout/dll_top/dll_top.gds",
@@ -66,7 +66,7 @@
           },
           "regeneration": {
             "generator": "layout/build.sh",
-            "regenerated_hash": "sha256:e9bd245b2b814a18530d980728f2e1781d10be363999f752f146a22eb56b80d0",
+            "regenerated_hash": "sha256:8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244",
             "executed_by_klt": false
           }
         }
