@@ -5,6 +5,7 @@
   ],
   "name": "dll_top_pex",
   "stand_in": false,
+  "netlist_source": "extracted",
   "note": "post-layout extracted dll_top (klt extract --parasitics) behind sim/dut/dll_top_bench.spice; simulated, never measured",
   "netlist": [
     "../../layout/dll_top/extract/dll_top.pex.spice",

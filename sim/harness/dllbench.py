@@ -300,7 +300,7 @@ def render_deck(template, period, dut, include_rel):
 
 
 def base_request(deck_rel, profile, period, tol, pmax_mw, run, supply_current, osdi_dir="@OSDI_DIR@", timeout_s=None,
-                 tmax=TMAX_S, tclk_s=0.0):
+                 tmax=TMAX_S, tclk_s=0.0, *, netlist_source="schematic"):
     req = {
         "_comment": [
             "DLL row bench base request (issue #28), written by sim/harness/dllbench.py.",
@@ -308,7 +308,7 @@ def base_request(deck_rel, profile, period, tol, pmax_mw, run, supply_current, o
         ],
         "engine": "ngspice",
         "netlist": deck_rel,
-        "netlist_source": "schematic",
+        "netlist_source": netlist_source,
         "models": {"pdk": "ihp-sg13g2", "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"},
         "analysis": {"kind": "tran", "args": f"{fnum(TSTEP_S)} {fnum(run)} 0 {fnum(tmax)}"},
         "measurements": measurements(profile, period, tol, pmax_mw, run, supply_current, tclk_s),
@@ -486,7 +486,7 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
             rtag = tag if tclk_s == 0 else f"{tag}c{int(round(tclk_s * 1e9))}"
             axes = [a for _, a in members]
             base = base_request(f"../{deck_rel}", cfg["profile"], period, tol, pmax_mw, run, supply_current, osdi_dir,
-                                timeout_s, tmax, tclk_s)
+                                timeout_s, tmax, tclk_s, netlist_source=dut.get("netlist_source", "schematic"))
             base_path = os.path.join(out, "base", f"{rtag}.base.request.json")
             gridspec.write_request(base, base_path)
             if cfg.get("mc"):
