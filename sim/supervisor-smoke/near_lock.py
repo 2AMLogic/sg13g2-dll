@@ -26,8 +26,10 @@ def tap_source(node, divisor):
     for index, delay in enumerate(DELAYS):
         for cycle in range(index * PERIODS, (index + 1) * PERIODS):
             t = 500 + cycle * 1000 + delay / divisor
+            # Fixed one-decimal ps: `:g` keeps seven significant digits and
+            # rounds the half-picosecond TAPH delays once t passes 100 ns.
             lines.append(
-                f"+ {t:g}p 0 {t + 30:g}p 1.08 {t + 500:g}p 1.08 {t + 530:g}p 0"
+                f"+ {t:.1f}p 0 {t + 30:.1f}p 1.08 {t + 500:.1f}p 1.08 {t + 530:.1f}p 0"
             )
     lines[-1] += ")"
     return "\n".join(lines)

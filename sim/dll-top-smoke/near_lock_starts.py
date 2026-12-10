@@ -9,20 +9,27 @@ from pathlib import Path
 SIM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM / "harness"))
 import dllbench
-import gridspec
 
 
 def build(out, osdi):
     # Keep the row bench's preset values, aliases, late-clock window, limits,
-    # and per-unit runtime budget. Only the corner and frequency are narrowed.
+    # and per-unit runtime budget. Build through the harness's reduced-set path
+    # so the manifest says `reduced_set` and the checker counts one corner per
+    # named start. Only the corner (ss, the spec's reduced-set entry) and the
+    # frequency (1 GHz) are narrowed; all nine named starts are kept.
     config = json.loads((SIM / "false-lock/bench.json").read_text())
     config["freq_scales"] = [1.0]
-    corner = gridspec.load_reduced_corner(SIM / "corners.json", "mos_ss")
+    config["reduced_states"] = list(dllbench.STATES)
+    spec = json.loads((SIM / "corners.json").read_text())
+    ss = [c for c in spec["reduced_set"]["corners"] if c["process"] == "mos_ss"]
+    if len(ss) != 1:
+        raise SystemExit("sim/corners.json: reduced_set needs exactly one mos_ss")
     with tempfile.TemporaryDirectory() as tempdir:
         temp = Path(tempdir)
         (temp / "bench.json").write_text(json.dumps(config))
         corners = temp / "ss.json"
-        corners.write_text(json.dumps({"schema": 1, **corner}))
+        spec["reduced_set"]["corners"] = ss
+        corners.write_text(json.dumps(spec))
         dllbench.build(
             str(temp),
             str(out),
@@ -32,6 +39,7 @@ def build(out, osdi):
             5.0,
             str(osdi.resolve()),
             corners=str(corners),
+            reduced=True,
         )
 
     # Retain the launch and every tap so a lost edge at start-up can be
