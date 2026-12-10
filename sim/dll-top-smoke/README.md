@@ -77,3 +77,5 @@ A first submit from this worker's client (klt 0.10.1.dev698, job
 and requires the client's major.minor to match (exit 87), before any
 simulation. It produced no result and none is recorded; the recorded run was
 submitted from a throwaway klt 0.9.2 client.
+
+`results/20261209T234213Z/` (issue #357): the committed cell re-run unchanged as the baseline for `sim/delay-closure`. It reproduces `20261209T211914Z` (ss tap N 1.174 ns at cycle 5, 1.265 ns at cycle 297; tt 0.749 ns; ff 0.510 ns) and fails at the same stages.
