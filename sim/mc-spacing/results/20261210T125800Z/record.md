@@ -2,7 +2,7 @@
 
 **Simulated, post-layout extracted.** Open loop: REF-to-tap delay against VCTRL. Reports delay only: nothing is graded and no limit is proposed. Simulated, never measured.
 
-- Method: one DUT per unit, VCTRL an ideal source at a fraction of the corner's VDD (1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4), the loop's own control overridden; VBP generated inside the DUT; REF 1e+09 Hz, 50 % duty, 100 ps edges; EN high from power-up; 20 fF to VSS on every tap and on LOCK; REF-to-tap at VDD/2 on REF's edge 4, edge 6 as the settling check; run 1.2e-08 s; reduced corner set, never a recorded spec result (decision 0001).
+- Method: one DUT per unit, VCTRL an ideal source at a fraction of the corner's VDD (1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4), the loop's own control overridden; VBP generated inside the DUT; REF 1e+09 Hz, 50 % duty, 100 ps edges; EN high from power-up; 20 fF to VSS on every tap and on LOCK; REF-to-tap at VDD/2 on REF's edge 4, edge 6 as the settling check; run 1.2e-08 s; reduced corner set, never a recorded spec result (decision 0001). A dash marks an absent measurement of the requested rise or its derived ratio.
 - Extraction: `layout/dll_top/dll_top.gds` sha256 `8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244`; klt extract --deck sg13g2 --top dll_top --parasitics, klt 0.10.1.dev1554+g28e293d6a7a0 (lumped RC); run record `layout/dll_top/extract/README.md`
 - Scope: ports T0..T8 of the extracted `dll_top`, the tap buffers, their top-level routes and whatever the netlist connects to them included. Capacitance to AC ground in the staged netlist is T0 8.8, T1 8.9, T2 9.1, T3 9.3, T4 96.0, T5 9.6, T6 9.8, T7 9.9, T8 153.5 fF: T4 and T8 carry 10.4x and 16.6x the median of the other seven. `klt extract` models no lateral coupling on the sg13g2 deck (2AMLogic/klayout-tools#9653).
 
@@ -23,10 +23,10 @@
 | 0.960 | 0.8 | 175.6 | 952.5 | 1673.0 | 1.67 | 1673.6 |
 | 0.840 | 0.7 | 175.6 | 987.5 | 1753.3 | 1.75 | 1753.5 |
 | 0.720 | 0.6 | 175.6 | 1087.9 | 1951.3 | 1.95 | 1952.8 |
-| 0.600 | 0.5 | - | - | no edge in the run | - | - |
-| 0.480 | 0.4 | - | - | no edge in the run | - | - |
+| 0.600 | 0.5 | 175.5 | 1435.6 | - | - | - |
+| 0.480 | 0.4 | 175.6 | - | - | - | - |
 
-- tt: no measured control voltage makes one period; the shortest measured delay is 1635 ps = 1.64 T, at VCTRL 1.2 V; 2 lower control voltages (0.6 V down to 0.48 V) gave no T8 edge inside the run
+- tt: the sampled delays do not bracket one period. The shortest measured delay is 1635 ps = 1.64 T, at VCTRL 1.2 V. The fourth-rise T8 delay is absent at 2 lower sampled voltages (0.6 V down to 0.48 V)
 
 ### ss/1.08V/125C
 
@@ -36,11 +36,11 @@
 | 0.972 | 0.9 | 272.9 | 1437.5 | 3560.7 | 3.56 | 3554.3 |
 | 0.864 | 0.8 | 272.9 | 1461.9 | 3592.1 | 3.59 | 3579.9 |
 | 0.756 | 0.7 | 272.9 | 1549.7 | 3761.7 | 3.76 | 3753.2 |
-| 0.648 | 0.6 | - | - | no edge in the run | - | - |
-| 0.540 | 0.5 | - | - | no edge in the run | - | - |
-| 0.432 | 0.4 | - | - | no edge in the run | - | - |
+| 0.648 | 0.6 | 272.9 | 2756.3 | - | - | - |
+| 0.540 | 0.5 | 273.0 | - | - | - | - |
+| 0.432 | 0.4 | 273.0 | - | - | - | - |
 
-- ss: no measured control voltage makes one period; the shortest measured delay is 3561 ps = 3.56 T, at VCTRL 0.972 V; 3 lower control voltages (0.648 V down to 0.432 V) gave no T8 edge inside the run
+- ss: the sampled delays do not bracket one period. The shortest measured delay is 3561 ps = 3.56 T, at VCTRL 0.972 V. The fourth-rise T8 delay is absent at 3 lower sampled voltages (0.648 V down to 0.432 V)
 
 ### ff/1.32V/-40C
 
@@ -52,9 +52,9 @@
 | 0.924 | 0.7 | 122.9 | 645.9 | 1133.8 | 1.13 | 1133.3 |
 | 0.792 | 0.6 | 122.9 | 690.2 | 1220.7 | 1.22 | 1219.3 |
 | 0.660 | 0.5 | 122.9 | 849.5 | 1535.4 | 1.54 | 1529.4 |
-| 0.528 | 0.4 | - | - | no edge in the run | - | - |
+| 0.528 | 0.4 | 122.9 | - | - | - | - |
 
-- ff: no measured control voltage makes one period; the shortest measured delay is 1072 ps = 1.07 T, at VCTRL 1.32 V; 1 lower control voltage (0.528 V) gave no T8 edge inside the run
+- ff: the sampled delays do not bracket one period. The shortest measured delay is 1072 ps = 1.07 T, at VCTRL 1.32 V. The fourth-rise T8 delay is absent at 1 lower sampled voltage (0.528 V)
 
 
 ## delay_range_ctl (schematic control: not a post-layout result)
@@ -75,9 +75,9 @@
 | 0.840 | 0.7 | 143.1 | 466.9 | 801.9 | 0.80 | 801.9 |
 | 0.720 | 0.6 | 143.1 | 507.8 | 883.4 | 0.88 | 883.5 |
 | 0.600 | 0.5 | 143.1 | 680.3 | 1217.3 | 1.22 | 1218.7 |
-| 0.480 | 0.4 | - | - | no edge in the run | - | - |
+| 0.480 | 0.4 | 143.1 | 7298.6 | - | - | - |
 
-- tt: one period lies between VCTRL 0.72 V and 0.60 V, at about 0.68 V by secant; the shortest measured delay is 749 ps = 0.75 T, at VCTRL 1.2 V; 1 lower control voltage (0.48 V) gave no T8 edge inside the run
+- tt: one period lies between VCTRL 0.72 V and 0.60 V, at about 0.68 V by secant. The shortest measured delay is 749 ps = 0.75 T, at VCTRL 1.2 V. The fourth-rise T8 delay is absent at 1 lower sampled voltage (0.48 V)
 
 ### ss/1.08V/125C
 
@@ -89,9 +89,9 @@
 | 0.756 | 0.7 | 219.1 | 739.8 | 1272.6 | 1.27 | 1272.8 |
 | 0.648 | 0.6 | 219.1 | 829.2 | 1445.3 | 1.45 | 1446.0 |
 | 0.540 | 0.5 | 219.1 | 1189.4 | 2129.8 | 2.13 | 2135.6 |
-| 0.432 | 0.4 | - | - | no edge in the run | - | - |
+| 0.432 | 0.4 | 219.1 | - | - | - | - |
 
-- ss: no measured control voltage makes one period; the shortest measured delay is 1174 ps = 1.17 T, at VCTRL 1.08 V; 1 lower control voltage (0.432 V) gave no T8 edge inside the run
+- ss: the sampled delays do not bracket one period. The shortest measured delay is 1174 ps = 1.17 T, at VCTRL 1.08 V. The fourth-rise T8 delay is absent at 1 lower sampled voltage (0.432 V)
 
 ### ff/1.32V/-40C
 
@@ -105,7 +105,7 @@
 | 0.660 | 0.5 | 102.0 | 394.9 | 695.4 | 0.70 | 695.5 |
 | 0.528 | 0.4 | 102.0 | 759.2 | 1406.2 | 1.41 | 1409.6 |
 
-- ff: one period lies between VCTRL 0.66 V and 0.53 V, at about 0.60 V by secant; the shortest measured delay is 510 ps = 0.51 T, at VCTRL 1.32 V
+- ff: one period lies between VCTRL 0.66 V and 0.53 V, at about 0.60 V by secant. The shortest measured delay is 510 ps = 0.51 T, at VCTRL 1.32 V
 
 
 ## Simulator notices
@@ -133,7 +133,7 @@
 - delay_range.envelope.json mos_ff/Vdd=1.320_vc=0.660V/-40C: [nonconvergence] Warning: Dynamic gmin stepping failed
 - delay_range.envelope.json mos_ff/Vdd=1.320_vc=0.660V/-40C: [dc_homotopy_recovery] DC operating point recovered via source stepping after dynamic gmin stepping failed, true gmin stepping failed (recovered via source_stepping)
 - delay_range.envelope.json mos_ff/Vdd=1.320_vc=0.528V/-40C: [dc_homotopy_recovery] DC operating point recovered via dynamic gmin stepping (recovered via dynamic_gmin_stepping)
-- delay_range.envelope.json: optional measurements absent in 6 unit(s), T8 and the taps after it giving no edge inside the run at the lowest control voltages (the tables mark them)
+- delay_range.envelope.json: optional measurements absent in 6 unit(s)
 - delay_range_ctl.envelope.json mos_tt/Vdd=1.200_vc=1.200V/27C: [nonconvergence] Warning: Dynamic gmin stepping failed
 - delay_range_ctl.envelope.json mos_tt/Vdd=1.200_vc=1.200V/27C: [dc_homotopy_recovery] DC operating point recovered via source stepping after dynamic gmin stepping failed, true gmin stepping failed (recovered via source_stepping)
 - delay_range_ctl.envelope.json mos_tt/Vdd=1.200_vc=1.080V/27C: [nonconvergence] Warning: Dynamic gmin stepping failed
@@ -173,5 +173,5 @@
 - delay_range_ctl.envelope.json mos_ff/Vdd=1.320_vc=0.660V/-40C: [nonconvergence] Warning: Dynamic gmin stepping failed
 - delay_range_ctl.envelope.json mos_ff/Vdd=1.320_vc=0.660V/-40C: [dc_homotopy_recovery] DC operating point recovered via source stepping after dynamic gmin stepping failed, true gmin stepping failed (recovered via source_stepping)
 - delay_range_ctl.envelope.json mos_ff/Vdd=1.320_vc=0.528V/-40C: [dc_homotopy_recovery] DC operating point recovered via dynamic gmin stepping (recovered via dynamic_gmin_stepping)
-- delay_range_ctl.envelope.json: optional measurements absent in 2 unit(s), T8 and the taps after it giving no edge inside the run at the lowest control voltages (the tables mark them)
+- delay_range_ctl.envelope.json: optional measurements absent in 2 unit(s)
 

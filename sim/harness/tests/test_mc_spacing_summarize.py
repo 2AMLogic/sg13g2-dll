@@ -91,7 +91,7 @@ def envelope(out, tag, rows):
 
 
 class Record(unittest.TestCase):
-    def run_record(self, mc, envelopes, strip_extraction=False):
+    def run_record(self, mc, envelopes, strip_extraction=False, edit_envelope=None):
         """(exit code, record text) of a bench built with `mc` overrides and `envelopes`."""
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "run")
@@ -104,6 +104,12 @@ class Record(unittest.TestCase):
                     json.dump(manifest, fh)
             for tag, rows in envelopes.items():
                 envelope(out, tag, rows)
+                if edit_envelope:
+                    path = os.path.join(out, f"{tag}.envelope.json")
+                    env = load(path)
+                    edit_envelope(env)
+                    with open(path, "w", encoding="utf-8") as fh:
+                        json.dump(env, fh)
             err = sys.stderr
             sys.stderr = open(os.devnull, "w")
             try:
@@ -137,13 +143,13 @@ class Record(unittest.TestCase):
                       "mc1 (perr 256.78 % > 2 %, vc pp 11.02 mV > 5 mV)", text)
         self.assertIn("| mc0 | 1119341404 | 3561.0 | 3.56 | 0.0 | 256.78 | 1.0744 | 1.0855 | 11.02 | yes | low | "
                       "270.0 / 260.0 / 261.0 / 368.0 / 154.0 / 261.0 / 261.0 / 1452.0 | 1000 |", text)
-        self.assertIn("Every draw sat at its start preset through the window (VCTRL = 1.080 V, the minimum-delay end that "
-                      "start state s1_min_rail presets), so the line never left its shortest delay: T8 sits 3561 ps after REF, "
+        self.assertIn("Every draw sat at its start preset through the window (VCTRL = 1.080 V, the rail selected by "
+                      "s1_min_rail). T8 sits 3561 ps after REF, "
                       "3.56 periods of the 1000 ps period.", text)
         self.assertNotIn("| sp0 |", text)
         self.assertIn("- f100_ss: 0 locked draw(s): no sigma", text)
         self.assertIn("negative control: 2 identical draws, spread exactly 0 over all", text)
-        self.assertNotIn("f100_ss_ctl: 0 locked", text)
+        self.assertIn("f100_ss_ctl: 0 of 2 control draws locked", text)
         self.assertNotIn("negative control sigma", text)
         self.assertIn("- f100_ss: mismatch-on Monte Carlo shows zero spread in every measurement", text)
 
@@ -177,6 +183,38 @@ class Record(unittest.TestCase):
         self.assertIn("No spacing sigma for this request: 1 locked draw(s)", text)
         self.assertIn("- f100_tt: 1 locked draw(s): no sigma", text)
         self.assertNotIn("zero spread in every measurement", text)
+
+    def test_partial_or_wrong_draws_cannot_qualify_spacing(self):
+        mc = {"n": 4, "control": False, "corners": ["tt"]}
+        rows = {"f100_tt": [locked(i) for i in range(4)]}
+        for name, edit, expected in (
+            ("empty", lambda cs: cs.clear(), "missing requested unit"),
+            ("short", lambda cs: cs.pop(), "missing requested unit"),
+            ("duplicate index", lambda cs: cs[0]["monte_carlo"].update(sample_index=1), "duplicate unit"),
+            ("unknown index", lambda cs: cs[0]["monte_carlo"].update(sample_index=4), "unexpected unit"),
+            ("wrong supply", lambda cs: cs[0]["supply_v"].update(Vdd=1.08), "unexpected unit"),
+            ("wrong process", lambda cs: cs[0].update(process="mos_ss_mismatch"), "unexpected unit"),
+            ("wrong temperature", lambda cs: cs[0].update(temperature_c=125), "unexpected unit"),
+        ):
+            with self.subTest(name=name):
+                def truncate_or_replace(env):
+                    edit(env["corners"])
+                    env["passed"] = env["corner_count"] = len(env["corners"])
+                    env["environment"]["monte_carlo"]["n"] = len(env["corners"])
+                code, text = self.run_record(mc, rows, edit_envelope=truncate_or_replace)
+                self.assertEqual(code, 1)
+                self.assertIn(expected, text)
+                self.assertIn("missing requested unit", text)
+                self.assertNotIn("| sp0 |", text)
+
+    def test_unlocked_identical_control_fails_alongside_valid_mismatch_draws(self):
+        parked = (PARKED,) + PARKED_VC
+        code, text = self.run_record({"n": 4, "corners": ["tt"]},
+                                     {"f100_tt": [locked(i) for i in range(4)], "f100_tt_ctl": [parked, parked]})
+        self.assertEqual(code, 1)
+        self.assertIn("| sp0 |", text)
+        self.assertIn("f100_tt_ctl: 0 of 2 control draws locked", text)
+        self.assertIn("negative control: 2 identical draws, spread exactly 0", text)
 
     def test_a_draw_missing_a_spacing_is_not_locked(self):
         code, text = self.run_record({"n": 2, "control": False, "corners": ["tt"]},

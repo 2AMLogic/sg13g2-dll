@@ -29,7 +29,7 @@ if [[ -n "${MCSPACING_DELAY_RANGE:-}" ]]; then
   rc=0
   for req in "${out}"/requests/*.request.json; do
     tag="$(basename "${req}" .request.json)"
-    sim_submit "${out}" "${tag}" "${req}" --wait-for-capacity "${MCSPACING_CAPACITY_WAIT_S:-600}" || rc=$?
+    sim_submit "${out}" "${tag}" "${req}" --backend batch --wait-for-capacity "${MCSPACING_CAPACITY_WAIT_S:-600}" || rc=$?
   done
   python3 -I "${HERE}/delay_range.py" summarize "${out}" || rc=$?
   exit "${rc}"
@@ -56,7 +56,7 @@ if [[ "${units}" -gt 60 && "${MCSPACING_CONFIRM_UNITS:-}" != "${units}" ]]; then
   echo "run.sh: REFUSED -- ${units} extracted-netlist units (each tens of minutes or more on the fleet). Set MCSPACING_CONFIRM_UNITS=${units}." >&2
   exit 2
 fi
-backend=()
+backend=(--backend batch)
 [[ -z "${MCSPACING_MAX_JOBS:-}" ]] || backend+=(--max-concurrent-jobs "${MCSPACING_MAX_JOBS}")
 rc=0
 for req in "${out}"/requests/*.request.json; do

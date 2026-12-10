@@ -2,14 +2,14 @@
 """Summarize a sim/mc-spacing run: sigma of the adjacent spacings sp0..sp7 and of
 the worst spacing, per corner, from the `klt sim` Monte Carlo envelopes.
 
-Reads <out>/manifest.json and <out>/<tag>.envelope.json; writes <out>/record.md.
+Reads the saved manifest, requests and envelopes and writes <out>/record.md.
 Reports sigma only. It proposes and grades no limit (decision 0017; issue #173).
 A draw is locked by sim/phase's predicate (dllbench.grade_corner) with every
 spacing measured; a draw that does not lock is counted and listed with its
 figures, never dropped.
 
-Exit 0 when every request has at least 2 locked draws with a stated sigma
-interval and every control shows exactly zero spread; 1 otherwise.
+A complete mismatch result needs two locked draws for sigma and three for its
+interval. A complete negative control needs locked draws and zero spread.
 Stdlib only.
 """
 import glob
@@ -18,6 +18,8 @@ import os
 import re
 import statistics
 import sys
+from collections import Counter
+from itertools import product
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "harness"))
@@ -167,7 +169,7 @@ def parked_reading(state, missed, period, tol):
         return None
     s8 = [v.get("s8") for _, v in missed]
     return (f"Every draw sat at its start preset through the window (VCTRL = {preset_voltage(state, missed[0][0]):.3f} V, the "
-            f"minimum-delay end that start state {state['name']} presets), so the line never left its shortest delay: T8 sits "
+            f"rail selected by {state['name']}). T8 sits "
             f"{_rng(s8, lambda x: f'{x * 1e12:.0f}')} ps after REF, {_rng(s8, lambda x: f'{x / period:.2f}')} periods of the "
             f"{period * 1e12:.0f} ps period.")
 
@@ -202,6 +204,61 @@ def control_verdict(env, draws):
     return f"negative control: {len(draws)} draws, spread up to {top:.4g} over {len(sig)} measurements"
 
 
+def unit_key(unit, index):
+    process = unit.get("process")
+    if isinstance(process, dict):
+        process = process["name"]
+    supply = tuple(sorted((unit.get("supply_v") or {}).items()))
+    return process, unit.get("temperature_c"), supply, index
+
+
+def describe_unit(key):
+    process, temp, supply, index = key
+    volts = ", ".join(f"{name}={value}" for name, value in supply)
+    draw = "" if index is None else f", mc{index}"
+    return f"{process}, {temp} C, {volts}{draw}"
+
+
+def request_coverage(out, tag, env):
+    """Match returned units to the saved request, including the per-PVT draw index."""
+    path = os.path.join(out, "requests", f"{tag}.request.json")
+    if not os.path.isfile(path):
+        return [f"{tag}: missing request file, cannot verify returned units"]
+    request = evidence.load(path)
+    grid = request["corners"]
+    mc = request.get("monte_carlo")
+    if "units" in grid:
+        units = grid["units"]
+    else:
+        # klt zips the supply sources, then crosses each row with process and temperature.
+        supplies = grid["supply_v"]
+        rows = [dict(zip(supplies, values)) for values in zip(*supplies.values(), strict=True)]
+        units = ({"process": proc, "temperature_c": temp, "supply_v": row}
+                 for proc, temp, row in product(grid["process"], grid["temperature_c"], rows))
+    indices = range(mc["n"]) if mc else (None,)
+    expected = {unit_key(unit, index) for unit in units for index in indices}
+    actual = Counter()
+    problems = evidence.check_sample_ids(tag, env)
+    for unit in env.get("corners", []):
+        index = (unit.get("monte_carlo") or {}).get("sample_index")
+        if mc and type(index) is not int:
+            problems.append(f"{tag}: {unit.get('corner_id')} has no integer sample_index")
+            continue
+        actual[unit_key(unit, index)] += 1
+    for key in sorted(expected - actual.keys(), key=describe_unit):
+        problems.append(f"{tag}: missing requested unit ({describe_unit(key)})")
+    for key, count in actual.items():
+        if key not in expected:
+            problems.append(f"{tag}: unexpected unit ({describe_unit(key)})")
+        if count > 1:
+            problems.append(f"{tag}: duplicate unit ({describe_unit(key)}) returned {count} times")
+    if mc:
+        for field, value in evidence.mc_facts(env).items():
+            if value != mc.get(field):
+                problems.append(f"{tag}: recorded {field}={value} differs from requested {mc.get(field)}")
+    return problems
+
+
 def request_section(out, manifest, req):
     """(summary row or None, record lines, problems, notices) of one built request."""
     tag, period, tol = req["tag"], req["period_s"], manifest["tol"]
@@ -216,12 +273,10 @@ def request_section(out, manifest, req):
     if "error" in env:
         return None, [], problems, []
     notices += evidence.diagnostic_notices(name, env)
+    coverage = request_coverage(out, tag, env)
+    problems += coverage
     problems += dllbench.axis_problems(tag, env, req) + evidence.check_mc_recorded(tag, env)
     facts = evidence.mc_facts(env)
-    if req["control"]:
-        problems += evidence.check_negative_control(tag, env)
-    elif (facts.get("n") or 0) >= 2:
-        problems += evidence.check_signal_present(tag, env)
     state = req["states"][0]
     draws = []
     for c in env.get("corners", []):
@@ -240,17 +295,26 @@ def request_section(out, manifest, req):
     lines += evidence.environment_lines({tag: env.get("environment") or {}})
     lines += [counted, ""] + DRAW_HEAD + ["| " + " | ".join(draw_row(period, state, c, v)) + " |" for c, v, _ in draws] + [""]
     reading = None
-    if len(missed) == len(draws):
+    if not coverage and len(missed) == len(draws):
         reading = parked_reading(state, missed, period, tol) or steered_reading(missed, state, period, manifest["run_s"])
     if reading:
         lines += [reading, ""]
-    if req["control"]:
+    if coverage:
+        lines += ["Incomplete request coverage. Spacing sigma and control spread are undetermined.", ""]
+    elif req["control"]:
+        problems += evidence.check_negative_control(tag, env)
         lines += [control_verdict(env, draws), ""]
-    elif len(locked) < 2:
-        lines += [f"No spacing sigma for this request: {len(locked)} locked draw(s), and a standard deviation needs two.", ""]
-        problems.append(f"{tag}: {len(locked)} locked draw(s): no sigma")
+        if missed or len(locked) < 2:
+            problems.append(f"{tag}: {len(locked)} of {len(draws)} control draws locked. "
+                            "The control requires at least two draws and every draw must lock.")
     else:
-        lines += sigma_table(tag, locked, period, problems) + [""]
+        if (facts.get("n") or 0) >= 2:
+            problems += evidence.check_signal_present(tag, env)
+        if len(locked) < 2:
+            lines += [f"No spacing sigma for this request: {len(locked)} locked draw(s), and a standard deviation needs two.", ""]
+            problems.append(f"{tag}: {len(locked)} locked draw(s): no sigma")
+        else:
+            lines += sigma_table(tag, locked, period, problems) + [""]
     summary = (tag, evidence.corners_of(env), len(draws), len(locked),
                _rng([v.get(k) for _, v, _ in draws for k in ("vcmin", "vcmax")], lambda x: f"{x:.4f}"),
                _rng([v.get("s8") for _, v, _ in draws], lambda x: f"{x * 1e12:.0f}"))
@@ -288,8 +352,8 @@ def main(out):
               f"(lock assessment window = the last {dllbench.WINDOW} cycles; tap delays are its means)",
               f"- Locked: every spacing measured, worst |T8 delay - T| / T <= {tol:.2f} and VCTRL span <= {dllbench.VC_PP_MAX * 1e3:.0f} mV over the window "
               "(the predicate sim/phase grades); any other draw is counted and listed, never dropped",
-              "- Estimator: sample standard deviation (n-1) of each adjacent spacing sp_k = s(k+1)-s(k) over the n draws, and of the per-draw worst |sp_k - T/8|; "
-              "sigma uncertainty approximated by the chi-square 95 % interval (Wilson-Hilferty).",
+              "- Estimator: sample standard deviation (n-1) of each adjacent spacing sp_k = s(k+1)-s(k) and of the per-draw worst |sp_k - T/8| "
+              "over the locked draws. Sigma is available from two locked draws and its approximate chi-square 95 % interval (Wilson-Hilferty) from three.",
               scope, ""]
     for req in manifest["requests"]:
         row, section, faults, notes = request_section(out, manifest, req)

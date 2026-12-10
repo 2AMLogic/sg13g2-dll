@@ -139,6 +139,10 @@ class Deck(unittest.TestCase):
         self.assertEqual([u["process"]["name"] for u in units], ["mos_ff"] * 7)
         self.assertEqual([round(u["supply_v"]["vc"], 6) for u in units], [1.32, 1.188, 1.056, 0.924, 0.792, 0.66, 0.528])
         self.assertEqual(len(request_of(out, "delay_range_ctl")["corners"]["units"]), 7)
+        for tag in ("delay_range", "delay_range_ctl"):
+            envelope(out, tag)
+        code, text = record(out)
+        self.assertEqual(code, 0, text)
         with self.assertRaises(dllbench.BenchError):
             build(["mos_sf"])
         with self.assertRaises(dllbench.BenchError):
@@ -162,11 +166,11 @@ class Record(unittest.TestCase):
         self.assertEqual(code, 0, text)
         self.assertIn("**Simulated, post-layout extracted.**", text)
         self.assertIn(f"`layout/dll_top/dll_top.gds` sha256 `{GDS_SHA}`", text)
-        self.assertIn("tt: no measured control voltage makes one period; the shortest measured delay is 1600 ps = 1.60 T, "
+        self.assertIn("tt: the sampled delays do not bracket one period. The shortest measured delay is 1600 ps = 1.60 T, "
                       "at VCTRL 1.2 V", text)
-        self.assertIn("ss: no measured control voltage makes one period; the shortest measured delay is 3500 ps = 3.50 T", text)
-        self.assertIn("ff: one period lies between VCTRL 0.92 V and 0.79 V, at about 0.86 V by secant; "
-                      "the shortest measured delay is 800 ps = 0.80 T, at VCTRL 1.32 V", text)
+        self.assertIn("ss: the sampled delays do not bracket one period. The shortest measured delay is 3500 ps = 3.50 T", text)
+        self.assertIn("ff: one period lies between VCTRL 0.92 V and 0.79 V, at about 0.86 V by secant. "
+                      "The shortest measured delay is 800 ps = 0.80 T, at VCTRL 1.32 V", text)
         self.assertIn("| 1.200 | 1.0 | 533.3 | 1066.7 | 1600.0 | 1.60 | 1600.0 |", text)
         self.assertIn("| 0.792 | 0.6 | 352.0 | 704.0 | 1056.0 | 1.06 | 1056.0 |", text)
         self.assertNotIn("sigma", text.lower())
@@ -176,7 +180,37 @@ class Record(unittest.TestCase):
         self.assertEqual(code, 0, text)
         self.assertIn("## delay_range_ctl (schematic control: not a post-layout result)", text)
         self.assertIn("## delay_range (extracted DUT)", text)
-        self.assertEqual(text.count("tt: no measured control voltage makes one period"), 2)
+        self.assertEqual(text.count("tt: the sampled delays do not bracket one period"), 2)
+
+    def test_range_requires_exactly_the_requested_units(self):
+        out, _ = build()
+        for mode in ("empty", "partial", "duplicate", "wrong_voltage"):
+            with self.subTest(mode=mode):
+                for tag in ("delay_range", "delay_range_ctl"):
+                    envelope(out, tag)
+                    path = os.path.join(out, f"{tag}.envelope.json")
+                    env = load(path)
+                    points = env["corners"]
+                    if mode == "empty":
+                        points.clear()
+                    elif mode == "partial":
+                        points[:] = [points[0], points[4]]
+                    elif mode == "duplicate":
+                        points[0]["supply_v"] = points[1]["supply_v"]
+                    else:
+                        points[0]["supply_v"]["vc"] = 1.19
+                    env["passed"] = env["corner_count"] = len(points)
+                    dump(env, path)
+                code, text = record(out)
+                self.assertEqual(code, 1)
+                for tag in ("delay_range", "delay_range_ctl"):
+                    self.assertIn(f"{tag}: missing requested unit", text)
+                if mode == "duplicate":
+                    self.assertIn("duplicate unit", text)
+                if mode == "wrong_voltage":
+                    self.assertIn("unexpected unit", text)
+                self.assertNotIn("shortest measured delay", text)
+                self.assertNotIn("one period lies", text)
 
     def test_a_delay_still_moving_between_the_two_edges_is_a_problem(self):
         out, _ = build()
@@ -196,12 +230,12 @@ class Record(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("delay_range: tt/1.2V/27C: T8 moved 86.4 ps (5.0%) between REF edges 4 and 6 at VCTRL 0.96 V", text)
 
-    def no_edge(self, out, supply):
+    def no_edge(self, out, supply, names=("d8", "d8_b")):
         """Mark T8 absent at the unit of `supply` in the extracted envelope."""
         path = os.path.join(out, "delay_range.envelope.json")
         env = load(path)
         for m in next(c for c in env["corners"] if c["supply_v"] == supply)["measurements"]:
-            if m["name"] in ("d8", "d8_b"):
+            if m["name"] in names:
                 m["value"] = None
                 m["status"] = "absent"
         dump(env, path)
@@ -214,11 +248,10 @@ class Record(unittest.TestCase):
         self.no_edge(out, {"Vdd": 1.32, "vc": 0.66})
         code, text = record(out)
         self.assertEqual(code, 0, text[text.index("## Problems"):] if "## Problems" in text else "")
-        self.assertIn("| 0.528 | 0.4 | - | - | no edge in the run | - | - |", text)
-        self.assertIn("ff: one period lies between VCTRL 0.92 V and 0.79 V, at about 0.86 V by secant; the shortest measured delay is "
-                      "800 ps = 0.80 T, at VCTRL 1.32 V; 2 lower control voltages (0.66 V down to 0.528 V) gave no T8 edge inside "
-                      "the run", text)
-        self.assertIn("the shortest measured delay is 800 ps = 0.80 T, at VCTRL 1.32 V\n", text)
+        self.assertIn("| 0.528 | 0.4 | 458.7 | 917.3 | - | - | - |", text)
+        self.assertIn("ff: one period lies between VCTRL 0.92 V and 0.79 V, at about 0.86 V by secant. The shortest measured delay is "
+                      "800 ps = 0.80 T, at VCTRL 1.32 V. The fourth-rise T8 delay is absent at 2 lower sampled voltages (0.66 V down to 0.528 V)", text)
+        self.assertIn("The shortest measured delay is 800 ps = 0.80 T, at VCTRL 1.32 V\n", text)
 
     def test_a_t8_edge_missing_between_measured_points_leaves_the_reading_open(self):
         out, _ = build()
@@ -227,10 +260,20 @@ class Record(unittest.TestCase):
         self.no_edge(out, {"Vdd": 1.32, "vc": 1.32})
         code, text = record(out)
         self.assertEqual(code, 1)
-        self.assertIn("| 1.320 | 1.0 | - | - | no edge in the run | - | - |", text)
-        self.assertIn("- delay_range: ff: one period not established: 1 of 7 control voltages without a T8 edge, not only at the "
-                      "low end", text)
-        self.assertIn("tt: no measured control voltage makes one period", text)
+        self.assertIn("| 1.320 | 1.0 | 266.7 | 533.3 | - | - | - |", text)
+        self.assertIn("- delay_range: ff: one period undetermined. The fourth-rise T8 delay is absent at 1 of 7 sampled voltages", text)
+        self.assertIn("tt: the sampled delays do not bracket one period", text)
+
+    def test_a_missing_sixth_rise_preserves_the_fourth_rise(self):
+        out, _ = build()
+        for tag in ("delay_range", "delay_range_ctl"):
+            envelope(out, tag)
+        self.no_edge(out, {"Vdd": 1.32, "vc": 1.32}, names=("d8_b",))
+        code, text = record(out)
+        self.assertEqual(code, 1)
+        self.assertIn("| 1.320 | 1.0 | 266.7 | 533.3 | 800.0 | 0.80 | - |", text)
+        self.assertIn("T8 delay at rise 6 absent at VCTRL 1.32 V", text)
+        self.assertEqual(text.count("ff: one period lies"), 1)  # Complete schematic control.
 
     def test_a_recovered_operating_point_and_an_absent_optional_measurement_are_notices(self):
         out, _ = build()

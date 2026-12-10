@@ -6,7 +6,7 @@
 - Extraction: `layout/dll_top/dll_top.gds` sha256 `8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244`; klt extract --deck sg13g2 --top dll_top --parasitics, klt 0.10.1.dev1554+g28e293d6a7a0 (lumped RC); run record `layout/dll_top/extract/README.md`
 - f0 1e+09 Hz, run 2e-06 s, tmax 2e-11 s, start state s1_min_rail (lock assessment window = the last 64 cycles; tap delays are its means)
 - Locked: every spacing measured, worst |T8 delay - T| / T <= 0.02 and VCTRL span <= 5 mV over the window (the predicate sim/phase grades); any other draw is counted and listed, never dropped
-- Estimator: sample standard deviation (n-1) of each adjacent spacing sp_k = s(k+1)-s(k) over the n draws, and of the per-draw worst |sp_k - T/8|; sigma uncertainty approximated by the chi-square 95 % interval (Wilson-Hilferty).
+- Estimator: sample standard deviation (n-1) of each adjacent spacing sp_k = s(k+1)-s(k) and of the per-draw worst |sp_k - T/8| over the locked draws. Sigma is available from two locked draws and its approximate chi-square 95 % interval (Wilson-Hilferty) from three.
 - Scope: spacing is for ports T0..T8 of the extracted `dll_top`, from the layout as committed: the tap buffers, their top-level routes and whatever the netlist connects to them included, not the `delay_line` tap pins. Capacitance to AC ground (the substrate net and VSS) in the staged netlist is T0 8.8, T1 8.9, T2 9.1, T3 9.3, T4 96.0, T5 9.6, T6 9.8, T7 9.9, T8 153.5 fF: the fan-out taps T4 and T8 carry 10.4x and 16.6x the median of the other seven. `klt extract` models no lateral coupling on the sg13g2 deck (2AMLogic/klayout-tools#9653).
 
 | request | corner | draws | locked | VCTRL over the windows (V) | T8 after REF (ps) |

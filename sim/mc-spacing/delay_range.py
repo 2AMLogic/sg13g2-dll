@@ -2,8 +2,8 @@
 """Open-loop delay range of the sim/mc-spacing DUT: REF-to-tap delay against VCTRL.
 
 The companion of the locked-loop bench (issue #173). A Monte Carlo record says
-which draws did not lock; this one says whether a control voltage exists at
-which the line makes one period, the range condition every start state needs.
+which draws did not lock. This one checks whether the sampled nominal
+REF-to-T8 delays bracket one period.
 One unit holds the DUT at one control voltage, VCTRL an ideal source there
 (the loop's own control is overridden), as in sim/delay-closure, but on the
 bench's DUT through the bench wrapper; a corner's seven voltages are seven
@@ -144,30 +144,31 @@ def _ps(x):
 def one_period(points, period):
     """The reading for one corner. `points` is [(VCTRL in V, T8 delay in s or
     None)] in falling-voltage order; a None is a control voltage at which T8
-    gave no edge inside the run."""
+    lacks the fourth-rise delay measurement. Return the reading and its validity."""
     measured = [(vc, d) for vc, d in points if d is not None]
     if not measured:
-        return "no control voltage gave a T8 edge inside the run"
+        return "the fourth-rise T8 delay is absent at every sampled voltage", False
     beyond = [vc for vc, d in points if d is None]
     if beyond and min(vc for vc, _ in measured) < max(beyond):
-        return f"one period not established: {len(beyond)} of {len(points)} control voltages without a T8 edge, not only at the low end"
+        return (f"one period undetermined. The fourth-rise T8 delay is absent at {len(beyond)} of {len(points)} "
+                "sampled voltages, including a point above a voltage with a measured delay."), False
     tail = ""
     if beyond:
         span = f"{max(beyond):.3g} V" + (f" down to {min(beyond):.3g} V" if len(beyond) > 1 else "")
-        tail = f"; {len(beyond)} lower control voltage{'s' if len(beyond) > 1 else ''} ({span}) gave no T8 edge inside the run"
+        tail = f". The fourth-rise T8 delay is absent at {len(beyond)} lower sampled voltage{'s' if len(beyond) > 1 else ''} ({span})"
     vcs, d8s = [vc for vc, _ in measured], [d for _, d in measured]
     lo = min(range(len(d8s)), key=lambda j: d8s[j])
-    shortest = f"the shortest measured delay is {d8s[lo] * 1e12:.0f} ps = {d8s[lo] / period:.2f} T, at VCTRL {vcs[lo]:.3g} V"
+    shortest = f"The shortest measured delay is {d8s[lo] * 1e12:.0f} ps = {d8s[lo] / period:.2f} T, at VCTRL {vcs[lo]:.3g} V"
     brackets = [(vcs[j], vcs[j + 1], d8s[j], d8s[j + 1]) for j in range(len(d8s) - 1)
                 if min(d8s[j], d8s[j + 1]) <= period <= max(d8s[j], d8s[j + 1])]
     if not brackets:
-        return f"no measured control voltage makes one period; {shortest}{tail}"
+        return f"the sampled delays do not bracket one period. {shortest}{tail}", True
     parts = []
     for hi, lo_v, d_hi, d_lo in brackets:
         span = d_lo - d_hi
         at = hi if span == 0 else hi - (hi - lo_v) * (period - d_hi) / span
         parts.append(f"between VCTRL {hi:.2f} V and {lo_v:.2f} V, at about {at:.2f} V by secant")
-    return "one period lies " + "; again ".join(parts) + f"; {shortest}{tail}"
+    return "one period lies " + " and again ".join(parts) + f". {shortest}{tail}", True
 
 
 def unit_point(tag, who, period, supply, vals):
@@ -175,13 +176,16 @@ def unit_point(tag, who, period, supply, vals):
     control voltage, and the checks the record makes on it."""
     vdd, vc = supply["Vdd"], supply["vc"]
     d8, d8_b = vals.get("d8"), vals.get("d8_b")
-    if d8 is None or d8_b is None:
-        return f"{vc:.3f} | {vc / vdd:.1f} | - | - | no edge in the run | - | -", None, []
     moved = []
-    if abs(d8 - d8_b) > SETTLED_FRAC * d8:
-        moved.append(f"{tag}: {who}: T8 moved {(d8_b - d8) * 1e12:.1f} ps ({(d8_b - d8) / d8:.1%}) between REF edges "
+    if (d8 is None) != (d8_b is None):
+        missing = EDGES[0] if d8 is None else EDGES[1]
+        moved.append(f"{tag}: {who}: T8 delay at rise {missing} absent at VCTRL {vc:.3g} V. Settling is undetermined.")
+    elif d8 is not None and abs(d8 - d8_b) > SETTLED_FRAC * abs(d8):
+        fraction = f" ({(d8_b - d8) / d8:.1%})" if d8 else ""
+        moved.append(f"{tag}: {who}: T8 moved {(d8_b - d8) * 1e12:.1f} ps{fraction} between REF edges "
                      f"{EDGES[0]} and {EDGES[1]} at VCTRL {vc:.3g} V")
-    cells = " | ".join([f"{vc:.3f}", f"{vc / vdd:.1f}", _ps(vals.get("d0")), _ps(vals.get("d4")), _ps(d8), f"{d8 / period:.2f}", _ps(d8_b)])
+    ratio = "-" if d8 is None else f"{d8 / period:.2f}"
+    cells = " | ".join([f"{vc:.3f}", f"{vc / vdd:.1f}", _ps(vals.get("d0")), _ps(vals.get("d4")), _ps(d8), ratio, _ps(d8_b)])
     return cells, d8, moved
 
 
@@ -199,23 +203,27 @@ def request_section(out, manifest, req):
     env = evidence.load(path)
     name = f"{tag}.envelope.json"
     problems += evidence.basic_problems(name, env, result_status=("fail", "pass_partial"), notice_severity=evidence.NOTICE_SEVERITY)
+    coverage = mc_summary.request_coverage(out, tag, env)
+    problems += coverage
     notes = evidence.diagnostic_notices(name, env)
     absent = sorted({line.split(": ", 1)[0] for line in notes if "[measurement_absent]" in line})
     notices += [line for line in notes if "[measurement_absent]" not in line]
     if absent:
-        notices.append(f"{name}: optional measurements absent in {len(absent)} unit(s), T8 and the taps after it giving no edge "
-                       "inside the run at the lowest control voltages (the tables mark them)")
+        notices.append(f"{name}: optional measurements absent in {len(absent)} unit(s)")
     lines += evidence.environment_lines({tag: env.get("environment") or {}})
     lines.append(f"- corners: {evidence.corners_of(env)}")
     groups = {}
+    unsettled = set()
     for c in env.get("corners", []):
         supply = c.get("supply_v") or {}
-        if supply.get("Vdd") is None or supply.get("vc") is None:
-            problems.append(f"{tag}: corner {c.get('corner_id')} records no Vdd and vc")
+        if not supply.get("Vdd") or supply.get("vc") is None or c.get("temperature_c") is None:
+            problems.append(f"{tag}: incomplete sweep coordinates for {c.get('corner_id')}")
             continue
         who = f"{_corner_name(str(c.get('process')))}/{supply['Vdd']:g}V/{c.get('temperature_c'):g}C"
         cells, d8, faults = unit_point(tag, who, period, supply, evidence.mvals(c))
         problems += faults
+        if faults:
+            unsettled.add(who)
         groups.setdefault(who, []).append((supply["vc"], cells, d8))
     for who, points in groups.items():
         lines += ["", f"### {who}", "",
@@ -223,8 +231,11 @@ def request_section(out, manifest, req):
                   f"{EDGES[1]} (ps) |", "|---|---|---|---|---|---|---|"]
         points.sort(key=lambda p: -p[0])
         lines += [f"| {cells} |" for _, cells, _ in points]
-        reading = one_period([(p[0], p[2]) for p in points], period)
-        if "not established" in reading or "no control voltage gave" in reading:
+        if coverage or who in unsettled:
+            lines += ["", "Range undetermined. See Problems."]
+            continue
+        reading, valid = one_period([(p[0], p[2]) for p in points], period)
+        if not valid:
             problems.append(f"{tag}: {who.split('/')[0]}: {reading}")
         lines += ["", f"- {who.split('/')[0]}: {reading}"]
     return lines + [""], problems, notices
@@ -241,7 +252,7 @@ def summarize(out):
              + ", ".join(dllbench.fnum(f) for f in VC_FRAC) + "), the loop's own control overridden; VBP generated inside the DUT; REF "
              f"{manifest['f0_hz']:.6g} Hz, 50 % duty, 100 ps edges; EN high from power-up; 20 fF to VSS on every tap and on LOCK; REF-to-tap "
              f"at VDD/2 on REF's edge {EDGES[0]}, edge {EDGES[1]} as the settling check; run {manifest['run_s']:.6g} s; reduced corner set, "
-             "never a recorded spec result (decision 0001)."]
+             "never a recorded spec result (decision 0001). A dash marks an absent measurement of the requested rise or its derived ratio."]
     if ex:
         lines.append(f"- Extraction: `{ex['gds']}` sha256 `{ex['gds_sha256']}`; {ex['run']}; run record `{ex['run_record']}`")
     else:
