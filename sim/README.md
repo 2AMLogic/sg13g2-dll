@@ -190,4 +190,5 @@ that stopped the loop; the gates are fixed in `summarize.py` and tested in
 `sim/harness/tests/`. `VBP` is generated inside `dll_top` by `vbp_gen`.
 A diagnostic, not a graded result. See `sim/dll-top-smoke/README.md` and `design/NOTES.md`.
 
-- The post-layout Monte Carlo bench for adjacent-tap spacing (issue #173) completed its two slow-corner control draws. Both failed the final-window lock criteria. [Control result](mc-spacing/results/20261210T100000Z/record.md)
+- All four post-layout draws in the adjacent-tap spacing bench (#173) failed the lock predicate after 2 µs from start state 1 at 1 GHz. The two ss controls and the tt and ff probes gave final-window REF-to-T8 delays of 3561, 1635 and 1285 ps at ss, tt and ff, respectively. [ss control](mc-spacing/results/20261210T100000Z/record.md) · [tt and ff probes](mc-spacing/results/20261210T110242Z/record.md)
+- In the nominal open-loop sweep, seven VCTRL settings per corner yielded minimum measured REF-to-T8 delays of 3561, 1635 and 1072 ps at ss, tt and ff. The sampled extracted delays all exceeded 1 ns. The schematic minima were 1174, 749 and 510 ps, with samples bracketing 1 ns at tt and ff. [Delay range](mc-spacing/results/20261210T125800Z/record.md)

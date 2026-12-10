@@ -1,0 +1,73 @@
+{
+  "probe": "delay-range",
+  "bench": "mc-spacing",
+  "f0_hz": 1000000000.0,
+  "period_s": 1e-09,
+  "run_s": 1.2e-08,
+  "edges": [
+    4,
+    6
+  ],
+  "vc_frac": [
+    1.0,
+    0.9,
+    0.8,
+    0.7,
+    0.6,
+    0.5,
+    0.4
+  ],
+  "dut": "dll_top_pex",
+  "dut_extracted_from": {
+    "gds": "layout/dll_top/dll_top.gds",
+    "gds_sha256": "8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244",
+    "run": "klt extract --deck sg13g2 --top dll_top --parasitics, klt 0.10.1.dev1554+g28e293d6a7a0 (lumped RC)",
+    "run_record": "layout/dll_top/extract/README.md"
+  },
+  "requests": [
+    {
+      "tag": "delay_range",
+      "dut": "dll_top_pex",
+      "netlist_source": "extracted",
+      "staged": "dll_top_pex.spice",
+      "netlists": [
+        {
+          "file": "layout/dll_top/extract/dll_top.pex.spice",
+          "sha256": "4e4a09b01517629e5b9dd37ee1db226f50034eb8ee396cfbfb14d3aaf851d3ba"
+        },
+        {
+          "file": "sim/dut/dll_top_bench.spice",
+          "sha256": "1248b4fa7942de8d69cce69843f641b8189808de17dc2b8cd4e711863d0c4d36"
+        }
+      ],
+      "control": false,
+      "processes": [
+        "mos_tt",
+        "mos_ss",
+        "mos_ff"
+      ]
+    },
+    {
+      "tag": "delay_range_ctl",
+      "dut": "dll_top",
+      "netlist_source": "schematic",
+      "staged": "dll_top.spice",
+      "netlists": [
+        {
+          "file": "design/netlist/dll_top.spice",
+          "sha256": "bdfdacbc81482f618bb76fdf2cd98cf3b6077eb76c589e02d6094cc492f10d3c"
+        },
+        {
+          "file": "sim/dut/dll_top_bench.spice",
+          "sha256": "1248b4fa7942de8d69cce69843f641b8189808de17dc2b8cd4e711863d0c4d36"
+        }
+      ],
+      "control": true,
+      "processes": [
+        "mos_tt",
+        "mos_ss",
+        "mos_ff"
+      ]
+    }
+  ]
+}
