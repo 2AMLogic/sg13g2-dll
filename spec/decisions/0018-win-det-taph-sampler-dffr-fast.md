@@ -150,9 +150,12 @@ to phases masked by `a_up`. The ordering of the capture boundaries and
 the extent of the false-reset band remain open in #321 and #389.
 
 Consequence for acquisition: 0005 parts 1 and 2 start at minimum delay and
-ramp d up through T. If that ramp enters the false-reset band, `set` latches
-(it clears only on `nhi`), VCTRL rails and the attempt restarts. This
-record leaves closed-loop acquisition at ss open. The false reset at 0.9 T
+ramp d up through T. If that ramp enters the false-reset band, the latch
+`XLAT` stores RST and VCTRL rails. `set` is combinational, `set = OVER OR pt OR
+!EN`, and the latch clears on `nhi AND !set`. A restart therefore needs the set
+inputs to deassert while `nhi` is high: sustained OVER inhibits the clear even
+if VCTRL reaches the high rail. At 0.9 T the restart is conditional on that, not
+guaranteed. This record leaves closed-loop acquisition at ss open. The false reset at 0.9 T
 can prevent acquisition, and #321 tracks that failure.
 A latched rail reset at a legal delay is the park 0005/0008 exist to
 exclude. The cell is landed as a **disclosed margin step** that moves the
