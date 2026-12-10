@@ -2,7 +2,10 @@
 # run.sh -- post-layout Monte Carlo spacing bench (see README.md). Requests go through
 # `klt sim` monte_carlo; no local fallback, and a failed submit fails the run.
 # Env: MCSPACING_CAPACITY_WAIT_S (default 600), MCSPACING_MAX_JOBS, MCSPACING_RESULTS_DIR, MCSPACING_BUILD_ONLY=1,
-#      MCSPACING_CONFIRM_UNITS=<n> (a grid above 60 units is refused without it).
+#      MCSPACING_CONFIRM_UNITS=<n> (a grid above 60 units is refused without it),
+#      MCSPACING_MC_N=<n> (draws per corner; default the bench's), MCSPACING_MC_CORNERS=<tag,tag> (default every
+#      corner of bench.json), MCSPACING_MC_NO_CONTROL=1 (no negative control). A one-draw probe of the tt corner is
+#      MCSPACING_MC_N=1 MCSPACING_MC_CORNERS=tt MCSPACING_MC_NO_CONTROL=1.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 H="${HERE}/../harness"
@@ -10,8 +13,12 @@ H="${HERE}/../harness"
 source "${H}/preflight.sh"
 sim_preflight
 out="${MCSPACING_RESULTS_DIR:-${HERE}/results/$(date -u +%Y%m%dT%H%M%SZ)}"
+mc=()
+[[ -z "${MCSPACING_MC_N:-}" ]] || mc+=(--mc-n "${MCSPACING_MC_N}")
+[[ -z "${MCSPACING_MC_CORNERS:-}" ]] || mc+=(--mc-corners "${MCSPACING_MC_CORNERS}")
+[[ -z "${MCSPACING_MC_NO_CONTROL:-}" ]] || mc+=(--mc-no-control)
 python3 -I "${H}/dllbench.py" build "${HERE}" "${out}" --dut "${HERE}/dut.json" \
-    --f0 1e9 --tol 0.02 --pmax-mw 5 --osdi-dir "${SG13G2_OSDI_DIR}"
+    --f0 1e9 --tol 0.02 --pmax-mw 5 --osdi-dir "${SG13G2_OSDI_DIR}" "${mc[@]}"
 if [[ -n "${MCSPACING_BUILD_ONLY:-}" ]]; then
   echo "run.sh: requests built in ${out} (MCSPACING_BUILD_ONLY, nothing submitted)" >&2
   exit 0

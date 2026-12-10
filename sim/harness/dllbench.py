@@ -387,7 +387,8 @@ def reduced_units(corner_path, axes, sections):
 def mc_requests(base, mc, axes, sections):
     """[(tag, request)] for a Monte Carlo bench: per corner of `mc["corners"]`
     ({"tag", "process", "temperature_c", "Vdd"}), the mismatch request and its
-    negative control. The mismatch section is `<process>_mismatch`."""
+    negative control. The mismatch section is `<process>_mismatch`. No control
+    is built when `mc["control"]` is false."""
     out = []
     ic = {a: [row[a] for row in axes] for a in AXES}
     block = {k: mc[k] for k in ("n", "seed", "vary", "seed_scope") if k in mc}
@@ -396,17 +397,42 @@ def mc_requests(base, mc, axes, sections):
                 "supply_v": {"Vdd": [c["Vdd"]]}}
         req = gridspec.build_request(base, grid, ic, mc=block, sections=sections or None)
         out.append((c["tag"], req))
-        quiet = [gridspec.process_bundle(c["process"], sections)]
-        ctl = gridspec.negative_control(req, quiet)
-        if mc.get("control_n"):
-            ctl["monte_carlo"]["n"] = mc["control_n"]
-        out.append((c["tag"] + "_ctl", ctl))
+        if mc.get("control", True):
+            quiet = [gridspec.process_bundle(c["process"], sections)]
+            ctl = gridspec.negative_control(req, quiet)
+            if mc.get("control_n"):
+                ctl["monte_carlo"]["n"] = mc["control_n"]
+            out.append((c["tag"] + "_ctl", ctl))
     return out
 
 
-def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, reduced=False):
+def mc_config(mc, override):
+    """The bench's `mc` block under a runner's overrides (`n`, `corners` as a
+    list of tags, `control`): the corner set and the draw count are the
+    runner's choice within the fleet budget (issue #173), and the manifest
+    records the block that was built."""
+    if not override:
+        return mc
+    if not mc:
+        raise BenchError(f"mc overrides {sorted(override)} on a bench without an mc block")
+    mc = dict(mc)
+    tags = override.get("corners")
+    if tags is not None:
+        known = [c["tag"] for c in mc["corners"]]
+        unknown = [t for t in tags if t not in known]
+        if unknown or not tags:
+            raise BenchError(f"mc corners {','.join(tags) or '(none)'}: the bench names {', '.join(known)}")
+        mc["corners"] = [c for c in mc["corners"] if c["tag"] in tags]
+    mc.update({k: v for k, v in override.items() if k != "corners"})
+    if not mc.get("control", True):
+        mc.pop("control_n", None)
+    return mc
+
+
+def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, reduced=False, mc=None):
     run = run_length(f0)
     cfg = evidence.load(os.path.join(bench_dir, "bench.json"))
+    mc = mc_config(cfg.get("mc"), mc)
     dut = evidence.load(dut_path)
     dut_dir = os.path.dirname(os.path.abspath(dut_path))
     with open(os.path.join(HERE, "dll_tb.spice.in"), encoding="utf-8") as fh:
@@ -454,7 +480,8 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
                 "tol": tol, "dut": dut["name"], "stand_in": bool(dut.get("stand_in")),
                 "supply_current": supply_current, "corners_per_state": n_corners, "reduced_set": reduced,
                 "sections": sections, "timeout_s": timeout_s, "tmax_s": tmax, "dut_note": dut.get("note"),
-                "dut_netlists": netlist_identities(sources), "requests": []}
+                "dut_netlists": netlist_identities(sources), "dut_extracted_from": dut.get("extracted_from"),
+                "requests": []}
     for scale in scales:
         freq = f0 * scale
         period = 1.0 / freq
@@ -489,20 +516,20 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
                                 timeout_s, tmax, tclk_s, netlist_source=dut.get("netlist_source", "schematic"))
             base_path = os.path.join(out, "base", f"{rtag}.base.request.json")
             gridspec.write_request(base, base_path)
-            if cfg.get("mc"):
+            if mc:
                 # Monte Carlo bench (issue #173): one request per named corner, each
                 # drawing the mismatch section of that corner's process, plus its
                 # deterministic negative control (the non-mismatch section). Pass/fail
                 # limits are dropped: this bench reports sigma, it grades nothing.
                 for m in base["measurements"]:
                     m.pop("limits", None)
-                mc_reqs = mc_requests(base, cfg["mc"], axes, sections)
+                mc_reqs = mc_requests(base, mc, axes, sections)
                 for ctag, creq in mc_reqs:
                     cpath = os.path.join(out, "requests", f"{rtag}_{ctag}.request.json")
                     gridspec.write_request(gridspec.rebase_netlist(creq, os.path.dirname(base_path), cpath), cpath)
                     manifest["requests"].append({
                         "tag": f"{rtag}_{ctag}", "freq_hz": freq, "period_s": period, "clock_start_s": tclk_s,
-                        "mc": cfg["mc"], "control": ctag.endswith("_ctl"),
+                        "mc": mc, "control": ctag.endswith("_ctl"),
                         "window": {"j_end": window_end(period, run, tclk_s), "samples": False},
                         "states": [{"name": s, "ic": a, "ref_ns": enable_ref_ns(a)} for s, a in members],
                         "state_aliases": aliases,
@@ -1056,6 +1083,9 @@ def main(argv=None):
     b.add_argument("--pmax-mw", type=float, default=5.0)
     b.add_argument("--osdi-dir", default="@OSDI_DIR@")
     b.add_argument("--corners")
+    b.add_argument("--mc-n", type=int, help="Monte Carlo bench: draws per corner, in place of the bench's mc.n")
+    b.add_argument("--mc-corners", help="Monte Carlo bench: comma-separated corner tags, in place of the bench's mc.corners")
+    b.add_argument("--mc-no-control", action="store_true", help="Monte Carlo bench: build no negative control")
     g = sub.add_parser("grade")
     g.add_argument("bench_dir")
     g.add_argument("out")
@@ -1067,7 +1097,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         if a.cmd == "build":
-            build(a.bench_dir, a.out, a.dut, a.f0, a.tol, a.pmax_mw, a.osdi_dir, a.corners, a.reduced_set)
+            mc = {k: v for k, v in (("n", a.mc_n), ("corners", a.mc_corners.split(",") if a.mc_corners else None),
+                                    ("control", False if a.mc_no_control else None)) if v is not None}
+            build(a.bench_dir, a.out, a.dut, a.f0, a.tol, a.pmax_mw, a.osdi_dir, a.corners, a.reduced_set, mc)
         elif a.cmd == "check":
             return check(a.out)
         elif a.cmd == "units":
