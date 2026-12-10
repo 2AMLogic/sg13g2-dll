@@ -14,8 +14,9 @@ Floorplan: one row, bottoms on y = 0, CELL_GAP between streams. Routing is a
 two-layer channel above the row:
 
   * each connected pin reaches Metal3 through one Via2 on its own Metal2 track
-    (a pin label can sit off its track, so the Via2 goes on the track's slice
-    at the label's y, as near the label as a free column allows) and rises on
+    (a pin label may sit off its track, so the Via2 goes on the track's slice
+    at the label's y, as near the label as a free column allows, and clear of
+    the taps' risers where the track has room) and rises on
     one Metal3 vertical to the channel;
   * every net owns one Metal4 horizontal track in the channel, joined to its
     verticals by Via3;
@@ -25,6 +26,19 @@ two-layer channel above the row:
 The generator refuses a vertical that would touch a child's Metal3 or another
 vertical, and asserts that every pin of every multi-pin net got a connection.
 Only netlist ports are labelled (Metal4 text), on the left end of their track.
+
+The taps T0..T8 ride a matched bus (issue #416): consecutive tracks between
+the two supply rails, so a switching tap run neighbours only another tap or a
+rail. Every tap's route is the heaviest tap's. Its main vertical rises from its
+pin to the highest tap track, whatever its own, so all nine are one length; its
+Metal4 run is as long as the longest; and every drop a tap makes into another
+block (T4 to the supervisor; T8 to the PFD, the supervisor and the lock
+detector) is copied at the same offset and length onto every other tap as a
+dummy, so what sits on each track is one rigid copy of what sits on the last.
+The risers off the delay line's full-width pin tracks (REF, vbp, VCTRL, VDD,
+VSS) keep TAP_CLEAR from T0's riser, which sits on a 0.6 um pin beside them.
+What the netlist connects to a tap is not matched: the input of each fan-out
+destination stays a load only its tap drives.
 
 This is placement and connection only: it claims no DRC or LVS closure
 (#26, #27), no extraction and no phase accuracy.
@@ -48,6 +62,9 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 NETLIST = os.path.join(ROOT, "design", "netlist", "dll_top.spice")
 OUT = os.path.join(HERE, "dll_top.gds")
 
+sys.path.insert(0, os.path.dirname(HERE))
+from matched import check_matched_taps, plan_tap_bus  # noqa: E402
+
 DBU = 0.001
 CELL_GAP = 20.0        # um between neighbouring streams
 CHANNEL_GAP = 6.0      # um from the tallest stream to the first track
@@ -56,6 +73,10 @@ W_SIG, W_SUP = 0.6, 2.0   # Metal4 track widths
 W3 = 0.3               # Metal3 vertical width
 V_PITCH = 0.6          # minimum centre pitch between two Metal3 verticals
 M3_CLEAR = 0.45        # clearance kept from any child Metal3
+END = 0.3              # um of metal past the outermost via, on a run end and a riser end
+TAP_CLEAR = 5.0        # um another riser keeps from a tap's main vertical, where its pin
+                       # track has room
+DUMMY_SEEK = 2.0       # um either side of a dummy's place searched for a free column
 VIA = 0.19
 VIA_TOP = 0.42
 
@@ -162,7 +183,7 @@ class Child:
 
         A Metal2 pin label is accepted on a track only when the label lies on
         it, or when that track is the only wide Metal2 at the label's y (a cp
-        label can sit off its track). Anything else is ambiguous and raises."""
+        label may sit off its track). Anything else is ambiguous and raises."""
         layer, (lx, ly) = self.label_at(pin)
         if layer == M2_TEXT:
             row = self.region[M2] & kdb.Region(
@@ -187,6 +208,79 @@ class Child:
                     f"{cands}; refusing to guess")
             return "m2", best[0], best[1], ly, lx
         return ("tm1" if layer == TM1_TEXT else "m5"), lx, lx, ly, lx
+
+
+TAP_SOURCE = "delay_line"   # the instance whose T<k> pins drive the taps
+
+
+def tap_names(insts):
+    """The delay line's tap pins, T<k>, in numeric order."""
+    pins = [p for _name, sub, _nets, pins in insts if sub == TAP_SOURCE for p in pins]
+    return sorted((p for p in pins if re.fullmatch(r"T\d+", p)), key=lambda p: int(p[1:]))
+
+
+def tap_routes(top, taps):
+    """Issue #416's measurement on a drawn `dll_top` cell, per tap: the Metal4
+    run under the tap's port label, its length, the Metal3 risers landing on
+    it through Via3 (one length each), how many Via3 join them, where the
+    label is, the riser that carries the tap off the delay line (`riser`) and
+    the rest of the route as one Region per layer (`bus`) -> {tap: {"run": um,
+    "verticals": [um], "vias": n, "at": Point, "riser": Region, "bus":
+    {layer: Region}}}. Top-level shapes only: a child's own Metal3 is never a
+    tap's."""
+    ly = top.layout()
+
+    def own(k):
+        return kdb.Region(top.shapes(ly.layer(*k))).merged()
+
+    m3, m4, v3 = own(M3), own(M4), own(VIA3)
+    routes = {}
+    for s in top.shapes(ly.layer(*M4_TEXT)).each():
+        name = str(s.text.string)
+        if name not in taps:
+            continue
+        at = kdb.Point(s.text.x, s.text.y)
+        run = m4.interacting(kdb.Region(kdb.Box(at.x - 1, at.y - 1, at.x + 1, at.y + 1)))
+        if run.count() != 1:
+            raise AssertionError(f"{name}: its label is on {run.count()} Metal4 runs, not one")
+        vias = v3.interacting(run)
+        risers = m3.interacting(vias)
+        vias = v3.interacting(risers)
+        riser = risers.interacting(kdb.Region(kdb.Box(at.x - 1, at.y - 1, at.x + 1, at.y + 1)))
+        if riser.count() != 1:
+            raise AssertionError(f"{name}: {riser.count()} risers stand at its label, not one")
+        routes[name] = {
+            "run": run.bbox().width() * DBU,
+            "verticals": sorted(p.bbox().height() * DBU for p in risers.each()),
+            "vias": vias.count(),
+            "at": at,
+            "riser": riser,
+            "bus": {M3: risers - riser, M4: run, VIA3: vias},
+        }
+    if sorted(routes) != sorted(taps):
+        raise AssertionError(f"tap labels {sorted(routes)} are not {sorted(taps)}")
+    return routes
+
+
+def check_tap_copies(routes, taps):
+    """The drawn-stream half of the tap-bus rule. Every tap's main riser is
+    the last tap's moved to its own column, and what sits on its track -- the
+    run, the drops and their copies, via for via -- is the last tap's moved by
+    the offset between the two port labels, so a copy of a drop stands where
+    its owner's does relative to the tap's own riser."""
+    ref = routes[taps[-1]]
+    for tap in taps[:-1]:
+        got = routes[tap]
+        dx, dy = ref["at"].x - got["at"].x, ref["at"].y - got["at"].y
+        moved = got["riser"].transformed(kdb.Trans(kdb.Trans.R0, dx, 0))
+        if not (moved ^ ref["riser"]).is_empty():
+            raise AssertionError(f"{tap}: its main riser is not {taps[-1]}'s moved to its column")
+        for lay in got["bus"]:
+            moved = got["bus"][lay].transformed(kdb.Trans(kdb.Trans.R0, dx, dy))
+            if not (moved ^ ref["bus"][lay]).is_empty():
+                raise AssertionError(
+                    f"{tap}: its layer {lay[0]}/{lay[1]} off the track is not {taps[-1]}'s"
+                    f" moved by ({dx * DBU:.3f}, {dy * DBU:.3f}) um")
 
 
 def main():
@@ -217,7 +311,16 @@ def main():
     routed = [n for n in nets if len(nets[n]) > 1 or n in ports]
     if not all(p in routed for p in ports):
         raise AssertionError(f"ports without a net: {[p for p in ports if p not in routed]}")
-    track_y = {n: y_top + CHANNEL_GAP + TRACK_PITCH * k for k, n in enumerate(routed)}
+
+    # Channel order: every other net in netlist order, then the tap bus -- the
+    # taps on consecutive tracks between the two supply rails, so a switching
+    # tap run neighbours only another tap or a rail, never VCTRL or a bias.
+    taps = tap_names(insts)
+    bus = [n for n in ("VDD",) + tuple(taps) + ("VSS",) if n in routed]
+    if not all(t in bus for t in taps):
+        raise AssertionError(f"taps without a net: {[t for t in taps if t not in bus]}")
+    order = [n for n in routed if n not in bus] + bus
+    track_y = {n: y_top + CHANNEL_GAP + TRACK_PITCH * k for k, n in enumerate(order)}
 
     m3_obst = kdb.Region()
     for ch in children.values():
@@ -233,17 +336,24 @@ def main():
     def via(lay, cx, cy, size=VIA):
         rect(lay, cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2)
 
-    def pick_x(lo, hi, want, y0, y1):
-        """The free Metal3 column nearest `want` in [lo, hi]."""
+    def pick_x(lo, hi, want, y0, y1, clear=()):
+        """The free Metal3 column nearest `want` in [lo, hi]. A column within
+        TAP_CLEAR of an x in `clear` is taken only when nothing else is free."""
         n = int(round((hi - lo) / 0.05))
         cands = sorted((lo + 0.05 * i for i in range(n + 1)), key=lambda c: abs(c - want))
+        near = None
         for cx in cands:
             if any(abs(cx - v) < V_PITCH for v in verticals):
                 continue
-            box = kdb.Box(U(cx - W3 / 2), U(y0 - 0.3), U(cx + W3 / 2), U(y1 + 0.3))
+            box = kdb.Box(U(cx - W3 / 2), U(y0 - END), U(cx + W3 / 2), U(y1 + END))
             if (m3_obst & kdb.Region(box)).is_empty():
-                return cx
-        raise AssertionError(f"no free Metal3 column in [{lo:.2f}, {hi:.2f}] y {y0:.2f}..{y1:.2f}")
+                if not any(abs(cx - t) < TAP_CLEAR for t in clear):
+                    return cx
+                near = cx if near is None else near
+        if near is None:
+            raise AssertionError(
+                f"no free Metal3 column in [{lo:.2f}, {hi:.2f}] y {y0:.2f}..{y1:.2f}")
+        return near
 
     extent = {n: [None, None] for n in routed}
     wired = {n: 0 for n in routed}
@@ -252,21 +362,28 @@ def main():
     todo = [(net, inst, pin) for net in routed for inst, pin in nets[net]]
     info = {(n, i, p): children[i].pin(p) for n, i, p in todo}
     todo.sort(key=lambda t: info[t][2] - info[t][1])
+    source = {name for name, sub, _c, _p in insts if sub == TAP_SOURCE}
+    tap_top = max(track_y[t] for t in taps)   # every tap's main vertical rises this far
+    column, drops, tap_cols = {}, [], []      # a tap's main vertical; (tap, x, length) per drop
     for net, inst, pin in todo:
         ty = track_y[net]
         ch = children[inst]
         kind, lo, hi, py, lx = info[(net, inst, pin)]
+        main = net in taps and inst in source
+        if main and kind != "m2":
+            raise AssertionError(f"{inst}.{pin} ({net}): a tap leaves on {kind}, not Metal2")
+        y1 = tap_top if main else ty
         if kind == "m2":
             xl, xh = ch.at(lo + 0.12, 0)[0], ch.at(hi - 0.12, 0)[0]
             if xh < xl:
                 xl = xh = (xl + xh) / 2
             py += ch.dy
             try:
-                cx = pick_x(xl, xh, ch.at(lx, 0)[0], py, ty)
+                cx = pick_x(xl, xh, ch.at(lx, 0)[0], py, y1, tap_cols)
             except AssertionError as err:
                 raise AssertionError(f"{inst}.{pin} ({net}): {err}") from None
             via(VIA2, cx, py)
-            rect(M3, cx - W3 / 2, py - 0.3, cx + W3 / 2, ty + 0.3)
+            rect(M3, cx - W3 / 2, py - END, cx + W3 / 2, y1 + END)
         else:
             px, py = ch.at(lo, py)
             if kind == "tm1":
@@ -278,9 +395,14 @@ def main():
             via(VIA4, cx, py)
             rect(M4, cx - 0.25, py - 0.25, cx + 0.25, py + 0.25)
             via(VIA3, cx, py)
-            rect(M3, cx - W3 / 2, py - 0.3, cx + W3 / 2, ty + 0.3)
+            rect(M3, cx - W3 / 2, py - END, cx + W3 / 2, ty + END)
         via(VIA3, cx, ty)
         verticals.append(cx)
+        if main:
+            column[net] = cx
+            tap_cols.append(cx)
+        elif net in taps:
+            drops.append((net, cx, ty - py + 2 * END))
         e = extent[net]
         e[0] = cx if e[0] is None else min(e[0], cx)
         e[1] = cx if e[1] is None else max(e[1], cx)
@@ -289,12 +411,34 @@ def main():
     for net in routed:
         if wired[net] != len(nets[net]):
             raise AssertionError(f"{net}: {wired[net]} of {len(nets[net])} pins wired")
+
+    # The matched tap bus (issue #416): the longest run on every tap, and on
+    # every tap but a drop's owner a dummy of that drop at the same offset
+    # from the tap's own main vertical and of the same length.
+    run, copies = plan_tap_bus(taps, column, track_y, drops, end=END)
+    for tap in taps:
+        ty = track_y[tap]
+        for x, y0, y1 in copies[tap]:
+            try:
+                cx = pick_x(x - DUMMY_SEEK, x + DUMMY_SEEK, x, y0, y1 - END)
+            except AssertionError as err:
+                raise AssertionError(f"{tap}: dummy at x={x:.2f}: {err}") from None
+            via(VIA3, cx, ty)
+            rect(M3, cx - W3 / 2, y0, cx + W3 / 2, y1)
+            verticals.append(cx)
+        extent[tap][1] = max(extent[tap][1], column[tap] + run - 2 * END)
+
+    for net in routed:
         w = W_SUP if net in SUPPLY else W_SIG
         ty = track_y[net]
         lo, hi = extent[net]
-        rect(M4, lo - 0.3, ty - w / 2, hi + 0.3, ty + w / 2)
+        rect(M4, lo - END, ty - w / 2, hi + END, ty + w / 2)
         if net in ports:
             top.shapes(layer[M4_TEXT]).insert(kdb.Text(net, U(lo), U(ty)))
+
+    routes = tap_routes(top, taps)
+    check_matched_taps(routes)
+    check_tap_copies(routes, taps)
 
     opts = kdb.SaveLayoutOptions()
     opts.gds2_write_timestamps = False   # byte-reproducible rebuilds

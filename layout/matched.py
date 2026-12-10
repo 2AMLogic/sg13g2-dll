@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""The matched-pair rule for blocks built from Leaf streams (issue #366).
+"""The matched-pair rule for blocks built from Leaf streams (issue #366), and
+the matched tap-bus rule for the `dll_top` routes of the delay line's taps
+(issue #416).
 
 Stdlib only, so the unit tests run without klayout: `common.py` imports
 these functions and `Block.check_mirror_pair` /
-`Block.check_regular_array` add the drawn-geometry comparison on top.
+`Block.check_regular_array` add the drawn-geometry comparison on top;
+`dll_top/generate.py` draws the tap bus from `plan_tap_bus` and checks what
+it drew against `check_matched_taps`.
 """
 
 from __future__ import annotations
@@ -96,3 +100,49 @@ def check_tree_paths(route, axis_x, source_pin, tol=1e-6):
         raise AssertionError(
             "branch path lengths differ: "
             + ", ".join(f"{p} {v:.3f} um" for p, v in sorted(paths.items())))
+
+
+def check_matched_taps(routes, tol=1e-6):
+    """The matched tap-bus rule (issue #416, the `dll_top` routes of the delay
+    line's taps): every tap carries the same interconnect, so no tap drives a
+    load another does not -- the same Metal4 run length, the same multiset of
+    Metal3 riser lengths and the same number of via stacks. A route is
+    {"run": length, "verticals": [lengths], "vias": n} in um, as
+    `dll_top/generate.py` measures it. Raises AssertionError naming the first
+    tap that differs from the first one."""
+    names = sorted(routes)
+    ref = routes[names[0]]
+    for name in names[1:]:
+        got = routes[name]
+        if abs(got["run"] - ref["run"]) > tol:
+            raise AssertionError(
+                f"{name}: Metal4 run {got['run']:.3f} um, {names[0]} carries"
+                f" {ref['run']:.3f} um")
+        if (len(got["verticals"]) != len(ref["verticals"])
+                or any(abs(a - b) > tol
+                       for a, b in zip(got["verticals"], ref["verticals"], strict=False))):
+            raise AssertionError(
+                f"{name}: Metal3 risers {got['verticals']} um, {names[0]}"
+                f" carries {ref['verticals']} um")
+        if got["vias"] != ref["vias"]:
+            raise AssertionError(
+                f"{name}: {got['vias']} via stacks, {names[0]} carries {ref['vias']}")
+
+
+def plan_tap_bus(taps, columns, tracks, drops, end=0.3):
+    """The constructive half of the matched tap-bus rule (issue #416): every
+    tap carries every drop at the drop's offset from its owner's main riser,
+    so each tap's route is one rigid copy of the others whatever the netlist
+    fans out from it. `columns[tap]` is the x of the tap's main riser and
+    `tracks[tap]` its channel track y; `drops` are the risers a tap makes into
+    another block, [(owner tap, x, length)], all in um. `end` is the metal
+    past the outermost via. -> (the run length every tap gets, {tap: [(x, y0,
+    y1)]}, the dummy risers each tap adds: its own drops are already drawn)."""
+    offset = [(owner, x - columns[owner], length) for owner, x, length in drops]
+    run = max([0.0] + [dx for _owner, dx, _length in offset]) + 2 * end
+    copies = {}
+    for tap in taps:
+        top = tracks[tap] + end
+        copies[tap] = [(columns[tap] + dx, top - length, top)
+                       for owner, dx, length in offset if owner != tap]
+    return run, copies

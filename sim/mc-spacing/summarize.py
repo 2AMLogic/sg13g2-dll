@@ -6,13 +6,20 @@ Reads <out>/manifest.json and <out>/<tag>.envelope.json; writes <out>/record.md.
 Reports sigma only. It proposes and grades no limit (decision 0017; issue #173).
 Stdlib only.
 """
+import hashlib
 import json
 import math
 import os
+import re
 import statistics
 import sys
 
 TAPS = 8
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+PEX_REL = "layout/dll_top/extract/dll_top.pex.spice"
+# The first extraction (the unmatched stream, before decision 0023's routing).
+UNMATCHED_PEX = "4e4a09b01517629e"
+LATERAL = "`klt extract` models no lateral coupling on the sg13g2 deck (2AMLogic/klayout-tools#9653)."
 
 
 def load(path):
@@ -39,6 +46,44 @@ def samples(env):
             for c in env.get("corners", [])]
 
 
+def tap_substrate_ff(path):
+    """{tap: fF} from the `CT<k> T<k> vsubs <F>` lines of an extracted netlist."""
+    caps = {}
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            m = re.match(r"^CT([0-8]) T\1 vsubs (\S+)", line)
+            if m:
+                caps[int(m.group(1))] = float(m.group(2)) * 1e15
+    return caps
+
+
+def scope_text(manifest, repo=REPO):
+    """The scope caveat, bound to the extraction the manifest records (its PEX hash),
+    so a record never describes a layout other than the one that ran."""
+    head = ("- Scope: spacing is for ports T0..T8 of the extracted `dll_top`, from the layout as committed. ")
+    pex = next((n for n in manifest.get("dut_netlists", []) if n["file"].endswith("dll_top.pex.spice")), None)
+    if pex is None:
+        return head + "The manifest records no extracted netlist, so the layout is not described here. " + LATERAL
+    h = pex["sha256"]
+    if h.startswith(UNMATCHED_PEX):
+        return (head + f"Extraction `{h[:16]}` is the unmatched stream (no per-tap load matching applied). "
+                "Summed capacitance to substrate in that extraction is about 8.8-10.0 fF on T0..T3 and T5..T7, but 95.9 fF on T4 and 153.4 fF on T8, "
+                "so those two taps see roughly 10x and 16x the load of the others (top-level route plus destination block). " + LATERAL)
+    path = os.path.join(repo, PEX_REL)
+    caps = {}
+    if os.path.isfile(path):
+        with open(path, "rb") as fh:
+            same = hashlib.sha256(fh.read()).hexdigest() == h
+        caps = tap_substrate_ff(path) if same else {}
+    if len(caps) == 9:
+        others = [caps[k] for k in (0, 1, 2, 3, 5, 6, 7)]
+        return (head + f"Extraction `{h[:16]}` carries per-tap load matching (decision 0023 routing). Summed capacitance to substrate is "
+                f"{min(others):.1f}-{max(others):.1f} fF on T0..T3 and T5..T7, {caps[4]:.1f} fF on T4 and {caps[8]:.1f} fF on T8: "
+                "the top-level route is equalised, the destination-block pin load on T4 and T8 is not. " + LATERAL)
+    return (head + f"Extraction `{h[:16]}` is not one this script describes, and the committed netlist does not match it, "
+            "so the per-tap load is not stated here; read it from that netlist. " + LATERAL)
+
+
 def main(out):
     manifest = load(os.path.join(out, "manifest.json"))
     period = manifest["period_s"] if "period_s" in manifest else manifest["requests"][0]["period_s"]
@@ -50,10 +95,7 @@ def main(out):
               f"- f0 {manifest['f0_hz']:.6g} Hz, run {manifest['run_s']:.6g} s, tmax {manifest['tmax_s']:.3g} s, start state s1_min_rail (loop locked window = last 64 cycles)",
               "- Estimator: sample standard deviation (n-1) of each adjacent spacing sp_k = s(k+1)-s(k) over the n draws, and of the per-draw worst |sp_k - T/8|; "
               "sigma uncertainty approximated by the chi-square 95 % interval (Wilson-Hilferty).",
-              "- Scope: spacing is for ports T0..T8 of the extracted `dll_top`, from the layout as committed (the unmatched stream: no per-tap load matching has been applied). "
-              "Summed capacitance to substrate in this extraction is about 8.8-10.0 fF on T0..T3 and T5..T7, but 95.9 fF on T4 and 153.4 fF on T8, so those two taps see roughly 10x and 16x the load of the others (top-level route plus destination block). "
-              "Decision 0023 (per-tap load matching) is proposed on PR #418, not on `main`; a matched layout needs a fresh extraction and hash. "
-"`klt extract` models no lateral coupling on the sg13g2 deck (2AMLogic/klayout-tools#9653).", ""]
+              scope_text(manifest), ""]
     for req in manifest["requests"]:
         path = os.path.join(out, f"{req['tag']}.envelope.json")
         if not os.path.isfile(path):

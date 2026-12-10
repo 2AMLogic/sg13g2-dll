@@ -18,8 +18,8 @@ layout/
                             narrow-unit footprint and the regular-array rule
                             (issue #365)
   flatref.py                flat per-cell LVS references for composite leaves
-  matched.py                the matched-pair and regular-array rules (pure
-                            Python, unit-tested)
+  matched.py                the matched-pair and regular-array rules and the
+                            top-level tap-bus rule (pure Python, unit-tested)
   build.sh                  rebuild every cell in dependency order, verify
                             each committed stream reproduces byte-for-byte,
                             refresh the committed envelopes, append a
@@ -53,7 +53,8 @@ layout/
                             the committed rail_cmp, supervisor and delay_line
                             streams)
   dll_top/                  the top-level assembly (issue #367): the eight committed
-                            streams placed in a row and wired from the netlist;
+                            streams placed in a row and wired from the netlist,
+                            T0..T8 on a matched tap bus (issue #416);
                             generate.py, dll_top.gds, lvs_request.json; see below
   runs/<timestamp>/record.md  append-only run records from build.sh
 ```
@@ -354,9 +355,38 @@ TopMetal1 (TopVia1 / Metal5 / Via4 stack) and VSS on its Metal5 plate. The scrip
 refuses a vertical that would touch a child's Metal3 or another vertical.
 `layout/build.sh` runs it last, checks the stream reproduces HEAD and puts its
 hash in the `--record` run record. Wiring is **Metal3/Metal4 over the cells, one
-via per pin, not sized for current or matched**: this is connectivity, not the
+via per pin, not sized for current**: this is connectivity, not the
 phase-accuracy layout of the delay line, and the supply drops are single narrow
-verticals.
+verticals. The taps are the exception and are matched, as follows.
+
+**The tap bus (issue #416, decision 0023).** T0..T8 sit on consecutive
+channel tracks between the two supply rails, so a switching tap run neighbours
+only another tap or a rail. Every tap's route is one copy of the heaviest tap's:
+
+- its main vertical rises from its pin to the highest tap track, whatever its
+  own, so all nine are the same length;
+- its Metal4 run is as long as the longest (the one that reaches the lock
+  detector), 1389.21 um, the unused part being dummy;
+- every drop into another block -- T4 to the supervisor, T8 to the PFD, the
+  supervisor and the lock detector -- is copied onto every other tap at the same
+  offset from its own vertical and of the same length, as a dummy.
+
+Per tap that is 543.30 um of Metal3 in five verticals and 1389.21 um of Metal4,
+identical on T0..T8; before, it was 91.8 to 381.4 um and 0.6 to 1389.21 um.
+`matched.check_matched_taps` (the rule) and `check_tap_copies` in the generator
+(each tap the last one moved) run on the drawn stream at build time and on the
+committed one in `layout/tests/test_dll_top.py`. The risers off the delay line's
+full-width pin tracks (REF, vbp, VCTRL, VDD, VSS) keep 5 um from T0's vertical,
+whose 0.6 um pin sits beside them. **Not matched:** what the netlist connects to
+a tap. The supervisor, PFD and lock-detector inputs stay a load only T4 and T8
+drive. **Cost:** matching every tap to the heaviest one puts about 124 fF of
+top-level interconnect on each of the seven taps that had 6 to 7 fF (lumped-RC
+estimate, `klt extract --parasitics`, klt 0.8.0, committed as
+`dll_top/tap_parasitics.json`, trimmed to the nine tap nets and the report's three
+warnings; regenerate with the command in 0023; the report carries no lateral
+coupling because the sg13g2 deck curates no coefficient for it,
+2AMLogic/klayout-tools#9653, a limit of klt's model) -- six times the 20 fF tap load of 0007. Cutting that is a netlist or
+floorplan change, not a routing one (0023, "Open").
 
 `manifests/evidence/item-2-layout.json` is the T1 item-2 attestation of
 `dll_top.gds` (readable, non-empty top cell, dbu on grid; it states nothing about
@@ -370,7 +400,7 @@ klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
 `flatten_reference: true`, `anchor_top_level_pins: true`; klt 0.8.0 via
 `scripts/klt.sh`, klayout 0.30.14):
 **`status: match`**, nets 671/671, devices 1278/1278, pins 15/15,
-`layout_sha256` 8e55164a... and `reference_sha256` bdfdacbc... pinned to the
+`layout_sha256` d33cdfc3... and `reference_sha256` bdfdacbc... pinned to the
 committed GDS and netlist; `klt lvs --check` exits 0 (run from
 `layout/dll_top/`). `layout/build.sh` refreshes it and requires `match`.
 Claim limits, all from the envelope itself:
@@ -396,7 +426,7 @@ This is an LVS verdict only, not DRC (#26, next section), extraction or phase gr
 `klt drc --deck sg13g2` envelope of `dll_top.gds` (default `curated` engine;
 klt 0.8.0 via `scripts/klt.sh`): **`status: clean`**, 0 violations,
 `provenance.input.content_hash`
-`sha256:8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244`
+`sha256:d33cdfc3ede7957f5c7f75eae247ba16b9fa34fd4fd4bcc557d7f88e137baebf`
 (the committed GDS), deck content hash
 `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`.
 `klt drc --check` accepts it (run from the repo root or `layout/dll_top/`),
