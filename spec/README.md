@@ -23,6 +23,8 @@
 | [`decisions/0018-win-det-taph-sampler-dffr-fast.md`](decisions/0018-win-det-taph-sampler-dffr-fast.md) | Local `dffr_fast` for the `win_det` TAPH sampler. In simulation the ss falling-TAPH setup bracket moves from (100, 110] to (70, 80] ps. The supervisor releases RST at 0.8 T and asserts it at 1.8 T at ss and tt. A separate ss probe shows a false reset at 0.9 T (proposed). |
 | [`decisions/0019-vmov-cmp-replica-threshold.md`](decisions/0019-vmov-cmp-replica-threshold.md) | `vmov_cmp` threshold comes from a replica-referenced stage, not a width trim and an inverter trip; quiet window now encloses the smoke band at tt/ss/ff; at the sampled biases above 0.600 V the 4 mV steps drop at tt and ff, with the same ss response (#276, pre-#340 circuit); #346 tracks the five-bias repeat (proposed) |
 | [`decisions/0020-delay-tap-two-stage-widened-starving-devices.md`](decisions/0020-delay-tap-two-stage-widened-starving-devices.md) | The operator selected two stages per tap with the four starving devices widened 4x (candidate B) and rejected 0010 on 2026-12-06. The assembled line misses the delay range at ss and the 4x cell fails the bounded-step check at ff (proposed). |
+| [`decisions/0021-delay-line-pmos-head-bias.md`](decisions/0021-delay-line-pmos-head-bias.md) | `vbp_gen` generates the delay line’s PMOS-head bias on chip as `VDD − VCTRL` (proposed). |
+| [`decisions/0022-no-delay-cell-candidate-closes-the-ss-range.md`](decisions/0022-no-delay-cell-candidate-closes-the-ss-range.md) | Every tested sizing of the 0020 delay cell misses the 0.833 ns minimum-delay target at ss. The choice returns to the operator (proposed). |
 
 Machine-readable corner set: [`../sim/corners.json`](../sim/corners.json)
 (schema 1, consumed by `../sim/harness/gridspec.py`).
