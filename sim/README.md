@@ -191,3 +191,4 @@ that stopped the loop; the gates are fixed in `summarize.py` and tested in
 A diagnostic, not a graded result. See `sim/dll-top-smoke/README.md` and `design/NOTES.md`.
 
 - The post-layout Monte Carlo bench for adjacent-tap spacing (issue #173) locks at no reduced corner on the committed extraction: neither ss control draw nor the tt and ff one-draw probes met the lock predicate, and T8 sits 3561, 1635 and 1285 ps after REF in the final window. [ss control](mc-spacing/results/20261210T100000Z/record.md) · [tt and ff probes](mc-spacing/results/20261210T110242Z/record.md)
+- An open-loop sweep of the same DUT puts the shortest REF-to-T8 delay on that extraction at 3561, 1635 and 1072 ps at ss, tt and ff: above one period at every corner, where the schematic reads 1174, 749 and 510 ps and makes one period at tt and ff. [delay range](mc-spacing/results/20261210T125800Z/record.md)
