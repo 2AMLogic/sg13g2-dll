@@ -58,7 +58,7 @@ layout/
   runs/<timestamp>/record.md  append-only run records from build.sh
 ```
 
-Not here: DRC/LVS closure of `dll_top` (#26, #27), extraction and post-layout phase
+Not here: DRC closure of `dll_top` (#26), extraction and post-layout phase
 grading. **Extraction and post-layout phase
 grading are not in #365 or #367 either**: every number below is a DRC/LVS verdict
 on a drawn stream, never a simulated or measured figure.
@@ -362,10 +362,35 @@ verticals.
 `dll_top.gds` (readable, non-empty top cell, dbu on grid; it states nothing about
 DRC/LVS). It was generated with released klt 0.10.0 (`uvx --from
 klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
-(0.8.0) grades it but cannot generate it. A flat `klt lvs` of `dll_top.gds`
-against the netlist (`dll_top/lvs_request.json`) reported `match` while writing
-this; it is not committed as an envelope and **no DRC or LVS closure is claimed**
-here (#26, #27).
+(0.8.0) grades it but cannot generate it.
+
+**LVS (T1 item 4, #27).** `dll_top/lvs_report.json` is the committed flat
+`klt lvs` envelope of `dll_top.gds` against `design/netlist/dll_top.spice`
+(`dll_top/lvs_request.json`, engine `klayout`, deck `sg13g2`,
+`flatten_reference: true`, `anchor_top_level_pins: true`; klt 0.8.0 via
+`scripts/klt.sh`, klayout 0.30.14):
+**`status: match`**, nets 671/671, devices 1278/1278, pins 15/15,
+`layout_sha256` 8e55164a... and `reference_sha256` bdfdacbc... pinned to the
+committed GDS and netlist; `klt lvs --check` exits 0 (run from
+`layout/dll_top/`). `layout/build.sh` refreshes it and requires `match`.
+Claim limits, all from the envelope itself:
+- `power_connectivity.status` is `unchecked` (not `verified`): the
+  `subckt-call` reference carries its own supply pins and they take part in the
+  ordinary compare, so the separate power check does not apply. No `mismatch`.
+- `body_verification.status` is `verified` with `device_count: 0` (nothing was
+  body-checked by that block); body ties are covered only by the compare.
+- Warnings-only mismatches (6, none an error): 2x `device.placeholder_value`
+  (`rppd` R and `cap_cmim` C are placeholders, so those values were not
+  compared), 2x `device.geometry_not_compared` (`cap_cmim` A/P and `rppd`
+  L/W/A/P are secondary parameters KLayout does not compare: resistor and MiM
+  geometry could differ and still report `match`), 1x `topology.flattened`
+  (comparison is flat; hierarchy is not checked), 1x
+  `topology.top_level_pins_anchored` (the 15 boundary pins were paired by name
+  before comparing, so a permutation of `T0..T8` reports a mismatch; without
+  it two same-topology boundary nets are interchangeable and a swap compares
+  clean).
+
+This is an LVS verdict only, not DRC (#26), extraction or phase grading.
 
 ## Reuse check (issue #190 "Before drawing")
 
@@ -619,6 +644,23 @@ documented fallback (`examples/dogbone-terminal`), checked by `klt drc`,
 `klt lvs` and `layout/tests/test_delay_line.py`; cross-confirmed on the
 existing tracker rather than duplicated. If #357 or a pin bump changes a
 width below 0.42 again, `Leaf.mos` takes the same path.
+
+From #27, the `dll_top` LVS evidence (klt 0.8.0). All four were already
+tracked, so each is cross-confirmed on the existing issue rather than
+duplicated:
+
+- [klayout-tools#2595 (comment)](https://github.com/2AMLogic/klayout-tools/issues/2595#issuecomment-7573698509)
+  — `klt lvs --check` resolves a report's relative input paths against the
+  cwd, so the committed `dll_top` report checks only from `layout/dll_top/`.
+- [klayout-tools#9505 (comment)](https://github.com/2AMLogic/klayout-tools/issues/9505#issuecomment-7573699029)
+  — `body_verification: verified` with `device_count: 0`.
+- [klayout-tools#2461 (comment)](https://github.com/2AMLogic/klayout-tools/issues/2461#issuecomment-7573699352)
+  — `rppd` / `cap_cmim` geometry is not compared; the warning's
+  `options.compare_parameters` remedy would not suffice under a
+  `subckt-call` reference, whose R/C are literal-0 placeholders.
+- [klayout-tools#5757 (comment)](https://github.com/2AMLogic/klayout-tools/issues/5757#issuecomment-7573699661)
+  — `power_connectivity` is `unchecked` for `subckt-call` references, with
+  no machine-readable reason.
 
 ## What #366 leaves open
 
