@@ -48,7 +48,7 @@ None changed. If the operator picks the option that keeps the 0020 cell, #365, #
 Option a, as scoped, is exhausted inside the sizing space: **no width or buffer change recovers the 0.833 ns requirement at ss.** The remaining choices change a requirement or the topology, so they are the operator's:
 
 1. **(b)** Change what the consumer supplies or can rely on: the 100 ps input-edge convention, the 20 fF load, or the load on the first tap. This run does not measure how much of the 0.22 ns REF→T0 offset is edge slew; that is the number option b needs.
-2. **(c)** Accept a narrower slow-corner range and say what the DLL does at ss/125 °C/1.08 V: the 0020 cell cannot lock a 1 GHz reference there (its minimum delay exceeds one period), so 1 GHz would be guaranteed at tt/ff only, or the ss target frequency is lowered (the 0020 smoke reciprocal, 0.868 GHz, is the cell as drawn).
+2. **(c)** Accept a narrower slow-corner range and say what the DLL does at ss/125 °C/1.08 V: the 0020 cell cannot lock a 1 GHz reference there (its minimum delay exceeds one period), so 1 GHz would be guaranteed at tt/ff only, or the ss target frequency is lowered (the reciprocal of the current baseline ss minimum, 1/1.174 ns = 0.852 GHz from `20261209T234213Z`, is the cell as drawn; the 0020 smoke figure of 0.868 GHz is superseded by it).
 3. **(d)** Reopen the topology: one stage per tap (0010) removes a stage of parasitic delay per tap, which this run did not simulate, but gives the step alternation 0020 rejected.
 
 I recommend a **decision between (b) and (c)** after the REF→T0 offset is split into slew and buffer delay; I do not recommend (d) without a step-equality answer. This record does not relax a spec row.
