@@ -1,7 +1,7 @@
 # Block manifest and tier-verdict record
 
 - `sg13g2-dll.json` — block manifest (`kind: analog`). The evidence map cites
-  items 1, 2, 4 (the `dll_top` LVS envelope, `layout/dll_top/lvs_report.json`) and 10; every other T1 row is `no_evidence`. Evidence PRs add
+  items 1, 2, 3 (the `dll_top` DRC envelope, `layout/dll_top/drc_report.json`), 4 (the `dll_top` LVS envelope, `layout/dll_top/lvs_report.json`), 10 and 11; every other T1 row is `no_evidence`. Evidence PRs add
   citations here and regenerate the record in the same diff.
 - `sg13g2-dll.signoff.json` — verdict of record, output of
   `klt signoff --manifest manifests/sg13g2-dll.json --format json`.
