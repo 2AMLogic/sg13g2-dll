@@ -2,5 +2,5 @@
   "engine": "klayout",
   "layout": { "file": "delay_line.gds", "deck": "sg13g2", "top": "delay_line" },
   "reference": { "netlist": "../../design/netlist/delay_line.spice", "deck": "sg13g2", "form": "subckt-call" },
-  "options": { "flatten_reference": true }
+  "options": { "flatten_reference": true, "anchor_top_level_pins": true }
 }
