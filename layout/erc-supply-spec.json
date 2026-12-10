@@ -1,0 +1,32 @@
+{
+  "_comment": ["T1 item 11 supply spec for dll_top (#29). One 1.2 V rail (spec row 9, decision 0007): VDD / VSS only.",
+    "IHP SG13G2 stack: GatPoly 5/0, Metal1..5 8/10/30/50/67, TopMetal1 126, Cont 6/0, Via1..4 19/29/49/66, TopVia1 125.",
+    "Top-level pins are labelled on Metal4 text 50/25 (layout/dll_top/generate.py)."],
+  "stackup": [
+    {"name": "GatPoly", "layer": "5/0", "role": "gate", "active_layer": "1/0"},
+    {"name": "Metal1", "layer": "8/0"},
+    {"name": "Metal2", "layer": "10/0"},
+    {"name": "Metal3", "layer": "30/0"},
+    {"name": "Metal4", "layer": "50/0", "label_layer": "50/25"},
+    {"name": "Metal5", "layer": "67/0"},
+    {"name": "TopMetal1", "layer": "126/0"}
+  ],
+  "vias": [
+    {"name": "Cont", "layer": "6/0", "between": ["GatPoly", "Metal1"]},
+    {"name": "Via1", "layer": "19/0", "between": ["Metal1", "Metal2"]},
+    {"name": "Via2", "layer": "29/0", "between": ["Metal2", "Metal3"]},
+    {"name": "Via3", "layer": "49/0", "between": ["Metal3", "Metal4"]},
+    {"name": "Via4", "layer": "66/0", "between": ["Metal4", "Metal5"]},
+    {"name": "TopVia1", "layer": "125/0", "between": ["Metal5", "TopMetal1"]}
+  ],
+  "nets": [
+    {"name": "VDD", "kind": "supply"},
+    {"name": "VSS", "kind": "supply"}
+  ],
+  "ties": [
+    {"name": "nwell_tap_VDD", "well_layer": "31/0", "tap_layer": "1/0", "tap_requires": ["7/0"],
+     "connect_to": "Metal1", "net": "VDD"},
+    {"name": "substrate_tap_VSS", "well_layer": null, "well_complement_of": "31/0",
+     "tap_layer": "1/0", "tap_requires": ["14/0"], "connect_to": "Metal1", "net": "VSS"}
+  ]
+}
