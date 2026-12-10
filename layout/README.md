@@ -420,10 +420,14 @@ SG13G2 stack (GatPoly, Metal1-5, TopMetal1 and their cuts) and two ties: n+
   `ties_checked_by_well_assertion` in the signoff manifest), not on drawn
   geometry. Layers `28/0`, `36/0`, `99/50`, `111/0`, `128/0`, `129/0` appear in
   `erc_coverage.layers_in_stream_without_declaration` and are left undeclared
-  on purpose: `36/0` (`MIM.drawing`) and `129/0` (Vmim) are the loop-filter cap
-  plates, and declaring them as connected conductors would merge the two plates
-  and invent a false `erc.supply_short`; the rest are resistor/extraction
-  markers. The ties check taps exist and reach the named net; it does not size
+  on purpose: `36/0` (`MIM.drawing`) is the loop-filter cap's top plate and
+  `129/0` (Vmim) its plate via; the rest are resistor/extraction markers
+  (SalBlock / EXTBlock / PolyRes, dummy marker). klt's item-11 rules warn that
+  a device body on a declared role reads as a wire, but that hazard needs the
+  body to span two *declared* supplies: this cap spans `VCTRL` and `VSS`, and
+  only `VDD`/`VSS` are declared, so declaring these layers changes nothing here
+  (verified: `erc_status: clean`, 0 findings, VDD 1/1, VSS 1/1 with both
+  declared). The ties check taps exist and reach the named net; it does not size
   the supply drops, which are single narrow verticals (see the dll_top wiring
   note above). Structural evidence only, no simulation.
 
