@@ -189,3 +189,5 @@ request. Nine smoke gates grade the start-up and a failed gate names the first s
 that stopped the loop; the gates are fixed in `summarize.py` and tested in
 `sim/harness/tests/`. `VBP` is generated inside `dll_top` by `vbp_gen`.
 A diagnostic, not a graded result. See `sim/dll-top-smoke/README.md` and `design/NOTES.md`.
+
+- `mc-spacing/`: post-layout Monte Carlo of adjacent-tap spacing (issue #173); builds, does not yet run (extracted netlist does not converge), see its README.
