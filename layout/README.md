@@ -47,6 +47,8 @@ layout/
   tap_buffer/               the delay line's two leaves and its array (issue
   delay_cell/               #365), same shape; see below
   delay_line/
+  vbp_gen/                  the delay-line bias cell (issue #411): MNB, 5 `rppd`, 2 OTAs
+                            with their RZ/CC; same shape plus lvs_reference.spice
   tests/                    stdlib unit tests (build.sh, flatref, matched,
                             the committed rail_cmp, supervisor and delay_line
                             streams)
@@ -412,6 +414,7 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `tap_buffer` | 4 (2 nfet, 2 pfet; one nfet the hand-drawn 0.25 um unit) | **clean** | `delay_line.spice` `TAP_BUFFER` — **match**, 5/5, 4/4, 4/4 |
 | `delay_cell` | 8 (4 nfet, 4 pfet) | **clean** | `delay_line.spice` `DELAY_CELL` — **match**, 11/11, 8/8, 6/6 |
 | `delay_line` | 108 (9 × `delay_cell` 8, 9 × `tap_buffer` 4) | **clean** | `delay_line.spice` (flattened) — **match**, 77/77, 108/108, 14/14 |
+| `vbp_gen` | 36 (`MNB`, 5 × `rppd` 190/95 um, 2 × `vbp_ota` of 13 MOS, 1 `rppd`, 1 `cap_cmim`) | **clean** | `vbp_gen.spice` (flattened, `lvs_reference.spice`) — **match**, 16/16, 36/36, 4/4; the MiM plates are stacked to Metal2 (issue #411) |
 
 Every row: nets / devices / pins matched on both sides, `body_verification:
 verified`. LVS references are the committed schematic netlists read directly

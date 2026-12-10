@@ -1,0 +1,4 @@
+{
+  "engine": "klayout", "layout": { "file": "vbp_gen.gds", "deck": "sg13g2", "top": "vbp_gen" },
+  "reference": { "netlist": "lvs_reference.spice", "deck": "sg13g2", "form": "subckt-call", "top": "VBP_GEN" }
+}
