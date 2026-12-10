@@ -29,6 +29,8 @@ jobs:
         run: python3 -I -m unittest discover -s sim/pfd-fit/tests
       - name: Design-generator unit tests
         run: python3 -I -m unittest discover -s design/tools/tests
+      - name: Signoff-script unit tests
+        run: python3 -I -m unittest discover -s scripts/tests
       # layout/tests needs only the klayout Python module (no PDK, .osdi or
       # klt). Without it every drawn-geometry guard skips and the job still
       # reports OK, so install it (pin matches layout/build.sh) and fail on any
