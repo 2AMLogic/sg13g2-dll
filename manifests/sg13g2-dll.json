@@ -3,6 +3,7 @@
   "kind": "analog",
   "evidence": {
     "1": {"file": "manifests/evidence/item-1-design-sources.json", "content_hash": "sha256:57206833e05e18e66c824ba1d221720b308bb39c5056de6ff6cb732c717b02bd"},
+    "2": {"file": "manifests/evidence/item-2-layout.json", "content_hash": "sha256:e9bd245b2b814a18530d980728f2e1781d10be363999f752f146a22eb56b80d0"},
     "10": {"file": "manifests/evidence/item-10-repo-hygiene.json", "content_hash": "sha256:a2730baf2437f8235da3d7ae3b60752d79cc4a6f276a67c2e7f8bacc45fc0780"}
   }
 }

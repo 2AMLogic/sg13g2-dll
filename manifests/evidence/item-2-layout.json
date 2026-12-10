@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "kind": "generic",
+  "status": "pass",
+  "t1_item": 2,
+  "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
+  "source": "layout/dll_top/dll_top.gds",
+  "attestation": {
+    "producer": "klt signoff --attest",
+    "hash_algorithm": "sha256-raw-bytes",
+    "check_count": 3,
+    "passed_count": 3,
+    "checks": [
+      {
+        "check": "stream_readable",
+        "role": "layout",
+        "passed": true,
+        "content_hash": "sha256:e9bd245b2b814a18530d980728f2e1781d10be363999f752f146a22eb56b80d0"
+      },
+      {
+        "check": "top_cell_non_empty",
+        "role": "layout",
+        "passed": true,
+        "top_cells": [
+          "dll_top"
+        ]
+      },
+      {
+        "check": "dbu_on_grid",
+        "role": "layout",
+        "passed": true,
+        "dbu": 0.001
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.10.0",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "path": {
+        "path": "layout/dll_top/dll_top.gds",
+        "scope": "repo"
+      },
+      "content_hash": "sha256:e9bd245b2b814a18530d980728f2e1781d10be363999f752f146a22eb56b80d0"
+    },
+    "regeneration": {
+      "generator": "layout/build.sh",
+      "regenerated_hash": "sha256:e9bd245b2b814a18530d980728f2e1781d10be363999f752f146a22eb56b80d0"
+    }
+  }
+}

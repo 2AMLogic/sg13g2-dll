@@ -3,7 +3,7 @@
 # streams (and flat LVS references) reproduce byte-for-byte, refresh the
 # committed klt drc / klt lvs envelopes, and append a run record under
 # layout/runs/ (issue #190; the logic leaves and the PFD, issue #366; the
-# supervisor, issue #379; the delay line, issue #365; vmov_cmp, issue #377; the lock detector, issue #378; vbp_gen, issue #411).
+# supervisor, issue #379; the delay line, issue #365; vmov_cmp, issue #377; the lock detector, issue #378; vbp_gen, issue #411; the dll_top assembly, issue #367).
 #
 # Usage (from anywhere; the script locates the repo root itself):
 #   layout/build.sh            rebuild + verify + refresh envelopes
@@ -135,6 +135,16 @@ for cell in $CELLS; do
     SUMMARY+=("$cell gds=$built drc=$drc_status lvs=$lvs_status")
 done
 
+# The top-level assembly (issue #367): placed from the committed netlist and
+# the streams built above, so it comes last. Its stream must reproduce like
+# every cell's; its DRC and LVS closure is #26 / #27's, so no envelope is
+# refreshed or required here.
+echo "== dll_top"
+$GEN layout/dll_top/generate.py >/dev/null
+verify_reproduces layout/dll_top/dll_top.gds gds
+built=$(sha256sum layout/dll_top/dll_top.gds | cut -d' ' -f1)
+SUMMARY+=("dll_top gds=$built drc=not-run lvs=not-run")
+
 if [ "$record" = 1 ]; then
     stamp=$(date -u +%Y%m%dT%H%M%SZ)
     dir="layout/runs/$stamp"
@@ -146,6 +156,10 @@ if [ "$record" = 1 ]; then
         echo "- repo HEAD: $(git rev-parse HEAD)"
         echo "- klt: $klt_ver (scripts/klt.sh pin)"
         echo "- klayout (wiring): 0.30.13 (\`uv run --with klayout==0.30.13\`)"
+        echo "- item-2 attestation (manifests/evidence/item-2-layout.json): klt 0.10.0,"
+        echo "  \`uvx --from klayout-tools==0.10.0 klt signoff --attest 2 --input layout/dll_top/dll_top.gds"
+        echo "  --generator layout/build.sh --regenerated-hash sha256:<dll_top gds below>\`; the pinned"
+        echo "  scripts/klt.sh (0.8.0) grades it but cannot generate it (issue #367)"
         echo "- PDK: $PDK (fetched:0.3.0, sim/pdk.json; root resolved by klt pdk find)"
         echo
         echo "Per-cell evidence: the committed drc_report.json / lvs_report.json"

@@ -52,12 +52,15 @@ layout/
   tests/                    stdlib unit tests (build.sh, flatref, matched,
                             the committed rail_cmp, supervisor and delay_line
                             streams)
+  dll_top/                  the top-level assembly (issue #367): the eight committed
+                            streams placed in a row and wired from the netlist;
+                            generate.py, dll_top.gds, lvs_request.json; see below
   runs/<timestamp>/record.md  append-only run records from build.sh
 ```
 
-Not here: `dll_top` assembly (#367) — items 2/3/4 of the block manifest grade
-`dll_top`, which stays with #25/#26/#27. **Extraction and post-layout phase
-grading are not in #365 either**: every number below is a DRC/LVS verdict
+Not here: DRC/LVS closure of `dll_top` (#26, #27), extraction and post-layout phase
+grading. **Extraction and post-layout phase
+grading are not in #365 or #367 either**: every number below is a DRC/LVS verdict
 on a drawn stream, never a simulated or measured figure.
 
 ## Flow
@@ -336,6 +339,33 @@ array's regularity is asserted, not described.
   `power_connectivity.status` is `unchecked` for the usual reason;
   `delay_line` carries `topology.flattened` (3 circuits collapsed into 1),
   none affecting a verdict.
+
+## dll_top assembly (issue #367)
+
+`layout/dll_top/generate.py` places the eight instances of
+`design/netlist/dll_top.spice` (`XDL XPFD XCP XBIAS XLF XVBP XSUP XLOCK`) as the
+committed `<cell>/<cell>.gds` streams (pin labels stripped; the top labels only
+its own ports) in one row, 20 um apart, and reads instances, pin order and nets
+from that netlist. Each connected pin takes a Via2 on its own Metal2 track (the
+slice at the label's y: `cp` labels sit off their track) and rises on one Metal3
+vertical to a Metal4 track per net in a channel above the row (Via3 joins them;
+supply tracks are wider). `loop_filter` is a bare MiM capacitor: VCTRL is on
+TopMetal1 (TopVia1 / Metal5 / Via4 stack) and VSS on its Metal5 plate. The script
+refuses a vertical that would touch a child's Metal3 or another vertical.
+`layout/build.sh` runs it last, checks the stream reproduces HEAD and puts its
+hash in the `--record` run record. Wiring is **Metal3/Metal4 over the cells, one
+via per pin, not sized for current or matched**: this is connectivity, not the
+phase-accuracy layout of the delay line, and the supply drops are single narrow
+verticals.
+
+`manifests/evidence/item-2-layout.json` is the T1 item-2 attestation of
+`dll_top.gds` (readable, non-empty top cell, dbu on grid; it states nothing about
+DRC/LVS). It was generated with released klt 0.10.0 (`uvx --from
+klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
+(0.8.0) grades it but cannot generate it. A flat `klt lvs` of `dll_top.gds`
+against the netlist (`dll_top/lvs_request.json`) reported `match` while writing
+this; it is not committed as an envelope and **no DRC or LVS closure is claimed**
+here (#26, #27).
 
 ## Reuse check (issue #190 "Before drawing")
 
