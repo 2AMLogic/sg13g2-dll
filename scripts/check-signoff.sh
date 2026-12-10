@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Re-run the T1 signoff and byte-compare with the committed records.
 #   scripts/check-signoff.sh          # check (CI)
-#   scripts/check-signoff.sh --write  # regenerate the records
+#   scripts/check-signoff.sh --write  # regenerate the records and the item-1 pin
 # `klt signoff --manifest` exits 0 (all met) or 3 (some unmet); both are clean runs.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -29,12 +29,14 @@ attest1_check() { "$KLT" signoff --attest 1 --inventory "$INV1" --check "$ITEM1"
 # check byte-compares it like the records below, so a design source nothing
 # lists fails here instead of passing unattested.
 inventory1() { python3 -I design/tools/item1_inventory.py >"$tmp/i1.json"; }
+pin1()      { python3 -I scripts/pin_evidence.py "$M/sg13g2-dll.json" 1 "$INV1"; }
 
 if [ "${1:-}" = "--write" ]; then
   attest $M/evidence/item-10-repo-hygiene.json
   inventory1 || { echo "design/tools/item1_inventory.py exited $? ($INV1 not regenerated)" >&2; exit 1; }
   cp "$tmp/i1.json" "$INV1"
   attest1 || { echo "klt signoff --attest 1 exited $? ($ITEM1 not regenerated)" >&2; exit 1; }
+  pin1 || { echo "scripts/pin_evidence.py exited $? ($M/sg13g2-dll.json not re-pinned)" >&2; exit 1; }
   grade  $M/sg13g2-dll.signoff.json
   exit 0
 fi
