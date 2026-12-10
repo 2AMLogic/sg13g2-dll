@@ -58,7 +58,7 @@ layout/
   runs/<timestamp>/record.md  append-only run records from build.sh
 ```
 
-Not here: DRC/LVS closure of `dll_top` (#26, #27), extraction and post-layout phase
+Not here: DRC closure of `dll_top` (#26), extraction and post-layout phase
 grading. **Extraction and post-layout phase
 grading are not in #365 or #367 either**: every number below is a DRC/LVS verdict
 on a drawn stream, never a simulated or measured figure.
@@ -362,10 +362,27 @@ verticals.
 `dll_top.gds` (readable, non-empty top cell, dbu on grid; it states nothing about
 DRC/LVS). It was generated with released klt 0.10.0 (`uvx --from
 klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
-(0.8.0) grades it but cannot generate it. A flat `klt lvs` of `dll_top.gds`
-against the netlist (`dll_top/lvs_request.json`) reported `match` while writing
-this; it is not committed as an envelope and **no DRC or LVS closure is claimed**
-here (#26, #27).
+(0.8.0) grades it but cannot generate it. **LVS (T1 item 4, #27).** `dll_top/lvs_report.json` is the committed flat
+`klt lvs` envelope of `dll_top.gds` against `design/netlist/dll_top.spice`
+(`dll_top/lvs_request.json`, engine `klayout`, deck `sg13g2`,
+`flatten_reference: true`; klt 0.8.0 via `scripts/klt.sh`, klayout 0.30.14):
+**`status: match`**, nets 671/671, devices 1278/1278, pins 15/15,
+`layout_sha256` 8e55164a... and `reference_sha256` bdfdacbc... pinned to the
+committed GDS and netlist; `klt lvs --check` exits 0 (run from
+`layout/dll_top/`). `layout/build.sh` refreshes it and requires `match`.
+Claim limits, all from the envelope itself:
+- `power_connectivity.status` is `unchecked` (not `verified`): the
+  `subckt-call` reference carries its own supply pins and they take part in the
+  ordinary compare, so the separate power check does not apply. No `mismatch`.
+- `body_verification.status` is `verified` with `device_count: 0` (nothing was
+  body-checked by that block); body ties are covered only by the compare.
+- Warnings-only mismatches (5, none an error): 2x `device.placeholder_value`
+  (`rppd` R and `cap_cmim` C are placeholders, so those values were not
+  compared), 2x `device.geometry_not_compared` (`cap_cmim` A/P and `rppd`
+  L/W/A/P are secondary parameters KLayout does not compare: resistor and MiM
+  geometry could differ and still report `match`), 1x `topology.flattened`
+  (comparison is flat; hierarchy is not checked).
+This is an LVS verdict only, not DRC (#26), extraction or phase grading.
 
 ## Reuse check (issue #190 "Before drawing")
 
