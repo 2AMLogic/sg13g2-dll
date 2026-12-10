@@ -392,6 +392,31 @@ Claim limits, all from the envelope itself:
 
 This is an LVS verdict only, not DRC (#26), extraction or phase grading.
 
+**ERC supply spec (T1 item 11, #29).** `erc-supply-spec.json` declares the one
+1.2 V rail (spec row 9, decision 0007) as `VDD` / `VSS` (`kind: supply`), the
+SG13G2 stack (GatPoly, Metal1-5, TopMetal1 and their cuts) and two ties: n+
+`Activ` taps inside `NWell` to `VDD`, and p+ `Activ` taps outside `NWell` to
+`VSS`. `erc/dll_top_erc_report.json` is the committed
+`klt erc --findings-only --omit-antenna-tables` envelope of `dll_top.gds`
+(klt 0.8.0 via `scripts/klt.sh`; `klt erc --check` exits 0):
+- **Island census**: `VDD` 1 island (expected 1), `VSS` 1 island (expected 1).
+  `erc_status: clean`, 0 findings (no `erc.unconnected_net`,
+  `erc.supply_short` or `erc.missing_tie`); both ties are in
+  `erc_coverage.checked`, nothing skipped.
+- **Item 11** grades `met` citing this report plus item 4's LVS report, whose
+  `net_correspondence` pairs `VDD` and `VSS` (both `pin: true`).
+- **Negative control**: with the substrate tie's `tap_requires` pointed at the
+  n+ implant, no p+ tap qualifies and the run reports `erc.missing_tie`
+  (`erc_status: violations`), so the clean result is not vacuous.
+- **Limits**: the run is `--findings-only`; no antenna verdict is claimed (the
+  report's `status` is `not_checked`, exit 4 by design). The `erc.supply_short`
+  substrate-isolation check is disclosed `inapplicable`
+  (`substrate_isolation_undecidable`, no `--deck`/isolation assertion), so VDD/VSS
+  separation through the substrate is not proven by this report. The ties check
+  taps exist and reach the named net; it does not size the supply drops, which
+  are single narrow verticals (see the dll_top wiring note above). Structural
+  evidence only, no simulation.
+
 ## Reuse check (issue #190 "Before drawing")
 
 Per the workspace reuse rule, checked before drawing, outcome recorded
