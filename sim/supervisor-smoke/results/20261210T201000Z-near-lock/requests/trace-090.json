@@ -1,0 +1,144 @@
+{
+  "_comment": [
+    "First capture after the archived 0.8 to 0.9 T transition. Exact #211 periodic stimulus and supervisor."
+  ],
+  "engine": "ngspice",
+  "netlist": "../../20261203T171313Z-near-lock/decks/near-lock.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "2p 13n"
+  },
+  "measurements": [
+    {
+      "name": "t_tapn",
+      "spice": ".meas tran t_tapn when v(tapn)=0.54 td=10n rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "t_taph",
+      "spice": ".meas tran t_taph when v(taph)=0.54 td=10n fall=1",
+      "unit": "s"
+    },
+    {
+      "name": "t_ref",
+      "spice": ".meas tran t_ref when v(ref)=0.54 td=10n rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "t_bup",
+      "spice": ".meas tran t_bup when v(xdut.xwin.b_up)=0.54 td=10n rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "t_over",
+      "spice": ".meas tran t_over when v(xdut.over)=0.54 td=10n rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "t_set",
+      "spice": ".meas tran t_set when v(xdut.set)=0.54 td=10n rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "t_rst",
+      "spice": ".meas tran t_rst when v(rst)=0.54 td=10n rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "taph_at_ref",
+      "spice": ".meas tran taph_at_ref find v(taph) when v(ref)=0.54 td=10n rise=1",
+      "unit": "V"
+    },
+    {
+      "name": "bup_at_ref",
+      "spice": ".meas tran bup_at_ref find v(xdut.xwin.b_up) when v(ref)=0.54 td=10n rise=1",
+      "unit": "V"
+    },
+    {
+      "name": "aup_at_ref",
+      "spice": ".meas tran aup_at_ref find v(xdut.xwin.a_up) when v(ref)=0.54 td=10n rise=1",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_at_ref",
+      "spice": ".meas tran adnn_at_ref find v(xdut.xwin.a_dn_n) when v(ref)=0.54 td=10n rise=1",
+      "unit": "V"
+    },
+    {
+      "name": "en_at_ref",
+      "spice": ".meas tran en_at_ref find v(en) when v(ref)=0.54 td=10n rise=1",
+      "unit": "V"
+    },
+    {
+      "name": "pt_at_ref",
+      "spice": ".meas tran pt_at_ref find v(xdut.pt) when v(ref)=0.54 td=10n rise=1",
+      "unit": "V"
+    },
+    {
+      "name": "rst_at_ref",
+      "spice": ".meas tran rst_at_ref find v(rst) when v(ref)=0.54 td=10n rise=1",
+      "unit": "V"
+    },
+    {
+      "name": "bup_late",
+      "spice": ".meas tran bup_late find v(xdut.xwin.b_up) at=11.9n",
+      "unit": "V"
+    },
+    {
+      "name": "over_late",
+      "spice": ".meas tran over_late find v(xdut.over) at=11.9n",
+      "unit": "V"
+    },
+    {
+      "name": "set_late",
+      "spice": ".meas tran set_late find v(xdut.set) at=11.9n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_late",
+      "spice": ".meas tran rst_late find v(rst) at=11.9n",
+      "unit": "V"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 1800,
+    "ngspice_init": [
+      "set num_threads=1"
+    ]
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "ss",
+        "sections": [
+          "mos_ss",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      125
+    ],
+    "supply_v": {
+      "Vdd": [
+        1.08
+      ]
+    }
+  }
+}
