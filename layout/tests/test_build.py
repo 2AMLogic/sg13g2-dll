@@ -61,7 +61,8 @@ class BuildPublish(unittest.TestCase):
             ' version) echo stub;; esac\nexit "${KLT_RC:-0}"\n')
         klt.chmod(0o755)
         # The top-level assembly (issue #367) has a stream and, since issue
-        # #27, an LVS envelope (no DRC envelope: that is #26's).
+        # #27, an LVS envelope (its DRC envelope, issue #26, is written by
+        # the build).
         (r / "layout" / "dll_top").mkdir()
         (r / "layout" / "dll_top" / "dll_top.gds").write_bytes(b"gds-dll_top")
         top = r / "layout" / "dll_top" / "lvs_report.json"
@@ -186,7 +187,7 @@ class BuildPublish(unittest.TestCase):
                          ["record.md"])
         gds_sha = {c: sha(self.tmp / "layout" / c / f"{c}.gds") for c in CELLS}
         rows = [f"{c} gds={gds_sha[c]} drc=clean lvs=match" for c in CELLS]
-        rows.append("dll_top gds=%s drc=not-run lvs=match"
+        rows.append("dll_top gds=%s drc=clean lvs=match"
                     % sha(self.tmp / "layout" / "dll_top" / "dll_top.gds"))
         self.assertIn("\n".join(rows) + "\n", records[0].read_text())
 
