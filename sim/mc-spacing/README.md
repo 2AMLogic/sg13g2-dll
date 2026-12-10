@@ -10,7 +10,7 @@ sim/mc-spacing/run.sh            # 102 units (3 x 32 + 3 x 2): needs MCSPACING_C
 
 ## Status: slow-corner control complete
 
-The two ss control draws completed on the corrected extraction at 1 GHz, 1.08 V, and 125 °C. The draws were identical, and both failed the final 64-cycle lock criteria. The recorded job durations were 2254 s and 2493 s against the 3600 s job ceiling. [2026-12-10 result](results/20261210T100000Z/record.md)
+The two ss control draws completed on the corrected extraction at 1 GHz, 1.08 V, and 125 °C. The draws were identical, and both failed the final 64-cycle lock criteria. The builder reported job wall times of 2254 s and 2493 s; independent verification of those wall times is open, because the fleet reports were unavailable. The archived draw ngspice runtimes (2242.291 s and 2480.782 s) are under the 3600 s job ceiling. [2026-12-10 result](results/20261210T100000Z/record.md)
 
 The first extraction failed to converge after its reordered pins miswired the bench wrapper. The current extraction uses the schematic pin order. [Extraction details](../../layout/dll_top/extract/README.md)
 

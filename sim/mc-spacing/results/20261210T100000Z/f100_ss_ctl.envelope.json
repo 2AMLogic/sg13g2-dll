@@ -263,19 +263,11 @@
    "fleet": [
     {
      "provider": "aws-batch-fleet",
-     "job_id": "klt-sim-ef1eea13b023",
-     "region": "us-east-1",
-     "instance_type": "m7i.4xlarge",
-     "lifecycle": "spot",
-     "elapsed_seconds": 2254
+     "job_id": "klt-sim-ef1eea13b023"
     },
     {
      "provider": "aws-batch-fleet",
-     "job_id": "klt-sim-a950ebad95a2",
-     "region": "us-east-1",
-     "instance_type": "c7i.4xlarge",
-     "lifecycle": "spot",
-     "elapsed_seconds": 2493
+     "job_id": "klt-sim-a950ebad95a2"
     }
    ]
   },
