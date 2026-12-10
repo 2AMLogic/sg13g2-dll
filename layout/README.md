@@ -58,10 +58,10 @@ layout/
   runs/<timestamp>/record.md  append-only run records from build.sh
 ```
 
-Not here: DRC closure of `dll_top` (#26), extraction and post-layout phase
-grading. **Extraction and post-layout phase
-grading are not in #365 or #367 either**: every number below is a DRC/LVS verdict
-on a drawn stream, never a simulated or measured figure.
+Not here: extraction and post-layout phase grading. **Extraction and
+post-layout phase grading are not in #365, #367 or #26 either**: every number
+below is a DRC/LVS verdict on a drawn stream, never a simulated or measured
+figure.
 
 ## Flow
 
@@ -390,7 +390,44 @@ Claim limits, all from the envelope itself:
   it two same-topology boundary nets are interchangeable and a swap compares
   clean).
 
-This is an LVS verdict only, not DRC (#26), extraction or phase grading.
+This is an LVS verdict only, not DRC (#26, next section), extraction or phase grading.
+
+**DRC (T1 item 3, #26).** `dll_top/drc_report.json` is the committed flat
+`klt drc --deck sg13g2` envelope of `dll_top.gds` (default `curated` engine;
+klt 0.8.0 via `scripts/klt.sh`): **`status: clean`**, 0 violations,
+`provenance.input.content_hash`
+`sha256:8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244`
+(the committed GDS), deck content hash
+`sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`.
+`klt drc --check` accepts it (run from the repo root or `layout/dll_top/`),
+and `layout/build.sh` refreshes it and requires `clean`. It is a checked
+verdict of a curated rule subset, not a foundry signoff and not measured. No
+waivers were used and the deck was not edited. The 26 per-cell envelopes
+(`layout/<cell>/drc_report.json`, all `clean`) are the sub-cell evidence;
+`build.sh` regenerates each against its committed GDS. Quoted verbatim from
+the envelope's `coverage` block (T1 item 3 disclosure):
+
+- `layers_in_stream_without_rules`: `28/0`, `50/25`, `99/50`, `111/0`,
+  `128/0`, `129/0`. These are drawn in the stream and no curated rule reads
+  them; `28/0`, `111/0` and `128/0` come from the ladder resistor (as in the
+  `supervisor` disclosure above) and `99/50` is the dummy-device marker.
+  Nothing drawn on any of them is DRC-checked.
+- `rules_skipped`: `topmetal1.enclosing.topvia2.1`,
+  `topmetal2.enclosing.topvia2.1`, `topmetal2.space.1`, `topmetal2.width.1`,
+  `topvia2.space.1`, `topvia2.width.1` (the stream draws no TopMetal2 or
+  TopVia2).
+- `deck_scope`: `Act, Cnt, Gat, M1, M2, M3, M4, M5, MIM, NW, TM1, TM2, TV1,
+  TV2, V1, V2, V3, V4, pSD`. Everything outside these DRM chapters (for
+  example the envelope's `unmodeled_rules`: latch-up `LU.*` and pad `Pad.*`)
+  is not checked, and `unchecked_rules` records the net-aware `NW.b1`, so
+  "clean" holds only inside this scope.
+- The envelope records `provenance.klayout_version_mismatch: true` (klayout
+  0.30.14 resolved by the pinned klt, against the 0.30.13 the wiring pass
+  uses); the verdict is as the pinned klt produced it.
+
+`klt signoff --manifest manifests/sg13g2-dll.json` (klt 0.8.0, no 0.10.0 split
+needed for this item) grades item 3 `met`; the manifest cites the envelope
+under `evidence."3"` and `manifests/sg13g2-dll.signoff.json` is regenerated.
 
 **Per-cell pin anchoring (#422).** All 26 `layout/<cell>/lvs_request.json`
 set `options.anchor_top_level_pins: true`, and every committed
