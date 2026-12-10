@@ -299,9 +299,9 @@ optimum.
   is uncharacterized.
   In the [#189 setup sweep replay](../sim/supervisor-smoke/results/20261123T101910Z-setup/record.md),
   the ss falling-TAPH bracket moves to (70, 80] ps with the bench's ideal
-  30 ps edges and loads. The no-fault 100 ps lead clears it by ≥ 20 ps on
-  that bench only; the real tap-buffer drive on the larger TAPH load is not
-  included and may erode the lead by a comparable amount. The 30 ps is not
+  30 ps edges and loads. On that bench, the 100 ps source lead is 20 ps
+  above the smallest passing point. The lead with a real tap buffer driving
+  the larger TAPH load is uncharacterized. The 30 ps is not
   credited to the D-path scaling; faster master regeneration (`qm`/`qmb` load
   per drive falls ~1.33x) and later master cutoff are both plausible and
   unresolved, and the slave clock also changed in the same run.

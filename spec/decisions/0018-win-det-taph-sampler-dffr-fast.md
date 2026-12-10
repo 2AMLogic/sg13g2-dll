@@ -25,8 +25,9 @@ needs only (60, 80] ps
 new `dffr_fast`.** The shared `dffr_lv`, every leaf it is built from, and every
 other `dffr_lv` consumer — `win_det`'s own `a_up`/`a_dn`, the `timeout_cnt`
 stages, `refmask`'s enable flop, the `lock_detector` samplers and counter —
-are untouched, so the committed records that cite those cells stay valid. The
-same locality pattern as `srlatch_fast`/`srlatch_buf` (0011/0015): a shared
+are untouched. Layout reports hashed against the full regenerated exports
+need re-verification (see [LVS status](../../layout/README.md#dll_top-assembly-issue-367)).
+This follows the locality pattern of `srlatch_fast`/`srlatch_buf` (0011/0015): a shared
 cell is never resized in place for one consumer; a named variant is.
 
 `dffr_fast` (defined in `design/tools/cells.py`, generated, not hand-drawn) is
@@ -132,26 +133,27 @@ tt control, RST asserts 68 ps later for the over-delay fault and releases
 
 ### Scope: a margin step, not the remedy for 0005 part 3
 
-This record does **not** close 0005 part 3, and no cell speed can. Falling
-TAPH leads REF rise by (T − d)/2, which goes to zero as d approaches T.
+0005 part 3 remains open. Falling TAPH leads REF rise by (T − d)/2,
+which goes to zero as d approaches T.
 The setup deck fixes TAPN and varies one falling TAPH edge, so it brackets the
-sampler, not the supervisor. Converting its leads with (T − d)/2 gives
-**isolated-bench estimates only**: ss capture shown for leads ≥ 80 ps (d ≤
-0.84 T) and a failing 70 ps lead (d ≥ 0.86 T); tt bracket (40, 60] ps (d ≤
-0.88 T shown, above that untested). The conversion cannot establish which
+sampler, not the supervisor. Converting the sampled bracket endpoints with
+(T − d)/2 gives **isolated-bench phase equivalents**: at ss, 80 ps passes
+(0.84 T) and 70 ps fails (0.86 T). At tt, 60 ps passes (0.88 T) and 40 ps
+fails (0.92 T). The conversion cannot establish which
 other phases make RST assert, because the periodic deck moves both taps and
-scores the full predicate. The supervisor claim rests on the measured ss
-phases alone: RST low at 0.8 T, high at 0.9 T, low at T, and high at the
-1.8 T fault. Neither edge of the false-reset band is located; the continuous
-boundaries stay with #321 and #389. The lead geometry says a faster cell
-moves any such edge toward T but does not remove it.
+scores the full predicate. At the tested ss phases, the variant keeps RST low
+at 0.8 T and T, holds it high at 0.9 T, and asserts it at the
+1.8 T fault. Both cells hold RST high at 0.9 T. For x = T − d, stale-high
+`b_up` can assert OVER only where `a_up` captures TAPN high at lead x and
+`a_dn_n` is high. A faster TAPH sampler could confine its stale-high range
+to phases masked by `a_up`. The ordering of the capture boundaries and
+the extent of the false-reset band remain open in #321 and #389.
 
 Consequence for acquisition: 0005 parts 1 and 2 start at minimum delay and
 ramp d up through T. If that ramp enters the false-reset band, `set` latches
 (it clears only on `nhi`), VCTRL rails and the attempt restarts. This
-record does not show that acquisition escapes that band at ss; the
-false reset at 0.9 T is open work (#321), and #321 should be read as
-"lock foreclosed at ss until bounded", not as a residual nuisance reset.
+record leaves closed-loop acquisition at ss open. The false reset at 0.9 T
+can prevent acquisition, and #321 tracks that failure.
 A latched rail reset at a legal delay is the park 0005/0008 exist to
 exclude. The cell is landed as a **disclosed margin step** that moves the
 d = 0.8 T no-fault phase from failing to passing; it is not evidence that
@@ -201,14 +203,12 @@ for the tt smoke, reduced-set corners only (never a graded result; the
    moves from (100, 110] ps to **(70, 80] ps** — largest failing 70 ps,
    smallest passing 80 ps — so, **at d = 0.8 T on this bench only**, the committed 100 ps
    no-fault lead clears the ss requirement by ≥ 20 ps **on that bench**.
-   The ≥ 20 ps is the gap between two bracket edges with ideal 30 ps sources.
-   It is not a margin: the larger TAPH load (4.0 -> 5.5 µm) on
-   `tap_buffer`'s 1.5 µm NMOS delays TAPH's own 50 % fall, which erodes the
-   100 ps lead by an amount this bench cannot see, plausibly of the order of
-   the 20 ps itself. The bench is one
-   phase, ideal 30 ps edges, no tap-buffer drive on a TAPH load grown from
-   4.0 to 5.5 µm, ss/tt only, no Monte Carlo, 10 ps sweep resolution; the
-   figure is not a margin claim for any other delay. tt moves from (60, 80] to (40, 60] ps. At the
+   The 20 ps is the gap from the 100 ps ideal-source lead to the smallest
+   passing ss sweep point, 80 ps. This bench uses ideal 30 ps edges at ss and
+   tt with 10 ps sweep resolution near the ss bracket. The lead with a real
+   tap buffer driving the larger TAPH load (4.0 -> 5.5 µm of summed gate
+   width), and the sensitivity to mismatch, remain unknown. tt moves from
+   (60, 80] to (40, 60] ps. At the
    100 ps operating point: capture low at both corners with no half-rail
    excursion (`bup_max` 8.7 mV ss / 10.6 mV tt; `over_pk` 0.51 / 0.68 mV).
    The -50 ps control (TAPH falls after the edge) still captures high at both
@@ -231,27 +231,26 @@ for the tt smoke, reduced-set corners only (never a graded result; the
 These need new simulation, which this revision does not add. Each is open work,
 not closed by this record:
 
-- **REF-fall transparency: bounded by simulation, not removed.** The
-  `ckb`-before-`ckd` overlap is structural for this clock chain. The earlier
-  wording that moving `ckb` off `ckd1` would remove it is withdrawn, since
-  `ckd1` and `ckb` are the same function of CK and `ckd` is one `inv_lv`
-  later. A remedy that does remove it gates the slave enable with CK itself
-  (CK AND `ckd`); it is not made here. Instead the case the earlier evidence
-  could not reach is probed ([REF-fall probe](../../sim/supervisor-smoke/results/20261208T034312Z-refall/record.md)):
-  rising TAPH through the overlap with `b_up` low and `a_up`/`a_dn_n` high,
-  13 offsets (-60 to +100 ps) at each of ss, tt and ff. The overlap is 41, 24
-  and 16 ps at ss, tt and ff. `b_up` peaks at 9.6, 11.7 and 14.9 mV and OVER
-  at 0.17 mV or less, with no excursion toward half rail and no dependence
-  on the offset. Limits: nominal devices, ideal-source TAPH, 10-20 ps offset
-  steps, a reduced corner set, no Monte Carlo.
+- **REF-fall transparency.** The relative timing depends on the loaded
+  `CK → XIC → ckb` and `CK → XD1 → XD2 → ckd` paths. The
+  [REF-fall probe](../../sim/supervisor-smoke/results/20261208T034312Z-refall/record.md)
+  shows `ckb` rising before `ckd` falls at all 13 offsets (−60 to +100 ps)
+  at ss, tt and ff with `b_up` initially low and `a_up`/`a_dn_n` high.
+  At zero offset the overlap is about 41, 24 and 16 ps, respectively.
+  The largest simulated `b_up` peak is about 14.9 mV, and OVER stays below
+  0.17 mV in all 39 runs. The [−60 ps offset](../../sim/supervisor-smoke/results/20261208T034312Z-refall/record.md#erratum-60-ps-offset)
+  still holds TAPH high through the overlap. The probe uses nominal devices,
+  ideal-source TAPH and 10–20 ps offset steps. Gating the slave enable with
+  `CK AND ckd` is a candidate follow-up. Its turn-off delay must be included
+  when checking whether the slave closes before the master opens.
 - **Re-bracket the setup lead with a real `tap_buffer` driving TAPH**, before any
   headroom figure is quoted.
 - **Near-lock evidence is one corner.** The periodic phase probe is ss/1.080 V/125 C
   at four phases 0.1 T apart. It locates neither edge of the false-reset band.
   "Restores release" holds in situ at one phase (0.8 T) at that corner only;
   no tt or ff periodic probe exists.
-- **Monte Carlo** on the setup bracket. A 20 ps flop setup race is
-  mismatch-dominated and the sweep resolution is 10 ps.
+- **Monte Carlo** on the setup bracket. Mismatch sensitivity is unknown.
+  The 20 ps difference and the sweep spacing describe the nominal bench.
 - **Hold bound** for a rising TAPH through the REF edge, the direction the OVER
   predicate needs near d = 2 T. The -50 ps control tests one polarity at one offset.
 
@@ -272,9 +271,8 @@ slew with a real tap buffer require separate characterization. The smoke
 bench drives TAPH and REF with ideal sources. The real-line tap-buffer
 drive is part of #41.
 
-- **Not established**: the attribution of the 30 ps shift to the 2x
-  D-path scaling (the scaled stages feed scaled loads, and the heavier
-  `ckb` and the `ckd` pair also buy setup at the cost of hold); rising-TAPH
+- **Not established**: the relative contributions of the 2x D-path scaling,
+  heavier `ckb` loading and delayed slave enable to the 30 ps shift; rising-TAPH
   feedthrough with `b_up` low beyond the REF-fall probe's limits (nominal
   devices, offset steps of 10-20 ps, ideal drive; the overlap itself remains); mismatch spread (no Monte Carlo run — the bracket is a
   nominal-corner bracket); hold-time behaviour of `b_up` (TAPH rising through

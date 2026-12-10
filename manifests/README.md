@@ -1,8 +1,11 @@
 # Block manifest and tier-verdict record
 
 - `sg13g2-dll.json` — block manifest (`kind: analog`). The evidence map cites
-  items 1, 2, 3 (the `dll_top` DRC envelope, `layout/dll_top/drc_report.json`), 4 (the `dll_top` LVS envelope, `layout/dll_top/lvs_report.json`), 10 and 11; every other T1 row is `no_evidence`. Evidence PRs add
-  citations here and regenerate the record in the same diff.
+  items 1, 2, 3 (the `dll_top` DRC envelope), 10 and 11 (the supply ERC
+  envelope). LVS re-verification against the decision 0018 schematic is
+  pending. Item 4 has no current citation, and item 11 still needs LVS
+  evidence. See the [archived LVS verdict](../layout/README.md#dll_top-assembly-issue-367).
+  Evidence PRs add citations here and regenerate the record in the same diff.
 - `sg13g2-dll.signoff.json` — verdict of record, output of
   `klt signoff --manifest manifests/sg13g2-dll.json --format json`.
 - The T1 checklist the grader parses is not vendored: it is the copy the pinned

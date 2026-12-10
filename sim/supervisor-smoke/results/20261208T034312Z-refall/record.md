@@ -116,3 +116,13 @@ units: `bup_max` 9.64 mV (ss, DELTA 10 ps) / 11.65 mV (tt, -10 ps) / 14.90 mV
   (300 ps pulse, 1 GHz), reduced corner set (three corners of the 45).
 - The closed-loop behaviour and the 0.9 T false reset (#321) are separate and
   unchanged.
+
+## Erratum (−60 ps offset)
+
+This supersedes the interaction-free interpretation of the −60 ps row.
+Its TAPH pulse rises 60 ps before the REF fall and ends 240 ps after it,
+so TAPH is still high when the master reopens and can enter the master
+during the overlap. The table and the largest observed peaks still describe
+the 39 archived waveforms. The clock order in those runs follows the loaded
+paths at the three tested corners. A wider timing bound, including the
+turn-off delay of the proposed `CK AND ckd` gate, remains open.
