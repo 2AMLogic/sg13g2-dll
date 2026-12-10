@@ -25,10 +25,35 @@
       "partition": null,
       "text": "committed schematic sources (or generator) plus the netlist derived from them, regenerated on design change.",
       "notes": [],
-      "status": "unmet",
-      "reason": "stale_evidence",
+      "status": "met",
+      "reason": null,
       "graded_by_build": true,
-      "citation": null
+      "citation": {
+        "file": "manifests/evidence/item-1-design-sources.json",
+        "command": null,
+        "kind": "generic",
+        "check_status": "pass",
+        "content_hash": "sha256:633908400eb285a0b4cf962644af20bdb8809036bf9b911114df6543005c3926",
+        "input_verified": true,
+        "exit_status": 0,
+        "artifact_binding": {
+          "t1_item": 1,
+          "path": {
+            "path": "manifests/item-1-design-sources.json",
+            "scope": "repo"
+          },
+          "content_hash": "sha256:633908400eb285a0b4cf962644af20bdb8809036bf9b911114df6543005c3926",
+          "input_verified": true,
+          "summary": "T1 item 1 (Design sources): 84/84 attestation checks passed (klt signoff --attest)",
+          "source": "manifests/item-1-design-sources.json",
+          "attestation": {
+            "producer": "klt signoff --attest",
+            "inventory_schema_version": 1,
+            "check_count": 84,
+            "passed_count": 84
+          }
+        }
+      }
     },
     {
       "tier": "T1",
