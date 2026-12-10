@@ -59,7 +59,7 @@ layout/
   runs/<timestamp>/record.md  append-only run records from build.sh
 ```
 
-Not here: DRC/LVS closure of `dll_top` (#26, #27), extraction and post-layout phase
+Not here: DRC closure of `dll_top` (#26), extraction and post-layout phase
 grading. **Extraction and post-layout phase
 grading are not in #365 or #367 either**: every number below is a DRC/LVS verdict
 on a drawn stream, never a simulated or measured figure.
@@ -389,10 +389,85 @@ floorplan change, not a routing one (0023, "Open").
 `dll_top.gds` (readable, non-empty top cell, dbu on grid; it states nothing about
 DRC/LVS). It was generated with released klt 0.10.0 (`uvx --from
 klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
-(0.8.0) grades it but cannot generate it. A flat `klt lvs` of `dll_top.gds`
-against the netlist (`dll_top/lvs_request.json`) reported `match` while writing
-this; it is not committed as an envelope and **no DRC or LVS closure is claimed**
-here (#26, #27).
+(0.8.0) grades it but cannot generate it.
+
+**LVS (T1 item 4, #27).** `dll_top/lvs_report.json` is the committed flat
+`klt lvs` envelope of `dll_top.gds` against `design/netlist/dll_top.spice`
+(`dll_top/lvs_request.json`, engine `klayout`, deck `sg13g2`,
+`flatten_reference: true`, `anchor_top_level_pins: true`; klt 0.8.0 via
+`scripts/klt.sh`, klayout 0.30.14):
+**`status: match`**, nets 671/671, devices 1278/1278, pins 15/15,
+`layout_sha256` 8e55164a... and `reference_sha256` bdfdacbc... pinned to the
+committed GDS and netlist; `klt lvs --check` exits 0 (run from
+`layout/dll_top/`). `layout/build.sh` refreshes it and requires `match`.
+Claim limits, all from the envelope itself:
+- `power_connectivity.status` is `unchecked` (not `verified`): the
+  `subckt-call` reference carries its own supply pins and they take part in the
+  ordinary compare, so the separate power check does not apply. No `mismatch`.
+- `body_verification.status` is `verified` with `device_count: 0` (nothing was
+  body-checked by that block); body ties are covered only by the compare.
+- Warnings-only mismatches (6, none an error): 2x `device.placeholder_value`
+  (`rppd` R and `cap_cmim` C are placeholders, so those values were not
+  compared), 2x `device.geometry_not_compared` (`cap_cmim` A/P and `rppd`
+  L/W/A/P are secondary parameters KLayout does not compare: resistor and MiM
+  geometry could differ and still report `match`), 1x `topology.flattened`
+  (comparison is flat; hierarchy is not checked), 1x
+  `topology.top_level_pins_anchored` (the 15 boundary pins were paired by name
+  before comparing, so a permutation of `T0..T8` reports a mismatch; without
+  it two same-topology boundary nets are interchangeable and a swap compares
+  clean).
+
+This is an LVS verdict only, not DRC (#26), extraction or phase grading.
+
+**ERC supply spec (T1 item 11, #29).** `erc-supply-spec.json` declares the one
+1.2 V rail (spec row 9, decision 0007) as `VDD` / `VSS` (`kind: supply`), the
+SG13G2 stack (GatPoly, Metal1-5, TopMetal1 and their cuts) and two ties: n+
+`Activ` taps inside `NWell` to `VDD`, and p+ `Activ` taps outside `NWell` to
+`VSS`. `erc/dll_top_erc_report.json` is the committed
+`klt erc --findings-only --omit-antenna-tables` envelope of `dll_top.gds`
+(klt 0.8.0 via `scripts/klt.sh`; `klt erc --check` exits 0):
+- **Island census**: `VDD` 1 island (expected 1), `VSS` 1 island (expected 1).
+  `erc_status: clean`, 0 findings (no `erc.unconnected_net`,
+  `erc.supply_short` or `erc.missing_tie`); both ties are in
+  `erc_coverage.checked`, nothing skipped.
+- **Item 11** grades `met` citing this report plus item 4's LVS report, whose
+  `net_correspondence` pairs `VDD` and `VSS` (both `pin: true`).
+- **Negative control**: with the substrate tie's `tap_requires` pointed at the
+  n+ implant, no p+ tap qualifies and the run reports `erc.missing_tie`
+  (`erc_status: violations`), so the clean result is not vacuous.
+- **Limits**: the run is `--findings-only`; no antenna verdict is claimed (the
+  report's `status` is `not_checked`, exit 4 by design). `erc.supply_short` *is*
+  graded for the declared rails (its coverage identity is
+  `erc.net_connectivity:["VDD"]` / `["VSS"]`) and is clean, but it only sees the
+  declared conductor stack: substrate-path isolation between VDD and VSS is not
+  modelled at all, because the dedicated `erc.supply_short.substrate` rule does
+  not exist in the pinned klt 0.8.0. This is not disclosed in the envelope; it
+  is stated here. The substrate tie's well side rests on
+  `well_complement_of: "31/0"` (a caller assertion, reported as
+  `ties_checked_by_well_assertion` in the signoff manifest), not on drawn
+  geometry. Layers `28/0`, `36/0`, `99/50`, `111/0`, `128/0`, `129/0` appear in
+  `erc_coverage.layers_in_stream_without_declaration` and are left undeclared
+  on purpose: `36/0` (`MIM.drawing`) is the loop-filter cap's top plate and
+  `129/0` (Vmim) its plate via; the rest are resistor/extraction markers
+  (SalBlock / EXTBlock / PolyRes, dummy marker). klt's item-11 rules warn that
+  a device body on a declared role reads as a wire, but that hazard needs the
+  body to span two *declared* supplies: this cap spans `VCTRL` and `VSS`, and
+  only `VDD`/`VSS` are declared, so declaring these layers changes nothing here
+  (verified: `erc_status: clean`, 0 findings, VDD 1/1, VSS 1/1 with both
+  declared). The ties check taps exist and reach the named net; it does not size
+  the supply drops, which are single narrow verticals (see the dll_top wiring
+  note above). Structural evidence only, no simulation.
+
+**Per-cell pin anchoring (#422).** All 26 `layout/<cell>/lvs_request.json`
+set `options.anchor_top_level_pins: true`, and every committed
+`lvs_report.json` was regenerated and is still `status: match`. Each report
+now carries one `topology.top_level_pins_anchored` warning listing the
+boundary pins paired by name before comparing. For `delay_line` this is what
+makes the evidence say *which* tap reaches *which* pin: unanchored, a netlist
+with `T3`/`T5` swapped compared `match` (14/14 pins, topology only); anchored,
+that permutation is a mismatch. The warning is a disclosure, not a failure.
+`layout/tests/test_lvs_requests.py` (stdlib, no klayout) fails if any request
+drops the option or any report stops echoing it and listing every reference pin.
 
 ## Reuse check (issue #190 "Before drawing")
 
@@ -646,6 +721,23 @@ documented fallback (`examples/dogbone-terminal`), checked by `klt drc`,
 `klt lvs` and `layout/tests/test_delay_line.py`; cross-confirmed on the
 existing tracker rather than duplicated. If #357 or a pin bump changes a
 width below 0.42 again, `Leaf.mos` takes the same path.
+
+From #27, the `dll_top` LVS evidence (klt 0.8.0). All four were already
+tracked, so each is cross-confirmed on the existing issue rather than
+duplicated:
+
+- [klayout-tools#2595 (comment)](https://github.com/2AMLogic/klayout-tools/issues/2595#issuecomment-7573698509)
+  — `klt lvs --check` resolves a report's relative input paths against the
+  cwd, so the committed `dll_top` report checks only from `layout/dll_top/`.
+- [klayout-tools#9505 (comment)](https://github.com/2AMLogic/klayout-tools/issues/9505#issuecomment-7573699029)
+  — `body_verification: verified` with `device_count: 0`.
+- [klayout-tools#2461 (comment)](https://github.com/2AMLogic/klayout-tools/issues/2461#issuecomment-7573699352)
+  — `rppd` / `cap_cmim` geometry is not compared; the warning's
+  `options.compare_parameters` remedy would not suffice under a
+  `subckt-call` reference, whose R/C are literal-0 placeholders.
+- [klayout-tools#5757 (comment)](https://github.com/2AMLogic/klayout-tools/issues/5757#issuecomment-7573699661)
+  — `power_connectivity` is `unchecked` for `subckt-call` references, with
+  no machine-readable reason.
 
 ## What #366 leaves open
 

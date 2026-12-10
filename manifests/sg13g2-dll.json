@@ -2,8 +2,13 @@
   "block": "sg13g2-dll",
   "kind": "analog",
   "evidence": {
-    "1": {"file": "manifests/evidence/item-1-design-sources.json", "content_hash": "sha256:57206833e05e18e66c824ba1d221720b308bb39c5056de6ff6cb732c717b02bd"},
+    "1": {"file": "manifests/evidence/item-1-design-sources.json", "content_hash": "sha256:633908400eb285a0b4cf962644af20bdb8809036bf9b911114df6543005c3926"},
     "2": {"file": "manifests/evidence/item-2-layout.json", "content_hash": "sha256:d33cdfc3ede7957f5c7f75eae247ba16b9fa34fd4fd4bcc557d7f88e137baebf"},
-    "10": {"file": "manifests/evidence/item-10-repo-hygiene.json", "content_hash": "sha256:a2730baf2437f8235da3d7ae3b60752d79cc4a6f276a67c2e7f8bacc45fc0780"}
+    "4": {"file": "layout/dll_top/lvs_report.json", "content_hash": "sha256:d33cdfc3ede7957f5c7f75eae247ba16b9fa34fd4fd4bcc557d7f88e137baebf"},
+    "10": {"file": "manifests/evidence/item-10-repo-hygiene.json", "content_hash": "sha256:a2730baf2437f8235da3d7ae3b60752d79cc4a6f276a67c2e7f8bacc45fc0780"},
+    "11": [
+      {"file": "layout/erc/dll_top_erc_report.json", "content_hash": "sha256:d33cdfc3ede7957f5c7f75eae247ba16b9fa34fd4fd4bcc557d7f88e137baebf"},
+      {"file": "layout/dll_top/lvs_report.json", "content_hash": "sha256:d33cdfc3ede7957f5c7f75eae247ba16b9fa34fd4fd4bcc557d7f88e137baebf"}
+    ]
   }
 }

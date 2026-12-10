@@ -137,13 +137,14 @@ done
 
 # The top-level assembly (issue #367): placed from the committed netlist and
 # the streams built above, so it comes last. Its stream must reproduce like
-# every cell's; its DRC and LVS closure is #26 / #27's, so no envelope is
-# refreshed or required here.
+# every cell's; its LVS envelope is refreshed and must be 'match' (issue #27).
+# DRC closure is #26's, so no DRC envelope is refreshed or required here.
 echo "== dll_top"
 $GEN layout/dll_top/generate.py >/dev/null
 verify_reproduces layout/dll_top/dll_top.gds gds
 built=$(sha256sum layout/dll_top/dll_top.gds | cut -d' ' -f1)
-SUMMARY+=("dll_top gds=$built drc=not-run lvs=not-run")
+publish_report dll_top lvs match "$KLT" lvs layout/dll_top/lvs_request.json --format json
+SUMMARY+=("dll_top gds=$built drc=not-run lvs=$REPORT_STATUS")
 
 if [ "$record" = 1 ]; then
     stamp=$(date -u +%Y%m%dT%H%M%SZ)
