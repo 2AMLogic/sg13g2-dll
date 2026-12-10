@@ -400,7 +400,7 @@ klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
 `flatten_reference: true`, `anchor_top_level_pins: true`; klt 0.8.0 via
 `scripts/klt.sh`, klayout 0.30.14):
 **`status: match`**, nets 671/671, devices 1278/1278, pins 15/15,
-`layout_sha256` 8e55164a... and `reference_sha256` bdfdacbc... pinned to the
+`layout_sha256` d33cdfc3... and `reference_sha256` bdfdacbc... pinned to the
 committed GDS and netlist; `klt lvs --check` exits 0 (run from
 `layout/dll_top/`). `layout/build.sh` refreshes it and requires `match`.
 Claim limits, all from the envelope itself:
@@ -426,7 +426,7 @@ This is an LVS verdict only, not DRC (#26, next section), extraction or phase gr
 `klt drc --deck sg13g2` envelope of `dll_top.gds` (default `curated` engine;
 klt 0.8.0 via `scripts/klt.sh`): **`status: clean`**, 0 violations,
 `provenance.input.content_hash`
-`sha256:8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244`
+`sha256:d33cdfc3ede7957f5c7f75eae247ba16b9fa34fd4fd4bcc557d7f88e137baebf`
 (the committed GDS), deck content hash
 `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`.
 `klt drc --check` accepts it (run from the repo root or `layout/dll_top/`),
