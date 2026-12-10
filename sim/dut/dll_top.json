@@ -9,7 +9,7 @@
   ],
   "name": "dll_top",
   "stand_in": false,
-  "note": "the item-1 netlist `design/netlist/dll_top.spice` behind its bench wrapper `sim/dut/dll_top_bench.spice`; `VBP` comes from an ideal source at VDD - VCTRL because no cell of the design generates it (design/NOTES.md)",
+  "note": "the item-1 netlist `design/netlist/dll_top.spice` behind its bench wrapper `sim/dut/dll_top_bench.spice`; `VBP` is generated inside `dll_top` by `vbp_gen` (decision 0021), so the wrapper drives no bias source",
   "netlist": [
     "../../design/netlist/dll_top.spice",
     "dll_top_bench.spice"

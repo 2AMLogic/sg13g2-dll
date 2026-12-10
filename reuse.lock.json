@@ -78,6 +78,13 @@
       ],
       "decision": "not adopted; klt sim provides monte_carlo, --resume and the batch backend natively",
       "record": "spec/decisions/0003-sim-harness-reuse.md"
+    },
+    {
+      "from": "2AMLogic/sg13g2-pll",
+      "commit": "83e59fe81db0b09dbefcff35a55965bea0c2a76f",
+      "paths": ["design/vco_bias.sch", "design/vco_bias.sym"],
+      "decision": "declined: sg13_hv_* beta-multiplier V-I converter with a band select, whose VBP/VBN relation is not VBP = VDD - VCTRL; the cell is vbp_gen, a buffer and an inverting amplifier on sg13_lv_*",
+      "record": "spec/decisions/0021-delay-line-pmos-head-bias.md"
     }
   ]
 }

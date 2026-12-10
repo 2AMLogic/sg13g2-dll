@@ -1,0 +1,35 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-8db00b656913/inputs/cornerMOSlv.lib mos_tt
+.lib /var/tmp/eda-job-klt-sim-8db00b656913/inputs/cornerRES.lib res_typ
+.lib /var/tmp/eda-job-klt-sim-8db00b656913/inputs/cornerCAP.lib cap_typ
+.include /var/tmp/eda-job-klt-sim-8db00b656913/inputs/netlist.cir
+.temp 27
+.meas dc e_max max v(err) from=0.495 to=0.905
+.meas dc e_min min v(err) from=0.495 to=0.905
+.meas dc vbp_0 find v(vbp) at=0.50
+.meas dc vbp_1 find v(vbp) at=0.54
+.meas dc vbp_2 find v(vbp) at=0.58
+.meas dc vbp_3 find v(vbp) at=0.62
+.meas dc vbp_4 find v(vbp) at=0.66
+.meas dc vbp_5 find v(vbp) at=0.70
+.meas dc vbp_6 find v(vbp) at=0.74
+.meas dc vbp_7 find v(vbp) at=0.78
+.meas dc vbp_8 find v(vbp) at=0.82
+.meas dc vbp_9 find v(vbp) at=0.86
+.meas dc vbp_10 find v(vbp) at=0.90
+.meas dc vbp_o094 find v(vbp) at=0.94
+.meas dc vbp_o098 find v(vbp) at=0.98
+.meas dc ic_max max i(Vc) from=0.495 to=0.905
+.meas dc ic_min min i(Vc) from=0.495 to=0.905
+.meas dc ivdd_mid find i(Vdd) at=0.7
+.control
+pre_osdi /var/tmp/eda-job-klt-sim-8db00b656913/inputs/psp103.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-8db00b656913/inputs/psp103_nqs.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-8db00b656913/inputs/r3_cmc.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-8db00b656913/inputs/mosvar.osdi
+save all
+alter Vdd=1.2
+dc Vc 0.5 0.98 0.01
+quit
+.endc
+.end

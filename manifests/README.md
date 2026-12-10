@@ -1,7 +1,7 @@
 # Block manifest and tier-verdict record
 
 - `sg13g2-dll.json` — block manifest (`kind: analog`). The evidence map cites
-  items 1 and 10; every other T1 row is `no_evidence`. Evidence PRs add
+  items 1, 2, 3 (the `dll_top` DRC envelope, `layout/dll_top/drc_report.json`), 4 (the `dll_top` LVS envelope, `layout/dll_top/lvs_report.json`), 10 and 11; every other T1 row is `no_evidence`. Evidence PRs add
   citations here and regenerate the record in the same diff.
 - `sg13g2-dll.signoff.json` — verdict of record, output of
   `klt signoff --manifest manifests/sg13g2-dll.json --format json`.
@@ -20,7 +20,11 @@
   `klt signoff --attest 1` envelope, cited under `evidence."1"` the same way.
   `design/tools/item1_inventory.py` generates it from `design/` and the `BLOCKS`
   rows of `design/netlist.sh` and `check-signoff.sh --write` rewrites it, so
-  never edit the JSON: add the cell or the row, then run `--write`.
+  never edit the JSON: add the cell or the row, then run `--write`. The same
+  run sets `evidence."1".content_hash` to the hash of the inventory it just
+  wrote (`scripts/pin_evidence.py`), so that pin is derived as well: never
+  edit it by hand, and a design change that moves the inventory moves the pin
+  with it.
 
 The pin covers the records in this directory and nothing else.
 `scripts/check-signoff.sh` is the only caller of `scripts/klt.sh`, which runs

@@ -33,12 +33,14 @@ import subprocess
 
 import klayout.db as kdb
 
-from matched import check_mirror_pair, mirror_transform  # noqa: E402  (same dir on sys.path)
+from matched import check_mirror_pair, check_regular_array, mirror_transform  # noqa: E402
+# (matched.py is in this directory, which the generators put on sys.path)
 
 DBU = 0.001  # um per dbu -- klt gen output and our writes use 1 nm
 
 # --- curated sg13g2 deck layers --------------------------------------------
 ACTIV = (1, 0)
+GATPOLY = (5, 0)
 NWELL = (31, 0)
 CONT = (6, 0)
 NSD = (7, 0)      # n+ implant: well tie inside NWell
@@ -134,6 +136,83 @@ class Part:
         return (c - PAD_W / 2, c + PAD_W / 2)
 
 
+MOS_FLOOR = 0.42   # klt 0.8.0 `gen mos_array` w_um floor: contact 0.16 + 2 x
+                   # 0.13 enclosure margin, a generator-side limit (klayout-
+                   # tools#1574 / #4851), not the deck's (Act.a 0.15, Cnt.c
+                   # 0.07)
+
+
+class NarrowPart(Part):
+    """One unit MOS narrower than `klt gen mos_array` draws (the tap
+    buffer's 0.25 um nfet, issue #365), drawn by hand in the generator's own
+    unit frame so a Leaf routes it like any other unit.
+
+    Same Activ strip, gate with its tab and 0.42 landing pads, 0.16 contacts
+    and S/D Metal1 pads at the same x as a mos_array unit; only the S/D
+    diffusion and pads widen to 0.32 um, hanging below the channel's top
+    line (the "dog-bone" recipe klayout-tools documents for this case,
+    examples/dogbone-terminal), so each contact keeps a 0.08 Activ enclosure
+    (deck Cnt.c 0.07), the gate's landing pad keeps the generator's 0.10
+    clearance above them (deck Gat.d 0.07) and 0.11 of unwidened shoulder
+    separates each head from the gate. The channel under the gate stays `w`
+    wide: that is the W klt lvs reads."""
+
+    HEAD_ENC = 0.08
+
+    def __init__(self, name, flavor, w, l, cell_dir):
+        if w >= MOS_FLOOR:
+            raise ValueError(f"{name}: w={w} is within klt gen mos_array's range")
+        self.name, self.flavor, self.w, self.l = name, flavor, w, l
+        parts = os.path.join(cell_dir, "parts")
+        os.makedirs(parts, exist_ok=True)
+        self.gds = os.path.join(parts, name + ".gds")
+        # x as the generator's unit for this l: S at [0, 0.42], D at
+        # [0.42 + l + pad, 0.84 + l + pad] (its 0.12 S/D padding for a gate
+        # below 0.28), the gate and its landing pad centred on the Activ.
+        pad = 0.12 if l < 0.28 else 0.0
+        x1 = 0.84 + l + pad
+        gx = x1 / 2
+        c = 0.08                      # half contact
+        hy0, cy = w - 2 * (c + self.HEAD_ENC), w - (c + self.HEAD_ENC)
+        sx1 = PAD_W / 2 + c + self.HEAD_ENC
+        dx0 = x1 - PAD_W / 2 - c - self.HEAD_ENC
+        ly = kdb.Layout()
+        ly.dbu = DBU
+        cell = ly.create_cell(name)
+
+        def box(layer, x0, y0, x1_, y1_):
+            cell.shapes(ly.layer(*layer)).insert(
+                kdb.Box(U(x0), U(y0), U(x1_), U(y1_)))
+
+        box(ACTIV, 0.0, 0.0, x1, w)
+        box(ACTIV, 0.0, hy0, sx1, w)
+        box(ACTIV, dx0, hy0, x1, w)
+        box(GATPOLY, gx - l / 2, 0.0, gx + l / 2, w + 0.10)
+        box(GATPOLY, gx - PAD_W / 2, w + 0.10, gx + PAD_W / 2, w + 0.92)
+        box(M1, 0.0, hy0, PAD_W, w)
+        box(M1, x1 - PAD_W, hy0, x1, w)
+        box(M1, gx - PAD_W / 2, w + 0.50, gx + PAD_W / 2, w + 0.92)
+        for cx, cyy in ((PAD_W / 2, cy), (x1 - PAD_W / 2, cy), (gx, w + 0.71)):
+            box(CONT, cx - c, cyy - c, cx + c, cyy + c)
+        if flavor == "pfet":
+            box(NWELL, -0.15, -0.15, x1 + 0.15, w + 0.92 + 0.15)
+        opts = kdb.SaveLayoutOptions()
+        opts.gds2_write_timestamps = False
+        ly.write(self.gds, opts)
+        self.bbox = {"x0": 0.0, "y0": hy0, "x1": x1, "y1": w + 0.92}
+        self.ports = {
+            "U0_S": {"name": "U0_S", "x_um": PAD_W / 2, "y_um": cy},
+            "U0_D": {"name": "U0_D", "x_um": x1 - PAD_W / 2, "y_um": cy},
+            "U0_G": {"name": "U0_G", "x_um": gx, "y_um": w + 0.71}}
+        with open(os.path.join(parts, name + ".json"), "w") as fh:
+            json.dump({"cell_name": name,
+                       "generator": "hand-drawn dog-bone unit (below the"
+                       " klt gen mos_array w_um floor, MOS_FLOOR)",
+                       "flavor": flavor, "w_um": w, "l_um": l,
+                       "bbox_um": self.bbox,
+                       "ports": list(self.ports.values())}, fh, indent=1, sort_keys=True)
+
+
 class _Placed:
     """A Part at a global origin; pads translated to the cell frame.
 
@@ -213,6 +292,22 @@ class Cell:
             trans = kdb.Trans(kdb.Trans.R0, U(ox), U(oy))
         self.top.insert(kdb.CellInstArray(cell.cell_index(), trans))
         return _Placed(part, ox, oy, flip)
+
+    def check_mirror_pair(self, inst_a, inst_b, axis_x):
+        """The matched-pair rule over a hand-planned pair of
+        `kdb.CellInstArray`s: the same child cell with mirrored transforms
+        (`matched.check_mirror_pair`), and every layer's drawn shapes inside
+        a's bbox equal those inside b's bbox after mirroring about axis_x
+        (`check_mirrored_windows`)."""
+        def placed(i):
+            t = i.trans
+            return (self.ly.cell(i.cell_index).name,
+                    (t.is_mirror(), t.disp.x, t.disp.y))
+        check_mirror_pair(placed(inst_a), placed(inst_b), axis_x)
+        check_mirrored_windows(
+            self.ly, self.top, inst_a.bbox(self.ly), inst_b.bbox(self.ly),
+            axis_x, f"{self.name}: {{layer}} differs between the two mirrored "
+            f"instances of {self.ly.cell(inst_a.cell_index).name}")
 
     def _draw_psd(self, cell, src, stop):
         """Draw the p+ select (pSD) over a pfet block's Activ.
@@ -335,7 +430,9 @@ class Cell:
         """n+ well tie for one placed pfet block: extend the block's NWell
         past its lower corner, put an nSD island inside the extension,
         drop to the Metal2 track. The extension overlaps the block's own
-        well (one merged net), so the pfet bodies resolve to `net`."""
+        well (one merged net), so the pfet bodies resolve to `net`. The
+        track normally lies under the block; one over it (a Block's VDD
+        rail) is reached by rising from the island instead."""
         bb = placed.bbox()
         ab = placed.activ_bottom()
         if side == "right":
@@ -352,7 +449,10 @@ class Cell:
         self.rect(CONT, ix0 + c, iy0 + c, ix1 - c, iy1 - c)
         self.rect(M1, ix0 - 0.2, iy0 + 0.1, ix1 + 0.2, iy1 - 0.1)
         xc = (ix0 + ix1) / 2
-        self._m1(net, xc - W1 / 2, y_track - 0.15, xc + W1 / 2, iy0 + 0.2)
+        if y_track < iy0:
+            self._m1(net, xc - W1 / 2, y_track - 0.15, xc + W1 / 2, iy0 + 0.2)
+        else:
+            self._m1(net, xc - W1 / 2, iy0 + 0.2, xc + W1 / 2, y_track + 0.15)
         self.via(net, xc, y_track)
 
     # -- self-check + output ----------------------------------------------------
@@ -407,6 +507,7 @@ BLOCK_GAP = 1.50       # activ-to-activ gap between a row's blocks: keeps the
 MARGIN = 2.50          # leaf edge to its first shape: the parent's access
                        # columns, then the leaf's own rail-link columns
 ACCESS_X = (0.35, 0.95)  # access-column offsets from either leaf edge
+SPARE_X = 1.55           # fifth column, from the edge a mirrored leaf takes from
 LINK_X = 0.50           # first rail-link column, left of the first activ's
                        # S pad edge (0.35 clear of it); VDD link, then VSS
 LINK_PITCH = 0.50
@@ -432,7 +533,9 @@ class Leaf(Cell):
     net's track, with a single Via1 where they meet. Sources leave on the
     side away from the gate tab (nfet down, pfet up), W1 wide from the pad
     centre; a drain leaving on the tab side runs beside the 0.42 gate pad
-    with a foot over its own pad; series-stack nodes join below the row.
+    with a foot over its own pad, and so does a source whose net is on the
+    tab side (the delay cell's starved pfets, issue #365), on the left of
+    the tab; series-stack nodes join below the row.
     Nets are placed in the channel so that an nfet-side stub and a
     pfet-side stub of different nets in one column never overlap: the
     pfet-side net's track is above the nfet-side net's. Everything else
@@ -454,15 +557,20 @@ class Leaf(Cell):
     # -- plan ------------------------------------------------------------------
     def mos(self, flavor, w, l, cols=1):
         """One mos_array block of `cols` identical units (no dummies: a logic
-        leaf has no in-cell match). Identical requests share one `klt gen`."""
+        leaf has no in-cell match). Identical requests share one `klt gen`.
+        A single unit below the generator's width floor is the hand-drawn
+        `NarrowPart`."""
         key = (flavor, w, l, cols)
         if key not in self._parts:
             name = "%s_%s%g_%g_x%d" % (self.name, flavor[0], w, l, cols)
-            self._parts[key] = Part(
-                name, "mos_array",
-                {"rows": 1, "cols": cols, "dummy": 0, "flavor": flavor,
-                 "w_um": w, "l_um": l, "topology": "array",
-                 "gate_contact": True}, self.here)
+            if cols == 1 and w < MOS_FLOOR:
+                self._parts[key] = NarrowPart(name, flavor, w, l, self.here)
+            else:
+                self._parts[key] = Part(
+                    name, "mos_array",
+                    {"rows": 1, "cols": cols, "dummy": 0, "flavor": flavor,
+                     "w_um": w, "l_um": l, "topology": "array",
+                     "gate_contact": True}, self.here)
         return self._parts[key]
 
     def add(self, part, x, units):
@@ -480,18 +588,25 @@ class Leaf(Cell):
 
     @staticmethod
     def _narrow_x(pl, i, term):
-        """Drain stub toward the gate tab: a foot over the pad and a run
-        beside the tab. The gate *pad* is 0.42 wide, so the run clears the pad
-        edge by 0.185 (deck metal1.space.1 0.18); its right edge is shared
-        with the foot so the join is the run's full width, never a neck."""
-        if term != "d":
-            raise NotImplementedError(
-                f"{pl.part.name}[{i}]: only a drain may leave on the gate-tab"
-                " side (sources leave on the other side, stack nodes go down)")
-        g1 = pl.pad(i, "g")[1]
-        d0 = pl.pad(i, "d")[0]
-        ux0, ux1 = g1 + 0.185, g1 + 0.185 + W1
-        return d0, ux1, ux0, ux1
+        """A stub toward the gate tab: a foot over the pad and a run beside
+        the tab. The gate *pad* is 0.42 wide, so the run clears the pad edge
+        by 0.185 (deck metal1.space.1 0.18); its inner edge is shared with
+        the foot so the join is the run's full width, never a neck. A drain
+        runs on the right of the tab, a source on the left (the delay cell's
+        starved pfets leave both S/D toward the channel, issue #365); the
+        returned tuple is (foot_x0, foot_x1, run_x0, run_x1)."""
+        g0, g1 = pl.pad(i, "g")
+        if term == "d":
+            d0 = pl.pad(i, "d")[0]
+            ux0, ux1 = g1 + 0.185, g1 + 0.185 + W1
+            return d0, ux1, ux0, ux1
+        if term == "s":
+            s1 = pl.pad(i, "s")[1]
+            ux0, ux1 = g0 - 0.185 - W1, g0 - 0.185
+            return ux0, s1, ux0, ux1
+        raise NotImplementedError(
+            f"{pl.part.name}[{i}]: only an S/D terminal may leave on the"
+            " gate-tab side (gates take the tab itself)")
 
     def _stub_x(self, part, x, i, term):
         if term == "g":
@@ -808,6 +923,7 @@ class LeafInfo:
         m2 = kdb.Region(top.begin_shapes_rec(ly.layer(*M2)))
         bb = m2.bbox()
         self.x0, self.x1 = bb.left * DBU, bb.right * DBU
+        self.y0, self.y1 = bb.bottom * DBU, bb.top * DBU
         self.pins = {}
         for s in top.begin_shapes_rec(ly.layer(*M2_TEXT)).each():
             if not s.shape().is_text():
@@ -835,12 +951,18 @@ def leaf_info(gds):
 
 
 class Inst:
-    """One placed leaf: its child cell, transform and derived geometry."""
+    """One placed leaf: its child cell, transform and derived geometry.
 
-    def __init__(self, name, info, trans, cell_index):
+    `risers` (pin -> x in the child frame) marks a flat cell whose pins are
+    reached through explicit Metal1-free columns instead of the leaf access
+    columns (Block.child); it takes no automatic VSS drop."""
+
+    def __init__(self, name, info, trans, cell_index, risers=None):
         self.name, self.info, self.trans = name, info, trans
         self.cell_index = cell_index
         self.mirror, self.dx, self.dy = trans
+        self.risers = risers
+        self.spare_used = False
 
     @property
     def x0(self):   # the leaf bounds' left edge, block frame
@@ -855,11 +977,52 @@ class Inst:
     def pin_y(self, pin):
         return self.dy * DBU + self.info.pins[pin]
 
+    def block_x(self, x):
+        """Child-frame x in the block frame."""
+        return (self.dx - U(x)) * DBU if self.mirror else (self.dx + U(x)) * DBU
+
+    def region(self, layer):
+        """The child's shapes on `layer`, in the block frame (not merged)."""
+        reg = kdb.Region()
+        for s in self.info.shapes.get(layer, ()):
+            reg.insert(s.polygon)
+        return reg.transformed(
+            kdb.Trans(kdb.Trans.M90 if self.mirror else kdb.Trans.R0, self.dx, self.dy))
+
     def columns(self):
         """Pin-access columns: ACCESS_X in from either edge, Metal1-free over
         the leaf's whole height (see Leaf)."""
         x0, x1 = self.x0, self.x1
         return [x0 + ACCESS_X[0], x0 + ACCESS_X[1], x1 - ACCESS_X[1], x1 - ACCESS_X[0]]
+
+    def take_column(self, free, pin):
+        """The x of the Metal1 stub reaching `pin`: its riser column, else
+        the next free access column of `free` (a mirrored leaf takes its
+        columns from the right)."""
+        if self.risers is not None:
+            return self.block_x(self.risers[pin])
+        if not free:
+            return self.spare_column()
+        return free.pop(-1 if self.mirror else 0)
+
+    def spare_column(self):
+        """A fifth access column, SPARE_X in from the edge a mirrored leaf
+        takes its columns from (the side the four ACCESS_X columns leave
+        free of stubs), for a leaf with five connected terminals (the lock
+        detector's last counter stage, issue #378). It is taken once, and
+        only after the four ACCESS_X columns; asserted Metal1-free over the
+        leaf's whole height like them."""
+        if self.spare_used:
+            raise AssertionError(f"{self.name} ran out of access columns")
+        self.spare_used = True
+        x = self.x1 - SPARE_X if self.mirror else self.x0 + SPARE_X
+        band = kdb.Box(U(x - W1 / 2 - CLEAR_M1), U(self.dy * DBU + self.info.y0),
+                       U(x + W1 / 2 + CLEAR_M1), U(self.dy * DBU + self.info.y1))
+        if not self.region(M1).interacting(kdb.Region(band)).is_empty():
+            raise AssertionError(
+                f"{self.name}: spare access column x={x:.3f} is not free of "
+                f"the leaf's Metal1")
+        return x
 
     def feol_box(self):
         b = self.info.feol
@@ -887,6 +1050,14 @@ class Block(Cell):
 
     klt lvs extracts a layout flat, so the result is compared against the
     flattened schematic netlist (`options.flatten_reference`).
+
+    A flat cell that is not a standard-cell leaf (`rail_cmp` in the
+    supervisor) is placed with an explicit `dy` and `risers`: it sits clear
+    of the row's rails, and each of its connected pins rises from its own
+    track through a Metal1-free column of the cell to the block's track.
+    Such a cell takes no access columns and no automatic VSS drop (its rails
+    are joined by drops the block's generator draws), and does not count
+    towards the VSS rail's place, which stays under the lowest leaf.
     """
 
     def __init__(self, name, pins, here):
@@ -894,16 +1065,22 @@ class Block(Cell):
         self.pins = list(pins)
         self.here = here
         self.y_vdd = 0.0
+        self.y_vss = None    # the VSS rail y, fixed by build()
         self.insts = []       # Inst, in placement order
         self.nets = {}        # net -> [(Inst, pin)]
-        self.pairs = []       # (net_a, net_b): two nets drawn on one track
+        self.ties = []        # (rail, Inst, pin): a pin tied to VDD/VSS (#378)
+        self.groups = []      # (net, ...): nets drawn on one track
         self.trees = {}       # net -> (axis_x, source Inst)
+        self.reach = {}       # net -> [x]: track ends past the leaf pins
         self.bounds = None
 
-    def child(self, gds, cell_name, inst_name, x, mirror=False):
+    def child(self, gds, cell_name, inst_name, x, mirror=False, dy=None, risers=None):
         """Place the leaf stream `gds` as child cell `cell_name` (one cell
         per stream, so two instances are the same geometry) with the leaf
-        bounds' left edge at x; `mirror` flips it about a vertical axis."""
+        bounds' left edge at x; `mirror` flips it about a vertical axis.
+        `dy` is an explicit y translation (um) instead of the VDD-aligned
+        one; `risers` maps each connected pin to the x (child frame) of its
+        Metal1-free column (see Inst)."""
         info = leaf_info(gds)
         cell = self._part_cells.get(cell_name)
         if cell is None:
@@ -913,18 +1090,40 @@ class Block(Cell):
                 for s in shapes:
                     cell.shapes(tli).insert(s)
             self._part_cells[cell_name] = cell
-        dy = U(self.y_vdd - info.pins["VDD"])
+        dy = U(self.y_vdd - info.pins["VDD"]) if dy is None else U(dy)
         if mirror:
             # mirrored bounds are [dx - x1c, dx - x0c]: left edge x needs dx = x + x1c
             trans = (True, U(x + info.x1), dy)
         else:
             trans = (False, U(x - info.x0), dy)
-        inst = Inst(inst_name, info, trans, cell.cell_index())
+        inst = Inst(inst_name, info, trans, cell.cell_index(), risers)
         self.top.insert(kdb.CellInstArray(
             cell.cell_index(),
             kdb.Trans(kdb.Trans.M90 if mirror else kdb.Trans.R0, trans[1], trans[2])))
         self.insts.append(inst)
+        for pin in risers or ():
+            self.check_column(inst, risers[pin], info.pins[pin] - 0.15, info.y1 + 0.2)
+            xb, yb = inst.block_x(risers[pin]), inst.pin_y(pin)
+            track = inst.region(M2).covering(kdb.Box(
+                U(xb - VIA / 2), U(yb - VIA / 2), U(xb + VIA / 2), U(yb + VIA / 2)))
+            if track.is_empty():
+                raise AssertionError(
+                    f"{self.name}: {inst_name} riser for {pin} at x={risers[pin]} "
+                    f"is not on the pin's Metal2 track")
         return inst
+
+    def check_column(self, inst, x, y0, y1):
+        """Assert a Metal1 riser at x (child frame) over y0..y1 (child frame)
+        clears the child's own Metal1 by CLEAR_M1 either side."""
+        # inst.region() is in the block frame: translate the child-frame band.
+        xb = inst.block_x(x)
+        yb0, yb1 = inst.dy * DBU + y0, inst.dy * DBU + y1
+        band = kdb.Box(U(xb - W1 / 2 - CLEAR_M1), U(yb0),
+                       U(xb + W1 / 2 + CLEAR_M1), U(yb1))
+        if not inst.region(M1).interacting(kdb.Region(band)).is_empty():
+            raise AssertionError(
+                f"{self.name}: {inst.name} riser column x={x:.3f} is not free of "
+                f"the cell's Metal1 over y [{y0:.3f}, {y1:.3f}]")
 
     def mirror_child(self, inst, axis_x, inst_name):
         """The mirror image of placed leaf `inst` about x = axis_x: the same
@@ -939,13 +1138,27 @@ class Block(Cell):
     def connect(self, net, *pins):
         """Join (Inst, pin) terminals to `net`."""
         for inst, pin in pins:
-            self.nets.setdefault(net, []).append((inst, pin))
+            if net in RAILS:   # a supply tie: a stub to the rail, no track
+                self.ties.append((net, inst, pin))
+            else:
+                self.nets.setdefault(net, []).append((inst, pin))
         return net
 
-    def share_track(self, net_a, net_b):
-        """Draw two nets on ONE Metal2 track (disjoint x ranges), so the
-        stubs of a matched pair have equal height as well as equal span."""
-        self.pairs.append((net_a, net_b))
+    def track_reach(self, net, *xs):
+        """Points x the net's track must also reach: a device drawn in the
+        block itself (not a leaf pin) whose stub rises to the track there."""
+        if net not in self.nets:
+            raise ValueError(f"{self.name}: reach on {net}, which has no pin")
+        self.reach.setdefault(net, []).extend(xs)
+
+    def share_track(self, *nets):
+        """Draw the nets on ONE Metal2 track (disjoint x ranges), so the
+        stubs of a matched pair have equal height as well as equal span
+        (the PFD), or every tap of a regular array is wired alike (the delay
+        line's stage-to-stage nets)."""
+        if len(nets) < 2:
+            raise ValueError(f"{self.name}: share_track needs two nets or more")
+        self.groups.append(tuple(nets))
 
     def tree(self, net, axis_x, source):
         """Route `net` as a symmetric tree: the pins of Inst `source` on a
@@ -960,20 +1173,24 @@ class Block(Cell):
             return
         x0 = min(i.x0 for i in self.insts) - LABEL_MARGIN
         x1 = max(i.x1 for i in self.insts) + LABEL_MARGIN
-        y_vss = min(i.pin_y("VSS") for i in self.insts) - TRACK_PITCH
+        y_vss = min(i.pin_y("VSS") for i in self.insts if i.risers is None) - TRACK_PITCH
+        self.y_vss = y_vss
         signal = list(self.nets)
 
-        # Track slots: one per net, except a shared pair (one slot) and a
-        # tree (a trunk slot then a branch slot).
+        # Track slots: one per net, except a shared group (one slot) and a
+        # tree (a trunk slot then a branch slot). A group's slot is taken by
+        # whichever member is met first, and goes to every other member.
         slot = {}
         n_slots = 0
         for net in signal:
             if net in slot:
                 continue
             slot[net] = n_slots
-            for a, b in self.pairs:
-                if net == a and b in self.nets:
-                    slot[b] = n_slots
+            for group in self.groups:
+                if net in group:
+                    for other in group:
+                        if other != net and other in self.nets and other not in slot:
+                            slot[other] = n_slots
             n_slots += 2 if net in self.trees else 1
 
         def slot_y(k):
@@ -982,27 +1199,32 @@ class Block(Cell):
         # One access column per stub per leaf, taken in column order; a
         # mirrored leaf takes them from its right, so a mirrored pair's
         # stubs are mirror images of each other.
-        columns = {id(i): i.columns() for i in self.insts}
+        free = {id(i): i.columns() for i in self.insts}
         stubs = []   # (net, inst, pin, x, y_track)
         for net in signal:
             for inst, pin in self.nets[net]:
                 if pin not in inst.info.pins:
                     raise ValueError(f"{inst.name} has no pin {pin}")
-                if not columns[id(inst)]:
-                    raise AssertionError(
-                        f"{self.name}: {inst.name} ran out of access columns")
-                col = columns[id(inst)].pop(-1 if inst.mirror else 0)
                 k = slot[net]
                 if net in self.trees and inst is not self.trees[net][1]:
                     k += 1
-                stubs.append((net, inst, pin, col, slot_y(k)))
+                stubs.append((net, inst, pin, inst.take_column(free[id(inst)], pin),
+                              slot_y(k)))
 
         # Metal2 segments, one per (net, track): the span of its stubs (plus
         # the tree axis). m2 adds 0.3 past both declared ends.
+        # Supply ties: a pin stub straight to the block rail (no track).
+        ties = [(net, inst, pin, inst.take_column(free[id(inst)], pin),
+                 self.y_vdd if net == "VDD" else y_vss)
+                for net, inst, pin in self.ties]
         segs = {}   # (net, y) -> [x_lo, x_hi]
         for net, inst, pin, x, y in stubs:
             lo, hi = segs.setdefault((net, y), [x, x])
             segs[(net, y)] = [min(lo, x), max(hi, x)]
+        for net, xs in self.reach.items():
+            y = slot_y(slot[net])
+            lo, hi = segs.setdefault((net, y), [min(xs), max(xs)])
+            segs[(net, y)] = [min(lo, min(xs)), max(hi, max(xs))]
         for net, (axis_x, _src) in self.trees.items():
             for (n, y), r in segs.items():
                 if n == net:
@@ -1027,12 +1249,17 @@ class Block(Cell):
             self._m1(net, axis_x - W1 / 2, ys[0] - 0.15, axis_x + W1 / 2, ys[-1] + 0.15)
             for y in ys:
                 self.via(net, axis_x, y)
-        for net, inst, pin, x, y_track in stubs:
+        for net, inst, pin, x, y_track in stubs + ties:
             y_pin = inst.pin_y(pin)
-            self._m1(net, x - W1 / 2, y_pin - 0.15, x + W1 / 2, y_track + 0.15)
+            # The track is above the pin for a signal stub and a VDD tie, below
+            # it for a VSS tie: extend 0.15 um past both ends either way.
+            lo, hi = min(y_pin, y_track) - 0.15, max(y_pin, y_track) + 0.15
+            self._m1(net, x - W1 / 2, lo, x + W1 / 2, hi)
             self.via(net, x, y_pin)
             self.via(net, x, y_track)
         for inst in self.insts:
+            if inst.risers is not None:
+                continue   # a riser cell joins the rails by its own drops
             x, y_pin = inst.columns()[-1 if inst.mirror else 0], inst.pin_y("VSS")
             self._m1("VSS", x - W1 / 2, y_vss - 0.15, x + W1 / 2, y_pin + 0.15)
             self.via("VSS", x, y_pin)
@@ -1064,23 +1291,75 @@ class Block(Cell):
         check_mirror_pair((inst_a.cell_index, inst_a.trans),
                           (inst_b.cell_index, inst_b.trans), axis_x)
         ba, bb = inst_a.feol_box(), inst_b.feol_box()
-        mirror = kdb.Trans(kdb.Trans.M90, U(2 * axis_x), 0)
+        check_mirrored_windows(
+            self.ly, self.top,
+            kdb.Box(U(ba[0]), U(ba[1]), U(ba[2]), U(ba[3])),
+            kdb.Box(U(bb[0]), U(bb[1]), U(bb[2]), U(bb[3])), axis_x,
+            f"{self.name}: {{layer}} differs between {inst_a.name} and "
+            f"{inst_b.name} after mirroring", interacting=True)
 
-        def inside(box):
-            return kdb.Region(kdb.Box(U(box[0]), U(box[1]), U(box[2]), U(box[3])))
-
-        for li in self.ly.layer_indexes():
-            info = self.ly.get_info(li)
-            if (info.layer, info.datatype) == M2_TEXT:
-                continue
-            reg = kdb.Region(self.top.begin_shapes_rec(li))
-            ra = reg.interacting(inside(ba))
-            rb = reg.interacting(inside(bb))
-            if not (ra.transformed(mirror) ^ rb).is_empty():
-                raise AssertionError(
-                    f"{self.name}: layer {info.layer}/{info.datatype} differs "
-                    f"between {inst_a.name} and {inst_b.name} after mirroring")
+    def check_regular_array(self, insts, pitch, box):
+        """The regular-array rule (issue #365) over the placed leaves AND the
+        drawn stream: `insts` are one cell at one orientation, each `pitch`
+        um right of the one before (`matched.check_regular_array`), and every
+        layer's shapes in one member's window equal the first member's once
+        carried back by its offset (`check_translated_windows`). The window
+        starts box[0] right of the member's left bound, is one pitch wide and
+        spans y box[1]..box[2], so it holds the member and its own wiring
+        and cuts only what runs on to the next member."""
+        check_regular_array([(i.cell_index, i.trans) for i in insts], pitch)
+        windows = [kdb.Box(U(i.x0 + box[0]), U(box[1]),
+                           U(i.x0 + box[0] + pitch), U(box[2])) for i in insts]
+        check_translated_windows(self.ly, self.top, windows)
 
     def write(self, path):
         self.build()
         super().write(path)
+
+
+def check_mirrored_windows(ly, top, win_a, win_b, axis_x, message,
+                           interacting=False):
+    """Every layer's shapes in win_a equal those in win_b after mirroring
+    about x = axis_x um (the drawn-stream half of the matched-pair rule,
+    shared by Block.check_mirror_pair and Cell.check_mirror_pair). With
+    `interacting`, a window selects whole shapes that touch it; otherwise it
+    clips. M2_TEXT is skipped. `message` is formatted with layer="L/D" and
+    raised as AssertionError on the first differing layer."""
+    mirror = kdb.Trans(kdb.Trans.M90, U(2 * axis_x), 0)
+    for li in ly.layer_indexes():
+        info = ly.get_info(li)
+        if (info.layer, info.datatype) == M2_TEXT:
+            continue
+        reg = kdb.Region(top.begin_shapes_rec(li))
+        if interacting:
+            ra = reg.interacting(kdb.Region(win_a))
+            rb = reg.interacting(kdb.Region(win_b))
+        else:
+            ra = reg & kdb.Region(win_a)
+            rb = reg & kdb.Region(win_b)
+        if not (ra.transformed(mirror) ^ rb).is_empty():
+            raise AssertionError(message.format(
+                layer=f"layer {info.layer}/{info.datatype}"))
+
+
+def check_translated_windows(ly, top, windows):
+    """Every layer's shapes inside windows[k] equal those inside windows[0]
+    after translation by the windows' offset (the drawn-stream half of the
+    regular-array rule). Pin labels are not compared: a regular array's
+    members carry different net names. Raises AssertionError naming the
+    layer and the first member that differs."""
+    ref = windows[0]
+    for li in ly.layer_indexes():
+        info = ly.get_info(li)
+        if (info.layer, info.datatype) == M2_TEXT:
+            continue
+        reg = kdb.Region(top.begin_shapes_rec(li))
+        want = reg & kdb.Region(ref)
+        for k, w in enumerate(windows[1:], 1):
+            got = (reg & kdb.Region(w)).transformed(
+                kdb.Trans(kdb.Trans.R0, ref.left - w.left, ref.bottom - w.bottom))
+            if not (got ^ want).is_empty():
+                raise AssertionError(
+                    f"layer {info.layer}/{info.datatype} in window {k} is not"
+                    f" window 0 moved by ({(w.left - ref.left) * ly.dbu:.3f},"
+                    f" {(w.bottom - ref.bottom) * ly.dbu:.3f}) um")

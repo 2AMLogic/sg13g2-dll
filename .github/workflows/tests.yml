@@ -29,5 +29,23 @@ jobs:
         run: python3 -I -m unittest discover -s sim/pfd-fit/tests
       - name: Design-generator unit tests
         run: python3 -I -m unittest discover -s design/tools/tests
+      - name: Signoff-script unit tests
+        run: python3 -I -m unittest discover -s scripts/tests
+      # layout/tests needs only the klayout Python module (no PDK, .osdi or
+      # klt). Without it every drawn-geometry guard skips and the job still
+      # reports OK, so install it (pin matches layout/build.sh) and fail on any
+      # skip. A venv is needed: system pip on ubuntu-latest is PEP 668-managed.
+      - name: Install klayout for layout tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/layout-venv"
+          "$RUNNER_TEMP/layout-venv/bin/pip" install --quiet klayout==0.30.13
       - name: Layout build-script tests
-        run: python3 -I -m unittest discover -s layout/tests
+        run: |
+          # pipefail: without it the pipe to tee reports tee's status and a
+          # failing unittest run would go green (default `bash -e` shell).
+          set -o pipefail
+          "$RUNNER_TEMP/layout-venv/bin/python" -I -m unittest discover -s layout/tests 2>&1 | tee "$RUNNER_TEMP/layout-tests.log"
+          if grep -q 'skipped=' "$RUNNER_TEMP/layout-tests.log"; then
+            echo "::error::layout tests reported skips; klayout-dependent guards did not run"
+            exit 1
+          fi

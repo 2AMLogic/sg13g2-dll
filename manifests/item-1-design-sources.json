@@ -32,6 +32,8 @@
     "design/supervisor.sch",
     "design/tap_buffer.sch",
     "design/timeout_cnt.sch",
+    "design/vbp_gen.sch",
+    "design/vbp_ota.sch",
     "design/vmov_cmp.sch",
     "design/win_det.sch",
     "design/cp.sym",
@@ -62,6 +64,8 @@
     "design/supervisor.sym",
     "design/tap_buffer.sym",
     "design/timeout_cnt.sym",
+    "design/vbp_gen.sym",
+    "design/vbp_ota.sym",
     "design/vmov_cmp.sym",
     "design/win_det.sym",
     "design/tools/cells.py",
@@ -116,6 +120,19 @@
           "--check",
           "--top",
           "loop_filter"
+        ],
+        "local_only": true
+      }
+    },
+    {
+      "path": "design/netlist/vbp_gen.spice",
+      "generator": "design/netlist.sh (klt netlist --block)",
+      "check": {
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "vbp_gen"
         ],
         "local_only": true
       }

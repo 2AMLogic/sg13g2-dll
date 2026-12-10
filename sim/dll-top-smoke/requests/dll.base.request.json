@@ -3,7 +3,7 @@
     "dll_top smoke bench (issue #58): closed-loop start-up of the committed design/netlist/dll_top.spice at 1 GHz. BASE request: no corners (run.sh adds the reduced set of sim/corners.json with the resistor and capacitor sections every corner of this design needs).",
     "Carries no measurement limits. The gates are fixed in sim/dll-top-smoke/summarize.py and were written before the first recorded run; they are smoke gates, not spec numbers, and the reduced set is never a recorded spec result (spec/decisions/0001). Simulated, never measured.",
     "Stimulus timeline is in decks/dll_body.spice: EN low until 5 ns, then high to 300 ns. Every measurement is a min, max or avg over a stated window, or a REF-rise-to-tap-N-rise delay d8_c<N> at one REF edge (N counted from the first REF rise, which is at 1.05 ns), so a corner where nothing happens still produces a value.",
-    "VBP is driven at VDD - VCTRL by an ideal source in the deck: no cell of the design generates the delay line's PMOS-head bias.",
+    "The delay line's PMOS-head bias VBP is generated inside dll_top by vbp_gen (issue #356); the deck drives no bias.",
     "@OSDI_DIR@ is substituted by run.sh."
   ],
   "engine": "ngspice",

@@ -17,9 +17,10 @@ from pathlib import Path
 
 BUILD = Path(__file__).resolve().parent.parent / "build.sh"
 CELLS = ("loop_filter", "cp_bias", "cp",
-         "inv_lv", "inv2x_lv", "inv4x_lv", "nand2_lv", "nand2x_lv", "nand3_lv",
+         "inv_lv", "vmov_cmp", "inv2x_lv", "inv4x_lv", "nand2_lv", "nand2x_lv", "nand3_lv",
          "edgedet", "srlatch", "srlatch_buf", "dffr_lv", "timeout_cnt",
-         "refmask", "win_det", "pfd")
+         "refmask", "win_det", "pfd", "rail_cmp", "supervisor", "lock_detector",
+         "tap_buffer", "delay_cell", "delay_line", "vbp_gen")
 FLAT = "edgedet"   # a cell whose generator also writes lvs_reference.spice
 
 
@@ -54,9 +55,21 @@ class BuildPublish(unittest.TestCase):
             '    if [ "$(wc -l < "$KLT_STARTED.n")" = 2 ]; then\n'
             '      touch "$KLT_STARTED"; sleep "${KLT_SLEEP:-0}"; fi\n'
             '  fi\n'
-            '  printf "%s" "$DRC_OUT";; lvs) printf "%s" "$LVS_OUT";;'
+            '  case "$*" in *dll_top*) printf "%s" "${DRC_TOP_OUT:-$DRC_OUT}";;\n'
+            '    *) printf "%s" "$DRC_OUT";; esac;; lvs)\n'
+            '  case "$2" in *dll_top*) printf "%s" "${LVS_TOP_OUT:-$LVS_OUT}";;\n'
+            '    *) printf "%s" "$LVS_OUT";; esac;;'
             ' version) echo stub;; esac\nexit "${KLT_RC:-0}"\n')
         klt.chmod(0o755)
+        # The top-level assembly (issue #367) has a stream and, since issue
+        # #27, an LVS envelope; since issue #26 a DRC envelope too.
+        (r / "layout" / "dll_top").mkdir()
+        (r / "layout" / "dll_top" / "dll_top.gds").write_bytes(b"gds-dll_top")
+        for n, v in (("drc", "clean"), ("lvs", "match")):
+            top = r / "layout" / "dll_top" / f"{n}_report.json"
+            top.write_text('{"status":"%s"}' % v)
+            top.chmod(0o644)
+        (r / "layout" / "dll_top" / "lvs_request.json").write_text("{}")
         git = lambda *a: subprocess.run(
             ["git", "-C", str(r), "-c", "user.name=t", "-c", "user.email=t@t", *a],
             check=True, capture_output=True)
@@ -65,6 +78,8 @@ class BuildPublish(unittest.TestCase):
         git("commit", "-q", "-m", "init")
         self.reports = [r / "layout" / c / f"{n}_report.json"
                         for c in CELLS for n in ("drc", "lvs")]
+        self.reports += [r / "layout" / "dll_top" / f"{n}_report.json"
+                         for n in ("drc", "lvs")]
 
     def run_build(self, drc='{"status":"clean"}', lvs='{"status":"match"}', **env):
         e = dict(os.environ, KLT=str(self.tmp / "klt-stub.sh"),
@@ -94,6 +109,18 @@ class BuildPublish(unittest.TestCase):
 
     def test_lvs_status_trailing_newline_rejected(self):
         self._rejected(lvs='{"status":"match\\n"}')
+
+    def test_dll_top_lvs_must_match(self):
+        # Only the final (dll_top) lvs call differs: every cell passes, so
+        # the rejection can only come from the new top-level gate (#27).
+        self._rejected(LVS_TOP_OUT='{"status":"mismatch"}')
+        self._rejected(LVS_TOP_OUT="not json {")
+
+    def test_dll_top_drc_must_be_clean(self):
+        # Only the final (dll_top) drc call differs: every cell passes, so
+        # the rejection can only come from the top-level DRC gate (#26).
+        self._rejected(DRC_TOP_OUT='{"status":"dirty"}')
+        self._rejected(DRC_TOP_OUT="not json {")
 
     def test_wrong_verdict_and_bad_json_rejected(self):
         self._rejected(drc='{"status":"dirty"}')
@@ -168,6 +195,8 @@ class BuildPublish(unittest.TestCase):
                          ["record.md"])
         gds_sha = {c: sha(self.tmp / "layout" / c / f"{c}.gds") for c in CELLS}
         rows = [f"{c} gds={gds_sha[c]} drc=clean lvs=match" for c in CELLS]
+        rows.append("dll_top gds=%s drc=clean lvs=match"
+                    % sha(self.tmp / "layout" / "dll_top" / "dll_top.gds"))
         self.assertIn("\n".join(rows) + "\n", records[0].read_text())
 
 

@@ -568,6 +568,13 @@ class Evidence(unittest.TestCase):
                          ["c: expected 4 distinct Monte Carlo samples, got 2"])
         self.assertEqual(evidence.check_sample_coverage("c", env(group("a", "a1", "a2", "a3"), 2, 3)),
                          ["c: expected 2 distinct Monte Carlo samples, got 3"])
+        # no sample at all, rollups edited to agree: no group is short and the
+        # rollup reads 0 == 0, so the declared n is read against the empty
+        # array (issue #394); without a declared n the missing fact is
+        # check_mc_recorded's to name
+        self.assertEqual(evidence.check_sample_coverage("c", env([], 2, 0)),
+                         ["c: expected 2 distinct Monte Carlo samples, got 0"])
+        self.assertEqual(evidence.check_sample_coverage("c", env([], None, 0)), [])
 
     def test_ic_applied(self):
         ok = {"corners": [corner("a", {"vic": 0.0}, v0=0.0), corner("b", {"vic": 1.2}, v0=1.2)]}
@@ -588,6 +595,18 @@ class Evidence(unittest.TestCase):
         self.assertTrue(evidence.check_expected_count("x", {"corner_count": 3, "passed": 2}, 3))
         self.assertTrue(evidence.check_expected_count("x", ok, 1))
         self.assertEqual(evidence.tag_of("/a/b/inv_lv.envelope.json"), "inv_lv")
+
+    def test_samples_present(self):
+        """At least one sample off the `corners` array, whatever the kind: the
+        rollups and `status` are not consulted (issue #396)."""
+        gone = ["c: corners array holds no sample"]
+        self.assertEqual(evidence.check_samples_present("c", {"corners": [corner("x", None, m=1.0)]}), [])
+        self.assertEqual(evidence.check_samples_present("c", dict(mc_env({"a": 0.0}), corners=[corner("x", None, m=1.0)])), [])
+        # emptied with the rollups edited to agree; emptied with them intact
+        # (`mc_env` rolls 4/4 up over an empty array); no array at all
+        self.assertEqual(evidence.check_samples_present("c", {"corners": [], "status": "pass", "corner_count": 0, "passed": 0}), gone)
+        self.assertEqual(evidence.check_samples_present("c", mc_env({"a": 0.0})), gone)
+        self.assertEqual(evidence.check_samples_present("c", {"status": "pass"}), gone)
 
     def test_measurement_rows(self):
         env = {"corners": [dict(corner(c, None, v=v), status="pass") for c, v in (("tt", 1.5), ("ss", None))]}

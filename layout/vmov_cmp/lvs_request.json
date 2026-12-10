@@ -1,0 +1,6 @@
+{
+  "engine": "klayout",
+  "layout": { "file": "vmov_cmp.gds", "deck": "sg13g2", "top": "vmov_cmp" },
+  "reference": { "netlist": "lvs_reference.spice", "deck": "sg13g2", "form": "subckt-call", "top": "VMOV_CMP" },
+  "options": { "anchor_top_level_pins": true }
+}

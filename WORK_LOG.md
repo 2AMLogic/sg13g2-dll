@@ -6,7 +6,20 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-08
 
+- **PR #400**: feat(layout): supervisor block from its leaves, DRC clean and LVS match
+- **PR #399**: feat(layout): rail_cmp comparator layout (DRC clean, LVS match)
+- **PR #398**: chore(loom): resync installed Loom to v0.20.112
+- **PR #397**: fix(sim): fail a graded envelope whose corners array holds no sample
+- **PR #395**: fix(sim): diagnose a Monte Carlo envelope whose corners array is empty
+- **PR #393**: fix(sim): check a graded Monte Carlo envelope's samples, not only its rollups
+- **PR #391**: fix(sim): validate control envelopes before the repeat comparison
 - **PR #359**: fix(sim): grade delay-sizing MC controls via the shared repeat check
+- **Issue #379** (closed): Layout supervisor from its leaves, with the XMRST pull-up (follow-up of #366, blocked by #376)
+- **Issue #376** (closed): Layout rail_cmp: the 24-unit rppd ladder and the two rail OTAs (follow-up of #366)
+- **Issue #396** (closed): evidence.py grades PASS for a PVT / IC envelope with an empty corners array (the non-MC half of #394)
+- **Issue #394** (closed): evidence.py grades PASS for a Monte Carlo envelope with an empty corners array (the residual of #382/#392)
+- **Issue #392** (closed): evidence.py reports PASS for a graded MC envelope truncated to one sample (the #382 hole on the graded path)
+- **Issue #382** (closed): evidence.py --control reports PASS for a truncated or duplicate-ID control pair
 - **Issue #240** (closed): Use the shared repeat check for delay-sizing Monte Carlo controls
 
 ### 2026-12-07

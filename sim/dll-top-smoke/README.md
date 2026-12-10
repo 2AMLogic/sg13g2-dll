@@ -7,8 +7,7 @@ false-lock supervisor and lock detector in one loop.
 **Diagnostic bench, not a graded spec result.** It runs the reduced corner set
 (`sim/corners.json`: tt, ss, ff, each with the `res_typ` and `cap_typ` sections
 this design's resistors and MIM capacitor need), which is never a recorded
-spec result (spec/decisions/0001), from one start state, with an ideal source
-where a cell is missing. Results are simulated, never measured.
+spec result (spec/decisions/0001), from one start state. Results are simulated, never measured.
 
 ## What it runs
 
@@ -20,9 +19,10 @@ where a cell is missing. Results are simulated, never measured.
   VDD (the minimum-delay start of 0005 part 1); EN high to 300 ns. A working
   loop then releases RST, pulls VCTRL down until tap N lags REF by one period,
   and raises LOCK.
-- `VBP`, the delay line's PMOS-head bias, is driven at VDD − VCTRL by an ideal
-  source: no cell of the design generates it, and `dll_top` exposes it as a
-  port (`design/NOTES.md`).
+- `VBP`, the delay line's PMOS-head bias, is generated inside `dll_top` by
+  `vbp_gen` (issue #356, `spec/decisions/0021-delay-line-pmos-head-bias.md`);
+  the deck drives no bias. Runs before 2026-12-09 drove `VBP` at VDD − VCTRL
+  with an ideal source and are kept as recorded.
 
 ## Gates
 
@@ -77,3 +77,5 @@ A first submit from this worker's client (klt 0.10.1.dev698, job
 and requires the client's major.minor to match (exit 87), before any
 simulation. It produced no result and none is recorded; the recorded run was
 submitted from a throwaway klt 0.9.2 client.
+
+`results/20261209T234213Z/` (issue #357): the committed cell re-run unchanged as the baseline for `sim/delay-closure`. It reproduces `20261209T211914Z` (ss tap N 1.174 ns at cycle 5, 1.265 ns at cycle 297; tt 0.749 ns; ff 0.510 ns) and fails at the same stages.

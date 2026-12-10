@@ -99,6 +99,24 @@ def check_expected_count(name, env, n):
     return [f"{name}: expected {n}/{n} pass, got passed={env.get('passed')}/{env.get('corner_count')}"]
 
 
+def check_samples_present(name, env):
+    """The `corners` array holds at least one sample, whatever the envelope's kind.
+
+    Read off the array, not a declared count: an emptied envelope also zeroes
+    its own `corner_count`/`passed` and keeps `status` "pass", so no number it
+    records about itself is left to cross -- `basic_problems` reads that status
+    and each corner's diagnostics, and an empty array has no corner to carry
+    one. A Monte Carlo envelope is read against the `n` it declares
+    (`check_sample_coverage`); a corner or start-state sweep declares none, and
+    the reading cannot go by `kind()`: an `ic` envelope is recognised by
+    `ic_source` in some corner's `supply_v`, so emptied it reads "corners" and
+    `check_ic_applied` never runs (issue #396). Zero samples is not evidence.
+    """
+    if env.get("corners"):
+        return []
+    return [f"{name}: corners array holds no sample"]
+
+
 def mc_facts(env):
     """Seed, sample count, vary and scope as recorded in the envelope."""
     mc = (env.get("environment") or {}).get("monte_carlo") or {}
@@ -233,8 +251,11 @@ def check_sample_coverage(name, env):
     reads each group's corners against `n`. A group cut out entirely leaves the
     others complete, so the whole array is then read against the rollup; that
     reading is skipped when a group is already short, so one cut reports once
-    (#382). An envelope recording no `n` gets the rollup reading only --
-    `check_mc_recorded` names the missing fact.
+    (#382). An array holding no sample at all has no group to be short and,
+    with the rollups edited to agree, no rollup to be crossed, so a declared
+    `n` is read against the empty array itself (#394). An envelope recording
+    no `n` gets the rollup reading only -- `check_mc_recorded` names the
+    missing fact.
     """
     n = mc_facts(env)["n"]
     groups = {}
@@ -242,6 +263,8 @@ def check_sample_coverage(name, env):
         groups.setdefault(_pvt(c), []).append(c)
     problems = []
     if n is not None:
+        if not groups:
+            problems += check_sample_count(name, env, n)
         for corners in groups.values():
             label = f"{name} ({corners_of({'corners': corners})})" if len(groups) > 1 else name
             problems += check_sample_count(label, {"corners": corners}, n)
@@ -479,9 +502,15 @@ def main(argv=None):
         problems += basic_problems(name, env)
         if "error" in env:
             continue
+        present = check_samples_present(name, env)
         if kind(env, ic_source) == "mc":
             problems += check_mc_recorded(name, env) + check_signal_present(name, env)
-            problems += check_mc_samples(name, env)[0]
+            mc_problems = check_mc_samples(name, env)[0]
+            # The coverage reading names an emptied array with the count the
+            # envelope declares; the generic reading would repeat it.
+            problems += mc_problems or present
+        else:
+            problems += present
         if kind(env, ic_source) == "ic":
             problems += check_ic_applied(name, env, ic_source, ic_meas)
     if args.control:

@@ -24,7 +24,7 @@
     "parameter_tolerance": null,
     "compare_parameters": null,
     "power_connectivity": null,
-    "anchor_top_level_pins": null,
+    "anchor_top_level_pins": true,
     "strict_top_level_pin_count": false,
     "compare_mos_flavour": false,
     "supply_nets": [
@@ -60,10 +60,11 @@
     "finding_count": 0
   },
   "device_parameter_coverage": [],
-  "mismatch_count": 1,
+  "mismatch_count": 2,
   "error_count": 0,
   "category_counts": {
-    "topology.flattened": 1
+    "topology.flattened": 1,
+    "topology.top_level_pins_anchored": 1
   },
   "category_error_counts": {},
   "counts": {
@@ -78,7 +79,7 @@
       "matched": 24
     },
     "pins": {
-      "layout": 9,
+      "layout": 10,
       "reference": 9,
       "matched": 10
     }
@@ -98,7 +99,7 @@
     "engine": "klayout",
     "engine_version": "0.30.14",
     "netgen_binary": null,
-    "layout_sha256": "99f37fbdb1c0a1047827ba6f18903bdb1bcf71082fc99616706ed527826b2b81",
+    "layout_sha256": "13ea0f0b262bd6842de587e99c179be439f4e00f03fc060edd49dc1a5a582310",
     "reference_sha256": "48eb02dff91c5f314f09c1f408536fc51f01b2ac450ab0807efe06bae03c6a4a",
     "extracted_netlist": null
   },
@@ -112,7 +113,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:99f37fbdb1c0a1047827ba6f18903bdb1bcf71082fc99616706ed527826b2b81",
+      "content_hash": "sha256:13ea0f0b262bd6842de587e99c179be439f4e00f03fc060edd49dc1a5a582310",
       "role": "layout"
     },
     "klayout_version_mismatch": true
@@ -130,11 +131,38 @@
       "circuit": null,
       "instance": null,
       "subcircuit": null
+    },
+    {
+      "category": "topology.top_level_pins_anchored",
+      "severity": "warning",
+      "description": "9 top-level pin name(s) declared on both sides were anchored by name before comparing (options.anchor_top_level_pins): each one's layout net is asserted to match the reference net of the same-named pin, which the comparer's own topology-only net pairing does not otherwise require. Without it, two boundary nets with identical topology (e.g. two bits of a black-box macro's bus) are interchangeable and a swap between them compares clean -- see docs/cli/lvs.md, \"Top-level pin anchoring\"",
+      "side": "both",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "pins": [
+          "DN",
+          "IBN",
+          "IBP",
+          "ICN",
+          "ICP",
+          "UP",
+          "VDD",
+          "VOUT",
+          "VSS"
+        ],
+        "pin_count": 9,
+        "pins_truncated": false
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
     }
   ],
   "net_correspondence": [
     {
-      "layout": "\\$48",
+      "layout": "\\$49",
       "reference": "BUF_DA",
       "pin": false
     },
@@ -154,9 +182,9 @@
       "pin": false
     },
     {
-      "layout": "\\$16",
+      "layout": "DN",
       "reference": "DN",
-      "pin": false
+      "pin": true
     },
     {
       "layout": "\\$7",

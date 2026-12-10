@@ -15,10 +15,10 @@ L 4 -60 120 60 120 {}
 L 4 -60 -120 -60 120 {}
 B 5 -2.5 -122.5 2.5 -117.5 {name=VDD dir=inout}
 T {VDD} -12 -114 0 0 0.15 0.15 {layer=7}
-B 5 -62.5 -32.5 -57.5 -27.5 {name=REF dir=in}
-T {REF} -53 -33 0 0 0.15 0.15 {layer=7}
-B 5 -62.5 -12.5 -57.5 -7.5 {name=EN dir=in}
-T {EN} -53 -13 0 0 0.15 0.15 {layer=7}
+B 5 -62.5 -22.5 -57.5 -17.5 {name=REF dir=in}
+T {REF} -53 -23 0 0 0.15 0.15 {layer=7}
+B 5 -62.5 -2.5 -57.5 2.5 {name=EN dir=in}
+T {EN} -53 -3 0 0 0.15 0.15 {layer=7}
 B 5 57.5 -92.5 62.5 -87.5 {name=T0 dir=out}
 T {T0} 37 -93 0 0 0.15 0.15 {layer=7}
 B 5 57.5 -72.5 62.5 -67.5 {name=T1 dir=out}
@@ -39,10 +39,8 @@ B 5 57.5 67.5 62.5 72.5 {name=T8 dir=out}
 T {T8} 37 67 0 0 0.15 0.15 {layer=7}
 B 5 57.5 87.5 62.5 92.5 {name=LOCK dir=out}
 T {LOCK} 21 87 0 0 0.15 0.15 {layer=7}
-B 5 -62.5 7.5 -57.5 12.5 {name=VCTRL dir=inout}
-T {VCTRL} -53 7 0 0 0.15 0.15 {layer=7}
-B 5 -62.5 27.5 -57.5 32.5 {name=VBP dir=in}
-T {VBP} -53 27 0 0 0.15 0.15 {layer=7}
+B 5 -62.5 17.5 -57.5 22.5 {name=VCTRL dir=inout}
+T {VCTRL} -53 17 0 0 0.15 0.15 {layer=7}
 B 5 -2.5 117.5 2.5 122.5 {name=VSS dir=inout}
 T {VSS} -12 102 0 0 0.15 0.15 {layer=7}
 T {@symname} -55 -150 0 0 0.2 0.2 {}

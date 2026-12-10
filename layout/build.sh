@@ -2,7 +2,8 @@
 # layout/build.sh -- rebuild every cell layout, verify the committed GDS
 # streams (and flat LVS references) reproduce byte-for-byte, refresh the
 # committed klt drc / klt lvs envelopes, and append a run record under
-# layout/runs/ (issue #190; the logic leaves and the PFD, issue #366).
+# layout/runs/ (issue #190; the logic leaves and the PFD, issue #366; the
+# supervisor, issue #379; the delay line, issue #365; vmov_cmp, issue #377; the lock detector, issue #378; vbp_gen, issue #411; the dll_top assembly, issue #367).
 #
 # Usage (from anywhere; the script locates the repo root itself):
 #   layout/build.sh            rebuild + verify + refresh envelopes
@@ -23,13 +24,16 @@ export PDK="${PDK:-ihp-sg13g2}"
 export PDK_ROOT="${PDK_ROOT:-$HOME/share/pdk}"
 KLT="${KLT:-scripts/klt.sh}"
 GEN="${GEN:-uv run --with klayout==0.30.13 python3}"
-# Dependency order: a Block (pfd) reads the committed streams of the leaves
-# it instantiates, so every leaf is rebuilt first. The #190 cells stay first
-# so their streams are unchanged witnesses of the shared flow.
+# Dependency order: a Block (pfd, delay_line) reads the committed streams of
+# the leaves it instantiates, so every leaf is rebuilt first. The #190 cells
+# stay first so their streams are unchanged witnesses of the shared flow.
 CELLS="loop_filter cp_bias cp
-       inv_lv inv2x_lv inv4x_lv nand2_lv nand2x_lv nand3_lv
+       inv_lv vmov_cmp inv2x_lv inv4x_lv nand2_lv nand2x_lv nand3_lv
        edgedet srlatch srlatch_buf dffr_lv timeout_cnt refmask win_det
-       pfd"
+       pfd rail_cmp supervisor
+       lock_detector
+       tap_buffer delay_cell delay_line
+       vbp_gen"
 
 record=0
 [ "${1:-}" = "--record" ] && record=1
@@ -131,6 +135,19 @@ for cell in $CELLS; do
     SUMMARY+=("$cell gds=$built drc=$drc_status lvs=$lvs_status")
 done
 
+# The top-level assembly (issue #367): placed from the committed netlist and
+# the streams built above, so it comes last. Its stream must reproduce like
+# every cell's; its DRC envelope (issue #26) must be 'clean' and its LVS
+# envelope (issue #27) must be 'match'.
+echo "== dll_top"
+$GEN layout/dll_top/generate.py >/dev/null
+verify_reproduces layout/dll_top/dll_top.gds gds
+built=$(sha256sum layout/dll_top/dll_top.gds | cut -d' ' -f1)
+publish_report dll_top drc clean "$KLT" drc --deck sg13g2 --format json layout/dll_top/dll_top.gds
+drc_status=$REPORT_STATUS
+publish_report dll_top lvs match "$KLT" lvs layout/dll_top/lvs_request.json --format json
+SUMMARY+=("dll_top gds=$built drc=$drc_status lvs=$REPORT_STATUS")
+
 if [ "$record" = 1 ]; then
     stamp=$(date -u +%Y%m%dT%H%M%SZ)
     dir="layout/runs/$stamp"
@@ -142,6 +159,10 @@ if [ "$record" = 1 ]; then
         echo "- repo HEAD: $(git rev-parse HEAD)"
         echo "- klt: $klt_ver (scripts/klt.sh pin)"
         echo "- klayout (wiring): 0.30.13 (\`uv run --with klayout==0.30.13\`)"
+        echo "- item-2 attestation (manifests/evidence/item-2-layout.json): klt 0.10.0,"
+        echo "  \`uvx --from klayout-tools==0.10.0 klt signoff --attest 2 --input layout/dll_top/dll_top.gds"
+        echo "  --generator layout/build.sh --regenerated-hash sha256:<dll_top gds below>\`; the pinned"
+        echo "  scripts/klt.sh (0.8.0) grades it but cannot generate it (issue #367)"
         echo "- PDK: $PDK (fetched:0.3.0, sim/pdk.json; root resolved by klt pdk find)"
         echo
         echo "Per-cell evidence: the committed drc_report.json / lvs_report.json"
