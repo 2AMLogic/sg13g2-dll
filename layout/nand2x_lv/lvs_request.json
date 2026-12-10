@@ -1,4 +1,5 @@
 {
   "engine": "klayout", "layout": { "file": "nand2x_lv.gds", "deck": "sg13g2", "top": "nand2x_lv" },
-  "reference": { "netlist": "../../design/netlist/pfd.spice", "deck": "sg13g2", "form": "subckt-call", "top": "NAND2X_LV" }
+  "reference": { "netlist": "../../design/netlist/pfd.spice", "deck": "sg13g2", "form": "subckt-call", "top": "NAND2X_LV" },
+  "options": { "anchor_top_level_pins": true }
 }

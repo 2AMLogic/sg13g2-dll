@@ -392,6 +392,17 @@ Claim limits, all from the envelope itself:
 
 This is an LVS verdict only, not DRC (#26), extraction or phase grading.
 
+**Per-cell pin anchoring (#422).** All 26 `layout/<cell>/lvs_request.json`
+set `options.anchor_top_level_pins: true`, and every committed
+`lvs_report.json` was regenerated and is still `status: match`. Each report
+now carries one `topology.top_level_pins_anchored` warning listing the
+boundary pins paired by name before comparing. For `delay_line` this is what
+makes the evidence say *which* tap reaches *which* pin: unanchored, a netlist
+with `T3`/`T5` swapped compared `match` (14/14 pins, topology only); anchored,
+that permutation is a mismatch. The warning is a disclosure, not a failure.
+`layout/tests/test_lvs_requests.py` (stdlib, no klayout) fails if any request
+drops the option or any report stops echoing it and listing every reference pin.
+
 ## Reuse check (issue #190 "Before drawing")
 
 Per the workspace reuse rule, checked before drawing, outcome recorded
