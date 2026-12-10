@@ -1,0 +1,199 @@
+netlist: sim/supervisor-smoke/results/20261210T233500Z-tapbuf-setup/decks/setup_tapbuf.spice
+status: error
+corners: 21  passed: 8  failed: 0  errored: 13  inconclusive: 0
+engine: ngspice 47
+models_lib: <outside repo>
+pdk: ihp-sg13g2 fetched:0.3.0 (via search root: ~/share/pdk)
+pdk_stamp: match [basis: staged_model_inputs]
+models_lib: not_comparable (models_staged)
+models_staged: true
+
+measurements:
+  t_ref_r2 [pass]  worst=1.515e-09 @ mos_ff/VLEAD=0.040_Vdd=1.320V/-40C (margin=None)
+    mos_ff/VLEAD=0.040_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.050_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.060_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.070_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.080_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.090_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.100_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.110_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.120_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.130_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.140_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.150_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.160_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.170_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.180_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.190_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.200_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.210_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.220_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.230_Vdd=1.320V/-40C: 1.515e-09
+    mos_ff/VLEAD=0.240_Vdd=1.320V/-40C: 1.515e-09
+  t_taph_f [pass]  worst=1.54986e-09 @ mos_ff/VLEAD=0.040_Vdd=1.320V/-40C (margin=None)
+    mos_ff/VLEAD=0.040_Vdd=1.320V/-40C: 1.54986e-09
+    mos_ff/VLEAD=0.050_Vdd=1.320V/-40C: 1.53988e-09
+    mos_ff/VLEAD=0.060_Vdd=1.320V/-40C: 1.53e-09
+    mos_ff/VLEAD=0.070_Vdd=1.320V/-40C: 1.52015e-09
+    mos_ff/VLEAD=0.080_Vdd=1.320V/-40C: 1.51018e-09
+    mos_ff/VLEAD=0.090_Vdd=1.320V/-40C: 1.50015e-09
+    mos_ff/VLEAD=0.100_Vdd=1.320V/-40C: 1.49015e-09
+    mos_ff/VLEAD=0.110_Vdd=1.320V/-40C: 1.48015e-09
+    mos_ff/VLEAD=0.120_Vdd=1.320V/-40C: 1.47015e-09
+    mos_ff/VLEAD=0.130_Vdd=1.320V/-40C: 1.46015e-09
+    mos_ff/VLEAD=0.140_Vdd=1.320V/-40C: 1.45015e-09
+    mos_ff/VLEAD=0.150_Vdd=1.320V/-40C: 1.44015e-09
+    mos_ff/VLEAD=0.160_Vdd=1.320V/-40C: 1.43015e-09
+    mos_ff/VLEAD=0.170_Vdd=1.320V/-40C: 1.42015e-09
+    mos_ff/VLEAD=0.180_Vdd=1.320V/-40C: 1.41015e-09
+    mos_ff/VLEAD=0.190_Vdd=1.320V/-40C: 1.40015e-09
+    mos_ff/VLEAD=0.200_Vdd=1.320V/-40C: 1.39014e-09
+    mos_ff/VLEAD=0.210_Vdd=1.320V/-40C: 1.38015e-09
+    mos_ff/VLEAD=0.220_Vdd=1.320V/-40C: 1.37015e-09
+    mos_ff/VLEAD=0.230_Vdd=1.320V/-40C: 1.36014e-09
+    mos_ff/VLEAD=0.240_Vdd=1.320V/-40C: 1.35015e-09
+  bup_end [pass]  worst=1.31967 @ mos_ff/VLEAD=0.040_Vdd=1.320V/-40C (margin=None)
+    mos_ff/VLEAD=0.040_Vdd=1.320V/-40C: 1.31967
+    mos_ff/VLEAD=0.050_Vdd=1.320V/-40C: 1.31967
+    mos_ff/VLEAD=0.060_Vdd=1.320V/-40C: 1.31967
+    mos_ff/VLEAD=0.070_Vdd=1.320V/-40C: 1.31967
+    mos_ff/VLEAD=0.080_Vdd=1.320V/-40C: 1.31967
+    mos_ff/VLEAD=0.090_Vdd=1.320V/-40C: 1.31967
+    mos_ff/VLEAD=0.100_Vdd=1.320V/-40C: 1.31967
+    mos_ff/VLEAD=0.110_Vdd=1.320V/-40C: 1.31967
+    mos_ff/VLEAD=0.120_Vdd=1.320V/-40C: 1.12639e-05
+    mos_ff/VLEAD=0.130_Vdd=1.320V/-40C: 1.12639e-05
+    mos_ff/VLEAD=0.140_Vdd=1.320V/-40C: 1.12639e-05
+    mos_ff/VLEAD=0.150_Vdd=1.320V/-40C: 1.12639e-05
+    mos_ff/VLEAD=0.160_Vdd=1.320V/-40C: 1.12639e-05
+    mos_ff/VLEAD=0.170_Vdd=1.320V/-40C: 1.12639e-05
+    mos_ff/VLEAD=0.180_Vdd=1.320V/-40C: 1.12639e-05
+    mos_ff/VLEAD=0.190_Vdd=1.320V/-40C: 1.12639e-05
+    mos_ff/VLEAD=0.200_Vdd=1.320V/-40C: 1.12639e-05
+    mos_ff/VLEAD=0.210_Vdd=1.320V/-40C: 1.12639e-05
+    mos_ff/VLEAD=0.220_Vdd=1.320V/-40C: 1.12639e-05
+    mos_ff/VLEAD=0.230_Vdd=1.320V/-40C: 1.12639e-05
+    mos_ff/VLEAD=0.240_Vdd=1.320V/-40C: 1.12639e-05
+  t_bup_r [error]  worst=1.63105e-09 @ mos_ff/VLEAD=0.040_Vdd=1.320V/-40C (margin=None)
+    mos_ff/VLEAD=0.040_Vdd=1.320V/-40C: 1.63105e-09
+    mos_ff/VLEAD=0.050_Vdd=1.320V/-40C: 1.63126e-09
+    mos_ff/VLEAD=0.060_Vdd=1.320V/-40C: 1.63145e-09
+    mos_ff/VLEAD=0.070_Vdd=1.320V/-40C: 1.63156e-09
+    mos_ff/VLEAD=0.080_Vdd=1.320V/-40C: 1.63159e-09
+    mos_ff/VLEAD=0.090_Vdd=1.320V/-40C: 1.63155e-09
+    mos_ff/VLEAD=0.100_Vdd=1.320V/-40C: 1.63118e-09
+    mos_ff/VLEAD=0.110_Vdd=1.320V/-40C: 1.6426e-09
+    mos_ff/VLEAD=0.120_Vdd=1.320V/-40C: None
+    mos_ff/VLEAD=0.130_Vdd=1.320V/-40C: None
+    mos_ff/VLEAD=0.140_Vdd=1.320V/-40C: None
+    mos_ff/VLEAD=0.150_Vdd=1.320V/-40C: None
+    mos_ff/VLEAD=0.160_Vdd=1.320V/-40C: None
+    mos_ff/VLEAD=0.170_Vdd=1.320V/-40C: None
+    mos_ff/VLEAD=0.180_Vdd=1.320V/-40C: None
+    mos_ff/VLEAD=0.190_Vdd=1.320V/-40C: None
+    mos_ff/VLEAD=0.200_Vdd=1.320V/-40C: None
+    mos_ff/VLEAD=0.210_Vdd=1.320V/-40C: None
+    mos_ff/VLEAD=0.220_Vdd=1.320V/-40C: None
+    mos_ff/VLEAD=0.230_Vdd=1.320V/-40C: None
+    mos_ff/VLEAD=0.240_Vdd=1.320V/-40C: None
+  bup_max [pass]  worst=1.34266 @ mos_ff/VLEAD=0.040_Vdd=1.320V/-40C (margin=None)
+    mos_ff/VLEAD=0.040_Vdd=1.320V/-40C: 1.34266
+    mos_ff/VLEAD=0.050_Vdd=1.320V/-40C: 1.34267
+    mos_ff/VLEAD=0.060_Vdd=1.320V/-40C: 1.34267
+    mos_ff/VLEAD=0.070_Vdd=1.320V/-40C: 1.34267
+    mos_ff/VLEAD=0.080_Vdd=1.320V/-40C: 1.34267
+    mos_ff/VLEAD=0.090_Vdd=1.320V/-40C: 1.34267
+    mos_ff/VLEAD=0.100_Vdd=1.320V/-40C: 1.34266
+    mos_ff/VLEAD=0.110_Vdd=1.320V/-40C: 1.34261
+    mos_ff/VLEAD=0.120_Vdd=1.320V/-40C: 0.0135869
+    mos_ff/VLEAD=0.130_Vdd=1.320V/-40C: 0.0135869
+    mos_ff/VLEAD=0.140_Vdd=1.320V/-40C: 0.0135868
+    mos_ff/VLEAD=0.150_Vdd=1.320V/-40C: 0.0135868
+    mos_ff/VLEAD=0.160_Vdd=1.320V/-40C: 0.0135868
+    mos_ff/VLEAD=0.170_Vdd=1.320V/-40C: 0.0135868
+    mos_ff/VLEAD=0.180_Vdd=1.320V/-40C: 0.0135868
+    mos_ff/VLEAD=0.190_Vdd=1.320V/-40C: 0.0135868
+    mos_ff/VLEAD=0.200_Vdd=1.320V/-40C: 0.0135868
+    mos_ff/VLEAD=0.210_Vdd=1.320V/-40C: 0.0135868
+    mos_ff/VLEAD=0.220_Vdd=1.320V/-40C: 0.0135868
+    mos_ff/VLEAD=0.230_Vdd=1.320V/-40C: 0.0135868
+    mos_ff/VLEAD=0.240_Vdd=1.320V/-40C: 0.0135868
+  over_pk [pass]  worst=1.32039 @ mos_ff/VLEAD=0.040_Vdd=1.320V/-40C (margin=None)
+    mos_ff/VLEAD=0.040_Vdd=1.320V/-40C: 1.32039
+    mos_ff/VLEAD=0.050_Vdd=1.320V/-40C: 1.32039
+    mos_ff/VLEAD=0.060_Vdd=1.320V/-40C: 1.32039
+    mos_ff/VLEAD=0.070_Vdd=1.320V/-40C: 1.32039
+    mos_ff/VLEAD=0.080_Vdd=1.320V/-40C: 1.32039
+    mos_ff/VLEAD=0.090_Vdd=1.320V/-40C: 1.32039
+    mos_ff/VLEAD=0.100_Vdd=1.320V/-40C: 1.32039
+    mos_ff/VLEAD=0.110_Vdd=1.320V/-40C: 1.32039
+    mos_ff/VLEAD=0.120_Vdd=1.320V/-40C: 0.000819787
+    mos_ff/VLEAD=0.130_Vdd=1.320V/-40C: 0.00081832
+    mos_ff/VLEAD=0.140_Vdd=1.320V/-40C: 0.000835584
+    mos_ff/VLEAD=0.150_Vdd=1.320V/-40C: 0.000836649
+    mos_ff/VLEAD=0.160_Vdd=1.320V/-40C: 0.000833269
+    mos_ff/VLEAD=0.170_Vdd=1.320V/-40C: 0.000832145
+    mos_ff/VLEAD=0.180_Vdd=1.320V/-40C: 0.0008286
+    mos_ff/VLEAD=0.190_Vdd=1.320V/-40C: 0.000837627
+    mos_ff/VLEAD=0.200_Vdd=1.320V/-40C: 0.000843232
+    mos_ff/VLEAD=0.210_Vdd=1.320V/-40C: 0.000844145
+    mos_ff/VLEAD=0.220_Vdd=1.320V/-40C: 0.000843502
+    mos_ff/VLEAD=0.230_Vdd=1.320V/-40C: 0.00084278
+    mos_ff/VLEAD=0.240_Vdd=1.320V/-40C: 0.000842305
+
+mos_ff/VLEAD=0.040_Vdd=1.320V/-40C  [pass]  runtime=4.429s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.050_Vdd=1.320V/-40C  [pass]  runtime=4.532s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.060_Vdd=1.320V/-40C  [pass]  runtime=4.423s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.070_Vdd=1.320V/-40C  [pass]  runtime=4.483s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.080_Vdd=1.320V/-40C  [pass]  runtime=4.481s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.090_Vdd=1.320V/-40C  [pass]  runtime=4.478s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.100_Vdd=1.320V/-40C  [pass]  runtime=4.475s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.110_Vdd=1.320V/-40C  [pass]  runtime=4.479s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.120_Vdd=1.320V/-40C  [error]  runtime=4.377s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.130_Vdd=1.320V/-40C  [error]  runtime=4.377s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.140_Vdd=1.320V/-40C  [error]  runtime=4.379s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.150_Vdd=1.320V/-40C  [error]  runtime=4.378s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.160_Vdd=1.320V/-40C  [error]  runtime=4.383s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.170_Vdd=1.320V/-40C  [error]  runtime=4.375s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.180_Vdd=1.320V/-40C  [error]  runtime=4.374s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.190_Vdd=1.320V/-40C  [error]  runtime=4.428s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.200_Vdd=1.320V/-40C  [error]  runtime=4.332s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.210_Vdd=1.320V/-40C  [error]  runtime=4.33s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.220_Vdd=1.320V/-40C  [error]  runtime=4.28s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.230_Vdd=1.320V/-40C  [error]  runtime=4.278s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ff/VLEAD=0.240_Vdd=1.320V/-40C  [error]  runtime=4.328s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
