@@ -64,6 +64,8 @@ M3, M4, M5 = (30, 0), (50, 0), (67, 0)
 VIA2, VIA3, VIA4, TVIA1 = (29, 0), (49, 0), (66, 0), (125, 0)
 M4_TEXT, M5_TEXT, TM1_TEXT = (50, 25), (67, 25), (126, 25)
 SUPPLY = ("VDD", "VSS")
+BAND_X = 2000.0        # um: half-width of the Metal2 search band at a label
+BAND_Y = 0.02          # um: half-height of that band
 
 
 def U(x):
@@ -154,22 +156,36 @@ class Child:
         raise KeyError(f"{self.name}: no label for pin {pin}")
 
     def pin(self, pin):
-        """-> (kind, x0, x1, y): kind 'm2' with a track slice [x0, x1] at y, or
-        'm5' / 'tm1' with the point (x0 == x1) in the child frame."""
+        """-> (kind, x0, x1, y, label_x): kind 'm2' with a track slice [x0, x1]
+        at y, or 'm5' / 'tm1' with the point (x0 == x1) in the child frame;
+        label_x is the label's x in the child frame.
+
+        A Metal2 pin label is accepted on a track only when the label lies on
+        it, or when that track is the only wide Metal2 at the label's y (a cp
+        label can sit off its track). Anything else is ambiguous and raises."""
         layer, (lx, ly) = self.label_at(pin)
         if layer == M2_TEXT:
             row = self.region[M2] & kdb.Region(
-                kdb.Box(U(lx - 2000), U(ly - 0.02), U(lx + 2000), U(ly + 0.02)))
-            best = None
+                kdb.Box(U(lx - BAND_X), U(ly - BAND_Y), U(lx + BAND_X), U(ly + BAND_Y)))
+            cands = []
             for p in row.merged().each():
                 b = p.bbox()
                 lo, hi = b.left * DBU, b.right * DBU
-                d = 0.0 if lo <= lx <= hi else min(abs(lx - lo), abs(lx - hi))
-                if hi - lo >= 0.5 and (best is None or d < best[0]):
-                    best = (d, lo, hi)
-            if best is None:
+                if hi - lo >= 0.5:
+                    cands.append((lo, hi))
+            on = [c for c in cands if c[0] <= lx <= c[1]]
+            if len(on) == 1:
+                best = on[0]
+            elif not on and len(cands) == 1:
+                best = cands[0]
+            elif not cands:
                 raise AssertionError(f"{self.name}.{pin}: no Metal2 track at y={ly}")
-            return "m2", best[1], best[2], ly, lx
+            else:
+                raise AssertionError(
+                    f"{self.name}.{pin}: label x={lx} y={ly} is "
+                    f"{'on several' if on else 'on none of the'} Metal2 tracks "
+                    f"{cands}; refusing to guess")
+            return "m2", best[0], best[1], ly, lx
         return ("tm1" if layer == TM1_TEXT else "m5"), lx, lx, ly, lx
 
 
@@ -197,8 +213,6 @@ def main():
     nets = {}
     for name, sub, conn, pins in insts:
         for net, pin in zip(conn, pins):
-            if sub == "loop_filter" and pin == "VDD":
-                continue
             nets.setdefault(net, []).append((name, pin))
     routed = [n for n in nets if len(nets[n]) > 1 or n in ports]
     if not all(p in routed for p in ports):
