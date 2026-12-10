@@ -392,6 +392,45 @@ Claim limits, all from the envelope itself:
 
 This is an LVS verdict only, not DRC (#26), extraction or phase grading.
 
+**ERC supply spec (T1 item 11, #29).** `erc-supply-spec.json` declares the one
+1.2 V rail (spec row 9, decision 0007) as `VDD` / `VSS` (`kind: supply`), the
+SG13G2 stack (GatPoly, Metal1-5, TopMetal1 and their cuts) and two ties: n+
+`Activ` taps inside `NWell` to `VDD`, and p+ `Activ` taps outside `NWell` to
+`VSS`. `erc/dll_top_erc_report.json` is the committed
+`klt erc --findings-only --omit-antenna-tables` envelope of `dll_top.gds`
+(klt 0.8.0 via `scripts/klt.sh`; `klt erc --check` exits 0):
+- **Island census**: `VDD` 1 island (expected 1), `VSS` 1 island (expected 1).
+  `erc_status: clean`, 0 findings (no `erc.unconnected_net`,
+  `erc.supply_short` or `erc.missing_tie`); both ties are in
+  `erc_coverage.checked`, nothing skipped.
+- **Item 11** grades `met` citing this report plus item 4's LVS report, whose
+  `net_correspondence` pairs `VDD` and `VSS` (both `pin: true`).
+- **Negative control**: with the substrate tie's `tap_requires` pointed at the
+  n+ implant, no p+ tap qualifies and the run reports `erc.missing_tie`
+  (`erc_status: violations`), so the clean result is not vacuous.
+- **Limits**: the run is `--findings-only`; no antenna verdict is claimed (the
+  report's `status` is `not_checked`, exit 4 by design). `erc.supply_short` *is*
+  graded for the declared rails (its coverage identity is
+  `erc.net_connectivity:["VDD"]` / `["VSS"]`) and is clean, but it only sees the
+  declared conductor stack: substrate-path isolation between VDD and VSS is not
+  modelled at all, because the dedicated `erc.supply_short.substrate` rule does
+  not exist in the pinned klt 0.8.0. This is not disclosed in the envelope; it
+  is stated here. The substrate tie's well side rests on
+  `well_complement_of: "31/0"` (a caller assertion, reported as
+  `ties_checked_by_well_assertion` in the signoff manifest), not on drawn
+  geometry. Layers `28/0`, `36/0`, `99/50`, `111/0`, `128/0`, `129/0` appear in
+  `erc_coverage.layers_in_stream_without_declaration` and are left undeclared
+  on purpose: `36/0` (`MIM.drawing`) is the loop-filter cap's top plate and
+  `129/0` (Vmim) its plate via; the rest are resistor/extraction markers
+  (SalBlock / EXTBlock / PolyRes, dummy marker). klt's item-11 rules warn that
+  a device body on a declared role reads as a wire, but that hazard needs the
+  body to span two *declared* supplies: this cap spans `VCTRL` and `VSS`, and
+  only `VDD`/`VSS` are declared, so declaring these layers changes nothing here
+  (verified: `erc_status: clean`, 0 findings, VDD 1/1, VSS 1/1 with both
+  declared). The ties check taps exist and reach the named net; it does not size
+  the supply drops, which are single narrow verticals (see the dll_top wiring
+  note above). Structural evidence only, no simulation.
+
 **Per-cell pin anchoring (#422).** All 26 `layout/<cell>/lvs_request.json`
 set `options.anchor_top_level_pins: true`, and every committed
 `lvs_report.json` was regenerated and is still `status: match`. Each report
