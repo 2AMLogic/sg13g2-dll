@@ -53,32 +53,77 @@ Drawn metal per tap on the stream of this record (`layout/dll_top/dll_top.gds`, 
 
 The 136.8 um riser is the tap's own; 139.9, 72.6 and 132.1 are T8's drops to the PFD, the supervisor and the lock detector; 61.9 is T4's drop to the supervisor. T8 owns three of the four drops, T4 one and the other seven none; on every other tap a drop is a dummy on that tap's own net.
 
-**Capacitance, a lumped-RC estimate.** Method: `klt extract --deck sg13g2 --parasitics --parasitics-net-pattern 'T[0-8]' --critical-net-pattern 'T[0-8]' --parasitics-top-cell-only --top dll_top` (klt 0.8.0, `scripts/klt.sh`), once on each stream; one ground capacitance per net from the deck's coefficient table, the top-level part split from the part inside the sub-blocks. It is not a field solve: the `sg13g2` deck has no lateral-coupling coefficient, so nothing a tap track couples into its neighbour tracks is in these numbers.
+**Capacitance and resistance, a lumped-RC estimate.** Method: `klt extract --deck sg13g2 --parasitics --parasitics-net-pattern 'T[0-8]' --critical-net-pattern 'T[0-8]' --parasitics-top-cell-only --top dll_top --format json layout/dll_top/dll_top.gds` (klt 0.8.0, `scripts/klt.sh`), once on each stream; one ground capacitance and one series resistance per net from the deck's coefficient table, the top-level part split from the part inside the sub-blocks (`*_top_cell` in the report). **The report for the stream of this record is committed**: [`layout/dll_top/tap_parasitics.json`](../../layout/dll_top/tap_parasitics.json) (the header, the summary and the nine tap nets of the klt envelope; its `provenance.input.content_hash` is the stream's hash). The "before" column came from the same command on `e9bd245b…` and is not committed. It is not a field solve, and its resistance is **not a driver-to-sink path resistance**: klt's model is one lumped series resistance per net, spread as a star over the net's device terminals (`parasitics.model.resistance` in the report). Nothing a tap track couples into its neighbour tracks on the same layer is in these numbers: the report holds 36 vertical-overlap coupling capacitors (1.81 fF in all) and no lateral one, and klt charges lateral coupling only inside a layer's minimum-spacing lookback, which the 1.9 um gap between tap runs is outside of. That is a limit of the model, not a measured zero.
 
-| tap | top-level C before (fF) | top-level C after (fF) | C inside the destination blocks, after (fF) | R before (ohm) | R after (ohm) |
+| tap | top-level C before (fF) | top-level C after (fF) | C inside the destination blocks, after (fF) | top-level R after (ohm) | whole-net R before / after (ohm) |
 |---|---:|---:|---:|---:|---:|
-| T0 | 6.18 | 124.41 | 2.58 | 36 | 372 |
-| T1 | 6.34 | 124.41 | 2.57 | 36 | 372 |
-| T2 | 6.51 | 124.41 | 2.57 | 37 | 372 |
-| T3 | 6.68 | 124.41 | 2.57 | 38 | 372 |
-| T4 | 76.25 | 124.41 | 20.18 | 270 | 437 |
-| T5 | 7.01 | 124.41 | 2.57 | 39 | 372 |
-| T6 | 7.17 | 124.41 | 2.56 | 40 | 372 |
-| T7 | 7.34 | 124.41 | 2.56 | 41 | 372 |
-| T8 | 113.66 | 124.41 | 40.85 | 475 | 523 |
+| T0 | 6.18 | 124.41 | 2.58 | 363.12 | 36 / 372 |
+| T1 | 6.34 | 124.41 | 2.57 | 363.12 | 36 / 372 |
+| T2 | 6.51 | 124.41 | 2.57 | 363.12 | 37 / 372 |
+| T3 | 6.68 | 124.41 | 2.57 | 363.12 | 38 / 372 |
+| T4 | 76.25 | 124.41 | 20.18 | 363.12 | 270 / 437 |
+| T5 | 7.01 | 124.41 | 2.57 | 363.12 | 39 / 372 |
+| T6 | 7.17 | 124.41 | 2.56 | 363.12 | 40 / 372 |
+| T7 | 7.34 | 124.41 | 2.56 | 363.12 | 41 / 372 |
+| T8 | 113.66 | 124.41 | 40.85 | 363.12 | 475 / 523 |
 
-The top-level interconnect is now one number on all nine taps. What is left unequal is decision 6: the pins T4 and T8 fan out to, 18 fF more than a tap that ends at its port on T4 and 38 fF more on T8.
+The top-level interconnect is now one number on all nine taps, **in R as well as C**: 124.41 fF and 363.12 ohm, equal to every digit the report prints. The whole-net R differs (372 / 437 / 523 ohm) only by what sits inside the destination blocks, which is decision 6's unmatched part, and by the star split over more terminals on T4 and T8; none of that 151 ohm is top-level wire, so it is not a wire-resistance spread between T8 and T0. What is left unequal is decision 6: the pins T4 and T8 fan out to, 18 fF more than a tap that ends at its port on T4 and 38 fF more on T8. Delay is not extracted; see the next section.
+
+## What the matched load does to the buffer that drives it
+
+*Hand estimate. Nothing in this section is simulated or measured; each figure is replaced by the bench of #173 (row 4) or the supervisor re-check below.*
+
+Every tap is driven by `tap_buffer`'s output stage, a 3 um PMOS / 1.5 um NMOS inverter (L = 0.13 um) sized for the 20 fF of 0007 decision 7. The load it now sees is that 20 fF, plus the tap's net (extraction, above), which includes the consumer-side pins inside the destination blocks:
+
+| tap | load before (fF) | load after (fF) | increase (fF) | extra 0.69 R C at 1.1 kohm (ps, tt) |
+|---|---:|---:|---:|---:|
+| T0..T3, T5..T7 | 28.8 to 29.9 | 147.0 | about 118 | about 90 |
+| T4 | 116.4 | 164.6 | 48.2 | 37 |
+| T8 | 174.5 | 185.3 | 10.8 | 8 |
+
+(load = 20 + top-level C + C inside the destination blocks; "before" from the table above.)
+
+**Assumption, and what it is worth.** The effective drive resistance is taken as 1.1 kohm (0.9 to 1.5 kohm) at tt / 1.20 V / 27 C: 0.75 VDD over I_dsat x W, with I_dsat taken as 0.55 mA/um (N) and 0.25 mA/um (P), 1.09 and 1.2 kohm for the two devices. Those two currents are generic values for a 1.2 V thin-oxide 130 nm process, **not read from the `sg13_lv` model card**. A slow corner is slower by a factor this record does not derive (about 1.7 is an assumed order of magnitude for ss / 1.08 V / 125 C); every delay below scales with it, and no corner other than tt is computed.
+
+What follows from it, for the three concerns the EE key raised (F1 to F3):
+
+1. **The buffer is at about 18 FO-units rather than 2.5 (F1).** The output stage's own gate is about 8 fF (4.5 um of 1.8 fF/um, same caveat), so 20 fF was a fan-out of about 2.5 and 147 fF is about 18. Edge time (10 to 90 %, 2.2 R C) goes from about 70 ps to about 360 ps at T0..T7 at tt, 36 % of a 1 GHz period and more at a slow corner. The tap edges are slower and the buffer's delay `t_b` longer, **by the same amount on the seven taps with the same load**, which is what the match was for: the common part cancels in the spacing. It does not cancel in anything that is measured against REF or against a different load (F2, F3), and it does not cancel on T4 and T8.
+2. **The T8 load rises 6 %, not 6x (F3).** T8 carried 114 fF of top-level interconnect in the stream #367 committed, so the heavy buffer on the loop's feedback tap predates this record: against the 20 fF that 0020's range numbers were taken at, T8's buffer was already about 117 ps slower at tt in that stream (0.69 x 1.1 kohm x 154 fF), and the match adds about 8 ps to that. The line has to supply T - t_b between REF and T8; a larger t_b means less delay is wanted from the line at the lock point and **more at the minimum-delay end**, which is what 0020 records as already missing at ss (1.152 ns REF to T8 against 1.0 ns, smoke at 20 fF). The ss shortfall therefore grows by the loaded-T8 `t_b` excess, by this estimate more than the 8 ps above. This record does not re-run that range; it records that 0020's figure and #357's decision were taken at a load the stream has not had since #367.
+3. **The over-delay window moves with `t_b` of T4's buffer (F2).** The `OVER` argument in `design/NOTES.md` has T4 falling (T - D - t_b)/2 before the next REF rise, 80 ps at tt against a 60 to 80 ps setup window, with t_b about 0.1 ns. T4's load rises 49 fF (+37 ps at tt, above), so the D at which `OVER` asserts moves down by about that much (the margin falls from about 80 to about 62 ps, the bottom of the setup window); a slower T4 edge moves where it is sampled by an amount not estimated here. 0005's supervisor argument and 0008's false-lock record were written at the old t_b and **are not re-run by this record**; the supervisor re-check is required for the matched state as drawn, not only for the options under "Open".
+
+**What decision 6 leaves in row 4 (market F3).** The destination-gate load that routing cannot copy is 17.6 fF on T4 and 38.3 fF on T8 against about 2.6 fF on the other taps. At 1.1 kohm that is 0.69 R x dC = about 13 ps for T4 (11 to 18 ps over 0.9 to 1.5 kohm) and about 29 ps for T8 (24 to 40 ps) of extra buffer delay at tt, against row 4's 20 ps (2 % T). On this estimate the T8 term alone is above the row-4 window at tt, and it grows at a slow corner. This record does not say row 4 will close: it says decision 6, as it stands, is not expected to leave room for it, and that #173's bench, taken at the `dll_top` ports, will show it. Removing it needs a change to what T4 and T8 drive (#419, "Open" below), not a change to the routing.
+
+**Drive condition (market F2).** The 124.41 fF is `dll_top`'s own interconnect, on top of and already included in what the buffer drives; it is not part of the 20 fF of 0007 decision 7, which is the *consumer's* load at the tap port. A statement of what `dll_top` delivers must say "each tap drives about 147 fF at the port (T4 165 fF, T8 185 fF), of which 20 fF is the consumer's", not "8 phases into 20 fF".
 
 ## What the match costs
 
-Every tap now carries the metal of the heaviest one. Seven taps that drew 6 to 7 fF of top-level interconnect draw 124 fF: six times the 20 fF tap load every graded testbench assumes (0007), on a buffer sized for that load. Summed over the nine taps the top-level capacitance rises from 237 fF to 1120 fF. As an order of magnitude, not a result: at 1.20 V and 1 GHz that is about 1.1 mA of charging current, 1.3 mW, against row 10's 5 mW target and 2 mW stretch. T8, the tap the loop feeds back from, gains 10 %; T4, which the supervisor samples, gains 63 % over what it drew before and its edges slow with it.
+Every tap now carries the metal of the heaviest one. Seven taps that drew 6 to 7 fF of top-level interconnect draw 124 fF: six times the 20 fF tap load every graded testbench assumes (0007), on a buffer sized for that load. Summed over the nine taps the top-level capacitance rises from 237 fF to 1120 fF.
+
+**Power, an order of magnitude and not a result (market F4, EE F4).** The whole switched tap capacitance, from the committed extraction, is 1120 fF top-level + 79 fF inside the destination blocks + 9 x 20 fF of consumer load = about 1379 fF. Charged and discharged once a period, C V^2 f is about 2.0 mW at 1.20 V and 1 GHz and about 2.4 mW at 1.32 V, the worst supply corner row 10 grades. The tap interconnect alone (top-level and in-block, 1199 fF) is about 1.7 mW at 1.20 V and 2.1 mW at 1.32 V. Against row 10's 5 mW target that leaves room at 1 GHz; **against its 2 mW stretch it does not, at either supply, with this routing**. The earlier "about 1.3 mW" counted only the 883 fF the match added, not what the taps cost in total, and is withdrawn. Short-circuit current in the buffers and the delay line's own supply are not in this figure. It says nothing about the 500 MHz fallback (half). Recording a post-layout power number is #173's and row 10's job; it does not change a spec row.
+
+T8, the tap the loop feeds back from, gains 6 % of load (above); T4, which the supervisor samples, gains 41 % over what it carried before (116 to 165 fF) and its edges slow with it.
 
 ## What this does not show
 
-- **No phase-spacing number.** Nothing here is simulated. Whether the nine matched routes give even spacing at the `dll_top` ports is the question #173's bench answers, on this stream.
+- **No phase-spacing number, and no simulated delay at all.** Nothing here is simulated; the section on the buffer is a hand estimate with a stated assumption. Whether the nine matched routes give even spacing at the `dll_top` ports is the question #173's bench answers, on this stream.
 - **No DRC or LVS of `dll_top`** (#26, #27). The dummy metal is on the tap nets, which raises the metal a `T4` or `T8` gate sees; that is an antenna-rule question for #26, not answered here.
-- **No lateral coupling.** The estimate above is ground capacitance only. The nine runs run 1.9 um apart for most of their length and switch an eighth of a period apart; with slow edges that coupling is signal-dependent, and it is the same for the seven taps with a tap on both sides and different for T0 and T8, which have a supply rail on one. That asymmetry is left in and is not sized.
+- **No lateral coupling.** The estimate above carries ground capacitance and 36 vertical-overlap capacitors (1.81 fF) and no lateral term; klt's lateral model looks only inside a layer's minimum-spacing lookback, which the gap between tap runs is outside of, so this is a limit of the model. The nine runs run 1.9 um apart for most of their length and switch an eighth of a period apart; with slow edges that coupling is signal-dependent, and it is the same for the seven taps with a tap on both sides and different for T0 and T8, which have a supply rail on one. That asymmetry is left in and is not sized.
 - **The risers are not equally alone.** The nearest other riser to a tap's own is 5.0 um for T0 (REF's), 16.4 um for T1, 23.9 um for T2..T5 and 5.7 um for T6..T8, where a lower tap's dummy drop runs beside it. Before, T0's sat 0.6 um from VCTRL's and 0.65 um from REF's. What is left at 5 um is not sized here; the estimate above does not see it.
+
+## Against the sibling precedent (EE F7)
+
+No `<pdk>-dll` sibling exists. The nearest same-PDK precedent is `sg13g2-aib` DR-0010, which matches arrival at its I/O column with a balanced tree drawn symmetric about the column's centre and verifies it from per-net extracted R, C **and delay**, with a spread statistic across the set. This record differs, and says why:
+
+| | DR-0010 (`sg13g2-aib`) | 0023 |
+|---|---|---|
+| How equal | a symmetric tree: equal by geometry | nine copies of one route: equal by construction, checked on the stream (`check_matched_taps`, `check_tap_copies`) |
+| Why not the same | the column is a regular array a tree can span | the taps leave one delay line at nine pins on one side and end at one port each; no tree is symmetric about them, and the destination blocks are at the far end of the row |
+| Level | not stated | the heaviest tap's: the heaviest is set by the fan-out wire, which routing cannot shorten, so matching down is not available (decision 2; #419) |
+| R, C | per net, compared | per net, top-level and whole: C 124.41 fF and R 363.12 ohm on all nine at the top level, spread of the whole net 38.3 fF (C) and 151 ohm (R), all of it inside the destination blocks |
+| Delay | per net, extracted | **not produced**; klt 0.8.0 gives R and C and no delay, and the hand estimate above is not a substitute for it. #173's bench measures it at the ports |
+| Spread statistic | across the set | top-level: 0 fF and 0 ohm; whole net: the ranges above. No worst-pair delay statistic |
+
+DR-0010 asked of the tools a per-net delay and a spread statistic across a set, and said they would be filed when the layout was in hand. This layout is; neither is produced by klt 0.8.0, and filing them is the friction protocol's job at `2AMLogic/klayout-tools`, described as a tool gap and not as this design.
 
 ## Open, not decided here
 

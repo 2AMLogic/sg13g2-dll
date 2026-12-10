@@ -381,8 +381,10 @@ whose 0.6 um pin sits beside them. **Not matched:** what the netlist connects to
 a tap. The supervisor, PFD and lock-detector inputs stay a load only T4 and T8
 drive. **Cost:** matching every tap to the heaviest one puts about 124 fF of
 top-level interconnect on each of the seven taps that had 6 to 7 fF (lumped-RC
-estimate, `klt extract --parasitics`, klt 0.8.0; the deck models no lateral
-coupling) -- six times the 20 fF tap load of 0007. Cutting that is a netlist or
+estimate, `klt extract --parasitics`, klt 0.8.0, committed as
+`dll_top/tap_parasitics.json`, trimmed to the nine tap nets; regenerate with the
+command in 0023; the report carries no lateral coupling, a limit of
+klt's model) -- six times the 20 fF tap load of 0007. Cutting that is a netlist or
 floorplan change, not a routing one (0023, "Open").
 
 `manifests/evidence/item-2-layout.json` is the T1 item-2 attestation of
