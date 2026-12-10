@@ -402,7 +402,7 @@ klt 0.8.0 via `scripts/klt.sh`): **`status: clean`**, 0 violations,
 `klt drc --check` accepts it (run from the repo root or `layout/dll_top/`),
 and `layout/build.sh` refreshes it and requires `clean`. It is a checked
 verdict of a curated rule subset, not a foundry signoff and not measured. No
-waivers were used and the deck was not edited. The 26 per-cell envelopes
+waivers were used and the deck was not edited. The 25 per-cell envelopes
 (`layout/<cell>/drc_report.json`, all `clean`) are the sub-cell evidence;
 `build.sh` regenerates each against its committed GDS. Quoted verbatim from
 the envelope's `coverage` block (T1 item 3 disclosure):
