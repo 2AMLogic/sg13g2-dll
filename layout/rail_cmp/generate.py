@@ -42,7 +42,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 import klayout.db as kdb  # noqa: E402
 
-from common import (Cell, Leaf, Part, U, inv, nand2, write_flat_reference,  # noqa: E402
+from common import (Cell, Leaf, Part, U, inv, mos_part, nand2, write_flat_reference,  # noqa: E402
                     M1, M2, VIA1, W1, ACTIV)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -65,10 +65,7 @@ JOINT0 = 9.09                     # centre of joint 0 (Metal1 8.42 .. 9.76)
 
 
 def mos(name, flavor, w, l, cols):
-    return Part(name, "mos_array",
-                {"rows": 1, "cols": cols, "dummy": 1, "flavor": flavor,
-                 "w_um": w, "l_um": l, "topology": "array",
-                 "gate_contact": True}, HERE)
+    return mos_part(name, flavor, w, l, cols, HERE)
 
 
 c = Cell("rail_cmp")
@@ -130,11 +127,6 @@ LEAF_DY = -1.0 - dy_vss     # leaf VSS rail on this cell's VSS track
 Y_LEAF_VDD = dy_vdd + LEAF_DY
 
 
-def pc(pl, i, term):
-    a, b = pl.pad(i, term)
-    return (a + b) / 2
-
-
 def bottom(net, items):
     """stub_sd_dn every (block, unit, term) to net's bottom track; the track
     spans them (and `ext` columns added by callers via col/extra)."""
@@ -191,13 +183,13 @@ extra_t = {"VDD": [SP_VDD], "VSS": [SP_VSS_R]}
 
 for net, items in BOT.items():
     bottom(net, items)
-    xs = [pc(B[b], i, t) for b, i, t in items] + extra_b.get(net, [])
+    xs = [B[b].pad_centre(i, t) for b, i, t in items] + extra_b.get(net, [])
     if net in LINK:
         xs.append(LINK[net])
     track(net, Y_B[net], xs)
 for net, items in TOPG.items():
     top(net, items)
-    xs = [pc(B[b], i, "g") for b, i in items] + extra_t.get(net, [])
+    xs = [B[b].pad_centre(i, "g") for b, i in items] + extra_t.get(net, [])
     if net in LINK:
         xs.append(LINK[net])
     if net in ("refh", "refl"):
@@ -254,7 +246,7 @@ for y in (Y_B["VSS"], Y_T["VSS"], Y_VSS_L):
     c.via("VSS", SP_VSS_R, y)
 c.label("VDD", SP_VDD, Y_VDD_L)
 c.label("VSS", SP_VSS_R, Y_VSS_L)
-c.label("VCTRL", pc(B[2], 0, "g"), Y_T["VCTRL"])
+c.label("VCTRL", B[2].pad_centre(0, "g"), Y_T["VCTRL"])
 
 # --- place the digital leaf and tie its pins --------------------------------------------
 src = kdb.Layout()
