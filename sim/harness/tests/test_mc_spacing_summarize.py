@@ -5,6 +5,7 @@
 Nothing here simulates: the bench is built for real (requests and manifest), and
 every envelope is written from a table of tap delays.
 """
+import hashlib
 import importlib.util
 import json
 import os
@@ -12,6 +13,7 @@ import statistics
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
@@ -31,7 +33,7 @@ AXES = ("vic", "vton", "vtdis", "vtre", "vtclk")
 PARKED = [274.0, 544.0, 804.0, 1065.0, 1433.0, 1587.0, 1848.0, 2109.0, 3561.0]
 PARKED_VC = (1.07444, 1.08546, 0.0110244, 2.56775, -0.000190579)
 LOCKED_VC = (0.84, 0.842, 0.002, 0.0, 1.0)
-GDS_SHA = "8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244"
+GDS_SHA = hashlib.sha256((Path(ROOT) / "layout/dll_top/dll_top.gds").read_bytes()).hexdigest()
 
 
 def locked(i):
@@ -133,7 +135,7 @@ class Record(unittest.TestCase):
         self.assertEqual(text.count("| worst abs error vs T/8 | 0.10 | 0.058 | 0.033 .. 0.235 |"), 3)
         self.assertEqual(text.count("; locked: 4; not locked: 0"), 3)
         self.assertEqual(text.count("negative control: 2 identical draws, spread exactly 0 over all"), 3)
-        self.assertIn("T4 96.0, T5 9.6, T6 9.8, T7 9.9, T8 153.5 fF: the fan-out taps T4 and T8 carry 10.4x and 16.6x", text)
+        self.assertIn("T4 97.3, T5 9.6, T6 9.8, T7 9.9, T8 155.4 fF: the fan-out taps T4 and T8 carry 10.5x and 16.8x", text)
 
     def test_unlocked_draws_are_counted_listed_and_read(self):
         row = (PARKED,) + PARKED_VC

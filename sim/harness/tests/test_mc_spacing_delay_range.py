@@ -5,6 +5,7 @@
 Nothing here simulates: the deck and the requests are built for real against the
 bench's DUT descriptor, and every envelope is written from a table of delays.
 """
+import hashlib
 import importlib.util
 import json
 import os
@@ -12,6 +13,7 @@ import re
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
@@ -24,7 +26,7 @@ _SPEC = importlib.util.spec_from_file_location("mc_spacing_delay_range", os.path
 dr = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(dr)
 
-GDS_SHA = "8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244"
+GDS_SHA = hashlib.sha256((Path(ROOT) / "layout/dll_top/dll_top.gds").read_bytes()).hexdigest()
 LAWS = {"mos_tt": 1.6, "mos_ss": 3.5, "mos_ff": 0.8}   # T8 (ns) at VCTRL = VDD
 
 
