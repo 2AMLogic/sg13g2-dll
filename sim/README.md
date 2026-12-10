@@ -190,4 +190,4 @@ that stopped the loop; the gates are fixed in `summarize.py` and tested in
 `sim/harness/tests/`. `VBP` is generated inside `dll_top` by `vbp_gen`.
 A diagnostic, not a graded result. See `sim/dll-top-smoke/README.md` and `design/NOTES.md`.
 
-- `mc-spacing/`: post-layout Monte Carlo of adjacent-tap spacing (issue #173); builds, does not yet run (extracted netlist does not converge), see its README.
+- The post-layout Monte Carlo bench for adjacent-tap spacing (issue #173) completed its two slow-corner control draws. Both failed the final-window lock criteria. [Control result](mc-spacing/results/20261210T100000Z/record.md)

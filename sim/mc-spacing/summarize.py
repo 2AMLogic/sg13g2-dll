@@ -45,9 +45,9 @@ def main(out):
     tol = manifest["tol"]
     lines, problems = [], []
     lines += ["# mc-spacing record", "",
-              "**Simulated, post-layout extracted; never measured.** Reports sigma only; no limit is proposed or graded (decision 0017).", "",
+              "**Simulated, post-layout extracted.** Spacing statistics use locked draws. Decision 0017 reserves limit selection for a separate record.", "",
               f"- DUT: `{manifest['dut']}`; netlists: " + ", ".join(f"`{n['file']}` sha256 `{n['sha256'][:16]}`" for n in manifest["dut_netlists"]),
-              f"- f0 {manifest['f0_hz']:.6g} Hz, run {manifest['run_s']:.6g} s, tmax {manifest['tmax_s']:.3g} s, start state s1_min_rail (loop locked window = last 64 cycles)",
+              f"- f0 {manifest['f0_hz']:.6g} Hz, run {manifest['run_s']:.6g} s, tmax {manifest['tmax_s']:.3g} s, start state s1_min_rail (lock assessment window = last 64 cycles)",
               "- Estimator: sample standard deviation (n-1) of each adjacent spacing sp_k = s(k+1)-s(k) over the n draws, and of the per-draw worst |sp_k - T/8|; "
               "sigma uncertainty approximated by the chi-square 95 % interval (Wilson-Hilferty).",
               "- Scope: spacing is for ports T0..T8 of the extracted `dll_top`, from the layout as committed (the unmatched stream: no per-tap load matching has been applied). "
@@ -77,7 +77,7 @@ def main(out):
                      f"not measured / not locked: {len(unlocked)}" + (" -- " + ", ".join(c for c, _ in unlocked) if unlocked else ""))
         lines.append("")
         if len(locked) < 2:
-            problems.append(f"{req['tag']}: fewer than 2 measured draws")
+            problems.append(f"{req['tag']}: fewer than 2 locked draws")
             continue
         lines += ["| spacing | mean (ps) | sigma (ps) | sigma 95 % (ps) |", "|---|---|---|---|"]
         for k in range(TAPS):

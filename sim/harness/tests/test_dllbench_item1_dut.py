@@ -33,6 +33,7 @@ import gridspec  # noqa: E402
 
 DUT = os.path.join(SIM, "dut", "dll_top.json")
 STANDIN = os.path.join(SIM, "standin", "dut.json")
+EXTRACTED_DUT = os.path.join(SIM, "mc-spacing", "dut.json")
 DESIGN_NETLIST = os.path.join(ROOT, "design", "netlist", "dll_top.spice")
 WRAPPER = os.path.join(SIM, "dut", "dll_top_bench.spice")
 PASSIVES = [{"lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ"},
@@ -136,6 +137,18 @@ class DelayLaw(unittest.TestCase):
 
 
 class Built(unittest.TestCase):
+    def test_request_source_follows_the_dut_descriptor(self):
+        for dut, bench, source in ((DUT, "phase", "schematic"),
+                                   (EXTRACTED_DUT, "mc-spacing", "extracted")):
+            with self.subTest(dut=dut):
+                out = build(self, bench, dut=dut)
+                manifest = evidence.load(os.path.join(out, "manifest.json"))
+                base = evidence.load(os.path.join(out, "base", "f100.base.request.json"))
+                self.assertEqual(base["netlist_source"], source)
+                for request in manifest["requests"]:
+                    req = evidence.load(os.path.join(out, "requests", f"{request['tag']}.request.json"))
+                    self.assertEqual(req["netlist_source"], source)
+
     def test_the_staged_netlist_is_the_export_then_the_wrapper_and_the_manifest_names_it(self):
         out = build(self, "phase")
         man = evidence.load(os.path.join(out, "manifest.json"))
