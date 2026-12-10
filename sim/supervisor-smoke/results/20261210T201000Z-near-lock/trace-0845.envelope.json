@@ -1,0 +1,580 @@
+{
+  "schema_version": 3,
+  "netlist": {
+    "path": "sim/supervisor-smoke/results/20261210T201000Z-near-lock/decks/sweep.spice",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 1,
+  "passed": 1,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "nonconvergence": 1
+    },
+    "by_severity": {
+      "warning": 1
+    },
+    "corners_with_diagnostics": 1
+  },
+  "metrics": {
+    "sim__corner__count": 1,
+    "sim__corner__passed_count": 1,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "ac0358a190b4e7349223b0d49eb2e090a5a832275146ff7fa679e878e9ad39eb",
+      "probe": "ok",
+      "reason": null
+    },
+    "models_lib": {
+      "path": ".loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib",
+      "scope": "repo"
+    },
+    "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "8b5c39a2eb9279cbc448ffdfe994c82271362e521a7b0021018ffc634eaa9dc5",
+    "netlist_closure": [
+      {
+        "path": "sim/supervisor-smoke/results/20261210T201000Z-near-lock/decks/sweep.spice",
+        "scope": "repo",
+        "sha256": "8b5c39a2eb9279cbc448ffdfe994c82271362e521a7b0021018ffc634eaa9dc5"
+      }
+    ],
+    "netlist_identity": "sha256:e1cdbbe572d18caafb5b3124bd4dbcd063674ec05e7380424bc12357b73a9bde",
+    "netlist_source": "schematic",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": ".loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+        "scope": "repo",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": ".loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+        "scope": "repo",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "path": ".loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+        "scope": "repo",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": ".loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi",
+        "scope": "repo",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "corner_section_libs": [
+      {
+        "name": "cornerRES.lib",
+        "path": ".loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib",
+        "scope": "repo",
+        "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+      }
+    ],
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "flag",
+      "requested": "local"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 1,
+    "measurements_declared": 18,
+    "measurements_with_limits": 0,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "measurement:[0,\"ss/1.080V/125C\",\"adnn_at_ref\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"aup_at_ref\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"bup_at_ref\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"bup_late\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"en_at_ref\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"over_late\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"pt_at_ref\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"rst_at_ref\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"rst_late\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"set_late\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"t_bup\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"t_over\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"t_ref\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"t_rst\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"t_set\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"t_taph\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"t_tapn\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"taph_at_ref\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"adnn_at_ref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"aup_at_ref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"bup_at_ref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"bup_late\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"en_at_ref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"over_late\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"pt_at_ref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"rst_at_ref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"rst_late\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"set_late\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"t_bup\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"t_over\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"t_ref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"t_rst\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"t_set\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"t_taph\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"t_tapn\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"taph_at_ref\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.9.2.dev111+g978f7464fae1",
+    "klt_git_commit": "978f7464fae1eb23946929da55afd088736602ae",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@978f7464fae1eb23946929da55afd088736602ae",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": "fetched:0.3.0",
+      "commit": "5cccb161f7492697cfa52eb14dc03beb00bdca9e"
+    },
+    "deck": {
+      "name": "cornerMOSlv.lib",
+      "content_hash": "sha256:03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:8b5c39a2eb9279cbc448ffdfe994c82271362e521a7b0021018ffc634eaa9dc5",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "t_tapn",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 3.336e-08,
+        "margin": null
+      }
+    },
+    {
+      "name": "t_taph",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 3.34375e-08,
+        "margin": null
+      }
+    },
+    {
+      "name": "t_ref",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 3.3515e-08,
+        "margin": null
+      }
+    },
+    {
+      "name": "t_bup",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 3.39052e-08,
+        "margin": null
+      }
+    },
+    {
+      "name": "t_over",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 3.40287e-08,
+        "margin": null
+      }
+    },
+    {
+      "name": "t_set",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 3.41643e-08,
+        "margin": null
+      }
+    },
+    {
+      "name": "t_rst",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 3.42943e-08,
+        "margin": null
+      }
+    },
+    {
+      "name": "taph_at_ref",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 0.0,
+        "margin": null
+      }
+    },
+    {
+      "name": "bup_at_ref",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 0.00010459,
+        "margin": null
+      }
+    },
+    {
+      "name": "aup_at_ref",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 1.08688,
+        "margin": null
+      }
+    },
+    {
+      "name": "adnn_at_ref",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 1.08036,
+        "margin": null
+      }
+    },
+    {
+      "name": "en_at_ref",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 1.08,
+        "margin": null
+      }
+    },
+    {
+      "name": "pt_at_ref",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 6.77903e-07,
+        "margin": null
+      }
+    },
+    {
+      "name": "rst_at_ref",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 1.51413e-06,
+        "margin": null
+      }
+    },
+    {
+      "name": "bup_late",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 1.07426,
+        "margin": null
+      }
+    },
+    {
+      "name": "over_late",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 1.07996,
+        "margin": null
+      }
+    },
+    {
+      "name": "set_late",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 1.07999,
+        "margin": null
+      }
+    },
+    {
+      "name": "rst_late",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 1.07741,
+        "margin": null
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "ss/1.080V/125C",
+      "process": "ss",
+      "supply_v": {
+        "Vdd": 1.08
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 95.575,
+      "peak_rss_bytes": 342503424,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "t_tapn",
+          "value": 3.336e-08,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_taph",
+          "value": 3.34375e-08,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_ref",
+          "value": 3.3515e-08,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_bup",
+          "value": 3.39052e-08,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_over",
+          "value": 3.40287e-08,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_set",
+          "value": 3.41643e-08,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_rst",
+          "value": 3.42943e-08,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "taph_at_ref",
+          "value": 0.0,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "bup_at_ref",
+          "value": 0.00010459,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "aup_at_ref",
+          "value": 1.08688,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "adnn_at_ref",
+          "value": 1.08036,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "en_at_ref",
+          "value": 1.08,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "pt_at_ref",
+          "value": 6.77903e-07,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rst_at_ref",
+          "value": 1.51413e-06,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "bup_late",
+          "value": 1.07426,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "over_late",
+          "value": 1.07996,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "set_late",
+          "value": 1.07999,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "rst_late",
+          "value": 1.07741,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        }
+      ],
+      "artifacts": {
+        "log": "/workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/edge-artifacts/ss_1p080V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/edge-artifacts/ss_1p080V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    }
+  ]
+}

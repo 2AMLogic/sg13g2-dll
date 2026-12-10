@@ -53,3 +53,5 @@ bracket: ss captures low only for leads ≥ 110 ps and latches the stale high
 through 100 ps — the no-fault phase's own lead — while the tt control needs
 only (60, 80] ps: a cell-speed failure of the sampler at ss, not a
 sampling-edge construction artefact. See that directory's `record.md`.
+
+The [ordered near-lock sweep](results/20261210T201000Z-near-lock/record.md) moves both taps together on the merged sampler. Simulated at ss / 1.080 V / 125 °C, reset stays high at every tested phase from 0.845 T through 0.950 T. The record traces the first incorrect capture and compares 0.9 T with #211. [Operating bound and real-line acquisition](../../spec/decisions/0023-supervisor-near-lock-bound.md)
