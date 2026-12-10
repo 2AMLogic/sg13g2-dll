@@ -1914,5 +1914,10 @@
    }
   ]
  },
- "_trimmed": "klt extract envelope reduced to the header, the parasitics summary and the nine tap nets T0..T8; all other keys dropped (device list, other nets). Regenerate with the command in layout/README.md."
+ "warnings": [
+  "270 routing-stack clusters (270 shapes on 8/0) join no extracted net -- no via lands on this geometry and no same-layer wiring touches it, so it is invisible to the extracted netlist and to every downstream `klt lvs`/`klt sim` view; deliberate dead metal (artwork, fill) is expected here, unexplained dead metal usually means the connection you intended is missing -- see dead_metal[] for the per-cluster layer/bbox/shape count.",
+  "4 drawn capacitors ('cap_cmim') written as a fixed-value 'C' card (the deck's nominal area+perimeter value) -- PDK process corners (e.g. mimcap_ff/mimcap_ss) do not apply to it, so schematic-vs-extracted deltas at non-typical corners include a capacitor-corner term; pass --pdk to bind the PDK capacitor subcircuit instead. See docs/cli/extract.md's 'SPICE model binding' section.",
+  "'sg13g2' deck's PARASITICS.metal_sidewalls curates no lateral (same-layer) coupling coefficient for any metal level -- --critical-net reports zero lateral coupling capacitance for every requested net. See docs/cli/extract.md's '--critical-net' section."
+ ],
+ "_trimmed": "klt extract envelope reduced to the header, the parasitics summary, the three warnings and the nine tap nets T0..T8; all other keys dropped (device list, other nets). Regenerate with the command in layout/README.md."
 }

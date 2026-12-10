@@ -382,9 +382,10 @@ a tap. The supervisor, PFD and lock-detector inputs stay a load only T4 and T8
 drive. **Cost:** matching every tap to the heaviest one puts about 124 fF of
 top-level interconnect on each of the seven taps that had 6 to 7 fF (lumped-RC
 estimate, `klt extract --parasitics`, klt 0.8.0, committed as
-`dll_top/tap_parasitics.json`, trimmed to the nine tap nets; regenerate with the
-command in 0023; the report carries no lateral coupling, a limit of
-klt's model) -- six times the 20 fF tap load of 0007. Cutting that is a netlist or
+`dll_top/tap_parasitics.json`, trimmed to the nine tap nets and the report's three
+warnings; regenerate with the command in 0023; the report carries no lateral
+coupling because the sg13g2 deck curates no coefficient for it,
+2AMLogic/klayout-tools#9653, a limit of klt's model) -- six times the 20 fF tap load of 0007. Cutting that is a netlist or
 floorplan change, not a routing one (0023, "Open").
 
 `manifests/evidence/item-2-layout.json` is the T1 item-2 attestation of
