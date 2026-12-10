@@ -1,0 +1,272 @@
+"""sim/mc-spacing/delay_range.py: the open-loop delay-range deck and its record (issue #173).
+
+    python3 -I -m unittest discover -s sim/harness/tests -p test_mc_spacing_delay_range.py
+
+Nothing here simulates: the deck and the requests are built for real against the
+bench's DUT descriptor, and every envelope is written from a table of delays.
+"""
+import importlib.util
+import json
+import os
+import re
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, ".."))
+import dllbench  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+BENCH = os.path.join(ROOT, "sim", "mc-spacing")
+CTL = os.path.join(ROOT, "sim", "dut", "dll_top.json")
+_SPEC = importlib.util.spec_from_file_location("mc_spacing_delay_range", os.path.join(BENCH, "delay_range.py"))
+dr = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(dr)
+
+GDS_SHA = "8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244"
+LAWS = {"mos_tt": 1.6, "mos_ss": 3.5, "mos_ff": 0.8}   # T8 (ns) at VCTRL = VDD
+
+
+def load(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def dump(obj, path):
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(obj, fh)
+
+
+def build(processes=None):
+    out = os.path.join(tempfile.mkdtemp(), "run")
+    dr.build(BENCH, out, os.path.join(BENCH, "dut.json"), CTL, "/osdi", processes)
+    return out, load(os.path.join(out, "manifest.json"))
+
+
+def deck_of(out, name="delay_range"):
+    with open(os.path.join(out, "decks", name + ".spice"), encoding="utf-8") as fh:
+        return fh.read()
+
+
+def request_of(out, name="delay_range"):
+    return load(os.path.join(out, "requests", name + ".request.json"))
+
+
+def envelope(out, tag):
+    """An envelope for built request `tag`: one corner per unit, T8 at VCTRL
+    fraction f being LAWS[section] x (1 + 2 (1 - f)^2) ns, T0 and T4 a third
+    and two thirds of it, the same at both edges."""
+    corners = []
+    for unit in request_of(out, tag)["corners"]["units"]:
+        section, vdd, temp = unit["process"]["name"], unit["supply_v"]["Vdd"], unit["temperature_c"]
+        frac = unit["supply_v"]["vc"] / vdd
+        d8 = LAWS[section] * (1 + 2 * (1 - frac) ** 2) * 1e-9
+        vals = {name: share * d8 for name, share in (("d0", 1 / 3), ("d4", 2 / 3), ("d8", 1), ("d8_b", 1))}
+        corners.append({"corner_id": f"{section}/{vdd:g}V/{temp:g}C/vc{unit['supply_v']['vc']:g}", "process": section,
+                        "supply_v": dict(unit["supply_v"]), "temperature_c": temp, "status": "pass", "runtime_s": 120.0,
+                        "diagnostics": [],
+                        "measurements": [{"name": n, "value": vals[n], "unit": "s", "status": "pass"} for n in sorted(vals)]})
+    env = {"schema_version": 4, "status": "pass", "corner_count": len(corners), "passed": len(corners), "failed": 0,
+           "errored": 0, "inconclusive": 0, "corners": corners, "measurements": [],
+           "environment": {"engine": "ngspice", "engine_version": "47", "engine_host": "worker",
+                           "backend": {"resolved": "batch", "source": "flag", "requested": "batch"},
+                           "netlist_source": request_of(out, tag)["netlist_source"]}}
+    dump(env, os.path.join(out, f"{tag}.envelope.json"))
+
+
+def record(out):
+    err = sys.stderr
+    sys.stderr = open(os.devnull, "w")
+    try:
+        code = dr.summarize(out)
+    finally:
+        sys.stderr.close()
+        sys.stderr = err
+    with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
+        return code, fh.read()
+
+
+class Deck(unittest.TestCase):
+    def test_one_dut_whose_vctrl_is_an_ideal_source(self):
+        out, _ = build()
+        deck = deck_of(out)
+        self.assertEqual(len(re.findall(r"^Xdut ", deck, re.M)), 1)
+        self.assertIn("Xdut vdd ref en " + " ".join(f"t{k}" for k in range(9)) + " lock vc dll_top_bench\n", deck)
+        self.assertIn("Vc vc 0 1.2\n", deck)
+        self.assertIn("Vdd vdd 0 1.2\n", deck)
+        self.assertIn(".include dut/dll_top_pex.spice\n", deck)
+        self.assertEqual(len(re.findall(r"^Cl\d t\d 0 20f$", deck, re.M)), 9)
+        self.assertIn("Cll lock 0 20f\n", deck)
+        for absent in ("Sic", "Bicg", "icv", "Xdut0"):
+            self.assertNotIn(absent, deck)
+
+    def test_the_schematic_control_is_built_beside_the_extracted_dut(self):
+        out, manifest = build()
+        self.assertIn(".include dut/dll_top.spice\n", deck_of(out, "delay_range_ctl"))
+        self.assertEqual(request_of(out)["netlist_source"], "extracted")
+        self.assertEqual(request_of(out, "delay_range_ctl")["netlist_source"], "schematic")
+        self.assertEqual([r["tag"] for r in manifest["requests"]], ["delay_range", "delay_range_ctl"])
+        self.assertEqual(manifest["dut_extracted_from"]["gds_sha256"], GDS_SHA)
+        control = next(r for r in manifest["requests"] if r["control"])
+        self.assertEqual((control["dut"], control["staged"]), ("dll_top", "dll_top.spice"))
+        self.assertNotIn("dut_extracted_from", control)
+
+    def test_each_control_voltage_is_its_own_unit(self):
+        out, _ = build()
+        req = request_of(out)
+        units = req["corners"]["units"]
+        self.assertEqual(len(units), 3 * len(dr.VC_FRAC))
+        self.assertEqual([u["process"]["name"] for u in units], ["mos_tt"] * 7 + ["mos_ss"] * 7 + ["mos_ff"] * 7)
+        self.assertEqual([u["supply_v"]["vc"] for u in units[:7]], [1.2, 1.08, 0.96, 0.84, 0.72, 0.6, 0.48])
+        self.assertEqual([u["supply_v"]["Vdd"] for u in units[7:14]], [1.08] * 7)
+        self.assertEqual([u["temperature_c"] for u in units], [27] * 7 + [125] * 7 + [-40] * 7)
+        self.assertEqual([s["section"] if isinstance(s, dict) else s for s in units[0]["process"]["sections"]],
+                         ["mos_tt", "res_typ", "cap_typ"])
+        self.assertEqual(req["analysis"], {"kind": "tran", "args": "5e-12 1.2e-08 0 2e-11"})
+        self.assertEqual(req["options"]["timeout_s"], dr.TIMEOUT_S)
+        self.assertEqual(req["batch"], {"job_ceiling_check": "split"})
+        self.assertEqual(req["netlist"], "../decks/delay_range.spice")
+        by_name = {m["name"]: m for m in req["measurements"]}
+        self.assertEqual(sorted(by_name), sorted([f"d{k}" for k in range(9)] + [f"d{k}_b" for k in range(9)]))
+        self.assertTrue(all(m.get("optional") and "limits" not in m for m in req["measurements"]))
+        self.assertEqual(by_name["d4"]["spice"], ".meas tran d4 trig v(refn) val=0.5 rise=4 targ v(n4) val=0.5 rise=4")
+        self.assertEqual(by_name["d4_b"]["spice"], ".meas tran d4_b trig v(refn) val=0.5 rise=6 targ v(n4) val=0.5 rise=6")
+
+    def test_a_named_subset_of_corners_keeps_its_whole_grid(self):
+        out, _ = build(["mos_ff"])
+        units = request_of(out)["corners"]["units"]
+        self.assertEqual([u["process"]["name"] for u in units], ["mos_ff"] * 7)
+        self.assertEqual([round(u["supply_v"]["vc"], 6) for u in units], [1.32, 1.188, 1.056, 0.924, 0.792, 0.66, 0.528])
+        self.assertEqual(len(request_of(out, "delay_range_ctl")["corners"]["units"]), 7)
+        with self.assertRaises(dllbench.BenchError):
+            build(["mos_sf"])
+        with self.assertRaises(dllbench.BenchError):
+            build([])
+
+    def test_an_existing_results_directory_is_refused(self):
+        out, _ = build()
+        with self.assertRaises(dllbench.BenchError):
+            dr.build(BENCH, out, os.path.join(BENCH, "dut.json"), CTL, "/osdi", None)
+
+
+class Record(unittest.TestCase):
+    def run_record(self, requests=("delay_range", "delay_range_ctl")):
+        out, _ = build()
+        for tag in requests:
+            envelope(out, tag)
+        return out, record(out)
+
+    def test_the_record_states_which_corners_make_one_period_and_where(self):
+        _, (code, text) = self.run_record()
+        self.assertEqual(code, 0, text)
+        self.assertIn("**Simulated, post-layout extracted.**", text)
+        self.assertIn(f"`layout/dll_top/dll_top.gds` sha256 `{GDS_SHA}`", text)
+        self.assertIn("tt: no measured control voltage makes one period; the shortest measured delay is 1600 ps = 1.60 T, "
+                      "at VCTRL 1.2 V", text)
+        self.assertIn("ss: no measured control voltage makes one period; the shortest measured delay is 3500 ps = 3.50 T", text)
+        self.assertIn("ff: one period lies between VCTRL 0.92 V and 0.79 V, at about 0.86 V by secant; "
+                      "the shortest measured delay is 800 ps = 0.80 T, at VCTRL 1.32 V", text)
+        self.assertIn("| 1.200 | 1.0 | 533.3 | 1066.7 | 1600.0 | 1.60 | 1600.0 |", text)
+        self.assertIn("| 0.792 | 0.6 | 352.0 | 704.0 | 1056.0 | 1.06 | 1056.0 |", text)
+        self.assertNotIn("sigma", text.lower())
+
+    def test_the_schematic_control_is_labelled_as_such(self):
+        _, (code, text) = self.run_record()
+        self.assertEqual(code, 0, text)
+        self.assertIn("## delay_range_ctl (schematic control: not a post-layout result)", text)
+        self.assertIn("## delay_range (extracted DUT)", text)
+        self.assertEqual(text.count("tt: no measured control voltage makes one period"), 2)
+
+    def test_a_delay_still_moving_between_the_two_edges_is_a_problem(self):
+        out, _ = build()
+        envelope(out, "delay_range")
+        envelope(out, "delay_range_ctl")
+        path = os.path.join(out, "delay_range.envelope.json")
+        env = load(path)
+        tt_096 = next(c for c in env["corners"] if c["supply_v"]["vc"] == 0.96)
+        m = next(m for m in tt_096["measurements"] if m["name"] == "d8_b")
+        m["value"] += 5e-12
+        dump(env, path)
+        code, text = record(out)
+        self.assertEqual(code, 0, text[text.index("## Problems"):] if "## Problems" in text else "")
+        m["value"] += 81.4e-12
+        dump(env, path)
+        code, text = record(out)
+        self.assertEqual(code, 1)
+        self.assertIn("delay_range: tt/1.2V/27C: T8 moved 86.4 ps (5.0%) between REF edges 4 and 6 at VCTRL 0.96 V", text)
+
+    def no_edge(self, out, supply):
+        """Mark T8 absent at the unit of `supply` in the extracted envelope."""
+        path = os.path.join(out, "delay_range.envelope.json")
+        env = load(path)
+        for m in next(c for c in env["corners"] if c["supply_v"] == supply)["measurements"]:
+            if m["name"] in ("d8", "d8_b"):
+                m["value"] = None
+                m["status"] = "absent"
+        dump(env, path)
+
+    def test_a_t8_edge_beyond_the_run_at_the_low_end_is_reported_not_faulted(self):
+        out, _ = build()
+        envelope(out, "delay_range")
+        envelope(out, "delay_range_ctl")
+        self.no_edge(out, {"Vdd": 1.32, "vc": 0.528})
+        self.no_edge(out, {"Vdd": 1.32, "vc": 0.66})
+        code, text = record(out)
+        self.assertEqual(code, 0, text[text.index("## Problems"):] if "## Problems" in text else "")
+        self.assertIn("| 0.528 | 0.4 | - | - | no edge in the run | - | - |", text)
+        self.assertIn("ff: one period lies between VCTRL 0.92 V and 0.79 V, at about 0.86 V by secant; the shortest measured delay is "
+                      "800 ps = 0.80 T, at VCTRL 1.32 V; 2 lower control voltages (0.66 V down to 0.528 V) gave no T8 edge inside "
+                      "the run", text)
+        self.assertIn("the shortest measured delay is 800 ps = 0.80 T, at VCTRL 1.32 V\n", text)
+
+    def test_a_t8_edge_missing_between_measured_points_leaves_the_reading_open(self):
+        out, _ = build()
+        envelope(out, "delay_range")
+        envelope(out, "delay_range_ctl")
+        self.no_edge(out, {"Vdd": 1.32, "vc": 1.32})
+        code, text = record(out)
+        self.assertEqual(code, 1)
+        self.assertIn("| 1.320 | 1.0 | - | - | no edge in the run | - | - |", text)
+        self.assertIn("- delay_range: ff: one period not established: 1 of 7 control voltages without a T8 edge, not only at the "
+                      "low end", text)
+        self.assertIn("tt: no measured control voltage makes one period", text)
+
+    def test_a_recovered_operating_point_and_an_absent_optional_measurement_are_notices(self):
+        out, _ = build()
+        envelope(out, "delay_range")
+        envelope(out, "delay_range_ctl")
+        path = os.path.join(out, "delay_range_ctl.envelope.json")
+        env = load(path)
+        env["status"] = "pass_partial"
+        env["corners"][0]["diagnostics"] = [
+            {"severity": "warning", "code": "nonconvergence", "message": "Warning: Dynamic gmin stepping failed"},
+            {"severity": "info", "code": "dc_homotopy_recovery", "recovered_via": "source_stepping", "message": "recovered"}]
+        env["corners"][6]["diagnostics"] = [{"severity": "info", "code": "measurement_absent", "message": "no value"}]
+        dump(env, path)
+        code, text = record(out)
+        self.assertEqual(code, 0, text)
+        self.assertIn("## Simulator notices", text)
+        self.assertIn("[dc_homotopy_recovery] recovered (recovered via source_stepping)", text)
+        self.assertIn("optional measurements absent in 1 unit(s)", text)
+        self.assertNotIn("## Problems", text)
+
+    def test_a_missing_envelope_or_a_refused_descriptor_is_a_problem(self):
+        _, (code, text) = self.run_record(requests=("delay_range_ctl",))
+        self.assertEqual(code, 1)
+        self.assertIn("- delay_range: no envelope", text)
+        out, _ = build()
+        envelope(out, "delay_range")
+        envelope(out, "delay_range_ctl")
+        path = os.path.join(out, "manifest.json")
+        manifest = load(path)
+        manifest.pop("dut_extracted_from")
+        dump(manifest, path)
+        code, text = record(out)
+        self.assertEqual(code, 1)
+        self.assertIn("the DUT descriptor records no extraction: not a post-layout result", text)
+        self.assertIn("**Simulated.**", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
