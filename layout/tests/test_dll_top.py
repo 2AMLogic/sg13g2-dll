@@ -2,6 +2,10 @@
 klayout (no PDK). The generator asserts the same invariants at build time, but
 CI never runs layout/build.sh, so they are locked here too. Skipped where
 klayout is not installed (the rest of this directory is stdlib-only).
+
+The matched tap bus (issue #416) is checked on the same stream: T0..T8 carry
+the same top-level interconnect, and decision 0023 names the boundary a
+post-layout spacing number is for.
 """
 import sys
 import unittest
@@ -13,12 +17,14 @@ except ImportError:  # pragma: no cover
     kdb = None
 
 LAYOUT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(LAYOUT))            # matched.py: the rules a route is checked against
 sys.path.insert(0, str(LAYOUT / "dll_top"))
 GDS = LAYOUT / "dll_top" / "dll_top.gds"
 
 M2, M3, M4, M5, TM1 = (10, 0), (30, 0), (50, 0), (67, 0), (126, 0)
 VIA2, VIA3, VIA4, TVIA1 = (29, 0), (49, 0), (66, 0), (125, 0)
 M4_TEXT = (50, 25)
+TAPS = tuple("T%d" % k for k in range(9))   # delay_line.spice order: one per phase
 # via layer -> (metal below, metal above)
 STACK = {VIA2: (M2, M3), VIA3: (M3, M4), VIA4: (M4, M5), TVIA1: (M5, TM1)}
 
@@ -99,6 +105,67 @@ class DllTop(unittest.TestCase):
         ids = list(shapes.values())
         self.assertNotIn(None, ids)
         self.assertEqual(len(set(ids)), len(ids), f"two ports short together: {shapes}")
+
+    def test_no_top_metal3_touches_a_child_metal3(self):
+        """A riser that touched a child's Metal3 would short the net it
+        carries into that child's; the generator refuses to draw one."""
+        li = self.ly.layer(*M3)
+        own = kdb.Region(self.top.shapes(li)).merged()
+        kids = kdb.Region()
+        for inst in self.top.each_inst():
+            kids += kdb.Region(
+                self.ly.cell(inst.cell_index).begin_shapes_rec(li)).transformed(inst.trans)
+        bad = own.sized(1) & kids.merged()
+        self.assertTrue(bad.is_empty(), f"{bad.count()} top Metal3 shapes touch a child's")
+
+
+@unittest.skipIf(kdb is None, "klayout not installed")
+class MatchedTapRoutes(unittest.TestCase):
+    """The matched tap-bus rule (issue #416) on the committed stream: T0..T8
+    carry the same top-level interconnect, so the fan-out of T4 and T8 to the
+    supervisor, the PFD and the lock detector adds no load the other seven
+    taps do not carry as dummy metal."""
+
+    @classmethod
+    def setUpClass(cls):
+        import generate
+        ly = kdb.Layout()
+        ly.read(str(GDS))
+        cls.routes = generate.tap_routes(ly.top_cell(), TAPS)
+
+    def test_every_tap_carries_the_metal_of_the_fan_out_taps(self):
+        from matched import check_matched_taps
+        check_matched_taps(self.routes)
+
+    def test_every_tap_bus_is_the_last_tap_moved(self):
+        import generate
+        generate.check_tap_copies(self.routes, TAPS)
+
+    def test_a_lengthened_tap_fails_the_rule(self):
+        from matched import check_matched_taps
+        routes = {tap: dict(route) for tap, route in self.routes.items()}
+        routes["T5"]["run"] += 2.5
+        with self.assertRaisesRegex(AssertionError, "T5.*Metal4 run"):
+            check_matched_taps(routes)
+
+
+RECORD = LAYOUT.parent / "spec" / "decisions" / "0023-tap-bus-matched-grading-boundary.md"
+
+
+class GradingBoundary(unittest.TestCase):
+    """Decision 0023 names the boundary a post-layout spacing number is for
+    (#416, for the Monte Carlo bench of #173): the dll_top ports, tap routes
+    in, never the delay_line pins. Stdlib only."""
+
+    def test_the_record_grades_spacing_at_the_dll_top_ports(self):
+        text = RECORD.read_text(encoding="utf-8")
+        self.assertRegex(
+            text, r"(?m)^# 0023 — .*post-layout spacing is graded at the `dll_top` ports$")
+        self.assertRegex(
+            text,
+            r"\*\*The `dll_top` ports `T0\.\.T8`\.\*\* A post-layout phase-spacing number")
+        self.assertIn("It is not a number for the `delay_line` tap pins", text)
+        self.assertIn("The bench #173 builds states this boundary next to its number", text)
 
 
 @unittest.skipIf(kdb is None, "klayout not installed")
