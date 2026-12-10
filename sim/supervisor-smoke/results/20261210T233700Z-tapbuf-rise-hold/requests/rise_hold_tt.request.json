@@ -1,0 +1,135 @@
+{
+ "_comment": [
+  "Issue #389 step 5: rising-TAPH hold bound through REF rise at the reduced-set corners (decks/rise_hold.spice). Pin offset = t_taph_r - t_ref_r2. PROBE, not a graded result. Simulated, never measured."
+ ],
+ "engine": "ngspice",
+ "netlist": "../decks/rise_hold.spice",
+ "netlist_source": "schematic",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "1p 3n"
+ },
+ "measurements": [
+  {
+   "name": "t_ref_r2",
+   "spice": ".meas tran t_ref_r2 when v(ref)=v(half) rise=2",
+   "unit": "s"
+  },
+  {
+   "name": "t_taph_r",
+   "spice": ".meas tran t_taph_r when v(taph)=v(half) rise=1",
+   "unit": "s"
+  },
+  {
+   "name": "bup_end",
+   "spice": ".meas tran bup_end find v(xwin.b_up) at=2.4n",
+   "unit": "V"
+  },
+  {
+   "name": "bup_max",
+   "spice": ".meas tran bup_max max v(xwin.b_up) from=1.3n to=2.4n",
+   "unit": "V"
+  },
+  {
+   "name": "bup_pre_max",
+   "spice": ".meas tran bup_pre_max max v(xwin.b_up) from=1.3n to=1.5n",
+   "unit": "V"
+  },
+  {
+   "name": "over_pk",
+   "spice": ".meas tran over_pk max v(over) from=1.3n to=2.4n",
+   "unit": "V"
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+   "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+   "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+   "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+  ],
+  "stage_model_inputs": true,
+  "keep_artifacts": true,
+  "timeout_s": 600
+ },
+ "corners": {
+  "process": [
+   "mos_tt"
+  ],
+  "temperature_c": [
+   27
+  ],
+  "supply_v": {
+   "Vdd": [
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2,
+    1.2
+   ],
+   "VLEAD": [
+    -0.28,
+    -0.27,
+    -0.26,
+    -0.25,
+    -0.24,
+    -0.23,
+    -0.22,
+    -0.21,
+    -0.2,
+    -0.19,
+    -0.18,
+    -0.17,
+    -0.16,
+    -0.15,
+    -0.14,
+    -0.13,
+    -0.12,
+    -0.11,
+    -0.1,
+    -0.09,
+    -0.08,
+    -0.07,
+    -0.06,
+    -0.05,
+    -0.04,
+    -0.03,
+    -0.02,
+    -0.01,
+    0.0,
+    0.01,
+    0.02
+   ]
+  }
+ }
+}
