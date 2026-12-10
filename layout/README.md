@@ -347,7 +347,7 @@ array's regularity is asserted, not described.
 committed `<cell>/<cell>.gds` streams (pin labels stripped; the top labels only
 its own ports) in one row, 20 um apart, and reads instances, pin order and nets
 from that netlist. Each connected pin takes a Via2 on its own Metal2 track (the
-slice at the label's y: `cp` labels sit off their track) and rises on one Metal3
+slice at the label's y: a label may sit off its track) and rises on one Metal3
 vertical to a Metal4 track per net in a channel above the row (Via3 joins them;
 supply tracks are wider). `loop_filter` is a bare MiM capacitor: VCTRL is on
 TopMetal1 (TopVia1 / Metal5 / Via4 stack) and VSS on its Metal5 plate. The script

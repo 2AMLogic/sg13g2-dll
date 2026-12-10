@@ -78,7 +78,7 @@
       "matched": 24
     },
     "pins": {
-      "layout": 9,
+      "layout": 10,
       "reference": 9,
       "matched": 10
     }
@@ -98,7 +98,7 @@
     "engine": "klayout",
     "engine_version": "0.30.14",
     "netgen_binary": null,
-    "layout_sha256": "99f37fbdb1c0a1047827ba6f18903bdb1bcf71082fc99616706ed527826b2b81",
+    "layout_sha256": "13ea0f0b262bd6842de587e99c179be439f4e00f03fc060edd49dc1a5a582310",
     "reference_sha256": "48eb02dff91c5f314f09c1f408536fc51f01b2ac450ab0807efe06bae03c6a4a",
     "extracted_netlist": null
   },
@@ -112,7 +112,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:99f37fbdb1c0a1047827ba6f18903bdb1bcf71082fc99616706ed527826b2b81",
+      "content_hash": "sha256:13ea0f0b262bd6842de587e99c179be439f4e00f03fc060edd49dc1a5a582310",
       "role": "layout"
     },
     "klayout_version_mismatch": true
@@ -134,7 +134,7 @@
   ],
   "net_correspondence": [
     {
-      "layout": "\\$48",
+      "layout": "\\$49",
       "reference": "BUF_DA",
       "pin": false
     },
@@ -154,9 +154,9 @@
       "pin": false
     },
     {
-      "layout": "\\$16",
+      "layout": "DN",
       "reference": "DN",
-      "pin": false
+      "pin": true
     },
     {
       "layout": "\\$7",
