@@ -362,10 +362,13 @@ verticals.
 `dll_top.gds` (readable, non-empty top cell, dbu on grid; it states nothing about
 DRC/LVS). It was generated with released klt 0.10.0 (`uvx --from
 klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
-(0.8.0) grades it but cannot generate it. **LVS (T1 item 4, #27).** `dll_top/lvs_report.json` is the committed flat
+(0.8.0) grades it but cannot generate it.
+
+**LVS (T1 item 4, #27).** `dll_top/lvs_report.json` is the committed flat
 `klt lvs` envelope of `dll_top.gds` against `design/netlist/dll_top.spice`
 (`dll_top/lvs_request.json`, engine `klayout`, deck `sg13g2`,
-`flatten_reference: true`; klt 0.8.0 via `scripts/klt.sh`, klayout 0.30.14):
+`flatten_reference: true`, `anchor_top_level_pins: true`; klt 0.8.0 via
+`scripts/klt.sh`, klayout 0.30.14):
 **`status: match`**, nets 671/671, devices 1278/1278, pins 15/15,
 `layout_sha256` 8e55164a... and `reference_sha256` bdfdacbc... pinned to the
 committed GDS and netlist; `klt lvs --check` exits 0 (run from
@@ -376,12 +379,17 @@ Claim limits, all from the envelope itself:
   ordinary compare, so the separate power check does not apply. No `mismatch`.
 - `body_verification.status` is `verified` with `device_count: 0` (nothing was
   body-checked by that block); body ties are covered only by the compare.
-- Warnings-only mismatches (5, none an error): 2x `device.placeholder_value`
+- Warnings-only mismatches (6, none an error): 2x `device.placeholder_value`
   (`rppd` R and `cap_cmim` C are placeholders, so those values were not
   compared), 2x `device.geometry_not_compared` (`cap_cmim` A/P and `rppd`
   L/W/A/P are secondary parameters KLayout does not compare: resistor and MiM
   geometry could differ and still report `match`), 1x `topology.flattened`
-  (comparison is flat; hierarchy is not checked).
+  (comparison is flat; hierarchy is not checked), 1x
+  `topology.top_level_pins_anchored` (the 15 boundary pins were paired by name
+  before comparing, so a permutation of `T0..T8` reports a mismatch; without
+  it two same-topology boundary nets are interchangeable and a swap compares
+  clean).
+
 This is an LVS verdict only, not DRC (#26), extraction or phase grading.
 
 ## Reuse check (issue #190 "Before drawing")
