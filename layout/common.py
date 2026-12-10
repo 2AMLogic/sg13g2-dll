@@ -136,6 +136,19 @@ class Part:
         return (c - PAD_W / 2, c + PAD_W / 2)
 
 
+def mos_params(flavor, w, l, cols, dummy=1):
+    """The `klt gen mos_array` request: the one contract every generator
+    shares (rows=1 array, gate contact). `dummy` is the dummy ring count."""
+    return {"rows": 1, "cols": cols, "dummy": dummy, "flavor": flavor,
+            "w_um": w, "l_um": l, "topology": "array", "gate_contact": True}
+
+
+def mos_part(name, flavor, w, l, cols, cell_dir, dummy=1):
+    """One `mos_array` Part built from `mos_params`."""
+    return Part(name, "mos_array", mos_params(flavor, w, l, cols, dummy),
+                cell_dir)
+
+
 MOS_FLOOR = 0.42   # klt 0.8.0 `gen mos_array` w_um floor: contact 0.16 + 2 x
                    # 0.13 enclosure margin, a generator-side limit (klayout-
                    # tools#1574 / #4851), not the deck's (Act.a 0.15, Cnt.c
@@ -230,6 +243,10 @@ class _Placed:
     def pad(self, i, term):
         x0, x1 = getattr(self.part, "pad_" + term)(i)
         return (self.x + x0, self.x + x1)
+
+    def pad_centre(self, i, term):
+        a, b = self.pad(i, term)
+        return (a + b) / 2
 
     def activ_bottom(self):
         return self.y
@@ -566,11 +583,8 @@ class Leaf(Cell):
             if cols == 1 and w < MOS_FLOOR:
                 self._parts[key] = NarrowPart(name, flavor, w, l, self.here)
             else:
-                self._parts[key] = Part(
-                    name, "mos_array",
-                    {"rows": 1, "cols": cols, "dummy": 0, "flavor": flavor,
-                     "w_um": w, "l_um": l, "topology": "array",
-                     "gate_contact": True}, self.here)
+                self._parts[key] = mos_part(name, flavor, w, l, cols,
+                                            self.here, dummy=0)
         return self._parts[key]
 
     def add(self, part, x, units):
