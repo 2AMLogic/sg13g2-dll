@@ -569,7 +569,7 @@ reference derived from them; a hierarchical root (`cp`, `pfd`) sets
 `topology.flattened`. Netlist commits the layouts were checked against:
 `loop_filter.spice` at `fcb2d9b` (2026-10-27), `cp_bias.spice` and
 `cp.spice` at `1c48a42` (2026-11-06), `pfd.spice` at `886bdc5` (2026-11-23),
-`supervisor.spice` at `bd438f7` (2026-11-15), `delay_line.spice` at `daddb47`
+`supervisor.spice` at `2bd7d91` (2026-11-23), `delay_line.spice` at `daddb47`
 (2026-12-06, decision 0020's widths). `cp` itself is still **`adopting`**
 in `reuse.lock.json` (its remaining gate is charge-per-pulse grading, per `reuse.lock.json`):
 if a later ruling changes a CP device size, re-run `layout/build.sh` — the
