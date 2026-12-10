@@ -409,13 +409,34 @@ SG13G2 stack (GatPoly, Metal1-5, TopMetal1 and their cuts) and two ties: n+
   n+ implant, no p+ tap qualifies and the run reports `erc.missing_tie`
   (`erc_status: violations`), so the clean result is not vacuous.
 - **Limits**: the run is `--findings-only`; no antenna verdict is claimed (the
-  report's `status` is `not_checked`, exit 4 by design). The `erc.supply_short`
-  substrate-isolation check is disclosed `inapplicable`
-  (`substrate_isolation_undecidable`, no `--deck`/isolation assertion), so VDD/VSS
-  separation through the substrate is not proven by this report. The ties check
-  taps exist and reach the named net; it does not size the supply drops, which
-  are single narrow verticals (see the dll_top wiring note above). Structural
-  evidence only, no simulation.
+  report's `status` is `not_checked`, exit 4 by design). `erc.supply_short` *is*
+  graded for the declared rails (its coverage identity is
+  `erc.net_connectivity:["VDD"]` / `["VSS"]`) and is clean, but it only sees the
+  declared conductor stack: substrate-path isolation between VDD and VSS is not
+  modelled at all, because the dedicated `erc.supply_short.substrate` rule does
+  not exist in the pinned klt 0.8.0. This is not disclosed in the envelope; it
+  is stated here. The substrate tie's well side rests on
+  `well_complement_of: "31/0"` (a caller assertion, reported as
+  `ties_checked_by_well_assertion` in the signoff manifest), not on drawn
+  geometry. Layers `28/0`, `36/0`, `99/50`, `111/0`, `128/0`, `129/0` appear in
+  `erc_coverage.layers_in_stream_without_declaration` and are left undeclared
+  on purpose: `36/0` (`MIM.drawing`) and `129/0` (Vmim) are the loop-filter cap
+  plates, and declaring them as connected conductors would merge the two plates
+  and invent a false `erc.supply_short`; the rest are resistor/extraction
+  markers. The ties check taps exist and reach the named net; it does not size
+  the supply drops, which are single narrow verticals (see the dll_top wiring
+  note above). Structural evidence only, no simulation.
+
+**Per-cell pin anchoring (#422).** All 26 `layout/<cell>/lvs_request.json`
+set `options.anchor_top_level_pins: true`, and every committed
+`lvs_report.json` was regenerated and is still `status: match`. Each report
+now carries one `topology.top_level_pins_anchored` warning listing the
+boundary pins paired by name before comparing. For `delay_line` this is what
+makes the evidence say *which* tap reaches *which* pin: unanchored, a netlist
+with `T3`/`T5` swapped compared `match` (14/14 pins, topology only); anchored,
+that permutation is a mismatch. The warning is a disclosure, not a failure.
+`layout/tests/test_lvs_requests.py` (stdlib, no klayout) fails if any request
+drops the option or any report stops echoing it and listing every reference pin.
 
 ## Reuse check (issue #190 "Before drawing")
 

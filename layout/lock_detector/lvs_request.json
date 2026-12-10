@@ -1,5 +1,5 @@
 {
   "engine": "klayout", "layout": { "file": "lock_detector.gds", "deck": "sg13g2", "top": "lock_detector" },
   "reference": { "netlist": "../../design/netlist/lock_detector.spice", "deck": "sg13g2", "form": "subckt-call" },
-  "options": { "flatten_reference": true }
+  "options": { "flatten_reference": true, "anchor_top_level_pins": true }
 }
