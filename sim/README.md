@@ -190,4 +190,4 @@ that stopped the loop; the gates are fixed in `summarize.py` and tested in
 `sim/harness/tests/`. `VBP` is generated inside `dll_top` by `vbp_gen`.
 A diagnostic, not a graded result. See `sim/dll-top-smoke/README.md` and `design/NOTES.md`.
 
-- The post-layout Monte Carlo bench for adjacent-tap spacing (issue #173) completed its two slow-corner control draws. Both failed the final-window lock criteria. [Control result](mc-spacing/results/20261210T100000Z/record.md)
+- The post-layout Monte Carlo bench for adjacent-tap spacing (issue #173) locks at no reduced corner on the committed extraction: neither ss control draw nor the tt and ff one-draw probes met the lock predicate, and T8 sits 3561, 1635 and 1285 ps after REF in the final window. [ss control](mc-spacing/results/20261210T100000Z/record.md) · [tt and ff probes](mc-spacing/results/20261210T110242Z/record.md)
