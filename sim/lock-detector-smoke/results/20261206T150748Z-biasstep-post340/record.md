@@ -17,16 +17,16 @@ sensor, and what does the consuming gate `XGN` do with the swings that were part
 
 ## Method
 
-- **Decks.** Five, one per VCTRL centre: 0.600 V (control), 0.783, 0.850, 0.895 and 1.000 V, written by
-  `make_probe.py` (`python3 -I make_probe.py --check` exits 0 on the committed files). Each deck is the committed
+- **Decks.** Five, one per VCTRL centre: 0.600 V (control), 0.783, 0.850, 0.895 and 1.000 V. The
+  [bench-level step probe](../../step_probe.py) reproduces all five. Each deck is the committed
   #340 `design/netlist/lock_detector.spice` (200 lines; `design/netlist.sh --check --top lock_detector` exits 0
   at `a1cabe2`) followed by the #276 body of that centre, byte for byte from the `Vdd` card to `XIR`: the same
   24 edges (±3, ±5, ±8 mV from 100 ns, then ±1, ±2, ±4 mV from 1400 ns, one every 100 ns, 200 ps edges, back at
   the centre from 2500.2 ns), the same `Cl` (20 fF on `STILL`), `Bhalf`, `XDUT`, the second sensor copy `XDUTG`
   driving `XGN` (`nand3_lv`) with `s1` and `s2_n` at `vdd`, `XGI` (`inv_lv`, output `good`) and the `srlatch`
-  R-input inverter load `XIR`. That is still how `lock_detector` connects `XGN`, `XGI` and `XLAT`. `make_probe.py`
-  first regenerates every #276 deck and request with that archive's own `make_probe.py` and refuses to continue on
-  a difference, so the stimulus and the cards here are the archived ones by construction.
+  R-input inverter load `XIR`. That is still how `lock_detector` connects `XGN`, `XGI` and `XLAT`. The verifier
+  regenerates the #276 decks and requests, checks the deck hashes against their envelopes, and uses the
+  same stimulus and card generator for this repeat.
 - **Requests.** The #276 requests with only the comment and the OSDI paths changed, the latter to the bench's
   `@OSDI_DIR@` placeholder. The 196 cards each are the archived cards: edges 1–12 keep the names and windows of
   the #196 step probe (`STILL` minimum over 1–60 ns after the edge begins, `STILL` at 95 ns), edges 13–24 get the
@@ -62,8 +62,9 @@ sensor, and what does the consuming gate `XGN` do with the swings that were part
 ## Result
 
 Classes: H held (`STILL` minimum at least 99 % of the rail), D dropped (below 1 %), P partial (between). A
-clear excursion is `good` reaching 10 % of the rail or less. `python3 -I summarize.py --check` exits 0: every
-line of the tables below is generated from the five envelopes here and the five #276 envelopes. H and D in the
+clear excursion is `good` reaching 10 % of the rail or less. The
+[bench replay command](../../README.md#replaying-the-five-bias-step-probe) regenerates the tables below
+from the five envelopes here, the #340 control and the five #276 envelopes. H and D in the
 summary require both edges of a polarity to meet the class at the listed amplitude; P means at least one was
 partial. The amplitudes ran in the order 3, 5, 8, 1, 2, 4 mV, as in #276. Compare matching edge positions
 across centres, and against the pre-#340 reading at the same position.

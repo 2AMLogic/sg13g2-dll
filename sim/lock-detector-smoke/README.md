@@ -121,7 +121,8 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   sampled edge classes. In the paired tt control below, repeating the 0.600 → 0.604 V step
   after the 5 and 8 mV steps lowered the pre-#340 `STILL` minimum from 29.9 % to 15.0 %
   of the rail (14.9 percentage points).
-  In both five-bias archives, `make_probe.py --check` verifies the decks and requests, and `summarize.py --check` verifies the tables.
+  The #276 archive retains its `make_probe.py --check` and `summarize.py --check` commands.
+  For later runs, use the [bench-level bias-step verifier](#replaying-the-five-bias-step-probe).
   `results/20261205T150641Z-biasstep-kltmismatch/` keeps the refused first submission: the worker's
   `klt` 0.10.1 client against the fleet image's `klt` 0.9.0 runner.
 - Issue #340 revises the `vmov_cmp` output interface (`MQPxR`/`MQPxS` 4 µm / 1 µm, `MQNxS` 1.73 µm / 0.5 µm, per-flag
@@ -153,6 +154,43 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   (`make`, `collect`, `evaluate`).
 
 All are probes at the reduced-set corner points, not graded results (#323). Simulated, never measured.
+
+### Replaying the five-bias step probe
+
+Run the bench tool from the commit containing the archive. From the repository root,
+these commands regenerate the decks, requests and every line in the record’s Tables section
+in memory. They also check the simulated deck hash in each envelope.
+
+```bash
+bench=sim/lock-detector-smoke
+runs="$bench/results"
+baseline="$runs/20261205T145942Z-biasstep"
+repeat="$runs/20261206T150748Z-biasstep-post340"
+
+# #276 used the pre-#340 circuit.
+(
+  set -e
+  netlist=$(mktemp)
+  trap 'rm -f "$netlist"' EXIT
+  git show b0f5060:design/netlist/lock_detector.spice > "$netlist"
+  python3 -I "$bench/step_probe.py" "$baseline" --archive-format 276 --check \
+    --reference "$runs/20261124T024845Z-stepprobe" --netlist "$netlist" \
+    --sha256 5bb219ec885d7159f3b736f7d31b9fd43408bd1713161f5583974dbaebf9f627
+)
+
+# #346 used the revised circuit and compared every edge with #276.
+python3 -I "$bench/step_probe.py" "$repeat" --archive-format 346 --check \
+  --reference "$runs/20261205T155120Z-stepprobe" --compare "$baseline" \
+  --netlist design/netlist/lock_detector.spice \
+  --sha256 1ee0e3e6da1f4f9f94c22eff667975d307bca933349aa9bc46d785347508de36
+```
+
+For a new run, pass a fresh output directory, the single-centre reference archive, and the
+netlist with its expected SHA-256. Omit `--archive-format` to generate new annotations.
+The default action writes five decks and five requests. After collecting the envelopes, use
+the same arguments with `--tables` to print the reduced-set tables for `record.md`, then use
+`--check` to verify the saved archive. Pass `--compare DIR` to include an edge-by-edge
+comparison with an earlier five-bias run.
 
 ### Replaying the tt smoke result on the batch fleet
 
