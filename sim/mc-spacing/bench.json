@@ -1,0 +1,19 @@
+{
+  "bench": "mc-spacing",
+  "rows": [4],
+  "profile": "phase",
+  "freq_scales": [1.0],
+  "start_states": ["s1_min_rail"],
+  "mc": {
+    "n": 32,
+    "control_n": 2,
+    "seed": 20261210,
+    "vary": "mismatch",
+    "seed_scope": "per_corner",
+    "corners": [
+      {"tag": "ss", "process": "mos_ss", "temperature_c": 125, "Vdd": 1.08},
+      {"tag": "tt", "process": "mos_tt", "temperature_c": 27, "Vdd": 1.20},
+      {"tag": "ff", "process": "mos_ff", "temperature_c": -40, "Vdd": 1.32}
+    ]
+  }
+}

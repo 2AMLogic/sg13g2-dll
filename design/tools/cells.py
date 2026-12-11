@@ -157,6 +157,39 @@ c = add(Cell("loop_filter", "VCTRL:io:t VSS:io:b",
              "first-order loop filter: one MIM capacitor from VCTRL to VSS (decision 0006)"))
 c.cap("C1", "26u", "26u", "VCTRL", "VSS")
 
+# ------------------------------------------------------- delay-line PMOS bias --
+# Issue #356, spec/decisions/0021-delay-line-pmos-head-bias.md: the cell that
+# turns VCTRL into the delay line's PMOS-head bias, VBP = VDD - VCTRL (the
+# relation every sizing record of decision 0020 used with an ideal source).
+# No single device is wider than 10 um (the PDK model's validity limit, see
+# decision 0020's note on the head PMOS); wider devices are parallel instances.
+c = add(Cell("vbp_ota", "INP:i:l INN:i:l NB:i:l OUT:o:r VDD:io:t VSS:io:b",
+             "two-stage Miller op-amp for vbp_gen: NMOS pair with PMOS mirror load, PMOS common-source second stage with an NMOS sink, tail and sink mirrored from NB"))
+c.mos("MT", "n", "4u", "0.5u", D="tl", G="NB", S="VSS", B="VSS")
+for k in "AB":
+    c.mos(f"M1{k}", "n", "10u", "0.5u", D="a", G="INN", S="tl", B="VSS")
+    c.mos(f"M2{k}", "n", "10u", "0.5u", D="b", G="INP", S="tl", B="VSS")
+c.mos("MP1", "p", "8u", "0.5u", D="a", G="a", S="VDD", B="VDD")
+c.mos("MP2", "p", "8u", "0.5u", D="b", G="a", S="VDD", B="VDD")
+for k in "AB":
+    c.mos(f"MN5{k}", "n", "4u", "0.5u", D="OUT", G="NB", S="VSS", B="VSS")
+for k in "ABCD":
+    c.mos(f"MP5{k}", "p", "8u", "0.5u", D="OUT", G="b", S="VDD", B="VDD")
+c.res("RZ", "0.5u", "8u", "b", "cz")
+c.cap("CC", "10u", "10u", "cz", "OUT")
+
+c = add(Cell("vbp_gen", "VCTRL:i:l VBP:o:r VDD:io:t VSS:io:b",
+             "VBP = VDD - VCTRL: unity buffer (gate-only load on VCTRL) into an inverting amplifier of two equal rppd resistors about VDD/2"))
+c.res("RB", "0.5u", "190u", "VDD", "nb")
+c.mos("MNB", "n", "2u", "0.5u", D="nb", G="nb", S="VSS", B="VSS")
+c.res("RR1", "0.5u", "95u", "VDD", "vref")
+c.res("RR2", "0.5u", "95u", "vref", "VSS")
+c.sub("XAB", "vbp_ota", INP="VCTRL", INN="vbuf", NB="nb", OUT="vbuf", VDD="VDD", VSS="VSS")
+c.sub("XAI", "vbp_ota", INP="vref", INN="f", NB="nb", OUT="VBP", VDD="VDD", VSS="VSS")
+c.res("RIN", "0.5u", "190u", "vbuf", "f")
+c.res("RF", "0.5u", "190u", "f", "VBP")
+
+
 # ----------------------------------------------------- false-lock supervisor --
 # Requirements: spec/decisions/0005 parts 1 and 3, 0008 "Start-up requirement".
 # Design choices (time-out, thresholds, sizes) are in design/NOTES.md; none is a
@@ -182,15 +215,58 @@ c.sub("XRS", "nand2_lv", A1="qmb", A2="CK", Y="rs", VDD="VDD", VSS="VSS")
 c.sub("XQ", "nand2_lv", A1="ss", A2="QB", Y="Q", VDD="VDD", VSS="VSS")
 c.sub("XQB", "nand3_lv", A1="rs", A2="Q", A3="CLRB", Y="QB", VDD="VDD", VSS="VSS")
 
+# Issue #195 candidate (spec/decisions/0018): the 2x 3-input NAND beside the
+# issue #113 2x family, for the win_det TAPH sampler's local `dffr_fast` master
+# loop only. The shared `nand3_lv` definition (and the committed counter,
+# refmask and lock-detector results that cite it) stays untouched.
+c = add(Cell("nand3x_lv", logic_ports(["A1", "A2", "A3"], ["Y"]),
+             "2x 3-input NAND, sg13_lv (win_det TAPH sampler, issue #195)"))
+c.mos("MP1", "p", "2u", L, D="Y", G="A1", S="VDD", B="VDD")
+c.mos("MP2", "p", "2u", L, D="Y", G="A2", S="VDD", B="VDD")
+c.mos("MP3", "p", "2u", L, D="Y", G="A3", S="VDD", B="VDD")
+c.mos("MN1", "n", "3u", L, D="Y", G="A1", S="m1", B="VSS")
+c.mos("MN2", "n", "3u", L, D="m1", G="A2", S="m2", B="VSS")
+c.mos("MN3", "n", "3u", L, D="m2", G="A3", S="VSS", B="VSS")
+
+# Issue #195 (spec/decisions/0018): the win_det-local fast sampler variant of
+# dffr_lv, instantiated only as win_det.XBUP (TAPH sampled by REF). Same
+# topology, ports and cell edges as dffr_lv; the D=0 (TAPH-fall) master path
+# D -> XID -> XRM -> XQMB -> XQM (+ loop regen) is the path that lost the
+# setup race at ss (needs > 100 ps lead where the d=0.8 T no-fault phase
+# provides exactly 100 ps, sim/supervisor-smoke/results/20261121T004400Z-setup),
+# so exactly its stages are scaled: XID inv_lv -> inv2x_lv, XRM/XQM nand2_lv ->
+# nand2x_lv, XQMB nand3_lv -> nand3x_lv. XIC and XSM keep the shared sizes.
+# When ckb is low, the series devices in XSM and XRM cut D off. The
+# slave clock passes through one inv_lv pair (XD1/XD2 -> ckd) to delay
+# slave enable on REF rise. XBUP and XAUP share that nominal REF edge.
+# Each XIC drives its own ckb, with a wider XRM input in XBUP, so their
+# physical master cut-off times can differ. DR-0018 gives the final-cell
+# setup and excursion results. Every other dffr_lv consumer keeps the
+# characterized shared cell.
+c = add(Cell("dffr_fast", "D:i:l CK:i:l CLRB:i:l Q:o:r QB:o:r VDD:io:t VSS:io:b",
+             "rising-edge D flip-flop, win_det-local fast variant of dffr_lv (spec/decisions/0018, issue #195): same topology and cell edges, D-path and master-loop gates scaled 2x (XID inv2x, XRM/XQM nand2x, XQMB nand3x) and slave clock delayed through an inv_lv pair (ckd); XIC, XSM and the slave gates keep dffr_lv's sizes"))
+c.sub("XIC", "inv_lv", A="CK", Y="ckb", VDD="VDD", VSS="VSS")
+c.sub("XID", "inv2x_lv", A="D", Y="dn", VDD="VDD", VSS="VSS")
+c.sub("XSM", "nand3_lv", A1="D", A2="ckb", A3="CLRB", Y="sm", VDD="VDD", VSS="VSS")
+c.sub("XRM", "nand2x_lv", A1="dn", A2="ckb", Y="rm", VDD="VDD", VSS="VSS")
+c.sub("XQM", "nand2x_lv", A1="sm", A2="qmb", Y="qm", VDD="VDD", VSS="VSS")
+c.sub("XQMB", "nand3x_lv", A1="rm", A2="qm", A3="CLRB", Y="qmb", VDD="VDD", VSS="VSS")
+c.sub("XD1", "inv_lv", A="CK", Y="ckd1", VDD="VDD", VSS="VSS")
+c.sub("XD2", "inv_lv", A="ckd1", Y="ckd", VDD="VDD", VSS="VSS")
+c.sub("XSS", "nand3_lv", A1="qm", A2="ckd", A3="CLRB", Y="ss", VDD="VDD", VSS="VSS")
+c.sub("XRS", "nand2_lv", A1="qmb", A2="ckd", Y="rs", VDD="VDD", VSS="VSS")
+c.sub("XQ", "nand2_lv", A1="ss", A2="QB", Y="Q", VDD="VDD", VSS="VSS")
+c.sub("XQB", "nand3_lv", A1="rs", A2="Q", A3="CLRB", Y="QB", VDD="VDD", VSS="VSS")
+
 # Half-period window detector (0005 part 3). Three samples of the two taps:
 #   a_up = TAPN at REF rise, a_dn = TAPN at REF fall, b_up = TAPH at REF rise.
 # OVER = b_up & a_up & ~a_dn, true for d in (1.5 T, 2 T) (mod 2 T).
 c = add(Cell("win_det", "REF:i:l TAPN:i:l TAPH:i:l OVER:o:r VDD:io:t VSS:io:b",
-             "half-period window detector: OVER when tap N falls in the late half and tap N/2 has wrapped"))
+             "half-period window detector: OVER when tap N falls in the late half and tap N/2 has wrapped; b_up sampled by the issue #195 dffr_fast, a_up/a_dn keep dffr_lv"))
 c.sub("XIREF", "inv_lv", A="REF", Y="refb", VDD="VDD", VSS="VSS")
 c.sub("XAUP", "dffr_lv", D="TAPN", CK="REF", CLRB="VDD", Q="a_up", QB="a_up_n", VDD="VDD", VSS="VSS")
 c.sub("XADN", "dffr_lv", D="TAPN", CK="refb", CLRB="VDD", Q="a_dn", QB="a_dn_n", VDD="VDD", VSS="VSS")
-c.sub("XBUP", "dffr_lv", D="TAPH", CK="REF", CLRB="VDD", Q="b_up", QB="b_up_n", VDD="VDD", VSS="VSS")
+c.sub("XBUP", "dffr_fast", D="TAPH", CK="REF", CLRB="VDD", Q="b_up", QB="b_up_n", VDD="VDD", VSS="VSS")
 c.sub("XNO", "nand3_lv", A1="b_up", A2="a_up", A3="a_dn_n", Y="over_n", VDD="VDD", VSS="VSS")
 c.sub("XIO", "inv_lv", A="over_n", Y="OVER", VDD="VDD", VSS="VSS")
 
@@ -375,17 +451,18 @@ c.sub("XO2", "inv2x_lv", A="lockn", Y="LOCK", VDD="VDD", VSS="VSS")
 # - TAPH, the half-period reference of 0005 part 3, is tap N/2 = T4.
 # - the lock detector and the supervisor count raw REF cycles.
 # - VBN is VCTRL (0008: NMOS-starved tail). VBP, VDD - VCTRL in every sizing
-#   record, is a PORT: no cell of this design generates it. See design/NOTES.md.
+#   record, is generated inside by vbp_gen (issue #356, decision 0021).
 TAPS = [f"T{k}" for k in range(9)]
 
 c = add(Cell("dll_top",
              "VDD:io:t REF:i:l EN:i:l " + " ".join(f"{t}:o:r" for t in TAPS)
-             + " LOCK:o:r VCTRL:io:l VBP:i:l VSS:io:b",
-             "DLL top level (issue #58): delay line, PFD, charge pump and its bias, loop filter, false-lock supervisor and lock detector; VBP is a port because no cell generates it"))
-c.sub("XDL", "delay_line", IN="REF", VBP="VBP", VBN="VCTRL", VDD="VDD", VSS="VSS", **{t: t for t in TAPS})
+             + " LOCK:o:r VCTRL:io:l VSS:io:b",
+             "DLL top level (issue #58): delay line, PFD, charge pump and its bias, loop filter, false-lock supervisor and lock detector, and the delay line's PMOS-head bias generator (vbp_gen)"))
+c.sub("XDL", "delay_line", IN="REF", VBP="vbp", VBN="VCTRL", VDD="VDD", VSS="VSS", **{t: t for t in TAPS})
 c.sub("XPFD", "pfd", REF="refm", FB="T8", UP="up", DN="dn", VDD="VDD", VSS="VSS")
 c.sub("XCP", "cp", UP="up", DN="dn", IBP="ibp", ICP="icp", IBN="ibn", ICN="icn", VOUT="VCTRL", VDD="VDD", VSS="VSS")
 c.sub("XBIAS", "cp_bias", IBP="ibp", ICP="icp", IBN="ibn", ICN="icn", VDD="VDD", VSS="VSS")
 c.sub("XLF", "loop_filter", VCTRL="VCTRL", VSS="VSS")
+c.sub("XVBP", "vbp_gen", VCTRL="VCTRL", VBP="vbp", VDD="VDD", VSS="VSS")
 c.sub("XSUP", "supervisor", REF="REF", TAPN="T8", TAPH="T4", EN="EN", VCTRL="VCTRL", REFM="refm", RST="rst", VDD="VDD", VSS="VSS")
 c.sub("XLOCK", "lock_detector", REF="REF", TAPN="T8", VCTRL="VCTRL", LOCK="LOCK", VDD="VDD", VSS="VSS")

@@ -122,7 +122,8 @@ scripts/check-signoff.sh --write      # regenerate the signoff records
 ```
 
 The row benches have one `run.sh` each under `sim/false-lock/`,
-`sim/lock-time/` and `sim/jitter/`; see
+`sim/lock-time/`, `sim/phase/` and `sim/power/`, and run against the item-1
+netlist `design/netlist/dll_top.spice` (`sim/jitter/` has no deck yet); see
 [`sim/README.md`](sim/README.md). The tier-verdict record is
 `manifests/sg13g2-dll.signoff.json`.
 

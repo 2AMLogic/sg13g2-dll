@@ -1,0 +1,5 @@
+{
+  "engine": "klayout", "layout": { "file": "inv_lv.gds", "deck": "sg13g2", "top": "inv_lv" },
+  "reference": { "netlist": "../../design/netlist/pfd.spice", "deck": "sg13g2", "form": "subckt-call", "top": "INV_LV" },
+  "options": { "anchor_top_level_pins": true }
+}

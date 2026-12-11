@@ -1,0 +1,535 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-fae276acb63a/inputs/cornerMOSlv.lib mos_ss
+.lib /var/tmp/eda-job-klt-sim-fae276acb63a/inputs/cornerRES.lib res_typ
+.lib /var/tmp/eda-job-klt-sim-fae276acb63a/inputs/cornerCAP.lib cap_typ
+.include /var/tmp/eda-job-klt-sim-fae276acb63a/inputs/netlist.cir
+.temp 125
+.meas tran d8_01 trig v(inn) val=0.5 rise=1934 targ v(tn8) val=0.5 rise=1934
+.meas tran d8_02 trig v(inn) val=0.5 rise=1935 targ v(tn8) val=0.5 rise=1935
+.meas tran d8_03 trig v(inn) val=0.5 rise=1936 targ v(tn8) val=0.5 rise=1936
+.meas tran d8_04 trig v(inn) val=0.5 rise=1937 targ v(tn8) val=0.5 rise=1937
+.meas tran d8_05 trig v(inn) val=0.5 rise=1938 targ v(tn8) val=0.5 rise=1938
+.meas tran d8_06 trig v(inn) val=0.5 rise=1939 targ v(tn8) val=0.5 rise=1939
+.meas tran d8_07 trig v(inn) val=0.5 rise=1940 targ v(tn8) val=0.5 rise=1940
+.meas tran d8_08 trig v(inn) val=0.5 rise=1941 targ v(tn8) val=0.5 rise=1941
+.meas tran d8_09 trig v(inn) val=0.5 rise=1942 targ v(tn8) val=0.5 rise=1942
+.meas tran d8_10 trig v(inn) val=0.5 rise=1943 targ v(tn8) val=0.5 rise=1943
+.meas tran d8_11 trig v(inn) val=0.5 rise=1944 targ v(tn8) val=0.5 rise=1944
+.meas tran d8_12 trig v(inn) val=0.5 rise=1945 targ v(tn8) val=0.5 rise=1945
+.meas tran d8_13 trig v(inn) val=0.5 rise=1946 targ v(tn8) val=0.5 rise=1946
+.meas tran d8_14 trig v(inn) val=0.5 rise=1947 targ v(tn8) val=0.5 rise=1947
+.meas tran d8_15 trig v(inn) val=0.5 rise=1948 targ v(tn8) val=0.5 rise=1948
+.meas tran d8_16 trig v(inn) val=0.5 rise=1949 targ v(tn8) val=0.5 rise=1949
+.meas tran d8_17 trig v(inn) val=0.5 rise=1950 targ v(tn8) val=0.5 rise=1950
+.meas tran d8_18 trig v(inn) val=0.5 rise=1951 targ v(tn8) val=0.5 rise=1951
+.meas tran d8_19 trig v(inn) val=0.5 rise=1952 targ v(tn8) val=0.5 rise=1952
+.meas tran d8_20 trig v(inn) val=0.5 rise=1953 targ v(tn8) val=0.5 rise=1953
+.meas tran d8_21 trig v(inn) val=0.5 rise=1954 targ v(tn8) val=0.5 rise=1954
+.meas tran d8_22 trig v(inn) val=0.5 rise=1955 targ v(tn8) val=0.5 rise=1955
+.meas tran d8_23 trig v(inn) val=0.5 rise=1956 targ v(tn8) val=0.5 rise=1956
+.meas tran d8_24 trig v(inn) val=0.5 rise=1957 targ v(tn8) val=0.5 rise=1957
+.meas tran d8_25 trig v(inn) val=0.5 rise=1958 targ v(tn8) val=0.5 rise=1958
+.meas tran d8_26 trig v(inn) val=0.5 rise=1959 targ v(tn8) val=0.5 rise=1959
+.meas tran d8_27 trig v(inn) val=0.5 rise=1960 targ v(tn8) val=0.5 rise=1960
+.meas tran d8_28 trig v(inn) val=0.5 rise=1961 targ v(tn8) val=0.5 rise=1961
+.meas tran d8_29 trig v(inn) val=0.5 rise=1962 targ v(tn8) val=0.5 rise=1962
+.meas tran d8_30 trig v(inn) val=0.5 rise=1963 targ v(tn8) val=0.5 rise=1963
+.meas tran d8_31 trig v(inn) val=0.5 rise=1964 targ v(tn8) val=0.5 rise=1964
+.meas tran d8_32 trig v(inn) val=0.5 rise=1965 targ v(tn8) val=0.5 rise=1965
+.meas tran d8_33 trig v(inn) val=0.5 rise=1966 targ v(tn8) val=0.5 rise=1966
+.meas tran d8_34 trig v(inn) val=0.5 rise=1967 targ v(tn8) val=0.5 rise=1967
+.meas tran d8_35 trig v(inn) val=0.5 rise=1968 targ v(tn8) val=0.5 rise=1968
+.meas tran d8_36 trig v(inn) val=0.5 rise=1969 targ v(tn8) val=0.5 rise=1969
+.meas tran d8_37 trig v(inn) val=0.5 rise=1970 targ v(tn8) val=0.5 rise=1970
+.meas tran d8_38 trig v(inn) val=0.5 rise=1971 targ v(tn8) val=0.5 rise=1971
+.meas tran d8_39 trig v(inn) val=0.5 rise=1972 targ v(tn8) val=0.5 rise=1972
+.meas tran d8_40 trig v(inn) val=0.5 rise=1973 targ v(tn8) val=0.5 rise=1973
+.meas tran d8_41 trig v(inn) val=0.5 rise=1974 targ v(tn8) val=0.5 rise=1974
+.meas tran d8_42 trig v(inn) val=0.5 rise=1975 targ v(tn8) val=0.5 rise=1975
+.meas tran d8_43 trig v(inn) val=0.5 rise=1976 targ v(tn8) val=0.5 rise=1976
+.meas tran d8_44 trig v(inn) val=0.5 rise=1977 targ v(tn8) val=0.5 rise=1977
+.meas tran d8_45 trig v(inn) val=0.5 rise=1978 targ v(tn8) val=0.5 rise=1978
+.meas tran d8_46 trig v(inn) val=0.5 rise=1979 targ v(tn8) val=0.5 rise=1979
+.meas tran d8_47 trig v(inn) val=0.5 rise=1980 targ v(tn8) val=0.5 rise=1980
+.meas tran d8_48 trig v(inn) val=0.5 rise=1981 targ v(tn8) val=0.5 rise=1981
+.meas tran d8_49 trig v(inn) val=0.5 rise=1982 targ v(tn8) val=0.5 rise=1982
+.meas tran d8_50 trig v(inn) val=0.5 rise=1983 targ v(tn8) val=0.5 rise=1983
+.meas tran d8_51 trig v(inn) val=0.5 rise=1984 targ v(tn8) val=0.5 rise=1984
+.meas tran d8_52 trig v(inn) val=0.5 rise=1985 targ v(tn8) val=0.5 rise=1985
+.meas tran d8_53 trig v(inn) val=0.5 rise=1986 targ v(tn8) val=0.5 rise=1986
+.meas tran d8_54 trig v(inn) val=0.5 rise=1987 targ v(tn8) val=0.5 rise=1987
+.meas tran d8_55 trig v(inn) val=0.5 rise=1988 targ v(tn8) val=0.5 rise=1988
+.meas tran d8_56 trig v(inn) val=0.5 rise=1989 targ v(tn8) val=0.5 rise=1989
+.meas tran d8_57 trig v(inn) val=0.5 rise=1990 targ v(tn8) val=0.5 rise=1990
+.meas tran d8_58 trig v(inn) val=0.5 rise=1991 targ v(tn8) val=0.5 rise=1991
+.meas tran d8_59 trig v(inn) val=0.5 rise=1992 targ v(tn8) val=0.5 rise=1992
+.meas tran d8_60 trig v(inn) val=0.5 rise=1993 targ v(tn8) val=0.5 rise=1993
+.meas tran d8_61 trig v(inn) val=0.5 rise=1994 targ v(tn8) val=0.5 rise=1994
+.meas tran d8_62 trig v(inn) val=0.5 rise=1995 targ v(tn8) val=0.5 rise=1995
+.meas tran d8_63 trig v(inn) val=0.5 rise=1996 targ v(tn8) val=0.5 rise=1996
+.meas tran d8_64 trig v(inn) val=0.5 rise=1997 targ v(tn8) val=0.5 rise=1997
+.meas tran c_01 param='abs(d8_01-1e-09)'
+.meas tran c_02 param='max(c_01,abs(d8_02-1e-09))'
+.meas tran c_03 param='max(c_02,abs(d8_03-1e-09))'
+.meas tran c_04 param='max(c_03,abs(d8_04-1e-09))'
+.meas tran c_05 param='max(c_04,abs(d8_05-1e-09))'
+.meas tran c_06 param='max(c_05,abs(d8_06-1e-09))'
+.meas tran c_07 param='max(c_06,abs(d8_07-1e-09))'
+.meas tran c_08 param='max(c_07,abs(d8_08-1e-09))'
+.meas tran c_09 param='max(c_08,abs(d8_09-1e-09))'
+.meas tran c_10 param='max(c_09,abs(d8_10-1e-09))'
+.meas tran c_11 param='max(c_10,abs(d8_11-1e-09))'
+.meas tran c_12 param='max(c_11,abs(d8_12-1e-09))'
+.meas tran c_13 param='max(c_12,abs(d8_13-1e-09))'
+.meas tran c_14 param='max(c_13,abs(d8_14-1e-09))'
+.meas tran c_15 param='max(c_14,abs(d8_15-1e-09))'
+.meas tran c_16 param='max(c_15,abs(d8_16-1e-09))'
+.meas tran c_17 param='max(c_16,abs(d8_17-1e-09))'
+.meas tran c_18 param='max(c_17,abs(d8_18-1e-09))'
+.meas tran c_19 param='max(c_18,abs(d8_19-1e-09))'
+.meas tran c_20 param='max(c_19,abs(d8_20-1e-09))'
+.meas tran c_21 param='max(c_20,abs(d8_21-1e-09))'
+.meas tran c_22 param='max(c_21,abs(d8_22-1e-09))'
+.meas tran c_23 param='max(c_22,abs(d8_23-1e-09))'
+.meas tran c_24 param='max(c_23,abs(d8_24-1e-09))'
+.meas tran c_25 param='max(c_24,abs(d8_25-1e-09))'
+.meas tran c_26 param='max(c_25,abs(d8_26-1e-09))'
+.meas tran c_27 param='max(c_26,abs(d8_27-1e-09))'
+.meas tran c_28 param='max(c_27,abs(d8_28-1e-09))'
+.meas tran c_29 param='max(c_28,abs(d8_29-1e-09))'
+.meas tran c_30 param='max(c_29,abs(d8_30-1e-09))'
+.meas tran c_31 param='max(c_30,abs(d8_31-1e-09))'
+.meas tran c_32 param='max(c_31,abs(d8_32-1e-09))'
+.meas tran c_33 param='max(c_32,abs(d8_33-1e-09))'
+.meas tran c_34 param='max(c_33,abs(d8_34-1e-09))'
+.meas tran c_35 param='max(c_34,abs(d8_35-1e-09))'
+.meas tran c_36 param='max(c_35,abs(d8_36-1e-09))'
+.meas tran c_37 param='max(c_36,abs(d8_37-1e-09))'
+.meas tran c_38 param='max(c_37,abs(d8_38-1e-09))'
+.meas tran c_39 param='max(c_38,abs(d8_39-1e-09))'
+.meas tran c_40 param='max(c_39,abs(d8_40-1e-09))'
+.meas tran c_41 param='max(c_40,abs(d8_41-1e-09))'
+.meas tran c_42 param='max(c_41,abs(d8_42-1e-09))'
+.meas tran c_43 param='max(c_42,abs(d8_43-1e-09))'
+.meas tran c_44 param='max(c_43,abs(d8_44-1e-09))'
+.meas tran c_45 param='max(c_44,abs(d8_45-1e-09))'
+.meas tran c_46 param='max(c_45,abs(d8_46-1e-09))'
+.meas tran c_47 param='max(c_46,abs(d8_47-1e-09))'
+.meas tran c_48 param='max(c_47,abs(d8_48-1e-09))'
+.meas tran c_49 param='max(c_48,abs(d8_49-1e-09))'
+.meas tran c_50 param='max(c_49,abs(d8_50-1e-09))'
+.meas tran c_51 param='max(c_50,abs(d8_51-1e-09))'
+.meas tran c_52 param='max(c_51,abs(d8_52-1e-09))'
+.meas tran c_53 param='max(c_52,abs(d8_53-1e-09))'
+.meas tran c_54 param='max(c_53,abs(d8_54-1e-09))'
+.meas tran c_55 param='max(c_54,abs(d8_55-1e-09))'
+.meas tran c_56 param='max(c_55,abs(d8_56-1e-09))'
+.meas tran c_57 param='max(c_56,abs(d8_57-1e-09))'
+.meas tran c_58 param='max(c_57,abs(d8_58-1e-09))'
+.meas tran c_59 param='max(c_58,abs(d8_59-1e-09))'
+.meas tran c_60 param='max(c_59,abs(d8_60-1e-09))'
+.meas tran c_61 param='max(c_60,abs(d8_61-1e-09))'
+.meas tran c_62 param='max(c_61,abs(d8_62-1e-09))'
+.meas tran c_63 param='max(c_62,abs(d8_63-1e-09))'
+.meas tran c_64 param='max(c_63,abs(d8_64-1e-09))'
+.meas tran perr param='c_64/1e-09'
+.meas tran vcmax max v(vc) from=1.933e-06 to=1.997e-06
+.meas tran vcmin min v(vc) from=1.933e-06 to=1.997e-06
+.meas tran vcpp param='vcmax-vcmin'
+.meas tran rail_hi min v(vrh) from=1.933e-06 to=1.997e-06
+.meas tran rail_lo min v(vc) from=1.933e-06 to=1.997e-06
+.meas tran lock_end find v(lockn) at=1.997e-06
+.meas tran te_16 when v(inn)=0.5 rise=16
+.meas tran ds_16 trig v(inn) val=0.5 rise=16 targ v(tn8) val=0.5 rise=16
+.meas tran ls_16 find v(lockn) when v(inn)=0.5 rise=16
+.meas tran te_32 when v(inn)=0.5 rise=32
+.meas tran ds_32 trig v(inn) val=0.5 rise=32 targ v(tn8) val=0.5 rise=32
+.meas tran ls_32 find v(lockn) when v(inn)=0.5 rise=32
+.meas tran te_48 when v(inn)=0.5 rise=48
+.meas tran ds_48 trig v(inn) val=0.5 rise=48 targ v(tn8) val=0.5 rise=48
+.meas tran ls_48 find v(lockn) when v(inn)=0.5 rise=48
+.meas tran te_64 when v(inn)=0.5 rise=64
+.meas tran ds_64 trig v(inn) val=0.5 rise=64 targ v(tn8) val=0.5 rise=64
+.meas tran ls_64 find v(lockn) when v(inn)=0.5 rise=64
+.meas tran te_80 when v(inn)=0.5 rise=80
+.meas tran ds_80 trig v(inn) val=0.5 rise=80 targ v(tn8) val=0.5 rise=80
+.meas tran ls_80 find v(lockn) when v(inn)=0.5 rise=80
+.meas tran te_96 when v(inn)=0.5 rise=96
+.meas tran ds_96 trig v(inn) val=0.5 rise=96 targ v(tn8) val=0.5 rise=96
+.meas tran ls_96 find v(lockn) when v(inn)=0.5 rise=96
+.meas tran te_112 when v(inn)=0.5 rise=112
+.meas tran ds_112 trig v(inn) val=0.5 rise=112 targ v(tn8) val=0.5 rise=112
+.meas tran ls_112 find v(lockn) when v(inn)=0.5 rise=112
+.meas tran te_128 when v(inn)=0.5 rise=128
+.meas tran ds_128 trig v(inn) val=0.5 rise=128 targ v(tn8) val=0.5 rise=128
+.meas tran ls_128 find v(lockn) when v(inn)=0.5 rise=128
+.meas tran te_144 when v(inn)=0.5 rise=144
+.meas tran ds_144 trig v(inn) val=0.5 rise=144 targ v(tn8) val=0.5 rise=144
+.meas tran ls_144 find v(lockn) when v(inn)=0.5 rise=144
+.meas tran te_160 when v(inn)=0.5 rise=160
+.meas tran ds_160 trig v(inn) val=0.5 rise=160 targ v(tn8) val=0.5 rise=160
+.meas tran ls_160 find v(lockn) when v(inn)=0.5 rise=160
+.meas tran te_176 when v(inn)=0.5 rise=176
+.meas tran ds_176 trig v(inn) val=0.5 rise=176 targ v(tn8) val=0.5 rise=176
+.meas tran ls_176 find v(lockn) when v(inn)=0.5 rise=176
+.meas tran te_192 when v(inn)=0.5 rise=192
+.meas tran ds_192 trig v(inn) val=0.5 rise=192 targ v(tn8) val=0.5 rise=192
+.meas tran ls_192 find v(lockn) when v(inn)=0.5 rise=192
+.meas tran te_208 when v(inn)=0.5 rise=208
+.meas tran ds_208 trig v(inn) val=0.5 rise=208 targ v(tn8) val=0.5 rise=208
+.meas tran ls_208 find v(lockn) when v(inn)=0.5 rise=208
+.meas tran te_224 when v(inn)=0.5 rise=224
+.meas tran ds_224 trig v(inn) val=0.5 rise=224 targ v(tn8) val=0.5 rise=224
+.meas tran ls_224 find v(lockn) when v(inn)=0.5 rise=224
+.meas tran te_240 when v(inn)=0.5 rise=240
+.meas tran ds_240 trig v(inn) val=0.5 rise=240 targ v(tn8) val=0.5 rise=240
+.meas tran ls_240 find v(lockn) when v(inn)=0.5 rise=240
+.meas tran te_256 when v(inn)=0.5 rise=256
+.meas tran ds_256 trig v(inn) val=0.5 rise=256 targ v(tn8) val=0.5 rise=256
+.meas tran ls_256 find v(lockn) when v(inn)=0.5 rise=256
+.meas tran te_272 when v(inn)=0.5 rise=272
+.meas tran ds_272 trig v(inn) val=0.5 rise=272 targ v(tn8) val=0.5 rise=272
+.meas tran ls_272 find v(lockn) when v(inn)=0.5 rise=272
+.meas tran te_288 when v(inn)=0.5 rise=288
+.meas tran ds_288 trig v(inn) val=0.5 rise=288 targ v(tn8) val=0.5 rise=288
+.meas tran ls_288 find v(lockn) when v(inn)=0.5 rise=288
+.meas tran te_304 when v(inn)=0.5 rise=304
+.meas tran ds_304 trig v(inn) val=0.5 rise=304 targ v(tn8) val=0.5 rise=304
+.meas tran ls_304 find v(lockn) when v(inn)=0.5 rise=304
+.meas tran te_320 when v(inn)=0.5 rise=320
+.meas tran ds_320 trig v(inn) val=0.5 rise=320 targ v(tn8) val=0.5 rise=320
+.meas tran ls_320 find v(lockn) when v(inn)=0.5 rise=320
+.meas tran te_336 when v(inn)=0.5 rise=336
+.meas tran ds_336 trig v(inn) val=0.5 rise=336 targ v(tn8) val=0.5 rise=336
+.meas tran ls_336 find v(lockn) when v(inn)=0.5 rise=336
+.meas tran te_352 when v(inn)=0.5 rise=352
+.meas tran ds_352 trig v(inn) val=0.5 rise=352 targ v(tn8) val=0.5 rise=352
+.meas tran ls_352 find v(lockn) when v(inn)=0.5 rise=352
+.meas tran te_368 when v(inn)=0.5 rise=368
+.meas tran ds_368 trig v(inn) val=0.5 rise=368 targ v(tn8) val=0.5 rise=368
+.meas tran ls_368 find v(lockn) when v(inn)=0.5 rise=368
+.meas tran te_384 when v(inn)=0.5 rise=384
+.meas tran ds_384 trig v(inn) val=0.5 rise=384 targ v(tn8) val=0.5 rise=384
+.meas tran ls_384 find v(lockn) when v(inn)=0.5 rise=384
+.meas tran te_400 when v(inn)=0.5 rise=400
+.meas tran ds_400 trig v(inn) val=0.5 rise=400 targ v(tn8) val=0.5 rise=400
+.meas tran ls_400 find v(lockn) when v(inn)=0.5 rise=400
+.meas tran te_416 when v(inn)=0.5 rise=416
+.meas tran ds_416 trig v(inn) val=0.5 rise=416 targ v(tn8) val=0.5 rise=416
+.meas tran ls_416 find v(lockn) when v(inn)=0.5 rise=416
+.meas tran te_432 when v(inn)=0.5 rise=432
+.meas tran ds_432 trig v(inn) val=0.5 rise=432 targ v(tn8) val=0.5 rise=432
+.meas tran ls_432 find v(lockn) when v(inn)=0.5 rise=432
+.meas tran te_448 when v(inn)=0.5 rise=448
+.meas tran ds_448 trig v(inn) val=0.5 rise=448 targ v(tn8) val=0.5 rise=448
+.meas tran ls_448 find v(lockn) when v(inn)=0.5 rise=448
+.meas tran te_464 when v(inn)=0.5 rise=464
+.meas tran ds_464 trig v(inn) val=0.5 rise=464 targ v(tn8) val=0.5 rise=464
+.meas tran ls_464 find v(lockn) when v(inn)=0.5 rise=464
+.meas tran te_480 when v(inn)=0.5 rise=480
+.meas tran ds_480 trig v(inn) val=0.5 rise=480 targ v(tn8) val=0.5 rise=480
+.meas tran ls_480 find v(lockn) when v(inn)=0.5 rise=480
+.meas tran te_496 when v(inn)=0.5 rise=496
+.meas tran ds_496 trig v(inn) val=0.5 rise=496 targ v(tn8) val=0.5 rise=496
+.meas tran ls_496 find v(lockn) when v(inn)=0.5 rise=496
+.meas tran te_512 when v(inn)=0.5 rise=512
+.meas tran ds_512 trig v(inn) val=0.5 rise=512 targ v(tn8) val=0.5 rise=512
+.meas tran ls_512 find v(lockn) when v(inn)=0.5 rise=512
+.meas tran te_528 when v(inn)=0.5 rise=528
+.meas tran ds_528 trig v(inn) val=0.5 rise=528 targ v(tn8) val=0.5 rise=528
+.meas tran ls_528 find v(lockn) when v(inn)=0.5 rise=528
+.meas tran te_544 when v(inn)=0.5 rise=544
+.meas tran ds_544 trig v(inn) val=0.5 rise=544 targ v(tn8) val=0.5 rise=544
+.meas tran ls_544 find v(lockn) when v(inn)=0.5 rise=544
+.meas tran te_560 when v(inn)=0.5 rise=560
+.meas tran ds_560 trig v(inn) val=0.5 rise=560 targ v(tn8) val=0.5 rise=560
+.meas tran ls_560 find v(lockn) when v(inn)=0.5 rise=560
+.meas tran te_576 when v(inn)=0.5 rise=576
+.meas tran ds_576 trig v(inn) val=0.5 rise=576 targ v(tn8) val=0.5 rise=576
+.meas tran ls_576 find v(lockn) when v(inn)=0.5 rise=576
+.meas tran te_592 when v(inn)=0.5 rise=592
+.meas tran ds_592 trig v(inn) val=0.5 rise=592 targ v(tn8) val=0.5 rise=592
+.meas tran ls_592 find v(lockn) when v(inn)=0.5 rise=592
+.meas tran te_608 when v(inn)=0.5 rise=608
+.meas tran ds_608 trig v(inn) val=0.5 rise=608 targ v(tn8) val=0.5 rise=608
+.meas tran ls_608 find v(lockn) when v(inn)=0.5 rise=608
+.meas tran te_624 when v(inn)=0.5 rise=624
+.meas tran ds_624 trig v(inn) val=0.5 rise=624 targ v(tn8) val=0.5 rise=624
+.meas tran ls_624 find v(lockn) when v(inn)=0.5 rise=624
+.meas tran te_640 when v(inn)=0.5 rise=640
+.meas tran ds_640 trig v(inn) val=0.5 rise=640 targ v(tn8) val=0.5 rise=640
+.meas tran ls_640 find v(lockn) when v(inn)=0.5 rise=640
+.meas tran te_656 when v(inn)=0.5 rise=656
+.meas tran ds_656 trig v(inn) val=0.5 rise=656 targ v(tn8) val=0.5 rise=656
+.meas tran ls_656 find v(lockn) when v(inn)=0.5 rise=656
+.meas tran te_672 when v(inn)=0.5 rise=672
+.meas tran ds_672 trig v(inn) val=0.5 rise=672 targ v(tn8) val=0.5 rise=672
+.meas tran ls_672 find v(lockn) when v(inn)=0.5 rise=672
+.meas tran te_688 when v(inn)=0.5 rise=688
+.meas tran ds_688 trig v(inn) val=0.5 rise=688 targ v(tn8) val=0.5 rise=688
+.meas tran ls_688 find v(lockn) when v(inn)=0.5 rise=688
+.meas tran te_704 when v(inn)=0.5 rise=704
+.meas tran ds_704 trig v(inn) val=0.5 rise=704 targ v(tn8) val=0.5 rise=704
+.meas tran ls_704 find v(lockn) when v(inn)=0.5 rise=704
+.meas tran te_720 when v(inn)=0.5 rise=720
+.meas tran ds_720 trig v(inn) val=0.5 rise=720 targ v(tn8) val=0.5 rise=720
+.meas tran ls_720 find v(lockn) when v(inn)=0.5 rise=720
+.meas tran te_736 when v(inn)=0.5 rise=736
+.meas tran ds_736 trig v(inn) val=0.5 rise=736 targ v(tn8) val=0.5 rise=736
+.meas tran ls_736 find v(lockn) when v(inn)=0.5 rise=736
+.meas tran te_752 when v(inn)=0.5 rise=752
+.meas tran ds_752 trig v(inn) val=0.5 rise=752 targ v(tn8) val=0.5 rise=752
+.meas tran ls_752 find v(lockn) when v(inn)=0.5 rise=752
+.meas tran te_768 when v(inn)=0.5 rise=768
+.meas tran ds_768 trig v(inn) val=0.5 rise=768 targ v(tn8) val=0.5 rise=768
+.meas tran ls_768 find v(lockn) when v(inn)=0.5 rise=768
+.meas tran te_784 when v(inn)=0.5 rise=784
+.meas tran ds_784 trig v(inn) val=0.5 rise=784 targ v(tn8) val=0.5 rise=784
+.meas tran ls_784 find v(lockn) when v(inn)=0.5 rise=784
+.meas tran te_800 when v(inn)=0.5 rise=800
+.meas tran ds_800 trig v(inn) val=0.5 rise=800 targ v(tn8) val=0.5 rise=800
+.meas tran ls_800 find v(lockn) when v(inn)=0.5 rise=800
+.meas tran te_816 when v(inn)=0.5 rise=816
+.meas tran ds_816 trig v(inn) val=0.5 rise=816 targ v(tn8) val=0.5 rise=816
+.meas tran ls_816 find v(lockn) when v(inn)=0.5 rise=816
+.meas tran te_832 when v(inn)=0.5 rise=832
+.meas tran ds_832 trig v(inn) val=0.5 rise=832 targ v(tn8) val=0.5 rise=832
+.meas tran ls_832 find v(lockn) when v(inn)=0.5 rise=832
+.meas tran te_848 when v(inn)=0.5 rise=848
+.meas tran ds_848 trig v(inn) val=0.5 rise=848 targ v(tn8) val=0.5 rise=848
+.meas tran ls_848 find v(lockn) when v(inn)=0.5 rise=848
+.meas tran te_864 when v(inn)=0.5 rise=864
+.meas tran ds_864 trig v(inn) val=0.5 rise=864 targ v(tn8) val=0.5 rise=864
+.meas tran ls_864 find v(lockn) when v(inn)=0.5 rise=864
+.meas tran te_880 when v(inn)=0.5 rise=880
+.meas tran ds_880 trig v(inn) val=0.5 rise=880 targ v(tn8) val=0.5 rise=880
+.meas tran ls_880 find v(lockn) when v(inn)=0.5 rise=880
+.meas tran te_896 when v(inn)=0.5 rise=896
+.meas tran ds_896 trig v(inn) val=0.5 rise=896 targ v(tn8) val=0.5 rise=896
+.meas tran ls_896 find v(lockn) when v(inn)=0.5 rise=896
+.meas tran te_912 when v(inn)=0.5 rise=912
+.meas tran ds_912 trig v(inn) val=0.5 rise=912 targ v(tn8) val=0.5 rise=912
+.meas tran ls_912 find v(lockn) when v(inn)=0.5 rise=912
+.meas tran te_928 when v(inn)=0.5 rise=928
+.meas tran ds_928 trig v(inn) val=0.5 rise=928 targ v(tn8) val=0.5 rise=928
+.meas tran ls_928 find v(lockn) when v(inn)=0.5 rise=928
+.meas tran te_944 when v(inn)=0.5 rise=944
+.meas tran ds_944 trig v(inn) val=0.5 rise=944 targ v(tn8) val=0.5 rise=944
+.meas tran ls_944 find v(lockn) when v(inn)=0.5 rise=944
+.meas tran te_960 when v(inn)=0.5 rise=960
+.meas tran ds_960 trig v(inn) val=0.5 rise=960 targ v(tn8) val=0.5 rise=960
+.meas tran ls_960 find v(lockn) when v(inn)=0.5 rise=960
+.meas tran te_976 when v(inn)=0.5 rise=976
+.meas tran ds_976 trig v(inn) val=0.5 rise=976 targ v(tn8) val=0.5 rise=976
+.meas tran ls_976 find v(lockn) when v(inn)=0.5 rise=976
+.meas tran te_992 when v(inn)=0.5 rise=992
+.meas tran ds_992 trig v(inn) val=0.5 rise=992 targ v(tn8) val=0.5 rise=992
+.meas tran ls_992 find v(lockn) when v(inn)=0.5 rise=992
+.meas tran te_1008 when v(inn)=0.5 rise=1008
+.meas tran ds_1008 trig v(inn) val=0.5 rise=1008 targ v(tn8) val=0.5 rise=1008
+.meas tran ls_1008 find v(lockn) when v(inn)=0.5 rise=1008
+.meas tran te_1024 when v(inn)=0.5 rise=1024
+.meas tran ds_1024 trig v(inn) val=0.5 rise=1024 targ v(tn8) val=0.5 rise=1024
+.meas tran ls_1024 find v(lockn) when v(inn)=0.5 rise=1024
+.meas tran te_1040 when v(inn)=0.5 rise=1040
+.meas tran ds_1040 trig v(inn) val=0.5 rise=1040 targ v(tn8) val=0.5 rise=1040
+.meas tran ls_1040 find v(lockn) when v(inn)=0.5 rise=1040
+.meas tran te_1056 when v(inn)=0.5 rise=1056
+.meas tran ds_1056 trig v(inn) val=0.5 rise=1056 targ v(tn8) val=0.5 rise=1056
+.meas tran ls_1056 find v(lockn) when v(inn)=0.5 rise=1056
+.meas tran te_1072 when v(inn)=0.5 rise=1072
+.meas tran ds_1072 trig v(inn) val=0.5 rise=1072 targ v(tn8) val=0.5 rise=1072
+.meas tran ls_1072 find v(lockn) when v(inn)=0.5 rise=1072
+.meas tran te_1088 when v(inn)=0.5 rise=1088
+.meas tran ds_1088 trig v(inn) val=0.5 rise=1088 targ v(tn8) val=0.5 rise=1088
+.meas tran ls_1088 find v(lockn) when v(inn)=0.5 rise=1088
+.meas tran te_1104 when v(inn)=0.5 rise=1104
+.meas tran ds_1104 trig v(inn) val=0.5 rise=1104 targ v(tn8) val=0.5 rise=1104
+.meas tran ls_1104 find v(lockn) when v(inn)=0.5 rise=1104
+.meas tran te_1120 when v(inn)=0.5 rise=1120
+.meas tran ds_1120 trig v(inn) val=0.5 rise=1120 targ v(tn8) val=0.5 rise=1120
+.meas tran ls_1120 find v(lockn) when v(inn)=0.5 rise=1120
+.meas tran te_1136 when v(inn)=0.5 rise=1136
+.meas tran ds_1136 trig v(inn) val=0.5 rise=1136 targ v(tn8) val=0.5 rise=1136
+.meas tran ls_1136 find v(lockn) when v(inn)=0.5 rise=1136
+.meas tran te_1152 when v(inn)=0.5 rise=1152
+.meas tran ds_1152 trig v(inn) val=0.5 rise=1152 targ v(tn8) val=0.5 rise=1152
+.meas tran ls_1152 find v(lockn) when v(inn)=0.5 rise=1152
+.meas tran te_1168 when v(inn)=0.5 rise=1168
+.meas tran ds_1168 trig v(inn) val=0.5 rise=1168 targ v(tn8) val=0.5 rise=1168
+.meas tran ls_1168 find v(lockn) when v(inn)=0.5 rise=1168
+.meas tran te_1184 when v(inn)=0.5 rise=1184
+.meas tran ds_1184 trig v(inn) val=0.5 rise=1184 targ v(tn8) val=0.5 rise=1184
+.meas tran ls_1184 find v(lockn) when v(inn)=0.5 rise=1184
+.meas tran te_1200 when v(inn)=0.5 rise=1200
+.meas tran ds_1200 trig v(inn) val=0.5 rise=1200 targ v(tn8) val=0.5 rise=1200
+.meas tran ls_1200 find v(lockn) when v(inn)=0.5 rise=1200
+.meas tran te_1216 when v(inn)=0.5 rise=1216
+.meas tran ds_1216 trig v(inn) val=0.5 rise=1216 targ v(tn8) val=0.5 rise=1216
+.meas tran ls_1216 find v(lockn) when v(inn)=0.5 rise=1216
+.meas tran te_1232 when v(inn)=0.5 rise=1232
+.meas tran ds_1232 trig v(inn) val=0.5 rise=1232 targ v(tn8) val=0.5 rise=1232
+.meas tran ls_1232 find v(lockn) when v(inn)=0.5 rise=1232
+.meas tran te_1248 when v(inn)=0.5 rise=1248
+.meas tran ds_1248 trig v(inn) val=0.5 rise=1248 targ v(tn8) val=0.5 rise=1248
+.meas tran ls_1248 find v(lockn) when v(inn)=0.5 rise=1248
+.meas tran te_1264 when v(inn)=0.5 rise=1264
+.meas tran ds_1264 trig v(inn) val=0.5 rise=1264 targ v(tn8) val=0.5 rise=1264
+.meas tran ls_1264 find v(lockn) when v(inn)=0.5 rise=1264
+.meas tran te_1280 when v(inn)=0.5 rise=1280
+.meas tran ds_1280 trig v(inn) val=0.5 rise=1280 targ v(tn8) val=0.5 rise=1280
+.meas tran ls_1280 find v(lockn) when v(inn)=0.5 rise=1280
+.meas tran te_1296 when v(inn)=0.5 rise=1296
+.meas tran ds_1296 trig v(inn) val=0.5 rise=1296 targ v(tn8) val=0.5 rise=1296
+.meas tran ls_1296 find v(lockn) when v(inn)=0.5 rise=1296
+.meas tran te_1312 when v(inn)=0.5 rise=1312
+.meas tran ds_1312 trig v(inn) val=0.5 rise=1312 targ v(tn8) val=0.5 rise=1312
+.meas tran ls_1312 find v(lockn) when v(inn)=0.5 rise=1312
+.meas tran te_1328 when v(inn)=0.5 rise=1328
+.meas tran ds_1328 trig v(inn) val=0.5 rise=1328 targ v(tn8) val=0.5 rise=1328
+.meas tran ls_1328 find v(lockn) when v(inn)=0.5 rise=1328
+.meas tran te_1344 when v(inn)=0.5 rise=1344
+.meas tran ds_1344 trig v(inn) val=0.5 rise=1344 targ v(tn8) val=0.5 rise=1344
+.meas tran ls_1344 find v(lockn) when v(inn)=0.5 rise=1344
+.meas tran te_1360 when v(inn)=0.5 rise=1360
+.meas tran ds_1360 trig v(inn) val=0.5 rise=1360 targ v(tn8) val=0.5 rise=1360
+.meas tran ls_1360 find v(lockn) when v(inn)=0.5 rise=1360
+.meas tran te_1376 when v(inn)=0.5 rise=1376
+.meas tran ds_1376 trig v(inn) val=0.5 rise=1376 targ v(tn8) val=0.5 rise=1376
+.meas tran ls_1376 find v(lockn) when v(inn)=0.5 rise=1376
+.meas tran te_1392 when v(inn)=0.5 rise=1392
+.meas tran ds_1392 trig v(inn) val=0.5 rise=1392 targ v(tn8) val=0.5 rise=1392
+.meas tran ls_1392 find v(lockn) when v(inn)=0.5 rise=1392
+.meas tran te_1408 when v(inn)=0.5 rise=1408
+.meas tran ds_1408 trig v(inn) val=0.5 rise=1408 targ v(tn8) val=0.5 rise=1408
+.meas tran ls_1408 find v(lockn) when v(inn)=0.5 rise=1408
+.meas tran te_1424 when v(inn)=0.5 rise=1424
+.meas tran ds_1424 trig v(inn) val=0.5 rise=1424 targ v(tn8) val=0.5 rise=1424
+.meas tran ls_1424 find v(lockn) when v(inn)=0.5 rise=1424
+.meas tran te_1440 when v(inn)=0.5 rise=1440
+.meas tran ds_1440 trig v(inn) val=0.5 rise=1440 targ v(tn8) val=0.5 rise=1440
+.meas tran ls_1440 find v(lockn) when v(inn)=0.5 rise=1440
+.meas tran te_1456 when v(inn)=0.5 rise=1456
+.meas tran ds_1456 trig v(inn) val=0.5 rise=1456 targ v(tn8) val=0.5 rise=1456
+.meas tran ls_1456 find v(lockn) when v(inn)=0.5 rise=1456
+.meas tran te_1472 when v(inn)=0.5 rise=1472
+.meas tran ds_1472 trig v(inn) val=0.5 rise=1472 targ v(tn8) val=0.5 rise=1472
+.meas tran ls_1472 find v(lockn) when v(inn)=0.5 rise=1472
+.meas tran te_1488 when v(inn)=0.5 rise=1488
+.meas tran ds_1488 trig v(inn) val=0.5 rise=1488 targ v(tn8) val=0.5 rise=1488
+.meas tran ls_1488 find v(lockn) when v(inn)=0.5 rise=1488
+.meas tran te_1504 when v(inn)=0.5 rise=1504
+.meas tran ds_1504 trig v(inn) val=0.5 rise=1504 targ v(tn8) val=0.5 rise=1504
+.meas tran ls_1504 find v(lockn) when v(inn)=0.5 rise=1504
+.meas tran te_1520 when v(inn)=0.5 rise=1520
+.meas tran ds_1520 trig v(inn) val=0.5 rise=1520 targ v(tn8) val=0.5 rise=1520
+.meas tran ls_1520 find v(lockn) when v(inn)=0.5 rise=1520
+.meas tran te_1536 when v(inn)=0.5 rise=1536
+.meas tran ds_1536 trig v(inn) val=0.5 rise=1536 targ v(tn8) val=0.5 rise=1536
+.meas tran ls_1536 find v(lockn) when v(inn)=0.5 rise=1536
+.meas tran te_1552 when v(inn)=0.5 rise=1552
+.meas tran ds_1552 trig v(inn) val=0.5 rise=1552 targ v(tn8) val=0.5 rise=1552
+.meas tran ls_1552 find v(lockn) when v(inn)=0.5 rise=1552
+.meas tran te_1568 when v(inn)=0.5 rise=1568
+.meas tran ds_1568 trig v(inn) val=0.5 rise=1568 targ v(tn8) val=0.5 rise=1568
+.meas tran ls_1568 find v(lockn) when v(inn)=0.5 rise=1568
+.meas tran te_1584 when v(inn)=0.5 rise=1584
+.meas tran ds_1584 trig v(inn) val=0.5 rise=1584 targ v(tn8) val=0.5 rise=1584
+.meas tran ls_1584 find v(lockn) when v(inn)=0.5 rise=1584
+.meas tran te_1600 when v(inn)=0.5 rise=1600
+.meas tran ds_1600 trig v(inn) val=0.5 rise=1600 targ v(tn8) val=0.5 rise=1600
+.meas tran ls_1600 find v(lockn) when v(inn)=0.5 rise=1600
+.meas tran te_1616 when v(inn)=0.5 rise=1616
+.meas tran ds_1616 trig v(inn) val=0.5 rise=1616 targ v(tn8) val=0.5 rise=1616
+.meas tran ls_1616 find v(lockn) when v(inn)=0.5 rise=1616
+.meas tran te_1632 when v(inn)=0.5 rise=1632
+.meas tran ds_1632 trig v(inn) val=0.5 rise=1632 targ v(tn8) val=0.5 rise=1632
+.meas tran ls_1632 find v(lockn) when v(inn)=0.5 rise=1632
+.meas tran te_1648 when v(inn)=0.5 rise=1648
+.meas tran ds_1648 trig v(inn) val=0.5 rise=1648 targ v(tn8) val=0.5 rise=1648
+.meas tran ls_1648 find v(lockn) when v(inn)=0.5 rise=1648
+.meas tran te_1664 when v(inn)=0.5 rise=1664
+.meas tran ds_1664 trig v(inn) val=0.5 rise=1664 targ v(tn8) val=0.5 rise=1664
+.meas tran ls_1664 find v(lockn) when v(inn)=0.5 rise=1664
+.meas tran te_1680 when v(inn)=0.5 rise=1680
+.meas tran ds_1680 trig v(inn) val=0.5 rise=1680 targ v(tn8) val=0.5 rise=1680
+.meas tran ls_1680 find v(lockn) when v(inn)=0.5 rise=1680
+.meas tran te_1696 when v(inn)=0.5 rise=1696
+.meas tran ds_1696 trig v(inn) val=0.5 rise=1696 targ v(tn8) val=0.5 rise=1696
+.meas tran ls_1696 find v(lockn) when v(inn)=0.5 rise=1696
+.meas tran te_1712 when v(inn)=0.5 rise=1712
+.meas tran ds_1712 trig v(inn) val=0.5 rise=1712 targ v(tn8) val=0.5 rise=1712
+.meas tran ls_1712 find v(lockn) when v(inn)=0.5 rise=1712
+.meas tran te_1728 when v(inn)=0.5 rise=1728
+.meas tran ds_1728 trig v(inn) val=0.5 rise=1728 targ v(tn8) val=0.5 rise=1728
+.meas tran ls_1728 find v(lockn) when v(inn)=0.5 rise=1728
+.meas tran te_1744 when v(inn)=0.5 rise=1744
+.meas tran ds_1744 trig v(inn) val=0.5 rise=1744 targ v(tn8) val=0.5 rise=1744
+.meas tran ls_1744 find v(lockn) when v(inn)=0.5 rise=1744
+.meas tran te_1760 when v(inn)=0.5 rise=1760
+.meas tran ds_1760 trig v(inn) val=0.5 rise=1760 targ v(tn8) val=0.5 rise=1760
+.meas tran ls_1760 find v(lockn) when v(inn)=0.5 rise=1760
+.meas tran te_1776 when v(inn)=0.5 rise=1776
+.meas tran ds_1776 trig v(inn) val=0.5 rise=1776 targ v(tn8) val=0.5 rise=1776
+.meas tran ls_1776 find v(lockn) when v(inn)=0.5 rise=1776
+.meas tran te_1792 when v(inn)=0.5 rise=1792
+.meas tran ds_1792 trig v(inn) val=0.5 rise=1792 targ v(tn8) val=0.5 rise=1792
+.meas tran ls_1792 find v(lockn) when v(inn)=0.5 rise=1792
+.meas tran te_1808 when v(inn)=0.5 rise=1808
+.meas tran ds_1808 trig v(inn) val=0.5 rise=1808 targ v(tn8) val=0.5 rise=1808
+.meas tran ls_1808 find v(lockn) when v(inn)=0.5 rise=1808
+.meas tran te_1824 when v(inn)=0.5 rise=1824
+.meas tran ds_1824 trig v(inn) val=0.5 rise=1824 targ v(tn8) val=0.5 rise=1824
+.meas tran ls_1824 find v(lockn) when v(inn)=0.5 rise=1824
+.meas tran te_1840 when v(inn)=0.5 rise=1840
+.meas tran ds_1840 trig v(inn) val=0.5 rise=1840 targ v(tn8) val=0.5 rise=1840
+.meas tran ls_1840 find v(lockn) when v(inn)=0.5 rise=1840
+.meas tran te_1856 when v(inn)=0.5 rise=1856
+.meas tran ds_1856 trig v(inn) val=0.5 rise=1856 targ v(tn8) val=0.5 rise=1856
+.meas tran ls_1856 find v(lockn) when v(inn)=0.5 rise=1856
+.meas tran te_1872 when v(inn)=0.5 rise=1872
+.meas tran ds_1872 trig v(inn) val=0.5 rise=1872 targ v(tn8) val=0.5 rise=1872
+.meas tran ls_1872 find v(lockn) when v(inn)=0.5 rise=1872
+.meas tran te_1888 when v(inn)=0.5 rise=1888
+.meas tran ds_1888 trig v(inn) val=0.5 rise=1888 targ v(tn8) val=0.5 rise=1888
+.meas tran ls_1888 find v(lockn) when v(inn)=0.5 rise=1888
+.meas tran te_1904 when v(inn)=0.5 rise=1904
+.meas tran ds_1904 trig v(inn) val=0.5 rise=1904 targ v(tn8) val=0.5 rise=1904
+.meas tran ls_1904 find v(lockn) when v(inn)=0.5 rise=1904
+.meas tran te_1920 when v(inn)=0.5 rise=1920
+.meas tran ds_1920 trig v(inn) val=0.5 rise=1920 targ v(tn8) val=0.5 rise=1920
+.meas tran ls_1920 find v(lockn) when v(inn)=0.5 rise=1920
+.meas tran te_1936 when v(inn)=0.5 rise=1936
+.meas tran ds_1936 trig v(inn) val=0.5 rise=1936 targ v(tn8) val=0.5 rise=1936
+.meas tran ls_1936 find v(lockn) when v(inn)=0.5 rise=1936
+.meas tran te_1952 when v(inn)=0.5 rise=1952
+.meas tran ds_1952 trig v(inn) val=0.5 rise=1952 targ v(tn8) val=0.5 rise=1952
+.meas tran ls_1952 find v(lockn) when v(inn)=0.5 rise=1952
+.meas tran te_1968 when v(inn)=0.5 rise=1968
+.meas tran ds_1968 trig v(inn) val=0.5 rise=1968 targ v(tn8) val=0.5 rise=1968
+.meas tran ls_1968 find v(lockn) when v(inn)=0.5 rise=1968
+.meas tran te_1984 when v(inn)=0.5 rise=1984
+.meas tran ds_1984 trig v(inn) val=0.5 rise=1984 targ v(tn8) val=0.5 rise=1984
+.meas tran ls_1984 find v(lockn) when v(inn)=0.5 rise=1984
+.meas tran ic_seen find v(icseen) at=50p
+.meas tran vton_seen find v(ton) at=50p
+.meas tran vtdis_seen find v(tdis) at=50p
+.meas tran vtre_seen find v(tre) at=50p
+.meas tran vtclk_seen find v(tclk) at=50p
+.meas tran tclk_edge when v(inn)=0.5 rise=1
+.control
+pre_osdi /var/tmp/eda-job-klt-sim-fae276acb63a/inputs/psp103.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-fae276acb63a/inputs/psp103_nqs.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-fae276acb63a/inputs/r3_cmc.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-fae276acb63a/inputs/mosvar.osdi
+save all
+alter Vdd=1.08
+alter vic=-1.0
+alter vtclk=-1.0
+alter vtdis=100000
+alter vton=200.0
+alter vtre=100000
+tran 5e-12 2e-06 0 2e-11
+quit
+.endc
+.end

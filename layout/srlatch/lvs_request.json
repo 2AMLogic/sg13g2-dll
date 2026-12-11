@@ -1,0 +1,5 @@
+{
+  "engine": "klayout", "layout": { "file": "srlatch.gds", "deck": "sg13g2", "top": "srlatch" },
+  "reference": { "netlist": "lvs_reference.spice", "deck": "sg13g2", "form": "subckt-call", "top": "SRLATCH" },
+  "options": { "anchor_top_level_pins": true }
+}

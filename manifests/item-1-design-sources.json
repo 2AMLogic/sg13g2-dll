@@ -11,6 +11,7 @@
     "design/cp_leg_p.sch",
     "design/delay_cell.sch",
     "design/delay_line.sch",
+    "design/dffr_fast.sch",
     "design/dffr_lv.sch",
     "design/dll_top.sch",
     "design/edgedet.sch",
@@ -22,6 +23,7 @@
     "design/nand2_lv.sch",
     "design/nand2x_lv.sch",
     "design/nand3_lv.sch",
+    "design/nand3x_lv.sch",
     "design/pfd.sch",
     "design/rail_cmp.sch",
     "design/refmask.sch",
@@ -30,6 +32,8 @@
     "design/supervisor.sch",
     "design/tap_buffer.sch",
     "design/timeout_cnt.sch",
+    "design/vbp_gen.sch",
+    "design/vbp_ota.sch",
     "design/vmov_cmp.sch",
     "design/win_det.sch",
     "design/cp.sym",
@@ -39,6 +43,7 @@
     "design/cp_leg_p.sym",
     "design/delay_cell.sym",
     "design/delay_line.sym",
+    "design/dffr_fast.sym",
     "design/dffr_lv.sym",
     "design/dll_top.sym",
     "design/edgedet.sym",
@@ -50,6 +55,7 @@
     "design/nand2_lv.sym",
     "design/nand2x_lv.sym",
     "design/nand3_lv.sym",
+    "design/nand3x_lv.sym",
     "design/pfd.sym",
     "design/rail_cmp.sym",
     "design/refmask.sym",
@@ -58,6 +64,8 @@
     "design/supervisor.sym",
     "design/tap_buffer.sym",
     "design/timeout_cnt.sym",
+    "design/vbp_gen.sym",
+    "design/vbp_ota.sym",
     "design/vmov_cmp.sym",
     "design/win_det.sym",
     "design/tools/cells.py",
@@ -112,6 +120,19 @@
           "--check",
           "--top",
           "loop_filter"
+        ],
+        "local_only": true
+      }
+    },
+    {
+      "path": "design/netlist/vbp_gen.spice",
+      "generator": "design/netlist.sh (klt netlist --block)",
+      "check": {
+        "argv": [
+          "design/netlist.sh",
+          "--check",
+          "--top",
+          "vbp_gen"
         ],
         "local_only": true
       }

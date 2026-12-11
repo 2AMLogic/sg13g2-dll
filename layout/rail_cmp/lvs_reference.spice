@@ -1,0 +1,62 @@
+* flat LVS reference for rail_cmp: subckt rail_cmp of design/netlist/supervisor.spice with its
+* sub-circuits inlined by layout/flatref.py (issue #366); do not edit.
+.subckt rail_cmp VCTRL NHI NLO NEAR VDD VSS
+XRA VDD refh VSS rppd w=0.5u l=8u m=1 b=0
+XRB1 refh lad1 VSS rppd w=0.5u l=8u m=1 b=0
+XRB2 lad1 lad2 VSS rppd w=0.5u l=8u m=1 b=0
+XRB3 lad2 lad3 VSS rppd w=0.5u l=8u m=1 b=0
+XRB4 lad3 lad4 VSS rppd w=0.5u l=8u m=1 b=0
+XRB5 lad4 lad5 VSS rppd w=0.5u l=8u m=1 b=0
+XRB6 lad5 lad6 VSS rppd w=0.5u l=8u m=1 b=0
+XRB7 lad6 lad7 VSS rppd w=0.5u l=8u m=1 b=0
+XRB8 lad7 lad8 VSS rppd w=0.5u l=8u m=1 b=0
+XRB9 lad8 lad9 VSS rppd w=0.5u l=8u m=1 b=0
+XRB10 lad9 lad10 VSS rppd w=0.5u l=8u m=1 b=0
+XRB11 lad10 lad11 VSS rppd w=0.5u l=8u m=1 b=0
+XRB12 lad11 lad12 VSS rppd w=0.5u l=8u m=1 b=0
+XRB13 lad12 lad13 VSS rppd w=0.5u l=8u m=1 b=0
+XRB14 lad13 lad14 VSS rppd w=0.5u l=8u m=1 b=0
+XRB15 lad14 lad15 VSS rppd w=0.5u l=8u m=1 b=0
+XRB16 lad15 lad16 VSS rppd w=0.5u l=8u m=1 b=0
+XRB17 lad16 lad17 VSS rppd w=0.5u l=8u m=1 b=0
+XRB18 lad17 lad18 VSS rppd w=0.5u l=8u m=1 b=0
+XRB19 lad18 lad19 VSS rppd w=0.5u l=8u m=1 b=0
+XRB20 lad19 lad20 VSS rppd w=0.5u l=8u m=1 b=0
+XRB21 lad20 lad21 VSS rppd w=0.5u l=8u m=1 b=0
+XRB22 lad21 refl VSS rppd w=0.5u l=8u m=1 b=0
+XRC refl VSS VSS rppd w=0.5u l=8u m=1 b=0
+XMFH1 VDD VCTRL vsh VSS sg13_lv_nmos w=2u l=1u ng=1 m=1
+XMFH2 VDD refh rsh VSS sg13_lv_nmos w=2u l=1u ng=1 m=1
+XMSH1 vsh VDD VSS VSS sg13_lv_nmos w=0.5u l=1u ng=1 m=1
+XMSH2 rsh VDD VSS VSS sg13_lv_nmos w=0.5u l=1u ng=1 m=1
+XMTH tlh VDD VSS VSS sg13_lv_nmos w=0.5u l=1u ng=1 m=1
+XMH1 dh vsh tlh VSS sg13_lv_nmos w=4u l=1u ng=1 m=1
+XMH2 oh rsh tlh VSS sg13_lv_nmos w=4u l=1u ng=1 m=1
+XMLH1 dh dh VDD VDD sg13_lv_pmos w=2u l=1u ng=1 m=1
+XMLH2 oh dh VDD VDD sg13_lv_pmos w=2u l=1u ng=1 m=1
+XMP.XH1 ohb oh VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN.XH1 ohb oh VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMP.XH2 NHI ohb VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN.XH2 NHI ohb VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMFL1 VSS VCTRL vsl VDD sg13_lv_pmos w=8u l=0.13u ng=1 m=1
+XMFL2 VSS refl rsl VDD sg13_lv_pmos w=8u l=0.13u ng=1 m=1
+XMSL1 vsl VSS VDD VDD sg13_lv_pmos w=1.5u l=1u ng=1 m=1
+XMSL2 rsl VSS VDD VDD sg13_lv_pmos w=1.5u l=1u ng=1 m=1
+XMTL tll VSS VDD VDD sg13_lv_pmos w=1.5u l=1u ng=1 m=1
+XMPL1 dl rsl tll VDD sg13_lv_pmos w=4u l=0.5u ng=1 m=1
+XMPL2 ol vsl tll VDD sg13_lv_pmos w=4u l=0.5u ng=1 m=1
+XMLL1 dl dl VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMLL2 ol dl VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMP.XL1 olb ol VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN.XL1 olb ol VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMP.XL2 NLO olb VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN.XL2 NLO olb VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMP.XNH nhi_n NHI VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN.XNH nhi_n NHI VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMP.XNL nlo_n NLO VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN.XNL nlo_n NLO VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMP1.XNE NEAR nhi_n VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMP2.XNE NEAR nlo_n VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN1.XNE NEAR nhi_n XNE.mid VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMN2.XNE XNE.mid nlo_n VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+.ends rail_cmp

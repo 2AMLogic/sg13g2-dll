@@ -9,6 +9,7 @@ Exit 1 on a missing/errored envelope or diagnostic; unmet targets are recorded,
 not hidden (a target miss alone is not an error of the run).
 """
 import glob, json, math, os, sys
+from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "harness"))
@@ -130,6 +131,62 @@ def sd(v):
     return math.sqrt(sum((x - mu) ** 2 for x in v) / (n - 1)) if n > 1 else 0.0
 
 
+def check_control_samples(tag, env, bad):
+    """Report coverage and key errors. Return (repeat keys valid, tap names unique)."""
+    n = evidence.mc_facts(env)["n"]
+    if n is None:
+        bad.append(f"{tag}: envelope does not record monte_carlo n")
+    ids = evidence.check_sample_ids(tag, env)
+    bad.extend(ids)
+    if n is not None:
+        bad.extend(evidence.check_sample_count(tag, env, n))
+
+    duplicates = set()
+    for i, corner in enumerate(env.get("corners", [])):
+        counts = Counter(m["name"] for m in corner.get("measurements", []))
+        for name, count in counts.items():
+            if count > 1:
+                sample = corner.get("corner_id") or f"sample {i}"
+                bad.append(f"{tag}: {sample} duplicate measurement {name!r}")
+                duplicates.add(name)
+    repeat_keys_ok = not ids and not duplicates
+    tap_names_ok = not any(name.startswith(("dr", "df")) for name in duplicates)
+    return repeat_keys_ok, tap_names_ok
+
+
+def control_line(v, ctl, rep, bad):
+    """Grade candidate `v`'s negative control (`ctl`) and its repeat (`rep`):
+    problems go to `bad`, the record line comes back.
+
+    Zero spread is a tap-delay criterion: the named dr/df values of one sample
+    equal those of every other. The repeat verdict is the shared
+    `evidence.check_reproducible` -- every named measurement by corner ID,
+    `iavg` included (#240, operator ruling option a). Each control must first
+    hold the `n` distinct samples its own envelope declares, with unique
+    sample IDs and unique measurement names within each sample.
+    """
+    name, rep_name = f"{v} control", f"{v} control repeat"
+    samples = ctl.get("corners", [])
+    ctl_keys_ok, tap_names_ok = check_control_samples(name, ctl, bad)
+    allsame = False
+    if tap_names_ok:
+        taps = [{k: x for k, x in evidence.mvals(cr).items() if k.startswith(("dr", "df"))} for cr in samples]
+        allsame = all(t == taps[0] for t in taps)
+    identical = False
+    if rep is None or "error" in rep:
+        bad.append(f"{rep_name}: missing/error")
+    else:
+        rep_keys_ok, _ = check_control_samples(rep_name, rep, bad)
+        if ctl_keys_ok and rep_keys_ok:
+            diff = evidence.check_reproducible(name, ctl, rep)
+            identical = not diff
+            bad.extend(diff)
+    if tap_names_ok and not allsame:
+        bad.append(f"{name}: tap delays differ across samples")
+    return (f"Negative control (`mos_ss`, same seed/n): {len(samples)} runs, sigma exactly 0 across samples: **{allsame}**; "
+            f"repeat run identical: **{identical}**.")
+
+
 def main_mc(out):
     Ls = ["# delay-sizing Monte Carlo matching record", "",
           "SIMULATED, never measured. 1 GHz, mismatch-only Monte Carlo; "
@@ -174,13 +231,7 @@ def main_mc(out):
                f"mean {sum(dnl)/len(dnl)*1e12:.2f} ps, max {max(dnl)*1e12:.2f} ps (n={len(dnl)}). "
                + ("Note: for A the rising-input steps alternate fall/rise outputs, so this includes the systematic tpHL/tpLH step alternation." if v == "a" else ""), ""]
         if ctl is not None and "error" not in ctl:
-            cm = [[x.get("value") for x in cr["measurements"] if x["name"].startswith(("dr", "df"))] for cr in ctl["corners"]]
-            allsame = all(c == cm[0] for c in cm)
-            rm = None if rep is None or "error" in rep else [[x.get("value") for x in cr["measurements"] if x["name"].startswith(("dr", "df"))] for cr in rep["corners"]]
-            Ls += [f"Negative control (`mos_ss`, same seed/n): {len(cm)} runs, sigma exactly 0 across samples: **{allsame}**; "
-                   f"repeat run identical: **{rm == cm}**.", ""]
-            if not allsame or rm != cm:
-                bad.append(f"{v}: negative control failed")
+            Ls += [control_line(v, ctl, rep, bad), ""]
         else:
             bad.append(f"{v}: control missing")
     Ls += ["## Run status", "", ("ERRORS:" if bad else "no diagnostics / errors")] + [f"- {b}" for b in bad]

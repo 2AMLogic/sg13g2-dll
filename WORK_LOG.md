@@ -4,6 +4,105 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-10
+
+- **PR #439**: fix(layout): verify the fast TAPH sampler through dll_top
+- **PR #436**: docs(sim): dated erratum beside the Nov 23 supervisor setup record
+- **PR #211**: supervisor: sample win_det b_up with a local dffr_fast to restore ss reset release
+- **PR #435**: sim(mc-spacing): record four unlocked draws and sampled delay ranges
+- **PR #432**: sim(mc-spacing): record ss negative control on extracted dll_top (unlocked, n=2)
+- **PR #431**: refactor(layout): share the mos_array request and pad_centre in common.py
+- **PR #427**: feat(layout): commit dll_top DRC envelope, cite as T1 item 3
+- **PR #425**: feat(sim): mc-spacing bench scaffold and dll_top extraction (Part of #173)
+- **PR #429**: fix(signoff): derive the T1 item-1 pin in check-signoff.sh --write
+- **PR #424**: feat(layout): klt erc supply spec and report for dll_top (T1 item 11)
+- **PR #426**: fix(signoff): pin T1 item 1 to the committed design-sources inventory hash
+- **PR #423**: feat(layout): anchor top-level pins in all per-cell LVS requests
+- **PR #421**: feat(layout): commit dll_top LVS match envelope, cite as T1 item 4
+- **PR #417**: fix(layout): move cp's DN pin label onto its track; re-attest dll_top
+- **PR #414**: feat(layout): assemble dll_top GDS and attest T1 item 2 (slice 3 of #25)
+- **PR #413**: feat(sim): no sizing change to the 0020 delay cell closes the ss range (decision 0022)
+- **Issue #336** (closed): Scale lock-detector probe stimulus to the corner supply (ss runs overdrive inputs by 120 mV)
+- **Issue #433** (closed): Re-verify LVS after decision 0018: 146-device win_det, supervisor and dll_top (restores T1 items 4 and 11)
+- **Issue #148** (closed): Supervisor and lock detector fail at ss / 1.080 V / 125 C: win_det mis-sample and vmov_cmp still-sensor (remedy for #145)
+- **Issue #251** (closed): Add a dated erratum to the November 23 supervisor setup record
+- **Issue #275** (closed): Supervisor evidence records cite spec/decisions/0017 for a record renumbered to 0018
+- **Issue #213** (closed): Record and bound dffr_fast's falling-edge master/slave transparency overlap in decision 0017
+- **Issue #195** (closed): Restore supervisor reset release at ss with adequate TAPH sampler setup margin
+- **Issue #430** (closed): Layout generators hand-copy the klt gen mos_array request four times: move it into layout/common.py
+- **Issue #26** (closed): T1 item 3 (DRC clean): klt drc on dll_top and its sub-cells, with the coverage disclosure
+- **Issue #428** (closed): scripts/check-signoff.sh --write does not re-pin the item-1 inventory hash, so a design-source change silently demotes T1 item 1 with CI green
+- **Issue #29** (closed): T1 item 11 (power delivery): klt erc supply spec for dll_top, with supplies paired in LVS
+- **Issue #420** (closed): T1 item 1 grades stale_evidence: the block manifest pins an older item-1 inventory hash
+- **Issue #422** (closed): LVS: per-cell requests leave anchor_top_level_pins unset, so delay_line tap-to-pin identity is unverified
+- **Issue #27** (closed): T1 item 4 (LVS clean): klt lvs of dll_top against the schematic netlist
+- **Issue #415** (closed): layout/cp: the DN pin label sits on no metal (x=16.0, y=32.1)
+- **Issue #25** (closed): T1 item 2 (layout): dll_top GDS with a regular delay-line array, built by a committed script
+- **Issue #367** (closed): Assemble dll_top GDS, extend build script, attest T1 item 2 (slice 3 of #25)
+
+### 2026-12-09
+
+- **PR #412**: feat(layout): vbp_gen delay-line bias cell, DRC clean and LVS match
+- **PR #409**: feat(layout): lock_detector block from leaf streams, DRC clean and LVS match
+- **PR #410**: ci: install klayout and fail on skips in layout unit tests
+- **PR #406**: feat(design): vbp_gen generates the delay line's PMOS-head bias inside dll_top
+- **PR #407**: feat(layout): drawn-geometry mirror check for hand-planned Cells
+- **PR #404**: feat(layout): vmov_cmp VCTRL-ripple sensor, DRC clean and LVS match
+- **Issue #411** (closed): Layout vbp_gen, the delay-line bias cell (T1 item 2, prerequisite of #367)
+- **Issue #366** (closed): Layout the PFD, supervisor and lock detector with their leaf cells (T1 item 2, slice 2 of #25)
+- **Issue #378** (closed): Layout lock_detector from its leaves (follow-up of #366, blocked by #377)
+- **Issue #408** (closed): layout/tests: 14 klayout-dependent tests are skipped in CI, including every drawn-geometry guard
+- **Issue #356** (closed): No cell generates the delay line's VBP bias (VDD - VCTRL): dll_top exposes it as a port
+- **Issue #405** (closed): layout: give a hand-planned Cell a drawn-geometry mirror check (vmov_cmp's matched-pair assert is transform arithmetic only)
+- **Issue #377** (closed): Layout vmov_cmp: the VCTRL ripple sensor with its rppd low-pass and MiM (follow-up of #366)
+
+### 2026-12-08
+
+- **PR #402**: feat(layout): delay_cell, tap_buffer and the delay_line array, DRC clean and LVS match
+- **Issue #365** (closed): Layout the regular delay-line array: delay_cell, tap_buffer, delay_line (T1 item 2, slice 1 of #25)
+- **PR #400**: feat(layout): supervisor block from its leaves, DRC clean and LVS match
+- **PR #399**: feat(layout): rail_cmp comparator layout (DRC clean, LVS match)
+- **PR #398**: chore(loom): resync installed Loom to v0.20.112
+- **PR #397**: fix(sim): fail a graded envelope whose corners array holds no sample
+- **PR #395**: fix(sim): diagnose a Monte Carlo envelope whose corners array is empty
+- **PR #393**: fix(sim): check a graded Monte Carlo envelope's samples, not only its rollups
+- **PR #391**: fix(sim): validate control envelopes before the repeat comparison
+- **PR #359**: fix(sim): grade delay-sizing MC controls via the shared repeat check
+- **Issue #379** (closed): Layout supervisor from its leaves, with the XMRST pull-up (follow-up of #366, blocked by #376)
+- **Issue #376** (closed): Layout rail_cmp: the 24-unit rppd ladder and the two rail OTAs (follow-up of #366)
+- **Issue #396** (closed): evidence.py grades PASS for a PVT / IC envelope with an empty corners array (the non-MC half of #394)
+- **Issue #394** (closed): evidence.py grades PASS for a Monte Carlo envelope with an empty corners array (the residual of #382/#392)
+- **Issue #392** (closed): evidence.py reports PASS for a graded MC envelope truncated to one sample (the #382 hole on the graded path)
+- **Issue #382** (closed): evidence.py --control reports PASS for a truncated or duplicate-ID control pair
+- **Issue #240** (closed): Use the shared repeat check for delay-sizing Monte Carlo controls
+
+### 2026-12-07
+
+- **PR #388**: chore(loom): resync installed Loom to v0.20.108
+- **PR #387**: fix(sim): name unevaluated corners; say which ngspice figure is which
+- **PR #384**: feat(sim): run the DLL row benches against the item-1 netlist
+- **PR #373**: docs: amend 0014 so method item 5 names the two-reading refinement
+- **PR #380**: feat(layout): lay out the PFD and its thirteen logic leaves
+- **PR #362**: refactor(sim): build reduced-set units with passives once in gridspec
+- **PR #375**: refactor: replace layout build's temp run summary with a Bash array
+- **PR #374**: chore(loom): resync installed Loom to v0.20.103
+- **Issue #386** (closed): sim/README.md states two ngspice versions; the absent-figure verdict line does not name its corners
+- **Issue #363** (closed): Decision 0014 method item 5 still says one refinement run; the bench averages two
+- **Issue #385** (closed): Pin a Ruff configuration (line length) so "format checks passed" claims are reproducible
+- **Issue #361** (closed): Build the reduced set's passive sections in gridspec once: the edgedet-srlatch-ss runner and the ramp probe each carry a copy
+- **Issue #370** (closed): Keep layout build run summaries in memory
+
+- **PR #372**: feat(signoff): derive the item-1 inventory from design/ and BLOCKS
+- **PR #371**: chore(loom): resync installed Loom to v0.20.101
+- **Issue #58** (closed): T1 item 1 (dll_top): draw dll_top schematic, export netlist, attest item 1
+- **Issue #369** (closed): Derive the item-1 inventory from design/ and netlist.sh's BLOCKS: the hand-kept list attests 78/78 with PR #211's four new design sources unlisted
+- **Issue #352** (closed): Read the slow-ramp probe’s three PVT corners from sim/corners.json
+- **Issue #350** (closed): Declare each netlist export once with its required subcircuits
+- **Issue #276** (closed): Locate the vmov_cmp movement threshold at the in-lock VCTRL, not only at the 0.600 V bench point
+- **Issue #250** (closed): Describe refinement runs once in the row 6 noise report
+- **PR #360**: fix: state the noise report's calibration procedure in one place
+- **PR #358**: feat(design): add dll_top, resize the delay cell per 0020, attest item 1
+
 ### 2026-12-06
 
 - **PR #353**: refactor(sim): read ramp-probe corners from sim/corners.json

@@ -7,11 +7,14 @@ all expressed as `klt sim` request fields so the host daemon routes the grid
 to the batch fleet (no `ngspice -b` loops anywhere):
 
   corners  PVT matrix read from sim/corners.json (filled by the ratified spec,
-           issue #2; this module chooses no values). `--reduced-corner SECTION`
-           and `--reduced-set` select the `reduced_set` of that same file --
-           the fast-iteration corners -- so a bench never restates them:
-           `--reduced-corner mos_ss` is the one ss/1.08 V/125 C point as a
-           cross-product set, `--reduced-set` is all three as `corners.units`.
+           issue #2; this module chooses no values). `--reduced-corner SECTION`,
+           `--reduced-set` and `--reduced-set-passives [SECTIONS]` select the
+           `reduced_set` of that same file -- the fast-iteration corners -- so
+           a bench never restates them: `--reduced-corner mos_ss` is the one
+           ss/1.08 V/125 C point as a cross-product set, `--reduced-set` is all
+           three as `corners.units`, and `--reduced-set-passives` is that list
+           with the typical passive sections beside each MOS section (only the
+           comma-listed sections when SECTIONS is given).
   ic       initial-condition (start-state) axis. `{"vic": [0.0, 0.6, 1.2]}`
            gives three start states. Each name is a voltage SOURCE in the
            deck whose value the harness sweeps through `corners.supply_v`
@@ -139,6 +142,42 @@ def load_reduced_set(path):
     return {"units": _reduced_set_corners(path)}
 
 
+PASSIVES = (
+    {"lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ"},
+    {"lib": "libs.tech/ngspice/models/cornerCAP.lib", "section": "cap_typ"},
+)
+
+
+def reduced_set_units(path, processes=None):
+    """`corners.units` of the reduced set, the typical passive sections beside each MOS section.
+
+    Every corner of `load_reduced_set(path)`, or only those whose section is
+    in `processes`, in the file's order. Each unit's `process` becomes
+    `{"name": <section>, "sections": [<section>, res_typ, cap_typ]}`. A filter
+    that matches no corner raises GridError: an empty units list is never
+    returned for a request to submit.
+    """
+    units = load_reduced_set(path)["units"]
+    if processes is not None:
+        if isinstance(processes, str):
+            raise GridError("processes must be a list of sections, not one string")
+        kept = [u for u in units if u["process"] in processes]
+        if not kept:
+            have = ", ".join(u["process"] for u in units)
+            raise GridError(
+                f"{path}: none of {list(processes)} is in reduced_set.corners (have: {have}). "
+                "The reduced set is the spec's; this module chooses no values."
+            )
+        units = kept
+    for unit in units:
+        section = unit["process"]
+        unit["process"] = {
+            "name": section,
+            "sections": [section, *(dict(p) for p in PASSIVES)],
+        }
+    return {"units": units}
+
+
 def ic_axis(ic):
     """Validate a start-state axis: {source: [value, ...]} equal length."""
     if not isinstance(ic, dict) or not ic:
@@ -190,12 +229,25 @@ def monte_carlo_block(n, seed, vary, seed_scope=None, k_sigma=None):
     return block
 
 
-def build_request(base, corners=None, ic=None, mc=None, lib_section=None):
+def process_bundle(section, extra):
+    """One `corners.process` entry for `section`: the bare section name, or a
+    bundle object carrying `extra` beside it (each a {lib, section} object
+    naming its own library). A netlist with resistors and capacitors needs
+    their corner sections beside the MOS one, and `sim/corners.json`'s
+    process axis is MOS-only."""
+    if not extra:
+        return section
+    return {"name": section, "sections": [section, *copy.deepcopy(extra)]}
+
+
+def build_request(base, corners=None, ic=None, mc=None, lib_section=None, sections=None):
     """Return a new request dict: `base` plus the requested axes.
 
     The base owns netlist/models/analysis/measurements; it must not declare
     `corners` or `monte_carlo` (the harness owns those axes). `lib_section`
     optionally replaces the process corners with a fixed section list.
+    `sections` turns every process corner into a bundle carrying those extra
+    model sections (see process_bundle); an empty list leaves them bare.
     """
     for key in ("corners", "monte_carlo"):
         if key in base:
@@ -206,6 +258,10 @@ def build_request(base, corners=None, ic=None, mc=None, lib_section=None):
         grid.update(copy.deepcopy(corners))
     if lib_section is not None:
         grid["process"] = [lib_section] if isinstance(lib_section, str) else lib_section
+    if sections and grid.get("process"):
+        if any(not isinstance(p, str) for p in grid["process"]):
+            raise GridError("corners.process already holds bundles; `sections` applies to bare section names")
+        grid["process"] = [process_bundle(p, sections) for p in grid["process"]]
     if ic is not None:
         if "units" in grid:
             raise GridError("a start-state axis cannot cross a `units` corner list")
@@ -277,11 +333,19 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("base", help="base request JSON (no corners / monte_carlo)")
     ap.add_argument("-o", "--out", required=True, help="grid request path to write")
-    ap.add_argument("--corners", help="corners file (default: sim/corners.json); also the source --reduced-corner / --reduced-set read")
+    ap.add_argument("--corners", help="corners file (default: sim/corners.json); also the source --reduced-corner / --reduced-set / --reduced-set-passives read")
     pick = ap.add_mutually_exclusive_group()
     pick.add_argument("--no-corners", action="store_true", help="single process/temperature point from the base's models")
     pick.add_argument("--reduced-corner", metavar="SECTION", help="one corner of the corners file's reduced_set, by model section (e.g. mos_ss)")
     pick.add_argument("--reduced-set", action="store_true", help="every corner of the corners file's reduced_set, as corners.units")
+    pick.add_argument(
+        "--reduced-set-passives",
+        nargs="?",
+        default=argparse.SUPPRESS,
+        type=lambda sections: sections.split(","),
+        metavar="SECTIONS",
+        help="as --reduced-set, the typical passive sections beside each MOS section; only the comma-listed sections when SECTIONS is given (none matching is refused)",
+    )
     ap.add_argument("--ic", action="append", metavar="SOURCE=v1,v2", help="start-state axis: voltage source swept via supply_v (repeatable; equal lengths)")
     ap.add_argument("--mc-n", type=int)
     ap.add_argument("--mc-seed", type=int)
@@ -298,6 +362,8 @@ def main(argv=None):
             corners = load_reduced_corner(corners_path, args.reduced_corner)
         elif args.reduced_set:
             corners = load_reduced_set(corners_path)
+        elif hasattr(args, "reduced_set_passives"):
+            corners = reduced_set_units(corners_path, args.reduced_set_passives)
         elif not args.no_corners:
             corners = load_corners(corners_path)
         mc = None

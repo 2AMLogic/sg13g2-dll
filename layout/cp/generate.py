@@ -47,7 +47,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from common import Cell, Part  # noqa: E402
+from common import Cell, mos_part  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "cp.gds")
@@ -80,10 +80,7 @@ V_DP_B = 67.4                                                  # row-B gap 4
 
 
 def part(name, flavor, w, l, cols, dummy):
-    return Part(name, "mos_array",
-                {"rows": 1, "cols": cols, "dummy": dummy, "flavor": flavor,
-                 "w_um": w, "l_um": l, "topology": "array",
-                 "gate_contact": True}, HERE)
+    return mos_part(name, flavor, w, l, cols, HERE, dummy)
 
 
 c = Cell("cp")
@@ -141,7 +138,7 @@ c.stub_g_up("DN", lns, 0, Y_DN)
 c.vlink("DN", V_DN_A, Y_DN, Y_DN_T)
 c.m2("DN", Y_DN_T, ip.pad(1, "g")[0] - 0.3, V_DN_A)
 c.stub_g_up("DN", ip, 1, Y_DN_T)
-c.label("DN", 16.0, Y_DN_T)
+c.label("DN", V_DN_A, Y_DN_T)
 
 # UPB: IP.U0.D (mid), IN.U0.D (bottom), LPS.U0.G (top)
 c.m2("UPB", Y_UPB_M, ip.pad(0, "d")[0] - 0.3, V_UPB_A)

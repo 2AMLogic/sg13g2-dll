@@ -1,0 +1,40 @@
+* flat LVS reference for vmov_cmp: subckt vmov_cmp of design/netlist/lock_detector.spice with its
+* sub-circuits inlined by layout/flatref.py (issue #366); do not edit.
+.subckt vmov_cmp VCTRL STILL VDD VSS
+XMFA VDD VCTRL vsa VSS sg13_lv_nmos w=2u l=1u ng=1 m=1
+XMSA vsa VDD VSS VSS sg13_lv_nmos w=0.5u l=1u ng=1 m=1
+XMFB VDD VCTRL vsb0 VSS sg13_lv_nmos w=2u l=1u ng=1 m=1
+XMSB vsb0 VDD VSS VSS sg13_lv_nmos w=0.5u l=1u ng=1 m=1
+XRL1 vsb0 lp1 VSS rppd w=0.5u l=8u m=1 b=0
+XRL2 lp1 lp2 VSS rppd w=0.5u l=8u m=1 b=0
+XRL3 lp2 lp3 VSS rppd w=0.5u l=8u m=1 b=0
+XRL4 lp3 lp4 VSS rppd w=0.5u l=8u m=1 b=0
+XRL5 lp4 vsb VSS rppd w=0.5u l=8u m=1 b=0
+XCL vsb VSS cap_cmim w=20u l=20u m=1
+XMTA tla VSS VDD VDD sg13_lv_pmos w=1.5u l=1u ng=1 m=1
+XMA1 da vsb tla VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMA2 oa vsa tla VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMLA1 da da VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMLA2 oa da VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMQPAR ra ra VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNAR ra da VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XMQPAS sa ra VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNAS sa oa VSS VSS sg13_lv_nmos w=1.73u l=0.5u ng=1 m=1
+XMTB tlb VSS VDD VDD sg13_lv_pmos w=1.5u l=1u ng=1 m=1
+XMB1 db vsa tlb VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMB2 ob vsb tlb VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMLB1 db db VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMLB2 ob db VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMQPBR rb rb VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNBR rb db VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XMQPBS sb rb VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNBS sb ob VSS VSS sg13_lv_nmos w=1.73u l=0.5u ng=1 m=1
+XMP.XISA sa_n sa VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN.XISA sa_n sa VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMP.XISB sb_n sb VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN.XISB sb_n sb VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMNORP1 still_p sa_n VDD VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNORP2 STILL sb_n still_p VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNORN1 STILL sa_n VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMNORN2 STILL sb_n VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+.ends vmov_cmp

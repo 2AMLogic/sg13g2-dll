@@ -1,0 +1,84 @@
+{
+  "_comment": [
+    "DUT descriptor for sim/mc-spacing (issue #173): the POST-LAYOUT EXTRACTED dll_top, layout/dll_top/extract/dll_top.pex.spice (klt extract --parasitics --pdk, see layout/dll_top/extract/README.md), behind the same bench wrapper as sim/dut/dll_top.json. Everything else (delay_law, sections, tmax_s, timeout) is that descriptor's; see its _comment.",
+    "The extracted netlist is a lumped-RC, vertical-coupling-only model: klt extract models no lateral coupling on the sg13g2 deck (2AMLogic/klayout-tools#9653).",
+    "extracted_from identifies the layout the netlist was extracted from: a record states it beside every number (issue #173, AC 5), and sim/harness/tests/test_dllbench_mc.py holds gds_sha256 to the committed stream, so a GDS change fails there until the netlist is re-extracted and the hash re-cited (layout/dll_top/extract/README.md)."
+  ],
+  "name": "dll_top_pex",
+  "stand_in": false,
+  "netlist_source": "extracted",
+  "note": "post-layout extracted dll_top (klt extract --parasitics) behind sim/dut/dll_top_bench.spice; simulated, never measured",
+  "netlist": [
+    "../../layout/dll_top/extract/dll_top.pex.spice",
+    "../dut/dll_top_bench.spice"
+  ],
+  "extracted_from": {
+    "gds": "layout/dll_top/dll_top.gds",
+    "gds_sha256": "f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155",
+    "run": "klt extract --deck sg13g2 --top dll_top --parasitics, klt 0.10.1.dev1554+g28e293d6a7a0 (lumped RC)",
+    "run_record": "layout/dll_top/extract/README.md"
+  },
+  "subckt": "dll_top_bench",
+  "ports": [
+    "vdd",
+    "in",
+    "en",
+    "tap0",
+    "tap1",
+    "tap2",
+    "tap3",
+    "tap4",
+    "tap5",
+    "tap6",
+    "tap7",
+    "tap8",
+    "lock",
+    "vc"
+  ],
+  "delay_law": {
+    "points": [
+      [
+        0.5,
+        1.2172e-09
+      ],
+      [
+        0.58333,
+        9.014e-10
+      ],
+      [
+        0.66667,
+        8.1e-10
+      ],
+      [
+        0.75,
+        7.715e-10
+      ],
+      [
+        0.83333,
+        7.508e-10
+      ],
+      [
+        0.9,
+        7.403e-10
+      ],
+      [
+        1.0,
+        7.4e-10
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+    },
+    {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+    }
+  ],
+  "supply_current": true,
+  "tmax_s": 2e-11,
+  "timeout_run_s": 2e-06,
+  "timeout_s": 3000
+}

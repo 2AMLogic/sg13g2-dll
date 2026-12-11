@@ -7,9 +7,9 @@
 *               minimum-delay start of 0005 part 1.
 *   5 ns ..   : EN high. RST must release, the PFD and charge pump must pull
 *               VCTRL down until tap N lags REF by one period, and LOCK must rise.
-* VBP is the delay line's PMOS-head bias, VDD - VCTRL in every sizing record. No
-* cell generates it (dll_top exposes it as a port); the ideal source here stands
-* in for that cell.
+* The delay line's PMOS-head bias, VDD - VCTRL in every sizing record, is generated
+* inside dll_top by vbp_gen (issue #356); this deck drives no bias. Records made before
+* that cutover drove it from an ideal source and are kept as recorded.
 * The `*n` nodes are signals divided by this corner's VDD, so a measurement can
 * cross at 0.5 (VDD/2) at every corner.
 Vdd vdd 0 1.2
@@ -17,8 +17,7 @@ Ven enr 0 PWL(0 0 5n 0 5.1n 1)
 Ben en 0 V = v(vdd)*v(enr)
 Vck ckr 0 PULSE(0 1 1n 100p 100p 400p 1n)
 Bref ref 0 V = v(vdd)*v(ckr)
-BVBP vbp 0 V = v(vdd)-v(vctrl)
-XDUT vdd ref en t0 t1 t2 t3 t4 t5 t6 t7 t8 lock vctrl vbp 0 dll_top
+XDUT vdd ref en t0 t1 t2 t3 t4 t5 t6 t7 t8 lock vctrl 0 dll_top
 Cl0 t0 0 20f
 Cl1 t1 0 20f
 Cl2 t2 0 20f

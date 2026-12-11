@@ -48,12 +48,13 @@ BLOCKS=(
   "cp cp_leg_p cp_leg_n cp_dumpbuf inv_lv"
   "cp_bias"
   "loop_filter"
+  "vbp_gen vbp_ota"
   "delay_cell"
   "tap_buffer"
   "delay_line delay_cell tap_buffer"
-  "supervisor win_det rail_cmp timeout_cnt refmask dffr_lv nand3_lv nand2_lv inv_lv edgedet srlatch"
+  "supervisor win_det rail_cmp timeout_cnt refmask dffr_fast dffr_lv nand3x_lv nand3_lv nand2x_lv nand2_lv inv_lv inv2x_lv edgedet srlatch"
   "lock_detector vmov_cmp dffr_lv nand3_lv nand2_lv inv_lv inv2x_lv edgedet srlatch"
-  "dll_top delay_line delay_cell tap_buffer pfd edgedet srlatch_buf nand2_lv nand2x_lv inv_lv inv2x_lv inv4x_lv cp cp_leg_p cp_leg_n cp_dumpbuf cp_bias loop_filter supervisor win_det rail_cmp timeout_cnt refmask dffr_lv nand3_lv srlatch lock_detector vmov_cmp"
+  "dll_top delay_line delay_cell tap_buffer pfd edgedet srlatch_buf nand2_lv nand2x_lv inv_lv inv2x_lv inv4x_lv cp cp_leg_p cp_leg_n cp_dumpbuf cp_bias loop_filter vbp_gen vbp_ota supervisor win_det rail_cmp timeout_cnt refmask dffr_fast dffr_lv nand3x_lv nand3_lv srlatch lock_detector vmov_cmp"
 )
 
 CHECK=0
@@ -97,6 +98,20 @@ export_block() {
     grep -qiE "^\.subckt +${cell}( |$)" "${raw}" \
       || { echo "netlist.sh: .subckt ${cell} missing from the ${blk} export" >&2; return 1; }
   done
+  # The setup characterization applies only to win_det.XBUP. A list of
+  # subcircuit definitions alone cannot catch a second sampler using the cell.
+  if ! awk -v block="${blk}" '
+    tolower($1) == ".subckt" { parent = tolower($2) }
+    tolower($1) == ".ends" { parent = "" }
+    tolower($1) ~ /^x/ && tolower($NF) == "dffr_fast" {
+      if (parent != "win_det" || tolower($1) != "xbup") exit 1
+      uses++
+    }
+    END { if (uses != ((block == "supervisor" || block == "dll_top") ? 1 : 0)) exit 1 }
+  ' "${raw}"; then
+    echo "netlist.sh: ${blk}: dffr_fast must be used only at win_det.XBUP (once in supervisor and dll_top)" >&2
+    return 1
+  fi
   if grep -qE '^\.subckt .*\bnet[0-9]+\b' "${raw}" || grep -q 'IS MISSING' "${raw}"; then
     echo "netlist.sh: ${blk}: unresolved label or unconnected pin in the export" >&2; return 1
   fi

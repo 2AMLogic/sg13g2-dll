@@ -21,6 +21,7 @@ import os
 import shutil
 import subprocess
 import sys
+from collections import Counter
 
 
 def load(path):
@@ -37,23 +38,53 @@ def kind(env, ic_source=None):
     return "corners"
 
 
-def basic_problems(name, env, *, result_status=()):
+#: Diagnostic severities that are the simulator narrating a completed solve
+#: rather than a harness fault: ngspice recovering an operating point by
+#: source stepping, an optional measurement that was legitimately absent.
+#: A diagnostic of any other severity, or none, is a fault.
+NOTICE_SEVERITY = ("warning", "info")
+
+
+def corner_diagnostics(env, notice_severity=()):
+    """(faults, notices) over every corner diagnostic of an envelope, each
+    formatted with its corner id. A corner the simulator could not run reads
+    the same on both lists: an errored corner is a fault whatever its
+    diagnostics say, and that count is the caller's to read."""
+    faults, notices = [], []
+    for c in env.get("corners", []):
+        for d in c.get("diagnostics", []):
+            line = f"{c['corner_id']}: [{d.get('code')}] {d.get('message')}"
+            if d.get("recovered_via"):
+                line += f" (recovered via {d['recovered_via']})"
+            (notices if d.get("severity") in notice_severity else faults).append(line)
+    return faults, notices
+
+
+def basic_problems(name, env, *, result_status=(), notice_severity=()):
     """Envelope-level problems: error, non-pass status, diagnostics.
 
     `result_status` names rollup statuses that are a graded result rather than
     a problem -- `("fail",)` marks a corner that missed its limit, not a
     harness fault -- so their status line never enters the list. Default none:
     every caller that does not pass it screens exactly as before.
+    `notice_severity` names diagnostic severities that are not problems (see
+    NOTICE_SEVERITY); those diagnostics are left for `diagnostic_notices`.
     """
     if "error" in env:
         return [f"{name}: {env['error'].get('code')}: {env['error'].get('message')}"]
     out = []
     if env.get("status") != "pass" and env.get("status") not in result_status:
         out.append(f"{name}: status={env.get('status')} passed={env.get('passed')}/{env.get('corner_count')}")
-    for c in env.get("corners", []):
-        for d in c.get("diagnostics", []):
-            out.append(f"{name} {c['corner_id']}: [{d.get('code')}] {str(d.get('message'))[:120]}")
+    faults, _ = corner_diagnostics(env, notice_severity)
+    out += [f"{name} {line[:160]}" for line in faults]
     return out
+
+
+def diagnostic_notices(name, env, notice_severity=NOTICE_SEVERITY):
+    """The diagnostics `basic_problems` set aside under `notice_severity`,
+    prefixed with `name`, for a record to quote beside the verdict."""
+    _, notices = corner_diagnostics(env, notice_severity)
+    return [f"{name} {line}" for line in notices]
 
 
 def tag_of(path):
@@ -66,6 +97,24 @@ def check_expected_count(name, env, n):
     if "error" in env or (env.get("corner_count") == n and env.get("passed") == n):
         return []
     return [f"{name}: expected {n}/{n} pass, got passed={env.get('passed')}/{env.get('corner_count')}"]
+
+
+def check_samples_present(name, env):
+    """The `corners` array holds at least one sample, whatever the envelope's kind.
+
+    Read off the array, not a declared count: an emptied envelope also zeroes
+    its own `corner_count`/`passed` and keeps `status` "pass", so no number it
+    records about itself is left to cross -- `basic_problems` reads that status
+    and each corner's diagnostics, and an empty array has no corner to carry
+    one. A Monte Carlo envelope is read against the `n` it declares
+    (`check_sample_coverage`); a corner or start-state sweep declares none, and
+    the reading cannot go by `kind()`: an `ic` envelope is recognised by
+    `ic_source` in some corner's `supply_v`, so emptied it reads "corners" and
+    `check_ic_applied` never runs (issue #396). Zero samples is not evidence.
+    """
+    if env.get("corners"):
+        return []
+    return [f"{name}: corners array holds no sample"]
 
 
 def mc_facts(env):
@@ -138,6 +187,109 @@ def check_reproducible(name, env_a, env_b):
     if a.keys() != b.keys():
         return [f"{name}: repeat run has different corners"]
     return [f"{name}: {cid} measurement values differ between repeat runs" for cid in a if a[cid] != b[cid]]
+
+
+def _valid_id(c):
+    cid = c.get("corner_id")
+    return isinstance(cid, str) and bool(cid)
+
+
+def check_sample_ids(name, env):
+    """Every sample in the `corners` array carries a nonempty, unique `corner_id`.
+
+    `check_reproducible` keys samples by ID: a missing ID raises there, and a
+    repeated one is collapsed so an extra conflicting row is never compared.
+    A caller validates both envelopes here first (#240).
+    """
+    problems, seen = [], {}
+    for i, c in enumerate(env.get("corners", [])):
+        if not _valid_id(c):
+            problems.append(f"{name}: sample {i} has no corner_id")
+        else:
+            seen[c["corner_id"]] = seen.get(c["corner_id"], 0) + 1
+    problems += [f"{name}: corner_id {cid!r} appears {k} times" for cid, k in seen.items() if k > 1]
+    return problems
+
+
+def check_measurement_names(name, env):
+    """Each sample names each measurement once.
+
+    `mvals` keys a sample's measurements by name, so a repeated name collapses
+    to the last row and the value it hides is never compared (#382).
+    """
+    problems = []
+    for i, c in enumerate(env.get("corners", [])):
+        counts = Counter(m["name"] for m in c.get("measurements", []))
+        sample = c.get("corner_id") or f"sample {i}"
+        problems += [f"{name}: {sample} duplicate measurement {mname!r}" for mname, k in counts.items() if k > 1]
+    return problems
+
+
+def check_sample_count(name, env, n):
+    """The `corners` array holds `n` distinct corner IDs.
+
+    Counted off the array, not the `corner_count` rollup `check_expected_count`
+    reads: a control whose array was cut short keeps its declared count, and two
+    equally cut copies then repeat "identically" (#240).
+    """
+    got = len({c["corner_id"] for c in env.get("corners", []) if _valid_id(c)})
+    return [] if got == n else [f"{name}: expected {n} distinct Monte Carlo samples, got {got}"]
+
+
+def _pvt(c):
+    """The PVT point a Monte Carlo sample was drawn at."""
+    return (c.get("process"), json.dumps(c.get("supply_v") or {}, sort_keys=True), c.get("temperature_c"))
+
+
+def check_sample_coverage(name, env):
+    """Every PVT group of a Monte Carlo envelope holds the `n` distinct samples
+    `monte_carlo.n` declares, and the groups together are the `corner_count`
+    the envelope rolled up.
+
+    `n` is per group, not per envelope: a control crossed with two model
+    sections runs n x 2 corners (`sim/harness-example`), so `check_sample_count`
+    reads each group's corners against `n`. A group cut out entirely leaves the
+    others complete, so the whole array is then read against the rollup; that
+    reading is skipped when a group is already short, so one cut reports once
+    (#382). An array holding no sample at all has no group to be short and,
+    with the rollups edited to agree, no rollup to be crossed, so a declared
+    `n` is read against the empty array itself (#394). An envelope recording
+    no `n` gets the rollup reading only -- `check_mc_recorded` names the
+    missing fact.
+    """
+    n = mc_facts(env)["n"]
+    groups = {}
+    for c in env.get("corners", []):
+        groups.setdefault(_pvt(c), []).append(c)
+    problems = []
+    if n is not None:
+        if not groups:
+            problems += check_sample_count(name, env, n)
+        for corners in groups.values():
+            label = f"{name} ({corners_of({'corners': corners})})" if len(groups) > 1 else name
+            problems += check_sample_count(label, {"corners": corners}, n)
+    rolled_up = env.get("corner_count")
+    if not problems and isinstance(rolled_up, int):
+        problems += check_sample_count(name, env, rolled_up)
+    return problems
+
+
+def check_mc_samples(name, env):
+    """One Monte Carlo envelope's samples read on their own -- a graded envelope,
+    or a negative control before any repeat comparison: every sample carries a
+    nonempty, unique `corner_id`, names each measurement once, and every PVT
+    group ran the samples the envelope declares.
+
+    -> (problems, keys valid). `check_reproducible` keys samples by `corner_id`
+    and measurements by name -- a missing key raises there and a repeated one
+    is silently collapsed -- so a caller compares two envelopes only when both
+    come back keys valid (#240, #382). `check_mc_recorded` and
+    `check_signal_present` read `environment.monte_carlo` and the sigma
+    rollups, so on their own they pass a `corners` array that never held the
+    samples it declares (#392).
+    """
+    keys = check_sample_ids(name, env) + check_measurement_names(name, env)
+    return keys + check_sample_coverage(name, env), not keys
 
 
 def check_ic_applied(name, env, source, meas, tol=0.02, min_states=2):
@@ -241,6 +393,20 @@ def corners_of(env):
     return ", ".join(groups) if groups else "corner not recorded"
 
 
+def remote_facts(remote):
+    """What a record keeps of an envelope's `environment.remote`: the job id,
+    instance and lifecycle of a one-job run, or, for a sharded run (klt
+    `fleet[]`, one block per job, `null` for a lost shard), its `job_ids`
+    roll-up and the instance types and lifecycles its shards reported."""
+    remote = remote or {}
+    if remote.get("fleet") is None and remote.get("job_ids") is None:
+        return {k: remote.get(k) for k in ("job_id", "instance_type", "ami_id", "lifecycle")}
+    fleet = [f for f in remote.get("fleet") or [] if f]
+    return {"job_ids": list(remote.get("job_ids") or [f.get("job_id") for f in fleet]),
+            "instance_types": sorted({str(f["instance_type"]) for f in fleet if f.get("instance_type")}),
+            "lifecycles": sorted({str(f["lifecycle"]) for f in fleet if f.get("lifecycle")})}
+
+
 def environment_lines(envs):
     """Engine, engine host, backend and batch jobs as the envelopes recorded them.
 
@@ -253,8 +419,7 @@ def environment_lines(envs):
                       for v in envs.values() if v.get("engine")})
     hosts = sorted({str(v["engine_host"]) for v in envs.values() if v.get("engine_host")})
     backends = sorted({str(b) for b in map(backend_of, envs.values()) if b})
-    remote = {t: {k: (v.get("remote") or {}).get(k) for k in ("job_id", "instance_type", "ami_id", "lifecycle")}
-              for t, v in envs.items() if v.get("remote")}
+    remote = {t: remote_facts(v["remote"]) for t, v in envs.items() if v.get("remote")}
     lines = [
         f"- ngspice (as run): {', '.join(engines) or 'unrecorded'}"
         + (f"; engine host: {', '.join(hosts)}" if hosts else ""),
@@ -337,8 +502,15 @@ def main(argv=None):
         problems += basic_problems(name, env)
         if "error" in env:
             continue
+        present = check_samples_present(name, env)
         if kind(env, ic_source) == "mc":
             problems += check_mc_recorded(name, env) + check_signal_present(name, env)
+            mc_problems = check_mc_samples(name, env)[0]
+            # The coverage reading names an emptied array with the count the
+            # envelope declares; the generic reading would repeat it.
+            problems += mc_problems or present
+        else:
+            problems += present
         if kind(env, ic_source) == "ic":
             problems += check_ic_applied(name, env, ic_source, ic_meas)
     if args.control:
@@ -347,8 +519,14 @@ def main(argv=None):
         problems += basic_problems(args.control, ctl)
         if "error" not in ctl:
             problems += check_negative_control(args.control, ctl)
+            ctl_problems, ctl_ok = check_mc_samples(args.control, ctl)
+            problems += ctl_problems
             if args.control_repeat:
-                problems += check_reproducible(args.control, ctl, load(args.control_repeat))
+                rep = load(args.control_repeat)
+                rep_problems, rep_ok = check_mc_samples(args.control_repeat, rep)
+                problems += check_mc_recorded(args.control_repeat, rep) + rep_problems
+                if ctl_ok and rep_ok:
+                    problems += check_reproducible(args.control, ctl, rep)
     text = render(items, ic_source, args.title)
     if args.provenance:
         text += "\n## Provenance\n\n" + "\n".join(provenance_lines(args.provenance, items) + [""] + measurement_rows(items)) + "\n"

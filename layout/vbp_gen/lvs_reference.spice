@@ -1,0 +1,40 @@
+* flat LVS reference for vbp_gen: subckt vbp_gen of design/netlist/vbp_gen.spice with its
+* sub-circuits inlined by layout/flatref.py (issue #366); do not edit.
+.subckt vbp_gen VCTRL VBP VDD VSS
+XRB VDD nb VSS rppd w=0.5u l=190u m=1 b=0
+XMNB nb nb VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XRR1 VDD vref VSS rppd w=0.5u l=95u m=1 b=0
+XRR2 vref VSS VSS rppd w=0.5u l=95u m=1 b=0
+XMT.XAB XAB.tl nb VSS VSS sg13_lv_nmos w=4u l=0.5u ng=1 m=1
+XM1A.XAB XAB.a vbuf XAB.tl VSS sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XM2A.XAB XAB.b VCTRL XAB.tl VSS sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XM1B.XAB XAB.a vbuf XAB.tl VSS sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XM2B.XAB XAB.b VCTRL XAB.tl VSS sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XMP1.XAB XAB.a XAB.a VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMP2.XAB XAB.b XAB.a VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMN5A.XAB vbuf nb VSS VSS sg13_lv_nmos w=4u l=0.5u ng=1 m=1
+XMN5B.XAB vbuf nb VSS VSS sg13_lv_nmos w=4u l=0.5u ng=1 m=1
+XMP5A.XAB vbuf XAB.b VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMP5B.XAB vbuf XAB.b VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMP5C.XAB vbuf XAB.b VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMP5D.XAB vbuf XAB.b VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XRZ.XAB XAB.b XAB.cz VSS rppd w=0.5u l=8u m=1 b=0
+XCC.XAB XAB.cz vbuf cap_cmim w=10u l=10u m=1
+XMT.XAI XAI.tl nb VSS VSS sg13_lv_nmos w=4u l=0.5u ng=1 m=1
+XM1A.XAI XAI.a f XAI.tl VSS sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XM2A.XAI XAI.b vref XAI.tl VSS sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XM1B.XAI XAI.a f XAI.tl VSS sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XM2B.XAI XAI.b vref XAI.tl VSS sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XMP1.XAI XAI.a XAI.a VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMP2.XAI XAI.b XAI.a VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMN5A.XAI VBP nb VSS VSS sg13_lv_nmos w=4u l=0.5u ng=1 m=1
+XMN5B.XAI VBP nb VSS VSS sg13_lv_nmos w=4u l=0.5u ng=1 m=1
+XMP5A.XAI VBP XAI.b VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMP5B.XAI VBP XAI.b VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMP5C.XAI VBP XAI.b VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMP5D.XAI VBP XAI.b VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XRZ.XAI XAI.b XAI.cz VSS rppd w=0.5u l=8u m=1 b=0
+XCC.XAI XAI.cz VBP cap_cmim w=10u l=10u m=1
+XRIN vbuf f VSS rppd w=0.5u l=190u m=1 b=0
+XRF f VBP VSS rppd w=0.5u l=190u m=1 b=0
+.ends vbp_gen

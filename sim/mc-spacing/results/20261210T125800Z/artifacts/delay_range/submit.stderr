@@ -1,0 +1,8 @@
+klt sim: notice: splitting 21 units into 7 batch jobs of at most 3 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-03264cc66254 submitting to s3://<bucket>/jobs/klt-sim-03264cc66254
+klt: batch job klt-sim-0eadabd6117b submitting to s3://<bucket>/jobs/klt-sim-0eadabd6117b
+klt: batch job klt-sim-bbd24711d71f submitting to s3://<bucket>/jobs/klt-sim-bbd24711d71f
+klt: batch job klt-sim-b7f581c9c3e7 submitting to s3://<bucket>/jobs/klt-sim-b7f581c9c3e7
+klt: batch job klt-sim-b2aadd006f8e submitting to s3://<bucket>/jobs/klt-sim-b2aadd006f8e
+klt: batch job klt-sim-cabcfefa58ad submitting to s3://<bucket>/jobs/klt-sim-cabcfefa58ad
+klt: batch job klt-sim-94eaed67c34d submitting to s3://<bucket>/jobs/klt-sim-94eaed67c34d

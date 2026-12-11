@@ -161,6 +161,58 @@ class ReducedSet(CornersFileBase):
             gridspec.build_request(BASE, units, ic={"VC": [0.3, 0.6]})
 
 
+PASSIVES = [
+    {"lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ"},
+    {"lib": "libs.tech/ngspice/models/cornerCAP.lib", "section": "cap_typ"},
+]
+
+
+class ReducedSetUnits(CornersFileBase):
+    """The reduced set as `corners.units`, the typical passive sections beside each MOS section.
+
+    Before issue #361 the edgedet-srlatch-ss runner and the lock-detector ramp
+    probe each carried its own copy of this adapter, and the copies already
+    differed where no test pinned them: one submitted an empty units list when
+    its filter matched nothing, the other had no filter at all.
+    """
+
+    def test_typical_passives_beside_every_corner_in_file_order(self):
+        path = self.write(REDUCED)
+        self.assertEqual(
+            gridspec.reduced_set_units(path),
+            {"units": [
+                {
+                    "process": {"name": "mos_tt", "sections": ["mos_tt", *PASSIVES]},
+                    "temperature_c": 27,
+                    "supply_v": {"Vdd": 1.20},
+                },
+                {
+                    "process": {"name": "mos_ss", "sections": ["mos_ss", *PASSIVES]},
+                    "temperature_c": 125,
+                    "supply_v": {"Vdd": 1.08},
+                },
+            ]},
+        )
+
+    def test_section_filter_keeps_file_order_and_refuses_no_match(self):
+        path = self.write(REDUCED)
+        every = gridspec.reduced_set_units(path)["units"]
+        # The file's order (tt, ss), not the filter's.
+        both = gridspec.reduced_set_units(path, ["mos_ss", "mos_tt"])["units"]
+        self.assertEqual([u["process"]["name"] for u in both], ["mos_tt", "mos_ss"])
+        self.assertEqual(gridspec.reduced_set_units(path, ["mos_ss"])["units"], [every[1]])
+        # A filter that matches nothing is refused, never submitted as "units": [].
+        for processes in ([], ["mos_ff"], ["mos_ff", "mos_sf"]):
+            with self.assertRaises(gridspec.GridError, msg=repr(processes)) as cm:
+                gridspec.reduced_set_units(path, processes)
+            self.assertIn("none of", str(cm.exception))
+        # One bare string is a typo, not a one-section filter (a substring match
+        # would accept it).
+        with self.assertRaises(gridspec.GridError) as cm:
+            gridspec.reduced_set_units(path, "mos_ss")
+        self.assertIn("list of sections", str(cm.exception))
+
+
 class BuildRequest(unittest.TestCase):
     def test_corner_sweep_only(self):
         req = gridspec.build_request(BASE, CORNERS)
@@ -332,9 +384,40 @@ class Cli(unittest.TestCase):
         self.assertIn("not in reduced_set.corners", r.stderr)
         self.assertFalse(os.path.exists(out))
 
+    def test_reduced_set_passives_writes_the_selected_units(self):
+        # The call sim/edgedet-srlatch-ss/run.sh makes: the ss corner plus its
+        # tt control, in the file's order, the passive sections beside each.
+        src = self.write_json("corners.json", REDUCED)
+        out = os.path.join(self.d, "o.request.json")
+        r = self.run_cli(
+            self.base, "-o", out, "--corners", src, "--reduced-set-passives", "mos_ss,mos_tt"
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(
+            evidence.load(out)["corners"],
+            gridspec.reduced_set_units(src, ["mos_ss", "mos_tt"]),
+        )
+        r = self.run_cli(self.base, "-o", out, "--corners", src, "--reduced-set-passives")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(evidence.load(out)["corners"], gridspec.reduced_set_units(src))
+
+    def test_reduced_set_passives_matching_nothing_exits_2_and_writes_nothing(self):
+        src = self.write_json("corners.json", REDUCED)
+        out = os.path.join(self.d, "o.json")
+        for selection in (
+            ("--reduced-set-passives", "mos_ff"),
+            ("--reduced-set-passives", ""),
+            ("--reduced-set-passives=",),
+        ):
+            with self.subTest(selection=selection):
+                r = self.run_cli(self.base, "-o", out, "--corners", src, *selection)
+                self.assertEqual(r.returncode, 2, r.stderr)
+                self.assertIn("none of", r.stderr)
+                self.assertFalse(os.path.exists(out))
+
     def test_corner_selectors_are_mutually_exclusive(self):
         out = os.path.join(self.d, "o.json")
-        for extra in (("--no-corners",), ("--reduced-set",)):
+        for extra in (("--no-corners",), ("--reduced-set",), ("--reduced-set-passives",)):
             r = self.run_cli(self.base, "-o", out, "--reduced-corner", "mos_ss", *extra)
             self.assertEqual(r.returncode, 2)
             self.assertFalse(os.path.exists(out))
@@ -424,6 +507,75 @@ class Evidence(unittest.TestCase):
         self.assertTrue(evidence.check_reproducible("r", a, b))
         self.assertTrue(evidence.check_reproducible("r", a, {"corners": []}))
 
+    def test_sample_count(self):
+        """Distinct corner IDs off the `corners` array: a stale `corner_count`
+        rollup and an ID that appears twice do not add samples."""
+        two = {"corners": [corner("x", None, m=1.0), corner("y", None, m=1.0)]}
+        self.assertEqual(evidence.check_sample_count("c", two, 2), [])
+        self.assertEqual(evidence.check_sample_count("c", {"corners": []}, 2),
+                         ["c: expected 2 distinct Monte Carlo samples, got 0"])
+        short = ["c: expected 3 distinct Monte Carlo samples, got 2"]
+        self.assertEqual(evidence.check_sample_count("c", two, 3), short)
+        self.assertEqual(evidence.check_sample_count("c", dict(two, corner_count=3), 3), short)
+        same_id_twice = {"corners": [corner("x", None, m=1.0), corner("x", None, m=1.0)]}
+        self.assertEqual(evidence.check_sample_count("c", same_id_twice, 1), [])
+        self.assertEqual(evidence.check_sample_count("c", same_id_twice, 2),
+                         ["c: expected 2 distinct Monte Carlo samples, got 1"])
+
+    def test_sample_ids(self):
+        """Each sample needs a nonempty ID, unique within its envelope."""
+        ok = {"corners": [corner("x", None, m=1.0), corner("y", None, m=1.0)]}
+        self.assertEqual(evidence.check_sample_ids("c", ok), [])
+        dup = {"corners": [corner("x", None, m=1.0), corner("x", None, m=2.0)]}
+        self.assertEqual(evidence.check_sample_ids("c", dup), ["c: corner_id 'x' appears 2 times"])
+        bad = {"corners": [{"measurements": []}, corner("", None, m=1.0)]}
+        self.assertEqual(evidence.check_sample_ids("c", bad),
+                         ["c: sample 0 has no corner_id", "c: sample 1 has no corner_id"])
+        self.assertEqual(evidence.check_sample_count("c", bad, 0), [])
+
+    def test_measurement_names(self):
+        """A sample names each measurement once: `mvals` would keep only the last row."""
+        ok = {"corners": [corner("x", None, m=1.0), corner("y", None, m=2.0, n=3.0)]}
+        self.assertEqual(evidence.check_measurement_names("c", ok), [])
+        dup = {"corners": [{"corner_id": "x", "measurements": [{"name": "m", "value": 1.0}, {"name": "m", "value": 2.0}]}]}
+        self.assertEqual(evidence.check_measurement_names("c", dup), ["c: x duplicate measurement 'm'"])
+        anon = {"corners": [{"measurements": [{"name": "m", "value": 1.0}, {"name": "m", "value": 1.0}]}]}
+        self.assertEqual(evidence.check_measurement_names("c", anon), ["c: sample 0 duplicate measurement 'm'"])
+
+    def test_sample_coverage(self):
+        """`n` samples in every PVT group, and the groups together are the rolled-up
+        `corner_count` (issue #382). `n` is per group: the harness example's control
+        runs two model sections, so the array holds 2n corners."""
+        def group(process, *ids):
+            return [dict(corner(i, None, m=1.0), process=process, temperature_c=27) for i in ids]
+
+        def env(corners, n, corner_count):
+            return dict(mc_env({"a": 0.0}, n=n), corners=corners, corner_count=corner_count)
+
+        one = env(group("a", "a1", "a2"), 2, 2)
+        two = env(one["corners"] + group("b", "b1", "b2"), 2, 4)
+        self.assertEqual(evidence.check_sample_coverage("c", one), [])
+        self.assertEqual(evidence.check_sample_coverage("c", two), [])
+        # cut inside a group: named only when the envelope has more than one
+        self.assertEqual(evidence.check_sample_coverage("c", env(one["corners"][:1], 2, 2)),
+                         ["c: expected 2 distinct Monte Carlo samples, got 1"])
+        self.assertEqual(evidence.check_sample_coverage("c", env(two["corners"][:3], 2, 4)),
+                         ["c (b/27 C): expected 2 distinct Monte Carlo samples, got 1"])
+        # a whole group gone: the rest are complete, so the rollup is what counts
+        self.assertEqual(evidence.check_sample_coverage("c", env(two["corners"][:2], 2, 4)),
+                         ["c: expected 4 distinct Monte Carlo samples, got 2"])
+        self.assertEqual(evidence.check_sample_coverage("c", env(two["corners"][:2], None, 4)),
+                         ["c: expected 4 distinct Monte Carlo samples, got 2"])
+        self.assertEqual(evidence.check_sample_coverage("c", env(group("a", "a1", "a2", "a3"), 2, 3)),
+                         ["c: expected 2 distinct Monte Carlo samples, got 3"])
+        # no sample at all, rollups edited to agree: no group is short and the
+        # rollup reads 0 == 0, so the declared n is read against the empty
+        # array (issue #394); without a declared n the missing fact is
+        # check_mc_recorded's to name
+        self.assertEqual(evidence.check_sample_coverage("c", env([], 2, 0)),
+                         ["c: expected 2 distinct Monte Carlo samples, got 0"])
+        self.assertEqual(evidence.check_sample_coverage("c", env([], None, 0)), [])
+
     def test_ic_applied(self):
         ok = {"corners": [corner("a", {"vic": 0.0}, v0=0.0), corner("b", {"vic": 1.2}, v0=1.2)]}
         self.assertEqual(evidence.check_ic_applied("i", ok, "vic", "v0"), [])
@@ -443,6 +595,18 @@ class Evidence(unittest.TestCase):
         self.assertTrue(evidence.check_expected_count("x", {"corner_count": 3, "passed": 2}, 3))
         self.assertTrue(evidence.check_expected_count("x", ok, 1))
         self.assertEqual(evidence.tag_of("/a/b/inv_lv.envelope.json"), "inv_lv")
+
+    def test_samples_present(self):
+        """At least one sample off the `corners` array, whatever the kind: the
+        rollups and `status` are not consulted (issue #396)."""
+        gone = ["c: corners array holds no sample"]
+        self.assertEqual(evidence.check_samples_present("c", {"corners": [corner("x", None, m=1.0)]}), [])
+        self.assertEqual(evidence.check_samples_present("c", dict(mc_env({"a": 0.0}), corners=[corner("x", None, m=1.0)])), [])
+        # emptied with the rollups edited to agree; emptied with them intact
+        # (`mc_env` rolls 4/4 up over an empty array); no array at all
+        self.assertEqual(evidence.check_samples_present("c", {"corners": [], "status": "pass", "corner_count": 0, "passed": 0}), gone)
+        self.assertEqual(evidence.check_samples_present("c", mc_env({"a": 0.0})), gone)
+        self.assertEqual(evidence.check_samples_present("c", {"status": "pass"}), gone)
 
     def test_measurement_rows(self):
         env = {"corners": [dict(corner(c, None, v=v), status="pass") for c, v in (("tt", 1.5), ("ss", None))]}

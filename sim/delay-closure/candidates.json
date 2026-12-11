@@ -1,0 +1,8 @@
+[
+ {"name":"base_0020","edits":{}},
+ {"name":"st10_tapL","edits":{"delay_cell":{"XMPH1":"10u","XMPH2":"10u","XMNT1":"5u","XMNT2":"5u"},"tap_buffer":{"XMP1":"0.3u","XMN1":"0.15u","XMP2":"1.5u","XMN2":"0.75u"}}},
+ {"name":"core0p5x_st10_tapL","edits":{"delay_cell":{"XMP1":"0.5u","XMP2":"0.5u","XMN1":"0.25u","XMN2":"0.25u","XMPH1":"10u","XMPH2":"10u","XMNT1":"5u","XMNT2":"5u"},"tap_buffer":{"XMP1":"0.3u","XMN1":"0.15u","XMP2":"1.5u","XMN2":"0.75u"}}},
+ {"name":"core0p3x_st10_tapXL","edits":{"delay_cell":{"XMP1":"0.3u","XMP2":"0.3u","XMN1":"0.15u","XMN2":"0.15u","XMPH1":"10u","XMPH2":"10u","XMNT1":"5u","XMNT2":"5u"},"tap_buffer":{"XMP1":"0.3u","XMN1":"0.15u","XMP2":"0.8u","XMN2":"0.4u"}}},
+ {"name":"INFO_st20_tapL_beyond_0004_limit","edits":{"delay_cell":{"XMPH1":"20u","XMPH2":"20u","XMNT1":"10u","XMNT2":"10u"},"tap_buffer":{"XMP1":"0.3u","XMN1":"0.15u","XMP2":"1.5u","XMN2":"0.75u"}}},
+ {"name":"INFO_core0p5x_st20_tapL_beyond_0004_limit","edits":{"delay_cell":{"XMP1":"0.5u","XMP2":"0.5u","XMN1":"0.25u","XMN2":"0.25u","XMPH1":"20u","XMPH2":"20u","XMNT1":"10u","XMNT2":"10u"},"tap_buffer":{"XMP1":"0.3u","XMN1":"0.15u","XMP2":"1.5u","XMN2":"0.75u"}}}
+]

@@ -13,8 +13,8 @@ ran for this block and what it showed.
 
 Pins: `delay_line IN VBP VBN T0..T8 VDD VSS`. Control is two bias pins
 (VBN = Vc, VBP = Vdd - Vc in the bench); bias generation belongs to the loop
-issue (#24), not here. #24 drew no bias cell: in `dll_top` `VBN` is wired to
-`VCTRL` and `VBP` is a port (see "dll_top" below).
+issue (#24), not here. In `dll_top` `VBN` is wired to `VCTRL` and `VBP` comes
+from `vbp_gen` (issue #356, decision 0021; see "dll_top" below).
 
 ## Choices and reasoning
 
@@ -161,8 +161,10 @@ fallback, plus the `ctl_1g` sibling-polarity control at 1 GHz:
 
 # False-lock supervisor: design note (issue #53)
 
-Status: **drawn and smoke-simulated at one corner (tt / 1.2 V / 27 °C); not
-characterised across PVT, not part of any false-lock proof.** Requirements are
+Status: **drawn, smoke-simulated at tt / 1.2 V / 27 °C, and responding at the
+ss / 1.080 V / 125 °C probe corner since the `dffr_fast` sampler remedy
+(spec/decisions/0018); not characterised across PVT, not part of any
+false-lock proof.** Requirements are
 in `spec/decisions/0005` parts 1 and 3 and `0008` "Start-up requirement"; no spec
 row or record is edited here. Every number below that a record leaves open is a
 **design choice, not a spec row**.
@@ -177,7 +179,8 @@ VCTRL high), `VCTRL` is the loop-filter node the pull-up acts on.
 | Cell | What |
 |---|---|
 | `dffr_lv` | rising-edge D flip-flop from NAND2/NAND3, active-low asynchronous clear of both latches |
-| `win_det` | three samples of the taps (see below) → `OVER` |
+| `dffr_fast` | `win_det`-local fast variant of `dffr_lv` for the TAPH sampler (spec/decisions/0018): same topology, D-path and master-loop gates 2x, slave clocked through an `inv_lv` pair |
+| `win_det` | three samples of the taps (see below) → `OVER`; `b_up` sampled by `dffr_fast`, `a_up`/`a_dn` keep `dffr_lv` |
 | `rail_cmp` | resistor ladder + two OTA comparators → `NHI`, `NLO`, `NEAR` |
 | `timeout_cnt` | 5-stage ripple counter of REF rises, cleared while its enable is low |
 | `refmask` | `dffr_lv` clocked on falling REF, cleared by `RSTB`, gates REF |
@@ -198,10 +201,13 @@ VCTRL high), `VCTRL` is the loop-filter node the pull-up acts on.
   d in (1.5 T, 2 T) and false on (0, 1.5 T). It repeats with period 2 T
   (true again on (3.5 T, 4 T)); **delays in (2 T, 3.5 T) are not detected by
   this window** and rely on the rail time-out (a line pushed there has its
-  control at the low rail). Near lock (d = T) every sampled tap edge sits on the
-  sampling edge by construction; requiring all three samples to agree is what
-  keeps one metastable sample from asserting `OVER`, but this has **not** been
-  shown in a noisy transient. `OVER` is used as a level, not an edge, so a
+  control at the low rail). Just below lock (d = T), TAPN leads REF by T − d
+  and the falling TAPH edge leads REF rise by only (T − d)/2. If `b_up`
+  retains a high while `a_up` and `a_dn_n` are both high, the predicate
+  asserts at a legal delay. At d = T, rising TAPH also coincides with REF
+  fall, when the delayed slave clock can leave both latches transparent. A rising-TAPH, `b_up`-low probe
+  at ss/tt/ff (`sim/supervisor-smoke/results/20261208T034312Z-refall/`, simulated, 13 offsets, nominal
+  devices) saw `b_up` peak at 14.9 mV or less and OVER at 0.17 mV or less; the overlap itself is not removed. `OVER` is used as a level, not an edge, so a
   persistent over-delay keeps the reset asserted until the line is back under
   range.
 - **Rail time-out (0005 part 3).** `NEAR` = VCTRL within ~50 mV of either rail.
@@ -239,7 +245,10 @@ VCTRL high), `VCTRL` is the loop-filter node the pull-up acts on.
 ## Sizing (first pass, not justified by a result)
 
 Logic cells reuse `inv_lv`, `nand2_lv`, `edgedet`, `srlatch`; `nand3_lv` P 1 µm /
-N 1.5 µm. OTAs: pair 4 µm / 1 µm (HI) and 4 µm / 0.5 µm (LO), tails 0.5-1.5 µm /
+N 1.5 µm. The `b_up` sampler is the exception (spec/decisions/0018):
+`dffr_fast`, whose D-path and master-loop gates are the 2x leaves
+(`XID` `inv2x_lv`, `XRM`/`XQM` `nand2x_lv`, `XQMB` `nand3x_lv` P 2 µm /
+N 3 µm) with the slave clocked through an `inv_lv` pair. OTAs: pair 4 µm / 1 µm (HI) and 4 µm / 0.5 µm (LO), tails 0.5-1.5 µm /
 1 µm with gate at the opposite rail, mirror loads 1-2 µm / 0.5-1 µm. All
 `sg13_lv_*` (0007) plus `rppd`. The OTA sizes were changed twice during the
 smoke work (headroom, then settling time); they are a working point, not an
@@ -271,24 +280,66 @@ optimum.
   failure, not a sampling-edge construction artefact (issue #189 setup probe,
   `sim/supervisor-smoke/results/20261121T004400Z-setup/`).** Sweeping the
   TAPH-fall to REF-rise lead across the committed sampler (same 30 ps slew,
-  same loads), ss captures low only for leads ≥ 110 ps and latches the stale
-  high through 100 ps — and the no-fault phase (d = 0.8 T) provides exactly
-  100 ps (50 % crossings), so the phase's whole margin budget is consumed by
-  the ss setup window. The tt control needs only (60, 80] ps on the identical
-  deck. This is distinct from the "near lock (d = T) every sampled tap edge
-  sits on the sampling edge by construction" note above, which is a
-  zero-lead-by-design condition; d = 0.8 T has a designed 100 ps lead and ss
-  eats exactly it. A probe, not a graded ss result; remedy with #148.
+  same loads), the baseline sampler captures low at ss for leads ≥ 110 ps and
+  latches the stale high through 100 ps (50 % crossings). At d = T the falling
+  TAPH edge coincides with REF rise. At d = 0.8 T the (T − d)/2 lead is 100 ps
+  at 1 GHz, below the smallest passing ss lead. The tt control needs only
+  (60, 80] ps on the identical deck. This setup probe informed #148.
+- **The ss sampler remedy landed (spec/decisions/0018, issue #195): `b_up` is
+  now sampled by `dffr_fast`, and the supervisor responds at ss.** The remedy
+  is confined to `win_det.XBUP` — the shared `dffr_lv` and its other consumers
+  (the two TAPN window samples, the timeout counter, the first-edge mask, the
+  lock-detector sampling and counting logic) keep the characterized cell.
+  `XAUP` and `XBUP` still use rising REF, and `XADN` uses falling REF.
+  Each rising-edge sampler generates its own `ckb`. The wider `XBUP.XRM`
+  loads that local clock more heavily, so the two masters can close at
+  different times. Later cutoff can trade setup for hold. The data gates,
+  clock loading and delayed slave were tested together, so their shares
+  of the setup improvement are unknown. The rising-TAPH aperture near 2 T
+  is uncharacterized.
+  In the [#189 setup sweep replay](../sim/supervisor-smoke/results/20261123T101910Z-setup/record.md),
+  the ss falling-TAPH bracket moves to (70, 80] ps with the bench's ideal
+  30 ps edges and loads. On that bench, the 100 ps source lead is 20 ps
+  above the smallest passing point. The lead with a real tap buffer driving
+  the larger TAPH load is uncharacterized. The 30 ps is not
+  credited to the D-path scaling; faster master regeneration (`qm`/`qmb` load
+  per drive falls ~1.33x) and later master cutoff are both plausible and
+  unresolved, and the slave clock also changed in the same run.
+  At that lead `b_up` peaks at 8.7 mV and `over` at 0.51 mV.
+  In the [#145 full-supervisor probe replay](../sim/supervisor-smoke/results/20261123T101910Z-probe/record.md),
+  RST at ss runs
+  the full expected sequence — release 3.817 ns, over-delay assert 26.160 ns
+  at the 1.8 T fault, release 51.802 ns, low-rail time-out through
+  `to` (82.729) → `pt` (82.852, 189 ps wide) → `set` → RST (83.137/83.257) —
+  with the tt control reproducing its committed sequence in the same run. The
+  tt smoke gates all six pass on the revised netlist
+  (`sim/supervisor-smoke/results/20261123T103022Z-smoke/`), including both
+  first-edge-mask gates. Still probes, not graded results; the 45-corner
+  grade is #41's.
+- **At ss, the supervisor falsely holds RST high at 0.9 T.** In a periodic
+  open-loop probe at 1 GHz with 30 ps edges, all three predicate inputs
+  stayed high throughout the two settled periods scored at 0.9 T. RST
+  stayed low at 0.8 T and T and asserted for the 1.8 T fault. At T, the
+  simulated half-rail overlap of the master's and slave's enables on REF
+  fall was 40.9 ps. OVER stayed low at that phase. The same probe on
+  the original shared sampler also falsely asserts RST at 0.9 T.
+  [Slow-corner phase probe](../sim/supervisor-smoke/results/20261203T171313Z-near-lock/record.md).
 - **The closed loop shows the window detector firing on the acquisition path**
-  (`sim/dll-top-smoke/results/20261206T214650Z/`, issue #58; see "dll_top"
+  (`sim/dll-top-smoke/results/20261206T214650Z/`, issue #58, a baseline run
+  with `dffr_lv` at `win_det.XBUP`, before this sampler change; see "dll_top"
   below): with the real delay line behind it, OVER is asserted at power-up at
   tt and re-asserts RST at ff while the loop is still raising the delay. The
   smoke above drove the taps with ideal copies of REF that carry no `T0`
   buffer delay, which is where this differs.
+- **Layout-versus-schematic (LVS) verification.** With `dffr_fast` at
+  `XBUP` as specified in decision 0018, all 146 devices, 78 nets and six
+  boundary pins match the schematic. [Window detector LVS report](../layout/win_det/lvs_report.json)
 - **Not established**: any corner other than the tt smoke corner and the ss
-  probe above (no supply or temperature axis beyond those two points, no other
-  frequency); the comparator threshold spread; metastability of the window
-  samples near lock; the (2 T, 3.5 T) coverage gap; that the supervisor never
+  probes above (no supply or temperature axis beyond those two points, no other
+  frequency); the comparator threshold spread; mismatch spread of the new
+  sampler (no Monte Carlo); `b_up` hold-time behaviour (TAPH rising through
+  the REF edge, the direction the window needs at d near 2 T); metastability of the
+  window samples near lock; the (2 T, 3.5 T) coverage gap; that the supervisor never
   fires during a normal lock (needs the closed loop, the `sim/false-lock`
   bench); the 0008 claim that the mask makes FB_0 meet REF_1. The smoke bench
   has no negative control (a run with the mask removed was not made), so it
@@ -493,11 +544,11 @@ corners; the loop does not reach one period at any of them.** Each corner's
 first failing stage is named by the bench record. Nothing here is a graded
 result, and no remedy is drawn: each finding needs its own record first.
 
-Pins: `dll_top VDD REF EN T0..T8 LOCK VCTRL VBP VSS`. `REF` is the input clock.
+Pins: `dll_top VDD REF EN T0..T8 LOCK VCTRL VSS`. `REF` is the input clock.
 `EN` must be low at power-up (the supervisor's reset latch has no other initial
 value). `T0..T8` are the buffered taps, `LOCK` the row-12 output, `VCTRL` the
-loop-filter node, brought out so a bench can preset and observe it, and `VBP`
-the delay line's PMOS-head bias.
+loop-filter node, brought out so a bench can preset and observe it. The delay
+line's PMOS-head bias `VBP` is internal (`vbp_gen`).
 
 ## Wiring
 
@@ -510,15 +561,12 @@ the delay line's PMOS-head bias.
 | `XSUP` | `supervisor` | `TAPN` is `T8`; `TAPH` is `T4`, tap N/2 (0005 part 3); `REF` is the raw `REF`. `RST` is internal |
 | `XLOCK` | `lock_detector` | `TAPN` is `T8`; `REF` is the raw `REF`, because row 12 counts input cycles |
 
-- **`VBP` is a port.** Every sizing record drives the line with `VBN = Vc` and
-  `VBP = Vdd - Vc`, and the committed cell was characterised under that
-  relation. No cell of this design produces it: #23 left bias generation to
-  #24, and #24 drew none. `dll_top` wires what 0008 fixes (`VBN` = `VCTRL`) and
-  exposes `VBP`, so the top level exercises the characterised cell and the
-  benches say where the missing cell stands in (`BVBP` in
-  `sim/dll-top-smoke/decks/dll_body.spice`). A cell that generates `VBP` is a
-  design with its own record; until it exists the block is a complete netlist
-  and not a complete circuit.
+- **`VBP` is generated inside (issue #356, decision 0021).** Every sizing
+  record drives the line with `VBN = Vc` and `VBP = Vdd - Vc`. `dll_top` wires
+  `VBN` = `VCTRL` (0008) and `vbp_gen` (a buffer and an inverting amplifier on
+  two equal `rppd` resistors) makes `VBP`; its DC transfer is graded in
+  `sim/vbp-bias/`. Earlier smoke records drove `VBP` from an ideal source and
+  stay as recorded.
 - **No test loads in the block.** 0007's 20 fF on every tap and on `LOCK` are
   bench loads. #24's first wording put them in `dll_top`; they are in the bench
   deck instead, so a bench never loads a tap twice and the layout never draws a
@@ -529,15 +577,15 @@ the delay line's PMOS-head bias.
   the symbol file, and spaces rows by the symbols' heights so no two pins share
   a point (`design/tools/tests/`).
 - **Port order** follows the stand-in of `sim/standin/dut.json` (`vdd in en
-  tap0..tap8 lock vc`), then `VBP` and `VSS`. Repointing the row benches at this
-  netlist (#28) is a wrapper that ties `VSS` to 0 and drives `VBP`.
+  tap0..tap8 lock vc`), then `VSS`. The #28 wrapper
+  (`sim/dut/dll_top_bench.spice`) ties `VSS` to 0 and drives no bias source.
 
 ## Evidence status
 
 `sim/dll-top-smoke/results/20261206T214650Z/record.md`: the committed
 `design/netlist/dll_top.spice` (`sha256:21b15ab7…` in the record), batch fleet
 job `klt-sim-b8ac75bcc19e`, ngspice 47, client klt 0.9.2, 1 GHz, EN low for
-5 ns then high to 300 ns, `VBP` from an ideal source. The bench and its gates
+5 ns then high to 300 ns, `VBP` from an ideal source (the later run `20261209T211914Z` has `vbp_gen` inside, same gate outcomes). The bench and its gates
 were committed (`d972ca4`, `ec16e83`) before the run. **Simulated, never
 measured.** Reduced corner set, one start state: not a graded result.
 
@@ -576,8 +624,22 @@ measured.** Reduced corner set, one start state: not a graded result.
 - **Not established:** lock, LOCK, static phase error or phase spacing at any
   corner; the rail time-out in the real loop (every reset in this run came
   through OVER); the start states of row 8; 500 MHz; any other corner; and the
-  line under a real `VBP` generator. The mean supply current over the last 64
+  line under a real `VBP` generator beyond the smoke of `20261209T211914Z`. The mean supply current over the last 64
   cycles was 1.52 mA (tt, held in reset), 1.55 mA (ss) and 2.46 mA (ff,
   cycling): the loop was never locked, so none of it is a row-10 figure.
+- **2026-12-07, the row benches run this netlist (#28).** Each of the four
+  DLL row benches (`sim/phase`, `lock-time`, `false-lock`, `power`) drove it
+  through `sim/dut/dll_top_bench.spice` for the full 2 us of the spec's graded
+  run from one start state (enable asserted at 200 ns while the clock runs) at
+  the three reduced corners:
+  `sim/{phase,lock-time,false-lock,power}/results/20261207T145221Z/`.
+  **Simulated, never measured; reduced set, one start state: not a graded
+  result.** No corner locked in 2 us. tt: VCTRL held at 1.1987 V throughout
+  and tap N at 743 ps after REF, RST never releasing. ss: VCTRL at 0.717 V at
+  the end, tap N drifting from 1153 to 1313 ps. ff: VCTRL cycling between
+  0.61 and 1.33 V, tap N between 509 and 749 ps, the resets above repeating.
+  LOCK read low at every sample. Supply power over the last 64 cycles 1.83,
+  1.72 and 3.20 mW, none of it a row-10 figure (unlocked). Still unrun: the
+  other eight start states, the 45-corner set, the other columns.
 - The supervisor on `main` was simulated. PR #211's `dffr_fast` sampler (tt
   bracket (40, 60] ps) was not.

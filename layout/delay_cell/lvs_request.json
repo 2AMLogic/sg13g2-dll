@@ -1,0 +1,6 @@
+{
+  "engine": "klayout",
+  "layout": { "file": "delay_cell.gds", "deck": "sg13g2", "top": "delay_cell" },
+  "reference": { "netlist": "../../design/netlist/delay_line.spice", "deck": "sg13g2", "form": "subckt-call", "top": "DELAY_CELL" },
+  "options": { "anchor_top_level_pins": true }
+}

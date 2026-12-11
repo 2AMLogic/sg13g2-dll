@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "t1-attestation-inventory",
   "t1_item": 9,
-  "description": "STAND-IN inventory (issue #28 Startable Subset). The benches listed run against the behavioural stand-in in sim/standin/, not the item-1 netlist, so this inventory does not satisfy T1 item 9 until the benches are repointed (#24); row 6 (jitter) is not attestable: its noise method is fixed by spec/decisions/0014-row-6-noise-method.md (proposed) and validated by sim/noise-method/, but the DLL jitter deck does not exist. Row-to-bench map: sim/bench-rows.json.",
+  "description": "Testbench inventory for T1 item 9 (issue #28). The five row benches (sim/phase, lock-time, false-lock, power; jitter is a placeholder) share the harness files listed here and run against the item-1 netlist design/netlist/dll_top.spice behind sim/dut/dll_top_bench.spice (descriptor sim/dut/dll_top.json); no stand-in file is listed. NOT YET AN ATTESTATION: row 6 (jitter) has no DLL deck (sim/jitter/run.sh exits 4), so this inventory does not satisfy item 9 and scripts/check-signoff.sh does not attest it. Row-to-bench map: sim/bench-rows.json.",
   "testbenches": [
     "sim/phase/README.md",
     "sim/phase/run.sh",
@@ -22,9 +22,11 @@
     "sim/noise-method/run.sh",
     "sim/harness/dll_tb.spice.in",
     "sim/harness/dllbench.py",
+    "sim/harness/gridspec.py",
+    "sim/harness/evidence.py",
     "sim/harness/bench-run.sh",
-    "sim/standin/dll_standin.spice",
-    "sim/standin/dut.json"
+    "sim/dut/dll_top.json",
+    "sim/dut/dll_top_bench.spice"
   ],
   "cold_start": {
     "argv": [
@@ -39,8 +41,8 @@
       "revision": "v0.3.0"
     },
     "tools": {
-      "ngspice": "46",
-      "klt": "0.8.1.dev55+g879d39bad82b",
+      "ngspice": "47",
+      "klt": "0.10.0",
       "openvaf-reloaded": "v24.0.1mob"
     }
   }

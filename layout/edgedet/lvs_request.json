@@ -1,0 +1,5 @@
+{
+  "engine": "klayout", "layout": { "file": "edgedet.gds", "deck": "sg13g2", "top": "edgedet" },
+  "reference": { "netlist": "lvs_reference.spice", "deck": "sg13g2", "form": "subckt-call", "top": "EDGEDET" },
+  "options": { "anchor_top_level_pins": true }
+}

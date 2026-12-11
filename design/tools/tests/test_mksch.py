@@ -82,14 +82,14 @@ class GeneratedSchematics(unittest.TestCase):
         y_next_top = min(y for _, y, net in pins if net.startswith("x_"))
         self.assertLess(y_tall_bottom, y_next_top)
 
-    def test_the_top_level_instantiates_the_seven_blocks(self):
+    def test_the_top_level_instantiates_the_eight_blocks(self):
         top = self.lib()["dll_top"]
         self.assertEqual(
             sorted((it[2], it[1]) for it in top.items if it[0] == "sub"),
             sorted([
                 ("cp_bias", "XBIAS"), ("cp", "XCP"), ("delay_line", "XDL"),
                 ("lock_detector", "XLOCK"), ("loop_filter", "XLF"),
-                ("pfd", "XPFD"), ("supervisor", "XSUP"),
+                ("pfd", "XPFD"), ("supervisor", "XSUP"), ("vbp_gen", "XVBP"),
             ]),
         )
 

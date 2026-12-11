@@ -1,0 +1,453 @@
+{
+  "schema_version": 2,
+  "engine": "klayout",
+  "layout": {
+    "path": "layout/rail_cmp/rail_cmp.gds",
+    "scope": "repo"
+  },
+  "reference": "lvs_reference.spice",
+  "top": "rail_cmp",
+  "reference_top": "RAIL_CMP",
+  "reference_conversion": {
+    "form": "subckt-call",
+    "deck": "sg13g2",
+    "device_map": null
+  },
+  "parameter_tolerance": null,
+  "options": {
+    "combine_devices": false,
+    "combine_devices_per_circuit": null,
+    "combine_devices_max_attempts": 5,
+    "flatten_layout": false,
+    "flatten_reference": false,
+    "netgen_setup": null,
+    "parameter_tolerance": null,
+    "compare_parameters": null,
+    "power_connectivity": null,
+    "anchor_top_level_pins": true,
+    "strict_top_level_pin_count": false,
+    "compare_mos_flavour": false,
+    "supply_nets": [
+      "GND",
+      "VCC",
+      "VDD",
+      "VGND",
+      "VPWR",
+      "VSS"
+    ],
+    "finfet_bulk": null
+  },
+  "hints_applied": null,
+  "constant_nets_applied": null,
+  "status": "match",
+  "power_connectivity": {
+    "status": "unchecked",
+    "reason": "reference.form is 'subckt-call', whose reference netlist carries its own power/ground pins and nets -- they take part in the ordinary compare, so this check (which exists to cover the signal-only 'gate-level-verilog' form) does not apply",
+    "power_pins": [],
+    "power_pins_derivation": null,
+    "instance_count": 0,
+    "expected_nets": null,
+    "unchecked_expected_pins": [],
+    "findings": [],
+    "finding_count": 0
+  },
+  "body_verification": {
+    "status": "verified",
+    "reason": null,
+    "device_classes": [],
+    "device_count": 0,
+    "findings": [],
+    "finding_count": 0
+  },
+  "device_parameter_coverage": [
+    {
+      "class": "rppd",
+      "device_kind": "resistor",
+      "layout_devices": 24,
+      "reference_devices": 24,
+      "compared": [],
+      "not_compared": [
+        {
+          "parameter": "R",
+          "reason": "placeholder_value"
+        },
+        {
+          "parameter": "L",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "W",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "A",
+          "reason": "secondary"
+        },
+        {
+          "parameter": "P",
+          "reason": "secondary"
+        }
+      ]
+    }
+  ],
+  "mismatch_count": 3,
+  "error_count": 0,
+  "category_counts": {
+    "device.geometry_not_compared": 1,
+    "device.placeholder_value": 1,
+    "topology.top_level_pins_anchored": 1
+  },
+  "category_error_counts": {},
+  "counts": {
+    "nets": {
+      "layout": 44,
+      "reference": 44,
+      "matched": 44
+    },
+    "devices": {
+      "layout": 58,
+      "reference": 58,
+      "matched": 58
+    },
+    "pins": {
+      "layout": 31,
+      "reference": 6,
+      "matched": 31
+    }
+  },
+  "device_classes": [
+    "nfet",
+    "pfet",
+    "cap_cmim",
+    "rfcmim",
+    "cap_cmomi",
+    "cap_cmomf",
+    "resistor",
+    "dantenna",
+    "dpantenna"
+  ],
+  "environment": {
+    "engine": "klayout",
+    "engine_version": "0.30.14",
+    "netgen_binary": null,
+    "layout_sha256": "829fd70066960d7e77f8da1678ab8a9f24d0105baa292664e9f1f5d00e92c3e9",
+    "reference_sha256": "fdb1505f1ae443ecd828d1836782ec5f494385395faab3a1efd480cdec728a4a",
+    "extracted_netlist": null
+  },
+  "provenance": {
+    "klt_version": "0.8.0",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "sg13g2",
+      "content_hash": "sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15",
+      "released": true
+    },
+    "input": {
+      "content_hash": "sha256:829fd70066960d7e77f8da1678ab8a9f24d0105baa292664e9f1f5d00e92c3e9",
+      "role": "layout"
+    },
+    "klayout_version_mismatch": true
+  },
+  "mismatches": [
+    {
+      "category": "device.geometry_not_compared",
+      "severity": "warning",
+      "description": "device class 'rppd' is a resistor class, whose ['A', 'L', 'P', 'W'] parameter(s) KLayout declares *secondary*: kdb.NetlistComparer compares primary parameters only, so none of them took part in this compare and each is NOT verified -- this resistor's geometry could differ between the two sides by any amount and this run would still report 'match'. No parameter of this class was compared at all: the remaining parameter(s) were separately excluded from this run (see the device.placeholder_value/device.parameter_excluded entries), so the two sides were paired on topology alone. Name them in options.compare_parameters to compare them (see docs/cli/lvs.md, 'device.geometry_not_compared')",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "rppd"
+      },
+      "property": null,
+      "details": {
+        "device_kind": "resistor",
+        "compared_parameters": [],
+        "not_compared_parameters": [
+          "A",
+          "L",
+          "P",
+          "W"
+        ],
+        "layout_devices": 24,
+        "reference_devices": 24
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.placeholder_value",
+      "severity": "warning",
+      "description": "reference device class 'RPPD' was converted from a subcircuit call (request.reference.form: \"subckt-call\"), so its 'R' value is the literal 0 placeholder on all 24 reference instance(s) -- klt lvs has no PDK sheet-resistance/capacitance-per-area data to compute a real one. 'R' was therefore excluded from this compare on both sides (layout: 24 instance(s), R 4250.671936758893) and the two sides were paired on topology alone -- that dimension of the compare is not independently verified. Supply a reference in the plain-element form carrying real 'R' values to compare it (see docs/cli/lvs.md, 'device.placeholder_value')",
+      "side": "reference",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "RPPD"
+      },
+      "property": null,
+      "details": {
+        "parameter": "R",
+        "device_kind": "resistor",
+        "reference_devices": 24,
+        "layout_devices": 24,
+        "layout_values": [
+          4250.671936758893
+        ]
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "topology.top_level_pins_anchored",
+      "severity": "warning",
+      "description": "6 top-level pin name(s) declared on both sides were anchored by name before comparing (options.anchor_top_level_pins): each one's layout net is asserted to match the reference net of the same-named pin, which the comparer's own topology-only net pairing does not otherwise require. Without it, two boundary nets with identical topology (e.g. two bits of a black-box macro's bus) are interchangeable and a swap between them compares clean -- see docs/cli/lvs.md, \"Top-level pin anchoring\"",
+      "side": "both",
+      "net": null,
+      "device": null,
+      "property": null,
+      "details": {
+        "pins": [
+          "NEAR",
+          "NHI",
+          "NLO",
+          "VCTRL",
+          "VDD",
+          "VSS"
+        ],
+        "pin_count": 6,
+        "pins_truncated": false
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    }
+  ],
+  "net_correspondence": [
+    {
+      "layout": "\\$12",
+      "reference": "DH",
+      "pin": false
+    },
+    {
+      "layout": "\\$13",
+      "reference": "DL",
+      "pin": false
+    },
+    {
+      "layout": "lad1",
+      "reference": "LAD1",
+      "pin": true
+    },
+    {
+      "layout": "lad10",
+      "reference": "LAD10",
+      "pin": true
+    },
+    {
+      "layout": "lad11",
+      "reference": "LAD11",
+      "pin": true
+    },
+    {
+      "layout": "lad12",
+      "reference": "LAD12",
+      "pin": true
+    },
+    {
+      "layout": "lad13",
+      "reference": "LAD13",
+      "pin": true
+    },
+    {
+      "layout": "lad14",
+      "reference": "LAD14",
+      "pin": true
+    },
+    {
+      "layout": "lad15",
+      "reference": "LAD15",
+      "pin": true
+    },
+    {
+      "layout": "lad16",
+      "reference": "LAD16",
+      "pin": true
+    },
+    {
+      "layout": "lad17",
+      "reference": "LAD17",
+      "pin": true
+    },
+    {
+      "layout": "lad18",
+      "reference": "LAD18",
+      "pin": true
+    },
+    {
+      "layout": "lad19",
+      "reference": "LAD19",
+      "pin": true
+    },
+    {
+      "layout": "lad2",
+      "reference": "LAD2",
+      "pin": true
+    },
+    {
+      "layout": "lad20",
+      "reference": "LAD20",
+      "pin": true
+    },
+    {
+      "layout": "lad21",
+      "reference": "LAD21",
+      "pin": true
+    },
+    {
+      "layout": "lad3",
+      "reference": "LAD3",
+      "pin": true
+    },
+    {
+      "layout": "lad4",
+      "reference": "LAD4",
+      "pin": true
+    },
+    {
+      "layout": "lad5",
+      "reference": "LAD5",
+      "pin": true
+    },
+    {
+      "layout": "lad6",
+      "reference": "LAD6",
+      "pin": true
+    },
+    {
+      "layout": "lad7",
+      "reference": "LAD7",
+      "pin": true
+    },
+    {
+      "layout": "lad8",
+      "reference": "LAD8",
+      "pin": true
+    },
+    {
+      "layout": "lad9",
+      "reference": "LAD9",
+      "pin": true
+    },
+    {
+      "layout": "NEAR",
+      "reference": "NEAR",
+      "pin": true
+    },
+    {
+      "layout": "NHI",
+      "reference": "NHI",
+      "pin": true
+    },
+    {
+      "layout": "\\$64",
+      "reference": "NHI_N",
+      "pin": false
+    },
+    {
+      "layout": "NLO",
+      "reference": "NLO",
+      "pin": true
+    },
+    {
+      "layout": "\\$65",
+      "reference": "NLO_N",
+      "pin": false
+    },
+    {
+      "layout": "oh",
+      "reference": "OH",
+      "pin": true
+    },
+    {
+      "layout": "\\$62",
+      "reference": "OHB",
+      "pin": false
+    },
+    {
+      "layout": "ol",
+      "reference": "OL",
+      "pin": true
+    },
+    {
+      "layout": "\\$68",
+      "reference": "OLB",
+      "pin": false
+    },
+    {
+      "layout": "refh",
+      "reference": "REFH",
+      "pin": true
+    },
+    {
+      "layout": "refl",
+      "reference": "REFL",
+      "pin": true
+    },
+    {
+      "layout": "\\$9",
+      "reference": "RSH",
+      "pin": false
+    },
+    {
+      "layout": "\\$4",
+      "reference": "RSL",
+      "pin": false
+    },
+    {
+      "layout": "\\$5",
+      "reference": "TLH",
+      "pin": false
+    },
+    {
+      "layout": "\\$2",
+      "reference": "TLL",
+      "pin": false
+    },
+    {
+      "layout": "VCTRL",
+      "reference": "VCTRL",
+      "pin": true
+    },
+    {
+      "layout": "VDD",
+      "reference": "VDD",
+      "pin": true
+    },
+    {
+      "layout": "\\$8",
+      "reference": "VSH",
+      "pin": false
+    },
+    {
+      "layout": "\\$3",
+      "reference": "VSL",
+      "pin": false
+    },
+    {
+      "layout": "VSS",
+      "reference": "VSS",
+      "pin": true
+    },
+    {
+      "layout": "\\$15",
+      "reference": "XNE_MID",
+      "pin": false
+    }
+  ]
+}
