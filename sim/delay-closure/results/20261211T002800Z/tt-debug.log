@@ -1,0 +1,178 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * klt sim -- generated corner deck, do not edit
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Note: Starting dynamic gmin stepping
+OSDI(debug) n.xvbp.xrf.nr1: OSDI(debug) n.xvbp.xai.xrz.nr1: WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xvbp.xai.xrz.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xvbp.xrf.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+OSDI(debug) n.xvbp.xab.xrz.nr1: WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xvbp.xab.xrz.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+OSDI(debug) n.xvbp.xrr1.nr1: WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xvbp.xrr1.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+OSDI(debug) n.xvbp.xrin.nr1: WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xvbp.xrin.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+OSDI(debug) n.xvbp.xrr2.nr1: WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xvbp.xrr2.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+OSDI(debug) n.xvbp.xrb.nr1: WARNING: V(i1,c) voltage is greater than specified by vmax
+OSDI(debug) n.xvbp.xrb.nr1: WARNING: V(i2,c) voltage is greater than specified by vmax
+Note: Dynamic gmin stepping completed
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+xdl.xc1.nh1                                1.2
+vbp                                   0.549912
+vdd                                        1.2
+xdl.n1                                     1.2
+ref                                          0
+xdl.xc1.nt1                        1.16505e-08
+vss                                          0
+vctrl                                     0.65
+xdl.xc2.nh1                                1.2
+xdl.n2                             1.96262e-07
+xdl.xc2.nt1                         8.4049e-08
+xdl.xc3.nh1                                1.2
+xdl.n3                                     1.2
+xdl.xc3.nt1                        1.16505e-08
+xdl.xc4.nh1                                1.2
+xdl.n4                             1.96262e-07
+xdl.xc4.nt1                         8.4049e-08
+xdl.xc5.nh1                                1.2
+xdl.n5                                     1.2
+xdl.xc5.nt1                        1.16505e-08
+xdl.xc6.nh1                                1.2
+xdl.n6                             1.96262e-07
+xdl.xc6.nt1                         8.4049e-08
+xdl.xc7.nh1                                1.2
+xdl.n7                                     1.2
+xdl.xc7.nt1                        1.16505e-08
+xdl.xc8.nh1                                1.2
+xdl.n8                             1.96262e-07
+xdl.xc8.nt1                         8.4049e-08
+xdl.xdum.nh1                               1.2
+xdl.dumout                                 1.2
+xdl.xdum.nt1                       1.16505e-08
+xdl.xb0.b                                  1.2
+t0                                 6.30068e-08
+xdl.xb1.b                          2.23391e-07
+t1                                         1.2
+xdl.xb2.b                                  1.2
+t2                                 6.30068e-08
+xdl.xb3.b                          2.23391e-07
+t3                                         1.2
+xdl.xb4.b                                  1.2
+t4                                 6.63122e-08
+xdl.xb5.b                          2.23391e-07
+t5                                         1.2
+xdl.xb6.b                                  1.2
+t6                                 6.30068e-08
+xdl.xb7.b                          2.23391e-07
+t7                                         1.2
+xdl.xb8.b                                  1.2
+t8                                  7.2923e-08
+xvbp.nb                               0.384531
+xvbp.xrb.dt                                  0
+xvbp.vref                             0.599999
+xvbp.xrr1.dt                                 0
+xvbp.xrr2.dt                                 0
+xvbp.xab.tl                            0.36904
+xvbp.xab.a                            0.730332
+xvbp.vbuf                             0.649341
+xvbp.xab.b                            0.718896
+xvbp.xab.cz                           0.718896
+xvbp.xab.xrz.dt                              0
+xvbp.xab.xcc.1                        0.718896
+xvbp.xai.tl                           0.326904
+xvbp.xai.a                            0.732313
+xvbp.f                                0.599626
+xvbp.xai.b                            0.725368
+xvbp.xai.cz                           0.725368
+xvbp.xai.xrz.dt                              0
+xvbp.xai.xcc.1                        0.725368
+xvbp.xrin.dt                                 0
+xvbp.xrf.dt                                  0
+xb_t4_sup.b                                1.2
+t4_sup                             6.30068e-08
+xb_t8_pfd.b                                1.2
+t8_pfd                             6.30068e-08
+xb_t8_sup.b                                1.2
+t8_sup                             6.30068e-08
+xb_t8_lock.b                               1.2
+t8_lock                            6.30068e-08
+ckr                                          0
+refn                                         0
+n_t0                               5.25057e-08
+n_t1                                         1
+n_t2                               5.25057e-08
+n_t3                                         1
+n_t4                               5.52602e-08
+n_t5                                         1
+n_t6                               5.25057e-08
+n_t7                                         1
+n_t8                               6.07692e-08
+n_t4_sup                           5.25057e-08
+n_t8_pfd                           5.25057e-08
+n_t8_sup                           5.25057e-08
+n_t8_lock                          5.25057e-08
+bn_t8_lock#branch                            0
+bn_t8_sup#branch                             0
+bn_t8_pfd#branch                             0
+bn_t4_sup#branch                             0
+bn_t8#branch                                 0
+bn_t7#branch                                 0
+bn_t6#branch                                 0
+bn_t5#branch                                 0
+bn_t4#branch                                 0
+bn_t3#branch                                 0
+bn_t2#branch                                 0
+bn_t1#branch                                 0
+bn_t0#branch                                 0
+brefn#branch                                 0
+bref#branch                        2.36553e-11
+vck#branch                                   0
+vc#branch                         -2.37487e-11
+vdd#branch                        -0.000146412
+vss#branch                         0.000146412
+
+
+No. of Data Rows : 430
+
+  Measurements for Transient Analysis
+
+rise_t0             =  1.43068e-10 targ=  3.19307e-09 trig=  3.05000e-09
+fall_t0             =  1.47463e-10 targ=  3.69746e-09 trig=  3.55000e-09
+rise_t1             =  2.11983e-10 targ=  3.26198e-09 trig=  3.05000e-09
+fall_t1             =  2.07850e-10 targ=  3.75785e-09 trig=  3.55000e-09
+rise_t2             =  2.67553e-10 targ=  3.31755e-09 trig=  3.05000e-09
+fall_t2             =  2.69742e-10 targ=  3.81974e-09 trig=  3.55000e-09
+rise_t3             =  3.29019e-10 targ=  3.37902e-09 trig=  3.05000e-09
+fall_t3             =  3.24641e-10 targ=  3.87464e-09 trig=  3.55000e-09
+rise_t4             =  3.85255e-10 targ=  3.43526e-09 trig=  3.05000e-09
+fall_t4             =  3.87489e-10 targ=  3.93749e-09 trig=  3.55000e-09
+rise_t5             =  4.45079e-10 targ=  3.49508e-09 trig=  3.05000e-09
+fall_t5             =  4.40692e-10 targ=  3.99069e-09 trig=  3.55000e-09
+rise_t6             =  4.99687e-10 targ=  3.54969e-09 trig=  3.05000e-09
+fall_t6             =  5.02233e-10 targ=  4.05223e-09 trig=  3.55000e-09
+rise_t7             =  5.60552e-10 targ=  3.61055e-09 trig=  3.05000e-09
+fall_t7             =  5.56225e-10 targ=  4.10622e-09 trig=  3.55000e-09
+rise_t8             =  6.22964e-10 targ=  3.67296e-09 trig=  3.05000e-09
+fall_t8             =  6.26123e-10 targ=  4.17612e-09 trig=  3.55000e-09
+rise_t4_sup         =  6.19293e-10 targ=  3.66929e-09 trig=  3.05000e-09
+fall_t4_sup         =  6.20281e-10 targ=  4.17028e-09 trig=  3.55000e-09
+rise_t8_pfd         =  8.11808e-10 targ=  3.86181e-09 trig=  3.05000e-09
+fall_t8_pfd         =  8.15666e-10 targ=  4.36567e-09 trig=  3.55000e-09
+rise_t8_sup         =  8.11808e-10 targ=  3.86181e-09 trig=  3.05000e-09
+fall_t8_sup         =  8.15666e-10 targ=  4.36567e-09 trig=  3.55000e-09
+rise_t8_lock        =  8.11808e-10 targ=  3.86181e-09 trig=  3.05000e-09
+fall_t8_lock        =  8.15666e-10 targ=  4.36567e-09 trig=  3.55000e-09
+
+ngspice-47 done
