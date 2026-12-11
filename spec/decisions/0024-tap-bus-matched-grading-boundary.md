@@ -1,4 +1,4 @@
-# 0023 — The taps leave `dll_top` on one matched bus, and post-layout spacing is graded at the `dll_top` ports
+# 0024 — The taps leave `dll_top` on one matched bus, and post-layout spacing is graded at the `dll_top` ports
 
 - **Status**: proposed. **This record relaxes no `spec/` row and edits no `design/` cell.** It takes the first of the two options #416 offers and names the boundary a post-layout spacing number is for. Its merge ratifies nothing.
 - **Date**: 2026-12-10
@@ -114,7 +114,7 @@ T8, the tap the loop feeds back from, gains 6 % of load (above); T4, which the s
 
 No `<pdk>-dll` sibling exists. The nearest same-PDK precedent is `sg13g2-aib` DR-0010, which matches arrival at its I/O column with a balanced tree drawn symmetric about the column's centre and verifies it from per-net extracted R, C **and delay**, with a spread statistic across the set. This record differs, and says why:
 
-| | DR-0010 (`sg13g2-aib`) | 0023 |
+| | DR-0010 (`sg13g2-aib`) | 0024 |
 |---|---|---|
 | How equal | a symmetric tree: equal by geometry | nine copies of one route: equal by construction, checked on the stream (`check_matched_taps`, `check_tap_copies`) |
 | Why not the same | the column is a regular array a tree can span | the taps leave one delay line at nine pins on one side and end at one port each; no tree is symmetric about them, and the destination blocks are at the far end of the row |

@@ -359,7 +359,7 @@ via per pin, not sized for current**: this is connectivity, not the
 phase-accuracy layout of the delay line, and the supply drops are single narrow
 verticals. The taps are the exception and are matched, as follows.
 
-**The tap bus (issue #416, decision 0023).** T0..T8 sit on consecutive
+**The tap bus (issue #416, decision 0024).** T0..T8 sit on consecutive
 channel tracks between the two supply rails, so a switching tap run neighbours
 only another tap or a rail. Every tap's route is one copy of the heaviest tap's:
 
@@ -383,10 +383,10 @@ drive. **Cost:** matching every tap to the heaviest one puts about 124 fF of
 top-level interconnect on each of the seven taps that had 6 to 7 fF (lumped-RC
 estimate, `klt extract --parasitics`, klt 0.8.0, committed as
 `dll_top/tap_parasitics.json`, trimmed to the nine tap nets and the report's three
-warnings; regenerate with the command in 0023; the report carries no lateral
+warnings; regenerate with the command in 0024; the report carries no lateral
 coupling because the sg13g2 deck curates no coefficient for it,
 2AMLogic/klayout-tools#9653, a limit of klt's model) -- six times the 20 fF tap load of 0007. Cutting that is a netlist or
-floorplan change, not a routing one (0023, "Open").
+floorplan change, not a routing one (0024, "Open").
 
 `manifests/evidence/item-2-layout.json` is the T1 item-2 attestation of
 `dll_top.gds` (readable, non-empty top cell, dbu on grid; it states nothing about

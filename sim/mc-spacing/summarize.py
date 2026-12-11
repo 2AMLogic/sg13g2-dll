@@ -17,7 +17,7 @@ import sys
 TAPS = 8
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PEX_REL = "layout/dll_top/extract/dll_top.pex.spice"
-# The first extraction (the unmatched stream, before decision 0023's routing).
+# The first extraction (the unmatched stream, before decision 0024's routing).
 UNMATCHED_PEX = "4e4a09b01517629e"
 LATERAL = "`klt extract` models no lateral coupling on the sg13g2 deck (2AMLogic/klayout-tools#9653)."
 
@@ -77,7 +77,7 @@ def scope_text(manifest, repo=REPO):
         caps = tap_substrate_ff(path) if same else {}
     if len(caps) == 9:
         others = [caps[k] for k in (0, 1, 2, 3, 5, 6, 7)]
-        return (head + f"Extraction `{h[:16]}` carries per-tap load matching (decision 0023 routing). Summed capacitance to substrate is "
+        return (head + f"Extraction `{h[:16]}` carries per-tap load matching (decision 0024 routing). Summed capacitance to substrate is "
                 f"{min(others):.1f}-{max(others):.1f} fF on T0..T3 and T5..T7, {caps[4]:.1f} fF on T4 and {caps[8]:.1f} fF on T8: "
                 "the top-level route is equalised, the destination-block pin load on T4 and T8 is not. " + LATERAL)
     return (head + f"Extraction `{h[:16]}` is not one this script describes, and the committed netlist does not match it, "

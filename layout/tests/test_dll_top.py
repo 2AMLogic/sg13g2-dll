@@ -4,7 +4,7 @@ CI never runs layout/build.sh, so they are locked here too. Skipped where
 klayout is not installed (the rest of this directory is stdlib-only).
 
 The matched tap bus (issue #416) is checked on the same stream: T0..T8 carry
-the same top-level interconnect, and decision 0023 names the boundary a
+the same top-level interconnect, and decision 0024 names the boundary a
 post-layout spacing number is for.
 """
 import sys
@@ -149,18 +149,18 @@ class MatchedTapRoutes(unittest.TestCase):
             check_matched_taps(routes)
 
 
-RECORD = LAYOUT.parent / "spec" / "decisions" / "0023-tap-bus-matched-grading-boundary.md"
+RECORD = LAYOUT.parent / "spec" / "decisions" / "0024-tap-bus-matched-grading-boundary.md"
 
 
 class GradingBoundary(unittest.TestCase):
-    """Decision 0023 names the boundary a post-layout spacing number is for
+    """Decision 0024 names the boundary a post-layout spacing number is for
     (#416, for the Monte Carlo bench of #173): the dll_top ports, tap routes
     in, never the delay_line pins. Stdlib only."""
 
     def test_the_record_grades_spacing_at_the_dll_top_ports(self):
         text = RECORD.read_text(encoding="utf-8")
         self.assertRegex(
-            text, r"(?m)^# 0023 — .*post-layout spacing is graded at the `dll_top` ports$")
+            text, r"(?m)^# 0024 — .*post-layout spacing is graded at the `dll_top` ports$")
         self.assertRegex(
             text,
             r"\*\*The `dll_top` ports `T0\.\.T8`\.\*\* A post-layout phase-spacing number")
