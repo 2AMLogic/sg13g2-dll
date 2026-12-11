@@ -141,15 +141,17 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   `klt-sim-1a5eb1ab0df8`, `klt-sim-ac557614ebe6`, `klt-sim-9b9b3838acac`, `klt-sim-70a8c8f293a3`,
   `klt-sim-441600b3980d`) repeats the #276 decks on the committed netlist with the same stimulus, cards and corners.
   At 0.600 V, 1–3 mV hold and 4 mV drops at tt and ss while ff holds 4 mV; at 0.783 V, tt and ss hold 2 mV and drop
-  at 3 mV while ff swings partial at 3 mV (93.5–95.5 % of the rail); from 0.850 V every corner holds 2 mV and drops
-  at 3 mV. Of the 360 position-matched edges, 52 change class against the pre-#340 probe and every change is a
+  at 3 mV while ff swings partial at 3 mV (93.5–95.5 % of the rail). At 0.850, 0.895 and 1.000 V all three
+  reduced-set corners hold 2 mV and drop at 3 mV. Of the 360 position-matched edges, 52 change class against the pre-#340 probe and every change is a
   tightening. 220 clear unloaded `good`, every dropped edge among them; the four partial swings do not reach `XGN`.
   Its 0.600 V control reproduces the #340 step probe within 2.8e-07 V.
 - Issue #320's [slow-ramp probe](results/20261205T162028Z-rampprobe/record.md) runs the full detector of that netlist with TAPN one
   period behind REF and `LOCK` acquired on a quiet 0.600 V baseline, then ramps VCTRL linearly for 300 cycles at 0, ±4 or ±6 mV per
   64 cycles. On the ±6 mV ramps the 64-cycle span is at least 5 mV from REF edge 353 to edge 610 (258 windows) and `LOCK` never
   falls at tt / ss / ff, in either polarity: no release, 129 ns past the 128-cycle deadline. The ramp delivers 0.64–0.82 mV to the
-  OTA pair against the 1.6–2.7 mV of the step bracket. Flat and ±4 mV release nothing. At ss on the rising ramp `STILL` sags to
+  OTA pair. At the same 0.600 V bias, [decision 0019](../../spec/decisions/0019-vmov-cmp-replica-threshold.md#cost-and-what-is-not-shown)
+  estimates 1.42–1.90 mV at the OTA inputs for the #346 tt fast-step bracket (3 mV held, 4 mV dropped).
+  Flat and ±4 mV release nothing. At ss on the rising ramp `STILL` sags to
   11.8 mV below the rail without moving `good`. Decks, requests, envelopes and `timings.json` come from `ramp_probe.py` here
   (`make`, `collect`, `evaluate`).
 
