@@ -220,48 +220,52 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   and 2.2 mV·µm for LV PMOS. Independent equal devices have √2 times the single-device
   σ for their difference. [PDK coefficients](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mismatch.lib) and [device equation](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/v0.3.0/ihp-sg13g2/libs.tech/ngspice/models/sg13g2_moslv_mod_mismatch.lib)
 
-  The 2 × 1 µm followers `XMFA` and `XMFB` give 2.76 mV per device and 3.90 mV
-  for the pair. A difference in their settled source voltages appears directly in
-  `vsa − vsb`, even with VCTRL quiet. Taking a 1:1 transfer from threshold offset to
-  source offset as a first-order estimate gives a 3.90 mV differential term.
-  Each OTA's 4 × 1 µm PMOS input pair (`XMA1/XMA2` or `XMB1/XMB2`) contributes
-  another 1.10 mV per device, or 1.56 mV input-referred for the pair. For one sensing
-  polarity these two independent terms give √(3.90² + 1.56²) ≈ **4.2 mV rms**.
-
   Replaying the [#340 tt DC deck](../../sim/lock-detector-smoke/results/20261205T155120Z-dcprobe/artifacts/vmov_dc/mos_tt_1p200V_27C/corner.cir)
   at 1.200 V and 27 °C with the pinned PDK in ngspice 47 gives `vsa` = 0.215773 V
   at VCTRL = 0.783 V and 0.348178 V at 1.000 V. These readings come from
   `.meas dc … find v(xdut.vsa) at=…` on the deck's 5 mV sweep grid, interpolated at
   0.783 V. The average slope is (0.348178 − 0.215773) / (1.000 − 0.783) = 0.610 V/V.
-  Before the filtered path catches up, this slope maps the #346 tt bracket of
-  2 mV held and 3 mV dropped across the candidate in-lock biases to
-  **1.22–1.83 mV at the OTA inputs**. At the 0.600 V control, the same deck gives
-  0.474 V/V across 0.595–0.605 V (0.117761–0.122504 V at `vsa`), mapping 3 mV held
-  and 4 mV dropped at tt to **1.42–1.90 mV**. The settled slopes approximate the
-  fast-step gain. Actual follower transfer depends on bias and loading. #323
-  tracks the spread of the typical-device quiet state and step bracket under
-  local mismatch.
+  Multiplying the 2 mV held and 3 mV dropped VCTRL steps by this average gives
+  **1.22 and 1.83 mV** as a first-order scale for the differential at the OTA inputs.
+  The local gains below use the same replay, taking G = Δ`vsa` / ΔVCTRL over
+  the indicated interval. The 0.600 and 0.850 V `vsa` readings reproduce the
+  [archived DC envelope](../../sim/lock-detector-smoke/results/20261205T155120Z-dcprobe/vmov_dc.envelope.json).
 
-  Two terms that the 4.2 mV figure omitted come from the same rule on sizes this
-  record already lists. The 1 × 0.5 µm `XMLA1/XMLA2` (or `XMLB1/XMLB2`) mirror loads
-  give 5.5 mV per device and 7.8 mV differential threshold mismatch. Input-referred
-  through (load transconductance / input-device transconductance), taking equal drain
-  current, W/L of 2 against 4 and µn/µp of about 3, the ratio is about 1.2, which gives
-  about **9 mV**. The 0.5 × 1 µm follower sinks `XMSA` and `XMSB` give the same 7.8 mV
-  differential. Referred to the follower input through (sink transconductance /
-  follower transconductance) of about 0.5, they add about **3.9 mV**. Completing the
-  estimate, √(4.2² + 9² + 3.9²) ≈ **10 mV rms**, against the estimated 1.22–1.83 mV
-  differential trip signal at the candidate in-lock biases. The sink term alone
-  (3.9 mV) exceeds both estimated brackets.
+  | VCTRL bias (V) | DC interval (V) | G (V/V) | #346 tt step, held / dropped (mV) | Estimated OTA differential magnitude, G × step (mV) |
+  |---:|---:|---:|---:|---:|
+  | 0.600 | 0.595–0.605 | 0.474 | 3 / 4 | 1.42 / 1.90 |
+  | 0.783 | 0.780–0.785 | 0.566 | 2 / 3 | 1.13 / 1.70 |
+  | 0.850 | 0.845–0.855 | 0.594 | 2 / 3 | 1.19 / 1.78 |
+  | 0.895 | 0.890–0.900 | 0.612 | 2 / 3 | 1.22 / 1.84 |
+  | 1.000 | 0.995–1.005 | 0.652 | 2 / 3 | 1.30 / 1.96 |
 
-  These two transconductance ratios are first-order estimates from the recorded sizes
-  and device types. The tail and branch currents were not measured (see Follow-ups), so
-  the ratios are unverified and the roughly 10 mV figure is an estimate, not a result.
-  Taken at face value, it predicts that at a 1σ mismatch draw a reader rests tripped,
-  so the #189 stuck-low `STILL` failure returns for a large share of parts. The typical-device quiet state
-  restored here does not survive mismatch. This record therefore does not treat trim or
-  offset cancellation as contingent: it is the expected next step, and #323 measures
-  the spread to size it, not to decide whether it is needed.
+  The last column assumes the direct follower responds with its DC gain while the
+  filtered path holds its initial value. The #346 transient records the response
+  of `STILL`, `XGN` and unloaded `good`. The peak of `vsa − vsb` for either step
+  polarity remains unverified.
+
+  For one sensing polarity, refer all four mismatch terms to the OTA input pair
+  (`vsa − vsb`) using the local settled gain at each bias.
+
+  | Device pair | First-order rms contribution at the OTA inputs |
+  |---|---|
+  | 2 × 1 µm followers `XMFA/XMFB` | 2.76 mV threshold mismatch per device gives 3.90 mV for the pair. Treating a threshold shift as an equivalent gate shift gives G × 3.90 mV at the sources. |
+  | 0.5 × 1 µm follower sinks `XMSA/XMSB` | The pair gives 7.8 mV. A sink-to-follower transconductance ratio of about 0.5 gives 3.9 mV at the follower gates. Multiplying by G gives **1.85 mV** at the OTA inputs for the 0.600 V bias and **2.21–2.54 mV** at the four higher biases (tt). |
+  | 4 × 1 µm PMOS OTA inputs `XMA1/XMA2` or `XMB1/XMB2` | 1.10 mV per device gives 1.56 mV for the pair, already at the OTA inputs. |
+  | 1 × 0.5 µm NMOS mirror loads `XMLA1/XMLA2` or `XMLB1/XMLB2` | The pair gives 7.8 mV. For equal drain currents, load vs. input W/L of 2 vs. 4 and µn/µp ≈ 3 give a transconductance ratio of about 1.2, or about 9 mV referred to the OTA inputs. |
+
+  Assuming independent terms, their root-sum-square is
+  √[(G × 3.90)² + (G × 3.9)² + 1.56² + 9²] mV, roughly **10 mV rms**
+  at the five sampled biases. Both this offset and the step estimates in the
+  last column above are referred to the OTA inputs.
+  The offset estimate uses sizing-based transconductance ratios. The branch currents
+  and the distribution of the complete reader's trip point remain uncharacterized.
+
+  All 360 step observations used typical devices with local mismatch disabled.
+  The estimated offset makes a false trip at quiet VCTRL plausible. The fraction
+  of parts that rest tripped and the need for compensation are open. #323 will
+  check the quiet state and both polarity thresholds across PVT and seeded local
+  mismatch before a trim or offset-cancellation decision.
 
   A threshold below 3 mV can falsely flag movement while the predicate holds.
   Repeated flags can reset the counter often enough to keep `LOCK` low past
@@ -305,17 +309,17 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   release check. Flat and ±4 mV controls kept `LOCK` high at all three corners.
   [#320 ramp record and timing table](../../sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/record.md).
 
-  **A fixed threshold on the OTA differential cannot separate these step and ramp cases.**
-  In the first-order model the direct-minus-filtered signal is approximately follower gain ×
-  τ × dVCTRL/dt for a sustained ramp, and initially follower gain × step amplitude for
-  a fast edge. A threshold would have to be at or below 0.82 mV to catch even the largest
-  observed ramp differential. A threshold that permits an isolated 3 mV in-span step at the
-  candidate in-lock biases would have to exceed its estimated 1.83 mV peak at tt. At the same
-  0.600 V control bias used by the ramp, the in-span 4 mV step gives an estimated 1.90 mV at tt
-  and clears unloaded `good`. This ordering concerns the sensor signal. The step probe leaves
-  loaded-pin timing open. #323 can quantify threshold spread and inform offset trim. Any static
-  trim still faces the same incompatible threshold bounds. Satisfying the span criterion for
-  both waveform classes requires accounting for movement over the 64-cycle window.
+  **The first-order model predicts that a fixed threshold would miss the ramp or flag
+  an in-span step.** At tt, starting at 0.600 V, #320 recorded `vsa − vsb` up to
+  +0.706 mV on the rising ramp and down to −0.681 mV on the falling ramp during the
+  sustained violation. At that same corner and starting bias, #346 recorded clears at
+  unloaded `good` on the 4 mV steps of both polarities. The local DC gain predicts
+  a step differential of about 1.90 mV in magnitude. If the actual step peaks exceed
+  the corresponding ramp magnitudes, a static threshold sensitive to the ramp would
+  also flag the in-span step in that polarity. Testing this prediction requires
+  recording the positive and negative step peaks of `vsa − vsb` and comparing each
+  with its same-bias, same-corner ramp. The observed loaded-pin release failure and
+  the 128-cycle requirement stand independently of this model.
 
   For a detector revision, evaluate the predicate at each REF rising edge with 64 complete
   cycles of history. The REF-to-TAPN delay must stay within 2 % of one period on every
@@ -350,9 +354,9 @@ required before an operating-range claim. [SG13G2 PLL DR-006](https://github.com
   measure the movement threshold during test and supply the selected code to `vmov_cmp`.
   The four-pin cell has no trim input. The replica stage fits that interface and restores the
   typical-device quiet state at the three diagnostic corners. It tracks common bias shifts.
-  The estimated 10 mV rms offset exceeds the 1.22–1.83 mV differential trip signal
-  at the candidate in-lock biases (see Local mismatch). Per-part trim could compensate static
-  offset if its range and resolution cover the observed spread in both polarities.
+  The roughly 10 mV rms offset estimate is large relative to the first-order step
+  signal at the OTA inputs (see Local mismatch). Per-part trim could compensate static
+  offset if #323 finds a need and a trim range and resolution cover the spread in both polarities.
 
   This diverges from gf180-pll, whose DR-014 rejected a bias-referenced lock-window fix
   because its spread was unmeasured and chose a trim whose spread was already evidenced.
@@ -360,14 +364,13 @@ required before an operating-range claim. [SG13G2 PLL DR-006](https://github.com
   first is that the failure being repaired is a mechanism failure at **typical** devices:
   the committed sensor held `STILL` low at rest at ss with no mismatch at all, so no
   trim range could be sized for a topology whose nominal point lies outside the quiet
-  window. The reader is accepted as the mechanism repair only. It is **not** accepted as
-  a production threshold, and the Local mismatch estimate says it will need trim. DR-014's
-  rule is kept for that second step: choose and size the trim only against measured spread
-  from #323. [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-014-lock-detector-window-trim-mechanism.md) and [DR-022](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-022-lock-detector-trim-execution-on-silicon.md)
+  window. The reader addresses that nominal failure. Following DR-014, the decision
+  on a production threshold and any trim depends on the quiet-state and threshold
+  distributions from #323. [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-014-lock-detector-window-trim-mechanism.md) and [DR-022](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-022-lock-detector-trim-execution-on-silicon.md)
 - **Skew the inverter**: still reads the OTA output against a trip that does not track the OTA's own rest point.
 - **Clocked or switched-capacitor offset cancellation**: changes the four-pin interface and adds a clock to
-  a block that has none. The Local mismatch estimate makes some offset removal likely, so
-  this and per-part trim are the candidates #323's spread measurement chooses between.
+  a block that has none. If #323 finds that quiet-state failures or threshold spread
+  require compensation, compare this approach with per-part trim.
 - **Track VCTRL extrema over 64 cycles.** Comparing the maximum and minimum in each
   sliding window would test row 12's span directly, including a slow ramp. It requires
   a REF timebase and storage for the window history. The present four-pin sensor has
