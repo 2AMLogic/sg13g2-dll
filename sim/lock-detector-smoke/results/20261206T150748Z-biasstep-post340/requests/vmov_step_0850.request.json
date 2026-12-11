@@ -1,0 +1,1506 @@
+{
+  "_comment": [
+    "vmov_cmp VCTRL step probe at candidate in-lock VCTRL biases on the #340 sensor, issue #346: the #276 probe (results/20261205T145942Z-biasstep) with its netlist head replaced by the committed #340 design/netlist/lock_detector.spice and its stimulus, cards, options and corners unchanged, at the tt/ss/ff reduced-set corners with the bench passive sections as in the archived probe.",
+    "Not a graded spec result; simulated, never measured. Edges 1-12 are the archived +-3/+-5/+-8 mV sequence and their still cards are the archived cards; edges 13-24 append +1/-1, +2/-2 and +4/-4 mV from 1400 ns. The XGN section (nodes stillg, badg, goodg) exercises lock_detector's XGN nand3_lv with its other inputs enabling lock qualification; each x50 entry lists the times v(still) or v(badg) crosses half the corner's rail from 1 to 95 ns after the edge begins."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/vmov_step_0850.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "20p 2600n"
+  },
+  "measurements": [
+    {
+      "name": "still_quiet_95n",
+      "spice": ".meas tran still_quiet_95n find v(still) at=95n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_quiet_95n",
+      "spice": ".meas tran stillg_quiet_95n find v(stillg) at=95n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_quiet_95n",
+      "spice": ".meas tran badg_quiet_95n find v(badg) at=95n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_quiet_95n",
+      "spice": ".meas tran goodg_quiet_95n find v(goodg) at=95n",
+      "unit": "V"
+    },
+    {
+      "name": "still_min_s01_up3mV",
+      "spice": ".meas tran still_min_s01_up3mV min v(still) from=101n to=160n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s01",
+      "spice": ".meas tran still_end_s01 find v(still) at=195n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s01_up3mV",
+      "spice": ".meas tran stillg_min_s01_up3mV min v(stillg) from=101n to=160n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s01_up3mV",
+      "spice": ".meas tran badg_max_s01_up3mV max v(badg) from=101n to=160n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s01",
+      "spice": ".meas tran badg_end_s01 find v(badg) at=195n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s01_up3mV",
+      "spice": ".meas tran goodg_min_s01_up3mV min v(goodg) from=101n to=160n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s01_up3mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "101n",
+        "to": "195n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s01_up3mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "101n",
+        "to": "195n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s02_dn3mV",
+      "spice": ".meas tran still_min_s02_dn3mV min v(still) from=201n to=260n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s02",
+      "spice": ".meas tran still_end_s02 find v(still) at=295n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s02_dn3mV",
+      "spice": ".meas tran stillg_min_s02_dn3mV min v(stillg) from=201n to=260n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s02_dn3mV",
+      "spice": ".meas tran badg_max_s02_dn3mV max v(badg) from=201n to=260n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s02",
+      "spice": ".meas tran badg_end_s02 find v(badg) at=295n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s02_dn3mV",
+      "spice": ".meas tran goodg_min_s02_dn3mV min v(goodg) from=201n to=260n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s02_dn3mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "201n",
+        "to": "295n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s02_dn3mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "201n",
+        "to": "295n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s03_dn3mV",
+      "spice": ".meas tran still_min_s03_dn3mV min v(still) from=301n to=360n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s03",
+      "spice": ".meas tran still_end_s03 find v(still) at=395n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s03_dn3mV",
+      "spice": ".meas tran stillg_min_s03_dn3mV min v(stillg) from=301n to=360n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s03_dn3mV",
+      "spice": ".meas tran badg_max_s03_dn3mV max v(badg) from=301n to=360n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s03",
+      "spice": ".meas tran badg_end_s03 find v(badg) at=395n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s03_dn3mV",
+      "spice": ".meas tran goodg_min_s03_dn3mV min v(goodg) from=301n to=360n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s03_dn3mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "301n",
+        "to": "395n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s03_dn3mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "301n",
+        "to": "395n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s04_up3mV",
+      "spice": ".meas tran still_min_s04_up3mV min v(still) from=401n to=460n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s04",
+      "spice": ".meas tran still_end_s04 find v(still) at=495n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s04_up3mV",
+      "spice": ".meas tran stillg_min_s04_up3mV min v(stillg) from=401n to=460n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s04_up3mV",
+      "spice": ".meas tran badg_max_s04_up3mV max v(badg) from=401n to=460n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s04",
+      "spice": ".meas tran badg_end_s04 find v(badg) at=495n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s04_up3mV",
+      "spice": ".meas tran goodg_min_s04_up3mV min v(goodg) from=401n to=460n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s04_up3mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "401n",
+        "to": "495n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s04_up3mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "401n",
+        "to": "495n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s05_up5mV",
+      "spice": ".meas tran still_min_s05_up5mV min v(still) from=501n to=560n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s05",
+      "spice": ".meas tran still_end_s05 find v(still) at=595n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s05_up5mV",
+      "spice": ".meas tran stillg_min_s05_up5mV min v(stillg) from=501n to=560n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s05_up5mV",
+      "spice": ".meas tran badg_max_s05_up5mV max v(badg) from=501n to=560n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s05",
+      "spice": ".meas tran badg_end_s05 find v(badg) at=595n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s05_up5mV",
+      "spice": ".meas tran goodg_min_s05_up5mV min v(goodg) from=501n to=560n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s05_up5mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "501n",
+        "to": "595n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s05_up5mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "501n",
+        "to": "595n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s06_dn5mV",
+      "spice": ".meas tran still_min_s06_dn5mV min v(still) from=601n to=660n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s06",
+      "spice": ".meas tran still_end_s06 find v(still) at=695n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s06_dn5mV",
+      "spice": ".meas tran stillg_min_s06_dn5mV min v(stillg) from=601n to=660n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s06_dn5mV",
+      "spice": ".meas tran badg_max_s06_dn5mV max v(badg) from=601n to=660n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s06",
+      "spice": ".meas tran badg_end_s06 find v(badg) at=695n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s06_dn5mV",
+      "spice": ".meas tran goodg_min_s06_dn5mV min v(goodg) from=601n to=660n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s06_dn5mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "601n",
+        "to": "695n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s06_dn5mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "601n",
+        "to": "695n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s07_dn5mV",
+      "spice": ".meas tran still_min_s07_dn5mV min v(still) from=701n to=760n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s07",
+      "spice": ".meas tran still_end_s07 find v(still) at=795n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s07_dn5mV",
+      "spice": ".meas tran stillg_min_s07_dn5mV min v(stillg) from=701n to=760n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s07_dn5mV",
+      "spice": ".meas tran badg_max_s07_dn5mV max v(badg) from=701n to=760n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s07",
+      "spice": ".meas tran badg_end_s07 find v(badg) at=795n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s07_dn5mV",
+      "spice": ".meas tran goodg_min_s07_dn5mV min v(goodg) from=701n to=760n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s07_dn5mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "701n",
+        "to": "795n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s07_dn5mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "701n",
+        "to": "795n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s08_up5mV",
+      "spice": ".meas tran still_min_s08_up5mV min v(still) from=801n to=860n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s08",
+      "spice": ".meas tran still_end_s08 find v(still) at=895n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s08_up5mV",
+      "spice": ".meas tran stillg_min_s08_up5mV min v(stillg) from=801n to=860n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s08_up5mV",
+      "spice": ".meas tran badg_max_s08_up5mV max v(badg) from=801n to=860n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s08",
+      "spice": ".meas tran badg_end_s08 find v(badg) at=895n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s08_up5mV",
+      "spice": ".meas tran goodg_min_s08_up5mV min v(goodg) from=801n to=860n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s08_up5mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "801n",
+        "to": "895n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s08_up5mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "801n",
+        "to": "895n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s09_up8mV",
+      "spice": ".meas tran still_min_s09_up8mV min v(still) from=901n to=960n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s09",
+      "spice": ".meas tran still_end_s09 find v(still) at=995n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s09_up8mV",
+      "spice": ".meas tran stillg_min_s09_up8mV min v(stillg) from=901n to=960n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s09_up8mV",
+      "spice": ".meas tran badg_max_s09_up8mV max v(badg) from=901n to=960n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s09",
+      "spice": ".meas tran badg_end_s09 find v(badg) at=995n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s09_up8mV",
+      "spice": ".meas tran goodg_min_s09_up8mV min v(goodg) from=901n to=960n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s09_up8mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "901n",
+        "to": "995n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s09_up8mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "901n",
+        "to": "995n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s10_dn8mV",
+      "spice": ".meas tran still_min_s10_dn8mV min v(still) from=1001n to=1060n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s10",
+      "spice": ".meas tran still_end_s10 find v(still) at=1095n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s10_dn8mV",
+      "spice": ".meas tran stillg_min_s10_dn8mV min v(stillg) from=1001n to=1060n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s10_dn8mV",
+      "spice": ".meas tran badg_max_s10_dn8mV max v(badg) from=1001n to=1060n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s10",
+      "spice": ".meas tran badg_end_s10 find v(badg) at=1095n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s10_dn8mV",
+      "spice": ".meas tran goodg_min_s10_dn8mV min v(goodg) from=1001n to=1060n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s10_dn8mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1001n",
+        "to": "1095n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s10_dn8mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1001n",
+        "to": "1095n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s11_dn8mV",
+      "spice": ".meas tran still_min_s11_dn8mV min v(still) from=1101n to=1160n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s11",
+      "spice": ".meas tran still_end_s11 find v(still) at=1195n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s11_dn8mV",
+      "spice": ".meas tran stillg_min_s11_dn8mV min v(stillg) from=1101n to=1160n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s11_dn8mV",
+      "spice": ".meas tran badg_max_s11_dn8mV max v(badg) from=1101n to=1160n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s11",
+      "spice": ".meas tran badg_end_s11 find v(badg) at=1195n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s11_dn8mV",
+      "spice": ".meas tran goodg_min_s11_dn8mV min v(goodg) from=1101n to=1160n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s11_dn8mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1101n",
+        "to": "1195n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s11_dn8mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1101n",
+        "to": "1195n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s12_up8mV",
+      "spice": ".meas tran still_min_s12_up8mV min v(still) from=1201n to=1260n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s12",
+      "spice": ".meas tran still_end_s12 find v(still) at=1295n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s12_up8mV",
+      "spice": ".meas tran stillg_min_s12_up8mV min v(stillg) from=1201n to=1260n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s12_up8mV",
+      "spice": ".meas tran badg_max_s12_up8mV max v(badg) from=1201n to=1260n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s12",
+      "spice": ".meas tran badg_end_s12 find v(badg) at=1295n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s12_up8mV",
+      "spice": ".meas tran goodg_min_s12_up8mV min v(goodg) from=1201n to=1260n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s12_up8mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1201n",
+        "to": "1295n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s12_up8mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1201n",
+        "to": "1295n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s13_up1mV",
+      "spice": ".meas tran still_min_s13_up1mV min v(still) from=1401n to=1460n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s13",
+      "spice": ".meas tran still_end_s13 find v(still) at=1495n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s13_up1mV",
+      "spice": ".meas tran stillg_min_s13_up1mV min v(stillg) from=1401n to=1460n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s13_up1mV",
+      "spice": ".meas tran badg_max_s13_up1mV max v(badg) from=1401n to=1460n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s13",
+      "spice": ".meas tran badg_end_s13 find v(badg) at=1495n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s13_up1mV",
+      "spice": ".meas tran goodg_min_s13_up1mV min v(goodg) from=1401n to=1460n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s13_up1mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1401n",
+        "to": "1495n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s13_up1mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1401n",
+        "to": "1495n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s14_dn1mV",
+      "spice": ".meas tran still_min_s14_dn1mV min v(still) from=1501n to=1560n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s14",
+      "spice": ".meas tran still_end_s14 find v(still) at=1595n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s14_dn1mV",
+      "spice": ".meas tran stillg_min_s14_dn1mV min v(stillg) from=1501n to=1560n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s14_dn1mV",
+      "spice": ".meas tran badg_max_s14_dn1mV max v(badg) from=1501n to=1560n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s14",
+      "spice": ".meas tran badg_end_s14 find v(badg) at=1595n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s14_dn1mV",
+      "spice": ".meas tran goodg_min_s14_dn1mV min v(goodg) from=1501n to=1560n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s14_dn1mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1501n",
+        "to": "1595n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s14_dn1mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1501n",
+        "to": "1595n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s15_dn1mV",
+      "spice": ".meas tran still_min_s15_dn1mV min v(still) from=1601n to=1660n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s15",
+      "spice": ".meas tran still_end_s15 find v(still) at=1695n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s15_dn1mV",
+      "spice": ".meas tran stillg_min_s15_dn1mV min v(stillg) from=1601n to=1660n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s15_dn1mV",
+      "spice": ".meas tran badg_max_s15_dn1mV max v(badg) from=1601n to=1660n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s15",
+      "spice": ".meas tran badg_end_s15 find v(badg) at=1695n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s15_dn1mV",
+      "spice": ".meas tran goodg_min_s15_dn1mV min v(goodg) from=1601n to=1660n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s15_dn1mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1601n",
+        "to": "1695n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s15_dn1mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1601n",
+        "to": "1695n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s16_up1mV",
+      "spice": ".meas tran still_min_s16_up1mV min v(still) from=1701n to=1760n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s16",
+      "spice": ".meas tran still_end_s16 find v(still) at=1795n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s16_up1mV",
+      "spice": ".meas tran stillg_min_s16_up1mV min v(stillg) from=1701n to=1760n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s16_up1mV",
+      "spice": ".meas tran badg_max_s16_up1mV max v(badg) from=1701n to=1760n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s16",
+      "spice": ".meas tran badg_end_s16 find v(badg) at=1795n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s16_up1mV",
+      "spice": ".meas tran goodg_min_s16_up1mV min v(goodg) from=1701n to=1760n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s16_up1mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1701n",
+        "to": "1795n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s16_up1mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1701n",
+        "to": "1795n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s17_up2mV",
+      "spice": ".meas tran still_min_s17_up2mV min v(still) from=1801n to=1860n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s17",
+      "spice": ".meas tran still_end_s17 find v(still) at=1895n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s17_up2mV",
+      "spice": ".meas tran stillg_min_s17_up2mV min v(stillg) from=1801n to=1860n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s17_up2mV",
+      "spice": ".meas tran badg_max_s17_up2mV max v(badg) from=1801n to=1860n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s17",
+      "spice": ".meas tran badg_end_s17 find v(badg) at=1895n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s17_up2mV",
+      "spice": ".meas tran goodg_min_s17_up2mV min v(goodg) from=1801n to=1860n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s17_up2mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1801n",
+        "to": "1895n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s17_up2mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1801n",
+        "to": "1895n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s18_dn2mV",
+      "spice": ".meas tran still_min_s18_dn2mV min v(still) from=1901n to=1960n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s18",
+      "spice": ".meas tran still_end_s18 find v(still) at=1995n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s18_dn2mV",
+      "spice": ".meas tran stillg_min_s18_dn2mV min v(stillg) from=1901n to=1960n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s18_dn2mV",
+      "spice": ".meas tran badg_max_s18_dn2mV max v(badg) from=1901n to=1960n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s18",
+      "spice": ".meas tran badg_end_s18 find v(badg) at=1995n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s18_dn2mV",
+      "spice": ".meas tran goodg_min_s18_dn2mV min v(goodg) from=1901n to=1960n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s18_dn2mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1901n",
+        "to": "1995n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s18_dn2mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "1901n",
+        "to": "1995n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s19_dn2mV",
+      "spice": ".meas tran still_min_s19_dn2mV min v(still) from=2001n to=2060n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s19",
+      "spice": ".meas tran still_end_s19 find v(still) at=2095n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s19_dn2mV",
+      "spice": ".meas tran stillg_min_s19_dn2mV min v(stillg) from=2001n to=2060n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s19_dn2mV",
+      "spice": ".meas tran badg_max_s19_dn2mV max v(badg) from=2001n to=2060n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s19",
+      "spice": ".meas tran badg_end_s19 find v(badg) at=2095n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s19_dn2mV",
+      "spice": ".meas tran goodg_min_s19_dn2mV min v(goodg) from=2001n to=2060n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s19_dn2mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "2001n",
+        "to": "2095n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s19_dn2mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "2001n",
+        "to": "2095n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s20_up2mV",
+      "spice": ".meas tran still_min_s20_up2mV min v(still) from=2101n to=2160n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s20",
+      "spice": ".meas tran still_end_s20 find v(still) at=2195n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s20_up2mV",
+      "spice": ".meas tran stillg_min_s20_up2mV min v(stillg) from=2101n to=2160n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s20_up2mV",
+      "spice": ".meas tran badg_max_s20_up2mV max v(badg) from=2101n to=2160n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s20",
+      "spice": ".meas tran badg_end_s20 find v(badg) at=2195n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s20_up2mV",
+      "spice": ".meas tran goodg_min_s20_up2mV min v(goodg) from=2101n to=2160n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s20_up2mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "2101n",
+        "to": "2195n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s20_up2mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "2101n",
+        "to": "2195n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s21_up4mV",
+      "spice": ".meas tran still_min_s21_up4mV min v(still) from=2201n to=2260n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s21",
+      "spice": ".meas tran still_end_s21 find v(still) at=2295n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s21_up4mV",
+      "spice": ".meas tran stillg_min_s21_up4mV min v(stillg) from=2201n to=2260n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s21_up4mV",
+      "spice": ".meas tran badg_max_s21_up4mV max v(badg) from=2201n to=2260n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s21",
+      "spice": ".meas tran badg_end_s21 find v(badg) at=2295n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s21_up4mV",
+      "spice": ".meas tran goodg_min_s21_up4mV min v(goodg) from=2201n to=2260n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s21_up4mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "2201n",
+        "to": "2295n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s21_up4mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "2201n",
+        "to": "2295n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s22_dn4mV",
+      "spice": ".meas tran still_min_s22_dn4mV min v(still) from=2301n to=2360n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s22",
+      "spice": ".meas tran still_end_s22 find v(still) at=2395n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s22_dn4mV",
+      "spice": ".meas tran stillg_min_s22_dn4mV min v(stillg) from=2301n to=2360n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s22_dn4mV",
+      "spice": ".meas tran badg_max_s22_dn4mV max v(badg) from=2301n to=2360n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s22",
+      "spice": ".meas tran badg_end_s22 find v(badg) at=2395n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s22_dn4mV",
+      "spice": ".meas tran goodg_min_s22_dn4mV min v(goodg) from=2301n to=2360n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s22_dn4mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "2301n",
+        "to": "2395n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s22_dn4mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "2301n",
+        "to": "2395n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s23_dn4mV",
+      "spice": ".meas tran still_min_s23_dn4mV min v(still) from=2401n to=2460n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s23",
+      "spice": ".meas tran still_end_s23 find v(still) at=2495n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s23_dn4mV",
+      "spice": ".meas tran stillg_min_s23_dn4mV min v(stillg) from=2401n to=2460n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s23_dn4mV",
+      "spice": ".meas tran badg_max_s23_dn4mV max v(badg) from=2401n to=2460n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s23",
+      "spice": ".meas tran badg_end_s23 find v(badg) at=2495n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s23_dn4mV",
+      "spice": ".meas tran goodg_min_s23_dn4mV min v(goodg) from=2401n to=2460n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s23_dn4mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "2401n",
+        "to": "2495n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s23_dn4mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "2401n",
+        "to": "2495n",
+        "max": 16
+      }
+    },
+    {
+      "name": "still_min_s24_up4mV",
+      "spice": ".meas tran still_min_s24_up4mV min v(still) from=2501n to=2560n",
+      "unit": "V"
+    },
+    {
+      "name": "still_end_s24",
+      "spice": ".meas tran still_end_s24 find v(still) at=2595n",
+      "unit": "V"
+    },
+    {
+      "name": "stillg_min_s24_up4mV",
+      "spice": ".meas tran stillg_min_s24_up4mV min v(stillg) from=2501n to=2560n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_max_s24_up4mV",
+      "spice": ".meas tran badg_max_s24_up4mV max v(badg) from=2501n to=2560n",
+      "unit": "V"
+    },
+    {
+      "name": "badg_end_s24",
+      "spice": ".meas tran badg_end_s24 find v(badg) at=2595n",
+      "unit": "V"
+    },
+    {
+      "name": "goodg_min_s24_up4mV",
+      "spice": ".meas tran goodg_min_s24_up4mV min v(goodg) from=2501n to=2560n",
+      "unit": "V"
+    },
+    {
+      "name": "still_x50_s24_up4mV",
+      "crossings": {
+        "signal": "v(still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "2501n",
+        "to": "2595n",
+        "max": 16
+      }
+    },
+    {
+      "name": "badg_x50_s24_up4mV",
+      "crossings": {
+        "signal": "v(badg)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "2501n",
+        "to": "2595n",
+        "max": 16
+      }
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "@OSDI_DIR@/psp103.osdi",
+      "@OSDI_DIR@/psp103_nqs.osdi",
+      "@OSDI_DIR@/r3_cmc.osdi",
+      "@OSDI_DIR@/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 600
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_tt",
+          "sections": [
+            "mos_tt",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ff",
+          "sections": [
+            "mos_ff",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 1.32
+        }
+      }
+    ]
+  }
+}
