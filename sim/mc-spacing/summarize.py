@@ -219,24 +219,43 @@ def describe_unit(key):
     return f"{process}, {temp} C, {volts}{draw}"
 
 
+def request_units(request):
+    """Expand a saved request into one key per scheduled simulation unit."""
+    grid = request.get("corners") or {}
+    mc = request.get("monte_carlo")
+    if "units" in grid:
+        units = grid["units"]
+    else:
+        supplies = grid.get("supply_v") or {}
+        rows = (
+            [dict(zip(supplies, values)) for values in zip(*supplies.values(), strict=True)]
+            if supplies
+            else [{}]
+        )
+        units = (
+            {"process": proc, "temperature_c": temp, "supply_v": row}
+            for proc, temp, row in product(grid.get("process", [None]), grid.get("temperature_c", [None]), rows)
+        )
+    indices = range(mc["n"]) if mc else (None,)
+    return [unit_key(unit, index) for unit in units for index in indices]
+
+
+def scheduled_units(out):
+    """Total simulation units across every built request under OUT/requests."""
+    paths = sorted(glob.glob(os.path.join(out, "requests", "*.request.json")))
+    if not paths:
+        raise FileNotFoundError(f"no request files under {os.path.join(out, 'requests')}")
+    return sum(len(request_units(evidence.load(path))) for path in paths)
+
+
 def request_coverage(out, tag, env):
     """Match returned units to the saved request, including the per-PVT draw index."""
     path = os.path.join(out, "requests", f"{tag}.request.json")
     if not os.path.isfile(path):
         return [f"{tag}: missing request file, cannot verify returned units"]
     request = evidence.load(path)
-    grid = request["corners"]
     mc = request.get("monte_carlo")
-    if "units" in grid:
-        units = grid["units"]
-    else:
-        # klt zips the supply sources, then crosses each row with process and temperature.
-        supplies = grid["supply_v"]
-        rows = [dict(zip(supplies, values)) for values in zip(*supplies.values(), strict=True)]
-        units = ({"process": proc, "temperature_c": temp, "supply_v": row}
-                 for proc, temp, row in product(grid["process"], grid["temperature_c"], rows))
-    indices = range(mc["n"]) if mc else (None,)
-    expected = {unit_key(unit, index) for unit in units for index in indices}
+    expected = set(request_units(request))
     actual = Counter()
     problems = evidence.check_sample_ids(tag, env)
     for unit in env.get("corners", []):
@@ -376,5 +395,20 @@ def main(out):
     return 1 if problems else 0
 
 
+def cli(argv=None):
+    args = sys.argv[1:] if argv is None else list(argv)
+    if len(args) == 2 and args[0] == "--count-units":
+        try:
+            print(scheduled_units(args[1]))
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"summarize: FAIL -- {exc}", file=sys.stderr)
+            return 1
+        return 0
+    if len(args) == 1:
+        return main(args[0])
+    print("usage: summarize.py [--count-units] OUT", file=sys.stderr)
+    return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    sys.exit(cli())

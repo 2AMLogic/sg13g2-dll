@@ -9,7 +9,9 @@ import hashlib
 import importlib.util
 import json
 import os
+import stat
 import statistics
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -264,6 +266,284 @@ class Capacitance(unittest.TestCase):
         self.assertAlmostEqual(cap["T4"], 95.898998)
         self.assertAlmostEqual(cap["T8"], 153.441013)
         self.assertEqual(cap["T1"], 0.0)
+
+
+def make_stub_pdk(tmp):
+    pin = load(os.path.join(ROOT, "sim", "pdk.json"))
+    pdk_root = os.path.join(tmp, "pdk")
+    base = os.path.join(pdk_root, pin["variant"])
+    os.makedirs(base, exist_ok=True)
+    with open(os.path.join(base, ".fetched-version"), "w", encoding="utf-8") as fh:
+        fh.write(pin["release_tag"] + "\n")
+    for rel in pin["installed_tree_must_contain"]:
+        target = os.path.join(base, rel)
+        if os.path.splitext(rel)[1]:
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "wb"):
+                pass
+        else:
+            os.makedirs(target, exist_ok=True)
+    return pdk_root
+
+
+def make_stub_klt(tmp):
+    bin_dir = os.path.join(tmp, "bin")
+    os.makedirs(bin_dir, exist_ok=True)
+    log_path = os.path.join(tmp, "klt.log")
+    script = os.path.join(bin_dir, "klt")
+    with open(script, "w", encoding="utf-8") as fh:
+        fh.write(
+            "#!/usr/bin/env python3\n"
+            "import json, os, sys\n"
+            "with open(os.environ['STUB_KLT_LOG'], 'a', encoding='utf-8') as log:\n"
+            "    log.write(' '.join(sys.argv[1:]) + '\\n')\n"
+            "args = sys.argv[1:]\n"
+            "if '--report-out' in args:\n"
+            "    report = args[args.index('--report-out') + 1]\n"
+            "    os.makedirs(os.path.dirname(os.path.abspath(report)), exist_ok=True)\n"
+            "    with open(report, 'w', encoding='utf-8') as out:\n"
+            "        json.dump({'schema_version': 4, 'status': 'pass', 'corner_count': 0, 'passed': 0, "
+            "'corners': [], 'measurements': [], 'environment': {}}, out)\n"
+        )
+    os.chmod(script, os.stat(script).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    return bin_dir, log_path
+
+
+def make_two_state_bench(tmp):
+    repo_dir = os.path.join(tmp, "repo")
+    sim_dir = os.path.join(repo_dir, "sim")
+    bench_dir = os.path.join(sim_dir, "mc-spacing")
+    os.makedirs(bench_dir)
+    os.symlink(os.path.join(ROOT, "reuse.lock.json"), os.path.join(repo_dir, "reuse.lock.json"))
+    os.symlink(os.path.join(ROOT, "layout"), os.path.join(repo_dir, "layout"))
+    for name in ("harness", "dut", "check-pins.sh", "pdk.json", "corners.json"):
+        os.symlink(os.path.join(ROOT, "sim", name), os.path.join(sim_dir, name))
+    for name in ("run.sh", "summarize.py", "delay_range.py", "dut.json"):
+        os.symlink(os.path.join(BENCH, name), os.path.join(bench_dir, name))
+    cfg = load(os.path.join(BENCH, "bench.json"))
+    cfg["start_states"] = ["s1_min_rail", "s3_mid"]
+    with open(os.path.join(bench_dir, "bench.json"), "w", encoding="utf-8") as fh:
+        json.dump(cfg, fh, indent=2)
+    return bench_dir
+
+
+class RequestUnits(unittest.TestCase):
+    def test_scheduled_units_matches_coverage_across_grid_shapes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            defaults_out = os.path.join(tmp, "defaults")
+            dllbench.build(BENCH, defaults_out, os.path.join(BENCH, "dut.json"), 1e9, 0.02, 5, "/osdi")
+            self.assertEqual(summary.scheduled_units(defaults_out), 102)
+
+            probe_out = os.path.join(tmp, "probe")
+            dllbench.build(
+                BENCH,
+                probe_out,
+                os.path.join(BENCH, "dut.json"),
+                1e9,
+                0.02,
+                5,
+                "/osdi",
+                mc={"n": 1, "corners": ["tt", "ff"], "control": False},
+            )
+            self.assertEqual(summary.scheduled_units(probe_out), 2)
+
+            two_state_bench = make_two_state_bench(tmp)
+            two_state_out = os.path.join(tmp, "two_state")
+            dllbench.build(
+                two_state_bench,
+                two_state_out,
+                os.path.join(two_state_bench, "dut.json"),
+                1e9,
+                0.02,
+                5,
+                "/osdi",
+                mc={"n": 32, "corners": ["tt"], "control": False},
+            )
+            self.assertEqual(summary.scheduled_units(two_state_out), 64)
+            empty_env = {"corners": [], "environment": {}}
+            missing = [
+                p for p in summary.request_coverage(two_state_out, "f100_tt", empty_env)
+                if "missing requested unit" in p
+            ]
+            self.assertEqual(len(missing), 64)
+
+            two_state_ctl_out = os.path.join(tmp, "two_state_ctl")
+            dllbench.build(
+                two_state_bench,
+                two_state_ctl_out,
+                os.path.join(two_state_bench, "dut.json"),
+                1e9,
+                0.02,
+                5,
+                "/osdi",
+                mc={"n": 30, "corners": ["tt"]},
+            )
+            self.assertEqual(summary.scheduled_units(two_state_ctl_out), 64)
+
+            proc = subprocess.run(
+                [sys.executable, "-I", SUMMARIZE, "--count-units", two_state_out],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(proc.stdout.strip(), "64")
+
+            units_req = {
+                "corners": {
+                    "units": [
+                        {"process": "mos_tt", "temperature_c": 27, "supply_v": {"Vdd": 1.2}},
+                        {"process": "mos_ss", "temperature_c": 125, "supply_v": {"Vdd": 1.08}},
+                    ]
+                },
+            }
+            self.assertEqual(len(summary.request_units(units_req)), 2)
+            units_req["monte_carlo"] = {"n": 4}
+            self.assertEqual(len(summary.request_units(units_req)), 8)
+
+            empty_out = os.path.join(tmp, "empty")
+            os.makedirs(os.path.join(empty_out, "requests"))
+            with self.assertRaises(FileNotFoundError):
+                summary.scheduled_units(empty_out)
+            bad = subprocess.run(
+                [sys.executable, "-I", SUMMARIZE, "--count-units", empty_out],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(bad.returncode, 1)
+
+
+class FleetGuard(unittest.TestCase):
+    def run_runner(self, bench_dir, extra_env):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        pdk_root = make_stub_pdk(tmp.name)
+        bin_dir, log_path = make_stub_klt(tmp.name)
+        out = os.path.join(tmp.name, "results")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("MCSPACING_")}
+        env.update(
+            {
+                "PDK": "ihp-sg13g2",
+                "PDK_ROOT": pdk_root,
+                "PATH": bin_dir + os.pathsep + env.get("PATH", ""),
+                "STUB_KLT_LOG": log_path,
+                "MCSPACING_RESULTS_DIR": out,
+            }
+        )
+        env.update(extra_env)
+        proc = subprocess.run(
+            ["bash", os.path.join(bench_dir, "run.sh")],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        calls = []
+        if os.path.isfile(log_path):
+            with open(log_path, encoding="utf-8") as fh:
+                calls = [line.strip() for line in fh if line.strip()]
+        record_path = os.path.join(out, "record.md")
+        record = Path(record_path).read_text(encoding="utf-8") if os.path.isfile(record_path) else ""
+        return proc, calls, record
+
+    def test_two_start_states_refuses_64_units_before_submit_and_accepts_exact_confirmation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bench_dir = make_two_state_bench(tmp)
+            base_env = {
+                "MCSPACING_MC_CORNERS": "tt",
+                "MCSPACING_MC_N": "32",
+                "MCSPACING_MC_NO_CONTROL": "1",
+            }
+            refused, calls, _ = self.run_runner(bench_dir, base_env)
+            self.assertEqual(refused.returncode, 2, refused.stderr)
+            self.assertIn("REFUSED -- 64 extracted-netlist units", refused.stderr)
+            self.assertIn("Set MCSPACING_CONFIRM_UNITS=64.", refused.stderr)
+            self.assertEqual(calls, [])
+
+            wrong, calls, _ = self.run_runner(bench_dir, {**base_env, "MCSPACING_CONFIRM_UNITS": "32"})
+            self.assertEqual(wrong.returncode, 2, wrong.stderr)
+            self.assertIn("REFUSED -- 64 extracted-netlist units", wrong.stderr)
+            self.assertEqual(calls, [])
+
+            cleared, calls, record = self.run_runner(bench_dir, {**base_env, "MCSPACING_CONFIRM_UNITS": "64"})
+            self.assertNotEqual(cleared.returncode, 2, cleared.stderr)
+            self.assertNotIn("REFUSED", cleared.stderr)
+            self.assertEqual(len(calls), 1)
+            self.assertIn("f100_tt.request.json", calls[0])
+            self.assertEqual(record.count("missing requested unit"), 64)
+
+    def test_two_start_states_counts_control_draws_in_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bench_dir = make_two_state_bench(tmp)
+            base_env = {"MCSPACING_MC_CORNERS": "tt", "MCSPACING_MC_N": "30"}
+            refused, calls, _ = self.run_runner(bench_dir, base_env)
+            self.assertEqual(refused.returncode, 2, refused.stderr)
+            self.assertIn("REFUSED -- 64 extracted-netlist units", refused.stderr)
+            self.assertIn("Set MCSPACING_CONFIRM_UNITS=64.", refused.stderr)
+            self.assertEqual(calls, [])
+
+            cleared, calls, record = self.run_runner(bench_dir, {**base_env, "MCSPACING_CONFIRM_UNITS": "64"})
+            self.assertNotEqual(cleared.returncode, 2, cleared.stderr)
+            self.assertNotIn("REFUSED", cleared.stderr)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(record.count("missing requested unit"), 64)
+
+    def test_threshold_of_60_units_clears_without_confirmation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bench_dir = make_two_state_bench(tmp)
+            proc, calls, _ = self.run_runner(
+                bench_dir,
+                {
+                    "MCSPACING_MC_CORNERS": "tt",
+                    "MCSPACING_MC_N": "30",
+                    "MCSPACING_MC_NO_CONTROL": "1",
+                },
+            )
+            self.assertNotEqual(proc.returncode, 2, proc.stderr)
+            self.assertNotIn("REFUSED", proc.stderr)
+            self.assertEqual(len(calls), 1)
+
+    def test_committed_defaults_require_102_unit_confirmation(self):
+        refused, calls, _ = self.run_runner(BENCH, {})
+        self.assertEqual(refused.returncode, 2, refused.stderr)
+        self.assertIn("REFUSED -- 102 extracted-netlist units", refused.stderr)
+        self.assertIn("Set MCSPACING_CONFIRM_UNITS=102.", refused.stderr)
+        self.assertEqual(calls, [])
+
+        cleared, calls, record = self.run_runner(BENCH, {"MCSPACING_CONFIRM_UNITS": "102"})
+        self.assertNotEqual(cleared.returncode, 2, cleared.stderr)
+        self.assertNotIn("REFUSED", cleared.stderr)
+        self.assertEqual(len(calls), 6)
+        self.assertEqual(record.count("missing requested unit"), 102)
+
+    def test_two_unit_probe_clears_without_confirmation(self):
+        proc, calls, record = self.run_runner(
+            BENCH,
+            {
+                "MCSPACING_MC_N": "1",
+                "MCSPACING_MC_CORNERS": "tt,ff",
+                "MCSPACING_MC_NO_CONTROL": "1",
+            },
+        )
+        self.assertNotEqual(proc.returncode, 2, proc.stderr)
+        self.assertNotIn("REFUSED", proc.stderr)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(record.count("missing requested unit"), 2)
+
+    def test_open_loop_delay_range_path_remains_unchanged(self):
+        proc, calls, _ = self.run_runner(
+            BENCH,
+            {
+                "MCSPACING_DELAY_RANGE": "1",
+                "MCSPACING_DELAY_RANGE_CORNERS": "mos_tt",
+                "MCSPACING_DELAY_RANGE_NO_CONTROL": "1",
+            },
+        )
+        self.assertNotEqual(proc.returncode, 2, proc.stderr)
+        self.assertNotIn("REFUSED", proc.stderr)
+        self.assertEqual(len(calls), 1)
+        self.assertIn("delay_range.request.json", calls[0])
 
 
 if __name__ == "__main__":
