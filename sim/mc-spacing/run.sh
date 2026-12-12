@@ -44,14 +44,7 @@ if [[ -n "${MCSPACING_BUILD_ONLY:-}" ]]; then
   echo "run.sh: requests built in ${out} (MCSPACING_BUILD_ONLY, nothing submitted)" >&2
   exit 0
 fi
-units="$(python3 -I - "${out}" <<'PY'
-import json, sys, glob
-t = 0
-for p in glob.glob(sys.argv[1] + "/requests/*.request.json"):
-    t += json.load(open(p))["monte_carlo"]["n"]
-print(t)
-PY
-)"
+units="$(python3 -I "${HERE}/summarize.py" --count-units "${out}")"
 if [[ "${units}" -gt 60 && "${MCSPACING_CONFIRM_UNITS:-}" != "${units}" ]]; then
   echo "run.sh: REFUSED -- ${units} extracted-netlist units (each tens of minutes or more on the fleet). Set MCSPACING_CONFIRM_UNITS=${units}." >&2
   exit 2
