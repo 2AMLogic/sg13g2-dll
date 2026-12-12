@@ -501,6 +501,84 @@ class EnvelopeScreening(unittest.TestCase):
                 self.assertTrue(any(line.startswith("- FAIL: noise ") and self.ERR["message"] in line for line in lines))
                 self.assertTrue(any(line.startswith("- noise ") and self.WARN["message"] in line for line in lines))
 
+    def test_failed_calibration_keeps_notices_from_earlier_stages(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        Path(scratch, "record.md").unlink()
+        for tag in ("vth", "abort"):
+            warning = {**self.WARN, "message": f"{tag} gmin warning"}
+            self._edit(scratch, tag, lambda env, warning=warning: env["corners"][0]["diagnostics"].append(warning))
+        self._edit(scratch, "sigma-probe", lambda env: env["corners"][0]["diagnostics"].append(self.ERR))
+        self.assertEqual(run_summarize("derive", scratch).returncode, 0)
+
+        proc = run_summarize("calibrate", scratch, "sigma-probe", "1e-9")
+        self.assertEqual(proc.returncode, 1, proc.stderr)
+        lines = record_lines(scratch)
+        self.assertTrue(any(line.startswith("- FAIL: sigma-probe ") and self.ERR["message"] in line for line in lines))
+        for tag in ("vth", "abort"):
+            self.assertTrue(any(line.startswith(f"- {tag} ") and f"{tag} gmin warning" in line for line in lines))
+        self.assertFalse(any(line.startswith("- FAIL: abort ") for line in lines))
+
+    def test_runner_records_available_diagnostics_and_preserves_submit_exit(self):
+        root, fixtures = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        source = Path(NOISE_METHOD)
+        bench = Path(root) / "sim" / source.name
+        bench.mkdir(parents=True)
+        for name in ("run.sh", "summarize.py", "requests", "decks"):
+            (bench / name).symlink_to(source / name)
+        harness = bench.parent / "harness"
+        harness.mkdir()
+        (harness / "evidence.py").symlink_to(Path(SIM) / "harness" / "evidence.py")
+        (harness / "preflight.sh").write_text("""\
+sim_preflight() { :; }
+sim_stage_inputs() {
+    mkdir -p "$2"
+    cp -rL "$1/requests" "$1/decks" "$2/"
+}
+sim_submit() {
+    if [[ "$2" == "$FAIL_TAG" ]]; then
+        if [[ -f "$FAIL_ENVELOPE" ]]; then
+            cp "$FAIL_ENVELOPE" "$1/$2.envelope.json"
+        fi
+        return "$FAIL_RC"
+    fi
+    cp "$FIXTURES/$2.envelope.json" "$1/"
+    if [[ "$2" == abort ]]; then return 4; fi
+}
+""")
+        self._edit(fixtures, "vth", lambda env: env["corners"][0]["diagnostics"].append(self.WARN))
+        for tag, rc, payload in (("noise", 4, "fault"), ("abort", 5, "fault"),
+                                 ("sigma-probe", 4, "fault"), ("sigma-refine2", 4, "fault"),
+                                 ("sigma-s1", 3, "missing"), ("edge-s1", 4, "fault")):
+            with self.subTest(tag=tag):
+                fixture = Path(root) / f"{tag}.envelope.json"
+                if payload == "fault":
+                    fixture.write_text(json.dumps({
+                        "status": "error", "corner_count": 1, "passed": 0, "corners": [{
+                            "status": "error", "diagnostics": [
+                                {"severity": "error", "code": "analysis_aborted", "message": "transient interrupted"},
+                                {**self.WARN, "message": "failed submission gmin warning"},
+                            ],
+                        }],
+                    }))
+                out = Path(root) / tag
+                proc = subprocess.run(
+                    ["bash", str(bench / "run.sh")], check=False, capture_output=True, text=True,
+                    env={**os.environ, "NOISE_METHOD_RESULTS_DIR": str(out), "FIXTURES": fixtures,
+                         "FAIL_TAG": tag, "FAIL_RC": str(rc), "FAIL_ENVELOPE": str(fixture)},
+                )
+                self.assertEqual(proc.returncode, rc, proc.stderr)
+                self.assertTrue((out / "record.md").is_file(), proc.stderr)
+                record = (out / "record.md").read_text()
+                self.assertIn("Verdict: **FAIL**", record)
+                self.assertIn(f"{tag}: simulator submission exited {rc}", record)
+                self.assertIn(self.WARN["message"], record)
+                self.assertNotIn("unreadable envelope", record)
+                if payload == "fault":
+                    self.assertIn("[analysis_aborted] transient interrupted", record)
+                    self.assertIn("failed submission gmin warning", record)
+
 
 if __name__ == "__main__":
     unittest.main()

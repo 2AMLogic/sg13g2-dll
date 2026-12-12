@@ -82,12 +82,16 @@ def basic_problems(name, env, *, result_status=(), notice_severity=NOTICE_SEVERI
     problems and are left for `diagnostic_notices` to record beside the verdict;
     any other severity (including "error" or absent) fails grading. Pass
     `notice_severity=()` to treat every diagnostic as a problem.
+    A present `error` key always denotes an error envelope. A null payload is
+    malformed and fails before sample validation, just like a populated error.
     `result_status` names rollup statuses that are a graded result rather than
     a problem -- `("fail",)` marks a corner that missed its limit, not a
     harness fault -- so their status line never enters the list.
     """
-    if env.get("error") is not None:
+    if "error" in env:
         err = env["error"]
+        if err is None:
+            return [f"{name}: envelope error payload is null"]
         if isinstance(err, dict):
             return [f"{name}: {err.get('code')}: {err.get('message')}"]
         return [f"{name}: {err}"]
@@ -102,7 +106,7 @@ def basic_problems(name, env, *, result_status=(), notice_severity=NOTICE_SEVERI
 def diagnostic_notices(name, env, notice_severity=NOTICE_SEVERITY):
     """The diagnostics `basic_problems` set aside under `notice_severity`,
     prefixed with `name`, for a record to quote beside the verdict."""
-    if env.get("error") is not None:
+    if "error" in env:
         return []
     _, notices = corner_diagnostics(env, notice_severity)
     return [f"{name} {line}" if name else line for line in notices]

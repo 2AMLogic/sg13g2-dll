@@ -5,6 +5,7 @@ Usage:
   summarize.py derive OUT             check the deterministic derivation against 0014
   summarize.py calibrate OUT TAG IA   print the calibrated equivalent amplitude IA (A)
   summarize.py calibrate2 OUT IA_1    print IA_1 corrected by the two refinement runs
+  summarize.py submission-failed OUT TAG RC  record an interrupted run
   summarize.py summarize OUT          write OUT/record.md; exit 1 unless the verdict is PASS
 """
 import datetime
@@ -57,7 +58,10 @@ MEAS_TAGS = (
 
 
 def envelope(out, tag):
-    return evidence.load(pathlib.Path(out) / f"{tag}.envelope.json")
+    env = evidence.load(pathlib.Path(out) / f"{tag}.envelope.json")
+    if not isinstance(env, dict):
+        raise TypeError("expected a JSON object")
+    return env
 
 
 def measurements(env):
@@ -69,7 +73,7 @@ def screen_measurements(out, tags):
     for tag in tags:
         try:
             env = envelope(out, tag)
-        except (OSError, ValueError) as exc:
+        except (OSError, TypeError, ValueError) as exc:
             faults.append(f"{tag}: unreadable envelope: {exc}")
             continue
         faults.extend(evidence.basic_problems(tag, env))
@@ -89,7 +93,7 @@ def _is_expected_abort_diag(diag):
 def screen_abort(out):
     try:
         env = envelope(out, "abort")
-    except (OSError, ValueError) as exc:
+    except (OSError, TypeError, ValueError) as exc:
         return [], [f"abort: unreadable envelope: {exc}"], []
     if "error" in env:
         return [], evidence.basic_problems("abort", env), []
@@ -114,14 +118,17 @@ def screen_abort(out):
 
 @contextmanager
 def screened_stage(out, tags):
-    """Keep the stage's notices if screening or measurement reduction stops the runner."""
-    faults, notices = screen_measurements(out, tags)
-    if faults:
-        _write_fault_record(out, faults, notices)
-    try:
-        yield notices
-    except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
-        _write_fault_record(out, [f"incomplete measurement inputs: {exc}"], notices)
+    """Screen the required inputs and record partial results if the stage fails."""
+    faults, _ = screen_measurements(out, tags)
+    if not faults:
+        try:
+            yield
+        except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
+            faults.append(f"incomplete measurement inputs: {exc}")
+        else:
+            return
+    _write_partial_record(out, faults)
+    sys.exit(1)
 
 
 def noise_sigma(meas):
@@ -193,10 +200,11 @@ def fmt(x):
 
 
 def derive(out):
-    with screened_stage(out, DERIVE_TAGS) as notices:
+    with screened_stage(out, DERIVE_TAGS):
         _, _, drift = derive_all(out)
-        if drift:
-            _write_fault_record(out, [f"derivation drift: {line}" for line in drift], notices)
+    if drift:
+        _write_partial_record(out, [f"derivation drift: {line}" for line in drift])
+        sys.exit(1)
 
 
 def scaled_amplitude(ia_current, sv, sigma):
@@ -233,6 +241,24 @@ def calibrate2(out, ia_1):
         print(scaled_amplitude(ia_1, sv, refinement_mean(out)))
 
 
+def submission_failed(out, tag, rc):
+    _write_partial_record(out, [f"{tag}: simulator submission exited {rc} (see {tag}.stderr)"])
+
+
+def _write_partial_record(out, problems):
+    """Record diagnostics from the run so far, including the expected-abort probe."""
+    tags = [
+        path.name.removesuffix(".envelope.json")
+        for path in sorted(pathlib.Path(out).glob("*.envelope.json"))
+    ]
+    faults, notices = screen_measurements(out, (tag for tag in tags if tag != "abort"))
+    if "abort" in tags:
+        _, abort_faults, abort_notices = screen_abort(out)
+        faults.extend(abort_faults)
+        notices.extend(abort_notices)
+    _write_fault_record(out, list(dict.fromkeys(problems + faults)), notices)
+
+
 def _write_fault_record(out, problems, notices):
     out = pathlib.Path(out)
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -256,7 +282,6 @@ def _write_fault_record(out, problems, notices):
     record.write_text("\n".join(lines) + "\n")
     for p in problems:
         print(f"summarize: FAIL: {p}", file=sys.stderr)
-    sys.exit(1)
 
 
 def summarize(out):
@@ -272,6 +297,7 @@ def summarize(out):
         )
     if measurement_faults:
         _write_fault_record(out, screen_problems, notices)
+        sys.exit(1)
 
     try:
         derived, ctl_sigma, derive_problems = derive_all(out)
@@ -310,6 +336,7 @@ def summarize(out):
             problems.append("two seeded edge runs returned identical statistics: a shared noise stream")
     except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
         _write_fault_record(out, screen_problems + [f"incomplete measurement inputs: {exc}"], notices)
+        sys.exit(1)
 
     s1 = envelope(out, "sigma-s1")
     prov = s1.get("provenance", {})
@@ -514,9 +541,10 @@ def main():
         "derive": lambda: derive(sys.argv[2]),
         "calibrate": lambda: calibrate(sys.argv[2], sys.argv[3], sys.argv[4]),
         "calibrate2": lambda: calibrate2(sys.argv[2], sys.argv[3]),
+        "submission-failed": lambda: submission_failed(sys.argv[2], sys.argv[3], sys.argv[4]),
         "summarize": lambda: summarize(sys.argv[2]),
     }
-    expected_args = {"derive": 3, "calibrate": 5, "calibrate2": 4, "summarize": 3}
+    expected_args = {"derive": 3, "calibrate": 5, "calibrate2": 4, "submission-failed": 5, "summarize": 3}
     if (
         len(sys.argv) < 2
         or sys.argv[1] not in usage

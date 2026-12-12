@@ -772,6 +772,23 @@ class Evidence(unittest.TestCase):
             self.assertIn("## Verdict: FAIL", rec)
             self.assertIn("model load failed", rec)
 
+    def test_evidence_cli_rejects_empty_envelope_with_null_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = Path(tmp) / "inv_lv.envelope.json"
+            out = Path(tmp) / "record.md"
+            env.write_text(json.dumps({
+                "status": "pass", "error": None, "corner_count": 0, "passed": 0, "corners": [],
+            }))
+            proc = subprocess.run(
+                [sys.executable, "-I", os.path.join(HARNESS, "evidence.py"), "--out", str(out),
+                 "--expect", "inv_lv=3", str(env)],
+                check=False, capture_output=True, text=True,
+            )
+            self.assertEqual(proc.returncode, 1, proc.stderr)
+            record = out.read_text()
+            self.assertIn("## Verdict: FAIL", record)
+            self.assertIn("envelope error payload is null", record)
+
     def test_evidence_cli_records_the_repeat_warning_if_the_control_is_unusable(self):
         src = Path(ROOT) / "sim" / "harness-example" / "results" / "20261018T022831Z"
         with tempfile.TemporaryDirectory() as tmp:
