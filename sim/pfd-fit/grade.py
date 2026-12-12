@@ -227,7 +227,8 @@ def render(results, faults=None, notices=None):
             else:
                 verdict = "PASS" if not g["fails"] else "FAIL"
                 r = g["reset_ps"]
-                out.append(f"- `{cid}`: **{verdict}**; reset-pulse width {r[0]:.0f}..{r[1]:.0f} ps")
+                width = f"{r[0]:.0f}..{r[1]:.0f} ps" if r else "unavailable"
+                out.append(f"- `{cid}`: **{verdict}**; reset-pulse width {width}")
                 for f in g["fails"]:
                     out.append(f"  - {f}")
                 if "probes" in g:
@@ -238,8 +239,9 @@ def render(results, faults=None, notices=None):
         for cid, g in per.items():
             for r in g.get("rows", []):
                 if r["k"] >= mb.WARM and r["k"] < mb.WARM + len(mb.OFFSETS_PS):
-                    out.append(f"| {cid} | {r['actual_ps']:.1f} | {r['w_up_ps']:.1f} | {r['w_dn_ps']:.1f} | "
-                               f"{r.get('diff_ps', float('nan')):.1f} |")
+                    values = (r["actual_ps"], r["w_up_ps"], r["w_dn_ps"], r.get("diff_ps"))
+                    cells = [f"{v:.1f}" if v is not None else "—" for v in values]
+                    out.append(f"| {cid} | " + " | ".join(cells) + " |")
         out.append("")
     return "\n".join(out) + "\n"
 
@@ -250,29 +252,40 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     results, tag_faults, tag_notices = {}, {}, {}
+    read_errors = []
     for path in a.envelopes:
         tag = evidence.tag_of(path)
         try:
             env = evidence.load(path)
-            period = 1.0 / tag_freq(tag)
+            if not isinstance(env, dict):
+                raise ValueError("expected an envelope object")
             if "error" in env:
                 raise ValueError(evidence.basic_problems(tag, env)[0])
-            faults = evidence.basic_problems(tag, env, result_status=("fail",))
-            notices = evidence.diagnostic_notices(tag, env)
-            per = {c["corner_id"]: grade_corner(c, period) for c in env["corners"]}
-            if tag.startswith("ctl_"):
-                for c in env["corners"]:
-                    defects, probes = control_defects(per[c["corner_id"]], c, period)
-                    per[c["corner_id"]]["defects"], per[c["corner_id"]]["probes"] = defects, probes
-        except (OSError, ValueError, KeyError) as e:
+            tag_faults[tag] = evidence.basic_problems(tag, env, result_status=("fail",))
+            tag_notices[tag] = evidence.diagnostic_notices(tag, env)
+            per = {}
+            results[tag] = (env, per)
+            period = 1.0 / tag_freq(tag)
+            corners = env["corners"]
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
+            read_errors.append(f"{os.path.basename(path)}: {e}")
             print(f"grade: cannot read {path}: {e}", file=sys.stderr)
-            return 2
-        results[tag] = (env, per)
-        tag_faults[tag] = faults
-        tag_notices[tag] = notices
+            continue
+        for index, c in enumerate(corners):
+            try:
+                g = grade_corner(c, period)
+                if tag.startswith("ctl_"):
+                    g["defects"], g["probes"] = control_defects(g, c, period)
+                per[c["corner_id"]] = g
+            except (KeyError, TypeError, AttributeError, IndexError, ValueError) as e:
+                detail = f"{tag} corner {c.get('corner_id', index)}: cannot read measurements: {e}"
+                read_errors.append(detail)
+                print(f"grade: {detail}", file=sys.stderr)
     text = render(results, tag_faults, tag_notices)
     with open(a.out, "w") as fh:
         fh.write(text)
+        if read_errors:
+            fh.write("\n## Input errors\n\n" + "\n".join(f"- {e}" for e in read_errors) + "\n")
     # the control must FAIL for the stated reason; only the pfd_* lane grades decide C1-C3
     graded = {t: v for t, v in results.items() if t.startswith("pfd_")}
     bad = any(g.get("fails") or "error" in g for _, per in graded.values() for g in per.values())
@@ -285,6 +298,8 @@ def main(argv=None):
     all_faults = [f for fs in tag_faults.values() for f in fs]
     for f in all_faults:
         print(f"grade: SIMULATOR FAULT -- {f}", file=sys.stderr)
+    if read_errors:
+        return 2
     return 1 if bad or defects or all_faults else 0
 
 

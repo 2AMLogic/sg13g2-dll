@@ -48,6 +48,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(os.path.dirname(HERE))
@@ -421,6 +422,63 @@ class EnvelopeScreening(unittest.TestCase):
         lines = record_lines(scratch)
         self.assertTrue(any("abort probe did not produce timestep_too_small" in l for l in lines))
 
+    def test_recovered_timestep_warning_cannot_certify_an_abort(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+
+        def recover(env):
+            env.update(status="pass", passed=1, errored=0)
+            corner = env["corners"][0]
+            corner.update(status="pass", diagnostics=[
+                {"code": "timestep_too_small", "severity": "warning", "message": "retried timestep"}
+            ])
+            corner["measurements"][0].update(status="pass", value=2e-9)
+
+        self._edit(scratch, "abort", recover)
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        record = "\n".join(record_lines(scratch))
+        self.assertIn("abort probe did not produce timestep_too_small", record)
+        self.assertIn("[timestep_too_small] retried timestep", record)
+        self.assertNotIn("aborts the transient at the first input edge", record)
+
+        # Even an errored run cannot use a warning to excuse an unrelated abort.
+        def other_failure(env):
+            env.update(status="error", passed=0, errored=1)
+            corner = env["corners"][0]
+            corner["status"] = "error"
+            corner["diagnostics"].append(
+                {"code": "analysis_aborted", "severity": "error", "message": "transient interrupted"}
+            )
+
+        self._edit(scratch, "abort", other_failure)
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        record = "\n".join(record_lines(scratch))
+        self.assertIn("abort probe did not produce timestep_too_small", record)
+        self.assertIn("[analysis_aborted] transient interrupted", record)
+        self.assertIn("[timestep_too_small] retried timestep", record)
+
+    def test_calibration_reduction_failure_keeps_notices(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        self._edit(scratch, "noise", lambda e: e["corners"][0]["diagnostics"].append(self.WARN))
+
+        def null_rms(env):
+            rms = next(m for m in env["corners"][0]["measurements"] if m["name"] == "vmrms")
+            rms["value"] = None
+
+        for stage, tag, args in (("calibrate", "sigma-probe", ("sigma-probe", "1e-9")),
+                                 ("calibrate2", "sigma-refine2", ("1e-9",))):
+            with self.subTest(stage=stage):
+                Path(scratch, "record.md").unlink(missing_ok=True)
+                self._edit(scratch, tag, null_rms)
+                proc = run_summarize(stage, scratch, *args)
+                self.assertEqual(proc.returncode, 1)
+                record = "\n".join(record_lines(scratch))
+                self.assertIn(f"{tag} measured no noise", record)
+                self.assertIn(self.WARN["message"], record)
+
     def test_derive_and_calibrate_allow_warnings_and_reject_errors(self):
         root, scratch = scratch_copy()
         self.addCleanup(shutil.rmtree, root, True)
@@ -432,9 +490,16 @@ class EnvelopeScreening(unittest.TestCase):
         self.assertEqual(cal2.returncode, 0, cal2.stderr)
 
         self._edit(scratch, "noise", lambda e: e["corners"][0]["diagnostics"].append(self.ERR))
-        self.assertEqual(run_summarize("derive", scratch).returncode, 1)
-        self.assertEqual(run_summarize("calibrate", scratch, "sigma-probe", "1e-9").returncode, 1)
-        self.assertEqual(run_summarize("calibrate2", scratch, cal.stdout.strip()).returncode, 1)
+        for args in (("derive", scratch), ("calibrate", scratch, "sigma-probe", "1e-9"),
+                     ("calibrate2", scratch, cal.stdout.strip())):
+            with self.subTest(stage=args[0]):
+                Path(scratch, "record.md").unlink(missing_ok=True)
+                proc = run_summarize(*args)
+                self.assertEqual(proc.returncode, 1)
+                self.assertEqual(proc.stdout, "")
+                lines = record_lines(scratch)
+                self.assertTrue(any(line.startswith("- FAIL: noise ") and self.ERR["message"] in line for line in lines))
+                self.assertTrue(any(line.startswith("- noise ") and self.WARN["message"] in line for line in lines))
 
 
 if __name__ == "__main__":

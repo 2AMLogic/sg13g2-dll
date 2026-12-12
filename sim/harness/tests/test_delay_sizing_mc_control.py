@@ -280,6 +280,7 @@ class DelaySizingMcControl(unittest.TestCase):
                 self.assertEqual(_errors(record), [])
                 self.assertIn("## Simulator notices", record)
                 self.assertIn("Warning: Dynamic gmin stepping failed", record)
+                self.assertEqual(record.split("## Run status")[1].strip(), "no errors")
             with self.subTest(kind="error", tag=tag):
                 rc, record = self._grade(**{tag: add_err})
                 self.assertEqual(rc, 1)

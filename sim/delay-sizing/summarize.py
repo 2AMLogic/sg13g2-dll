@@ -127,7 +127,7 @@ def main_grid(mode, out):
            + (f"{f*1e12:.1f} ps" if f else "n/a") + f"; dead zone top {dz}" for t, c, f, dz in verdict]
     if notices:
         Ls += ["", "## Simulator notices", ""] + [f"- {n}" for n in notices]
-    Ls += ["", "## Run status", "", ("ERRORS:" if bad else "no diagnostics / errors")] + [f"- {b}" for b in bad]
+    Ls += ["", "## Run status", "", ("ERRORS:" if bad else "no errors")] + [f"- {b}" for b in bad]
     open(os.path.join(out, "record.md"), "w").write("\n".join(Ls) + "\n")
     print("\n".join(Ls[-(len(verdict) + len(bad) + 6):]))
     return 1 if bad else 0
@@ -255,7 +255,7 @@ def main_mc(out):
             Ls += [control_record, ""]
     if notices:
         Ls += ["## Simulator notices", ""] + [f"- {n}" for n in notices] + [""]
-    Ls += ["## Run status", "", ("ERRORS:" if bad else "no diagnostics / errors")] + [f"- {b}" for b in bad]
+    Ls += ["## Run status", "", ("ERRORS:" if bad else "no errors")] + [f"- {b}" for b in bad]
     open(os.path.join(out, "record.md"), "w").write("\n".join(Ls) + "\n")
     print("\n".join(Ls[-6:]))
     return 1 if bad else 0

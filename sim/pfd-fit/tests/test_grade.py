@@ -318,6 +318,55 @@ class ControlGate(unittest.TestCase):
                 self.assertIn("model load failed", text)
                 self.assertIn("model load failed", err)
 
+    def test_unterminated_pulse_preserves_faults_and_control_grade(self):
+        dut = synth()
+        crossings = next(m["crossings"] for m in dut["measurements"] if m["name"] == "t_up")
+        for key in ("times", "edges"):
+            crossings[key] = crossings[key][:2 * mb.WARM + 1]
+        dut["diagnostics"] = [
+            {"severity": "error", "code": "analysis_aborted", "message": "transient failed"},
+            {"severity": "warning", "code": "nonconvergence", "message": "gmin stepping"},
+        ]
+        rc, text, _ = self.run_main([self.write("pfd_1g", dut), self.write("ctl_1g", synth_control())])
+        self.assertEqual(rc, 1)
+        self.assertIn("pfd_1g c: [analysis_aborted] transient failed", text)
+        self.assertIn("pfd_1g c: [nonconvergence] gmin stepping", text)
+        self.assertIn("unterminated pulse", text)
+        self.assertIn("FAILS FOR THE STATED REASON", text)
+
+    def test_bad_input_preserves_diagnostics_from_inputs_on_either_side(self):
+        warn = {"severity": "warning", "code": "nonconvergence", "message": "gmin stepping"}
+        dut = self.write("pfd_1g", dict(synth(), diagnostics=[warn]))
+        ctl = self.write("ctl_1g", dict(synth_control(), diagnostics=[warn]))
+        path = os.path.join(self.tmp.name, "pfd_500m.envelope.json")
+        for contents, detail in (("{", "Expecting property name"),
+                                 (json.dumps({"error": {"code": "capacity", "message": "no capacity"}}), "no capacity")):
+            with self.subTest(detail=detail):
+                with open(path, "w") as fh:
+                    fh.write(contents)
+                rc, text, err = self.run_main([dut, path, ctl])
+                self.assertEqual(rc, 2)
+                self.assertIn(detail, err)
+                self.assertIn(detail, text)
+                self.assertIn("pfd_500m", text)
+                self.assertIn("pfd_1g c: [nonconvergence] gmin stepping", text)
+                self.assertIn("ctl_1g c: [nonconvergence] gmin stepping", text)
+                self.assertIn("FAILS FOR THE STATED REASON", text)
+
+    def test_unreadable_corner_keeps_other_corner_grades(self):
+        broken = synth()
+        del broken["measurements"][0]["crossings"]["times"]
+        dut = self.write("pfd_1g", broken)
+        with open(dut) as fh:
+            env = json.load(fh)
+        env["corners"].append(dict(synth(), corner_id="second"))
+        with open(dut, "w") as fh:
+            json.dump(env, fh)
+        rc, text, _ = self.run_main([dut, self.write("ctl_1g", synth_control())])
+        self.assertEqual(rc, 2)
+        self.assertIn("pfd_1g corner c: cannot read measurements", text)
+        self.assertIn("`second`: **PASS**", text)
+
     def test_envelope_level_error_exits_2(self):
         ctl = self.write("ctl_1g", synth_control(), LOCAL)
         bad = os.path.join(self.tmp.name, "pfd_1g.envelope.json")

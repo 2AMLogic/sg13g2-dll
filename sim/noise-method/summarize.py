@@ -13,6 +13,7 @@ import math
 import os
 import pathlib
 import sys
+from contextlib import contextmanager
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "harness"))
@@ -63,20 +64,19 @@ def measurements(env):
     return evidence.mvals(env["corners"][0])
 
 
-def diagnostics(env):
-    return [d for c in env.get("corners", []) for d in (c.get("diagnostics") or [])]
-
-
-def load_and_screen(out, tag):
-    try:
-        env = envelope(out, tag)
-    except (OSError, ValueError) as exc:
-        return None, [f"{tag}: unreadable envelope: {exc}"], []
-    problems = evidence.basic_problems(tag, env)
-    notices = evidence.diagnostic_notices(tag, env)
-    if "error" not in env and not env.get("corners"):
-        problems.append(f"{tag}: corners array holds no sample")
-    return env, problems, notices
+def screen_measurements(out, tags):
+    faults, notices = [], []
+    for tag in tags:
+        try:
+            env = envelope(out, tag)
+        except (OSError, ValueError) as exc:
+            faults.append(f"{tag}: unreadable envelope: {exc}")
+            continue
+        faults.extend(evidence.basic_problems(tag, env))
+        notices.extend(evidence.diagnostic_notices(tag, env))
+        if "error" not in env:
+            faults.extend(evidence.check_samples_present(tag, env))
+    return faults, notices
 
 
 def _is_expected_abort_diag(diag):
@@ -90,36 +90,38 @@ def screen_abort(out):
     try:
         env = envelope(out, "abort")
     except (OSError, ValueError) as exc:
-        return None, [f"abort: unreadable envelope: {exc}"], []
+        return [], [f"abort: unreadable envelope: {exc}"], []
     if "error" in env:
-        return env, evidence.basic_problems("abort", env), []
+        return [], evidence.basic_problems("abort", env), []
     notices = evidence.diagnostic_notices("abort", env)
-    has_tts = any(d.get("code") == "timestep_too_small" for d in diagnostics(env))
-    if not has_tts:
-        return env, evidence.basic_problems("abort", env), notices
-    filtered = dict(env)
-    filtered["corners"] = [
-        {
-            **c,
-            "diagnostics": [
-                d for d in (c.get("diagnostics") or [])
-                if not _is_expected_abort_diag(d)
-            ],
-        }
-        for c in env.get("corners", [])
-    ]
-    return env, evidence.basic_problems("abort", filtered, result_status=("error",)), notices
+    abort_diags, corners = [], []
+    unexplained = []
+    for corner in env.get("corners", []):
+        diags = corner.get("diagnostics") or []
+        if env.get("status") == "error" and corner.get("status") == "error":
+            causes = [d for d in diags if d.get("code") == "timestep_too_small"
+                      and d.get("severity") not in evidence.NOTICE_SEVERITY and not d.get("recovered_via")]
+            if causes:
+                abort_diags.extend(causes)
+                diags = [d for d in diags if not _is_expected_abort_diag(d)]
+            else:
+                unexplained.append(f"abort {corner.get('corner_id', '?')}: unexplained error status")
+        corners.append({**corner, "diagnostics": diags})
+    problems = evidence.basic_problems("abort", {**env, "corners": corners},
+                                       result_status=("error",) if abort_diags else ())
+    return abort_diags, problems + unexplained, notices
 
 
-def _require_clean(out, tags):
-    faults = []
-    for tag in tags:
-        _, bad, _ = load_and_screen(out, tag)
-        faults.extend(bad)
+@contextmanager
+def screened_stage(out, tags):
+    """Keep the stage's notices if screening or measurement reduction stops the runner."""
+    faults, notices = screen_measurements(out, tags)
     if faults:
-        for line in faults:
-            print(f"summarize: envelope fault: {line}", file=sys.stderr)
-        sys.exit(1)
+        _write_fault_record(out, faults, notices)
+    try:
+        yield notices
+    except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
+        _write_fault_record(out, [f"incomplete measurement inputs: {exc}"], notices)
 
 
 def noise_sigma(meas):
@@ -191,12 +193,10 @@ def fmt(x):
 
 
 def derive(out):
-    _require_clean(out, DERIVE_TAGS)
-    _, _, drift = derive_all(out)
-    if drift:
-        for line in drift:
-            print(f"summarize: derivation drift: {line}", file=sys.stderr)
-        sys.exit(1)
+    with screened_stage(out, DERIVE_TAGS) as notices:
+        _, _, drift = derive_all(out)
+        if drift:
+            _write_fault_record(out, [f"derivation drift: {line}" for line in drift], notices)
 
 
 def scaled_amplitude(ia_current, sv, sigma):
@@ -207,11 +207,7 @@ def scaled_amplitude(ia_current, sv, sigma):
 def probe_sigma(out, tag):
     sigma_probe = noise_sigma(measurements(envelope(out, tag)))
     if not sigma_probe or sigma_probe <= 0:
-        print(
-            f"summarize: calibration probe measured no noise: {sigma_probe}",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+        raise ValueError(f"calibration probe {tag} measured no noise: {sigma_probe}")
     return sigma_probe
 
 
@@ -220,28 +216,25 @@ def refinement_mean(out):
     for tag in ("sigma-refine1", "sigma-refine2"):
         m = noise_sigma(measurements(envelope(out, tag)))
         if not m or m <= 0:
-            print(
-                f"summarize: refinement run {tag} measured no noise: {m}",
-                file=sys.stderr,
-            )
-            sys.exit(1)
+            raise ValueError(f"refinement run {tag} measured no noise: {m}")
         sigmas.append(m)
     return sum(sigmas) / len(sigmas)
 
 
 def calibrate(out, tag, ia_current):
-    _require_clean(out, ("noise", tag))
-    sv = measurements(envelope(out, "noise"))["sv_band"]
-    print(scaled_amplitude(ia_current, sv, probe_sigma(out, tag)))
+    with screened_stage(out, ("noise", tag)):
+        sv = measurements(envelope(out, "noise"))["sv_band"]
+        print(scaled_amplitude(ia_current, sv, probe_sigma(out, tag)))
 
 
 def calibrate2(out, ia_1):
-    _require_clean(out, ("noise", "sigma-refine1", "sigma-refine2"))
-    sv = measurements(envelope(out, "noise"))["sv_band"]
-    print(scaled_amplitude(ia_1, sv, refinement_mean(out)))
+    with screened_stage(out, ("noise", "sigma-refine1", "sigma-refine2")):
+        sv = measurements(envelope(out, "noise"))["sv_band"]
+        print(scaled_amplitude(ia_1, sv, refinement_mean(out)))
 
 
 def _write_fault_record(out, problems, notices):
+    out = pathlib.Path(out)
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     lines = [
         "# noise-method record",
@@ -268,23 +261,14 @@ def _write_fault_record(out, problems, notices):
 
 def summarize(out):
     out = pathlib.Path(out)
-    screen_problems, notices = [], []
-    for tag in MEAS_TAGS:
-        _, bad, notes = load_and_screen(out, tag)
-        screen_problems.extend(bad)
-        notices.extend(notes)
+    screen_problems, notices = screen_measurements(out, MEAS_TAGS)
     measurement_faults = bool(screen_problems)
-    abort_env, abort_bad, abort_notes = screen_abort(out)
+    abort_diags, abort_bad, abort_notes = screen_abort(out)
     screen_problems.extend(abort_bad)
     notices.extend(abort_notes)
-    abort_diags = (
-        [d for d in diagnostics(abort_env) if d.get("code") == "timestep_too_small"]
-        if abort_env is not None and "error" not in abort_env and abort_env.get("corners")
-        else []
-    )
     if not abort_diags:
         screen_problems.append(
-            "abort probe did not produce timestep_too_small; the 0014 series-source limitation is void"
+            "abort probe did not produce timestep_too_small on a failed transient; the 0014 series-source limitation is void"
         )
     if measurement_faults:
         _write_fault_record(out, screen_problems, notices)
@@ -324,7 +308,7 @@ def summarize(out):
         edge_fprints = {(round(mean, 15), round(rms, 15)) for _, mean, rms in edges}
         if len(edge_fprints) != len(edges):
             problems.append("two seeded edge runs returned identical statistics: a shared noise stream")
-    except (KeyError, TypeError, ZeroDivisionError) as exc:
+    except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
         _write_fault_record(out, screen_problems + [f"incomplete measurement inputs: {exc}"], notices)
 
     s1 = envelope(out, "sigma-s1")
@@ -494,7 +478,7 @@ def summarize(out):
         ]
     else:
         lines += [
-            "- NO timestep_too_small diagnostic: the abort 0014 documents did not reproduce.",
+            "- No failed transient with a timestep_too_small fault: the abort 0014 documents did not reproduce.",
             "  The series-source limitation is void and 0014 re-opens.",
         ]
     if notices:
