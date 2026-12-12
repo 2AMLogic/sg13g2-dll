@@ -1,10 +1,11 @@
 # Block manifest and tier-verdict record
 
 - `sg13g2-dll.json` — block manifest (`kind: analog`). The evidence map cites
-  items 1, 2, 3 (the `dll_top` DRC envelope), 10 and 11 (the supply ERC
-  envelope). LVS re-verification against the decision 0018 schematic is
-  pending. Item 4 has no current citation, and item 11 still needs LVS
-  evidence. See the [archived LVS verdict](../layout/README.md#dll_top-assembly-issue-367).
+  items 1, 2, 3 (the `dll_top` DRC envelope), 4, 10 and 11. Item 4 cites
+  the [`dll_top` LVS report](../layout/dll_top/lvs_report.json) for the
+  decision 0018 schematic. Item 11 pairs that LVS report with the
+  [supply ERC report](../layout/erc/dll_top_erc_report.json) for structural
+  power delivery. The signoff record grades both items `met`.
   Evidence PRs add citations here and regenerate the record in the same diff.
 - `sg13g2-dll.signoff.json` — verdict of record, output of
   `klt signoff --manifest manifests/sg13g2-dll.json --format json`.

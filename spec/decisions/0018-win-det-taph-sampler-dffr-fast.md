@@ -25,8 +25,8 @@ needs only (60, 80] ps
 new `dffr_fast`.** The shared `dffr_lv`, every leaf it is built from, and every
 other `dffr_lv` consumer — `win_det`'s own `a_up`/`a_dn`, the `timeout_cnt`
 stages, `refmask`'s enable flop, the `lock_detector` samplers and counter —
-are untouched. Layout reports hashed against the full regenerated exports
-need re-verification (see [LVS status](../../layout/README.md#dll_top-assembly-issue-367)).
+are untouched. The regenerated exports are the references for the updated
+supervisor and top-level layout checks. [LVS results](../../layout/README.md#dll_top-assembly-issue-367)
 This follows the locality pattern of `srlatch_fast`/`srlatch_buf` (0011/0015): a shared
 cell is never resized in place for one consumer; a named variant is.
 

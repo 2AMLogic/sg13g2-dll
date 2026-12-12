@@ -119,9 +119,9 @@ Rebuild everything and append a run record:
 layout/build.sh --record
 ```
 
-To reproduce the archived `win_det` match, use commit `408540a`. With
-decision 0018, the generator draws the older layout but flattens the revised
-schematic, so the build detects a change to the archived LVS reference.
+The `win_det` generator draws the decision 0018 `dffr_fast` at `XBUP` and
+the two `dffr_lv` samplers at `XAUP` and `XADN`. It also derives the flat
+LVS reference from the committed `supervisor.spice`.
 
 ## Logic leaves and the PFD (issue #366)
 
@@ -231,7 +231,7 @@ rather than committing drift silently.
 `supervisor/generate.py` with `common.Block` from the committed streams of
 its leaves, as the PFD is: `rail_cmp`, `win_det`, `timeout_cnt`, `refmask`,
 `edgedet`, `srlatch`, `nand3_lv`, two `nand2_lv` and five `inv_lv`, in one
-VDD-aligned row about 768 x 101 um (the leaves hang from the VDD line to
+VDD-aligned row about 774 x 102 um (the leaves hang from the VDD line to
 their own depths; the counter is the deepest at 86 um). The 21 signal nets
 are Metal2 tracks above the row. The block has no matched pairs, so the
 PFD's mirror and equal-wiring rules do not apply to it.
@@ -254,17 +254,14 @@ PFD's mirror and equal-wiring rules do not apply to it.
   pfet's. `layout/tests/test_supervisor.py` checks the committed stream
   labels exactly the subckt's pins and that the tie's Metal1 pad carries a
   Via1 onto the VDD rail.
-- **LVS pending after decision 0018.** The archived report flattened
-  `supervisor.spice` with the 142-device `win_det` layout. The committed
-  schematic now uses the 146-device `win_det` with `dffr_fast` at `XBUP`.
-  From either `layout/supervisor/` or `layout/nand3_lv/`, the pinned LVS
-  check exits 3 because the `supervisor.spice` reference hash changed from
-  281ab16c... to 567be887....
+- **LVS after decision 0018.** The supervisor matches the flattened
+  `supervisor.spice` with 525 devices, 281 nets and nine pins. Its report
+  and the `nand3_lv` report both pin that export (`567be887…`).
 - **Disclosures**: DRC `coverage.layers_in_stream_without_rules` is
   `10/25` (pin labels), `28/0`, `111/0`, `128/0` (the ladder resistor's
   SalBlock / EXTBlock / PolyRes, as in `rail_cmp`'s stream) and `99/50`
   (dummy columns); `rules_skipped` is the `cp` list above, same deck hash. LVS
-  warnings, none affecting the verdict: `topology.flattened` (11 circuits
+  warnings, none affecting the verdict: `topology.flattened` (15 circuits
   collapsed into 1) and `rail_cmp`'s two `rppd` notes
   (`device.geometry_not_compared`, `device.placeholder_value`).
 
@@ -371,21 +368,14 @@ DRC/LVS). It was generated with released klt 0.10.0 (`uvx --from
 klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
 (0.8.0) grades it but cannot generate it.
 
-**LVS pending (T1 item 4, #27).** Decision 0018 changed `win_det.XBUP` to
-`dffr_fast`. The current layout still carries `dffr_lv` there. The pinned
-`scripts/klt.sh lvs --check lvs_report.json` exits 3 with reference-hash
-drift from `layout/dll_top/` (bdfdacbc... to e6f56cf7...). The signoff
-manifest omits the archived envelope pending LVS against the new schematic.
+**LVS (T1 item 4, #27).** The decision 0018 `dll_top.gds` matches
+`design/netlist/dll_top.spice` on 673/673 nets, 1282/1282 devices and 15/15
+pins. The request uses the `sg13g2` deck with `flatten_reference` and
+`anchor_top_level_pins` enabled (klt 0.8.0, KLayout 0.30.14). The report
+pins the GDS (`f1eab597…`) and schematic (`e6f56cf7…`). From
+`layout/dll_top/`, run `../../scripts/klt.sh lvs --check lvs_report.json` to
+verify both hashes and the deck. Items 4 and 11 cite this report.
 
-`dll_top/lvs_report.json` records the earlier flat comparison of
-`dll_top.gds` against the pre-0018 `design/netlist/dll_top.spice`
-(`dll_top/lvs_request.json`, engine `klayout`, deck `sg13g2`,
-`flatten_reference: true`, `anchor_top_level_pins: true`; klt 0.8.0 via
-`scripts/klt.sh`, klayout 0.30.14):
-**`status: match`**, nets 671/671, devices 1278/1278, pins 15/15,
-`layout_sha256` 8e55164a... and `reference_sha256` bdfdacbc... pinned to the
-GDS and reference used for that run. `layout/build.sh` refreshes the
-envelope and requires `match`. The archived comparison has these limits.
 - `power_connectivity.status` is `unchecked` (not `verified`): the
   `subckt-call` reference carries its own supply pins and they take part in the
   ordinary compare, so the separate power check does not apply. No `mismatch`.
@@ -408,7 +398,7 @@ This is an LVS verdict only, not DRC (#26, next section), extraction or phase gr
 `klt drc --deck sg13g2` envelope of `dll_top.gds` (default `curated` engine;
 klt 0.8.0 via `scripts/klt.sh`): **`status: clean`**, 0 violations,
 `provenance.input.content_hash`
-`sha256:8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244`
+`sha256:f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155`
 (the committed GDS), deck content hash
 `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`.
 `klt drc --check` accepts it (run from the repo root or `layout/dll_top/`),
@@ -452,9 +442,9 @@ SG13G2 stack (GatPoly, Metal1-5, TopMetal1 and their cuts) and two ties: n+
   `erc_status: clean`, 0 findings (no `erc.unconnected_net`,
   `erc.supply_short` or `erc.missing_tie`); both ties are in
   `erc_coverage.checked`, nothing skipped.
-- **Item 11** retains the clean supply ERC evidence for the committed GDS.
-  It still needs a current LVS report to confirm `VDD` and `VSS` pin
-  correspondence.
+- **Item 11** grades `met` from the clean supply ERC report and the
+  top-level LVS report's named `VDD` and `VSS` pin correspondence. Both
+  reports pin the same GDS as items 2 and 3.
 - **Negative control**: with the substrate tie's `tap_requires` pointed at the
   n+ implant, no p+ tap qualifies and the run reports `erc.missing_tie`
   (`erc_status: violations`), so the clean result is not vacuous.
@@ -482,10 +472,8 @@ SG13G2 stack (GatPoly, Metal1-5, TopMetal1 and their cuts) and two ties: n+
   note above). Structural evidence only, no simulation.
 
 **Per-cell pin anchoring (#422).** All 26 `layout/<cell>/lvs_request.json`
-set `options.anchor_top_level_pins: true`. The regenerated reports recorded
-`status: match` at the time. The old reference hashes for `dll_top`,
-`supervisor` and `nand3_lv` drift after decision 0018. Each report
-now carries one `topology.top_level_pins_anchored` warning listing the
+set `options.anchor_top_level_pins: true`. Each report records
+`status: match` and a `topology.top_level_pins_anchored` warning listing the
 boundary pins paired by name before comparing. For `delay_line` this is what
 makes the evidence say *which* tap reaches *which* pin: unanchored, a netlist
 with `T3`/`T5` swapped compared `match` (14/14 pins, topology only); anchored,
@@ -556,16 +544,16 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `inv4x_lv` | 2 | **clean** | `pfd.spice` `INV4X_LV` — **match**, 4/4, 2/2, 4/4 |
 | `nand2_lv` | 4 | **clean** | `pfd.spice` `NAND2_LV` — **match**, 6/6, 4/4, 5/5 |
 | `nand2x_lv` | 4 | **clean** | `pfd.spice` `NAND2X_LV` — **match**, 6/6, 4/4, 5/5 |
-| `nand3_lv` | 6 | **clean** | **Pending re-verification** against the current `supervisor.spice`. The archived `NAND3_LV` match was 8/8, 6/6, 6/6. Its full-file reference hash drifted with decision 0018 even though the leaf is unchanged. |
+| `nand3_lv` | 6 | **clean** | `supervisor.spice`, `NAND3_LV` **match**, 8/8 nets, 6/6 devices, 6/6 pins |
 | `edgedet` | 12 | **clean** | `lvs_reference.spice` — **match**, 9/9, 12/12, 4/4 |
 | `srlatch` | 12 | **clean** | `lvs_reference.spice` — **match**, 10/10, 12/12, 6/6 |
 | `srlatch_buf` | 14 | **clean** | `lvs_reference.spice` — **match**, 11/11, 14/14, 7/7 |
 | `dffr_lv` | 44 | **clean** | `lvs_reference.spice` — **match**, 27/27, 44/44, 7/7 |
 | `timeout_cnt` | 220 | **clean** | `lvs_reference.spice` — **match**, 114/114, 220/220, 5/5 |
 | `refmask` | 52 | **clean** | `lvs_reference.spice` — **match**, 30/30, 52/52, 5/5 |
-| `win_det` (pre-0018 layout) | 142 | **clean** | Historical **match** against `lvs_reference.spice`, 76/76, 142/142, 6/6, with `dffr_lv` at `XBUP`. LVS is pending for the 146-device schematic with `dffr_fast` ([decision 0018](../spec/decisions/0018-win-det-taph-sampler-dffr-fast.md)). |
+| `win_det` | 146 | **clean** | `lvs_reference.spice` **match**, 78/78 nets, 146/146 devices, 6/6 pins, with `dffr_fast` at `XBUP`. [Decision 0018](../spec/decisions/0018-win-det-taph-sampler-dffr-fast.md) |
 | `pfd` | 58 (2 × `edgedet`, 2 × `srlatch_buf`, `nand2x_lv`, `inv4x_lv`) | **clean** | `pfd.spice` (flattened) — **match**, 33/33, 58/58, 6/6 |
-| `supervisor` (pre-0018 layout) | 521 (`rail_cmp` with 24 `rppd`, `win_det` 142, `timeout_cnt` 220, `refmask` 52, `edgedet`, `srlatch`, `nand3_lv`, 2 × `nand2_lv`, 5 × `inv_lv`, `XMRST`) | **clean** | **Pending re-verification** against the current `supervisor.spice`. The archived flattened match was 279/279, 521/521, 9/9. |
+| `supervisor` | 525 (`rail_cmp` with 24 `rppd`, `win_det` 146, `timeout_cnt` 220, `refmask` 52, `edgedet`, `srlatch`, `nand3_lv`, 2 × `nand2_lv`, 5 × `inv_lv`, `XMRST`) | **clean** | Flattened `supervisor.spice` **match**, 281/281 nets, 525/525 devices, 9/9 pins |
 | `lock_detector` | 524 (`vmov_cmp` 36, 10 × `dffr_lv` 44, 8 × `inv_lv` 2, `nand3_lv` 6, `edgedet` 12, `srlatch` 12, `inv2x_lv` 2) | **clean** | `lock_detector.spice` (flattened) — **match**, 270/270, 524/524, 6/6 |
 | `tap_buffer` | 4 (2 nfet, 2 pfet; one nfet the hand-drawn 0.25 um unit) | **clean** | `delay_line.spice` `TAP_BUFFER` — **match**, 5/5, 4/4, 4/4 |
 | `delay_cell` | 8 (4 nfet, 4 pfet) | **clean** | `delay_line.spice` `DELAY_CELL` — **match**, 11/11, 8/8, 6/6 |
@@ -581,7 +569,7 @@ reference derived from them; a hierarchical root (`cp`, `pfd`) sets
 `topology.flattened`. Netlist commits the layouts were checked against:
 `loop_filter.spice` at `fcb2d9b` (2026-10-27), `cp_bias.spice` and
 `cp.spice` at `1c48a42` (2026-11-06), `pfd.spice` at `886bdc5` (2026-11-23),
-`supervisor.spice` at `bd438f7` (2026-11-15), `delay_line.spice` at `daddb47`
+`supervisor.spice` at `2bd7d91` (2026-11-23), `delay_line.spice` at `daddb47`
 (2026-12-06, decision 0020's widths). `cp` itself is still **`adopting`**
 in `reuse.lock.json` (its remaining gate is charge-per-pulse grading, per `reuse.lock.json`):
 if a later ruling changes a CP device size, re-run `layout/build.sh` — the
@@ -752,8 +740,8 @@ duplicated:
 
 - [klayout-tools#2595 (comment)](https://github.com/2AMLogic/klayout-tools/issues/2595#issuecomment-7573698509)
   — `klt lvs --check` resolves a report's relative input paths against the
-  cwd. Run the `dll_top` check from `layout/dll_top/` to read the intended
-  files and see the reference-hash drift.
+  cwd. Run the `dll_top` check from `layout/dll_top/` to verify the
+  committed GDS and schematic hashes.
 - [klayout-tools#9505 (comment)](https://github.com/2AMLogic/klayout-tools/issues/9505#issuecomment-7573699029)
   — `body_verification: verified` with `device_count: 0`.
 - [klayout-tools#2461 (comment)](https://github.com/2AMLogic/klayout-tools/issues/2461#issuecomment-7573699352)

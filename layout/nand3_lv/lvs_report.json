@@ -100,7 +100,7 @@
     "engine_version": "0.30.14",
     "netgen_binary": null,
     "layout_sha256": "69f7295eefb6973d4945b35a0fb6f78b95ccbd99ff522389adfdde60a00000d0",
-    "reference_sha256": "281ab16ce9c1c1d432221f3a423401d14bef63f03540a40dd0a3779c3a49d773",
+    "reference_sha256": "567be887ad74152b5b9991f6b93573106e341e03bed6110ba552b5f68613a884",
     "extracted_netlist": null
   },
   "provenance": {

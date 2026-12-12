@@ -18,22 +18,27 @@ sim_stage_inputs "${HERE}" "${OUT}" requests
 submit() {
   local tag="$1" req="$2" rc=0
   sim_submit "${OUT}" "${tag}" "${req}" --backend local || rc=$?
-  if [[ ${rc} -ne 0 ]]; then
-    echo "run.sh: submit ${tag} exited ${rc}" >&2
+  if [[ ${rc} -eq 0 ]]; then
+    return 0
   fi
-  return "${rc}"
+  echo "run.sh: submit ${tag} exited ${rc}" >&2
+  if [[ ${tag} == abort ]]; then
+    # The summarizer verifies that exit 4 describes the expected transient failure.
+    if [[ ${rc} -eq 4 ]]; then
+      return 0
+    fi
+    echo "run.sh: abort probe failed unexpectedly (exit ${rc}, expected 4)" >&2
+  fi
+  python3 -I "${HERE}/summarize.py" submission-failed "${OUT}" "${tag}" "${rc}" ||
+    echo "run.sh: could not write ${OUT}/record.md" >&2
+  exit "${rc}"
 }
 
 for tag in vth noise sr control; do
   submit "${tag}" "${OUT}/requests/${tag}.request.json"
 done
 
-rc_abort=0
-submit abort "${OUT}/requests/abort.request.json" || rc_abort=$?
-if [[ ${rc_abort} -ne 0 && ${rc_abort} -ne 4 ]]; then
-  echo "run.sh: abort probe failed unexpectedly (exit ${rc_abort}, expected 4)" >&2
-  exit "${rc_abort}"
-fi
+submit abort "${OUT}/requests/abort.request.json"
 
 python3 -I "${HERE}/summarize.py" derive "${OUT}"
 

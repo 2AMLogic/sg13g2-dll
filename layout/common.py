@@ -872,21 +872,30 @@ def nand3(c, x, a1, a2, a3, y, m1, m2, name, wp=1.0, wn=1.5, l=0.13):
     return _after(p, x)
 
 
-def dffr(c, x, d, ck, clrb, q, qb, pre, l=0.13):
-    """design/tools/cells.py dffr_lv: NAND master-slave with async clear.
-    Internal net names are prefixed with `pre` so several instances share a
-    Leaf."""
+def dffr(c, x, d, ck, clrb, q, qb, pre, l=0.13, *, fast=False):
+    """Draw dffr_lv or dffr_fast, with instance-local nets prefixed by `pre`.
+
+    dffr_fast doubles XID, XRM, XQM and XQMB and clocks the slave through
+    the two unit inverters XD1 and XD2 (design/dffr_fast.sch).
+    """
     n = lambda s: pre + s  # noqa: E731
     ckb, dn, sm, rm, qm, qmb, ss, rs = map(
         n, ("ckb", "dn", "sm", "rm", "qm", "qmb", "ss", "rs"))
     x = inv(c, x, ck, ckb, pre + "IC", l=l)
-    x = inv(c, x, d, dn, pre + "ID", l=l)
+    drive = 2.0 if fast else 1.0
+    x = inv(c, x, d, dn, pre + "ID", wp=drive, wn=0.5 * drive, l=l)
     x = nand3(c, x, d, ckb, clrb, sm, pre + "msm", pre + "mst", pre + "SM", l=l)
-    x = nand2(c, x, dn, ckb, rm, pre + "mrm", pre + "RM", l=l)
-    x = nand2(c, x, sm, qmb, qm, pre + "mqm", pre + "QM", l=l)
-    x = nand3(c, x, rm, qm, clrb, qmb, pre + "mqb", pre + "mq2", pre + "QMB", l=l)
-    x = nand3(c, x, qm, ck, clrb, ss, pre + "mss", pre + "ms2", pre + "SS", l=l)
-    x = nand2(c, x, qmb, ck, rs, pre + "mrs", pre + "RS", l=l)
+    x = nand2(c, x, dn, ckb, rm, pre + "mrm", pre + "RM", wp=drive, wn=drive, l=l)
+    x = nand2(c, x, sm, qmb, qm, pre + "mqm", pre + "QM", wp=drive, wn=drive, l=l)
+    x = nand3(c, x, rm, qm, clrb, qmb, pre + "mqb", pre + "mq2", pre + "QMB",
+              wp=drive, wn=1.5 * drive, l=l)
+    slave_ck = ck
+    if fast:
+        slave_ck = n("ckd")
+        x = inv(c, x, ck, n("ckd1"), pre + "D1", l=l)
+        x = inv(c, x, n("ckd1"), slave_ck, pre + "D2", l=l)
+    x = nand3(c, x, qm, slave_ck, clrb, ss, pre + "mss", pre + "ms2", pre + "SS", l=l)
+    x = nand2(c, x, qmb, slave_ck, rs, pre + "mrs", pre + "RS", l=l)
     x = nand2(c, x, ss, qb, q, pre + "mq", pre + "Q", l=l)
     x = nand3(c, x, rs, q, clrb, qb, pre + "mqb2", pre + "mq3", pre + "QB", l=l)
     return x

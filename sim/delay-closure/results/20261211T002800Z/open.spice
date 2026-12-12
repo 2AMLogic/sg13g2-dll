@@ -1,0 +1,142 @@
+* Option d, open loop with real vbp_gen
+.subckt vbp_ota INP INN NB OUT VDD VSS
+*.ipin INP
+*.ipin INN
+*.ipin NB
+*.opin OUT
+*.iopin VDD
+*.iopin VSS
+XMT tl NB VSS VSS sg13_lv_nmos w=4u l=0.5u ng=1 m=1
+XM1A a INN tl VSS sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XM2A b INP tl VSS sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XM1B a INN tl VSS sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XM2B b INP tl VSS sg13_lv_nmos w=10u l=0.5u ng=1 m=1
+XMP1 a a VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMP2 b a VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMN5A OUT NB VSS VSS sg13_lv_nmos w=4u l=0.5u ng=1 m=1
+XMN5B OUT NB VSS VSS sg13_lv_nmos w=4u l=0.5u ng=1 m=1
+XMP5A OUT b VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMP5B OUT b VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMP5C OUT b VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XMP5D OUT b VDD VDD sg13_lv_pmos w=8u l=0.5u ng=1 m=1
+XRZ b cz VSS rppd w=0.5u l=8u m=1 b=0
+XCC cz OUT cap_cmim w=10u l=10u m=1
+.ends
+
+
+.subckt vbp_gen VCTRL VBP VDD VSS
+*.ipin VCTRL
+*.opin VBP
+*.iopin VDD
+*.iopin VSS
+XRB VDD nb VSS rppd w=0.5u l=190u m=1 b=0
+XMNB nb nb VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XRR1 VDD vref VSS rppd w=0.5u l=95u m=1 b=0
+XRR2 vref VSS VSS rppd w=0.5u l=95u m=1 b=0
+XAB VCTRL vbuf nb vbuf VDD VSS vbp_ota
+XAI vref f nb VBP VDD VSS vbp_ota
+XRIN vbuf f VSS rppd w=0.5u l=190u m=1 b=0
+XRF f VBP VSS rppd w=0.5u l=190u m=1 b=0
+.ends
+
+
+.subckt delay_cell IN VBP VBN OUT VDD VSS
+*.ipin IN
+*.ipin VBP
+*.ipin VBN
+*.opin OUT
+*.iopin VDD
+*.iopin VSS
+XMPH1 nh1 VBP VDD VDD sg13_lv_pmos w=6u l=0.13u ng=1 m=1
+XMP1 OUT IN nh1 VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN1 OUT IN nt1 VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+XMNT1 nt1 VBN VSS VSS sg13_lv_nmos w=3u l=0.13u ng=1 m=1
+.ends
+
+
+.subckt tap_buffer IN OUT VDD VSS
+*.ipin IN
+*.opin OUT
+*.iopin VDD
+*.iopin VSS
+XMP1 b IN VDD VDD sg13_lv_pmos w=0.5u l=0.13u ng=1 m=1
+XMN1 b IN VSS VSS sg13_lv_nmos w=0.25u l=0.13u ng=1 m=1
+XMP2 OUT b VDD VDD sg13_lv_pmos w=3u l=0.13u ng=1 m=1
+XMN2 OUT b VSS VSS sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1
+.ends
+
+
+.subckt delay_line IN VBP VBN T0 T1 T2 T3 T4 T5 T6 T7 T8 VDD VSS
+*.ipin IN
+*.ipin VBP
+*.ipin VBN
+*.opin T0
+*.opin T1
+*.opin T2
+*.opin T3
+*.opin T4
+*.opin T5
+*.opin T6
+*.opin T7
+*.opin T8
+*.iopin VDD
+*.iopin VSS
+XC1 IN VBP VBN n1 VDD VSS delay_cell
+XC2 n1 VBP VBN n2 VDD VSS delay_cell
+XC3 n2 VBP VBN n3 VDD VSS delay_cell
+XC4 n3 VBP VBN n4 VDD VSS delay_cell
+XC5 n4 VBP VBN n5 VDD VSS delay_cell
+XC6 n5 VBP VBN n6 VDD VSS delay_cell
+XC7 n6 VBP VBN n7 VDD VSS delay_cell
+XC8 n7 VBP VBN n8 VDD VSS delay_cell
+XDUM n8 VBP VBN dumout VDD VSS delay_cell
+XB0 IN T0 VDD VSS tap_buffer
+XB1 n1 T1 VDD VSS tap_buffer
+XB2 n2 T2 VDD VSS tap_buffer
+XB3 n3 T3 VDD VSS tap_buffer
+XB4 n4 T4 VDD VSS tap_buffer
+XB5 n5 T5 VDD VSS tap_buffer
+XB6 n6 T6 VDD VSS tap_buffer
+XB7 n7 T7 VDD VSS tap_buffer
+XB8 n8 T8 VDD VSS tap_buffer
+.ends
+
+
+XDL REF vbp VCTRL T0 T1 T2 T3 T4 T5 T6 T7 T8 VDD VSS delay_line
+XVBP VCTRL vbp VDD VSS vbp_gen
+XB_t4_sup T4 t4_sup VDD VSS tap_buffer
+XB_t8_pfd T8 t8_pfd VDD VSS tap_buffer
+XB_t8_sup T8 t8_sup VDD VSS tap_buffer
+XB_t8_lock T8 t8_lock VDD VSS tap_buffer
+Vss vss 0 0
+Vdd vdd 0 1.2
+Vc vctrl 0 1.2
+Vck ckr 0 PULSE(0 1 1n 100p 100p 400p 1n)
+Bref ref 0 V=v(vdd)*v(ckr)
+Brefn refn 0 V=v(ref)/v(vdd)
+Bn_t0 n_t0 0 V=v(t0)/v(vdd)
+Bn_t1 n_t1 0 V=v(t1)/v(vdd)
+Bn_t2 n_t2 0 V=v(t2)/v(vdd)
+Bn_t3 n_t3 0 V=v(t3)/v(vdd)
+Bn_t4 n_t4 0 V=v(t4)/v(vdd)
+Bn_t5 n_t5 0 V=v(t5)/v(vdd)
+Bn_t6 n_t6 0 V=v(t6)/v(vdd)
+Bn_t7 n_t7 0 V=v(t7)/v(vdd)
+Bn_t8 n_t8 0 V=v(t8)/v(vdd)
+Bn_t4_sup n_t4_sup 0 V=v(t4_sup)/v(vdd)
+Bn_t8_pfd n_t8_pfd 0 V=v(t8_pfd)/v(vdd)
+Bn_t8_sup n_t8_sup 0 V=v(t8_sup)/v(vdd)
+Bn_t8_lock n_t8_lock 0 V=v(t8_lock)/v(vdd)
+Cl0 t0 0 20f
+Cl1 t1 0 20f
+Cl2 t2 0 20f
+Cl3 t3 0 20f
+Cl4 t4 0 20f
+Cl5 t5 0 20f
+Cl6 t6 0 20f
+Cl7 t7 0 20f
+Cl8 t8 0 20f
+C_t4_sup t4_sup 0 96f
+C_t8_pfd t8_pfd 0 51f
+C_t8_sup t8_sup 0 51f
+C_t8_lock t8_lock 0 51f

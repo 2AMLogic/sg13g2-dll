@@ -45,6 +45,10 @@ python3 -I "${SIM_DIR}/harness/gridspec.py" "${OUT}/requests/esrl.base.request.j
 rc=0
 sim_submit "${OUT}" esrl "${OUT}/requests/esrl.request.json" \
     --wait-for-capacity "${ESRL_CAPACITY_WAIT_S:-600}" || rc=$?
-python3 -I "${HERE}/summarize.py" "${OUT}" || rc=$?
+summary_rc=0
+python3 -I "${HERE}/summarize.py" "${OUT}" "${rc}" || summary_rc=$?
+if [[ ${rc} -eq 0 || ${rc} -eq 4 ]]; then
+  rc=${summary_rc}
+fi
 [[ ${rc} -eq 0 ]] || { echo "run.sh: exit ${rc} -- see ${OUT}/record.md" >&2; exit "${rc}"; }
 echo "run.sh: PASS -- ${OUT}/record.md" >&2

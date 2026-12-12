@@ -44,9 +44,11 @@ It runs a minimum-size `sg13_lv_*` (1.2 V) inverter transient at
 the batch fleet; there is no local fallback). It writes
 `sim/pdk-smoke/results/<UTC stamp>/` (requests, envelopes, `record.md`) and
 exits non-zero if the OSDI models are missing (exit 3, before any simulation),
-if the batch submit fails, or if any corner reports a diagnostic or does not
-pass. Set `SMOKE_CAPACITY_WAIT_S` to bound the wait for fleet capacity. The
-limits in the requests are sanity gates, not spec numbers.
+if the batch submit fails, or if any corner reports an error-severity (or
+unlabelled) diagnostic or does not pass; warning and info diagnostics are
+recorded in `record.md` without failing. Set `SMOKE_CAPACITY_WAIT_S` to bound
+the wait for fleet capacity. The limits in the requests are sanity gates, not
+spec numbers.
 
 `klt sim` also writes a one-line `.spiceinit` (`set num_threads=1`) beside each
 per-unit deck. It is scratch, not part of the results contract above, and
@@ -108,10 +110,14 @@ error, never a local fallback.
     repeat identically.
 - `sim/harness/evidence.py` grades envelopes (diagnostics, recorded seed/`n`,
   start-state axis took effect, negative control, repeat identity) and writes
-  `record.md`. A Monte Carlo envelope is read against its own `corners` array,
-  graded one and control alike: `n` samples in every process corner, unique
-  sample IDs and one row per measurement name. A control and its repeat are
-  each checked this way on their own before the comparison.
+  `record.md`. Its shared envelope screen (`basic_problems` and
+  `diagnostic_notices`) enforces option (b) across the harness CLI and bench
+  graders: `error`-severity and unlabelled diagnostics fail grading, while
+  `warning` and `info` (`NOTICE_SEVERITY`) diagnostics are printed in
+  `record.md` without failing. A Monte Carlo envelope is read against its own
+  `corners` array, graded one and control alike: `n` samples in every process
+  corner, unique sample IDs and one row per measurement name. A control and
+  its repeat are each checked this way on their own before the comparison.
 - Unit tests (no simulator): `python3 -I -m unittest discover -s sim/harness/tests`
 
 ### Cold start: example bench (`sim/harness-example/`)
@@ -125,10 +131,12 @@ sim/harness-example/run.sh
 ```
 
 It writes `sim/harness-example/results/<UTC stamp>/` (requests, envelopes,
-`record.md`) and exits non-zero on any diagnostic, a missing seed/`n`, a
-start-state axis that did not take effect, or a negative control with nonzero
-sigma. `EXAMPLE_MC_SEED` / `EXAMPLE_MC_N` override the draw; the committed
-result uses the defaults. Results are simulated, never measured.
+`record.md`) and exits non-zero on an error-severity (or unlabelled)
+diagnostic, a missing seed/`n`, a start-state axis that did not take effect,
+or a negative control with nonzero sigma; warning and info diagnostics are
+recorded in `record.md` without failing. `EXAMPLE_MC_SEED` / `EXAMPLE_MC_N`
+override the draw; the committed result uses the defaults. Results are
+simulated, never measured.
 
 The committed run is `sim/harness-example/results/20261018T022831Z/`: seed
 `20261018`, `n=8` per process corner, negative control (`ctl.envelope.json`,

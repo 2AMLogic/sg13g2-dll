@@ -14,7 +14,7 @@
   ],
   "extracted_from": {
     "gds": "layout/dll_top/dll_top.gds",
-    "gds_sha256": "8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244",
+    "gds_sha256": "f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155",
     "run": "klt extract --deck sg13g2 --top dll_top --parasitics, klt 0.10.1.dev1554+g28e293d6a7a0 (lumped RC)",
     "run_record": "layout/dll_top/extract/README.md"
   },

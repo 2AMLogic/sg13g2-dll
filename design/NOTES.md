@@ -331,10 +331,9 @@ optimum.
   tt and re-asserts RST at ff while the loop is still raising the delay. The
   smoke above drove the taps with ideal copies of REF that carry no `T0`
   buffer delay, which is where this differs.
-- **Layout-versus-schematic (LVS) verification is open for the 146-device
-  `win_det` in decision 0018.** The [archived LVS report](../layout/win_det/lvs_report.json)
-  covers the 142-device layout with `dffr_lv` at `XBUP`. Decision 0018
-  replaced that sampler with `dffr_fast`.
+- **Layout-versus-schematic (LVS) verification.** With `dffr_fast` at
+  `XBUP` as specified in decision 0018, all 146 devices, 78 nets and six
+  boundary pins match the schematic. [Window detector LVS report](../layout/win_det/lvs_report.json)
 - **Not established**: any corner other than the tt smoke corner and the ss
   probes above (no supply or temperature axis beyond those two points, no other
   frequency); the comparator threshold spread; mismatch spread of the new
