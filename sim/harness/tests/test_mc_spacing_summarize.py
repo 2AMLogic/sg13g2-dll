@@ -489,6 +489,36 @@ class FleetGuard(unittest.TestCase):
             self.assertEqual(len(calls), 2)
             self.assertEqual(record.count("missing requested unit"), 64)
 
+    def test_results_dir_is_literal_not_a_glob_pattern(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bench_dir = make_two_state_bench(tmp)
+            sibling = os.path.join(tmp, "run1")
+            literal = os.path.join(tmp, "run[1]")
+            built, calls, _ = self.run_runner(
+                bench_dir,
+                {
+                    "MCSPACING_RESULTS_DIR": sibling,
+                    "MCSPACING_BUILD_ONLY": "1",
+                    "MCSPACING_MC_CORNERS": "tt",
+                    "MCSPACING_MC_N": "1",
+                    "MCSPACING_MC_NO_CONTROL": "1",
+                },
+            )
+            self.assertEqual(built.returncode, 0, built.stderr)
+            self.assertEqual(summary.scheduled_units(sibling), 2)
+            refused, calls, _ = self.run_runner(
+                bench_dir,
+                {
+                    "MCSPACING_RESULTS_DIR": literal,
+                    "MCSPACING_MC_CORNERS": "tt",
+                    "MCSPACING_MC_N": "32",
+                    "MCSPACING_MC_NO_CONTROL": "1",
+                },
+            )
+            self.assertEqual(refused.returncode, 2, refused.stderr)
+            self.assertIn("REFUSED -- 64 extracted-netlist units", refused.stderr)
+            self.assertEqual(calls, [])
+
     def test_threshold_of_60_units_clears_without_confirmation(self):
         with tempfile.TemporaryDirectory() as tmp:
             bench_dir = make_two_state_bench(tmp)
