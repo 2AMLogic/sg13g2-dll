@@ -696,6 +696,117 @@ class Evidence(unittest.TestCase):
         self.assertIn("batch_no_capacity", evidence.basic_problems("e", err)[0])
         self.assertTrue(evidence.basic_problems("e", {"status": "fail", "corners": []}))
 
+    def test_basic_problems_default_notice_policy(self):
+        warn = {"severity": "warning", "code": "nonconvergence", "message": "Warning: Dynamic gmin stepping failed"}
+        info = {
+            "severity": "info",
+            "code": "dc_homotopy_recovery",
+            "message": "DC operating point recovered via source stepping",
+            "recovered_via": "source_stepping",
+        }
+        err = {"severity": "error", "code": "model_load", "message": "model load failed"}
+        unlabelled = {"code": "mystery", "message": "no severity"}
+
+        env_notices = {
+            "status": "pass",
+            "corner_count": 1,
+            "passed": 1,
+            "corners": [{"corner_id": "tt/1.2V/27C", "diagnostics": [warn, info]}],
+        }
+        self.assertEqual(evidence.basic_problems("e", env_notices), [])
+        notices = evidence.diagnostic_notices("e", env_notices)
+        self.assertEqual(len(notices), 2)
+        self.assertIn("e tt/1.2V/27C: [nonconvergence] Warning: Dynamic gmin stepping failed", notices[0])
+        self.assertIn("(recovered via source_stepping)", notices[1])
+        self.assertEqual(len(evidence.basic_problems("e", env_notices, notice_severity=())), 2)
+
+        for diag in (err, unlabelled):
+            env_bad = {
+                "status": "pass",
+                "corner_count": 1,
+                "passed": 1,
+                "corners": [{"corner_id": "tt/1.2V/27C", "diagnostics": [warn, diag]}],
+            }
+            problems = evidence.basic_problems("e", env_bad)
+            self.assertEqual(len(problems), 1)
+            self.assertIn(diag["message"], problems[0])
+
+    def test_evidence_cli_records_warnings_and_fails_on_errors(self):
+        warn = {"severity": "warning", "code": "nonconvergence", "message": "Warning: Dynamic gmin stepping failed"}
+        err = {"severity": "error", "code": "model_load", "message": "model load failed"}
+        src = os.path.join(ROOT, "sim", "pdk-smoke", "results", "20261113T232046Z", "inv_lv.envelope.json")
+        script = os.path.join(HARNESS, "evidence.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            env_path = os.path.join(tmp, "inv_lv.envelope.json")
+            out_path = os.path.join(tmp, "record.md")
+            with open(src, encoding="utf-8") as fh:
+                env = json.load(fh)
+            env["corners"][0]["diagnostics"] = [warn]
+            with open(env_path, "w", encoding="utf-8") as fh:
+                json.dump(env, fh)
+            p = subprocess.run(
+                [sys.executable, "-I", script, "--out", out_path, "--expect", "inv_lv=3", env_path],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(p.returncode, 0, p.stderr)
+            with open(out_path, encoding="utf-8") as fh:
+                rec = fh.read()
+            self.assertIn("## Simulator notices", rec)
+            self.assertIn("Warning: Dynamic gmin stepping failed", rec)
+            self.assertIn("## Verdict: PASS", rec)
+
+            env["corners"][0]["diagnostics"] = [warn, err]
+            with open(env_path, "w", encoding="utf-8") as fh:
+                json.dump(env, fh)
+            p = subprocess.run(
+                [sys.executable, "-I", script, "--out", out_path, "--expect", "inv_lv=3", env_path],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(p.returncode, 1)
+            with open(out_path, encoding="utf-8") as fh:
+                rec = fh.read()
+            self.assertIn("## Simulator notices", rec)
+            self.assertIn("Warning: Dynamic gmin stepping failed", rec)
+            self.assertIn("## Verdict: FAIL", rec)
+            self.assertIn("model load failed", rec)
+
+    def test_cp_currents_records_warnings_and_fails_on_errors(self):
+        warn = {"severity": "warning", "code": "nonconvergence", "message": "Warning: Dynamic gmin stepping failed"}
+        err = {"severity": "error", "code": "model_load", "message": "model load failed"}
+        cp_src = os.path.join(ROOT, "sim", "cp-currents", "results", "20261106T182524Z", "cp.envelope.json")
+        ds_dir = os.path.join(ROOT, "sim", "delay-sanity", "results", "20261105T080322Z")
+        script = os.path.join(ROOT, "sim", "cp-currents", "summarize.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            cp_path = os.path.join(tmp, "cp.envelope.json")
+            with open(cp_src, encoding="utf-8") as fh:
+                env = json.load(fh)
+            env["corners"][0]["diagnostics"] = [warn]
+            with open(cp_path, "w", encoding="utf-8") as fh:
+                json.dump(env, fh)
+            p = subprocess.run(
+                [sys.executable, "-I", script, tmp, ds_dir, "0"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(p.returncode, 0, p.stderr)
+            with open(os.path.join(tmp, "record.md"), encoding="utf-8") as fh:
+                rec = fh.read()
+            self.assertIn("## Simulator notices", rec)
+            self.assertIn("Warning: Dynamic gmin stepping failed", rec)
+            self.assertIn("RESULT: PASS", rec)
+
+            env["corners"][0]["diagnostics"] = [err]
+            with open(cp_path, "w", encoding="utf-8") as fh:
+                json.dump(env, fh)
+            p = subprocess.run(
+                [sys.executable, "-I", script, tmp, ds_dir, "0"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(p.returncode, 6)
+            with open(os.path.join(tmp, "record.md"), encoding="utf-8") as fh:
+                rec = fh.read()
+            self.assertIn("RESULT: NOT-RUN or incomplete (K6)", rec)
+            self.assertIn("model load failed", rec)
+
 
 if __name__ == "__main__":
     unittest.main()

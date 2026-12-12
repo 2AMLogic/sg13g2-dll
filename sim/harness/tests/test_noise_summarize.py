@@ -298,5 +298,115 @@ class CliGuard(unittest.TestCase):
         self.assertIn("calibrate2 OUT IA_1", proc.stderr)
 
 
+class EnvelopeScreening(unittest.TestCase):
+    WARN = {
+        "severity": "warning",
+        "code": "nonconvergence",
+        "message": "Warning: Dynamic gmin stepping failed",
+    }
+    ERR = {
+        "severity": "error",
+        "code": "model_load",
+        "message": "model load failed",
+    }
+
+    def _edit(self, scratch, tag, fn):
+        path = os.path.join(scratch, f"{tag}.envelope.json")
+        with open(path, encoding="utf-8") as fh:
+            env = json.load(fh)
+        fn(env)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(env, fh)
+
+    def test_warning_on_measurement_input_is_recorded_without_new_failure(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        self._edit(scratch, "sigma-s1", lambda e: e["corners"][0]["diagnostics"].append(self.WARN))
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        lines = record_lines(scratch)
+        self.assertIn("## Simulator notices", lines)
+        self.assertTrue(any("sigma-s1" in l and "Dynamic gmin stepping failed" in l for l in lines))
+        self.assertEqual(len([l for l in lines if l.startswith("- FAIL: ")]), 1)
+
+    def test_warning_on_abort_probe_is_recorded_without_failing_probe(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        self._edit(scratch, "abort", lambda e: e["corners"][0]["diagnostics"].append(self.WARN))
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        lines = record_lines(scratch)
+        self.assertIn("## Simulator notices", lines)
+        self.assertTrue(any("abort" in l and "Dynamic gmin stepping failed" in l for l in lines))
+        self.assertEqual(len([l for l in lines if l.startswith("- FAIL: ")]), 1)
+
+    def test_error_diagnostic_on_measurement_input_fails_summarize(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        self._edit(scratch, "sigma-s1", lambda e: e["corners"][0]["diagnostics"].append(self.ERR))
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        lines = record_lines(scratch)
+        fails = [l for l in lines if l.startswith("- FAIL: ")]
+        self.assertTrue(any("sigma-s1" in l and "model load failed" in l for l in fails), fails)
+
+    def test_envelope_level_error_on_measurement_input_fails_cleanly(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+
+        def to_error(env):
+            env.clear()
+            env["error"] = {"code": "batch_no_capacity", "message": "no capacity"}
+
+        self._edit(scratch, "sigma-s1", to_error)
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        self.assertNotIn("Traceback", proc.stderr)
+        lines = record_lines(scratch)
+        self.assertTrue(any("batch_no_capacity" in l for l in lines), lines)
+
+    def test_unrelated_error_on_abort_probe_still_fails(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        self._edit(scratch, "abort", lambda e: e["corners"][0]["diagnostics"].append(self.ERR))
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        lines = record_lines(scratch)
+        fails = [l for l in lines if l.startswith("- FAIL: ")]
+        self.assertTrue(any("abort" in l and "model load failed" in l for l in fails), fails)
+
+    def test_abort_probe_without_timestep_too_small_fails(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+
+        def clear_abort(env):
+            env["status"] = "pass"
+            env["passed"] = 1
+            env["errored"] = 0
+            env["corners"][0]["status"] = "pass"
+            env["corners"][0]["diagnostics"] = []
+
+        self._edit(scratch, "abort", clear_abort)
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        lines = record_lines(scratch)
+        self.assertTrue(any("abort probe did not produce timestep_too_small" in l for l in lines))
+
+    def test_derive_and_calibrate_allow_warnings_and_reject_errors(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        self._edit(scratch, "noise", lambda e: e["corners"][0]["diagnostics"].append(self.WARN))
+        self.assertEqual(run_summarize("derive", scratch).returncode, 0)
+        cal = run_summarize("calibrate", scratch, "sigma-probe", "1e-9")
+        self.assertEqual(cal.returncode, 0, cal.stderr)
+        cal2 = run_summarize("calibrate2", scratch, cal.stdout.strip())
+        self.assertEqual(cal2.returncode, 0, cal2.stderr)
+
+        self._edit(scratch, "noise", lambda e: e["corners"][0]["diagnostics"].append(self.ERR))
+        self.assertEqual(run_summarize("derive", scratch).returncode, 1)
+        self.assertEqual(run_summarize("calibrate", scratch, "sigma-probe", "1e-9").returncode, 1)
+        self.assertEqual(run_summarize("calibrate2", scratch, cal.stdout.strip()).returncode, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

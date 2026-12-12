@@ -45,46 +45,57 @@ def kind(env, ic_source=None):
 NOTICE_SEVERITY = ("warning", "info")
 
 
-def corner_diagnostics(env, notice_severity=()):
+def corner_diagnostics(env, notice_severity=NOTICE_SEVERITY):
     """(faults, notices) over every corner diagnostic of an envelope, each
-    formatted with its corner id. A corner the simulator could not run reads
+    formatted with its corner id. Severities in `notice_severity` (default
+    NOTICE_SEVERITY: warning and info) go to `notices`; every other severity,
+    or none, goes to `faults`. A corner the simulator could not run reads
     the same on both lists: an errored corner is a fault whatever its
     diagnostics say, and that count is the caller's to read."""
     faults, notices = [], []
     for c in env.get("corners", []):
+        cid = c.get("corner_id")
         for d in c.get("diagnostics", []):
-            line = f"{c['corner_id']}: [{d.get('code')}] {d.get('message')}"
+            code = f"[{d['code']}] " if d.get("code") is not None else ""
+            line = f"{cid}: {code}{d.get('message')}" if cid else f"{code}{d.get('message')}"
             if d.get("recovered_via"):
                 line += f" (recovered via {d['recovered_via']})"
             (notices if d.get("severity") in notice_severity else faults).append(line)
     return faults, notices
 
 
-def basic_problems(name, env, *, result_status=(), notice_severity=()):
-    """Envelope-level problems: error, non-pass status, diagnostics.
+def basic_problems(name, env, *, result_status=(), notice_severity=NOTICE_SEVERITY):
+    """Envelope-level problems: error, non-pass status, and fault diagnostics.
 
+    Shared diagnostic policy (issue #74, option b): diagnostics whose severity
+    is in `notice_severity` (default NOTICE_SEVERITY: warning and info) are not
+    problems and are left for `diagnostic_notices` to record beside the verdict;
+    any other severity (including "error" or absent) fails grading. Pass
+    `notice_severity=()` to treat every diagnostic as a problem.
     `result_status` names rollup statuses that are a graded result rather than
     a problem -- `("fail",)` marks a corner that missed its limit, not a
-    harness fault -- so their status line never enters the list. Default none:
-    every caller that does not pass it screens exactly as before.
-    `notice_severity` names diagnostic severities that are not problems (see
-    NOTICE_SEVERITY); those diagnostics are left for `diagnostic_notices`.
+    harness fault -- so their status line never enters the list.
     """
-    if "error" in env:
-        return [f"{name}: {env['error'].get('code')}: {env['error'].get('message')}"]
+    if env.get("error") is not None:
+        err = env["error"]
+        if isinstance(err, dict):
+            return [f"{name}: {err.get('code')}: {err.get('message')}"]
+        return [f"{name}: {err}"]
     out = []
     if env.get("status") != "pass" and env.get("status") not in result_status:
         out.append(f"{name}: status={env.get('status')} passed={env.get('passed')}/{env.get('corner_count')}")
     faults, _ = corner_diagnostics(env, notice_severity)
-    out += [f"{name} {line[:160]}" for line in faults]
+    out += [f"{name} {line[:160]}" if name else line[:160] for line in faults]
     return out
 
 
 def diagnostic_notices(name, env, notice_severity=NOTICE_SEVERITY):
     """The diagnostics `basic_problems` set aside under `notice_severity`,
     prefixed with `name`, for a record to quote beside the verdict."""
+    if env.get("error") is not None:
+        return []
     _, notices = corner_diagnostics(env, notice_severity)
-    return [f"{name} {line}" for line in notices]
+    return [f"{name} {line}" if name else line for line in notices]
 
 
 def tag_of(path):
@@ -490,7 +501,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     ic_source, _, ic_meas = (args.expect_ic or "").partition("=")
     expect = {t: int(n) for t, _, n in (e.partition("=") for e in args.expect)}
-    items, problems = [], []
+    items, problems, notices = [], [], []
     for p in args.envelopes:
         if os.path.isfile(p):
             items.append((p, load(p)))
@@ -502,6 +513,7 @@ def main(argv=None):
         problems += basic_problems(name, env)
         if "error" in env:
             continue
+        notices += diagnostic_notices(name, env)
         present = check_samples_present(name, env)
         if kind(env, ic_source) == "mc":
             problems += check_mc_recorded(name, env) + check_signal_present(name, env)
@@ -518,18 +530,24 @@ def main(argv=None):
         items.append((args.control, ctl))
         problems += basic_problems(args.control, ctl)
         if "error" not in ctl:
+            notices += diagnostic_notices(args.control, ctl)
             problems += check_negative_control(args.control, ctl)
             ctl_problems, ctl_ok = check_mc_samples(args.control, ctl)
             problems += ctl_problems
             if args.control_repeat:
                 rep = load(args.control_repeat)
-                rep_problems, rep_ok = check_mc_samples(args.control_repeat, rep)
-                problems += check_mc_recorded(args.control_repeat, rep) + rep_problems
-                if ctl_ok and rep_ok:
-                    problems += check_reproducible(args.control, ctl, rep)
+                problems += basic_problems(args.control_repeat, rep)
+                if "error" not in rep:
+                    notices += diagnostic_notices(args.control_repeat, rep)
+                    rep_problems, rep_ok = check_mc_samples(args.control_repeat, rep)
+                    problems += check_mc_recorded(args.control_repeat, rep) + rep_problems
+                    if ctl_ok and rep_ok:
+                        problems += check_reproducible(args.control, ctl, rep)
     text = render(items, ic_source, args.title)
     if args.provenance:
         text += "\n## Provenance\n\n" + "\n".join(provenance_lines(args.provenance, items) + [""] + measurement_rows(items)) + "\n"
+    if notices:
+        text += "\n## Simulator notices\n\n" + "\n".join(f"- {n}" for n in notices) + "\n"
     text += "\n## Verdict: " + ("FAIL" if problems else "PASS") + "\n"
     if problems:
         text += "\n" + "\n".join(f"- {p}" for p in problems) + "\n"

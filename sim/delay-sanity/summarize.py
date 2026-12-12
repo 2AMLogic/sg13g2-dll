@@ -2,7 +2,8 @@
 """Summarize delay-sanity envelopes into record.md (simulated, never measured).
 
 usage: summarize.py OUT_DIR   (reads OUT_DIR/<freq>_<corner>.envelope.json)
-Exit 1 if an envelope is missing/errored, a corner has a diagnostic, or the
+Exit 1 if an envelope is missing/errored, a corner has an error-severity
+diagnostic (warning/info diagnostics are recorded as notices), or the
 tap-step range at any (freq, corner) does not cover T/8 (the gap is recorded
 either way). Per-tap spacing = d_k - d_(k-1) (d_0 = 0: T0 is the reference).
 """
@@ -24,23 +25,24 @@ def main(out):
              "envelope recorded); NOT the 45-corner grade. Delay = single-event T0->Tk, first "
              "rising edge, 50 % of Vdd, ideal control sources (VBN=Vc, VBP=Vdd-Vc), 20 fF ideal "
              "load on every tap buffer.", ""]
-    bad = []
+    bad, notices = [], []
     for fname, period in FREQS.items():
         target = period / 8
         lines += [f"## {fname}: T/8 = {target*1e12:.1f} ps, total delay target span "
                   f"{period/1.2*1e9:.3f}..{period/0.8*1e9:.3f} ns (decision 0004 +/-20 %)", ""]
         for c in CORNERS:
             p = os.path.join(out, f"{fname}_{c}.envelope.json")
+            tag = f"{fname}/{c}"
             try:
                 env = evidence.load(p)
-            except OSError:
+            except (OSError, ValueError):
                 bad.append(f"{p}: missing"); continue
+            bad += evidence.basic_problems(tag, env, result_status=("fail",))
             if "error" in env:
-                bad.append(f"{fname}/{c}: {env['error']}"); continue
+                continue
+            notices += evidence.diagnostic_notices(tag, env)
             rows = []
             for cr in env.get("corners", []):
-                for d in cr.get("diagnostics", []):
-                    bad.append(f"{fname}/{c} {cr['corner_id']}: [{d.get('code')}] {str(d.get('message'))[:100]}")
                 m = evidence.mvals(cr)
                 vdd = cr["supply_v"].get("Vdd")
                 rows.append((cr["supply_v"].get("VC"), vdd, m))
@@ -74,6 +76,8 @@ def main(out):
             else:
                 lines += ["", "No usable delay points.", ""]
                 bad.append(f"{fname}/{c}: no usable points")
+    if notices:
+        lines += ["## Simulator notices", ""] + [f"- {n}" for n in notices] + [""]
     lines += ["## Verdict", "", ("FAIL" if bad else "PASS") + ("" if not bad else ":")] + [f"- {b}" for b in bad]
     open(os.path.join(out, "record.md"), "w").write("\n".join(lines) + "\n")
     print("\n".join(lines[-(len(bad) + 3):]))

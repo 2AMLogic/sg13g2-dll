@@ -185,6 +185,31 @@ class Record(unittest.TestCase):
         self.assertIn("RESULT: NOT-RUN", lines)
         self.assertTrue(any("timestep too small" in ln for ln in lines))
 
+    def test_an_unlabelled_diagnostic_is_a_harness_fault(self):
+        unlabelled = {"code": "mystery", "message": "no severity recorded"}
+        lines, code = self.run_envelope(envelope([unlabelled], LOCKED))
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT: NOT-RUN", lines)
+        self.assertTrue(any("no severity recorded" in ln for ln in lines))
+
+    def test_an_info_diagnostic_is_disclosed_not_faulted(self):
+        info = {
+            "severity": "info",
+            "code": "dc_homotopy_recovery",
+            "message": "DC operating point recovered via source stepping",
+            "recovered_via": "source_stepping",
+        }
+        lines, code = self.run_envelope(envelope([info], LOCKED))
+        self.assertEqual(code, 0)
+        self.assertIn("RESULT: PASS", lines)
+        self.assertTrue(any("(recovered via source_stepping)" in ln for ln in lines))
+
+    def test_an_envelope_level_error_is_a_harness_fault(self):
+        lines, code = self.run_envelope({"error": {"code": "batch_no_capacity", "message": "no capacity"}})
+        self.assertEqual(code, 1)
+        self.assertIn("RESULT: NOT-RUN", lines)
+        self.assertTrue(any("batch_no_capacity" in ln for ln in lines))
+
 
 if __name__ == "__main__":
     unittest.main()

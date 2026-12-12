@@ -84,19 +84,20 @@ def main(argv):
              f"{evidence.corners_of(env)}, one `klt sim` request.",
              "Simulated, never measured. Criteria K1-K6 are in `sim/cp-currents/summarize.py`.", ""]
     kdl, errs = kdl_from_envelopes(delay_run)
+    notices = []
     if env is None:
         errs.append(f"no envelope written (klt exit {klt_rc}); see cp.stderr")
     else:
-        if env.get("error"):
-            errs.append(str(env["error"].get("message", env["error"])))
-        for c in env.get("corners", []):
-            errs += [d.get("message", "") for d in c.get("diagnostics", []) if d.get("severity") == "error"]
+        errs += evidence.basic_problems("cp", env, result_status=("fail",))
+        notices += evidence.diagnostic_notices("cp", env)
     corners = env.get("corners", []) if env else []
     vals = []
     for c in corners:
         v = evidence.mvals(c)
         vals.append((c, v))
     if errs or not vals or any(any(v.get(n) is None for n in NEEDED) for _, v in vals):
+        if notices:
+            lines += ["## Simulator notices", ""] + [f"- {n}" for n in notices] + [""]
         lines += ["RESULT: NOT-RUN or incomplete (K6)", "", "Errors (verbatim):", ""]
         lines += ["    " + e for e in (errs or ["(a measurement has no value)"])]
         open(os.path.join(out, "record.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
@@ -138,6 +139,8 @@ def main(argv):
               "neither was graded. K1-K5 do not depend on them.", ""]
     lines += ["K_dl is a secant between the two 1 GHz Vc points of the delay-sanity envelopes whose mid "
               "delay is nearest T; the ss line does not reach T at 1 GHz (decision 0010), so its K_dl is at the fastest-reachable end.", ""]
+    if notices:
+        lines += ["## Simulator notices", ""] + [f"- {n}" for n in notices] + [""]
     lines += ["RESULT: " + ("PASS" if not fails else "FAIL")] + [f"- {f}" for f in fails]
     open(os.path.join(out, "record.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print("\n".join(lines))

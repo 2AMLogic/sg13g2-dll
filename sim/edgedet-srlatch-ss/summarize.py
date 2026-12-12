@@ -3,8 +3,9 @@
 
 usage: summarize.py OUT_DIR   (reads OUT_DIR/esrl.envelope.json)
 
-Exit 1 on a harness fault (missing envelope, an errored engine run, a
-non-measurement diagnostic): the bench's own verdict -- latch sets or not --
+Exit 1 on a harness fault (missing/unreadable envelope, an errored engine run,
+an error-severity non-measurement diagnostic; warning/info diagnostics are
+recorded as notices): the bench's own verdict -- latch sets or not --
 is data, reported either way. A `.meas` crossing card that finds no crossing
 errors in the envelope; that is the measurement's answer ("no rising edge on
 Q") and is tolerated here, while `q_pre`/`pt_max`/`q_end`/`qb_end` (the
@@ -50,24 +51,54 @@ def verdict(ms, vdd):
     return "DOES NOT SET (Q is not at the rail after pt fell)"
 
 
+def _is_cross_meas_diag(diag):
+    return (
+        diag.get("code") == "measurement"
+        and any(n in str(diag.get("message")) for n in CROSS_MEAS)
+    )
+
+
+def screen_envelope(env):
+    if "error" in env:
+        return evidence.basic_problems(TAG, env), []
+    notices = evidence.diagnostic_notices(TAG, env)
+    saw_cross_exc = False
+    filtered_corners = []
+    for c in env.get("corners", []):
+        kept = []
+        for d in c.get("diagnostics", []):
+            if _is_cross_meas_diag(d):
+                saw_cross_exc = True
+            else:
+                kept.append(d)
+        filtered_corners.append({**c, "diagnostics": kept})
+    filtered = {**env, "corners": filtered_corners}
+    only_cross_error = (
+        saw_cross_exc
+        and env.get("status") == "error"
+        and all(
+            c.get("status") == "pass"
+            or any(_is_cross_meas_diag(d) for d in c.get("diagnostics", []))
+            for c in env.get("corners", [])
+        )
+    )
+    result_status = ("fail", "error") if only_cross_error else ("fail",)
+    return evidence.basic_problems(TAG, filtered, result_status=result_status), notices
+
+
 def main(out):
     env_path = os.path.join(out, f"{TAG}.envelope.json")
     if not os.path.exists(env_path):
         print(f"{TAG}: FAIL -- {env_path} missing (submit failed; see {TAG}.stderr)",
               file=sys.stderr)
         return 1
-    env = evidence.load(env_path)
+    try:
+        env = evidence.load(env_path)
+    except (OSError, ValueError) as exc:
+        print(f"{TAG}: FAIL -- {env_path} unreadable ({exc})", file=sys.stderr)
+        return 1
 
-    problems = []
-    if "error" in env:
-        problems.append(f"{TAG}: {env['error'].get('code')}: {env['error'].get('message')}")
-    for c in env.get("corners", []):
-        for d in c.get("diagnostics", []):
-            # A crossing card that found no crossing is the answer, not a fault.
-            if d.get("code") == "measurement" and any(n in str(d.get("message")) for n in CROSS_MEAS):
-                continue
-            problems.append(
-                f"{TAG} {c['corner_id']}: [{d.get('code')}] {str(d.get('message'))[:120]}")
+    problems, notices = screen_envelope(env)
 
     lines = [
         f"# {TAG} record (issue #189)", "",
@@ -129,6 +160,8 @@ def main(out):
         "- Results are simulated, never measured.",
         "",
     ]
+    if notices:
+        lines += ["## Simulator notices", "", *[f"- {n}" for n in notices], ""]
     if problems:
         lines += ["## Problems", "", *[f"- {p}" for p in problems], ""]
     with open(os.path.join(out, "record.md"), "w", encoding="utf-8") as fh:

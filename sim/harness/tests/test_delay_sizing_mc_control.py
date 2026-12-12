@@ -248,6 +248,24 @@ class DelaySizingMcControl(unittest.TestCase):
                 self.assertEqual(_verdicts(record), dict(A=("True", "False"), B=("True", "True")))
                 self.assertEqual(_errors(record), ["a control repeat: missing/error"])
 
+    def test_warning_diagnostics_are_notices_and_error_diagnostics_fail(self):
+        warn = {"severity": "warning", "code": "nonconvergence", "message": "Warning: Dynamic gmin stepping failed"}
+        err = {"severity": "error", "code": "model_load", "message": "model load failed"}
+        add_warn = lambda e: e["corners"][0]["diagnostics"].append(warn)
+        add_err = lambda e: e["corners"][0]["diagnostics"].append(err)
+        for tag in ("a_mc_ss_1GHz", A_CTL, A_REP):
+            with self.subTest(kind="warning", tag=tag):
+                rc, record = self._grade(**{tag: add_warn})
+                self.assertEqual(rc, 0)
+                self.assertEqual(_verdicts(record), PASS)
+                self.assertEqual(_errors(record), [])
+                self.assertIn("## Simulator notices", record)
+                self.assertIn("Warning: Dynamic gmin stepping failed", record)
+            with self.subTest(kind="error", tag=tag):
+                rc, record = self._grade(**{tag: add_err})
+                self.assertEqual(rc, 1)
+                self.assertTrue(any("model load failed" in line for line in _errors(record)), _errors(record))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -208,13 +208,19 @@ def control_line(g):
     return f"FAILS FOR THE STATED REASON -- {face} ({STATED_REASON[face]})"
 
 
-def render(results):
+def render(results, faults=None, notices=None):
+    faults = faults or {}
+    notices = notices or {}
     out = ["# PFD fit-gate record (decision 0006)", "",
            "Simulated, never measured. Criteria C1-C3 are in `sim/pfd-fit/grade.py`.", ""]
     for tag, (env, per) in results.items():
         out += [f"## {tag}", "",
                 *evidence.environment_lines({tag: env.get("environment") or {}}),
                 f"- envelope status: {env.get('status')}", ""]
+        if notices.get(tag):
+            out += ["Simulator notices:", *[f"- {n}" for n in notices[tag]], ""]
+        if faults.get(tag):
+            out += ["Simulator faults:", *[f"- {f}" for f in faults[tag]], ""]
         for cid, g in per.items():
             if "error" in g:
                 out.append(f"- `{cid}`: NOT GRADED ({g['error']})")
@@ -243,14 +249,16 @@ def main(argv=None):
     ap.add_argument("envelopes", nargs="+")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    results = {}
+    results, tag_faults, tag_notices = {}, {}, {}
     for path in a.envelopes:
         tag = evidence.tag_of(path)
         try:
             env = evidence.load(path)
             period = 1.0 / tag_freq(tag)
             if "error" in env:
-                raise ValueError(env["error"].get("message"))
+                raise ValueError(evidence.basic_problems(tag, env)[0])
+            faults = evidence.basic_problems(tag, env, result_status=("fail",))
+            notices = evidence.diagnostic_notices(tag, env)
             per = {c["corner_id"]: grade_corner(c, period) for c in env["corners"]}
             if tag.startswith("ctl_"):
                 for c in env["corners"]:
@@ -260,7 +268,9 @@ def main(argv=None):
             print(f"grade: cannot read {path}: {e}", file=sys.stderr)
             return 2
         results[tag] = (env, per)
-    text = render(results)
+        tag_faults[tag] = faults
+        tag_notices[tag] = notices
+    text = render(results, tag_faults, tag_notices)
     with open(a.out, "w") as fh:
         fh.write(text)
     # the control must FAIL for the stated reason; only the pfd_* lane grades decide C1-C3
@@ -272,7 +282,10 @@ def main(argv=None):
         defects.append("no control (ctl_*) envelope among the inputs")
     for d in defects:
         print(f"grade: BENCH DEFECT -- {d}", file=sys.stderr)
-    return 1 if bad or defects else 0
+    all_faults = [f for fs in tag_faults.values() for f in fs]
+    for f in all_faults:
+        print(f"grade: SIMULATOR FAULT -- {f}", file=sys.stderr)
+    return 1 if bad or defects or all_faults else 0
 
 
 if __name__ == "__main__":

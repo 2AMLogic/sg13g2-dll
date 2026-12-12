@@ -297,6 +297,38 @@ class ControlGate(unittest.TestCase):
                 self.assertEqual(rc, 2)
                 self.assertIn(f"grade: cannot read {path}:", err.getvalue())
 
+    def test_warning_diagnostics_are_recorded_on_both_dut_and_control(self):
+        warn = {"severity": "warning", "code": "nonconvergence", "message": "Warning: Dynamic gmin stepping failed"}
+        dut = dict(synth(), diagnostics=[warn])
+        ctl = dict(synth_control(), diagnostics=[warn])
+        rc, text, err = self.run_main([self.write("pfd_1g", dut), self.write("ctl_1g", ctl)])
+        self.assertEqual((rc, err), (0, ""))
+        self.assertIn("pfd_1g c: [nonconvergence] Warning: Dynamic gmin stepping failed", text)
+        self.assertIn("ctl_1g c: [nonconvergence] Warning: Dynamic gmin stepping failed", text)
+        self.assertIn("FAILS FOR THE STATED REASON", text)
+
+    def test_error_diagnostic_fails_on_either_dut_or_control(self):
+        err_diag = {"severity": "error", "code": "model_load", "message": "model load failed"}
+        for bad_arm in ("pfd_1g", "ctl_1g"):
+            with self.subTest(arm=bad_arm):
+                dut = dict(synth(), diagnostics=[err_diag] if bad_arm == "pfd_1g" else [])
+                ctl = dict(synth_control(), diagnostics=[err_diag] if bad_arm == "ctl_1g" else [])
+                rc, text, err = self.run_main([self.write("pfd_1g", dut), self.write("ctl_1g", ctl)])
+                self.assertEqual(rc, 1)
+                self.assertIn("model load failed", text)
+                self.assertIn("model load failed", err)
+
+    def test_envelope_level_error_exits_2(self):
+        ctl = self.write("ctl_1g", synth_control(), LOCAL)
+        bad = os.path.join(self.tmp.name, "pfd_1g.envelope.json")
+        with open(bad, "w") as fh:
+            json.dump({"error": {"code": "batch_no_capacity", "message": "no capacity"}}, fh)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rc = grade.main([bad, ctl, "--out", os.path.join(self.tmp.name, "fit-gate.md")])
+        self.assertEqual(rc, 2)
+        self.assertIn(f"grade: cannot read {bad}:", err.getvalue())
+
 
 class RetainedRun(unittest.TestCase):
     """The committed evidence of issue #201: gate run 20261123T013250Z, batch fleet."""

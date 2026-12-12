@@ -45,6 +45,14 @@ SPOTS_EXPECTED = {"s_10M": 5.7825e-7, "s_1G": 7.8104e-8, "s_100G": 8.3017e-10}
 EDGE_COUNT = 45
 EDGE_PERIOD = 2e-9
 EDGE_T0 = 0.2e-9
+DERIVE_TAGS = ("vth", "noise", "sr", "control")
+CAL_TAGS = ("sigma-probe", "sigma-refine1", "sigma-refine2")
+MEAS_TAGS = (
+    DERIVE_TAGS
+    + CAL_TAGS
+    + tuple(f"sigma-s{i}" for i in range(1, N_SEEDS + 1))
+    + tuple(f"edge-s{i}" for i in range(1, N_SEEDS + 1))
+)
 
 
 def envelope(out, tag):
@@ -56,7 +64,62 @@ def measurements(env):
 
 
 def diagnostics(env):
-    return env["corners"][0].get("diagnostics", []) or []
+    return [d for c in env.get("corners", []) for d in (c.get("diagnostics") or [])]
+
+
+def load_and_screen(out, tag):
+    try:
+        env = envelope(out, tag)
+    except (OSError, ValueError) as exc:
+        return None, [f"{tag}: unreadable envelope: {exc}"], []
+    problems = evidence.basic_problems(tag, env)
+    notices = evidence.diagnostic_notices(tag, env)
+    if "error" not in env and not env.get("corners"):
+        problems.append(f"{tag}: corners array holds no sample")
+    return env, problems, notices
+
+
+def _is_expected_abort_diag(diag):
+    code = diag.get("code")
+    if code in ("timestep_too_small", "analysis_aborted"):
+        return True
+    return code == "measurement" and "t65_2" in str(diag.get("message"))
+
+
+def screen_abort(out):
+    try:
+        env = envelope(out, "abort")
+    except (OSError, ValueError) as exc:
+        return None, [f"abort: unreadable envelope: {exc}"], []
+    if "error" in env:
+        return env, evidence.basic_problems("abort", env), []
+    notices = evidence.diagnostic_notices("abort", env)
+    has_tts = any(d.get("code") == "timestep_too_small" for d in diagnostics(env))
+    if not has_tts:
+        return env, evidence.basic_problems("abort", env), notices
+    filtered = dict(env)
+    filtered["corners"] = [
+        {
+            **c,
+            "diagnostics": [
+                d for d in (c.get("diagnostics") or [])
+                if not _is_expected_abort_diag(d)
+            ],
+        }
+        for c in env.get("corners", [])
+    ]
+    return env, evidence.basic_problems("abort", filtered, result_status=("error",)), notices
+
+
+def _require_clean(out, tags):
+    faults = []
+    for tag in tags:
+        _, bad, _ = load_and_screen(out, tag)
+        faults.extend(bad)
+    if faults:
+        for line in faults:
+            print(f"summarize: envelope fault: {line}", file=sys.stderr)
+        sys.exit(1)
 
 
 def noise_sigma(meas):
@@ -128,6 +191,7 @@ def fmt(x):
 
 
 def derive(out):
+    _require_clean(out, DERIVE_TAGS)
     _, _, drift = derive_all(out)
     if drift:
         for line in drift:
@@ -166,55 +230,104 @@ def refinement_mean(out):
 
 
 def calibrate(out, tag, ia_current):
+    _require_clean(out, ("noise", tag))
     sv = measurements(envelope(out, "noise"))["sv_band"]
     print(scaled_amplitude(ia_current, sv, probe_sigma(out, tag)))
 
 
 def calibrate2(out, ia_1):
+    _require_clean(out, ("noise", "sigma-refine1", "sigma-refine2"))
     sv = measurements(envelope(out, "noise"))["sv_band"]
     print(scaled_amplitude(ia_1, sv, refinement_mean(out)))
 
 
+def _write_fault_record(out, problems, notices):
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    lines = [
+        "# noise-method record",
+        "",
+        "SIMULATED results, never measured. Validates spec/decisions/0014 on the known case",
+        "(one minimum sg13_lv inverter, mos_tt/1.20 V/27 C). No DLL jitter figure is produced",
+        "here (0014; row 6 stays blocked).",
+        "",
+        "- Verdict: **FAIL**",
+        f"- Stamp: {out.name} (UTC {now})",
+    ]
+    if notices:
+        lines += ["", "## Simulator notices", ""] + [f"- {n}" for n in notices]
+    lines += ["", "## Verdict", ""] + [f"- FAIL: {p}" for p in problems] + [
+        "",
+        "The bench FAILED; see the criteria above and 0014.",
+    ]
+    record = out / "record.md"
+    record.write_text("\n".join(lines) + "\n")
+    for p in problems:
+        print(f"summarize: FAIL: {p}", file=sys.stderr)
+    sys.exit(1)
+
+
 def summarize(out):
     out = pathlib.Path(out)
-    derived, ctl_sigma, problems = derive_all(out)
-    sv = derived["sv_band"]
-    sr = measurements(envelope(out, "sr"))
-    sr2 = derived["sr"]
-    sigma_t_expected = sv / sr2
-    sr3 = 0.1 / (sr["t55_3"] - sr["t65_3"])
-
-    sigma_probe = probe_sigma(out, "sigma-probe")
-    ia_1 = scaled_amplitude(IA_PROBE, sv, sigma_probe)
-    sigma_cal = refinement_mean(out)
-    ia_cal = scaled_amplitude(ia_1, sv, sigma_cal)
-    sr605 = 0.01 / (sr["t595_2"] - sr["t605_2"])
-
-    sigmas = sigma_runs(out)
-    sigma_mean = sum(sigma for _, _, sigma in sigmas) / len(sigmas)
-    if abs(sigma_mean - EXPECTED["sv_band"]) > SIGMA_TOL * EXPECTED["sv_band"]:
-        problems.append(
-            f"sigma mean {fmt(sigma_mean)} outside {SIGMA_TOL_NOTE} of {fmt(EXPECTED['sv_band'])}"
-        )
-    pairs = {(vmavg, sigma) for _, vmavg, sigma in sigmas}
-    if len(pairs) != len(sigmas):
-        problems.append("two seeded sigma runs returned identical (vmavg, vmrms): a shared noise stream")
-
-    edges = edge_runs(out)
-    pooled_n = len(edges) * EDGE_COUNT
-    pooled_rms = math.sqrt(sum(rms ** 2 for _, _, rms in edges) / len(edges))
-    if not (abs(pooled_rms - sigma_t_expected) <= SIGMA_T_PCT_TOL * sigma_t_expected):
-        problems.append(
-            f"pooled sigma_t {fmt(pooled_rms)} s outside {SIGMA_T_PCT_TOL_NOTE} of {fmt(sigma_t_expected)} s"
-        )
-    edge_fprints = {(round(mean, 15), round(rms, 15)) for _, mean, rms in edges}
-    if len(edge_fprints) != len(edges):
-        problems.append("two seeded edge runs returned identical statistics: a shared noise stream")
-
-    abort_env = envelope(out, "abort")
-    abort_diags = [d for d in diagnostics(abort_env) if d.get("code") == "timestep_too_small"]
+    screen_problems, notices = [], []
+    usable = True
+    for tag in MEAS_TAGS:
+        env, bad, notes = load_and_screen(out, tag)
+        screen_problems.extend(bad)
+        notices.extend(notes)
+        if env is None or "error" in env or not env.get("corners"):
+            usable = False
+    abort_env, abort_bad, abort_notes = screen_abort(out)
+    screen_problems.extend(abort_bad)
+    notices.extend(abort_notes)
+    abort_diags = (
+        [d for d in diagnostics(abort_env) if d.get("code") == "timestep_too_small"]
+        if abort_env is not None and "error" not in abort_env and abort_env.get("corners")
+        else []
+    )
     if not abort_diags:
-        problems.append("abort probe did not produce timestep_too_small; the 0014 series-source limitation is void")
+        screen_problems.append(
+            "abort probe did not produce timestep_too_small; the 0014 series-source limitation is void"
+        )
+    if not usable:
+        _write_fault_record(out, screen_problems, notices)
+
+    try:
+        derived, ctl_sigma, derive_problems = derive_all(out)
+        problems = list(screen_problems) + derive_problems
+        sv = derived["sv_band"]
+        sr = measurements(envelope(out, "sr"))
+        sr2 = derived["sr"]
+        sigma_t_expected = sv / sr2
+        sr3 = 0.1 / (sr["t55_3"] - sr["t65_3"])
+
+        sigma_probe = probe_sigma(out, "sigma-probe")
+        ia_1 = scaled_amplitude(IA_PROBE, sv, sigma_probe)
+        sigma_cal = refinement_mean(out)
+        ia_cal = scaled_amplitude(ia_1, sv, sigma_cal)
+        sr605 = 0.01 / (sr["t595_2"] - sr["t605_2"])
+
+        sigmas = sigma_runs(out)
+        sigma_mean = sum(sigma for _, _, sigma in sigmas) / len(sigmas)
+        if abs(sigma_mean - EXPECTED["sv_band"]) > SIGMA_TOL * EXPECTED["sv_band"]:
+            problems.append(
+                f"sigma mean {fmt(sigma_mean)} outside {SIGMA_TOL_NOTE} of {fmt(EXPECTED['sv_band'])}"
+            )
+        pairs = {(vmavg, sigma) for _, vmavg, sigma in sigmas}
+        if len(pairs) != len(sigmas):
+            problems.append("two seeded sigma runs returned identical (vmavg, vmrms): a shared noise stream")
+
+        edges = edge_runs(out)
+        pooled_n = len(edges) * EDGE_COUNT
+        pooled_rms = math.sqrt(sum(rms ** 2 for _, _, rms in edges) / len(edges))
+        if not (abs(pooled_rms - sigma_t_expected) <= SIGMA_T_PCT_TOL * sigma_t_expected):
+            problems.append(
+                f"pooled sigma_t {fmt(pooled_rms)} s outside {SIGMA_T_PCT_TOL_NOTE} of {fmt(sigma_t_expected)} s"
+            )
+        edge_fprints = {(round(mean, 15), round(rms, 15)) for _, mean, rms in edges}
+        if len(edge_fprints) != len(edges):
+            problems.append("two seeded edge runs returned identical statistics: a shared noise stream")
+    except (KeyError, TypeError, ZeroDivisionError) as exc:
+        _write_fault_record(out, screen_problems + [f"incomplete measurement inputs: {exc}"], notices)
 
     s1 = envelope(out, "sigma-s1")
     prov = s1.get("provenance", {})
@@ -386,6 +499,8 @@ def summarize(out):
             "- NO timestep_too_small diagnostic: the abort 0014 documents did not reproduce.",
             "  The series-source limitation is void and 0014 re-opens.",
         ]
+    if notices:
+        lines += ["", "## Simulator notices", ""] + [f"- {n}" for n in notices]
     lines += ["", "## Verdict", ""]
     if problems:
         for p in problems:
