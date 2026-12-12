@@ -32,6 +32,7 @@ T = 1.0e-9
 PULSE_S = 200e-12
 NEEDED = ["i_up", "i_dn", "i_leak", "i_both", "i_vdd_idle", "q_up", "q_dn", "vd_mid", "vd_lo", "vd_hi"]
 CORNERS = ("ss", "tt", "ff")
+DELAY_CROSSINGS = {f"d{k}" for k in range(1, 9)}
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -42,35 +43,63 @@ def cite(path):
 
 
 def kdl_from_envelopes(run_dir):
-    """({'ss'|'tt'|'ff': K_dl in s/V}, [problem, ...]) for a delay-sanity run.
+    """Return K_dl by corner (s/V), problems and notices for a delay-sanity run.
 
     Reads run_dir/1GHz_<corner>.envelope.json: the Vc of each corner unit
     (supply_v.VC) against its d8 measurement, the same two numbers
     sim/delay-sanity/summarize.py renders into its record.md -- at full
     precision, rather than re-parsing that table's rounded picoseconds.
     """
-    out, bad = {}, []
+    out, bad, notices = {}, [], []
     for corner in CORNERS:
         p = os.path.join(run_dir, f"1GHz_{corner}.envelope.json")
+        name = f"delay-sanity input {cite(p)}"
         try:
             env = evidence.load(p)
         except (OSError, ValueError) as exc:
-            bad.append(f"delay-sanity input {cite(p)} unreadable: {exc}")
+            bad.append(f"{name} unreadable: {exc}")
             continue
+        if "error" in env:
+            bad.extend(evidence.basic_problems(name, env))
+            continue
+        notices.extend(evidence.diagnostic_notices(name, env))
         pts = []
+        screened = []
+        expected_error = False
         for cr in env.get("corners", []):
             vc = (cr.get("supply_v") or {}).get("VC")
-            d8 = evidence.mvals(cr).get("d8")
+            values = evidence.mvals(cr)
+            d8 = values.get("d8")
             if vc is not None and d8 is not None:
                 pts.append((vc, d8))
+            # The delay sweep can run out of time for a crossing at low Vc.
+            # Only those missing cards are expected, and only outside K4's usable points.
+            kept = []
+            missing_crossing = False
+            for diag in cr.get("diagnostics", []):
+                card = evidence.measurement_diagnostic_name(diag)
+                if (d8 is None and card in DELAY_CROSSINGS and values.get(card) is None
+                        and diag.get("severity") not in evidence.NOTICE_SEVERITY):
+                    missing_crossing = True
+                else:
+                    kept.append(diag)
+            if cr.get("status") == "error":
+                if missing_crossing:
+                    expected_error = True
+                else:
+                    bad.append(f"{name} {cr.get('corner_id', '?')}: status=error")
+            screened.append({**cr, "diagnostics": kept})
+        result_status = ("fail", "error") if expected_error else ("fail",)
+        bad.extend(evidence.basic_problems(name, {**env, "corners": screened},
+                                           result_status=result_status))
         pts.sort()
         if len(pts) < 2:
-            bad.append(f"delay-sanity input {cite(p)}: {len(pts)} Vc point(s) with a d8 value, need 2 for a secant")
+            bad.append(f"{name}: {len(pts)} Vc point(s) with a d8 value, need 2 for a secant")
             continue
         secants = [(abs((d0 + d1) / 2 - T), abs(d1 - d0) / (v1 - v0))
                    for (v0, d0), (v1, d1) in zip(pts, pts[1:])]
         out[corner] = min(secants, key=lambda s: s[0])[1]
-    return out, bad
+    return out, bad, notices
 
 
 def main(argv):
@@ -83,20 +112,20 @@ def main(argv):
              "Charge pump (`design/cp.sch`) with `cp_bias`, VOUT held by an ideal source at 0.6 V, "
              f"{evidence.corners_of(env)}, one `klt sim` request.",
              "Simulated, never measured. Criteria K1-K6 are in `sim/cp-currents/summarize.py`.", ""]
-    kdl, errs = kdl_from_envelopes(delay_run)
+    kdl, errs, notices = kdl_from_envelopes(delay_run)
     if env is None:
         errs.append(f"no envelope written (klt exit {klt_rc}); see cp.stderr")
     else:
-        if env.get("error"):
-            errs.append(str(env["error"].get("message", env["error"])))
-        for c in env.get("corners", []):
-            errs += [d.get("message", "") for d in c.get("diagnostics", []) if d.get("severity") == "error"]
+        errs += evidence.basic_problems("cp", env, result_status=("fail",))
+        notices += evidence.diagnostic_notices("cp", env)
     corners = env.get("corners", []) if env else []
     vals = []
     for c in corners:
         v = evidence.mvals(c)
         vals.append((c, v))
     if errs or not vals or any(any(v.get(n) is None for n in NEEDED) for _, v in vals):
+        if notices:
+            lines += ["## Simulator notices", ""] + [f"- {n}" for n in notices] + [""]
         lines += ["RESULT: NOT-RUN or incomplete (K6)", "", "Errors (verbatim):", ""]
         lines += ["    " + e for e in (errs or ["(a measurement has no value)"])]
         open(os.path.join(out, "record.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
@@ -138,6 +167,8 @@ def main(argv):
               "neither was graded. K1-K5 do not depend on them.", ""]
     lines += ["K_dl is a secant between the two 1 GHz Vc points of the delay-sanity envelopes whose mid "
               "delay is nearest T; the ss line does not reach T at 1 GHz (decision 0010), so its K_dl is at the fastest-reachable end.", ""]
+    if notices:
+        lines += ["## Simulator notices", ""] + [f"- {n}" for n in notices] + [""]
     lines += ["RESULT: " + ("PASS" if not fails else "FAIL")] + [f"- {f}" for f in fails]
     open(os.path.join(out, "record.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print("\n".join(lines))

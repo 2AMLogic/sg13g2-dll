@@ -15,7 +15,7 @@ loop; that attribution is an order of precedence on the same measurements, not
 a second simulation.
 
 Exit 0 every gate passed at every corner, 6 a gate failed, 1 a harness fault
-(no envelope, an errored corner, a diagnostic), which record.md names.
+(no envelope, an errored corner, an error-severity diagnostic), which record.md names.
 """
 
 import hashlib
@@ -155,21 +155,11 @@ def grade(m):
 
 
 def _diagnostics(env):
-    """(harness faults, notices) of an envelope: its error and its error-severity
-    diagnostics fault the run; a warning or info, such as ngspice recovering the
-    operating point by source stepping, is quoted in the record and graded."""
-    if "error" in env:
-        return [f"dll: {env['error'].get('code')}: {env['error'].get('message')}"], []
-    if not env.get("corners"):
-        return ["dll: no corners in the simulation envelope"], []
-    faults, notices = [], []
-    for corner in env["corners"]:
-        for d in corner.get("diagnostics", []):
-            text = f"{corner.get('corner_id')}: [{d.get('code')}] {d.get('message')}"
-            if d.get("recovered_via"):
-                text += f" (recovered via {d['recovered_via']})"
-            (faults if d.get("severity") == "error" else notices).append(text)
-    return faults, notices
+    """(harness faults, notices) of an envelope via `evidence.basic_problems`."""
+    faults = evidence.basic_problems("dll", env, result_status=("fail",))
+    if "error" not in env and not env.get("corners"):
+        faults.append("dll: no corners in the simulation envelope")
+    return faults, evidence.diagnostic_notices("dll", env)
 
 
 def _identity(path):
@@ -193,12 +183,13 @@ def build_record(out, klt_rc):
     faults, notices = _diagnostics(env) if env is not None else ([], [])
     if env is None:
         faults = [f"no envelope written (klt exit {klt_rc}); see dll.stderr"]
+    if not faults:
+        lines += evidence.provenance_lines(os.path.dirname(SIM), [(env_path, env)])
+    if notices:
+        lines += ["", "Simulator notices the envelope recorded:", ""]
+        lines += [f"    - {n}" for n in notices] + [""]
     if faults:
         return lines + ["RESULT: NOT-RUN", "", "Harness fault (verbatim):", ""] + ["    " + p for p in faults], 1
-    lines += evidence.provenance_lines(os.path.dirname(SIM), [(env_path, env)])
-    if notices:
-        lines += ["", "Simulator notices the envelope recorded (no error: the gates below were still graded):", ""]
-        lines += [f"    - {n}" for n in notices] + [""]
     netlist = os.path.join(SIM, "..", "design", "netlist", "dll_top.spice")
     lines += [f"- DUT netlist `design/netlist/dll_top.spice`: `{_identity(netlist)}`",
               f"- deck `decks/dll_1GHz.spice`: `{_identity(os.path.join(out, 'decks', 'dll_1GHz.spice'))}`", ""]

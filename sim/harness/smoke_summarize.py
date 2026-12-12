@@ -61,14 +61,12 @@ def build_record(out, klt_rc, bench, prefix):
         env = None
     lines = [f"# {bench} record", ""] + run_conditions(env) + [
         "Simulated, never measured. Limits are smoke gates, not spec numbers.", ""]
-    errs = []
+    errs, notices = [], []
     if env is None:
         errs.append(f"no envelope written (klt exit {klt_rc}); see {prefix}.stderr")
     else:
-        if env.get("error"):
-            errs.append(str(env["error"].get("message", env["error"])))
-        for c in env.get("corners", []):
-            errs += [d.get("message", "") for d in c.get("diagnostics", []) if d.get("severity") == "error"]
+        errs += evidence.basic_problems(prefix, env, result_status=("fail",))
+        notices += evidence.diagnostic_notices(prefix, env)
     meas = []
     if env:
         for c in env.get("corners", []):
@@ -78,8 +76,12 @@ def build_record(out, klt_rc, bench, prefix):
         for m in meas:
             lines.append(f"| {m['name']} | {m['value']:.4g} | {m.get('unit') or '?'} | {m.get('status')} |")
         ok = all(m.get("status") == "pass" for m in meas)
+        if notices:
+            lines += ["", "## Simulator notices", ""] + [f"- {n}" for n in notices]
         lines += ["", "RESULT: " + ("PASS" if ok else "FAIL")]
     else:
+        if notices:
+            lines += ["## Simulator notices", ""] + [f"- {n}" for n in notices] + [""]
         lines += ["RESULT: NOT-RUN", "", "Backend/engine error (verbatim):", ""]
         lines += ["    " + e for e in (errs or ["(no message)"])]
     return lines, ok

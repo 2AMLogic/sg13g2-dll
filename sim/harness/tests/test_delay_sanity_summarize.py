@@ -68,6 +68,45 @@ class DelaySanityCornerHeadings(unittest.TestCase):
         self.assertEqual(text, "mos_tt/1.2 V/27 C, mos_ss/1.08 V/125 C, mos_ff/1.32 V/-40 C")
         self.assertNotIn("..", text)
 
+    def test_warning_diagnostic_is_recorded_as_notice_not_fault(self):
+        warn = {"severity": "warning", "code": "nonconvergence", "message": "Warning: Dynamic gmin stepping failed"}
+        for fname, period in (("500MHz", 2.0e-9), ("1GHz", 1.0e-9)):
+            for c in ("ss", "tt", "ff"):
+                p = os.path.join(self.tmp, f"{fname}_{c}.envelope.json")
+                env = {
+                    "status": "pass",
+                    "corner_count": 2,
+                    "passed": 2,
+                    "environment": {"backend": {"resolved": "local"}},
+                    "corners": [
+                        {
+                            "corner_id": f"{c}_lo",
+                            "process": f"mos_{c}",
+                            "supply_v": {"Vdd": 1.2, "VC": 0.4},
+                            "temperature_c": 27,
+                            "diagnostics": [warn] if fname == "1GHz" and c == "tt" else [],
+                            "measurements": [{"name": f"d{k}", "value": k * (period / 8) * 1.2} for k in range(1, 9)],
+                        },
+                        {
+                            "corner_id": f"{c}_hi",
+                            "process": f"mos_{c}",
+                            "supply_v": {"Vdd": 1.2, "VC": 0.9},
+                            "temperature_c": 27,
+                            "diagnostics": [],
+                            "measurements": [{"name": f"d{k}", "value": k * (period / 8) * 0.8} for k in range(1, 9)],
+                        },
+                    ],
+                }
+                with open(p, "w", encoding="utf-8") as fh:
+                    json.dump(env, fh)
+        proc = subprocess.run([sys.executable, "-I", SUMMARIZE, self.tmp], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        with open(os.path.join(self.tmp, "record.md"), encoding="utf-8") as fh:
+            rec = fh.read()
+        self.assertIn("## Simulator notices", rec)
+        self.assertIn("1GHz/tt tt_lo: [nonconvergence] Warning: Dynamic gmin stepping failed", rec)
+        self.assertTrue(rec.rstrip().endswith("PASS"))
+
 
 if __name__ == "__main__":
     unittest.main()

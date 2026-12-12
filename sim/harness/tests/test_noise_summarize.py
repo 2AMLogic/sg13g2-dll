@@ -48,6 +48,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(os.path.dirname(HERE))
@@ -296,6 +297,287 @@ class CliGuard(unittest.TestCase):
         self.assertEqual(proc.returncode, 2, proc.stderr)
         self.assertIn("calibrate OUT TAG IA", proc.stderr)
         self.assertIn("calibrate2 OUT IA_1", proc.stderr)
+
+
+class EnvelopeScreening(unittest.TestCase):
+    WARN = {
+        "severity": "warning",
+        "code": "nonconvergence",
+        "message": "Warning: Dynamic gmin stepping failed",
+    }
+    ERR = {
+        "severity": "error",
+        "code": "model_load",
+        "message": "model load failed",
+    }
+
+    def _edit(self, scratch, tag, fn):
+        path = os.path.join(scratch, f"{tag}.envelope.json")
+        with open(path, encoding="utf-8") as fh:
+            env = json.load(fh)
+        fn(env)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(env, fh)
+
+    def test_warning_on_measurement_input_is_recorded_without_new_failure(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        self._edit(scratch, "sigma-s1", lambda e: e["corners"][0]["diagnostics"].append(self.WARN))
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        lines = record_lines(scratch)
+        self.assertIn("## Simulator notices", lines)
+        self.assertTrue(any("sigma-s1" in l and "Dynamic gmin stepping failed" in l for l in lines))
+        self.assertEqual(len([l for l in lines if l.startswith("- FAIL: ")]), 1)
+
+    def test_warning_on_abort_probe_is_recorded_without_failing_probe(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        self._edit(scratch, "abort", lambda e: e["corners"][0]["diagnostics"].append(self.WARN))
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        lines = record_lines(scratch)
+        self.assertIn("## Simulator notices", lines)
+        self.assertTrue(any("abort" in l and "Dynamic gmin stepping failed" in l for l in lines))
+        self.assertEqual(len([l for l in lines if l.startswith("- FAIL: ")]), 1)
+
+    def test_error_diagnostic_on_measurement_input_fails_summarize(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        self._edit(scratch, "sigma-s1", lambda e: e["corners"][0]["diagnostics"].append(self.ERR))
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        lines = record_lines(scratch)
+        fails = [l for l in lines if l.startswith("- FAIL: ")]
+        self.assertTrue(any("sigma-s1" in l and "model load failed" in l for l in fails), fails)
+
+    def test_envelope_level_error_on_measurement_input_fails_cleanly(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+
+        def to_error(env):
+            env.clear()
+            env["error"] = {"code": "batch_no_capacity", "message": "no capacity"}
+
+        self._edit(scratch, "sigma-s1", to_error)
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        self.assertNotIn("Traceback", proc.stderr)
+        lines = record_lines(scratch)
+        self.assertTrue(any("batch_no_capacity" in l for l in lines), lines)
+
+    def test_faulted_calibration_inputs_write_a_record_before_reduction(self):
+        def fault(env):
+            corner = env["corners"][0]
+            corner["diagnostics"].extend((self.ERR, self.WARN))
+            vmrms = next(m for m in corner["measurements"] if m["name"] == "vmrms")
+            vmrms.update(value=None, status="error")
+
+        for tag in ("sigma-probe", "sigma-refine2"):
+            with self.subTest(tag=tag):
+                root, scratch = scratch_copy()
+                self.addCleanup(shutil.rmtree, root, True)
+                os.unlink(os.path.join(scratch, "record.md"))
+                self._edit(scratch, tag, fault)
+                proc = run_summarize("summarize", scratch)
+                self.assertEqual(proc.returncode, 1)
+                lines = record_lines(scratch)
+                self.assertTrue(any(tag in line and self.ERR["message"] in line for line in lines))
+                self.assertTrue(any(tag in line and self.WARN["message"] in line for line in lines))
+
+    def test_unrelated_error_on_abort_probe_still_fails(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        self._edit(scratch, "abort", lambda e: e["corners"][0]["diagnostics"].append(self.ERR))
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        lines = record_lines(scratch)
+        fails = [l for l in lines if l.startswith("- FAIL: ")]
+        self.assertTrue(any("abort" in l and "model load failed" in l for l in fails), fails)
+
+    def test_abort_probe_rejects_a_measurement_with_a_similar_name(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        diag = {"severity": "error", "code": "measurement", "message": "measurement 't65_20' produced no value"}
+        self._edit(scratch, "abort", lambda e: e["corners"][0]["diagnostics"].append(diag))
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        self.assertTrue(any(line.startswith("- FAIL: abort") and diag["message"] in line
+                            for line in record_lines(scratch)))
+
+    def test_abort_probe_without_timestep_too_small_fails(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+
+        def clear_abort(env):
+            env["status"] = "pass"
+            env["passed"] = 1
+            env["errored"] = 0
+            env["corners"][0]["status"] = "pass"
+            env["corners"][0]["diagnostics"] = []
+
+        self._edit(scratch, "abort", clear_abort)
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        lines = record_lines(scratch)
+        self.assertTrue(any("abort probe did not produce timestep_too_small" in l for l in lines))
+
+    def test_recovered_timestep_warning_cannot_certify_an_abort(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+
+        def recover(env):
+            env.update(status="pass", passed=1, errored=0)
+            corner = env["corners"][0]
+            corner.update(status="pass", diagnostics=[
+                {"code": "timestep_too_small", "severity": "warning", "message": "retried timestep"}
+            ])
+            corner["measurements"][0].update(status="pass", value=2e-9)
+
+        self._edit(scratch, "abort", recover)
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        record = "\n".join(record_lines(scratch))
+        self.assertIn("abort probe did not produce timestep_too_small", record)
+        self.assertIn("[timestep_too_small] retried timestep", record)
+        self.assertNotIn("aborts the transient at the first input edge", record)
+
+        # Even an errored run cannot use a warning to excuse an unrelated abort.
+        def other_failure(env):
+            env.update(status="error", passed=0, errored=1)
+            corner = env["corners"][0]
+            corner["status"] = "error"
+            corner["diagnostics"].append(
+                {"code": "analysis_aborted", "severity": "error", "message": "transient interrupted"}
+            )
+
+        self._edit(scratch, "abort", other_failure)
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        record = "\n".join(record_lines(scratch))
+        self.assertIn("abort probe did not produce timestep_too_small", record)
+        self.assertIn("[analysis_aborted] transient interrupted", record)
+        self.assertIn("[timestep_too_small] retried timestep", record)
+
+    def test_calibration_reduction_failure_keeps_notices(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        self._edit(scratch, "noise", lambda e: e["corners"][0]["diagnostics"].append(self.WARN))
+
+        def null_rms(env):
+            rms = next(m for m in env["corners"][0]["measurements"] if m["name"] == "vmrms")
+            rms["value"] = None
+
+        for stage, tag, args in (("calibrate", "sigma-probe", ("sigma-probe", "1e-9")),
+                                 ("calibrate2", "sigma-refine2", ("1e-9",))):
+            with self.subTest(stage=stage):
+                Path(scratch, "record.md").unlink(missing_ok=True)
+                self._edit(scratch, tag, null_rms)
+                proc = run_summarize(stage, scratch, *args)
+                self.assertEqual(proc.returncode, 1)
+                record = "\n".join(record_lines(scratch))
+                self.assertIn(f"{tag} measured no noise", record)
+                self.assertIn(self.WARN["message"], record)
+
+    def test_derive_and_calibrate_allow_warnings_and_reject_errors(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        self._edit(scratch, "noise", lambda e: e["corners"][0]["diagnostics"].append(self.WARN))
+        self.assertEqual(run_summarize("derive", scratch).returncode, 0)
+        cal = run_summarize("calibrate", scratch, "sigma-probe", "1e-9")
+        self.assertEqual(cal.returncode, 0, cal.stderr)
+        cal2 = run_summarize("calibrate2", scratch, cal.stdout.strip())
+        self.assertEqual(cal2.returncode, 0, cal2.stderr)
+
+        self._edit(scratch, "noise", lambda e: e["corners"][0]["diagnostics"].append(self.ERR))
+        for args in (("derive", scratch), ("calibrate", scratch, "sigma-probe", "1e-9"),
+                     ("calibrate2", scratch, cal.stdout.strip())):
+            with self.subTest(stage=args[0]):
+                Path(scratch, "record.md").unlink(missing_ok=True)
+                proc = run_summarize(*args)
+                self.assertEqual(proc.returncode, 1)
+                self.assertEqual(proc.stdout, "")
+                lines = record_lines(scratch)
+                self.assertTrue(any(line.startswith("- FAIL: noise ") and self.ERR["message"] in line for line in lines))
+                self.assertTrue(any(line.startswith("- noise ") and self.WARN["message"] in line for line in lines))
+
+    def test_failed_calibration_keeps_notices_from_earlier_stages(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        Path(scratch, "record.md").unlink()
+        for tag in ("vth", "abort"):
+            warning = {**self.WARN, "message": f"{tag} gmin warning"}
+            self._edit(scratch, tag, lambda env, warning=warning: env["corners"][0]["diagnostics"].append(warning))
+        self._edit(scratch, "sigma-probe", lambda env: env["corners"][0]["diagnostics"].append(self.ERR))
+        self.assertEqual(run_summarize("derive", scratch).returncode, 0)
+
+        proc = run_summarize("calibrate", scratch, "sigma-probe", "1e-9")
+        self.assertEqual(proc.returncode, 1, proc.stderr)
+        lines = record_lines(scratch)
+        self.assertTrue(any(line.startswith("- FAIL: sigma-probe ") and self.ERR["message"] in line for line in lines))
+        for tag in ("vth", "abort"):
+            self.assertTrue(any(line.startswith(f"- {tag} ") and f"{tag} gmin warning" in line for line in lines))
+        self.assertFalse(any(line.startswith("- FAIL: abort ") for line in lines))
+
+    def test_runner_records_available_diagnostics_and_preserves_submit_exit(self):
+        root, fixtures = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        source = Path(NOISE_METHOD)
+        bench = Path(root) / "sim" / source.name
+        bench.mkdir(parents=True)
+        for name in ("run.sh", "summarize.py", "requests", "decks"):
+            (bench / name).symlink_to(source / name)
+        harness = bench.parent / "harness"
+        harness.mkdir()
+        (harness / "evidence.py").symlink_to(Path(SIM) / "harness" / "evidence.py")
+        (harness / "preflight.sh").write_text("""\
+sim_preflight() { :; }
+sim_stage_inputs() {
+    mkdir -p "$2"
+    cp -rL "$1/requests" "$1/decks" "$2/"
+}
+sim_submit() {
+    if [[ "$2" == "$FAIL_TAG" ]]; then
+        if [[ -f "$FAIL_ENVELOPE" ]]; then
+            cp "$FAIL_ENVELOPE" "$1/$2.envelope.json"
+        fi
+        return "$FAIL_RC"
+    fi
+    cp "$FIXTURES/$2.envelope.json" "$1/"
+    if [[ "$2" == abort ]]; then return 4; fi
+}
+""")
+        self._edit(fixtures, "vth", lambda env: env["corners"][0]["diagnostics"].append(self.WARN))
+        for tag, rc, payload in (("noise", 4, "fault"), ("abort", 5, "fault"),
+                                 ("sigma-probe", 4, "fault"), ("sigma-refine2", 4, "fault"),
+                                 ("sigma-s1", 3, "missing"), ("edge-s1", 4, "fault")):
+            with self.subTest(tag=tag):
+                fixture = Path(root) / f"{tag}.envelope.json"
+                if payload == "fault":
+                    fixture.write_text(json.dumps({
+                        "status": "error", "corner_count": 1, "passed": 0, "corners": [{
+                            "status": "error", "diagnostics": [
+                                {"severity": "error", "code": "analysis_aborted", "message": "transient interrupted"},
+                                {**self.WARN, "message": "failed submission gmin warning"},
+                            ],
+                        }],
+                    }))
+                out = Path(root) / tag
+                proc = subprocess.run(
+                    ["bash", str(bench / "run.sh")], check=False, capture_output=True, text=True,
+                    env={**os.environ, "NOISE_METHOD_RESULTS_DIR": str(out), "FIXTURES": fixtures,
+                         "FAIL_TAG": tag, "FAIL_RC": str(rc), "FAIL_ENVELOPE": str(fixture)},
+                )
+                self.assertEqual(proc.returncode, rc, proc.stderr)
+                self.assertTrue((out / "record.md").is_file(), proc.stderr)
+                record = (out / "record.md").read_text()
+                self.assertIn("Verdict: **FAIL**", record)
+                self.assertIn(f"{tag}: simulator submission exited {rc}", record)
+                self.assertIn(self.WARN["message"], record)
+                self.assertNotIn("unreadable envelope", record)
+                if payload == "fault":
+                    self.assertIn("[analysis_aborted] transient interrupted", record)
+                    self.assertIn("failed submission gmin warning", record)
 
 
 if __name__ == "__main__":
