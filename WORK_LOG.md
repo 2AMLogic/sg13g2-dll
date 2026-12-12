@@ -4,6 +4,16 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-12
+
+- **PR #440**: docs: index delay-line decisions 0021 and 0022
+- **Issue #438** (closed): spec/README.md decision index is missing the 0021 and 0022 rows
+
+### 2026-12-11
+
+- **PR #381**: refactor(sim): share the five-bias step probe across archives
+- **PR #443**: Stage the one-stage DLL candidate and verify its buffered feedback path
+
 ### 2026-12-10
 
 - **PR #439**: fix(layout): verify the fast TAPH sampler through dll_top
