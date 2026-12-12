@@ -7,6 +7,8 @@ Nothing here simulates; it checks request construction and envelope grading.
 
 import json
 import os
+from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -770,6 +772,36 @@ class Evidence(unittest.TestCase):
             self.assertIn("## Verdict: FAIL", rec)
             self.assertIn("model load failed", rec)
 
+    def test_evidence_cli_records_the_repeat_warning_if_the_control_is_unusable(self):
+        src = Path(ROOT) / "sim" / "harness-example" / "results" / "20261018T022831Z"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            ctl = tmp / "ctl.envelope.json"
+            rep = tmp / "ctl_repeat.envelope.json"
+            env = evidence.load(src / rep.name)
+            env["corners"][0]["diagnostics"].append(
+                {"severity": "warning", "code": "nonconvergence", "message": "repeat gmin warning"}
+            )
+            rep.write_text(json.dumps(env))
+            out = tmp / "record.md"
+            for payload, problem in (
+                ('{"error": {"code": "batch_no_capacity", "message": "no capacity"}}', "batch_no_capacity"),
+                ("{invalid JSON", "unreadable envelope"),
+            ):
+                with self.subTest(problem=problem):
+                    ctl.write_text(payload)
+                    proc = subprocess.run(
+                        [sys.executable, "-I", os.path.join(HARNESS, "evidence.py"), "--out", str(out),
+                         "--control", str(ctl), "--control-repeat", str(rep), str(src / "mc.envelope.json")],
+                        capture_output=True, text=True,
+                    )
+                    self.assertEqual(proc.returncode, 1, proc.stderr)
+                    self.assertNotIn("Traceback", proc.stderr)
+                    rec = out.read_text()
+                    self.assertIn("## Verdict: FAIL", rec)
+                    self.assertIn(problem, rec)
+                    self.assertRegex(rec, r"(?m)^- .*ctl_repeat.*\[nonconvergence\] repeat gmin warning")
+
     def test_cp_currents_records_warnings_and_fails_on_errors(self):
         warn = {"severity": "warning", "code": "nonconvergence", "message": "Warning: Dynamic gmin stepping failed"}
         err = {"severity": "error", "code": "model_load", "message": "model load failed"}
@@ -806,6 +838,41 @@ class Evidence(unittest.TestCase):
                 rec = fh.read()
             self.assertIn("RESULT: NOT-RUN or incomplete (K6)", rec)
             self.assertIn("model load failed", rec)
+
+    def test_cp_currents_screens_the_delay_sanity_input_to_k4(self):
+        sim = Path(ROOT) / "sim"
+        ds_src = sim / "delay-sanity" / "results" / "20261105T080322Z"
+        cp_src = sim / "cp-currents" / "results" / "20261106T182524Z" / "cp.envelope.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            ds = out / "delay-sanity"
+            ds.mkdir()
+            shutil.copy(cp_src, out)
+            for path in ds_src.glob("1GHz_*.envelope.json"):
+                shutil.copy(path, ds)
+            tt = ds / "1GHz_tt.envelope.json"
+            env = evidence.load(tt)
+            corner = next(c for c in env["corners"] if c["supply_v"]["VC"] == 0.9)
+            warning = {"severity": "warning", "code": "nonconvergence", "message": "gmin stepping failed"}
+            fault = {"severity": "error", "code": "model_load", "message": "model load failed"}
+            corner["diagnostics"].append(warning)
+            for expected in (0, 6):
+                with self.subTest(expected=expected):
+                    if expected:
+                        corner["diagnostics"].append(fault)
+                    tt.write_text(json.dumps(env))
+                    proc = subprocess.run(
+                        [sys.executable, "-I", str(sim / "cp-currents" / "summarize.py"), tmp, str(ds), "0"],
+                        capture_output=True, text=True,
+                    )
+                    self.assertEqual(proc.returncode, expected, proc.stdout + proc.stderr)
+                    record = (out / "record.md").read_text()
+                    cid = corner["corner_id"]
+                    self.assertIn(f"{tt} {cid}: [nonconvergence] gmin stepping failed", record)
+                    if expected:
+                        self.assertIn(f"{tt} {cid}: [model_load] model load failed", record)
+                    else:
+                        self.assertIn("RESULT: PASS", record)
 
 
 if __name__ == "__main__":

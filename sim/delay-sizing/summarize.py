@@ -162,7 +162,7 @@ def check_control_samples(tag, env, bad):
     return repeat_keys_ok, tap_names_ok
 
 
-def control_line(v, ctl, rep, bad, notices=None):
+def control_line(v, ctl, rep, bad):
     """Grade candidate `v`'s negative control (`ctl`) and its repeat (`rep`):
     problems go to `bad`, the record line comes back.
 
@@ -174,9 +174,6 @@ def control_line(v, ctl, rep, bad, notices=None):
     sample IDs and unique measurement names within each sample.
     """
     name, rep_name = f"{v} control", f"{v} control repeat"
-    bad.extend(evidence.basic_problems(name, ctl, result_status=("fail",)))
-    if notices is not None:
-        notices.extend(evidence.diagnostic_notices(name, ctl))
     samples = ctl.get("corners", [])
     ctl_keys_ok, tap_names_ok = check_control_samples(name, ctl, bad)
     allsame = False
@@ -187,9 +184,6 @@ def control_line(v, ctl, rep, bad, notices=None):
     if rep is None or "error" in rep:
         bad.append(f"{rep_name}: missing/error")
     else:
-        bad.extend(evidence.basic_problems(rep_name, rep, result_status=("fail",)))
-        if notices is not None:
-            notices.extend(evidence.diagnostic_notices(rep_name, rep))
         rep_keys_ok, _ = check_control_samples(rep_name, rep, bad)
         if ctl_keys_ok and rep_keys_ok:
             diff = evidence.check_reproducible(name, ctl, rep)
@@ -210,18 +204,29 @@ def main_mc(out):
         env = load(os.path.join(out, f"{v}_mc_ss_1GHz.envelope.json"))
         ctl = load(os.path.join(out, f"{v}_ctl_ss_1GHz.envelope.json"))
         rep = load(os.path.join(out, f"{v}_ctl_repeat_ss_1GHz.envelope.json"))
+        # Screen both controls even when the candidate or its paired control failed.
+        for name, control in ((f"{v} control", ctl), (f"{v} control repeat", rep)):
+            if control is not None and "error" not in control:
+                bad.extend(evidence.basic_problems(name, control, result_status=("fail",)))
+                notices.extend(evidence.diagnostic_notices(name, control))
+        control_record = None
+        if ctl is not None and "error" not in ctl:
+            control_record = control_line(v, ctl, rep, bad)
+        else:
+            bad.append(f"{v}: control missing")
         if env is None:
             bad.append(f"{v} mc missing/error"); continue
         bad.extend(evidence.basic_problems(f"{v} mc", env, result_status=("fail",)))
         if "error" in env:
             continue
         notices.extend(evidence.diagnostic_notices(f"{v} mc", env))
+        bad.extend(evidence.check_samples_present(f"{v} mc", env))
         mc = (env.get("environment") or {}).get("monte_carlo")
         Ls += [f"## candidate {v.upper()}: n={len(env.get('corners', []))} runs, monte_carlo {json.dumps(mc)}; "
                f"mismatch corners {evidence.corners_of(env)}, control corners {evidence.corners_of(ctl)}; "
                f"job {((env.get('environment') or {}).get('remote') or {}).get('job_id','-')}", ""]
         ds = []
-        for cr in env["corners"]:
+        for cr in env.get("corners", []):
             m = evidence.mvals(cr)
             if steps(m, v) is None:
                 bad.append(f"{v} mc {cr['corner_id']}: missing edge"); continue
@@ -246,10 +251,8 @@ def main_mc(out):
         Ls += ["", f"Worst per-tap step sigma/mean: {100*worst:.2f} %. Per-sample max |step - line-mean step| (rising input): "
                f"mean {sum(dnl)/len(dnl)*1e12:.2f} ps, max {max(dnl)*1e12:.2f} ps (n={len(dnl)}). "
                + ("Note: for A the rising-input steps alternate fall/rise outputs, so this includes the systematic tpHL/tpLH step alternation." if v == "a" else ""), ""]
-        if ctl is not None and "error" not in ctl:
-            Ls += [control_line(v, ctl, rep, bad, notices), ""]
-        else:
-            bad.append(f"{v}: control missing")
+        if control_record:
+            Ls += [control_record, ""]
     if notices:
         Ls += ["## Simulator notices", ""] + [f"- {n}" for n in notices] + [""]
     Ls += ["## Run status", "", ("ERRORS:" if bad else "no diagnostics / errors")] + [f"- {b}" for b in bad]

@@ -9,6 +9,8 @@ tree is never written). Nothing here simulates.
 """
 import json
 import os
+from copy import deepcopy
+from pathlib import Path
 import shutil
 import subprocess
 import sys
@@ -140,6 +142,7 @@ class EdgedetSrlatchSsSummarize(unittest.TestCase):
 
     def test_unrelated_error_diagnostic_fails_even_alongside_cross_meas_card(self):
         cases = (
+            ("different_crossing_name", _cross_meas_error("t_q_r_aux")),
             ("non_cross_measurement", {
                 "severity": "error",
                 "code": "measurement",
@@ -161,18 +164,88 @@ class EdgedetSrlatchSsSummarize(unittest.TestCase):
                 self.assertIn(bad_diag["message"], record)
                 self.assertIn("FAIL", stderr)
 
-    def test_error_status_without_cross_meas_card_still_fails(self):
+    def test_error_status_without_a_crossing_fault_still_fails(self):
         def edit(env):
             env["corners"][0]["status"] = "error"
             env["status"] = "error"
             env["passed"] = 1
             env["errored"] = 1
 
-        rc, record, stderr = self._run(edit)
-        self.assertEqual(rc, 1)
-        self.assertIn("## Problems", record)
-        self.assertIn("status=error", record)
-        self.assertIn("FAIL", stderr)
+        for diagnostics in ([], [{**_cross_meas_error(), "severity": "warning"}]):
+            with self.subTest(diagnostics=diagnostics):
+                def add_diagnostics(env, diagnostics=diagnostics):
+                    edit(env)
+                    env["corners"][0]["diagnostics"] = diagnostics
+
+                rc, record, stderr = self._run(add_diagnostics)
+                self.assertEqual(rc, 1)
+                self.assertIn("## Problems", record)
+                self.assertIn("status=error", record)
+                self.assertIn("FAIL", stderr)
+                if diagnostics:
+                    self.assertIn("## Simulator notices", record)
+
+    def test_runner_accepts_only_the_expected_crossing_result(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = Path(SUMMARIZE).parent
+            bench = root / "sim" / source.name
+            bench.mkdir(parents=True)
+            for name in ("run.sh", "summarize.py", "decks", "requests"):
+                (bench / name).symlink_to(source / name)
+            harness = bench.parent / "harness"
+            harness.mkdir()
+            for name in ("gridspec.py", "evidence.py"):
+                (harness / name).symlink_to(Path(SIM) / "harness" / name)
+            (bench.parent / "corners.json").symlink_to(Path(SIM) / "corners.json")
+            design = root / "design"
+            (design / "netlist").mkdir(parents=True)
+            (design / "netlist" / "lock_detector.spice").touch()
+            (design / "netlist.sh").symlink_to(shutil.which("true"))
+            (harness / "preflight.sh").write_text("""\
+sim_preflight() { :; }
+sim_stage_inputs() {
+    mkdir -p "$2/$3" "$2/decks"
+    cp "$1/requests/esrl.base.request.json" "$2/$3/"
+}
+sim_submit() {
+    if [[ -f "$ESRL_FIXTURE" ]]; then
+        cp "$ESRL_FIXTURE" "$1/esrl.envelope.json"
+    fi
+    return "$ESRL_STUB_EXIT"
+}
+""")
+            fixture = root / "envelope.json"
+            passing = json.loads((Path(CORPUS) / "esrl.envelope.json").read_text())
+            crossing = deepcopy(passing)
+            corner = crossing["corners"][1]
+            corner.update(status="error", diagnostics=[_cross_meas_error()])
+            crossing.update(status="error", passed=1, errored=1)
+            meas = next(m for m in corner["measurements"] if m["name"] == "t_q_r")
+            meas.update(value=None, status="error")
+            unrelated = {**crossing, "corners": [
+                crossing["corners"][0], {**corner, "diagnostics": [_unrelated_error()]},
+            ]}
+            for name, env, submit_rc, expected_rc in (
+                ("crossing", crossing, 4, 0),
+                ("unexplained-code", passing, 4, 4),
+                ("grading-failure", unrelated, 4, 1),
+                ("submit-failure", None, 3, 3),
+            ):
+                with self.subTest(name=name):
+                    fixture.unlink(missing_ok=True)
+                    if env is not None:
+                        fixture.write_text(json.dumps(env))
+                    out = root / name
+                    proc = subprocess.run(
+                        ["bash", str(bench / "run.sh")], capture_output=True, text=True,
+                        env={**os.environ, "ESRL_RESULTS_DIR": str(out),
+                             "ESRL_FIXTURE": str(fixture), "ESRL_STUB_EXIT": str(submit_rc)},
+                    )
+                    self.assertEqual(proc.returncode, expected_rc, proc.stderr)
+                    self.assertEqual("run.sh: PASS" in proc.stderr, expected_rc == 0)
+                    if env is not None:
+                        self.assertTrue((out / "record.md").is_file())
 
     def test_envelope_level_error_fails(self):
         def edit(env):

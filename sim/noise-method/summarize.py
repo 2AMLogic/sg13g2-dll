@@ -83,7 +83,7 @@ def _is_expected_abort_diag(diag):
     code = diag.get("code")
     if code in ("timestep_too_small", "analysis_aborted"):
         return True
-    return code == "measurement" and "t65_2" in str(diag.get("message"))
+    return evidence.measurement_diagnostic_name(diag) == "t65_2"
 
 
 def screen_abort(out):
@@ -269,13 +269,11 @@ def _write_fault_record(out, problems, notices):
 def summarize(out):
     out = pathlib.Path(out)
     screen_problems, notices = [], []
-    usable = True
     for tag in MEAS_TAGS:
-        env, bad, notes = load_and_screen(out, tag)
+        _, bad, notes = load_and_screen(out, tag)
         screen_problems.extend(bad)
         notices.extend(notes)
-        if env is None or "error" in env or not env.get("corners"):
-            usable = False
+    measurement_faults = bool(screen_problems)
     abort_env, abort_bad, abort_notes = screen_abort(out)
     screen_problems.extend(abort_bad)
     notices.extend(abort_notes)
@@ -288,7 +286,7 @@ def summarize(out):
         screen_problems.append(
             "abort probe did not produce timestep_too_small; the 0014 series-source limitation is void"
         )
-    if not usable:
+    if measurement_faults:
         _write_fault_record(out, screen_problems, notices)
 
     try:

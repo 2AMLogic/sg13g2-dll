@@ -248,6 +248,25 @@ class DelaySizingMcControl(unittest.TestCase):
                 self.assertEqual(_verdicts(record), dict(A=("True", "False"), B=("True", "True")))
                 self.assertEqual(_errors(record), ["a control repeat: missing/error"])
 
+    def test_control_notices_are_recorded_when_paired_inputs_are_unusable(self):
+        def warn(env):
+            env["corners"][0]["diagnostics"].append(
+                {"severity": "warning", "code": "nonconvergence", "message": "gmin stepping failed"}
+            )
+
+        cases = (
+            ("faulted candidate", {"a_mc_ss_1GHz": _to_error}, ("a control ", "a control repeat ")),
+            ("empty candidate", {"a_mc_ss_1GHz": _truncate(0)}, ("a control ", "a control repeat ")),
+            ("faulted control", {A_CTL: _to_error}, ("a control repeat ",)),
+        )
+        for case, edits, labels in cases:
+            with self.subTest(case=case):
+                rc, record = self._grade(**({A_CTL: warn, A_REP: warn} | edits))
+                self.assertEqual(rc, 1)
+                self.assertIn("## Simulator notices", record)
+                for label in labels:
+                    self.assertRegex(record, rf"(?m)^- {label}mos_ss[^\n]+gmin stepping failed")
+
     def test_warning_diagnostics_are_notices_and_error_diagnostics_fail(self):
         warn = {"severity": "warning", "code": "nonconvergence", "message": "Warning: Dynamic gmin stepping failed"}
         err = {"severity": "error", "code": "model_load", "message": "model load failed"}

@@ -365,6 +365,25 @@ class EnvelopeScreening(unittest.TestCase):
         lines = record_lines(scratch)
         self.assertTrue(any("batch_no_capacity" in l for l in lines), lines)
 
+    def test_faulted_calibration_inputs_write_a_record_before_reduction(self):
+        def fault(env):
+            corner = env["corners"][0]
+            corner["diagnostics"].extend((self.ERR, self.WARN))
+            vmrms = next(m for m in corner["measurements"] if m["name"] == "vmrms")
+            vmrms.update(value=None, status="error")
+
+        for tag in ("sigma-probe", "sigma-refine2"):
+            with self.subTest(tag=tag):
+                root, scratch = scratch_copy()
+                self.addCleanup(shutil.rmtree, root, True)
+                os.unlink(os.path.join(scratch, "record.md"))
+                self._edit(scratch, tag, fault)
+                proc = run_summarize("summarize", scratch)
+                self.assertEqual(proc.returncode, 1)
+                lines = record_lines(scratch)
+                self.assertTrue(any(tag in line and self.ERR["message"] in line for line in lines))
+                self.assertTrue(any(tag in line and self.WARN["message"] in line for line in lines))
+
     def test_unrelated_error_on_abort_probe_still_fails(self):
         root, scratch = scratch_copy()
         self.addCleanup(shutil.rmtree, root, True)
@@ -374,6 +393,16 @@ class EnvelopeScreening(unittest.TestCase):
         lines = record_lines(scratch)
         fails = [l for l in lines if l.startswith("- FAIL: ")]
         self.assertTrue(any("abort" in l and "model load failed" in l for l in fails), fails)
+
+    def test_abort_probe_rejects_a_measurement_with_a_similar_name(self):
+        root, scratch = scratch_copy()
+        self.addCleanup(shutil.rmtree, root, True)
+        diag = {"severity": "error", "code": "measurement", "message": "measurement 't65_20' produced no value"}
+        self._edit(scratch, "abort", lambda e: e["corners"][0]["diagnostics"].append(diag))
+        proc = run_summarize("summarize", scratch)
+        self.assertEqual(proc.returncode, 1)
+        self.assertTrue(any(line.startswith("- FAIL: abort") and diag["message"] in line
+                            for line in record_lines(scratch)))
 
     def test_abort_probe_without_timestep_too_small_fails(self):
         root, scratch = scratch_copy()

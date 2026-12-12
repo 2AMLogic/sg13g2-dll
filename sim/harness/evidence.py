@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -43,6 +44,15 @@ def kind(env, ic_source=None):
 #: source stepping, an optional measurement that was legitimately absent.
 #: A diagnostic of any other severity, or none, is a fault.
 NOTICE_SEVERITY = ("warning", "info")
+
+
+def measurement_diagnostic_name(diag):
+    """Return the card named by klt's measurement diagnostic, if present."""
+    if diag.get("code") == "measurement":
+        match = re.match(r"measurement '([^']+)'", str(diag.get("message")))
+        if match:
+            return match[1]
+    return None
 
 
 def corner_diagnostics(env, notice_severity=NOTICE_SEVERITY):
@@ -343,7 +353,9 @@ def render_envelopes(items, ic_source=None):
     for path, env in items:
         name = os.path.basename(path)
         if "error" in env:
-            lines += [f"## {name}", f"- error: {env['error'].get('message')}", ""]
+            err = env["error"]
+            message = err.get("message") if isinstance(err, dict) else err
+            lines += [f"## {name}", f"- error: {message}", ""]
             continue
         k = kind(env, ic_source)
         lines.append(f"## {name} ({k})")
@@ -488,6 +500,19 @@ def measurement_rows(items):
     return rows
 
 
+def _load_for_record(path, problems):
+    try:
+        env = load(path)
+        if not isinstance(env, dict):
+            raise ValueError("expected a JSON object")
+        return env
+    except FileNotFoundError:
+        problems.append(f"{os.path.basename(path)}: no envelope (klt sim failed before reporting; see {tag_of(path)}.stderr)")
+    except (OSError, ValueError) as exc:
+        problems.append(f"{os.path.basename(path)}: unreadable envelope: {exc}")
+    return None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("envelopes", nargs="+")
@@ -503,10 +528,9 @@ def main(argv=None):
     expect = {t: int(n) for t, _, n in (e.partition("=") for e in args.expect)}
     items, problems, notices = [], [], []
     for p in args.envelopes:
-        if os.path.isfile(p):
-            items.append((p, load(p)))
-        else:
-            problems.append(f"{os.path.basename(p)}: no envelope (klt sim failed before reporting; see {tag_of(p)}.stderr)")
+        env = _load_for_record(p, problems)
+        if env is not None:
+            items.append((p, env))
     for name, env in items:
         if tag_of(name) in expect:
             problems += check_expected_count(name, env, expect[tag_of(name)])
@@ -526,16 +550,19 @@ def main(argv=None):
         if kind(env, ic_source) == "ic":
             problems += check_ic_applied(name, env, ic_source, ic_meas)
     if args.control:
-        ctl = load(args.control)
-        items.append((args.control, ctl))
-        problems += basic_problems(args.control, ctl)
-        if "error" not in ctl:
-            notices += diagnostic_notices(args.control, ctl)
-            problems += check_negative_control(args.control, ctl)
-            ctl_problems, ctl_ok = check_mc_samples(args.control, ctl)
-            problems += ctl_problems
-            if args.control_repeat:
-                rep = load(args.control_repeat)
+        ctl = _load_for_record(args.control, problems)
+        ctl_ok = False
+        if ctl is not None:
+            items.append((args.control, ctl))
+            problems += basic_problems(args.control, ctl)
+            if "error" not in ctl:
+                notices += diagnostic_notices(args.control, ctl)
+                problems += check_negative_control(args.control, ctl)
+                ctl_problems, ctl_ok = check_mc_samples(args.control, ctl)
+                problems += ctl_problems
+        if args.control_repeat:
+            rep = _load_for_record(args.control_repeat, problems)
+            if rep is not None:
                 problems += basic_problems(args.control_repeat, rep)
                 if "error" not in rep:
                     notices += diagnostic_notices(args.control_repeat, rep)

@@ -183,12 +183,13 @@ def build_record(out, klt_rc):
     faults, notices = _diagnostics(env) if env is not None else ([], [])
     if env is None:
         faults = [f"no envelope written (klt exit {klt_rc}); see dll.stderr"]
+    if not faults:
+        lines += evidence.provenance_lines(os.path.dirname(SIM), [(env_path, env)])
+    if notices:
+        lines += ["", "Simulator notices the envelope recorded:", ""]
+        lines += [f"    - {n}" for n in notices] + [""]
     if faults:
         return lines + ["RESULT: NOT-RUN", "", "Harness fault (verbatim):", ""] + ["    " + p for p in faults], 1
-    lines += evidence.provenance_lines(os.path.dirname(SIM), [(env_path, env)])
-    if notices:
-        lines += ["", "Simulator notices the envelope recorded (no error: the gates below were still graded):", ""]
-        lines += [f"    - {n}" for n in notices] + [""]
     netlist = os.path.join(SIM, "..", "design", "netlist", "dll_top.spice")
     lines += [f"- DUT netlist `design/netlist/dll_top.spice`: `{_identity(netlist)}`",
               f"- deck `decks/dll_1GHz.spice`: `{_identity(os.path.join(out, 'decks', 'dll_1GHz.spice'))}`", ""]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Summarize the edgedet-srlatch-ss envelope into record.md.
 
-usage: summarize.py OUT_DIR   (reads OUT_DIR/esrl.envelope.json)
+usage: summarize.py OUT_DIR [KLT_EXIT_CODE]   (reads OUT_DIR/esrl.envelope.json)
 
 Exit 1 on a harness fault (missing/unreadable envelope, an errored engine run,
 an error-severity non-measurement diagnostic; warning/info diagnostics are
@@ -51,42 +51,37 @@ def verdict(ms, vdd):
     return "DOES NOT SET (Q is not at the rail after pt fell)"
 
 
-def _is_cross_meas_diag(diag):
+def _is_cross_meas_fault(diag):
     return (
-        diag.get("code") == "measurement"
-        and any(n in str(diag.get("message")) for n in CROSS_MEAS)
+        diag.get("severity") not in evidence.NOTICE_SEVERITY
+        and evidence.measurement_diagnostic_name(diag) in CROSS_MEAS
     )
 
 
 def screen_envelope(env):
     if "error" in env:
-        return evidence.basic_problems(TAG, env), []
+        return evidence.basic_problems(TAG, env), [], False
     notices = evidence.diagnostic_notices(TAG, env)
-    saw_cross_exc = False
+    saw_cross_error = False
+    unexplained = []
     filtered_corners = []
     for c in env.get("corners", []):
-        kept = []
-        for d in c.get("diagnostics", []):
-            if _is_cross_meas_diag(d):
-                saw_cross_exc = True
+        diags = c.get("diagnostics", [])
+        kept = [d for d in diags if not _is_cross_meas_fault(d)]
+        if c.get("status") == "error":
+            if len(kept) < len(diags):
+                saw_cross_error = True
             else:
-                kept.append(d)
+                unexplained.append(f"{TAG} {c.get('corner_id', '?')}: status=error")
         filtered_corners.append({**c, "diagnostics": kept})
     filtered = {**env, "corners": filtered_corners}
-    only_cross_error = (
-        saw_cross_exc
-        and env.get("status") == "error"
-        and all(
-            c.get("status") == "pass"
-            or any(_is_cross_meas_diag(d) for d in c.get("diagnostics", []))
-            for c in env.get("corners", [])
-        )
-    )
-    result_status = ("fail", "error") if only_cross_error else ("fail",)
-    return evidence.basic_problems(TAG, filtered, result_status=result_status), notices
+    crossing_result = saw_cross_error and not unexplained and env.get("status") == "error"
+    result_status = ("fail", "error") if crossing_result else ("fail",)
+    problems = evidence.basic_problems(TAG, filtered, result_status=result_status) + unexplained
+    return problems, notices, crossing_result
 
 
-def main(out):
+def main(out, klt_rc=0):
     env_path = os.path.join(out, f"{TAG}.envelope.json")
     if not os.path.exists(env_path):
         print(f"{TAG}: FAIL -- {env_path} missing (submit failed; see {TAG}.stderr)",
@@ -98,7 +93,7 @@ def main(out):
         print(f"{TAG}: FAIL -- {env_path} unreadable ({exc})", file=sys.stderr)
         return 1
 
-    problems, notices = screen_envelope(env)
+    problems, notices, crossing_result = screen_envelope(env)
 
     lines = [
         f"# {TAG} record (issue #189)", "",
@@ -169,8 +164,11 @@ def main(out):
     if problems:
         print(f"{TAG}: FAIL -- {len(problems)} problem(s) recorded in record.md", file=sys.stderr)
         return 1
-    return 0
+    # klt exit 4 reports an unsuccessful simulation result. The crossing
+    # exception is the only such result this bench treats as a successful run.
+    return 0 if klt_rc == 4 and crossing_result else klt_rc
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "."))
+    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else ".",
+                  int(sys.argv[2]) if len(sys.argv) > 2 else 0))
