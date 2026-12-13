@@ -22,7 +22,7 @@ import math
 import os
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(HERE)
@@ -44,10 +44,13 @@ STATUS_LOCKED_MISSING_PHASE_MEAS = "locked_missing_phase_measurements"
 STATUS_LOCKED_MISSING_PERIOD = "locked_missing_measured_period"
 STATUS_NO_LOCK = "no_lock"
 STATUS_MISSING_LOCK = "missing_lock_evidence"
+STATUS_INCOMPLETE_LOCK = "incomplete_lock_evidence"
 STATUS_HARNESS_FAULT = "harness_fault"
 STATUS_MISSING_BOTH = "missing_lock_and_phase"
 
 TE_RE = re.compile(r"^te_(\d+)$")
+SHA256_RE = re.compile(r"[a-fA-F0-9]{64}")
+LOCK_PREDICATE_MEASUREMENTS = ("perr", "vcpp", "d8_64", "rail_hi", "rail_lo")
 
 
 class CoverageError(ValueError):
@@ -286,51 +289,93 @@ def spacing_error_fraction(spacings_s, measured_period_s):
 
 def _staged_dut_closure(env):
     closure = (env.get("environment") or {}).get("netlist_closure") or []
-    entries = []
+    if not isinstance(closure, list):
+        return {}, ["netlist_closure must be a list of staged files"]
+    entries = {}
+    problems = []
     for item in closure:
-        if not isinstance(item, dict):
+        path = item.get("path") if isinstance(item, dict) else None
+        if not isinstance(path, str) or not path:
+            problems.append("staged closure entry has no path")
             continue
-        path = str(item.get("path") or "").replace("\\", "/")
+        _, separator, filename = ("/" + path.replace("\\", "/")).partition(
+            "/decks/dut/"
+        )
+        if not separator:
+            continue
         sha = item.get("sha256")
-        if not sha:
+        if not filename or not isinstance(sha, str) or not SHA256_RE.fullmatch(sha):
+            problems.append(f"staged DUT file {path!r} has missing or invalid SHA-256")
             continue
-        if "/decks/dut/" in path or path.startswith("decks/dut/"):
-            entries.append((os.path.basename(path), str(sha)))
+        if filename in entries:
+            problems.append(f"staged DUT file {path!r} is listed more than once")
+        entries[filename] = sha.lower()
     if not entries:
-        return None
-    return tuple(sorted(entries))
+        problems.append("no staged DUT digest in envelope netlist_closure")
+    return entries, problems
 
 
-def _dut_identity(manifest, env, envelope_rel):
+def _dut_identity(manifest, env, envelope_rel, manifest_rel):
     dut = manifest.get("dut")
     stand_in = bool(manifest.get("stand_in"))
     raw_netlists = manifest.get("dut_netlists") or []
-    netlist_pairs = tuple(
-        (str(item["file"]).replace("\\", "/"), str(item["sha256"]))
-        for item in raw_netlists
-        if isinstance(item, dict) and item.get("file") and item.get("sha256")
-    )
-    netlist_source = (
-        (env.get("environment") or {}).get("netlist_source")
-        if isinstance(env, dict)
-        else None
-    )
+    problems = []
+    netlists = {}
+    if not isinstance(raw_netlists, list):
+        problems.append(f"{manifest_rel}: dut_netlists must be a list of source files")
+        raw_netlists = []
+    for item in raw_netlists:
+        path = item.get("file") if isinstance(item, dict) else None
+        sha = item.get("sha256") if isinstance(item, dict) else None
+        if not isinstance(path, str) or not path:
+            problems.append(f"{manifest_rel}: DUT source entry has no file")
+            continue
+        if not isinstance(sha, str) or not SHA256_RE.fullmatch(sha):
+            problems.append(
+                f"{manifest_rel}: DUT source {path!r} has missing or invalid SHA-256"
+            )
+            continue
+        path = path.replace("\\", "/")
+        if path in netlists:
+            problems.append(
+                f"{manifest_rel}: DUT source {path!r} is listed more than once"
+            )
+        netlists[path] = sha.lower()
+    if not raw_netlists:
+        problems.append(f"{manifest_rel}: no DUT source files in dut_netlists")
+
+    netlist_source = (env.get("environment") or {}).get("netlist_source")
     extracted = manifest.get("dut_extracted_from")
     gds_sha = extracted.get("gds_sha256") if isinstance(extracted, dict) else None
-    staged_dut = _staged_dut_closure(env) if isinstance(env, dict) else None
-    if not netlist_pairs:
-        key = ("unverified", envelope_rel)
-    else:
-        key = (dut, stand_in, netlist_pairs, netlist_source, staged_dut, gds_sha)
+    staged_dut, staged_problems = _staged_dut_closure(env)
+    problems.extend(f"{envelope_rel}: {problem}" for problem in staged_problems)
+    if not problems:
+        # dllbench.stage_dut copies a lone source or concatenates all sources in order.
+        if len(netlists) == 1:
+            path, sha = next(iter(netlists.items()))
+            if staged_dut.get(os.path.basename(path)) != sha:
+                problems.append(
+                    f"{envelope_rel}: staged DUT digest does not match the sole declared source {path!r}"
+                )
+        elif f"{dut}.spice" not in staged_dut:
+            problems.append(f"{envelope_rel}: missing staged DUT file {dut}.spice")
+
+    netlist_pairs = tuple(netlists.items())
+    staged_pairs = tuple(sorted(staged_dut.items()))
+    key = (
+        ("unverified", envelope_rel)
+        if problems
+        else (dut, stand_in, netlist_pairs, netlist_source, staged_pairs, gds_sha)
+    )
     meta = {
         "dut": dut,
         "stand_in": stand_in,
         "netlist_source": netlist_source or "unrecorded",
         "as_run_netlists": [{"file": f, "sha256": s} for f, s in netlist_pairs],
-        "staged_dut_closure": [{"file": f, "sha256": s} for f, s in (staged_dut or ())],
-        "gds_sha256": gds_sha,
+        "staged_dut_closure": [{"file": f, "sha256": s} for f, s in staged_pairs],
+        "verified": not problems,
     }
-    return key, meta
+    return key, meta, [f"Incomplete DUT identity in {problem}" for problem in problems]
 
 
 def _state_key(st):
@@ -345,7 +390,41 @@ def _format_revision_short(meta):
     parts = [n["sha256"][:12] for n in meta["as_run_netlists"]]
     digest_str = "+".join(parts) if parts else "unrecorded"
     src = meta.get("netlist_source") or "unrecorded"
-    return f"{meta.get('dut') or '?'} ({src}) `{digest_str}`"
+    suffix = "" if meta["verified"] else " (incomplete identity)"
+    return f"{meta.get('dut') or '?'} ({src}) `{digest_str}`{suffix}"
+
+
+def _missing_lock_samples(vals, st, period, tol, window):
+    """Find gaps that could change the start of the settled suffix."""
+    j_end = window.get("j_end")
+    if (
+        not window.get("samples")
+        or type(j_end) is not int
+        or j_end < dllbench.SAMPLE_STEP
+    ):
+        return ["sample window"]
+
+    missing = []
+    ref = st["ref_ns"] * 1e-9
+    later_edge = None
+    for j in reversed(range(dllbench.SAMPLE_STEP, j_end + 1, dllbench.SAMPLE_STEP)):
+        te_name, ds_name = f"te_{j}", f"ds_{j}"
+        te, ds = vals.get(te_name), vals.get(ds_name)
+        if te is not None and te < ref:
+            if later_edge is None:
+                missing.append(f"{te_name} at or after enable")
+            break
+        if ds is not None and abs(ds - period) > tol * period:
+            break
+        if te is None:
+            missing.append(te_name)
+        else:
+            if later_edge is not None and te >= later_edge:
+                missing.append(f"monotonic {te_name}")
+            later_edge = te
+        if ds is None:
+            missing.append(ds_name)
+    return missing
 
 
 def _lock_failure_reasons(facts, vals, tol, limit):
@@ -405,7 +484,7 @@ def _extract_bench_records(
     thresholds_by_freq,
     declared_keys,
 ):
-    records = {}
+    records = defaultdict(list)
     discovered_runs = []
     input_problems = []
     skipped_runs = []
@@ -501,7 +580,7 @@ def _extract_bench_records(
                 "reduced_set": bool(manifest.get("reduced_set")),
                 "dut": dut,
                 "stand_in": stand_in,
-                "as_run_netlists": list(manifest.get("dut_netlists") or []),
+                "as_run_netlists": manifest.get("dut_netlists") or [],
             }
             discovered_runs.append(run_info)
 
@@ -516,7 +595,10 @@ def _extract_bench_records(
                 input_problems.append(f"{env_rel}: unreadable envelope ({exc})")
                 continue
 
-            id_key, id_meta = _dut_identity(manifest, env, env_rel)
+            id_key, id_meta, identity_problems = _dut_identity(
+                manifest, env, env_rel, man_rel
+            )
+            input_problems.extend(identity_problems)
             for nl in id_meta["as_run_netlists"]:
                 revision_entries.append(
                     {
@@ -590,7 +672,7 @@ def _extract_bench_records(
 
             window = req.get("window") or {}
             j_end = window.get("j_end")
-            has_samples_flag = bool(window.get("samples"))
+            has_samples = bool(window.get("samples")) and type(j_end) is int
 
             for corner in corners_list:
                 cid = corner.get("corner_id") or ""
@@ -638,15 +720,25 @@ def _extract_bench_records(
                             f"{env_rel} {cid}: duplicate measurement {mname!r}"
                         )
 
-                vals = evidence.mvals(corner)
+                raw_values = evidence.mvals(corner)
+                vals = {
+                    name: value
+                    for name, value in raw_values.items()
+                    if type(value) in (int, float) and math.isfinite(value)
+                }
+                missing_predicate = [
+                    name for name in LOCK_PREDICATE_MEASUREMENTS if name not in vals
+                ]
                 st_key = _state_key(st)
 
+                measurement_problems = set()
                 for freq_idx in matched_indices:
                     thresh = thresholds_by_freq[freq_idx]
                     eff_tol = thresh["tol"]
                     limit = thresh["lock_limit_s"]
+                    missing_lock_inputs = list(missing_predicate)
                     if expected_profile == "samples":
-                        if has_samples_flag and j_end is not None:
+                        if has_samples:
                             facts = dllbench.grade_corner(
                                 "samples", req_period, st, vals, eff_tol, j_end, limit
                             )
@@ -657,14 +749,37 @@ def _extract_bench_records(
                             facts["lock_time_s"] = None
                             facts["lock_time_ok"] = False
                             facts["lock_latency_ok"] = None
-                        t_meas = measured_period(vals)
+                        if (
+                            facts["row8_pass"]
+                            and not missing_lock_inputs
+                            and not c_faults
+                        ):
+                            missing_lock_inputs.extend(
+                                _missing_lock_samples(
+                                    vals, st, req_period, eff_tol, window
+                                )
+                            )
+                        t_meas = measured_period(raw_values)
+                        if (
+                            not missing_lock_inputs
+                            and facts["row8_pass"]
+                            and facts["lock_time_s"] is not None
+                            and t_meas is None
+                        ):
+                            measurement_problems.add(
+                                "at least two finite, monotonic te_* timestamps for the measured period"
+                            )
                         raw_sp, missing_sp = None, []
                     else:
                         facts = dllbench.grade_corner(
                             "phase", req_period, st, vals, eff_tol
                         )
                         t_meas = None
-                        raw_sp, missing_sp = raw_spacings(vals)
+                        raw_sp, missing_sp = raw_spacings(raw_values)
+
+                    measurement_problems.update(missing_lock_inputs)
+                    if facts["row8_pass"]:
+                        measurement_problems.update(missing_sp)
 
                     rec = {
                         "run_stamp": run_stamp,
@@ -687,6 +802,7 @@ def _extract_bench_records(
                         "measured_period_s": t_meas,
                         "raw_sp": raw_sp,
                         "missing_sp": missing_sp,
+                        "missing_lock_inputs": missing_lock_inputs,
                         "raw_sp_count": (dllbench.TAPS - 1) - len(missing_sp)
                         if expected_profile == "phase"
                         else None,
@@ -705,7 +821,13 @@ def _extract_bench_records(
                         ),
                         "faults": c_faults,
                     }
-                    records[(freq_idx, ck, id_key, st_key)] = rec
+                    records[(freq_idx, ck, id_key, st_key)].append(rec)
+
+                if measurement_problems and not c_faults:
+                    input_problems.append(
+                        f"{env_rel} {cid}: missing or invalid measurements: "
+                        + ", ".join(sorted(measurement_problems))
+                    )
 
     return (
         records,
@@ -715,6 +837,26 @@ def _extract_bench_records(
         all_notices,
         revision_entries,
     )
+
+
+def _pair_attempts(lock_records, phase_records):
+    """Pair unique runs. For retries, use a unique shared run stamp."""
+    if len(lock_records) <= 1 and len(phase_records) <= 1:
+        yield next(iter(lock_records), None), next(iter(phase_records), None)
+        return
+
+    lock_by_stamp, phase_by_stamp = defaultdict(list), defaultdict(list)
+    for record in lock_records:
+        lock_by_stamp[record["run_stamp"]].append(record)
+    for record in phase_records:
+        phase_by_stamp[record["run_stamp"]].append(record)
+    for stamp in sorted(lock_by_stamp.keys() | phase_by_stamp.keys()):
+        locks, phases = lock_by_stamp[stamp], phase_by_stamp[stamp]
+        if len(locks) == len(phases) == 1:
+            yield locks[0], phases[0]
+        else:
+            yield from ((lock, None) for lock in locks)
+            yield from ((None, phase) for phase in phases)
 
 
 def _build_revision_table(root, revision_entries):
@@ -788,8 +930,15 @@ def _collect_remaining_gaps(
             )
         if s["no_lock"] > 0:
             gaps.append(
-                f"Acquisition failures at {f_ghz:g} GHz: {s['no_lock']} attempted row(s) failed lock acquisition "
-                f"({s['locked_with_spacing']}/{total} locked with valid measured-period spacing error)."
+                f"Acquisition failures at {f_ghz:g} GHz: {s['no_lock']} attempt(s) failed lock acquisition."
+            )
+        if s["lock_deadline_missed"] > 0:
+            gaps.append(
+                f"Row 7 deadline misses at {f_ghz:g} GHz: {s['lock_deadline_missed']} attempt(s) acquired lock after the provisional limit."
+            )
+        if s[STATUS_INCOMPLETE_LOCK] > 0:
+            gaps.append(
+                f"Incomplete lock evidence at {f_ghz:g} GHz: {s[STATUS_INCOMPLETE_LOCK]} attempt(s) lack predicate or timing measurements."
             )
         if s["locked_spacing_fail_provisional"] > 0:
             gaps.append(
@@ -803,7 +952,7 @@ def _collect_remaining_gaps(
         if s["locked_missing_phase_measurements"] > 0:
             gaps.append(
                 f"Missing phase measurements at {f_ghz:g} GHz: {s['locked_missing_phase_measurements']} locked row(s) "
-                "have incomplete `sp0..sp7` intervals."
+                "lack phase lock predicate readings or raw spacing intervals."
             )
         if s["locked_missing_measured_period"] > 0:
             gaps.append(
@@ -812,7 +961,7 @@ def _collect_remaining_gaps(
             )
         if s["missing_lock_evidence"] > 0:
             gaps.append(
-                f"Missing lock evidence at {f_ghz:g} GHz: {s['missing_lock_evidence']} phase-only row(s) have no compatible "
+                f"Missing lock evidence at {f_ghz:g} GHz: {s['missing_lock_evidence']} phase-only row(s) have no paired "
                 "lock-time evidence (a phase result alone cannot establish lock)."
             )
         if s["harness_fault"] > 0:
@@ -938,11 +1087,13 @@ def build_coverage(
             STATUS_LOCKED_WITH_SPACING: 0,
             "locked_spacing_pass_provisional": 0,
             "locked_spacing_fail_provisional": 0,
+            "lock_deadline_missed": 0,
             STATUS_LOCKED_MISSING_PHASE: 0,
             STATUS_LOCKED_MISSING_PHASE_MEAS: 0,
             STATUS_LOCKED_MISSING_PERIOD: 0,
             STATUS_NO_LOCK: 0,
             STATUS_MISSING_LOCK: 0,
+            STATUS_INCOMPLETE_LOCK: 0,
             STATUS_HARNESS_FAULT: 0,
             STATUS_MISSING_BOTH: 0,
         }
@@ -974,6 +1125,7 @@ def build_coverage(
                         "lock_status": "missing",
                         "phase_status": "missing",
                         "lock_time_s": None,
+                        "lock_deadline_status": None,
                         "measured_period_s": None,
                         "spacing_error_frac": None,
                         "provisional_spacing_pass": None,
@@ -983,6 +1135,8 @@ def build_coverage(
                         "phase_source": None,
                         "phase_manifest": None,
                         "as_run_netlists": [],
+                        "staged_dut_closure": [],
+                        "dut_identity_verified": None,
                         "netlist_source": None,
                         "dut": None,
                         "design_revision_label": "-",
@@ -992,6 +1146,8 @@ def build_coverage(
                         "phase_facts": None,
                         "phase_raw_sp_count": None,
                         "missing_sp": [],
+                        "missing_lock_inputs": [],
+                        "missing_phase_lock_inputs": [],
                         "faults": [],
                     }
                 )
@@ -1001,13 +1157,13 @@ def build_coverage(
             if l_keys and p_keys and (l_keys - p_keys or p_keys - l_keys):
                 l_only_desc = sorted(
                     {
-                        f"{st[0]}@{_format_revision_short(lock_recs[(freq_idx, ck, idk, st)]['identity_meta'])}"
+                        f"{st[0]}@{_format_revision_short(lock_recs[(freq_idx, ck, idk, st)][0]['identity_meta'])}"
                         for idk, st in (l_keys - p_keys)
                     }
                 )
                 p_only_desc = sorted(
                     {
-                        f"{st[0]}@{_format_revision_short(phase_recs[(freq_idx, ck, idk, st)]['identity_meta'])}"
+                        f"{st[0]}@{_format_revision_short(phase_recs[(freq_idx, ck, idk, st)][0]['identity_meta'])}"
                         for idk, st in (p_keys - l_keys)
                     }
                 )
@@ -1016,9 +1172,15 @@ def build_coverage(
                     f"(lock-only: {', '.join(l_only_desc) or 'none'}; phase-only: {', '.join(p_only_desc) or 'none'})"
                 )
 
-            for id_key, st_key in all_keys:
-                lrec = lock_recs.get((freq_idx, ck, id_key, st_key))
-                prec = phase_recs.get((freq_idx, ck, id_key, st_key))
+            attempts = (
+                pair
+                for id_key, st_key in all_keys
+                for pair in _pair_attempts(
+                    lock_recs.get((freq_idx, ck, id_key, st_key), ()),
+                    phase_recs.get((freq_idx, ck, id_key, st_key), ()),
+                )
+            )
+            for lrec, prec in attempts:
                 ref_rec = lrec or prec
                 st_name = ref_rec["start_state"]
                 observed_states.add(st_name)
@@ -1033,15 +1195,29 @@ def build_coverage(
                     lock_status = "missing"
                 elif lrec["faults"]:
                     lock_status = "harness_fault"
-                elif lrec["facts"]["row8_pass"] and lrec["facts"]["lock_time_ok"]:
+                elif lrec["missing_lock_inputs"]:
+                    lock_status = "incomplete"
+                elif (
+                    lrec["facts"]["row8_pass"]
+                    and lrec["facts"]["lock_time_s"] is not None
+                ):
                     lock_status = "locked"
                 else:
                     lock_status = "no_lock"
+
+                deadline_status = None
+                if lock_status == "locked" and thresh["lock_limit_s"] is not None:
+                    deadline_status = (
+                        "met" if lrec["facts"]["lock_time_ok"] else "missed"
+                    )
+                    counts["lock_deadline_missed"] += deadline_status == "missed"
 
                 if prec is None:
                     phase_status = "missing"
                 elif prec["faults"]:
                     phase_status = "harness_fault"
+                elif prec["missing_lock_inputs"]:
+                    phase_status = "missing_measurements"
                 elif not prec["facts"]["row8_pass"]:
                     phase_status = "unlocked"
                 elif prec["missing_sp"]:
@@ -1061,6 +1237,8 @@ def build_coverage(
                     cov_status = STATUS_HARNESS_FAULT
                 elif lock_status == "missing":
                     cov_status = STATUS_MISSING_LOCK
+                elif lock_status == "incomplete":
+                    cov_status = STATUS_INCOMPLETE_LOCK
                 elif lock_status == "no_lock":
                     cov_status = STATUS_NO_LOCK
                 elif phase_status == "missing":
@@ -1087,7 +1265,7 @@ def build_coverage(
                         counts["locked_spacing_fail_provisional"] += 1
 
                 failure_reasons = []
-                if lrec is not None and lock_status == "no_lock":
+                if lock_status == "no_lock" or deadline_status == "missed":
                     failure_reasons += [f"lock:{r}" for r in lrec["failure_reasons"]]
                 if prec is not None and phase_status == "unlocked":
                     failure_reasons += [f"phase:{r}" for r in prec["failure_reasons"]]
@@ -1101,8 +1279,9 @@ def build_coverage(
                         "lock_status": lock_status,
                         "phase_status": phase_status,
                         "lock_time_s": lrec["facts"]["lock_time_s"]
-                        if lrec is not None and not lrec["faults"]
+                        if lock_status == "locked"
                         else None,
+                        "lock_deadline_status": deadline_status,
                         "measured_period_s": t_meas,
                         "spacing_error_frac": sp_err,
                         "provisional_spacing_pass": prov_pass,
@@ -1112,6 +1291,8 @@ def build_coverage(
                         "phase_source": prec["envelope_path"] if prec else None,
                         "phase_manifest": prec["manifest_path"] if prec else None,
                         "as_run_netlists": list(id_meta["as_run_netlists"]),
+                        "staged_dut_closure": list(id_meta["staged_dut_closure"]),
+                        "dut_identity_verified": id_meta["verified"],
                         "netlist_source": id_meta["netlist_source"],
                         "dut": id_meta["dut"],
                         "design_revision_label": _format_revision_short(id_meta),
@@ -1121,6 +1302,12 @@ def build_coverage(
                         "phase_facts": dict(prec["facts"]) if prec else None,
                         "phase_raw_sp_count": prec["raw_sp_count"] if prec else None,
                         "missing_sp": list(prec["missing_sp"]) if prec else [],
+                        "missing_lock_inputs": lrec["missing_lock_inputs"]
+                        if lrec
+                        else [],
+                        "missing_phase_lock_inputs": prec["missing_lock_inputs"]
+                        if prec
+                        else [],
                         "faults": list(
                             (lrec["faults"] if lrec else [])
                             + (prec["faults"] if prec else [])
@@ -1189,7 +1376,10 @@ def _fmt_lock_detail(row):
         parts.append(f"vcpp={lv['vcpp'] * 1e3:.2f} mV")
     else:
         parts.append("vcpp=absent")
-    parts.append(f"on_rail={'yes' if lf.get('on_rail') else 'no'}")
+    if lv.get("rail_hi") is None or lv.get("rail_lo") is None:
+        parts.append("on_rail=unavailable")
+    else:
+        parts.append(f"on_rail={'yes' if lf.get('on_rail') else 'no'}")
     return ", ".join(parts)
 
 
@@ -1200,7 +1390,7 @@ def _fmt_phase_status(row):
     if ps == "harness_fault":
         return "harness_fault"
     if ps == "missing_measurements":
-        miss = ", ".join(row.get("missing_sp") or [])
+        miss = ", ".join(row["missing_phase_lock_inputs"] + row["missing_sp"])
         return f"missing_measurements ({miss})"
     if ps == "unlocked":
         cnt = row.get("phase_raw_sp_count")
@@ -1213,18 +1403,13 @@ def _fmt_phase_status(row):
 
 
 def _fmt_provisional_grade(row):
-    cs = row["coverage_status"]
-    if cs == STATUS_LOCKED_WITH_SPACING:
-        return (
-            "pass (provisional)"
-            if row["provisional_spacing_pass"]
-            else "fail (provisional)"
-        )
-    if cs == STATUS_NO_LOCK:
-        return "fail (no_lock; provisional)"
-    if cs == STATUS_HARNESS_FAULT:
-        return "fault (harness)"
-    return "missing"
+    if row["provisional_spacing_pass"] is None:
+        return "-"
+    return (
+        "pass (provisional)"
+        if row["provisional_spacing_pass"]
+        else "fail (provisional)"
+    )
 
 
 def _fmt_sources(row):
@@ -1305,14 +1490,16 @@ def render_markdown(report):
             "|---|---|---|",
             f"| Declared PVT corners | {s['declared_corners']} | full cross product from `{inp['corners_path']}` |",
             f"| Declared corners with any record | {s['corners_with_any_record']} | {s['corners_with_any_record']}/{s['declared_corners']} ({s['total_rows']} total table rows) |",
+            f"| Row 7 deadline misses | {s['lock_deadline_missed']} | acquired lock after the provisional deadline |",
             f"| Locked with measured-period spacing error (`{STATUS_LOCKED_WITH_SPACING}`) | {s[STATUS_LOCKED_WITH_SPACING]} | compatible lock + phase + >=2 monotonic `te_*` + all 8 `sp0..sp7` |",
             f"| Locked, provisional spacing pass (<= {100 * th['tol']:g} % of T_meas) | {s['locked_spacing_pass_provisional']} | provisional threshold |",
             f"| Locked, provisional spacing fail (> {100 * th['tol']:g} % of T_meas) | {s['locked_spacing_fail_provisional']} | provisional threshold |",
-            f"| Locked, missing phase bench evidence (`{STATUS_LOCKED_MISSING_PHASE}`) | {s[STATUS_LOCKED_MISSING_PHASE]} | lock-time locked, no compatible phase record |",
-            f"| Locked, missing phase measurements (`{STATUS_LOCKED_MISSING_PHASE_MEAS}`) | {s[STATUS_LOCKED_MISSING_PHASE_MEAS]} | compatible phase corner missing one or more `sp0..sp7` |",
+            f"| Locked, missing phase bench evidence (`{STATUS_LOCKED_MISSING_PHASE}`) | {s[STATUS_LOCKED_MISSING_PHASE]} | lock-time locked, no paired phase record |",
+            f"| Locked, missing phase measurements (`{STATUS_LOCKED_MISSING_PHASE_MEAS}`) | {s[STATUS_LOCKED_MISSING_PHASE_MEAS]} | phase lock predicate readings or raw spacing intervals unavailable |",
             f"| Locked, missing measured period (`{STATUS_LOCKED_MISSING_PERIOD}`) | {s[STATUS_LOCKED_MISSING_PERIOD]} | compatible lock+phase locked, <2 valid `te_*` timestamps |",
             f"| Attempted acquisition failure (`{STATUS_NO_LOCK}`) | {s[STATUS_NO_LOCK]} | distinct from missing data; spacing error withheld |",
-            f"| Missing lock evidence (`{STATUS_MISSING_LOCK}`) | {s[STATUS_MISSING_LOCK]} | phase record without compatible lock-time evidence |",
+            f"| Missing lock evidence (`{STATUS_MISSING_LOCK}`) | {s[STATUS_MISSING_LOCK]} | phase record without paired lock-time evidence |",
+            f"| Incomplete lock evidence (`{STATUS_INCOMPLETE_LOCK}`) | {s[STATUS_INCOMPLETE_LOCK]} | lock-time record lacks predicate or timing measurements |",
             f"| Harness / simulator fault (`{STATUS_HARNESS_FAULT}`) | {s[STATUS_HARNESS_FAULT]} | errored corner, envelope error, error diagnostic, or axis fault |",
             f"| Untested (`{STATUS_MISSING_BOTH}`) | {s[STATUS_MISSING_BOTH]} | no lock-time or phase record at this corner and frequency |",
         ]
@@ -1331,8 +1518,10 @@ def render_markdown(report):
                 "worst spacing error in `% of T_meas` (shown only for locked samples with compatible `te_*` and all 8 `sp0..sp7`)."
             ),
             "",
-            "| freq (GHz) | corner (process / Vdd / temp) | start state | coverage status | lock status | lock time (ns) | T_meas (ps) | lock detail | phase status | worst spacing err (% of T_meas) | provisional grade | design revision (as-run) | source paths |",
-            "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+            "Each attempt retains its source. When a matching corner, state and DUT have retries, the report pairs unique lock-time and phase records from the same run stamp. Unmatched attempts have their own rows.",
+            "",
+            "| freq (GHz) | corner (process / Vdd / temp) | start state | coverage status | lock status | lock time (ns) | T_meas (ps) | lock detail | phase status | worst spacing err (% of T_meas) | provisional spacing grade | row 7 deadline (provisional) | design revision (as-run) | source paths |",
+            "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
         ]
         for row in fr["rows"]:
             lstat = row["lock_status"]
@@ -1355,7 +1544,7 @@ def render_markdown(report):
                 f"| {row['freq_hz'] / 1e9:g} | {_format_corner(row['corner'])} | {row['start_state'] or '-'} | "
                 f"{row['coverage_status']} | {lstat} | {lt_str} | {tm_str} | {_fmt_lock_detail(row)} | "
                 f"{_fmt_phase_status(row)} | {sp_str} | {_fmt_provisional_grade(row)} | "
-                f"{row['design_revision_label']} | {_fmt_sources(row)} |"
+                f"{row['lock_deadline_status'] or '-'} | {row['design_revision_label']} | {_fmt_sources(row)} |"
             )
 
     if inp["input_problems"]:

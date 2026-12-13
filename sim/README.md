@@ -172,7 +172,20 @@ From a clean checkout, without a simulator or PDK install:
 python3 -I sim/harness/coverage_report.py
 ```
 
-Reads `sim/bench-rows.json`, `sim/corners.json` (deriving the full 45-corner PVT cross product) and the committed run manifests and envelopes under `sim/lock-time/results/` and `sim/phase/results/`, reusing `sim/harness/dllbench.py`'s lock verdict and timing helpers. Lock-time and phase evidence are combined only when request frequency, corner, start state and as-run DUT/netlist identity match; worst adjacent-tap spacing error is reported as a fraction of the measured input period (derived from recorded `te_*` edge timestamps) only for locked samples with all eight raw `sp0..sp7` intervals. Attempted acquisition failures, missing lock evidence, missing phase measurements and harness faults remain distinct, as-run netlist SHA-256 digests are preserved alongside checkout freshness, and all thresholds stay provisional until `spec/target-spec.md` is ratified. `--format json` emits the structured table; `--out PATH` writes to a file. Final T1 item 8 signoff waits on the ratified spec and full passing measurements.
+Reads `sim/bench-rows.json` and derives the full 45-corner grid from `sim/corners.json`.
+It reuses `sim/harness/dllbench.py` to grade the committed manifests and envelopes
+in `sim/lock-time/results/` and `sim/phase/results/`. Pairing requires matching
+frequency, corner, start state, and complete as-run DUT source and staged netlist
+digests. Each attempt retains its source. For retries, only unique lock-time
+and phase records with a shared run stamp are paired.
+
+The report gives worst adjacent-tap spacing error as a fraction of the measured
+input period from `te_*` for locked samples with all eight raw `sp0..sp7`
+intervals. It shows the provisional row-7 deadline result separately from
+acquisition and spacing. Missing measurements are named in the report, and
+as-run digests are shown alongside checkout freshness. Use `--format json` for
+structured output and `--out PATH` to write a file. Final T1 item 8 signoff waits
+on the ratified spec and full passing measurements.
 
 ## PFD fit gate (`sim/pfd-fit/`)
 

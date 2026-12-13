@@ -370,6 +370,7 @@ class CommittedRepositoryCoverage(unittest.TestCase):
         self.assertEqual(summary["missing_lock_and_phase"], 42)
         self.assertEqual(summary["missing_lock_evidence"], 0)
         self.assertEqual(summary["harness_fault"], 0)
+        self.assertEqual(data["inputs"]["input_problems"], [])
 
         no_lock_rows = [
             r
@@ -558,11 +559,6 @@ class SyntheticNoLockAndFailureCases(unittest.TestCase):
                 {"rail_hi": 0.01},
             ),
             (
-                "lock_time_exceeded",
-                lock_sample_measurements(t_meas=1e-9, lock_at=1200, lock_rise=1328),
-                {},
-            ),
-            (
                 "phase_run_unlocked",
                 lock_sample_measurements(t_meas=1e-9),
                 {"perr": 0.25, "lock_end": 0.0},
@@ -606,6 +602,36 @@ class SyntheticNoLockAndFailureCases(unittest.TestCase):
                 cells = [c.strip() for c in tt_line.strip("|").split("|")]
                 self.assertEqual(cells[9], "-")
                 self.assertNotIn("0.00 %", cells[9])
+
+    def test_late_lock_retains_spacing_and_reports_missed_deadline(self):
+        st = make_state()
+        lock = make_corner(
+            "mos_tt",
+            1.2,
+            27,
+            st,
+            lock_sample_measurements(t_meas=1e-9, lock_at=1200, lock_rise=1328),
+            status="fail",
+        )
+        phase = make_corner("mos_tt", 1.2, 27, st, phase_measurements())
+        root = build_synthetic_repo(
+            self,
+            lock_corners=[lock],
+            phase_corners=[phase],
+            lock_env_kw={"status": "fail"},
+        )
+        report = coverage_report.build_coverage(root)
+        freq = report["frequencies"][0]
+        self.assertEqual(freq["summary"]["no_lock"], 0)
+        self.assertEqual(freq["summary"]["lock_deadline_missed"], 1)
+        self.assertEqual(freq["summary"]["locked_with_spacing"], 1)
+        row = next(r for r in freq["rows"] if r["lock_source"])
+        self.assertEqual(row["lock_status"], "locked")
+        self.assertEqual(row["lock_deadline_status"], "missed")
+        self.assertAlmostEqual(row["lock_time_s"], 1.19905e-6, delta=1e-15)
+        self.assertAlmostEqual(row["spacing_error_frac"], 0.0, places=12)
+        self.assertTrue(row["provisional_spacing_pass"])
+        self.assertIn("Row 7 deadline misses", coverage_report.render_markdown(report))
 
 
 class InputRemovalAndSubstitution(unittest.TestCase):
@@ -808,6 +834,127 @@ class InputRemovalAndSubstitution(unittest.TestCase):
         self.assertEqual(freq["summary"]["locked_with_spacing"], 0)
         self.assertEqual(freq["summary"]["locked_missing_phase"], 1)
         self.assertEqual(freq["summary"]["missing_lock_evidence"], 1)
+
+    def test_retries_preserve_each_outcome_and_source(self):
+        for bench in ("lock-time", "phase"):
+            with self.subTest(bench=bench):
+                root = self._locked_fixture()
+                first = os.path.join(root, "sim", bench, "results", "20261213T000000Z")
+                later_stamp = "20261213T010000Z"
+                shutil.copytree(
+                    first, os.path.join(os.path.dirname(first), later_stamp)
+                )
+                first_env_path = os.path.join(first, "f100.envelope.json")
+                with open(first_env_path, encoding="utf-8") as fh:
+                    env = json.load(fh)
+                next(
+                    m for m in env["corners"][0]["measurements"] if m["name"] == "perr"
+                )["value"] = 0.25
+                write_json(first_env_path, env)
+                report = coverage_report.build_coverage(root)
+                freq = report["frequencies"][0]
+                self.assertEqual(freq["summary"]["no_lock"], 1)
+                self.assertEqual(freq["summary"]["locked_with_spacing"], 0)
+                source_key = "lock_source" if bench == "lock-time" else "phase_source"
+                rows = [r for r in freq["rows"] if r[source_key]]
+                self.assertEqual(len(rows), 2)
+                self.assertEqual(rows[0]["coverage_status"], "no_lock")
+                self.assertIn("20261213T000000Z", rows[0][source_key])
+                self.assertIn(later_stamp, rows[1][source_key])
+                self.assertIsNone(rows[1]["spacing_error_frac"])
+
+                other_bench = "phase" if bench == "lock-time" else "lock-time"
+                other_results = os.path.join(root, "sim", other_bench, "results")
+                shutil.copytree(
+                    os.path.join(other_results, "20261213T000000Z"),
+                    os.path.join(other_results, later_stamp),
+                )
+                freq = coverage_report.build_coverage(root)["frequencies"][0]
+                self.assertEqual(freq["summary"]["no_lock"], 1)
+                self.assertEqual(freq["summary"]["locked_with_spacing"], 1)
+                passed = next(r for r in freq["rows"] if r["provisional_spacing_pass"])
+                self.assertIn(later_stamp, passed["lock_source"])
+                self.assertIn(later_stamp, passed["phase_source"])
+
+    def test_partial_dut_identity_cannot_earn_spacing_credit(self):
+        for missing in (
+            "source digest",
+            "source entry",
+            "staged closure",
+            "staged digest",
+        ):
+            with self.subTest(missing=missing):
+                root = self._locked_fixture()
+                for bench in ("lock-time", "phase"):
+                    run = os.path.join(
+                        root, "sim", bench, "results", "20261213T000000Z"
+                    )
+                    manifest_path = os.path.join(run, "manifest.json")
+                    env_path = os.path.join(run, "f100.envelope.json")
+                    with open(manifest_path, encoding="utf-8") as fh:
+                        manifest = json.load(fh)
+                    with open(env_path, encoding="utf-8") as fh:
+                        env = json.load(fh)
+                    if missing == "source digest":
+                        del manifest["dut_netlists"][1]["sha256"]
+                    elif missing == "source entry":
+                        manifest["dut_netlists"].pop()
+                    elif missing == "staged closure":
+                        del env["environment"]["netlist_closure"]
+                    else:
+                        del env["environment"]["netlist_closure"][-1]["sha256"]
+                    write_json(manifest_path, manifest)
+                    write_json(env_path, env)
+                report = coverage_report.build_coverage(root)
+                freq = report["frequencies"][0]
+                self.assertEqual(freq["summary"]["locked_with_spacing"], 0)
+                self.assertFalse(
+                    any(r["provisional_spacing_pass"] for r in freq["rows"])
+                )
+                self.assertTrue(
+                    any("DUT identity" in p for p in report["inputs"]["input_problems"])
+                )
+
+    def test_missing_lock_inputs_are_incomplete_evidence(self):
+        for bench, prefix, status in (
+            ("lock-time", "te_", "incomplete_lock_evidence"),
+            ("lock-time", "ds_1984", "incomplete_lock_evidence"),
+            ("lock-time", "ds_1008", "incomplete_lock_evidence"),
+            ("lock-time", "vcpp", "incomplete_lock_evidence"),
+            ("phase", "vcpp", "locked_missing_phase_measurements"),
+            ("phase", "rail_hi", "locked_missing_phase_measurements"),
+        ):
+            with self.subTest(bench=bench, missing=prefix):
+                root = self._locked_fixture()
+                path = os.path.join(
+                    root,
+                    "sim",
+                    bench,
+                    "results",
+                    "20261213T000000Z",
+                    "f100.envelope.json",
+                )
+                with open(path, encoding="utf-8") as fh:
+                    env = json.load(fh)
+                measurements = env["corners"][0]["measurements"]
+                env["corners"][0]["measurements"] = [
+                    m for m in measurements if not m["name"].startswith(prefix)
+                ]
+                write_json(path, env)
+                report = coverage_report.build_coverage(root)
+                freq = report["frequencies"][0]
+                self.assertEqual(freq["summary"]["no_lock"], 0)
+                self.assertEqual(freq["summary"][status], 1)
+                row = next(r for r in freq["rows"] if r["coverage_status"] == status)
+                self.assertIsNone(row["spacing_error_frac"])
+                self.assertIsNone(row["provisional_spacing_pass"])
+                self.assertEqual(freq["summary"]["lock_deadline_missed"], 0)
+                self.assertTrue(
+                    any(
+                        prefix in p and bench in p
+                        for p in report["inputs"]["input_problems"]
+                    )
+                )
 
     def test_substituting_start_state_prevents_combining(self):
         st_lock = make_state("s1_min_rail", vic=1.0)
