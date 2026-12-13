@@ -956,6 +956,49 @@ class InputRemovalAndSubstitution(unittest.TestCase):
                     )
                 )
 
+    def test_measured_failure_survives_a_missing_predicate_reading(self):
+        st = make_state()
+        cases = (
+            ("lock-time", "perr", 0.25, "d8_64", "perr="),
+            ("phase", "perr", 0.25, "d8_64", "perr="),
+            ("lock-time", "vcpp", 0.1, "perr", "vcpp="),
+            ("phase", "d8_64", 2e-9, "vcpp", "delay="),
+            ("phase", "rail_hi", 0.01, "rail_lo", "on_rail"),
+            ("lock-time", "ds_1984", 0.5e-9, "vcpp", "no_lock_time"),
+        )
+        for bench, failed, value, missing, reason in cases:
+            with self.subTest(bench=bench, failed=failed, missing=missing):
+                lock = lock_sample_measurements()
+                phase = phase_measurements()
+                affected = lock if bench == "lock-time" else phase
+                affected[failed] = value
+                del affected[missing]
+                report = coverage_report.build_coverage(
+                    build_synthetic_repo(
+                        self,
+                        lock_corners=[make_corner("mos_tt", 1.2, 27, st, lock)],
+                        phase_corners=[make_corner("mos_tt", 1.2, 27, st, phase)],
+                    )
+                )
+                freq = report["frequencies"][0]
+                self.assertEqual(freq["summary"]["no_lock"], 1)
+                row = next(r for r in freq["rows"] if r["lock_source"])
+                if bench == "lock-time":
+                    self.assertEqual(row["lock_status"], "no_lock")
+                    self.assertIn(missing, row["missing_lock_inputs"])
+                else:
+                    self.assertEqual(row["phase_status"], "unlocked")
+                    self.assertIn(missing, row["missing_phase_lock_inputs"])
+                self.assertTrue(any(reason in r for r in row["lock_failure_reasons"]))
+                self.assertTrue(
+                    any(
+                        f"/{bench}/" in p and f"measurements: {missing}" in p
+                        for p in report["inputs"]["input_problems"]
+                    )
+                )
+                self.assertIsNone(row["spacing_error_frac"])
+                self.assertIsNone(row["provisional_spacing_pass"])
+
     def test_substituting_start_state_prevents_combining(self):
         st_lock = make_state("s1_min_rail", vic=1.0)
         st_phase = make_state(
@@ -1063,6 +1106,118 @@ class InputRemovalAndSubstitution(unittest.TestCase):
         rep_err = coverage_report.build_coverage(root_err)
         self.assertEqual(rep_err["frequencies"][0]["summary"]["locked_with_spacing"], 0)
         self.assertEqual(rep_err["frequencies"][0]["summary"]["harness_fault"], 1)
+
+    def test_corner_faults_leave_other_corners_gradable(self):
+        st = make_state()
+        for bench in ("lock-time", "phase"):
+            for fault in ("engine error", "duplicate measurement"):
+                with self.subTest(bench=bench, fault=fault):
+                    lock = [
+                        make_corner(process, vdd, temp, st, lock_sample_measurements())
+                        for process, vdd, temp in (
+                            ("mos_tt", 1.2, 27),
+                            ("mos_ss", 1.08, 125),
+                        )
+                    ]
+                    phase = [
+                        make_corner(process, vdd, temp, st, phase_measurements())
+                        for process, vdd, temp in (
+                            ("mos_tt", 1.2, 27),
+                            ("mos_ss", 1.08, 125),
+                        )
+                    ]
+                    bad = (lock if bench == "lock-time" else phase)[1]
+                    overrides = {}
+                    if fault == "engine error":
+                        bad.update(status="error", engine_exit_code=1, measurements=[])
+                        env_kw = {"status": "error", "errored": 1}
+                        overrides[
+                            "lock_env_kw" if bench == "lock-time" else "phase_env_kw"
+                        ] = env_kw
+                        diagnostic = "status=error passed=1/2"
+                    else:
+                        duplicate = next(
+                            m for m in bad["measurements"] if m["name"] == "vcpp"
+                        )
+                        bad["measurements"].append(duplicate)
+                        diagnostic = "duplicate measurement 'vcpp'"
+                    report = coverage_report.build_coverage(
+                        build_synthetic_repo(
+                            self, lock_corners=lock, phase_corners=phase, **overrides
+                        )
+                    )
+                    freq = report["frequencies"][0]
+                    self.assertEqual(freq["summary"]["harness_fault"], 1)
+                    self.assertEqual(freq["summary"]["locked_with_spacing"], 1)
+                    rows = {
+                        r["corner"]["process"]: r
+                        for r in freq["rows"]
+                        if r["lock_source"]
+                    }
+                    self.assertEqual(rows["mos_ss"]["coverage_status"], "harness_fault")
+                    self.assertIsNone(rows["mos_ss"]["spacing_error_frac"])
+                    self.assertEqual(rows["mos_tt"]["faults"], [])
+                    self.assertTrue(rows["mos_tt"]["provisional_spacing_pass"])
+                    self.assertTrue(
+                        any(diagnostic in p for p in report["inputs"]["input_problems"])
+                    )
+
+    def test_post_layout_gap_counts_only_qualifying_extracted_corners_per_frequency(
+        self,
+    ):
+        root = self._locked_fixture()
+        freq_hz = [1e9, 5e8]
+        for bench in ("lock-time", "phase"):
+            results = os.path.join(root, "sim", bench, "results")
+            extracted = os.path.join(results, "20261213T010000Z")
+            os.makedirs(extracted)
+            src = os.path.join(results, "20261213T000000Z")
+            with open(os.path.join(src, "manifest.json"), encoding="utf-8") as fh:
+                manifest = json.load(fh)
+            manifest["dut_netlists"][0]["sha256"] = "dd" * 32
+            write_json(os.path.join(extracted, "manifest.json"), manifest)
+            with open(os.path.join(src, "f100.envelope.json"), encoding="utf-8") as fh:
+                env = json.load(fh)
+            env["environment"]["netlist_source"] = "extracted"
+            env["environment"]["netlist_closure"][1]["sha256"] = "ee" * 32
+            if bench == "lock-time":
+                write_json(os.path.join(extracted, "f100.envelope.json"), env)
+
+        report = coverage_report.build_coverage(root, freqs_hz=freq_hz)
+        gaps = [
+            g
+            for g in report["remaining_gaps"]
+            if g.startswith("Post-layout verification gap")
+        ]
+        self.assertEqual(len(gaps), 2)
+        self.assertIn("at 1 GHz: 0/45", gaps[0])
+        self.assertIn("at 0.5 GHz: 0/45", gaps[1])
+        phase_path = os.path.join(extracted, "f100.envelope.json")
+        write_json(phase_path, env)
+
+        report = coverage_report.build_coverage(root, freqs_hz=freq_hz)
+        gaps = [
+            g
+            for g in report["remaining_gaps"]
+            if g.startswith("Post-layout verification gap")
+        ]
+        self.assertEqual(len(gaps), 2)
+        self.assertIn("at 1 GHz: 1/45", gaps[0])
+        self.assertIn("at 0.5 GHz: 0/45", gaps[1])
+        self.assertIn("1/45 pass the provisional limit", gaps[0])
+
+        next(m for m in env["corners"][0]["measurements"] if m["name"] == "sp0")[
+            "value"
+        ] = 160e-12
+        write_json(phase_path, env)
+        report = coverage_report.build_coverage(root)
+        gap = next(
+            g
+            for g in report["remaining_gaps"]
+            if g.startswith("Post-layout verification gap")
+        )
+        self.assertIn("at 1 GHz: 1/45", gap)
+        self.assertIn("0/45 pass the provisional limit", gap)
 
     def test_removing_committed_phase_envelope_keeps_no_lock_distinct_from_missing_phase(
         self,

@@ -394,20 +394,21 @@ def _format_revision_short(meta):
     return f"{meta.get('dut') or '?'} ({src}) `{digest_str}`{suffix}"
 
 
-def _missing_lock_samples(vals, st, period, tol, window):
-    """Find gaps that could change the start of the settled suffix."""
+def _lock_sample_evidence(vals, st, period, tol, window):
+    """Find gaps in the settled suffix and detect a measured unsettled end."""
     j_end = window.get("j_end")
     if (
         not window.get("samples")
         or type(j_end) is not int
         or j_end < dllbench.SAMPLE_STEP
     ):
-        return ["sample window"]
+        return ["sample window"], False
 
     missing = []
     ref = st["ref_ns"] * 1e-9
     later_edge = None
-    for j in reversed(range(dllbench.SAMPLE_STEP, j_end + 1, dllbench.SAMPLE_STEP)):
+    samples = range(dllbench.SAMPLE_STEP, j_end + 1, dllbench.SAMPLE_STEP)
+    for j in reversed(samples):
         te_name, ds_name = f"te_{j}", f"ds_{j}"
         te, ds = vals.get(te_name), vals.get(ds_name)
         if te is not None and te < ref:
@@ -415,7 +416,7 @@ def _missing_lock_samples(vals, st, period, tol, window):
                 missing.append(f"{te_name} at or after enable")
             break
         if ds is not None and abs(ds - period) > tol * period:
-            break
+            return missing, j == samples[-1]
         if te is None:
             missing.append(te_name)
         else:
@@ -424,34 +425,26 @@ def _missing_lock_samples(vals, st, period, tol, window):
             later_edge = te
         if ds is None:
             missing.append(ds_name)
-    return missing
+    return missing, False
 
 
-def _lock_failure_reasons(facts, vals, tol, limit):
+def _lock_predicate_failures(facts, vals, tol):
+    """List measured violations even when other predicate readings are absent."""
     reasons = []
     perr = vals.get("perr")
     vcpp = vals.get("vcpp")
-    if perr is None:
-        reasons.append("perr_absent")
-    elif perr > tol:
+    if perr is not None and perr > tol:
         reasons.append(f"perr={100 * perr:.2f}%>{100 * tol:.2g}%")
-    if vcpp is None:
-        reasons.append("vcpp_absent")
-    elif vcpp > dllbench.VC_PP_MAX:
+    if vcpp is not None and vcpp > dllbench.VC_PP_MAX:
         reasons.append(f"vcpp={vcpp * 1e3:.2f}mV>{dllbench.VC_PP_MAX * 1e3:g}mV")
-    if facts.get("delay_periods") is None:
-        reasons.append("d8_64_absent")
-    elif facts.get("delay_periods") != 1:
-        reasons.append(f"delay={facts['delay_periods']}T!=1T")
-    if facts.get("on_rail"):
+    delay_periods = facts["delay_periods"]
+    if delay_periods is not None and delay_periods != 1:
+        reasons.append(f"delay={delay_periods}T!=1T")
+    if any(
+        rail in vals and vals[rail] < dllbench.RAIL_MARGIN
+        for rail in ("rail_hi", "rail_lo")
+    ):
         reasons.append("on_rail")
-    if "lock_time_s" in facts:
-        if facts["lock_time_s"] is None:
-            reasons.append("no_lock_time")
-        elif limit is not None and facts["lock_time_s"] > limit:
-            reasons.append(
-                f"lock_time={facts['lock_time_s'] * 1e9:.1f}ns>{limit * 1e9:g}ns"
-            )
     return reasons
 
 
@@ -647,22 +640,29 @@ def _extract_bench_records(
                 input_problems += raw_problems
                 continue
 
+            corners_list = env.get("corners") or []
+            errored = sum(c.get("status") == "error" for c in corners_list)
+            if (
+                env.get("status") == "error"
+                and errored
+                and env.get("errored") == errored
+            ):
+                # basic_problems lists the batch status first. Keep it in the
+                # input diagnostics while assigning engine errors to their rows.
+                input_problems.append(raw_problems.pop(0))
             raw_problems += evidence.check_samples_present(env_rel, env)
             raw_problems += evidence.check_sample_ids(env_rel, env)
-            raw_problems += evidence.check_measurement_names(env_rel, env)
             raw_problems += dllbench.axis_problems(env_rel, env, req)
-            corners_list = env.get("corners") or []
             if isinstance(env.get("corner_count"), int) and env["corner_count"] != len(
                 corners_list
             ):
                 raw_problems.append(
                     f"{env_rel}: corner_count={env['corner_count']} does not match {len(corners_list)} corner record(s)"
                 )
-            if env.get("errored", 0):
-                err_line = f"{env_rel}: {env['errored']} corner(s) errored"
-                input_problems.append(err_line)
-                if not any(c.get("status") == "error" for c in corners_list):
-                    raw_problems.append(err_line)
+            if env.get("errored", 0) != errored:
+                raw_problems.append(
+                    f"{env_rel}: errored={env.get('errored', 0)} does not match {errored} errored corner record(s)"
+                )
             if raw_problems:
                 input_problems += raw_problems
 
@@ -676,6 +676,16 @@ def _extract_bench_records(
 
             for corner in corners_list:
                 cid = corner.get("corner_id") or ""
+                c_faults = list(env_faults) + list(corner_fault_map.get(cid, ()))
+                measurements = Counter(
+                    m.get("name") for m in corner.get("measurements") or []
+                )
+                for mname, count in measurements.items():
+                    if count > 1:
+                        msg = f"{env_rel} {cid}: duplicate measurement {mname!r}"
+                        c_faults.append(msg)
+                        input_problems.append(msg)
+
                 proc = _corner_process(corner)
                 vdd = (corner.get("supply_v") or {}).get("Vdd")
                 temp_c = corner.get("temperature_c")
@@ -693,7 +703,6 @@ def _extract_bench_records(
                     )
                     continue
 
-                c_faults = list(env_faults) + list(corner_fault_map.get(cid, ()))
                 for diag in corner.get("diagnostics") or []:
                     if diag.get("severity") not in evidence.NOTICE_SEVERITY:
                         msg = f"{env_rel} {cid}: diagnostic severity={diag.get('severity')!r} {diag.get('message')}"
@@ -711,15 +720,6 @@ def _extract_bench_records(
                     c_faults.append(
                         f"{env_rel} {cid}: killed by signal {corner.get('engine_killed_by_signal')}"
                     )
-                counts = Counter(
-                    m.get("name") for m in corner.get("measurements") or []
-                )
-                for mname, cnt in counts.items():
-                    if cnt > 1:
-                        c_faults.append(
-                            f"{env_rel} {cid}: duplicate measurement {mname!r}"
-                        )
-
                 raw_values = evidence.mvals(corner)
                 vals = {
                     name: value
@@ -737,6 +737,7 @@ def _extract_bench_records(
                     eff_tol = thresh["tol"]
                     limit = thresh["lock_limit_s"]
                     missing_lock_inputs = list(missing_predicate)
+                    unsettled_end = False
                     if expected_profile == "samples":
                         if has_samples:
                             facts = dllbench.grade_corner(
@@ -749,16 +750,11 @@ def _extract_bench_records(
                             facts["lock_time_s"] = None
                             facts["lock_time_ok"] = False
                             facts["lock_latency_ok"] = None
-                        if (
-                            facts["row8_pass"]
-                            and not missing_lock_inputs
-                            and not c_faults
-                        ):
-                            missing_lock_inputs.extend(
-                                _missing_lock_samples(
-                                    vals, st, req_period, eff_tol, window
-                                )
+                        if not c_faults:
+                            missing_samples, unsettled_end = _lock_sample_evidence(
+                                vals, st, req_period, eff_tol, window
                             )
+                            missing_lock_inputs.extend(missing_samples)
                         t_meas = measured_period(raw_values)
                         if (
                             not missing_lock_inputs
@@ -776,6 +772,10 @@ def _extract_bench_records(
                         )
                         t_meas = None
                         raw_sp, missing_sp = raw_spacings(raw_values)
+
+                    failures = _lock_predicate_failures(facts, vals, eff_tol)
+                    if unsettled_end and not failures:
+                        failures.append("no_lock_time")
 
                     measurement_problems.update(missing_lock_inputs)
                     if facts["row8_pass"]:
@@ -816,9 +816,7 @@ def _extract_bench_records(
                             "rail_lo": vals.get("rail_lo"),
                             "lock_end": vals.get("lock_end"),
                         },
-                        "failure_reasons": _lock_failure_reasons(
-                            facts, vals, eff_tol, limit
-                        ),
+                        "acquisition_failures": failures,
                         "faults": c_faults,
                     }
                     records[(freq_idx, ck, id_key, st_key)].append(rec)
@@ -974,6 +972,30 @@ def _collect_remaining_gaps(
                 "carry lock-time and phase records with mismatched DUT/netlist identity or start state (kept uncombined)."
             )
 
+        extracted_corners = set()
+        passing_extracted_corners = set()
+        for row in fr["rows"]:
+            if (
+                row["netlist_source"] == "extracted"
+                and row["dut_identity_verified"]
+                and row["dut"] != "standin"
+                and not row["reduced_set"]
+                and row["coverage_status"] == STATUS_LOCKED_WITH_SPACING
+            ):
+                corner = row["corner"]
+                key = corner_key(
+                    corner["process"], corner["Vdd"], corner["temperature_c"]
+                )
+                extracted_corners.add(key)
+                if row["provisional_spacing_pass"]:
+                    passing_extracted_corners.add(key)
+        if len(passing_extracted_corners) < total:
+            gaps.append(
+                f"Post-layout verification gap at {f_ghz:g} GHz: {len(extracted_corners)}/{total} declared PVT corners "
+                f"have qualifying extracted row 4 spacing measurements and {len(passing_extracted_corners)}/{total} "
+                "pass the provisional limit (T1 item 7)."
+            )
+
     stale = [r for r in revisions if r["freshness"] == "stale"]
     if stale:
         files = sorted(
@@ -986,13 +1008,6 @@ def _collect_remaining_gaps(
             "Stale design revision relative to current checkout: as-run netlist digest differs for "
             + "; ".join(files)
             + "."
-        )
-
-    netlist_sources = {r["netlist_source"] for r in revisions}
-    if not netlist_sources or "extracted" not in netlist_sources:
-        gaps.append(
-            "Post-layout verification gap: committed records are schematic-only (`extracted` post-layout results over all "
-            "45 corners are required for row 4 / T1 item 7)."
         )
 
     row6 = (bench_map.get("rows_meta") or {}).get("6") or {}
@@ -1195,6 +1210,8 @@ def build_coverage(
                     lock_status = "missing"
                 elif lrec["faults"]:
                     lock_status = "harness_fault"
+                elif lrec["acquisition_failures"]:
+                    lock_status = "no_lock"
                 elif lrec["missing_lock_inputs"]:
                     lock_status = "incomplete"
                 elif (
@@ -1216,6 +1233,8 @@ def build_coverage(
                     phase_status = "missing"
                 elif prec["faults"]:
                     phase_status = "harness_fault"
+                elif prec["acquisition_failures"]:
+                    phase_status = "unlocked"
                 elif prec["missing_lock_inputs"]:
                     phase_status = "missing_measurements"
                 elif not prec["facts"]["row8_pass"]:
@@ -1237,14 +1256,12 @@ def build_coverage(
                     cov_status = STATUS_HARNESS_FAULT
                 elif lock_status == "missing":
                     cov_status = STATUS_MISSING_LOCK
+                elif lock_status == "no_lock" or phase_status == "unlocked":
+                    cov_status = STATUS_NO_LOCK
                 elif lock_status == "incomplete":
                     cov_status = STATUS_INCOMPLETE_LOCK
-                elif lock_status == "no_lock":
-                    cov_status = STATUS_NO_LOCK
                 elif phase_status == "missing":
                     cov_status = STATUS_LOCKED_MISSING_PHASE
-                elif phase_status == "unlocked":
-                    cov_status = STATUS_NO_LOCK
                 elif phase_status == "missing_measurements":
                     cov_status = STATUS_LOCKED_MISSING_PHASE_MEAS
                 elif t_meas is None:
@@ -1265,10 +1282,20 @@ def build_coverage(
                         counts["locked_spacing_fail_provisional"] += 1
 
                 failure_reasons = []
-                if lock_status == "no_lock" or deadline_status == "missed":
-                    failure_reasons += [f"lock:{r}" for r in lrec["failure_reasons"]]
-                if prec is not None and phase_status == "unlocked":
-                    failure_reasons += [f"phase:{r}" for r in prec["failure_reasons"]]
+                if lock_status == "no_lock":
+                    failure_reasons += [
+                        f"lock:{r}" for r in lrec["acquisition_failures"]
+                    ]
+                if deadline_status == "missed":
+                    elapsed_ns = lrec["facts"]["lock_time_s"] * 1e9
+                    limit_ns = thresh["lock_limit_s"] * 1e9
+                    failure_reasons.append(
+                        f"lock:lock_time={elapsed_ns:.1f}ns>{limit_ns:g}ns"
+                    )
+                if phase_status == "unlocked":
+                    failure_reasons += [
+                        f"phase:{r}" for r in prec["acquisition_failures"]
+                    ]
 
                 rows.append(
                     {
