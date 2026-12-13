@@ -21,6 +21,7 @@ sys.path.insert(0, HARNESS)
 
 import coverage_report
 import dllbench
+import gridspec
 
 REPORT_CLI = os.path.join(HARNESS, "coverage_report.py")
 AS_RUN_DLL_TOP_SHA = "21b15ab7f263664ab04c35428793ce488d81fe5e1493c09af718219375845b43"
@@ -1154,7 +1155,7 @@ class InputRemovalAndSubstitution(unittest.TestCase):
         root = Path(self._locked_fixture())
         run = next((root / "sim/phase/results").iterdir())
         grid = {
-            "process": [{"name": "mos_ss"}, {"name": "mos_tt"}],
+            "process": ["mos_ss", "mos_tt"],
             "temperature_c": [-40, 27],
             "supply_v": {"Vdd": [1.08, 1.2], "vic": [0.0, 1.0]},
         }
@@ -1174,6 +1175,97 @@ class InputRemovalAndSubstitution(unittest.TestCase):
         self.assertTrue(
             any("f100.request.json" in p for p in report["inputs"]["input_problems"])
         )
+
+    def test_archived_process_sections_gate_pairing_in_both_request_forms(self):
+        st = make_state()
+        points = [
+            ("mos_tt", 1.2, 27),
+            ("mos_ss", 1.2, 27),
+        ]
+        for form in ("units", "process"):
+            root = Path(
+                build_synthetic_repo(
+                    self,
+                    lock_corners=[
+                        make_corner(*point, st, lock_sample_measurements())
+                        for point in points
+                    ],
+                    phase_corners=[
+                        make_corner(*point, st, phase_measurements())
+                        for point in points
+                    ],
+                )
+            )
+            paths = {}
+            for bench in ("lock-time", "phase"):
+                run = root / "sim" / bench / "results/20261213T000000Z"
+                manifest_path = run / "manifest.json"
+                manifest = json.loads(manifest_path.read_text())
+                manifest.update(sections=gridspec.PASSIVES, corners_per_state=2)
+                write_json(manifest_path, manifest)
+                paths[bench] = run / "requests/f100.request.json"
+
+            tt, ss = (
+                gridspec.process_bundle(process, gridspec.PASSIVES)
+                for process, _, _ in points
+            )
+            supply = dict(st["ic"], Vdd=1.2)
+            if form == "units":
+                grid = {
+                    "units": [
+                        {"process": process, "supply_v": supply, "temperature_c": 27}
+                        for process in (tt, ss)
+                    ]
+                }
+            else:
+                grid = {
+                    "process": [tt, ss],
+                    "temperature_c": [27],
+                    "supply_v": {axis: [value] for axis, value in supply.items()},
+                }
+            request = {"corners": grid}
+            for path in paths.values():
+                write_json(path, request)
+            report = coverage_report.build_coverage(root)
+            self.assertEqual(report["inputs"]["input_problems"], [])
+            self.assertEqual(
+                report["frequencies"][0]["summary"]["locked_with_spacing"], 2
+            )
+
+            valid_sections = tt["sections"]
+            for bench, path in paths.items():
+                for sections in (
+                    ["mos_ss", *valid_sections[1:]],
+                    valid_sections[:-1],
+                    None,
+                ):
+                    with self.subTest(form=form, bench=bench, sections=sections):
+                        tt["sections"] = sections
+                        write_json(path, request)
+                        report = coverage_report.build_coverage(root)
+                        freq = report["frequencies"][0]
+                        self.assertEqual(freq["summary"]["locked_with_spacing"], 1)
+                        rows = {
+                            row["corner"]["process"]: row
+                            for row in freq["rows"]
+                            if row["lock_source"] or row["phase_source"]
+                        }
+                        source = (
+                            "lock_source" if bench == "lock-time" else "phase_source"
+                        )
+                        self.assertIsNone(rows["mos_tt"][source])
+                        self.assertIsNone(rows["mos_tt"]["provisional_spacing_pass"])
+                        self.assertTrue(rows["mos_ss"]["provisional_spacing_pass"])
+                        self.assertTrue(
+                            any(
+                                str(path.relative_to(root)) in problem
+                                and "mos_tt/Vdd=1.200" in problem
+                                and "sections" in problem
+                                for problem in report["inputs"]["input_problems"]
+                            )
+                        )
+                tt["sections"] = valid_sections
+                write_json(path, request)
 
     def test_measured_clock_contradiction_excludes_only_the_affected_sample(self):
         st = make_state()
@@ -1407,6 +1499,38 @@ class InputRemovalAndSubstitution(unittest.TestCase):
                         "1 row(s) had simulator/harness faults" in g
                         for g in report["remaining_gaps"]
                     )
+                )
+
+    def test_request_fault_counts_without_inventing_corner_records(self):
+        for bench in ("lock-time", "phase"):
+            with self.subTest(bench=bench):
+                root = dated_run_root(self)
+                path = (
+                    root / "sim" / bench / "results/20261207T145221Z/f100.envelope.json"
+                )
+                write_json(
+                    path,
+                    {"error": {"code": "batch_no_capacity", "message": "no capacity"}},
+                )
+
+                report = coverage_report.build_coverage(root, freqs_hz=[1e9, 5e8])
+                freq, other = report["frequencies"]
+                self.assertEqual(freq["summary"]["request_faults"], 1)
+                self.assertEqual(other["summary"]["request_faults"], 0)
+                self.assertEqual(freq["summary"]["harness_fault"], 0)
+                self.assertEqual(freq["summary"]["no_lock"], 3)
+                self.assertEqual(freq["summary"]["corners_with_any_record"], 3)
+                source = "lock_source" if bench == "lock-time" else "phase_source"
+                self.assertTrue(all(row[source] is None for row in freq["rows"]))
+                self.assertTrue(
+                    any(
+                        str(path.relative_to(root)) in p and "batch_no_capacity" in p
+                        for p in report["inputs"]["input_problems"]
+                    )
+                )
+                self.assertIn(
+                    "| Request-level simulator fault (`request_faults`) | 1 |",
+                    coverage_report.render_markdown(report),
                 )
 
     def test_conflicting_extracted_retries_keep_the_per_design_gap(self):

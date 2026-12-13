@@ -152,15 +152,17 @@ def _corner_process(corner):
     return proc
 
 
-def _requested_supplies(request):
-    """Index the supply rows actually requested at each PVT point."""
+def _requested_corners(request, manifest):
+    """Index the requested supply rows and process section checks by PVT point."""
     by_corner = defaultdict(list)
+    extra = [(e["lib"], e["section"]) for e in manifest.get("sections") or []]
     for unit in gridspec.iter_request_corners(request):
         supply = unit["supply_v"]
         key = corner_key(_corner_process(unit), supply["Vdd"], unit["temperature_c"])
         if key is None:
             raise CoverageError("invalid PVT point in archived request")
-        by_corner[key].append(supply)
+        problem = dllbench.process_section_problem(unit["process"], extra)
+        by_corner[key].append((supply, problem))
     return by_corner
 
 
@@ -666,6 +668,11 @@ def _extract_bench_records(
                     }
                 )
 
+            if "error" in env:
+                run_info["request_fault"] = True
+                input_problems.extend(evidence.basic_problems(env_rel, env))
+                continue
+
             if (
                 not req_period
                 or req_period <= 0
@@ -683,18 +690,19 @@ def _extract_bench_records(
 
             results_ok = ("fail",)
             rpath = os.path.join(run_dir, "requests", f"{tag}.request.json")
-            requested_supplies = None
+            request_rel = _relpath_posix(rpath, root)
+            requested_corners = None
             try:
                 req_json = evidence.load(rpath)
-                requested_supplies = _requested_supplies(req_json)
+                requested_corners = _requested_corners(req_json, manifest)
             except FileNotFoundError:
                 pass  # Older archives may contain only a manifest and an envelope.
             except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
                 input_problems.append(
-                    f"{_relpath_posix(rpath, root)}: invalid archived request ({exc})"
+                    f"{request_rel}: invalid archived request ({exc})"
                 )
                 continue
-            if requested_supplies is not None and env.get("status") == "pass_partial":
+            if requested_corners is not None and env.get("status") == "pass_partial":
                 expected_n = dllbench.manifest_corners(manifest) * len(
                     req.get("states") or []
                 )
@@ -709,10 +717,6 @@ def _extract_bench_records(
                 result_status=results_ok,
                 notice_severity=evidence.NOTICE_SEVERITY,
             )
-            if "error" in env:
-                input_problems += raw_problems
-                continue
-
             corners_list = env.get("corners") or []
             errored = sum(c.get("status") == "error" for c in corners_list)
             if (
@@ -764,15 +768,25 @@ def _extract_bench_records(
                 vdd = supply.get("Vdd")
                 temp_c = corner.get("temperature_c")
                 ck = corner_key(proc, vdd, temp_c)
-                if requested_supplies is not None and not any(
-                    row.items() <= supply.items()
-                    for row in requested_supplies.get(ck, ())
-                ):
-                    input_problems.append(
-                        f"{env_rel} {cid}: PVT point ({proc}, Vdd={vdd}, T={temp_c}) and supply row "
-                        f"do not match the archived request {_relpath_posix(rpath, root)}"
-                    )
-                    continue
+                if requested_corners is not None:
+                    section_problems = [
+                        problem
+                        for row, problem in requested_corners.get(ck, ())
+                        if row.items() <= supply.items()
+                    ]
+                    if not section_problems:
+                        input_problems.append(
+                            f"{env_rel} {cid}: PVT point ({proc}, Vdd={vdd}, T={temp_c}) and supply row "
+                            f"do not match the archived request {request_rel}"
+                        )
+                        continue
+                    # The envelope cannot disambiguate matching supply rows with
+                    # different model selections.
+                    if problem := next((p for p in section_problems if p), None):
+                        input_problems.append(
+                            f"{env_rel} {cid}: archived request {request_rel}: {problem}"
+                        )
+                        continue
                 if ck is None or ck not in declared_keys:
                     skipped_runs.append(
                         f"{env_rel} {cid}: corner ({proc}, Vdd={vdd}, T={temp_c}) is not in declared grid"
@@ -1064,6 +1078,10 @@ def _collect_remaining_gaps(
             gaps.append(
                 f"Harness or simulator faults at {f_ghz:g} GHz: {s['harness_fault']} row(s) had simulator/harness faults."
             )
+        if s["request_faults"] > 0:
+            gaps.append(
+                f"Request-level simulator faults at {f_ghz:g} GHz: {s['request_faults']} request(s) returned an error envelope without corner records."
+            )
         if fr["compatibility_mismatches"]:
             gaps.append(
                 f"Incompatible lock/phase evidence at {f_ghz:g} GHz: {len(fr['compatibility_mismatches'])} corner(s) "
@@ -1203,6 +1221,11 @@ def build_coverage(
             STATUS_MISSING_LOCK: 0,
             STATUS_INCOMPLETE_LOCK: 0,
             STATUS_HARNESS_FAULT: 0,
+            "request_faults": sum(
+                run.get("request_fault", False)
+                and _freq_matches(run["freq_hz"], freq_hz)
+                for run in itertools.chain(lock_runs, phase_runs)
+            ),
             STATUS_MISSING_BOTH: 0,
         }
 
@@ -1655,7 +1678,8 @@ def render_markdown(report):
             f"| Attempted acquisition failure (`{STATUS_NO_LOCK}`) | {s[STATUS_NO_LOCK]} | counted once per row when either bench measures failure, including rows with a companion fault or missing record |",
             f"| Missing lock evidence (`{STATUS_MISSING_LOCK}`) | {s[STATUS_MISSING_LOCK]} | phase record without paired lock-time evidence |",
             f"| Incomplete lock evidence (`{STATUS_INCOMPLETE_LOCK}`) | {s[STATUS_INCOMPLETE_LOCK]} | lock-time record lacks predicate or timing measurements |",
-            f"| Harness / simulator fault (`{STATUS_HARNESS_FAULT}`) | {s[STATUS_HARNESS_FAULT]} | errored corner, envelope error, error diagnostic, or axis fault |",
+            f"| Harness / simulator fault (`{STATUS_HARNESS_FAULT}`) | {s[STATUS_HARNESS_FAULT]} | errored corner, batch fault, error diagnostic, or axis fault |",
+            f"| Request-level simulator fault (`request_faults`) | {s['request_faults']} | whole-request error envelope without corner records |",
             f"| Untested (`{STATUS_MISSING_BOTH}`) | {s[STATUS_MISSING_BOTH]} | no lock-time or phase record at this corner and frequency |",
         ]
 

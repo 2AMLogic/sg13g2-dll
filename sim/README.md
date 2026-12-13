@@ -183,7 +183,8 @@ the requested period. Edge timing may differ by up to 2% of the requested
 period, independently of the provisional spacing tolerance. The report lists
 contradictions under input problems and excludes those records at that frequency.
 When an archived request is present, each sample must also match one of its
-requested PVT points and the supply settings for that point.
+requested PVT points and the supply settings for that point. The process entry
+must select its named MOS model section and the DUT's required model sections.
 
 The table shows which named start states share each recorded stimulus. Each
 physical attempt contributes one row. Post-layout row-4 coverage requires one
@@ -191,7 +192,8 @@ as-run extracted design to pass the provisional limit across the declared grid
 at the intended frequency.
 At each corner, every qualifying spacing measurement on that design must pass.
 A row with a measured acquisition failure and a companion simulator fault
-contributes to both summary counts.
+contributes to both summary counts. A whole-request error is counted once as a
+request fault and contributes no corner records.
 
 The report gives worst adjacent-tap spacing error as a fraction of the measured
 input period from `te_*` for locked samples with all eight raw `sp0..sp7`

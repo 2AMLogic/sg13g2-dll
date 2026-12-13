@@ -988,10 +988,25 @@ def process_sections(entry):
     """[(lib or None for models.lib, section)] a `corners.process` entry selects."""
     if isinstance(entry, str):
         return [(None, entry)]
+    sections = entry["sections"]
+    if not isinstance(sections, list):
+        raise TypeError("process sections must be an array")
     out = []
-    for sec in entry["sections"]:
+    for sec in sections:
         out.append((None, sec) if isinstance(sec, str) else (sec["lib"], sec["section"]))
     return out
+
+
+def process_section_problem(entry, extra):
+    """Check the named MOS section and the DUT's required model sections."""
+    name = entry.get("name") if isinstance(entry, dict) else entry
+    if isinstance(name, str) and name:
+        try:
+            if process_sections(entry) == [(None, name)] + extra:
+                return None
+        except (KeyError, TypeError):
+            pass
+    return f"process entry {name!r} does not select {name} plus the DUT's sections"
 
 
 def manifest_corners(manifest):
@@ -1042,9 +1057,8 @@ def check(out):
         if units != n_corners * len(req["states"]):
             problems.append(f"{req['tag']}: {units} units, expected {n_corners * len(req['states'])}")
         for p in processes:
-            name = p if isinstance(p, str) else p.get("name")
-            if process_sections(p) != [(None, name)] + extra:
-                problems.append(f"{req['tag']}: process entry {name!r} does not select {name} plus the DUT's sections")
+            if problem := process_section_problem(p, extra):
+                problems.append(f"{req['tag']}: {problem}")
         if not any("limits" in m for m in r["measurements"]):
             problems.append(f"{req['tag']}: no measurement carries a limit")
         if timeout_s is not None and (r["options"].get("timeout_s") != timeout_s or r.get("batch", {}).get("job_ceiling_check") != "split"):
