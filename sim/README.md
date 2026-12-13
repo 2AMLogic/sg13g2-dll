@@ -164,6 +164,16 @@ The full grids are run per bench (`sim/<bench>/run.sh`, see each README). `BENCH
 
 Of the ngspice versions this README quotes, only `>= 44` is a requirement: what loading the OSDI v0.4 models takes ("PDK pin and OSDI device models" above). No later version is a requirement on record. The pin is `sim/inventory.json` `pins.tools`: ngspice 47, klt 0.10.0 and OpenVAF-Reloaded v24.0.1mob, the tool versions the row-bench inventory declares. That pin declares a version and does not enforce one: `klt signoff` checks a literal tool pin for shape only (since 0.10.0 it also compares `pins.tools.klt` with the running build), and nothing in this repository reads `pins.tools.ngspice`. The recorded-run version is the one a run's own envelope states in `environment.engine_version`: 47 for the four reduced-set runs dated 20261207T145221Z, with klt 0.10.0 on the fleet workers and the submitting client's version in `provenance.klt_version`. The benches invoke the `klt` on `PATH`; `scripts/klt.sh` pins the separate signoff grader (see `manifests/README.md`). For an older run, consult its own evidence. For example, `sim/pdk-smoke/results/20261017T220308Z/` records klt 0.7.1.dev1743, and the four delay-sizing submit runs record klt 0.9.2.dev247 in `tool-versions.txt`.
 
+### Lock and phase coverage report
+
+From a clean checkout, without a simulator or PDK install:
+
+```
+python3 -I sim/harness/coverage_report.py
+```
+
+Reads `sim/bench-rows.json`, `sim/corners.json` (deriving the full 45-corner PVT cross product) and the committed run manifests and envelopes under `sim/lock-time/results/` and `sim/phase/results/`, reusing `sim/harness/dllbench.py`'s lock verdict and timing helpers. Lock-time and phase evidence are combined only when request frequency, corner, start state and as-run DUT/netlist identity match; worst adjacent-tap spacing error is reported as a fraction of the measured input period (derived from recorded `te_*` edge timestamps) only for locked samples with all eight raw `sp0..sp7` intervals. Attempted acquisition failures, missing lock evidence, missing phase measurements and harness faults remain distinct, as-run netlist SHA-256 digests are preserved alongside checkout freshness, and all thresholds stay provisional until `spec/target-spec.md` is ratified. `--format json` emits the structured table; `--out PATH` writes to a file. Final T1 item 8 signoff waits on the ratified spec and full passing measurements.
+
 ## PFD fit gate (`sim/pfd-fit/`)
 
 Decision 0006's gate for `design/pfd.sch`: dead zone and reset-pulse width at
