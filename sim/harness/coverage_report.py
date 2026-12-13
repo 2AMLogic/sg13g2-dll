@@ -152,6 +152,18 @@ def _corner_process(corner):
     return proc
 
 
+def _requested_supplies(request):
+    """Index the supply rows actually requested at each PVT point."""
+    by_corner = defaultdict(list)
+    for unit in gridspec.iter_request_corners(request):
+        supply = unit["supply_v"]
+        key = corner_key(_corner_process(unit), supply["Vdd"], unit["temperature_c"])
+        if key is None:
+            raise CoverageError("invalid PVT point in archived request")
+        by_corner[key].append(supply)
+    return by_corner
+
+
 def _format_corner(corner):
     return f"{corner['process']} / {corner['Vdd']:g} V / {corner['temperature_c']:g} C"
 
@@ -670,20 +682,26 @@ def _extract_bench_records(
                 continue
 
             results_ok = ("fail",)
-            if env.get("status") == "pass_partial":
-                rpath = os.path.join(run_dir, "requests", f"{tag}.request.json")
+            rpath = os.path.join(run_dir, "requests", f"{tag}.request.json")
+            requested_supplies = None
+            try:
+                req_json = evidence.load(rpath)
+                requested_supplies = _requested_supplies(req_json)
+            except FileNotFoundError:
+                pass  # Older archives may contain only a manifest and an envelope.
+            except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+                input_problems.append(
+                    f"{_relpath_posix(rpath, root)}: invalid archived request ({exc})"
+                )
+                continue
+            if requested_supplies is not None and env.get("status") == "pass_partial":
                 expected_n = dllbench.manifest_corners(manifest) * len(
                     req.get("states") or []
                 )
-                if os.path.isfile(rpath):
-                    try:
-                        req_json = evidence.load(rpath)
-                        if dllbench.optional_absence_only(
-                            env, req_json.get("measurements") or [], expected_n
-                        ):
-                            results_ok = ("fail", "pass_partial")
-                    except (OSError, ValueError, json.JSONDecodeError):
-                        pass
+                if dllbench.optional_absence_only(
+                    env, req_json.get("measurements") or [], expected_n
+                ):
+                    results_ok = ("fail", "pass_partial")
 
             raw_problems = evidence.basic_problems(
                 env_rel,
@@ -742,9 +760,19 @@ def _extract_bench_records(
                         input_problems.append(msg)
 
                 proc = _corner_process(corner)
-                vdd = (corner.get("supply_v") or {}).get("Vdd")
+                supply = corner.get("supply_v") or {}
+                vdd = supply.get("Vdd")
                 temp_c = corner.get("temperature_c")
                 ck = corner_key(proc, vdd, temp_c)
+                if requested_supplies is not None and not any(
+                    row.items() <= supply.items()
+                    for row in requested_supplies.get(ck, ())
+                ):
+                    input_problems.append(
+                        f"{env_rel} {cid}: PVT point ({proc}, Vdd={vdd}, T={temp_c}) and supply row "
+                        f"do not match the archived request {_relpath_posix(rpath, root)}"
+                    )
+                    continue
                 if ck is None or ck not in declared_keys:
                     skipped_runs.append(
                         f"{env_rel} {cid}: corner ({proc}, Vdd={vdd}, T={temp_c}) is not in declared grid"
@@ -1043,18 +1071,21 @@ def _collect_remaining_gaps(
             )
 
         designs = fr["extracted_spacing_by_design"]
-        if not any(design["passing_corners"] == total for design in designs):
-            if not designs:
-                gaps.append(
-                    f"Post-layout verification gap at {f_ghz:g} GHz: 0/{total} declared PVT corners "
-                    "have qualifying extracted row 4 spacing measurements (T1 item 7)."
-                )
-            for design in designs:
-                gaps.append(
-                    f"Post-layout verification gap at {f_ghz:g} GHz: {design['measured_corners']}/{total} declared PVT corners "
-                    f"have qualifying extracted row 4 spacing measurements and {design['passing_corners']}/{total} "
-                    f"pass the provisional limit for {_format_revision_short(design['identity'])} (T1 item 7)."
-                )
+        if not designs:
+            gaps.append(
+                f"Post-layout verification gap at {f_ghz:g} GHz: 0/{total} declared PVT corners "
+                "have qualifying extracted row 4 spacing measurements (T1 item 7)."
+            )
+        grid_passed = any(design["passing_corners"] == total for design in designs)
+        for design in designs:
+            measured, passing = design["measured_corners"], design["passing_corners"]
+            if grid_passed and measured == passing:
+                continue
+            gaps.append(
+                f"Post-layout verification gap at {f_ghz:g} GHz: {measured}/{total} declared PVT corners "
+                f"have qualifying extracted row 4 spacing measurements and {passing}/{total} "
+                f"pass the provisional limit for {_format_revision_short(design['identity'])} (T1 item 7)."
+            )
 
     stale = [r for r in revisions if r["freshness"] == "stale"]
     if stale:
@@ -1321,11 +1352,14 @@ def build_coverage(
                 sp_err = None
                 prov_pass = None
 
+                acquisition_failed = (
+                    lock_status == "no_lock" or phase_status == "unlocked"
+                )
                 if lock_status == "harness_fault" or phase_status == "harness_fault":
                     cov_status = STATUS_HARNESS_FAULT
                 elif lock_status == "missing":
                     cov_status = STATUS_MISSING_LOCK
-                elif lock_status == "no_lock" or phase_status == "unlocked":
+                elif acquisition_failed:
                     cov_status = STATUS_NO_LOCK
                 elif lock_status == "incomplete":
                     cov_status = STATUS_INCOMPLETE_LOCK
@@ -1344,6 +1378,8 @@ def build_coverage(
                         prov_pass = sp_err <= thresh["tol"]
 
                 counts[cov_status] += 1
+                if acquisition_failed and cov_status != STATUS_NO_LOCK:
+                    counts[STATUS_NO_LOCK] += 1
                 if cov_status == STATUS_LOCKED_WITH_SPACING:
                     if prov_pass:
                         counts["locked_spacing_pass_provisional"] += 1
@@ -1356,12 +1392,11 @@ def build_coverage(
                     and not id_meta["stand_in"]
                     and id_meta["dut"] != "standin"
                 ):
-                    # For repeated measurements, one passing row qualifies the corner on this design.
                     _, corner_results = extracted_by_design.setdefault(
                         id_key, (id_meta, {})
                     )
                     if not is_reduced and cov_status == STATUS_LOCKED_WITH_SPACING:
-                        corner_results[ck] = corner_results.get(ck, False) or prov_pass
+                        corner_results[ck] = corner_results.get(ck, True) and prov_pass
 
                 failure_reasons = []
                 if lock_status == "no_lock":
@@ -1617,7 +1652,7 @@ def render_markdown(report):
             f"| Locked, missing phase bench evidence (`{STATUS_LOCKED_MISSING_PHASE}`) | {s[STATUS_LOCKED_MISSING_PHASE]} | lock-time locked, no paired phase record |",
             f"| Locked, missing phase measurements (`{STATUS_LOCKED_MISSING_PHASE_MEAS}`) | {s[STATUS_LOCKED_MISSING_PHASE_MEAS]} | phase lock predicate readings or raw spacing intervals unavailable |",
             f"| Locked, missing measured period (`{STATUS_LOCKED_MISSING_PERIOD}`) | {s[STATUS_LOCKED_MISSING_PERIOD]} | compatible lock+phase locked, <2 valid `te_*` timestamps |",
-            f"| Attempted acquisition failure (`{STATUS_NO_LOCK}`) | {s[STATUS_NO_LOCK]} | distinct from missing data; spacing error withheld |",
+            f"| Attempted acquisition failure (`{STATUS_NO_LOCK}`) | {s[STATUS_NO_LOCK]} | counted once per row when either bench measures failure, including rows with a companion fault or missing record |",
             f"| Missing lock evidence (`{STATUS_MISSING_LOCK}`) | {s[STATUS_MISSING_LOCK]} | phase record without paired lock-time evidence |",
             f"| Incomplete lock evidence (`{STATUS_INCOMPLETE_LOCK}`) | {s[STATUS_INCOMPLETE_LOCK]} | lock-time record lacks predicate or timing measurements |",
             f"| Harness / simulator fault (`{STATUS_HARNESS_FAULT}`) | {s[STATUS_HARNESS_FAULT]} | errored corner, envelope error, error diagnostic, or axis fault |",

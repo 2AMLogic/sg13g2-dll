@@ -1110,6 +1110,71 @@ class InputRemovalAndSubstitution(unittest.TestCase):
                 )
             )
 
+    def test_archived_request_rejects_relabeled_pvt_in_either_bench(self):
+        for bench in ("phase", "lock-time"):
+            for field, value in (
+                ("process", "mos_sf"),
+                ("Vdd", 1.32),
+                ("temperature_c", -40),
+            ):
+                with self.subTest(bench=bench, field=field):
+                    root = dated_run_root(self)
+                    path = (
+                        root
+                        / "sim"
+                        / bench
+                        / "results/20261207T145221Z/f100.envelope.json"
+                    )
+                    env = json.loads(path.read_text())
+                    corner = env["corners"][0]
+                    target = corner["supply_v"] if field == "Vdd" else corner
+                    target[field] = value
+                    write_json(path, env)
+
+                    report = coverage_report.build_coverage(root)
+                    freq = report["frequencies"][0]
+                    self.assertEqual(freq["summary"]["corners_with_any_record"], 3)
+                    source = "phase_source" if bench == "phase" else "lock_source"
+                    self.assertEqual(
+                        {r["corner"]["process"] for r in freq["rows"] if r[source]},
+                        {"mos_ss", "mos_ff"},
+                    )
+                    self.assertTrue(
+                        any(
+                            corner["corner_id"] in problem
+                            and f"/{bench}/" in problem
+                            and "f100.request.json" in problem
+                            for problem in report["inputs"]["input_problems"]
+                        )
+                    )
+
+    def test_archived_grid_crosses_process_and_temperature_with_zipped_supply_rows(
+        self,
+    ):
+        root = Path(self._locked_fixture())
+        run = next((root / "sim/phase/results").iterdir())
+        grid = {
+            "process": [{"name": "mos_ss"}, {"name": "mos_tt"}],
+            "temperature_c": [-40, 27],
+            "supply_v": {"Vdd": [1.08, 1.2], "vic": [0.0, 1.0]},
+        }
+        path = run / "requests/f100.request.json"
+        write_json(path, {"corners": grid})
+        self.assertEqual(
+            coverage_report.build_coverage(root)["frequencies"][0]["summary"][
+                "locked_with_spacing"
+            ],
+            1,
+        )
+        # The requested Vdd and initial condition now appear only on different rows.
+        grid["supply_v"]["vic"].reverse()
+        write_json(path, {"corners": grid})
+        report = coverage_report.build_coverage(root)
+        self.assertEqual(report["frequencies"][0]["summary"]["locked_missing_phase"], 1)
+        self.assertTrue(
+            any("f100.request.json" in p for p in report["inputs"]["input_problems"])
+        )
+
     def test_measured_clock_contradiction_excludes_only_the_affected_sample(self):
         st = make_state()
         root = build_synthetic_repo(
@@ -1303,6 +1368,112 @@ class InputRemovalAndSubstitution(unittest.TestCase):
                     self.assertTrue(
                         any(diagnostic in p for p in report["inputs"]["input_problems"])
                     )
+
+    def test_acquisition_failure_and_companion_fault_both_count(self):
+        for bench in ("phase", "lock-time"):
+            with self.subTest(faulted=bench):
+                root = dated_run_root(self)
+                path = (
+                    root / "sim" / bench / "results/20261207T145221Z/f100.envelope.json"
+                )
+                env = json.loads(path.read_text())
+                bad = next(c for c in env["corners"] if c["process"] == "mos_ss")
+                bad.update(status="error", engine_exit_code=1, measurements=[])
+                env.update(status="error", errored=1, failed=env["failed"] - 1)
+                write_json(path, env)
+
+                report = coverage_report.build_coverage(root)
+                freq = report["frequencies"][0]
+                self.assertEqual(freq["summary"]["no_lock"], 3)
+                self.assertEqual(freq["summary"]["harness_fault"], 1)
+                row = next(
+                    r for r in freq["rows"] if r["coverage_status"] == "harness_fault"
+                )
+                self.assertEqual(
+                    (row["lock_status"], row["phase_status"]),
+                    ("no_lock", "harness_fault")
+                    if bench == "phase"
+                    else ("harness_fault", "unlocked"),
+                )
+                self.assertIsNone(row["spacing_error_frac"])
+                self.assertTrue(
+                    any(
+                        "3 attempt(s) failed lock" in g
+                        for g in report["remaining_gaps"]
+                    )
+                )
+                self.assertTrue(
+                    any(
+                        "1 row(s) had simulator/harness faults" in g
+                        for g in report["remaining_gaps"]
+                    )
+                )
+
+    def test_conflicting_extracted_retries_keep_the_per_design_gap(self):
+        root = Path(self._locked_fixture())
+        write_json(
+            root / "sim/corners.json",
+            {
+                "schema": 1,
+                "process": ["mos_tt"],
+                "temperature_c": [27],
+                "supply_v": {"Vdd": [1.2]},
+            },
+        )
+        for bench in ("lock-time", "phase"):
+            results = root / "sim" / bench / "results"
+            run = next(results.iterdir())
+            path = run / "f100.envelope.json"
+            env = json.loads(path.read_text())
+            env["environment"]["netlist_source"] = "extracted"
+            write_json(path, env)
+            shutil.copytree(run, results / "retry")
+            # Another design can cover the grid without resolving these retries.
+            other = results / "other-design"
+            shutil.copytree(run, other)
+            manifest_path = other / "manifest.json"
+            manifest = json.loads(manifest_path.read_text())
+            manifest["dut_extracted_from"] = {"gds_sha256": "dd" * 32}
+            write_json(manifest_path, manifest)
+
+        for first_sp, retry_sp, expected in (
+            (125e-12, 160e-12, 0),
+            (160e-12, 125e-12, 0),
+            (125e-12, 125e-12, 1),
+        ):
+            with self.subTest(first_sp=first_sp, retry_sp=retry_sp):
+                for stamp, sp in (("20261213T000000Z", first_sp), ("retry", retry_sp)):
+                    path = root / "sim/phase/results" / stamp / "f100.envelope.json"
+                    env = json.loads(path.read_text())
+                    next(
+                        m
+                        for m in env["corners"][0]["measurements"]
+                        if m["name"] == "sp0"
+                    )["value"] = sp
+                    write_json(path, env)
+                report = coverage_report.build_coverage(root)
+                freq = report["frequencies"][0]
+                self.assertEqual(freq["summary"]["locked_with_spacing"], 3)
+                designs = {
+                    d["identity"]["gds_sha256"]: d
+                    for d in freq["extracted_spacing_by_design"]
+                }
+                self.assertEqual(designs["dd" * 32]["passing_corners"], 1)
+                design = designs[None]
+                self.assertEqual(
+                    (design["measured_corners"], design["passing_corners"]),
+                    (1, expected),
+                )
+                gaps = [
+                    g
+                    for g in report["remaining_gaps"]
+                    if g.startswith("Post-layout verification gap")
+                ]
+                if expected:
+                    self.assertEqual(gaps, [])
+                else:
+                    self.assertEqual(len(gaps), 1)
+                    self.assertIn("0/1 pass", gaps[0])
 
     def test_post_layout_gap_counts_only_qualifying_extracted_corners_per_frequency(
         self,
