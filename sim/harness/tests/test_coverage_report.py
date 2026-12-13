@@ -3,6 +3,7 @@
 python3 -I -m unittest discover -s sim/harness/tests -p 'test_coverage_report.py' -v
 """
 
+import hashlib
 import json
 import os
 import shutil
@@ -10,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HARNESS = os.path.dirname(HERE)
@@ -39,6 +41,18 @@ def write_json(path, data):
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=2)
         fh.write("\n")
+
+
+def dated_run_root(case):
+    root = Path(scratch_dir(case))
+    sim = root / "sim"
+    sim.mkdir()
+    for name in ("bench-rows.json", "corners.json"):
+        shutil.copy2(Path(SIM) / name, sim / name)
+    for bench in ("lock-time", "phase"):
+        run = Path(bench) / "results" / "20261207T145221Z"
+        shutil.copytree(Path(SIM) / run, sim / run)
+    return root
 
 
 def probe_name(axis):
@@ -362,6 +376,42 @@ class CommittedRepositoryCoverage(unittest.TestCase):
         freq = data["frequencies"][0]
         self.assertEqual(freq["freq_hz"], 1e9)
         self.assertEqual(freq["declared_corner_count"], 45)
+        dated_corners = {
+            (r["corner"]["process"], r["corner"]["Vdd"], r["corner"]["temperature_c"])
+            for r in freq["rows"]
+            if r["coverage_status"] == coverage_report.STATUS_NO_LOCK
+            and r["lock_source"]
+            == "sim/lock-time/results/20261207T145221Z/f100.envelope.json"
+            and r["phase_source"]
+            == "sim/phase/results/20261207T145221Z/f100.envelope.json"
+        }
+        self.assertEqual(
+            dated_corners,
+            {
+                ("mos_tt", 1.2, 27),
+                ("mos_ss", 1.08, 125),
+                ("mos_ff", 1.32, -40),
+            },
+        )
+
+        self.assertIn("SIMULATED", md)
+        self.assertIn("provisional", md.lower())
+        self.assertIn(AS_RUN_DLL_TOP_SHA, md)
+        self.assertIn(AS_RUN_WRAPPER_SHA, md)
+        self.assertIn("sim/lock-time/results/20261207T145221Z/f100.envelope.json", md)
+        self.assertIn("sim/phase/results/20261207T145221Z/f100.envelope.json", md)
+        self.assertIn("Remaining gaps before T1 item 8", md)
+
+    def test_dated_reduced_set_has_three_failures_and_42_untested_corners(self):
+        root = dated_run_root(self)
+        netlist = root / "design/netlist/dll_top.spice"
+        netlist.parent.mkdir(parents=True)
+        netlist.write_text("* substituted checkout revision")
+        data = coverage_report.build_coverage(root)
+        self.assertTrue(
+            any("Stale design revision" in gap for gap in data["remaining_gaps"])
+        )
+        freq = data["frequencies"][0]
         summary = freq["summary"]
         self.assertEqual(summary["declared_corners"], 45)
         self.assertEqual(summary["corners_with_any_record"], 3)
@@ -407,22 +457,7 @@ class CommittedRepositoryCoverage(unittest.TestCase):
             )
             self.assertEqual(digests["sim/dut/dll_top_bench.spice"], AS_RUN_WRAPPER_SHA)
 
-        self.assertIn("SIMULATED", md)
-        self.assertIn("provisional", md.lower())
-        self.assertIn(AS_RUN_DLL_TOP_SHA, md)
-        self.assertIn(AS_RUN_WRAPPER_SHA, md)
-        self.assertIn("sim/lock-time/results/20261207T145221Z/f100.envelope.json", md)
-        self.assertIn("sim/phase/results/20261207T145221Z/f100.envelope.json", md)
-        self.assertIn("Remaining gaps before T1 item 8", md)
-        self.assertIn("stale", md.lower())
-        self.assertIn("proposed-pending-human-merge", md)
         self.assertTrue(any("42/45" in g for g in data["remaining_gaps"]))
-        self.assertTrue(
-            any(
-                "stale" in g.lower() or "differs" in g.lower()
-                for g in data["remaining_gaps"]
-            )
-        )
 
 
 class SyntheticLockedFixture(unittest.TestCase):
@@ -1055,6 +1090,113 @@ class InputRemovalAndSubstitution(unittest.TestCase):
         self.assertEqual(freq["summary"]["locked_with_spacing"], 0)
         self.assertEqual(freq["summary"]["locked_missing_phase"], 1)
 
+    def test_relabelled_archived_stimulus_cannot_count_at_500_mhz(self):
+        root = dated_run_root(self)
+        for path in (root / "sim").glob("*/results/*/manifest.json"):
+            manifest = json.loads(path.read_text())
+            manifest["f0_hz"] = 5e8
+            manifest["requests"][0].update(freq_hz=5e8, period_s=2e-9)
+            write_json(path, manifest)
+
+        report = coverage_report.build_coverage(root, freqs_hz=[5e8])
+        summary = report["frequencies"][0]["summary"]
+        self.assertEqual(summary["corners_with_any_record"], 0)
+        self.assertEqual(summary["no_lock"], 0)
+        for bench in ("phase", "lock-time"):
+            self.assertTrue(
+                any(
+                    f"/{bench}/" in p and "stimulus" in p and "1 ns" in p
+                    for p in report["inputs"]["input_problems"]
+                )
+            )
+
+    def test_measured_clock_contradiction_excludes_only_the_affected_sample(self):
+        st = make_state()
+        root = build_synthetic_repo(
+            self,
+            lock_corners=[
+                make_corner(
+                    "mos_tt", 1.2, 27, st, lock_sample_measurements(t_meas=2e-9)
+                ),
+                make_corner(
+                    "mos_ss", 1.2, 27, st, lock_sample_measurements(t_meas=1.01e-9)
+                ),
+            ],
+            phase_corners=[],
+            write_phase=False,
+        )
+        report = coverage_report.build_coverage(root, tol_override=2.0)
+        summary = report["frequencies"][0]["summary"]
+        self.assertEqual(summary["corners_with_any_record"], 1)
+        self.assertEqual(summary["locked_missing_phase"], 1)
+        self.assertTrue(
+            any(
+                "mos_tt" in p and "measured" in p and "2 ns" in p
+                for p in report["inputs"]["input_problems"]
+            )
+        )
+
+    def test_aliases_cover_only_recorded_canonical_stimuli(self):
+        root = Path(scratch_dir(self))
+        sim = root / "sim"
+        sim.mkdir()
+        for name in ("bench-rows.json", "corners.json"):
+            shutil.copy2(Path(SIM) / name, sim / name)
+        run = sim / "lock-time/results/synthetic"
+        subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                os.path.join(HARNESS, "dllbench.py"),
+                "build",
+                os.path.join(SIM, "lock-time"),
+                str(run),
+                "--dut",
+                os.path.join(SIM, "dut", "dll_top.json"),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        for req in json.loads((run / "manifest.json").read_text())["requests"]:
+            corners = [
+                make_corner("mos_tt", 1.2, 27, st, lock_sample_measurements())
+                for st in req["states"]
+            ]
+            env = make_envelope(corners, bench="lock-time")
+            for entry in env["environment"]["netlist_closure"]:
+                path = run / "decks" / entry["path"].split("/decks/")[1]
+                entry.update(
+                    path=str(path.relative_to(root)),
+                    sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                )
+            write_json(run / f"{req['tag']}.envelope.json", env)
+        report = coverage_report.build_coverage(root)
+        freq = report["frequencies"][0]
+        attempts = [r for r in freq["rows"] if r["lock_source"]]
+        self.assertEqual(len(attempts), 7)
+        self.assertEqual(set(freq["covered_start_states"]), set(dllbench.STATES))
+        aliases = {
+            a: r["start_state"] for r in attempts for a in r["start_state_aliases"]
+        }
+        self.assertEqual(
+            aliases, {"s4a_half_T": "s1_min_rail", "s4b_one_and_half_T": "s3_mid"}
+        )
+        self.assertFalse(
+            any("Start-state coverage gap" in g for g in report["remaining_gaps"])
+        )
+        markdown = coverage_report.render_markdown(report)
+        for alias in aliases:
+            self.assertIn(alias, markdown)
+
+        # The late-clock request also declares both aliases, but neither
+        # canonical stimulus ran in that request.
+        (run / "f100.envelope.json").unlink()
+        report = coverage_report.build_coverage(root)
+        self.assertEqual(
+            report["frequencies"][0]["covered_start_states"], ["s5d_clock_late"]
+        )
+
     def test_substituting_standin_or_errored_corner_cannot_earn_credit(self):
         st = make_state("s1_min_rail")
         l_corner = make_corner(
@@ -1219,30 +1361,56 @@ class InputRemovalAndSubstitution(unittest.TestCase):
         self.assertIn("at 1 GHz: 1/45", gap)
         self.assertIn("0/45 pass the provisional limit", gap)
 
+    def test_post_layout_grid_must_pass_on_one_as_run_design(self):
+        root = Path(self._locked_fixture())
+        write_json(
+            root / "sim/corners.json",
+            {
+                "schema": 1,
+                "process": ["mos_tt", "mos_ss"],
+                "temperature_c": [27],
+                "supply_v": {"Vdd": [1.2]},
+            },
+        )
+        for bench in ("lock-time", "phase"):
+            results = root / "sim" / bench / "results"
+            src = results / "20261213T000000Z"
+            manifest = json.loads((src / "manifest.json").read_text())
+            env = json.loads((src / "f100.envelope.json").read_text())
+            env["environment"]["netlist_source"] = "extracted"
+            for stamp, process, gds in (
+                (src.name, "mos_tt", "aa"),
+                ("retry", "mos_ss", "bb"),
+            ):
+                manifest["dut_extracted_from"] = {"gds_sha256": gds * 32}
+                env["corners"][0]["process"] = process
+                env["corners"][0]["corner_id"] = env["corners"][0]["corner_id"].replace(
+                    "mos_tt", process
+                )
+                write_json(results / stamp / "manifest.json", manifest)
+                write_json(results / stamp / "f100.envelope.json", env)
+
+        def post_layout_gaps():
+            return [
+                g
+                for g in coverage_report.build_coverage(root)["remaining_gaps"]
+                if g.startswith("Post-layout verification gap")
+            ]
+
+        gaps = post_layout_gaps()
+        self.assertTrue(gaps)
+        self.assertTrue(all("1/2 pass" in g for g in gaps))
+        for path in root.glob("sim/*/results/retry/manifest.json"):
+            manifest = json.loads(path.read_text())
+            manifest["dut_extracted_from"]["gds_sha256"] = "AA" * 32
+            write_json(path, manifest)
+        self.assertEqual(post_layout_gaps(), [])
+
     def test_removing_committed_phase_envelope_keeps_no_lock_distinct_from_missing_phase(
         self,
     ):
-        root = scratch_dir(self)
-        os.makedirs(os.path.join(root, "sim"), exist_ok=True)
-        shutil.copy2(
-            os.path.join(SIM, "bench-rows.json"),
-            os.path.join(root, "sim", "bench-rows.json"),
-        )
-        shutil.copy2(
-            os.path.join(SIM, "corners.json"), os.path.join(root, "sim", "corners.json")
-        )
-        for bench in ("lock-time", "phase"):
-            src = os.path.join(SIM, bench, "results", "20261207T145221Z")
-            dst = os.path.join(root, "sim", bench, "results", "20261207T145221Z")
-            os.makedirs(dst, exist_ok=True)
-            shutil.copy2(
-                os.path.join(src, "manifest.json"), os.path.join(dst, "manifest.json")
-            )
-            if bench == "lock-time":
-                shutil.copy2(
-                    os.path.join(src, "f100.envelope.json"),
-                    os.path.join(dst, "f100.envelope.json"),
-                )
+        root = dated_run_root(self)
+        (root / "sim/phase/results/20261207T145221Z/f100.envelope.json").unlink()
 
         proc = subprocess.run(
             [sys.executable, "-I", REPORT_CLI, "--root", root, "--format", "json"],

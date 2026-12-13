@@ -177,7 +177,16 @@ It reuses `sim/harness/dllbench.py` to grade the committed manifests and envelop
 in `sim/lock-time/results/` and `sim/phase/results/`. Pairing requires matching
 frequency, corner, start state, and complete as-run DUT source and staged netlist
 digests. Each attempt retains its source. For retries, only unique lock-time
-and phase records with a shared run stamp are paired.
+and phase records with a shared run stamp are paired. An archived stimulus deck
+or recorded input edges can expose a mislabeled frequency. The deck must match
+the requested period. Edge timing may differ by up to 2% of the requested
+period, independently of the provisional spacing tolerance. The report lists
+contradictions under input problems and excludes those records at that frequency.
+
+The table shows which named start states share each recorded stimulus. Each
+physical attempt contributes one row. Post-layout row-4 coverage requires one
+as-run extracted design to pass the provisional limit across the declared grid
+at the intended frequency.
 
 The report gives worst adjacent-tap spacing error as a fraction of the measured
 input period from `te_*` for locked samples with all eight raw `sp0..sp7`

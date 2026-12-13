@@ -48,6 +48,13 @@ STATUS_INCOMPLETE_LOCK = "incomplete_lock_evidence"
 STATUS_HARNESS_FAULT = "harness_fault"
 STATUS_MISSING_BOTH = "missing_lock_and_phase"
 
+# Clock identification is independent of the user-adjustable DUT grading tolerance.
+MEASURED_PERIOD_REL_TOL = 0.02
+# Bph in dll_tb.spice.in wraps input time (ns) modulo the stimulus period.
+CLOCK_PERIOD_RE = re.compile(
+    rb"^Bph ph 0 V = \(v\(tt\)/(\d+(?:\.\d+)?(?:e[+-]?\d+)?)-floor\(v\(tt\)/\1\)\)\*\1[ \t\r]*$",
+    re.MULTILINE | re.IGNORECASE,
+)
 TE_RE = re.compile(r"^te_(\d+)$")
 SHA256_RE = re.compile(r"[a-fA-F0-9]{64}")
 LOCK_PREDICATE_MEASUREMENTS = ("perr", "vcpp", "d8_64", "rail_hi", "rail_lo")
@@ -247,6 +254,37 @@ def measured_period(vals):
     return period
 
 
+def _stimulus_period_problem(env, run_dir, root, requested_s):
+    """Cross-check archived bench decks named by the as-run envelope, when available."""
+    for entry in (env.get("environment") or {}).get("netlist_closure") or []:
+        path = entry.get("path") if isinstance(entry, dict) else None
+        if not isinstance(path, str):
+            continue
+        parent, name = os.path.split(path.replace("\\", "/"))
+        if os.path.basename(parent) != "decks" or not name.startswith("tb_"):
+            continue
+        deck = os.path.join(run_dir, "decks", name)
+        if not os.path.isfile(deck):
+            continue
+        source = _relpath_posix(deck, root)
+        try:
+            with open(deck, "rb") as fh:
+                contents = fh.read()
+        except OSError as exc:
+            return f"{source}: cannot read archived stimulus ({exc})"
+        if hashlib.sha256(contents).hexdigest() != str(entry.get("sha256")).lower():
+            return (
+                f"{source}: archived stimulus digest differs from the as-run envelope"
+            )
+        match = CLOCK_PERIOD_RE.search(contents)
+        if not match:
+            return f"{source}: cannot identify the input clock period in the archived stimulus"
+        period_ns = float(match[1])
+        if not math.isclose(period_ns, requested_s * 1e9, rel_tol=1e-6):
+            return f"{source}: stimulus period {period_ns:g} ns contradicts requested period {requested_s * 1e9:g} ns"
+    return None
+
+
 def raw_spacings(vals):
     """Return `(spacings_s, missing_names)` for raw adjacent intervals `sp0..sp7`."""
     values = []
@@ -347,6 +385,12 @@ def _dut_identity(manifest, env, envelope_rel, manifest_rel):
     netlist_source = (env.get("environment") or {}).get("netlist_source")
     extracted = manifest.get("dut_extracted_from")
     gds_sha = extracted.get("gds_sha256") if isinstance(extracted, dict) else None
+    if gds_sha is not None:
+        if isinstance(gds_sha, str) and SHA256_RE.fullmatch(gds_sha):
+            gds_sha = gds_sha.lower()
+        else:
+            problems.append(f"{manifest_rel}: invalid extracted GDS SHA-256")
+            gds_sha = None
     staged_dut, staged_problems = _staged_dut_closure(env)
     problems.extend(f"{envelope_rel}: {problem}" for problem in staged_problems)
     if not problems:
@@ -373,6 +417,7 @@ def _dut_identity(manifest, env, envelope_rel, manifest_rel):
         "netlist_source": netlist_source or "unrecorded",
         "as_run_netlists": [{"file": f, "sha256": s} for f, s in netlist_pairs],
         "staged_dut_closure": [{"file": f, "sha256": s} for f, s in staged_pairs],
+        "gds_sha256": gds_sha,
         "verified": not problems,
     }
     return key, meta, [f"Incomplete DUT identity in {problem}" for problem in problems]
@@ -390,6 +435,11 @@ def _format_revision_short(meta):
     parts = [n["sha256"][:12] for n in meta["as_run_netlists"]]
     digest_str = "+".join(parts) if parts else "unrecorded"
     src = meta.get("netlist_source") or "unrecorded"
+    if src == "extracted":
+        staged = "+".join(n["sha256"][:12] for n in meta["staged_dut_closure"])
+        digest_str += f", staged {staged or 'unrecorded'}"
+        if meta["gds_sha256"]:
+            digest_str += f", GDS {meta['gds_sha256'][:12]}"
     suffix = "" if meta["verified"] else " (incomplete identity)"
     return f"{meta.get('dut') or '?'} ({src}) `{digest_str}`{suffix}"
 
@@ -614,6 +664,11 @@ def _extract_bench_records(
                 )
                 continue
 
+            stimulus_problem = _stimulus_period_problem(env, run_dir, root, req_period)
+            if stimulus_problem:
+                input_problems.append(f"{env_rel}: {stimulus_problem}")
+                continue
+
             results_ok = ("fail",)
             if env.get("status") == "pass_partial":
                 rpath = os.path.join(run_dir, "requests", f"{tag}.request.json")
@@ -726,6 +781,16 @@ def _extract_bench_records(
                     for name, value in raw_values.items()
                     if type(value) in (int, float) and math.isfinite(value)
                 }
+                t_meas = measured_period(raw_values)
+                if (
+                    t_meas is not None
+                    and abs(t_meas - req_period) > MEASURED_PERIOD_REL_TOL * req_period
+                ):
+                    input_problems.append(
+                        f"{env_rel} {cid}: measured input period {t_meas * 1e9:g} ns contradicts "
+                        f"requested period {req_period * 1e9:g} ns"
+                    )
+                    continue
                 missing_predicate = [
                     name for name in LOCK_PREDICATE_MEASUREMENTS if name not in vals
                 ]
@@ -755,7 +820,6 @@ def _extract_bench_records(
                                 vals, st, req_period, eff_tol, window
                             )
                             missing_lock_inputs.extend(missing_samples)
-                        t_meas = measured_period(raw_values)
                         if (
                             not missing_lock_inputs
                             and facts["row8_pass"]
@@ -770,7 +834,6 @@ def _extract_bench_records(
                         facts = dllbench.grade_corner(
                             "phase", req_period, st, vals, eff_tol
                         )
-                        t_meas = None
                         raw_sp, missing_sp = raw_spacings(raw_values)
 
                     failures = _lock_predicate_failures(facts, vals, eff_tol)
@@ -795,6 +858,13 @@ def _extract_bench_records(
                         "reduced_set": bool(manifest.get("reduced_set")),
                         "corner_id": cid,
                         "start_state": st["name"],
+                        "aliases": [
+                            alias
+                            for alias, canonical in (
+                                req.get("state_aliases") or {}
+                            ).items()
+                            if canonical == st["name"] and alias in dllbench.STATES
+                        ],
                         "start_state_ic": dict(st["ic"]),
                         "ref_ns": st.get("ref_ns"),
                         "identity_meta": id_meta,
@@ -919,12 +989,12 @@ def _collect_remaining_gaps(
                 f"Reduced-set evidence at {f_ghz:g} GHz: {fr['reduced_set_rows']} row(s) come from `reduced_set` runs "
                 "(fast iteration only, never a recorded spec result per `spec/decisions/0001`)."
             )
-        observed_states = sorted(fr["observed_start_states"])
-        missing_states = [st for st in dllbench.STATES if st not in observed_states]
+        covered_states = fr["covered_start_states"]
+        missing_states = [st for st in dllbench.STATES if st not in covered_states]
         if missing_states:
             gaps.append(
-                f"Start-state coverage gap at {f_ghz:g} GHz: observed {len(observed_states)}/{len(dllbench.STATES)} "
-                f"row-8 start state(s) ({', '.join(observed_states) or 'none'}); missing {', '.join(missing_states)}."
+                f"Start-state coverage gap at {f_ghz:g} GHz: covered {len(covered_states)}/{len(dllbench.STATES)} "
+                f"row-8 start state(s) ({', '.join(covered_states) or 'none'}); missing {', '.join(missing_states)}."
             )
         if s["no_lock"] > 0:
             gaps.append(
@@ -972,29 +1042,19 @@ def _collect_remaining_gaps(
                 "carry lock-time and phase records with mismatched DUT/netlist identity or start state (kept uncombined)."
             )
 
-        extracted_corners = set()
-        passing_extracted_corners = set()
-        for row in fr["rows"]:
-            if (
-                row["netlist_source"] == "extracted"
-                and row["dut_identity_verified"]
-                and row["dut"] != "standin"
-                and not row["reduced_set"]
-                and row["coverage_status"] == STATUS_LOCKED_WITH_SPACING
-            ):
-                corner = row["corner"]
-                key = corner_key(
-                    corner["process"], corner["Vdd"], corner["temperature_c"]
+        designs = fr["extracted_spacing_by_design"]
+        if not any(design["passing_corners"] == total for design in designs):
+            if not designs:
+                gaps.append(
+                    f"Post-layout verification gap at {f_ghz:g} GHz: 0/{total} declared PVT corners "
+                    "have qualifying extracted row 4 spacing measurements (T1 item 7)."
                 )
-                extracted_corners.add(key)
-                if row["provisional_spacing_pass"]:
-                    passing_extracted_corners.add(key)
-        if len(passing_extracted_corners) < total:
-            gaps.append(
-                f"Post-layout verification gap at {f_ghz:g} GHz: {len(extracted_corners)}/{total} declared PVT corners "
-                f"have qualifying extracted row 4 spacing measurements and {len(passing_extracted_corners)}/{total} "
-                "pass the provisional limit (T1 item 7)."
-            )
+            for design in designs:
+                gaps.append(
+                    f"Post-layout verification gap at {f_ghz:g} GHz: {design['measured_corners']}/{total} declared PVT corners "
+                    f"have qualifying extracted row 4 spacing measurements and {design['passing_corners']}/{total} "
+                    f"pass the provisional limit for {_format_revision_short(design['identity'])} (T1 item 7)."
+                )
 
     stale = [r for r in revisions if r["freshness"] == "stale"]
     if stale:
@@ -1093,6 +1153,8 @@ def build_coverage(
         mismatches = []
         covered_corners = set()
         observed_states = set()
+        covered_states = set()
+        extracted_by_design = {}
         reduced_set_rows = 0
 
         counts = {
@@ -1136,6 +1198,8 @@ def build_coverage(
                         "freq_hz": freq_hz,
                         "corner": dict(corner),
                         "start_state": None,
+                        "start_state_aliases": [],
+                        "gds_sha256": None,
                         "coverage_status": STATUS_MISSING_BOTH,
                         "lock_status": "missing",
                         "phase_status": "missing",
@@ -1188,17 +1252,22 @@ def build_coverage(
                 )
 
             attempts = (
-                pair
+                (id_key, lock, phase)
                 for id_key, st_key in all_keys
-                for pair in _pair_attempts(
+                for lock, phase in _pair_attempts(
                     lock_recs.get((freq_idx, ck, id_key, st_key), ()),
                     phase_recs.get((freq_idx, ck, id_key, st_key), ()),
                 )
             )
-            for lrec, prec in attempts:
+            for id_key, lrec, prec in attempts:
                 ref_rec = lrec or prec
                 st_name = ref_rec["start_state"]
                 observed_states.add(st_name)
+                stimuli = [rec for rec in (lrec, prec) if rec and not rec["faults"]]
+                aliases = sorted({alias for rec in stimuli for alias in rec["aliases"]})
+                if stimuli:
+                    covered_states.add(st_name)
+                covered_states.update(aliases)
                 id_meta = ref_rec["identity_meta"]
                 is_reduced = bool(
                     (lrec and lrec["reduced_set"]) or (prec and prec["reduced_set"])
@@ -1281,6 +1350,19 @@ def build_coverage(
                     else:
                         counts["locked_spacing_fail_provisional"] += 1
 
+                if (
+                    id_meta["netlist_source"] == "extracted"
+                    and id_meta["verified"]
+                    and not id_meta["stand_in"]
+                    and id_meta["dut"] != "standin"
+                ):
+                    # For repeated measurements, one passing row qualifies the corner on this design.
+                    _, corner_results = extracted_by_design.setdefault(
+                        id_key, (id_meta, {})
+                    )
+                    if not is_reduced and cov_status == STATUS_LOCKED_WITH_SPACING:
+                        corner_results[ck] = corner_results.get(ck, False) or prov_pass
+
                 failure_reasons = []
                 if lock_status == "no_lock":
                     failure_reasons += [
@@ -1302,6 +1384,8 @@ def build_coverage(
                         "freq_hz": freq_hz,
                         "corner": dict(corner),
                         "start_state": st_name,
+                        "start_state_aliases": aliases,
+                        "gds_sha256": id_meta["gds_sha256"],
                         "coverage_status": cov_status,
                         "lock_status": lock_status,
                         "phase_status": phase_status,
@@ -1352,6 +1436,15 @@ def build_coverage(
                 "declared_corner_count": len(declared_corners),
                 "summary": counts,
                 "observed_start_states": sorted(observed_states),
+                "covered_start_states": sorted(covered_states),
+                "extracted_spacing_by_design": [
+                    {
+                        "identity": identity,
+                        "measured_corners": len(results),
+                        "passing_corners": sum(results.values()),
+                    }
+                    for identity, results in extracted_by_design.values()
+                ],
                 "reduced_set_rows": reduced_set_rows,
                 "compatibility_mismatches": mismatches,
                 "rows": rows,
@@ -1551,6 +1644,9 @@ def render_markdown(report):
             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
         ]
         for row in fr["rows"]:
+            state = row["start_state"] or "-"
+            if row["start_state_aliases"]:
+                state += " (also covers " + ", ".join(row["start_state_aliases"]) + ")"
             lstat = row["lock_status"]
             if row["reduced_set"] and lstat != "missing":
                 lstat = f"{lstat} (reduced_set)"
@@ -1568,7 +1664,7 @@ def render_markdown(report):
                 else f"{100.0 * row['spacing_error_frac']:.2f} %"
             )
             lines.append(
-                f"| {row['freq_hz'] / 1e9:g} | {_format_corner(row['corner'])} | {row['start_state'] or '-'} | "
+                f"| {row['freq_hz'] / 1e9:g} | {_format_corner(row['corner'])} | {state} | "
                 f"{row['coverage_status']} | {lstat} | {lt_str} | {tm_str} | {_fmt_lock_detail(row)} | "
                 f"{_fmt_phase_status(row)} | {sp_str} | {_fmt_provisional_grade(row)} | "
                 f"{row['lock_deadline_status'] or '-'} | {row['design_revision_label']} | {_fmt_sources(row)} |"
