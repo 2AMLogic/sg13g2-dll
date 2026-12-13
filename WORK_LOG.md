@@ -6,6 +6,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-12
 
+- **PR #447**: fix: unify sim envelope diagnostic screening across graders
+- **PR #448**: fix: count expanded request units in mc-spacing fleet guard
+- **Issue #74** (closed): Consolidate klt sim envelope screening onto evidence.basic_problems: five graders disagree on what a diagnostic is
+- **Issue #446** (closed): Use one request-unit calculation for the mc-spacing fleet guard and coverage report
 - **PR #440**: docs: index delay-line decisions 0021 and 0022
 - **Issue #438** (closed): spec/README.md decision index is missing the 0021 and 0022 rows
 
