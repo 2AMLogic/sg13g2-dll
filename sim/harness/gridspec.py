@@ -37,6 +37,7 @@ import copy
 import json
 import os
 import sys
+from itertools import product
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -271,6 +272,24 @@ def build_request(base, corners=None, ic=None, mc=None, lib_section=None, sectio
     if mc is not None:
         req["monte_carlo"] = monte_carlo_block(**mc)
     return req
+
+
+def iter_request_corners(request):
+    """Yield the units of a saved request, preserving zipped supply and start-state rows."""
+    grid = request.get("corners") or {}
+    if "units" in grid:
+        yield from grid["units"]
+        return
+    supplies = grid.get("supply_v") or {}
+    rows = (
+        [dict(zip(supplies, values)) for values in zip(*supplies.values(), strict=True)]
+        if supplies
+        else [{}]
+    )
+    for proc, temp, row in product(
+        grid.get("process", [None]), grid.get("temperature_c", [None]), rows
+    ):
+        yield {"process": proc, "temperature_c": temp, "supply_v": row}
 
 
 def negative_control(mc_request, quiet_process):

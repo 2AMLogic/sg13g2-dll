@@ -164,6 +164,45 @@ The full grids are run per bench (`sim/<bench>/run.sh`, see each README). `BENCH
 
 Of the ngspice versions this README quotes, only `>= 44` is a requirement: what loading the OSDI v0.4 models takes ("PDK pin and OSDI device models" above). No later version is a requirement on record. The pin is `sim/inventory.json` `pins.tools`: ngspice 47, klt 0.10.0 and OpenVAF-Reloaded v24.0.1mob, the tool versions the row-bench inventory declares. That pin declares a version and does not enforce one: `klt signoff` checks a literal tool pin for shape only (since 0.10.0 it also compares `pins.tools.klt` with the running build), and nothing in this repository reads `pins.tools.ngspice`. The recorded-run version is the one a run's own envelope states in `environment.engine_version`: 47 for the four reduced-set runs dated 20261207T145221Z, with klt 0.10.0 on the fleet workers and the submitting client's version in `provenance.klt_version`. The benches invoke the `klt` on `PATH`; `scripts/klt.sh` pins the separate signoff grader (see `manifests/README.md`). For an older run, consult its own evidence. For example, `sim/pdk-smoke/results/20261017T220308Z/` records klt 0.7.1.dev1743, and the four delay-sizing submit runs record klt 0.9.2.dev247 in `tool-versions.txt`.
 
+### Lock and phase coverage report
+
+From a clean checkout, without a simulator or PDK install:
+
+```
+python3 -I sim/harness/coverage_report.py
+```
+
+Reads `sim/bench-rows.json` and derives the full 45-corner grid from `sim/corners.json`.
+It reuses `sim/harness/dllbench.py` to grade the committed manifests and envelopes
+in `sim/lock-time/results/` and `sim/phase/results/`. Pairing requires matching
+frequency, corner, start state, and complete as-run DUT source and staged netlist
+digests. Each attempt retains its source. For retries, only unique lock-time
+and phase records with a shared run stamp are paired. An archived stimulus deck
+or recorded input edges can expose a mislabeled frequency. The deck must match
+the requested period. Edge timing may differ by up to 2% of the requested
+period, independently of the provisional spacing tolerance. The report lists
+contradictions under input problems and excludes those records at that frequency.
+When an archived request is present, each sample must also match one of its
+requested PVT points and the supply settings for that point. The process entry
+must select its named MOS model section and the DUT's required model sections.
+
+The table shows which named start states share each recorded stimulus. Each
+physical attempt contributes one row. Post-layout row-4 coverage requires one
+as-run extracted design to pass the provisional limit across the declared grid
+at the intended frequency.
+At each corner, every qualifying spacing measurement on that design must pass.
+A row with a measured acquisition failure and a companion simulator fault
+contributes to both summary counts. A whole-request error is counted once as a
+request fault and contributes no corner records.
+
+The report gives worst adjacent-tap spacing error as a fraction of the measured
+input period from `te_*` for locked samples with all eight raw `sp0..sp7`
+intervals. It shows the provisional row-7 deadline result separately from
+acquisition and spacing. Missing measurements are named in the report, and
+as-run digests are shown alongside checkout freshness. Use `--format json` for
+structured output and `--out PATH` to write a file. Final T1 item 8 signoff waits
+on the ratified spec and full passing measurements.
+
 ## PFD fit gate (`sim/pfd-fit/`)
 
 Decision 0006's gate for `design/pfd.sch`: dead zone and reset-pulse width at
