@@ -4,6 +4,17 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+### 2026-12-16
+
+- **PR #453**: chore(loom): resync installed Loom to v0.20.144
+- **PR #452**: chore(loom): resync installed Loom to v0.20.136
+
+### 2026-12-13
+
+- **PR #444**: chore(loom): resync installed Loom to v0.20.125
+- **PR #451**: feat(sim): add lock and phase coverage report against corner grid
+- **Issue #450** (closed): T1 item 8 — report lock and phase coverage against the declared corner grid
+
 ### 2026-12-12
 
 - **PR #447**: fix: unify sim envelope diagnostic screening across graders
