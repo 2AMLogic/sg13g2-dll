@@ -116,11 +116,13 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   from 0.850 V and produce a clear excursion at unloaded `good` on one edge at 0.895 V and three of four at 1.000 V. At 0.600 V itself the 4 mV edges already
   clear `good` to ground on one of four at tt and all four at ss. **Simulated on the pre-#340 `vmov_cmp`**
   (`main` @ `b0f5060`, deck `sha256:7182f426…`): #340 later changed the sense/replica widths and the `STILL`
-  output stage, and #346 tracks the five-bias ladder on that interface. The 1 mV grid reports
+  output stage; the [repeat on that interface](results/20261206T150748Z-biasstep-post340/record.md) (issue #346)
+  is in the #340 list below. The 1 mV grid reports
   sampled edge classes. In the paired tt control below, repeating the 0.600 → 0.604 V step
   after the 5 and 8 mV steps lowered the pre-#340 `STILL` minimum from 29.9 % to 15.0 %
   of the rail (14.9 percentage points).
-  In the five-bias archive, `make_probe.py --check` verifies the decks and requests, and `summarize.py --check` verifies the tables.
+  The #276 archive retains its `make_probe.py --check` and `summarize.py --check` commands.
+  For later runs, use the [bench-level bias-step verifier](#replaying-the-five-bias-step-probe).
   `results/20261205T150641Z-biasstep-kltmismatch/` keeps the refused first submission: the worker's
   `klt` 0.10.1 client against the fleet image's `klt` 0.9.0 runner.
 - Issue #340 revises the `vmov_cmp` output interface (`MQPxR`/`MQPxS` 4 µm / 1 µm, `MQNxS` 1.73 µm / 0.5 µm, per-flag
@@ -135,15 +137,62 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   smoke gates (all ngspice 47, typical devices, no mismatch).
   The [paired tt order control](results/20261206T055237Z-step-order-tt/record.md) extends that 0.600 V
   ladder with 4 mV before and after the 5 and 8 mV steps.
+  The [five-bias ladder on this sensor](results/20261206T150748Z-biasstep-post340/record.md) (issue #346; jobs
+  `klt-sim-1a5eb1ab0df8`, `klt-sim-ac557614ebe6`, `klt-sim-9b9b3838acac`, `klt-sim-70a8c8f293a3`,
+  `klt-sim-441600b3980d`) repeats the #276 decks on the committed netlist with the same stimulus, cards and corners.
+  At 0.600 V, 1–3 mV hold and 4 mV drops at tt and ss while ff holds 4 mV; at 0.783 V, tt and ss hold 2 mV and drop
+  at 3 mV while ff swings partial at 3 mV (93.5–95.5 % of the rail). At 0.850, 0.895 and 1.000 V all three
+  reduced-set corners hold 2 mV and drop at 3 mV. Of the 360 position-matched edges, 52 change class against the pre-#340 probe and every change is a
+  tightening. 220 clear unloaded `good`, every dropped edge among them; the four partial swings do not reach `XGN`.
+  Its 0.600 V control reproduces the #340 step probe within 2.8e-07 V.
 - Issue #320's [slow-ramp probe](results/20261205T162028Z-rampprobe/record.md) runs the full detector of that netlist with TAPN one
   period behind REF and `LOCK` acquired on a quiet 0.600 V baseline, then ramps VCTRL linearly for 300 cycles at 0, ±4 or ±6 mV per
   64 cycles. On the ±6 mV ramps the 64-cycle span is at least 5 mV from REF edge 353 to edge 610 (258 windows) and `LOCK` never
   falls at tt / ss / ff, in either polarity: no release, 129 ns past the 128-cycle deadline. The ramp delivers 0.64–0.82 mV to the
-  OTA pair against the 1.6–2.7 mV of the step bracket. Flat and ±4 mV release nothing. At ss on the rising ramp `STILL` sags to
+  OTA pair. At the same 0.600 V bias, [decision 0019](../../spec/decisions/0019-vmov-cmp-replica-threshold.md#cost-and-what-is-not-shown)
+  estimates 1.42–1.90 mV at the OTA inputs for the #346 tt fast-step bracket (3 mV held, 4 mV dropped).
+  Flat and ±4 mV release nothing. At ss on the rising ramp `STILL` sags to
   11.8 mV below the rail without moving `good`. Decks, requests, envelopes and `timings.json` come from `ramp_probe.py` here
   (`make`, `collect`, `evaluate`).
 
 All are probes at the reduced-set corner points, not graded results (#323). Simulated, never measured.
+
+### Replaying the five-bias step probe
+
+Run the bench tool from the commit containing the archive. From the repository root,
+these commands regenerate the decks, requests and every line in the record’s Tables section
+in memory. They also check the simulated deck hash in each envelope.
+
+```bash
+bench=sim/lock-detector-smoke
+runs="$bench/results"
+baseline="$runs/20261205T145942Z-biasstep"
+repeat="$runs/20261206T150748Z-biasstep-post340"
+
+# #276 used the pre-#340 circuit.
+(
+  set -e
+  netlist=$(mktemp)
+  trap 'rm -f "$netlist"' EXIT
+  git show b0f5060:design/netlist/lock_detector.spice > "$netlist"
+  python3 -I "$bench/step_probe.py" "$baseline" --archive-format 276 --check \
+    --reference "$runs/20261124T024845Z-stepprobe" --netlist "$netlist" \
+    --sha256 5bb219ec885d7159f3b736f7d31b9fd43408bd1713161f5583974dbaebf9f627
+)
+
+# #346 used the revised circuit and compared every edge with #276.
+python3 -I "$bench/step_probe.py" "$repeat" --archive-format 346 --check \
+  --reference "$runs/20261205T155120Z-stepprobe" --compare "$baseline" \
+  --netlist design/netlist/lock_detector.spice \
+  --sha256 1ee0e3e6da1f4f9f94c22eff667975d307bca933349aa9bc46d785347508de36
+```
+
+For a new run, pass a fresh output directory, the single-centre reference archive, and the
+netlist with its expected SHA-256. Omit `--archive-format` to generate new annotations.
+The default action writes five decks and five requests. After collecting the envelopes, use
+the same arguments with `--tables` to print the reduced-set tables for `record.md`, then use
+`--check` to verify the saved archive. Pass `--compare DIR` to include an edge-by-edge
+comparison with an earlier five-bias run.
 
 ### Replaying the tt smoke result on the batch fleet
 
@@ -173,7 +222,7 @@ fleet-enabled `klt`. This stages the request with the local model paths and uses
 )
 ```
 
-The batch image's runner was `klt` 0.9.0 on 2026-12-05. The runner refuses a client of another
+The batch image's runner was `klt` 0.9.0 on 2026-12-05 and on 2026-12-06 (the #346 submissions). The runner refuses a client of another
 major.minor after the instance launches (exit 87, `batch_runner_version_mismatch`), and the worker's
 provisioned `klt` was 0.10.1, so submit from a matching client: for example
 `uvx --from "klayout-tools==0.9.*" klt sim …`, or put that environment's `bin` directory first on
