@@ -1,0 +1,811 @@
+{
+  "_comment": [
+    "#321. One real-line power-up and re-enable transient at ss. Same VDD, loads and REF as dll-top-smoke. Normalized nodes are fractions of VDD."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/restart.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "5p 101n 0 10p"
+  },
+  "measurements": [
+    {
+      "name": "d8_c1",
+      "spice": ".meas tran d8_c1 trig v(refn) val=0.5 rise=1 targ v(t8n) val=0.5 rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c2",
+      "spice": ".meas tran d8_c2 trig v(refn) val=0.5 rise=2 targ v(t8n) val=0.5 rise=2",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c3",
+      "spice": ".meas tran d8_c3 trig v(refn) val=0.5 rise=3 targ v(t8n) val=0.5 rise=3",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c4",
+      "spice": ".meas tran d8_c4 trig v(refn) val=0.5 rise=4 targ v(t8n) val=0.5 rise=4",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c5",
+      "spice": ".meas tran d8_c5 trig v(refn) val=0.5 rise=5 targ v(t8n) val=0.5 rise=5",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c6",
+      "spice": ".meas tran d8_c6 trig v(refn) val=0.5 rise=6 targ v(t8n) val=0.5 rise=6",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c7",
+      "spice": ".meas tran d8_c7 trig v(refn) val=0.5 rise=7 targ v(t8n) val=0.5 rise=7",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c8",
+      "spice": ".meas tran d8_c8 trig v(refn) val=0.5 rise=8 targ v(t8n) val=0.5 rise=8",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c9",
+      "spice": ".meas tran d8_c9 trig v(refn) val=0.5 rise=9 targ v(t8n) val=0.5 rise=9",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c10",
+      "spice": ".meas tran d8_c10 trig v(refn) val=0.5 rise=10 targ v(t8n) val=0.5 rise=10",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c11",
+      "spice": ".meas tran d8_c11 trig v(refn) val=0.5 rise=11 targ v(t8n) val=0.5 rise=11",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c12",
+      "spice": ".meas tran d8_c12 trig v(refn) val=0.5 rise=12 targ v(t8n) val=0.5 rise=12",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c13",
+      "spice": ".meas tran d8_c13 trig v(refn) val=0.5 rise=13 targ v(t8n) val=0.5 rise=13",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c14",
+      "spice": ".meas tran d8_c14 trig v(refn) val=0.5 rise=14 targ v(t8n) val=0.5 rise=14",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c15",
+      "spice": ".meas tran d8_c15 trig v(refn) val=0.5 rise=15 targ v(t8n) val=0.5 rise=15",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c16",
+      "spice": ".meas tran d8_c16 trig v(refn) val=0.5 rise=16 targ v(t8n) val=0.5 rise=16",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c17",
+      "spice": ".meas tran d8_c17 trig v(refn) val=0.5 rise=17 targ v(t8n) val=0.5 rise=17",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c18",
+      "spice": ".meas tran d8_c18 trig v(refn) val=0.5 rise=18 targ v(t8n) val=0.5 rise=18",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c19",
+      "spice": ".meas tran d8_c19 trig v(refn) val=0.5 rise=19 targ v(t8n) val=0.5 rise=19",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c20",
+      "spice": ".meas tran d8_c20 trig v(refn) val=0.5 rise=20 targ v(t8n) val=0.5 rise=20",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c21",
+      "spice": ".meas tran d8_c21 trig v(refn) val=0.5 rise=21 targ v(t8n) val=0.5 rise=21",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c22",
+      "spice": ".meas tran d8_c22 trig v(refn) val=0.5 rise=22 targ v(t8n) val=0.5 rise=22",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c23",
+      "spice": ".meas tran d8_c23 trig v(refn) val=0.5 rise=23 targ v(t8n) val=0.5 rise=23",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c24",
+      "spice": ".meas tran d8_c24 trig v(refn) val=0.5 rise=24 targ v(t8n) val=0.5 rise=24",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c25",
+      "spice": ".meas tran d8_c25 trig v(refn) val=0.5 rise=25 targ v(t8n) val=0.5 rise=25",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c26",
+      "spice": ".meas tran d8_c26 trig v(refn) val=0.5 rise=26 targ v(t8n) val=0.5 rise=26",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c27",
+      "spice": ".meas tran d8_c27 trig v(refn) val=0.5 rise=27 targ v(t8n) val=0.5 rise=27",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c28",
+      "spice": ".meas tran d8_c28 trig v(refn) val=0.5 rise=28 targ v(t8n) val=0.5 rise=28",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c29",
+      "spice": ".meas tran d8_c29 trig v(refn) val=0.5 rise=29 targ v(t8n) val=0.5 rise=29",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c30",
+      "spice": ".meas tran d8_c30 trig v(refn) val=0.5 rise=30 targ v(t8n) val=0.5 rise=30",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c31",
+      "spice": ".meas tran d8_c31 trig v(refn) val=0.5 rise=31 targ v(t8n) val=0.5 rise=31",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c32",
+      "spice": ".meas tran d8_c32 trig v(refn) val=0.5 rise=32 targ v(t8n) val=0.5 rise=32",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c33",
+      "spice": ".meas tran d8_c33 trig v(refn) val=0.5 rise=33 targ v(t8n) val=0.5 rise=33",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c34",
+      "spice": ".meas tran d8_c34 trig v(refn) val=0.5 rise=34 targ v(t8n) val=0.5 rise=34",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c35",
+      "spice": ".meas tran d8_c35 trig v(refn) val=0.5 rise=35 targ v(t8n) val=0.5 rise=35",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c36",
+      "spice": ".meas tran d8_c36 trig v(refn) val=0.5 rise=36 targ v(t8n) val=0.5 rise=36",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c37",
+      "spice": ".meas tran d8_c37 trig v(refn) val=0.5 rise=37 targ v(t8n) val=0.5 rise=37",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c38",
+      "spice": ".meas tran d8_c38 trig v(refn) val=0.5 rise=38 targ v(t8n) val=0.5 rise=38",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c39",
+      "spice": ".meas tran d8_c39 trig v(refn) val=0.5 rise=39 targ v(t8n) val=0.5 rise=39",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c40",
+      "spice": ".meas tran d8_c40 trig v(refn) val=0.5 rise=40 targ v(t8n) val=0.5 rise=40",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c41",
+      "spice": ".meas tran d8_c41 trig v(refn) val=0.5 rise=41 targ v(t8n) val=0.5 rise=41",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c42",
+      "spice": ".meas tran d8_c42 trig v(refn) val=0.5 rise=42 targ v(t8n) val=0.5 rise=42",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c43",
+      "spice": ".meas tran d8_c43 trig v(refn) val=0.5 rise=43 targ v(t8n) val=0.5 rise=43",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c44",
+      "spice": ".meas tran d8_c44 trig v(refn) val=0.5 rise=44 targ v(t8n) val=0.5 rise=44",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c45",
+      "spice": ".meas tran d8_c45 trig v(refn) val=0.5 rise=45 targ v(t8n) val=0.5 rise=45",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c46",
+      "spice": ".meas tran d8_c46 trig v(refn) val=0.5 rise=46 targ v(t8n) val=0.5 rise=46",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c47",
+      "spice": ".meas tran d8_c47 trig v(refn) val=0.5 rise=47 targ v(t8n) val=0.5 rise=47",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c48",
+      "spice": ".meas tran d8_c48 trig v(refn) val=0.5 rise=48 targ v(t8n) val=0.5 rise=48",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c49",
+      "spice": ".meas tran d8_c49 trig v(refn) val=0.5 rise=49 targ v(t8n) val=0.5 rise=49",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c50",
+      "spice": ".meas tran d8_c50 trig v(refn) val=0.5 rise=50 targ v(t8n) val=0.5 rise=50",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c51",
+      "spice": ".meas tran d8_c51 trig v(refn) val=0.5 rise=51 targ v(t8n) val=0.5 rise=51",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c52",
+      "spice": ".meas tran d8_c52 trig v(refn) val=0.5 rise=52 targ v(t8n) val=0.5 rise=52",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c53",
+      "spice": ".meas tran d8_c53 trig v(refn) val=0.5 rise=53 targ v(t8n) val=0.5 rise=53",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c54",
+      "spice": ".meas tran d8_c54 trig v(refn) val=0.5 rise=54 targ v(t8n) val=0.5 rise=54",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c55",
+      "spice": ".meas tran d8_c55 trig v(refn) val=0.5 rise=55 targ v(t8n) val=0.5 rise=55",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c56",
+      "spice": ".meas tran d8_c56 trig v(refn) val=0.5 rise=56 targ v(t8n) val=0.5 rise=56",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c57",
+      "spice": ".meas tran d8_c57 trig v(refn) val=0.5 rise=57 targ v(t8n) val=0.5 rise=57",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c58",
+      "spice": ".meas tran d8_c58 trig v(refn) val=0.5 rise=58 targ v(t8n) val=0.5 rise=58",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c59",
+      "spice": ".meas tran d8_c59 trig v(refn) val=0.5 rise=59 targ v(t8n) val=0.5 rise=59",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c60",
+      "spice": ".meas tran d8_c60 trig v(refn) val=0.5 rise=60 targ v(t8n) val=0.5 rise=60",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c61",
+      "spice": ".meas tran d8_c61 trig v(refn) val=0.5 rise=61 targ v(t8n) val=0.5 rise=61",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c62",
+      "spice": ".meas tran d8_c62 trig v(refn) val=0.5 rise=62 targ v(t8n) val=0.5 rise=62",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c63",
+      "spice": ".meas tran d8_c63 trig v(refn) val=0.5 rise=63 targ v(t8n) val=0.5 rise=63",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c64",
+      "spice": ".meas tran d8_c64 trig v(refn) val=0.5 rise=64 targ v(t8n) val=0.5 rise=64",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c65",
+      "spice": ".meas tran d8_c65 trig v(refn) val=0.5 rise=65 targ v(t8n) val=0.5 rise=65",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c66",
+      "spice": ".meas tran d8_c66 trig v(refn) val=0.5 rise=66 targ v(t8n) val=0.5 rise=66",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c67",
+      "spice": ".meas tran d8_c67 trig v(refn) val=0.5 rise=67 targ v(t8n) val=0.5 rise=67",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c68",
+      "spice": ".meas tran d8_c68 trig v(refn) val=0.5 rise=68 targ v(t8n) val=0.5 rise=68",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c69",
+      "spice": ".meas tran d8_c69 trig v(refn) val=0.5 rise=69 targ v(t8n) val=0.5 rise=69",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c70",
+      "spice": ".meas tran d8_c70 trig v(refn) val=0.5 rise=70 targ v(t8n) val=0.5 rise=70",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c71",
+      "spice": ".meas tran d8_c71 trig v(refn) val=0.5 rise=71 targ v(t8n) val=0.5 rise=71",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c72",
+      "spice": ".meas tran d8_c72 trig v(refn) val=0.5 rise=72 targ v(t8n) val=0.5 rise=72",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c73",
+      "spice": ".meas tran d8_c73 trig v(refn) val=0.5 rise=73 targ v(t8n) val=0.5 rise=73",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c74",
+      "spice": ".meas tran d8_c74 trig v(refn) val=0.5 rise=74 targ v(t8n) val=0.5 rise=74",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c75",
+      "spice": ".meas tran d8_c75 trig v(refn) val=0.5 rise=75 targ v(t8n) val=0.5 rise=75",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c76",
+      "spice": ".meas tran d8_c76 trig v(refn) val=0.5 rise=76 targ v(t8n) val=0.5 rise=76",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c77",
+      "spice": ".meas tran d8_c77 trig v(refn) val=0.5 rise=77 targ v(t8n) val=0.5 rise=77",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c78",
+      "spice": ".meas tran d8_c78 trig v(refn) val=0.5 rise=78 targ v(t8n) val=0.5 rise=78",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c79",
+      "spice": ".meas tran d8_c79 trig v(refn) val=0.5 rise=79 targ v(t8n) val=0.5 rise=79",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c80",
+      "spice": ".meas tran d8_c80 trig v(refn) val=0.5 rise=80 targ v(t8n) val=0.5 rise=80",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c81",
+      "spice": ".meas tran d8_c81 trig v(refn) val=0.5 rise=81 targ v(t8n) val=0.5 rise=81",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c82",
+      "spice": ".meas tran d8_c82 trig v(refn) val=0.5 rise=82 targ v(t8n) val=0.5 rise=82",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c83",
+      "spice": ".meas tran d8_c83 trig v(refn) val=0.5 rise=83 targ v(t8n) val=0.5 rise=83",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c84",
+      "spice": ".meas tran d8_c84 trig v(refn) val=0.5 rise=84 targ v(t8n) val=0.5 rise=84",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c85",
+      "spice": ".meas tran d8_c85 trig v(refn) val=0.5 rise=85 targ v(t8n) val=0.5 rise=85",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c86",
+      "spice": ".meas tran d8_c86 trig v(refn) val=0.5 rise=86 targ v(t8n) val=0.5 rise=86",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c87",
+      "spice": ".meas tran d8_c87 trig v(refn) val=0.5 rise=87 targ v(t8n) val=0.5 rise=87",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c88",
+      "spice": ".meas tran d8_c88 trig v(refn) val=0.5 rise=88 targ v(t8n) val=0.5 rise=88",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c89",
+      "spice": ".meas tran d8_c89 trig v(refn) val=0.5 rise=89 targ v(t8n) val=0.5 rise=89",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c90",
+      "spice": ".meas tran d8_c90 trig v(refn) val=0.5 rise=90 targ v(t8n) val=0.5 rise=90",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c91",
+      "spice": ".meas tran d8_c91 trig v(refn) val=0.5 rise=91 targ v(t8n) val=0.5 rise=91",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c92",
+      "spice": ".meas tran d8_c92 trig v(refn) val=0.5 rise=92 targ v(t8n) val=0.5 rise=92",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c93",
+      "spice": ".meas tran d8_c93 trig v(refn) val=0.5 rise=93 targ v(t8n) val=0.5 rise=93",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c94",
+      "spice": ".meas tran d8_c94 trig v(refn) val=0.5 rise=94 targ v(t8n) val=0.5 rise=94",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c95",
+      "spice": ".meas tran d8_c95 trig v(refn) val=0.5 rise=95 targ v(t8n) val=0.5 rise=95",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c96",
+      "spice": ".meas tran d8_c96 trig v(refn) val=0.5 rise=96 targ v(t8n) val=0.5 rise=96",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c97",
+      "spice": ".meas tran d8_c97 trig v(refn) val=0.5 rise=97 targ v(t8n) val=0.5 rise=97",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c98",
+      "spice": ".meas tran d8_c98 trig v(refn) val=0.5 rise=98 targ v(t8n) val=0.5 rise=98",
+      "unit": "s"
+    },
+    {
+      "name": "d8_c99",
+      "spice": ".meas tran d8_c99 trig v(refn) val=0.5 rise=99 targ v(t8n) val=0.5 rise=99",
+      "unit": "s"
+    },
+    {
+      "name": "first_ref",
+      "spice": ".meas tran first_ref when v(ref)=0.54 rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "first_t0",
+      "spice": ".meas tran first_t0 when v(t0)=0.54 rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "first_t1",
+      "spice": ".meas tran first_t1 when v(t1)=0.54 rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "first_t2",
+      "spice": ".meas tran first_t2 when v(t2)=0.54 rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "first_t3",
+      "spice": ".meas tran first_t3 when v(t3)=0.54 rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "first_t4",
+      "spice": ".meas tran first_t4 when v(t4)=0.54 rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "first_t5",
+      "spice": ".meas tran first_t5 when v(t5)=0.54 rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "first_t6",
+      "spice": ".meas tran first_t6 when v(t6)=0.54 rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "first_t7",
+      "spice": ".meas tran first_t7 when v(t7)=0.54 rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "first_t8",
+      "spice": ".meas tran first_t8 when v(t8)=0.54 rise=1",
+      "unit": "s"
+    },
+    {
+      "name": "rst_3_min",
+      "spice": ".meas tran rst_3_min min v(xdut.rst) from=3n to=5n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_3_max",
+      "spice": ".meas tran rst_3_max max v(xdut.rst) from=3n to=5n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_7_min",
+      "spice": ".meas tran rst_7_min min v(xdut.rst) from=7n to=45n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_7_max",
+      "spice": ".meas tran rst_7_max max v(xdut.rst) from=7n to=45n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_48_min",
+      "spice": ".meas tran rst_48_min min v(xdut.rst) from=48n to=55n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_48_max",
+      "spice": ".meas tran rst_48_max max v(xdut.rst) from=48n to=55n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_57_min",
+      "spice": ".meas tran rst_57_min min v(xdut.rst) from=57n to=100n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_57_max",
+      "spice": ".meas tran rst_57_max max v(xdut.rst) from=57n to=100n",
+      "unit": "V"
+    },
+    {
+      "name": "over_3_min",
+      "spice": ".meas tran over_3_min min v(xdut.xsup.over) from=3n to=5n",
+      "unit": "V"
+    },
+    {
+      "name": "over_3_max",
+      "spice": ".meas tran over_3_max max v(xdut.xsup.over) from=3n to=5n",
+      "unit": "V"
+    },
+    {
+      "name": "over_7_min",
+      "spice": ".meas tran over_7_min min v(xdut.xsup.over) from=7n to=45n",
+      "unit": "V"
+    },
+    {
+      "name": "over_7_max",
+      "spice": ".meas tran over_7_max max v(xdut.xsup.over) from=7n to=45n",
+      "unit": "V"
+    },
+    {
+      "name": "over_48_min",
+      "spice": ".meas tran over_48_min min v(xdut.xsup.over) from=48n to=55n",
+      "unit": "V"
+    },
+    {
+      "name": "over_48_max",
+      "spice": ".meas tran over_48_max max v(xdut.xsup.over) from=48n to=55n",
+      "unit": "V"
+    },
+    {
+      "name": "over_57_min",
+      "spice": ".meas tran over_57_min min v(xdut.xsup.over) from=57n to=100n",
+      "unit": "V"
+    },
+    {
+      "name": "over_57_max",
+      "spice": ".meas tran over_57_max max v(xdut.xsup.over) from=57n to=100n",
+      "unit": "V"
+    },
+    {
+      "name": "pt_3_min",
+      "spice": ".meas tran pt_3_min min v(xdut.xsup.pt) from=3n to=5n",
+      "unit": "V"
+    },
+    {
+      "name": "pt_3_max",
+      "spice": ".meas tran pt_3_max max v(xdut.xsup.pt) from=3n to=5n",
+      "unit": "V"
+    },
+    {
+      "name": "pt_7_min",
+      "spice": ".meas tran pt_7_min min v(xdut.xsup.pt) from=7n to=45n",
+      "unit": "V"
+    },
+    {
+      "name": "pt_7_max",
+      "spice": ".meas tran pt_7_max max v(xdut.xsup.pt) from=7n to=45n",
+      "unit": "V"
+    },
+    {
+      "name": "pt_48_min",
+      "spice": ".meas tran pt_48_min min v(xdut.xsup.pt) from=48n to=55n",
+      "unit": "V"
+    },
+    {
+      "name": "pt_48_max",
+      "spice": ".meas tran pt_48_max max v(xdut.xsup.pt) from=48n to=55n",
+      "unit": "V"
+    },
+    {
+      "name": "pt_57_min",
+      "spice": ".meas tran pt_57_min min v(xdut.xsup.pt) from=57n to=100n",
+      "unit": "V"
+    },
+    {
+      "name": "pt_57_max",
+      "spice": ".meas tran pt_57_max max v(xdut.xsup.pt) from=57n to=100n",
+      "unit": "V"
+    },
+    {
+      "name": "vctrl_3_min",
+      "spice": ".meas tran vctrl_3_min min v(vctrl) from=3n to=5n",
+      "unit": "V"
+    },
+    {
+      "name": "vctrl_3_max",
+      "spice": ".meas tran vctrl_3_max max v(vctrl) from=3n to=5n",
+      "unit": "V"
+    },
+    {
+      "name": "vctrl_7_min",
+      "spice": ".meas tran vctrl_7_min min v(vctrl) from=7n to=45n",
+      "unit": "V"
+    },
+    {
+      "name": "vctrl_7_max",
+      "spice": ".meas tran vctrl_7_max max v(vctrl) from=7n to=45n",
+      "unit": "V"
+    },
+    {
+      "name": "vctrl_48_min",
+      "spice": ".meas tran vctrl_48_min min v(vctrl) from=48n to=55n",
+      "unit": "V"
+    },
+    {
+      "name": "vctrl_48_max",
+      "spice": ".meas tran vctrl_48_max max v(vctrl) from=48n to=55n",
+      "unit": "V"
+    },
+    {
+      "name": "vctrl_57_min",
+      "spice": ".meas tran vctrl_57_min min v(vctrl) from=57n to=100n",
+      "unit": "V"
+    },
+    {
+      "name": "vctrl_57_max",
+      "spice": ".meas tran vctrl_57_max max v(vctrl) from=57n to=100n",
+      "unit": "V"
+    },
+    {
+      "name": "lock_3_min",
+      "spice": ".meas tran lock_3_min min v(lock) from=3n to=5n",
+      "unit": "V"
+    },
+    {
+      "name": "lock_3_max",
+      "spice": ".meas tran lock_3_max max v(lock) from=3n to=5n",
+      "unit": "V"
+    },
+    {
+      "name": "lock_7_min",
+      "spice": ".meas tran lock_7_min min v(lock) from=7n to=45n",
+      "unit": "V"
+    },
+    {
+      "name": "lock_7_max",
+      "spice": ".meas tran lock_7_max max v(lock) from=7n to=45n",
+      "unit": "V"
+    },
+    {
+      "name": "lock_48_min",
+      "spice": ".meas tran lock_48_min min v(lock) from=48n to=55n",
+      "unit": "V"
+    },
+    {
+      "name": "lock_48_max",
+      "spice": ".meas tran lock_48_max max v(lock) from=48n to=55n",
+      "unit": "V"
+    },
+    {
+      "name": "lock_57_min",
+      "spice": ".meas tran lock_57_min min v(lock) from=57n to=100n",
+      "unit": "V"
+    },
+    {
+      "name": "lock_57_max",
+      "spice": ".meas tran lock_57_max max v(lock) from=57n to=100n",
+      "unit": "V"
+    },
+    {
+      "name": "release_5",
+      "spice": ".meas tran release_5 when v(rstn)=0.5 fall=1 td=5n",
+      "unit": "s"
+    },
+    {
+      "name": "release_55",
+      "spice": ".meas tran release_55 when v(rstn)=0.5 fall=1 td=55n",
+      "unit": "s"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 1000,
+    "ngspice_init": [
+      "set num_threads=1"
+    ]
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08
+        }
+      }
+    ]
+  }
+}

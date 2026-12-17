@@ -25,6 +25,7 @@
 | [`decisions/0020-delay-tap-two-stage-widened-starving-devices.md`](decisions/0020-delay-tap-two-stage-widened-starving-devices.md) | The operator selected two stages per tap with the four starving devices widened 4x (candidate B) and rejected 0010 on 2026-12-06. The assembled line misses the delay range at ss and the 4x cell fails the bounded-step check at ff (proposed). |
 | [`decisions/0021-delay-line-pmos-head-bias.md`](decisions/0021-delay-line-pmos-head-bias.md) | `vbp_gen` generates the delay line’s PMOS-head bias on chip as `VDD − VCTRL` (proposed). |
 | [`decisions/0022-no-delay-cell-candidate-closes-the-ss-range.md`](decisions/0022-no-delay-cell-candidate-closes-the-ss-range.md) | Every tested sizing of the 0020 delay cell misses the 0.833 ns minimum-delay target at ss. The choice returns to the operator (proposed). |
+| [`decisions/0023-supervisor-near-lock-bound.md`](decisions/0023-supervisor-near-lock-bound.md) | Proposed slow-corner operating bound for the near-lock false reset and its observed effect on real-line acquisition. |
 
 Machine-readable corner set: [`../sim/corners.json`](../sim/corners.json)
 (schema 1, consumed by `../sim/harness/gridspec.py`).
