@@ -79,3 +79,47 @@ simulation. It produced no result and none is recorded; the recorded run was
 submitted from a throwaway klt 0.9.2 client.
 
 `results/20261209T234213Z/` (issue #357): the committed cell re-run unchanged as the baseline for `sim/delay-closure`. It reproduces `20261209T211914Z` (ss tap N 1.174 ns at cycle 5, 1.265 ns at cycle 297; tt 0.749 ns; ff 0.510 ns) and fails at the same stages.
+
+## Near-lock acquisition at the reduced corners
+
+Issue #321 and decision [0023](../../spec/decisions/0023-supervisor-near-lock-bound.md)
+need the merged supervisor's acquisition trajectories with real T4 and T8 at
+tt / 1.200 V / 27 °C and ff / 1.320 V / −40 °C. The earlier ss restart diagnostic
+did not reach the near-lock band. The separate ideal-tap [#389 probe](https://github.com/2AMLogic/sg13g2-dll/blob/51a8cae50b7d02d84945675b4fd0d947d8b78fca/sim/supervisor-smoke/results/20261210T233600Z-nearlock-ttff/record.md)
+found sustained reset at 0.95 T at both tt and ff. These real-line tests are
+needed to determine whether that failure interrupts acquisition.
+
+On a worker with the pinned SG13G2 PDK, compiled OSDI models and batch submission
+profile, run from the repo root.
+
+```bash
+source sim/harness/env.sh
+out=$(mktemp -d)/starts
+python3 -I sim/dll-top-smoke/near_lock_starts.py "$out" "$SG13G2_OSDI_DIR" \
+  --process mos_tt mos_ff
+python3 -I sim/harness/dllbench.py check "$out"
+for tag in f100 f100c200; do
+  klt sim "$out/requests/$tag.request.json" --backend batch \
+    --max-units-per-job 1 --max-concurrent-jobs 1 --wait-for-capacity 600 \
+    -o "$out/artifacts/$tag" --report-out "$out/$tag.envelope.json"
+done
+```
+
+The default without `--process` remains the ss replay in the
+[restart record](results/20261210T201200Z-restart/record.md#replaying-the-independent-starts).
+Each selected corner runs all nine named row-8 starts, collapsed to six
+distinct ordinary-clock starts and one late-clock start per corner, with the
+row bench's 2 µs run. The generated requests preserve the
+same initial conditions, 141 measurements and the 16 saved waveform vectors.
+For each unit follow each REF edge through T0–T8 in the raw waveform to obtain
+the absolute delay, especially if a tap loses an edge. Record whether delay
+approaches or crosses one period, the first OVER/RST assertions and their
+relationship to VCTRL, timeout and LOCK. A trajectory interrupted before
+reaching the band also needs to be recorded. The final locked predicate alone
+cannot identify earlier resets. A reduced-set run is diagnostic only.
+
+The tt/ff requests passed `dllbench.py check` (12 + 2 units). Both `klt sim`
+batch dry-runs stopped on missing `psp103.osdi` before submission on the
+Doctor worker. The worker also lacks the AWS batch submission profile. The
+14 tt/ff simulations and seven independent ss simulations remain owed. Record
+actual simulator results in new result directories.
