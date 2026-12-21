@@ -99,7 +99,7 @@ simulation is yet recorded on the extraction of the committed GDS.**
 ## Repo layout
 
 ```
-spec/          ratified spec + decision records
+spec/          target spec + decision records
 design/        schematics / netlists (xschem)
 sim/           testbenches + PVT corner results (ngspice)
 layout/        GDS + DRC/LVS reports (klayout-tools driven)
