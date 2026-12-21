@@ -10,9 +10,11 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-21
 
+- **PR #463**: docs: drop the README repo-layout claim that the spec is ratified
 - **PR #460**: docs: drop the README's claim that agents work from a ratified spec
 - **PR #458**: docs: correct the README's account of the full DLL layout status
 - **PR #456**: docs: refresh the roadmap to 2026-12-21
+- **Issue #461** (closed): README repo-layout block still calls the proposed spec ratified
 - **Issue #459** (closed): README claims a ratified spec while the spec is proposed
 - **Issue #457** (closed): Correct the root README’s full DLL layout status
 
