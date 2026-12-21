@@ -24,8 +24,8 @@ Performance figures come from simulation; [`ROADMAP.md`](ROADMAP.md) carries
 the current status.
 
 **Built agent-native.** Every specification, decision record, testbench, and
-line of documentation here is produced by AI agents working from a ratified
-spec and an append-only evidence trail — not human-authored work that agents
+line of documentation here is produced by AI agents working from a spec
+and an append-only evidence trail — not human-authored work that agents
 merely assisted with. Verification is the product: every claim traces to a
 recorded result under PVT corners. Where the agents hit friction with the
 open-source tooling — most often
