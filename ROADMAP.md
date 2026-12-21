@@ -6,9 +6,9 @@ designed and verified through klayout-tools (`klt`), xschem and ngspice. The
 deliverable it is driving toward is T1 (sim-validated) on the klayout-tools
 evidence checklist, all 11 items graded `met` by `klt signoff` (#6), which
 requires a block that locks to exactly one period from every start state at
-every corner ([`spec/target-spec.md`](spec/target-spec.md) row 8). As drawn,
-the block does not reach one period at 1 GHz, so closing the delay range comes
-before every remaining item.
+every corner ([`spec/target-spec.md`](spec/target-spec.md) row 8). The
+schematic does not reach one period at 1 GHz at the slow corner, so closing
+the delay range comes before every remaining item.
 
 Status as of 2026-12-21, `main` @ `147ead1`. This file orders the work. The
 evidence of record is `manifests/sg13g2-dll.signoff.json`, the decision
@@ -29,7 +29,7 @@ in CI by `scripts/check-signoff.sh`) reads **6 of 11 T1 items met**. Tracker: #6
 | 4 LVS clean | **met** | `layout/dll_top/lvs_report.json` (#27, re-verified in #433) |
 | 5 Corner verification | unmet | no evidence; needs a ratified spec (#41) and a loop that locks |
 | 6 Monte Carlo evidence | unmet | no evidence; row 4 limit is committed but has no value (decision 0017, #173) |
-| 7 Post-layout verification | unmet | no evidence; the extracted block does not lock (#434) |
+| 7 Post-layout verification | unmet | no evidence; the earlier layout's extraction did not lock (#434) and the current layout's has not been simulated |
 | 8 Characterization report | unmet | no evidence; the coverage report tool exists (`sim/harness/coverage_report.py`, #450) |
 | 9 Testbenches shipped | unmet | row benches run the item-1 netlist; row 6 has no deck, so nothing is attested (#28) |
 | 10 Repo hygiene | **met** | `manifests/evidence/item-10-repo-hygiene.json` |
@@ -42,19 +42,31 @@ are under `ratification/`.
 
 The grades above are structural. The block's hard part is open: on the
 reduced corner set (fast iteration, not a recorded spec result per decision
-0001) the loop locks at no corner.
+0001) no recorded closed-loop run of `dll_top` locks, on the schematic or on
+an extraction.
 
 - **Schematic delay range.** In the closed loop at ss / 1.08 V / 125 C and
-  1 GHz the minimum REF-to-tap-N delay is 1.152 ns, more than one period
-  (`sim/dll-top-smoke/results/20261206T214650Z/record.md`, #357). No sizing of
-  the two-stage cell of decision 0020 closes it: the best candidate reads
-  0.981 ns at ss against the 0.833 ns target
+  1 GHz, with VBP generated on chip by `vbp_gen`, tap N lags REF by 1.174 ns
+  at cycle 5, more than one period
+  (`sim/dll-top-smoke/results/20261209T234213Z/record.md`, #357). The 1.152 ns
+  in the title of #357 is the earlier run with an ideal VBP source
+  (`sim/dll-top-smoke/results/20261206T214650Z/record.md`). Open loop at the
+  rail the same cell reads 1.132 ns, and no sizing of the two-stage cell of
+  decision 0020 closes it: the best candidate reads 0.981 ns at ss against the
+  0.833 ns target
   ([0022](spec/decisions/0022-no-delay-cell-candidate-closes-the-ss-range.md)).
-- **Extracted delay range.** On the extracted `dll_top` the shortest REF-to-T8
-  delay is 3561 ps at ss, 1635 ps at tt and 1072 ps at ff, so no control
-  voltage gives one period at any reduced corner
-  (`sim/mc-spacing/results/20261210T125800Z/record.md`, #434). The tap routing
-  is unmatched and T4 and T8 carry the long fan-out routes (#416).
+- **Extracted delay range.** The only simulated extraction is of the earlier
+  layout, the pre-0018 GDS (sha256 `8e55164a…`). Its open-loop sweep sampled
+  seven control voltages per corner (0.4 to 1.0 of VDD); the shortest
+  REF-to-T8 delays sampled were 3561 ps at ss, 1635 ps at tt and 1072 ps at
+  ff, so that grid gave no 1 ns crossing at any reduced corner
+  (`sim/mc-spacing/results/20261210T125800Z/record.md`, #434), and its four
+  closed-loop draws did not lock. The GDS on `main` (sha256 `f1eab597…`) is
+  re-extracted but no run on it is recorded, so range and lock on the current
+  extraction are unverified
+  ([`layout/dll_top/extract/README.md`](layout/dll_top/extract/README.md)).
+  The tap routing is unmatched (#416); on the earlier extraction T4 and T8
+  carried the long fan-out routes.
 - **Supervisor.** At ss the false-lock supervisor asserts a false reset at
   0.9 T ([0018](spec/decisions/0018-win-det-taph-sampler-dffr-fast.md), #321).
 - **Sub-blocks.** `pfd` and `loop_filter` are `kept` in `reuse.lock.json`
@@ -68,26 +80,47 @@ reduced corner set (fast iteration, not a recorded spec result per decision
    operator ruling 2026-12-10, option d, recorded on the issue). The candidate
    schematic and the two-stage baseline are staged
    (`sim/delay-closure/results/20261211T002800Z/record.md`, status "candidate
-   range and lock unresolved"). Owed: the three-corner range, per-tap spacing,
-   the ff bounded-step grade, a closed-loop run, and a decision record that
-   names the candidate and amends 0020, or returns the choice to the operator.
-   Done when a candidate reads under 0.833 ns at every reduced corner with a
-   one-period crossing at least 100 mV inside each rail. No spec row is relaxed.
+   range and lock unresolved"). Owed: the three-corner open-loop range,
+   per-tap spacing, the ff bounded-step grade and a decision record. A
+   candidate passes open loop when it reads under 0.833 ns at every reduced
+   corner with a one-period crossing at least 100 mV inside each rail. The
+   issue finishes on either outcome. A candidate that passes gets the
+   closed-loop smoke, which records whether LOCK rises, and the record then
+   names it and amends 0020. If none passes, no closed-loop run is needed. If
+   no candidate is suitable for layout, the record gives the numbers and the
+   remaining failures and returns the choice to the operator. No spec row is
+   relaxed.
 2. **Bound and remedy the supervisor's false reset at 0.9 T at ss** (#321, PR
    #437). The bound and the tt gates are recorded; the two row-8 batch
    requests are owed.
-3. **`win_det` `dffr_fast` review findings** (#389, PR #442): slave-clock
-   reorder, setup re-bracket with the real tap drive, tt and ff near-lock
-   probes, Monte Carlo on the setup bracket.
-4. **Repeat the five-bias `vmov_cmp` step probe on the current netlist**
-   (#346, PR #354), then lift the pre-#340 qualifiers in decision 0019.
+3. **`win_det` `dffr_fast` at the committed 100 ps TAPH lead** (#389, PR
+   #442). The five probes are already on the PR branch: the slave-clock
+   reorder is rejected as a no-op, and the setup re-bracket with the committed
+   `tap_buffer`, the ss Monte Carlo (32 draws), the tt and ff near-lock sweeps
+   and the rising-TAPH probe are recorded. Owed, from the open review: a
+   nominal ss point or a tighter bracket that puts 100 ps on one side of the
+   (99.9, 101.0] ps setup bracket, and a refined sweep that classifies the 18
+   of 32 mismatch draws that straddle 100 ps (8 fail, 6 pass), reported as a
+   failure count out of 32 with the timing resolution reached. The EE key's
+   request for changes and the market key's escalation are also open there.
+4. **Row 12 release on the loaded `LOCK` pin** (decision 0019; holds PR #354,
+   #346). The five-bias `vmov_cmp` step probe is already repeated on the #340
+   sensor and recorded on PR #354; it is not owed again. What holds the PR is
+   the failure the #320 ramp probe recorded: on both ±6 mV per 64-cycle ramps
+   at tt, ss and ff `LOCK` never fell, and was still high 129 cycles past its
+   release deadline when the predicate became true again
+   (`sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/record.md`).
+   Decision 0019 leaves a detector change, verified against the same ramps
+   and controls, open.
 
 ## Next
 
 - **Redraw the delay-line array for the cell #357 selects, re-extract, and
-  show one period on the extraction** (#434). Needs item 1 above. Done when
-  the open-loop sweep records a 1.000 ns REF-to-T8 crossing and one closed-loop
-  draw locks at each reduced corner, on the same extracted DUT.
+  show one period on the extraction** (#434). Needs a design selected by item
+  1 above; if #357 returns the choice to the operator, this waits on that
+  ruling. Done when the open-loop sweep records a 1.000 ns REF-to-T8 crossing
+  and one closed-loop draw locks at each reduced corner, on the same extracted
+  DUT.
 - **Matched tap routing and the tap fan-out** (#416, PR #418; #419). The
   routes change the tap loads, so the extraction #434 cites must come from the
   final layout.
@@ -118,15 +151,21 @@ reduced corner set (fast iteration, not a recorded spec result per decision
   ruling 2026-12-06). The two review keys and the ratifying approval are owed.
   Holds T1 items 5 to 8.
 - **PR #437** (supervisor bound, #321): held for ratification by merge, as
-  `spec/README.md` declares for decision records.
+  `spec/README.md` declares for decision records. By operator ruling of
+  2026-12-21 it stays held, and the market key's escalation is not ruled on,
+  until the EE key posts its verdict at the current head.
 - **PR #418** (matched tap routes): held pending the delay-range work in #357
   and #434; it conflicts with `main`.
-- **PR #354** (five-bias step probe): held for an operator ruling on the
-  loaded LOCK release it measured past the row 12 deadline (#78 digest). #364
-  (one bench-level step-probe tool) carries an open operator decision on the
-  same PR.
-- **#177**: two open PRs each add a decision record numbered 0023; #418's is
-  to be renumbered before either merges.
+- **PR #354** (five-bias step probe, #346): parked by operator ruling of
+  2026-12-19 while the loaded `LOCK` pin stays high 129 cycles past its row 12
+  release deadline in all six ramp runs (Now item 4). Nothing on the probe is
+  owed: the repeat is on the PR, and the bench-level step-probe tool the
+  operator selected on #364 (option a, 2026-12-06) is merged into its branch
+  (PR #381). #364 closes when #354 merges. The EE key's request for changes on
+  decision 0019 is also open on the PR.
+- **#177** (duplicate decision number 0023): nothing owed. #418's record is
+  already renumbered to 0024 on its branch (`306e3b6`) and #437 keeps 0023;
+  the issue closes when #418 merges.
 - **Batch simulation**: the measurements owed on #357 and #321 need a worker
   that can submit to the batch fleet; there is no local fallback
   ([`README.md`](README.md), Reproduce).
@@ -152,8 +191,8 @@ figures are a lumped-RC estimate); the layout gaps are listed in
 
 ## Open direction questions
 
-1. If the one-stage candidate of #357 also misses 0.833 ns at ss, which of the remaining options decision 0022 names is the direction: a different input-edge convention, a narrower specified lock range, or closing at the 500 MHz fallback column first?
+1. If no one-stage candidate of #357 passes, what is the direction? Besides the topology change already taken, decision 0022 lists two alternatives: (b) a different consumer convention (the 100 ps input edge, the 20 fF load or the first-tap load) and (c) a narrower slow-corner range (1 GHz guaranteed at tt and ff only, or a lower ss target frequency). The operator's 2026-12-10 ruling on #357 found that the earlier layout's extracted delays invalidate both as schematic options. Closing at the 500 MHz fallback column first is not an option 0022 lists; it is proposed here as a further one.
 2. Does the #357 ruling (buffered tap fan-out) supersede #419's auto-selected option a (place the supervisor and lock detector next to the delay line), or are both to be done?
 3. Should the spec be ratified (#41) before the delay-range question closes, given that rows 2 and 8 cannot pass at ss at 1 GHz as the block stands, or should ratification wait for a design that locks?
-4. PR #354 measured the loaded LOCK release 129 cycles past the row 12 deadline: is that a defect to fix in the lock detector before the PR merges, or a finding to record and track separately?
+4. The #320 ramps left the loaded `LOCK` pin high 129 cycles past its row 12 release deadline, with no falling edge, and the operator ruled on 2026-12-19 that PR #354 stays parked while that persists. No open issue carries the detector change decision 0019 leaves open: is it to be opened and worked now, or does it wait behind the delay-range work?
 5. Is T1 the end goal for this block? The README's maturity ladder continues to a shuttle seat and measured silicon, and nothing in the repository says whether either is planned.
