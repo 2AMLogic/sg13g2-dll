@@ -13,9 +13,9 @@ exported netlists for the delay line, delay cell, tap buffer, PFD, charge
 pump, bias, loop filter, false-lock supervisor, lock detector and `dll_top`,
 which assembles them. `sim/` holds the PVT corner set, the PDK smoke and
 delay-sanity benches, and the row benches (false lock, lock range, lock
-time, jitter, phase, power) over a shared harness. `layout/` holds a
-committed GDS with a DRC and an LVS report for every cell and for the full
-block (`layout/dll_top/dll_top.gds`); layout, DRC and LVS are graded `met`
+time, jitter, phase, power) over a shared harness. `layout/` holds
+committed GDS files, each with accompanying DRC and LVS reports, including the
+full block (`layout/dll_top/dll_top.gds`); layout, DRC and LVS are graded `met`
 in [`manifests/sg13g2-dll.signoff.json`](manifests/sg13g2-dll.signoff.json).
 See [the layout records and deck coverage](layout/README.md). No recorded
 closed-loop simulation locks, on the schematic or on an extraction, and no
