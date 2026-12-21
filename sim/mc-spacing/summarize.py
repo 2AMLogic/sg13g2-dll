@@ -18,7 +18,6 @@ import re
 import statistics
 import sys
 from collections import Counter
-from itertools import product
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,6 +25,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), "harness"))
 
 import dllbench  # noqa: E402
 import evidence  # noqa: E402
+import gridspec
 
 SPACINGS = dllbench.TAPS - 1
 TAPS = [f"T{k}" for k in range(dllbench.TAPS)]
@@ -221,21 +221,7 @@ def describe_unit(key):
 
 def request_corners(request):
     """Expand a saved request's corner grid into one key per corner (no draw index)."""
-    grid = request.get("corners") or {}
-    if "units" in grid:
-        units = grid["units"]
-    else:
-        supplies = grid.get("supply_v") or {}
-        rows = (
-            [dict(zip(supplies, values)) for values in zip(*supplies.values(), strict=True)]
-            if supplies
-            else [{}]
-        )
-        units = (
-            {"process": proc, "temperature_c": temp, "supply_v": row}
-            for proc, temp, row in product(grid.get("process", [None]), grid.get("temperature_c", [None]), rows)
-        )
-    return [unit_key(unit, None) for unit in units]
+    return [unit_key(unit, None) for unit in gridspec.iter_request_corners(request)]
 
 
 def request_units(request):
