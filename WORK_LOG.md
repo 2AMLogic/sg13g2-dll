@@ -10,7 +10,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ### 2026-12-22
 
+- **PR #469**: chore(loom): resync installed Loom to v0.20.165
+- **PR #468**: test: retire the migration-test pin and restore the release copy
 - **PR #465**: chore(loom): resync installed Loom to v0.20.164
+- **Issue #466** (closed): Retire the migration-test pin that causes 13 false failures
 
 ### 2026-12-21
 
