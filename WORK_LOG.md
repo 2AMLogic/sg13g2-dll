@@ -8,6 +8,10 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-22
+
+- **PR #465**: chore(loom): resync installed Loom to v0.20.164
+
 ### 2026-12-21
 
 - **PR #463**: docs: drop the README repo-layout claim that the spec is ratified
