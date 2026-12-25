@@ -33,11 +33,9 @@ One unit at a time, 20 ns, two threads, `klt sim --backend local`, requests buil
 Two findings for whoever meets this failure next:
 
 - The outcome follows the path, not the unit. tt s1 converges by default and fails with `noopiter`; tt s2 is the reverse. `noopiter` is not a general remedy, only one more starting point.
-- Two convergent paths reach the same solution. For tt s2 over 20 ns, `noopiter` and `pivtol=1e-11` give the same t = 0 values (VCTRL 0.03206 V in both) and saved waveforms that differ by at most 68 µV on any vector, with every 0.5 and 0.6 crossing within 0.005 ps.
+- Two convergent paths reach the same solution. For tt s2 over 20 ns, `noopiter` and `pivtol=1e-11` give the same t = 0 values (VCTRL 0.03206 V in both) and saved waveforms that differ by at most 68 µV on any vector, with every 0.5 and 0.6 crossing within 0.005 ps. That comparison covers only the first 20 ns: the 2 µs run below exists on the `noopiter` path alone, so the RST hold from 50.59 ns has no second solver path behind it.
 
 The seven slow-corner units were probed the same way with no changed setting. All seven get past the operating point: three by the transient's own retry after all DC homotopies fail, four by source stepping. The generated ss request was therefore submitted unchanged; see the [ss record](../20261225T192024Z-near-lock-ss/record.md).
-
-## Fleet retry
 
 ## Fleet retry
 
@@ -48,7 +46,7 @@ One of the five ran: tt s2 ([trace.json](trace.json)). The other four were refus
 | tt s2 max rail, `klt-sim-681ddc58ab24` | graded in 1750 s: OVER asserts three times, at 0.832, 0.7525 and 0.7529 ns; RST held from 50.59 ns |
 | tt s5a power-up, `klt-sim-f52c468db765` | not run: launch refused |
 | tt s5c re-enable, `klt-sim-a861cfddaf36` | not run: launch refused |
-| tt s5d late clock | not run: launch refused |
+| tt s5d late clock | not run: launch refused; no job id, see the [submit log](artifacts/submit-attempts.txt) |
 | ff s1 min rail, `klt-sim-635ea11e243b` | not run: launch refused |
 
 **tt s2, and how it relates to VCTRL.** The worker's ngspice is the same binary as on 2026-12-22 (sha256 `b53a1e335ff2`), so the comparison with the first attempt is like for like: that binary aborts on the generated request and completes with `noopiter`. The first 20 ns reproduce the local probe: OVER first rises at 14.2818 ns, with the traced delay at 0.8320 ns and VCTRL at 1.1917 V. RST is high from t = 0, where VCTRL is 0.0321 V, and releases at 3.784 ns; by then XMRST has charged VCTRL to 1.2072 V. OVER asserts three times and RST follows each within 0.18 ns:
@@ -59,10 +57,8 @@ One of the five ran: tt s2 ([trace.json](trace.json)). The other four were refus
 | 31.541 | 0.7525 | 1.1355 | 31.712 to 45.030 |
 | 50.418 | 0.7529 | 1.1688 | 50.587 to the end |
 
-Between the releases the delay rises from 0.7440 toward 0.7529 ns while VCTRL falls from 1.205 V: the loop is moving toward one period, and OVER interrupts it each time. From 50.6 ns RST and OVER stay high, VCTRL sits at 1.1987 V and the delay at 0.7522 ns. The timeout pulse never fires (at or below 1.7 mV) and LOCK stays at 0. Eleven REF edges between 0.05 and 10.05 ns do not pass the first cell within a period while VCTRL is near 0 V, and are untraced. The largest traced delay is the first edge, 2.1905 ns at start-up; the second and third largest, 0.9281 and 0.8320 ns, are the two edges of the first VCTRL discharge. The delay comes no closer to one period than 0.9281 ns, at 13.05 ns.
+Between the releases the delay rises from 0.7440 toward 0.7529 ns while VCTRL falls from 1.205 V: the loop is moving toward one period, and OVER interrupts it each time. From 50.6 ns RST and OVER stay high, VCTRL sits at 1.1987 V and the delay at 0.7522 ns. The timeout pulse never fires (at or below 1.7 mV) and LOCK stays at 0. Eleven REF edges between 0.05 and 10.05 ns do not pass the first cell within a period while VCTRL is near 0 V, and are untraced. Two traced edges have a delay of one period or more (`edges_at_or_above_T: 2`): the first, 2.1905 ns at start-up, which is the largest, and one more before the first VCTRL discharge brings the line below T. The delay comes no closer to one period than 0.9281 ns, at 13.05 ns.
 
-
-## Provenance
 
 ## Provenance
 

@@ -1,6 +1,6 @@
 # ss acquisition from the row-8 starts with the real taps
 
-**No graded start reached one period, and none entered the near-lock band.** Four of the seven slow-corner units ran on the fleet. Every traced REF-to-T8 delay in them is above one period, the smallest being 1.1596 ns, so the 0.8 to 1.0 T region where the supervisor falsely resets was never entered. The other three units were refused launch for the whole submission window and are recorded as not run.
+**No graded start reached one period, and none entered the near-lock band.** Four of the seven slow-corner units ran on the fleet. Every traced REF-to-T8 delay in them is above one period, the smallest being 1.1596 ns, so the 0.845 T to 0.950 T band where the supervisor falsely resets with ideal taps (decision 0023) was never entered. The other three units were refused launch for the whole submission window and are recorded as not run.
 
 All results are schematic simulations at 1 GHz with the committed `dll_top` (supervisor driven by the loaded line's T4 and T8), 2 µs run: MOS ss, typical resistors and capacitors, 1.080 V, 125 °C. No mismatch. Reduced-set diagnostics: they grade no row.
 
@@ -36,7 +36,7 @@ All results are schematic simulations at 1 GHz with the committed `dll_top` (sup
 
 ## What this does not establish
 
-Why VCTRL falls from the supply rail in s1, s2 and s5d, and why it stops at 0.7177 V with the delay 0.31 ns beyond one period, is not explained by these runs. Nor is the s3 state more than two periods late. These are loop behaviours on a line that cannot reach one period at this corner, the limit tracked in #357 and decision 0022, and they are not supervisor resets: no OVER assertion and no RST assertion occurred at any traced delay in s1, s3 or s5d after REF started, and the only RST pulse in s2 came from the rail timeout 17 ns after its release. The three starts that were not run are still owed.
+Why VCTRL falls from the supply rail in s1, s2 and s5d, and why it stops at 0.7177 V with the delay 0.31 ns beyond one period, is not explained by these runs. Nor is the s3 state more than two periods late. These are loop behaviours on a line that cannot reach one period at this corner, the limit tracked in #357 and decision 0022, The line limit accounts for one period not being reached, not for these rest points. Decision 0008 expects a delay above T to give UP, raising VCTRL and shortening the delay; s1, s2 and s5d instead lower VCTRL from the high rail, and s3 shows no corrective movement. In s3 the delay is also above the nominal (1.5 T, 2 T) OVER window of decision 0018 and VCTRL is far from a rail, so the supervisor does not reset it, although decision 0005 part 3 counts on it above 1.5 T from a mid-range preset. #481 owns both rest states. They are not supervisor resets: no OVER assertion and no RST assertion occurred at any traced delay in s1, s3 or s5d after REF started, and the only RST pulse in s2 came from the rail timeout 17 ns after its release. The three starts that were not run are still owed.
 
 ## Provenance
 
