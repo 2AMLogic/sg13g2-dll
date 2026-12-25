@@ -1,0 +1,208 @@
+{
+  "fingerprint": "39881db3761547928691211adee1668284aa25f84743de88a62d1e87445f134f",
+  "hosts": 12,
+  "jobs_prefix": "jobs",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sections": {
+    "_comment": "c76f5a2f9132",
+    "analysis": "334011e38187",
+    "batch.job_ceiling_check": "cc987419aec2",
+    "corners": "e3b280423b80",
+    "engine": "82d75290f9eb",
+    "measurements": "0f4724bc7266",
+    "models": "b9134e9c4475",
+    "netlist": "52124b59307b",
+    "netlist_source": "f349e0d8cbee",
+    "options.keep_artifacts": "b5bea41b6c62",
+    "options.osdi_preload": "a9ec86c50b12",
+    "options.save_vectors": "2457044e0f63",
+    "options.stage_model_inputs": "b5bea41b6c62",
+    "options.timeout_s": "fcc9071baa27",
+    "options.waveforms": "b5bea41b6c62"
+  },
+  "request_sha256": "7fe61f2d2789a100c8b57ac0906c1e9481207ff9d0de1a565ab5d0cbf0b72418",
+  "schema_version": 1,
+  "shards": [
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-25T16:10:21.144603+00:00",
+      "index": 0,
+      "interrupted_at": null,
+      "job_id": "klt-sim-754d6cbd0305",
+      "launch_started_at": "2026-12-22T00:03:00.453324+00:00",
+      "launched_at": "2026-12-22T00:03:25.029136+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:03:00.452681+00:00",
+      "units": [
+        "mos_tt/Vdd=1.200_vic=1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C"
+      ],
+      "units_sha256": "8504f1fb1978985d8a062b385f4f864f25e95ed2c11a2b19448629378d4abeb1"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-22T00:16:05.543814+00:00",
+      "index": 1,
+      "interrupted_at": null,
+      "job_id": "klt-sim-802d80660ac5",
+      "launch_started_at": "2026-12-22T00:03:32.351029+00:00",
+      "launched_at": "2026-12-22T00:03:59.907195+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:03:32.348253+00:00",
+      "units": [
+        "mos_tt/Vdd=1.200_vic=0.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C"
+      ],
+      "units_sha256": "cb43ee52e7158114d80bf81f8b10cce4f08352092c759037a2fb29bbafd27dbf"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-25T16:10:23.694194+00:00",
+      "index": 2,
+      "interrupted_at": null,
+      "job_id": "klt-sim-b62a4fd0e90d",
+      "launch_started_at": "2026-12-22T00:04:02.370738+00:00",
+      "launched_at": "2026-12-22T00:04:40.527320+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:04:02.357970+00:00",
+      "units": [
+        "mos_tt/Vdd=1.200_vic=0.500_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C"
+      ],
+      "units_sha256": "8050dc175ad85c37b99129e64affd1aab866d44269d568919e16eaf633518a3d"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-22T00:16:06.164331+00:00",
+      "index": 3,
+      "interrupted_at": null,
+      "job_id": "klt-sim-f131f24edaa9",
+      "launch_started_at": "2026-12-22T00:04:43.047865+00:00",
+      "launched_at": "2026-12-22T00:05:09.756835+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:04:43.032238+00:00",
+      "units": [
+        "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C"
+      ],
+      "units_sha256": "d5c2701289ba11864a211999fea8d4eff8665d501e90bf2e99405ad9df7a3817"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-25T16:10:35.085130+00:00",
+      "index": 4,
+      "interrupted_at": null,
+      "job_id": "klt-sim-1a3a1bd46657",
+      "launch_started_at": "2026-12-22T00:05:11.879557+00:00",
+      "launched_at": "2026-12-22T00:05:36.430673+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:05:11.879081+00:00",
+      "units": [
+        "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/27C"
+      ],
+      "units_sha256": "bf5bea87eb920658959521626215c437406f86b981cc3d4ef7accaffd162f8d2"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-22T00:16:06.037929+00:00",
+      "index": 5,
+      "interrupted_at": null,
+      "job_id": "klt-sim-62627b75a6a0",
+      "launch_started_at": "2026-12-22T00:05:39.728165+00:00",
+      "launched_at": "2026-12-22T00:06:16.484239+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:05:39.727418+00:00",
+      "units": [
+        "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/27C"
+      ],
+      "units_sha256": "7f8cd3e4331bca353806bdcaa258e2894f153a6dc0cc1c91d76207c3bc898baa"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-22T00:16:06.159150+00:00",
+      "index": 6,
+      "interrupted_at": null,
+      "job_id": "klt-sim-edcbe2244f57",
+      "launch_started_at": "2026-12-22T00:06:19.744617+00:00",
+      "launched_at": "2026-12-22T00:08:14.499180+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:06:19.734857+00:00",
+      "units": [
+        "mos_ff/Vdd=1.320_vic=1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C"
+      ],
+      "units_sha256": "8e7cc74de736172ac232bc75a69862969e0ae0ab5cf7873cae8ebd5aeb40fcb0"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-25T16:10:21.645388+00:00",
+      "index": 7,
+      "interrupted_at": null,
+      "job_id": "klt-sim-430afc52cfd4",
+      "launch_started_at": "2026-12-22T00:08:16.967362+00:00",
+      "launched_at": "2026-12-22T00:09:23.966937+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:08:16.966741+00:00",
+      "units": [
+        "mos_ff/Vdd=1.320_vic=0.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C"
+      ],
+      "units_sha256": "e9e9f4295875b0e07494380d65236c6063dd2330104954156f1652365911f17c"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-25T16:10:44.523985+00:00",
+      "index": 8,
+      "interrupted_at": null,
+      "job_id": "klt-sim-bdc139601f5e",
+      "launch_started_at": "2026-12-22T00:09:27.122794+00:00",
+      "launched_at": "2026-12-22T00:09:51.137201+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:09:27.121889+00:00",
+      "units": [
+        "mos_ff/Vdd=1.320_vic=0.500_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C"
+      ],
+      "units_sha256": "d19554ada3ba64319d60ed975aed2013f22e80e7d166bc0506f84b06d4720c51"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-25T16:10:42.968772+00:00",
+      "index": 9,
+      "interrupted_at": null,
+      "job_id": "klt-sim-874a673bd9d3",
+      "launch_started_at": "2026-12-22T00:09:53.297318+00:00",
+      "launched_at": "2026-12-22T00:11:01.376322+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:09:53.296932+00:00",
+      "units": [
+        "mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C"
+      ],
+      "units_sha256": "770a12159495365184f4a113b4a0cb0fad8472b5783d026be3ba38093be8f823"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-25T16:10:42.098316+00:00",
+      "index": 10,
+      "interrupted_at": null,
+      "job_id": "klt-sim-0031230cdb90",
+      "launch_started_at": "2026-12-22T00:11:03.384419+00:00",
+      "launched_at": "2026-12-22T00:13:34.156491+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:11:03.376649+00:00",
+      "units": [
+        "mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/-40C"
+      ],
+      "units_sha256": "f59cebd360da492842bd51785c017637947253f630b9a1aebdc9b3a748f0020f"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-25T16:10:42.428846+00:00",
+      "index": 11,
+      "interrupted_at": null,
+      "job_id": "klt-sim-d153d69f7422",
+      "launch_started_at": "2026-12-22T00:13:36.422263+00:00",
+      "launched_at": "2026-12-22T00:13:59.836072+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:13:36.421696+00:00",
+      "units": [
+        "mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/-40C"
+      ],
+      "units_sha256": "69ce653f91574f998dea83353ab6532f3dae781e326a28cd8c32e32e3444fa48"
+    }
+  ]
+}

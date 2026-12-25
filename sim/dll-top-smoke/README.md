@@ -85,9 +85,9 @@ submitted from a throwaway klt 0.9.2 client.
 Issue #321 and decision [0023](../../spec/decisions/0023-supervisor-near-lock-bound.md)
 need the merged supervisor's acquisition trajectories with real T4 and T8 at
 tt / 1.200 V / 27 °C and ff / 1.320 V / −40 °C. The earlier ss restart diagnostic
-did not reach the near-lock band. The separate ideal-tap [#389 probe](https://github.com/2AMLogic/sg13g2-dll/blob/51a8cae50b7d02d84945675b4fd0d947d8b78fca/sim/supervisor-smoke/results/20261210T233600Z-nearlock-ttff/record.md)
-found sustained reset at 0.95 T at both tt and ff. These real-line tests are
-needed to determine whether that failure interrupts acquisition.
+did not reach the near-lock band. The first tt/ff runs are recorded in
+[results/20261222T000300Z-near-lock-ttff](results/20261222T000300Z-near-lock-ttff/record.md):
+9 of 14 units returned waveforms, none locked, and 5 failed in the solver.
 
 On a worker with the pinned SG13G2 PDK, compiled OSDI models and batch submission
 profile, run from the repo root.
@@ -118,8 +118,6 @@ relationship to VCTRL, timeout and LOCK. A trajectory interrupted before
 reaching the band also needs to be recorded. The final locked predicate alone
 cannot identify earlier resets. A reduced-set run is diagnostic only.
 
-The tt/ff requests passed `dllbench.py check` (12 + 2 units). Both `klt sim`
-batch dry-runs stopped on missing `psp103.osdi` before submission on the
-Doctor worker. The worker also lacks the AWS batch submission profile. The
-14 tt/ff simulations and seven independent ss simulations remain owed. Record
-actual simulator results in new result directories.
+The five failed tt/ff units and seven independent ss
+simulations remain owed. Record actual simulator results in new result
+directories.
