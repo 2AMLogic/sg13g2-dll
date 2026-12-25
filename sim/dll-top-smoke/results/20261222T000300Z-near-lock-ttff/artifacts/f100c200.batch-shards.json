@@ -1,0 +1,58 @@
+{
+  "fingerprint": "d582530bc6bb9868f7127d463c20a61474b0788753ddaf2fa23220b9779e1697",
+  "hosts": 2,
+  "jobs_prefix": "jobs",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sections": {
+    "_comment": "c76f5a2f9132",
+    "analysis": "334011e38187",
+    "batch.job_ceiling_check": "cc987419aec2",
+    "corners": "180e8f7631f0",
+    "engine": "82d75290f9eb",
+    "measurements": "b8e6d2a6b2a4",
+    "models": "b9134e9c4475",
+    "netlist": "52124b59307b",
+    "netlist_source": "f349e0d8cbee",
+    "options.keep_artifacts": "b5bea41b6c62",
+    "options.osdi_preload": "a9ec86c50b12",
+    "options.save_vectors": "2457044e0f63",
+    "options.stage_model_inputs": "b5bea41b6c62",
+    "options.timeout_s": "fcc9071baa27",
+    "options.waveforms": "b5bea41b6c62"
+  },
+  "request_sha256": "28e100a35af0000085287f5e39985c5a87999796edb6db699ddfc0baa4283f96",
+  "schema_version": 1,
+  "shards": [
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-25T16:11:04.457574+00:00",
+      "index": 0,
+      "interrupted_at": null,
+      "job_id": "klt-sim-04fa3fbf487a",
+      "launch_started_at": "2026-12-22T00:14:08.496100+00:00",
+      "launched_at": "2026-12-22T00:14:34.432883+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:14:08.495793+00:00",
+      "units": [
+        "mos_tt/Vdd=1.200_vic=-1.000_vtclk=200.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C"
+      ],
+      "units_sha256": "63b1205b02283cf0f61357fdacdca4a63cd63d3d9f965051b4f261649ff176d3"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-25T16:11:04.512133+00:00",
+      "index": 1,
+      "interrupted_at": null,
+      "job_id": "klt-sim-df9e75c04e03",
+      "launch_started_at": "2026-12-22T00:14:36.403337+00:00",
+      "launched_at": "2026-12-22T00:17:56.170195+00:00",
+      "state": "collected",
+      "submitted_at": "2026-12-22T00:14:36.403034+00:00",
+      "units": [
+        "mos_ff/Vdd=1.320_vic=-1.000_vtclk=200.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C"
+      ],
+      "units_sha256": "11f88b82c1f0ebf15506469a9142ca1aa22fd82704f98a59135a694451ac1d77"
+    }
+  ]
+}
