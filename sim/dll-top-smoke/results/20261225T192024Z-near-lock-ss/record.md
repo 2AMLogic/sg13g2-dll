@@ -16,7 +16,7 @@ All results are schematic simulations at 1 GHz with the committed `dll_top` (sup
 | s5a power-up | not run: launch refused | | | |
 | s5b enable while running | not run: launch refused | | | |
 | s5c re-enable | not run: launch refused | | | |
-| s5d late clock | 1.1774 / 1.1749 / 1.3137 | 1.0789 falling to 0.7176 | both high until REF starts at 200 ns; neither asserts again | low |
+| s5d late clock | 1.1774 / 1.1749 / 1.3137 | 1.0789 falling to 0.7177 | both high until REF starts at 200 ns; neither asserts again | low |
 
 ## Events and their relation to VCTRL
 
@@ -26,7 +26,7 @@ All results are schematic simulations at 1 GHz with the committed `dll_top` (sup
 
 **s3, midrange.** VCTRL starts at 0.5399 V and stays within 0.5314 to 0.5400 V. The line is more than two periods late throughout, 2.1563 to 2.2360 ns, and settles at 2.1767 ns. RST stays at or below 0.5 mV, OVER at or below 0.3 mV, and the timeout pulse at 0 V. LOCK stays at or below 10 µV.
 
-**s5d, late clock.** EN is high from power-up and REF starts at 200 ns. Until then RST and OVER are high and VCTRL sits at 1.0789 V, the supply rail. OVER falls at 200.463 ns and RST at 201.247 ns, and neither asserts again: no timeout pulse (at or below 0.7 mV) and LOCK at or below 2 µV. VCTRL then falls from 1.0789 V to 0.7176 V and the delay rises from 1.1749 ns to 1.3137 ns, the same path as s1.
+**s5d, late clock.** EN is high from power-up and REF starts at 200 ns. Until then RST and OVER are high and VCTRL sits at 1.0789 V, the supply rail. OVER falls at 200.463 ns and RST at 201.247 ns, and neither asserts again: no timeout pulse (at or below 0.7 mV) and LOCK at or below 2 µV. VCTRL then falls from 1.0789 V to 0.7177 V and the delay rises from 1.1749 ns to 1.3137 ns, the same path as s1.
 
 **Traversal.** Of 7779 traced edges in the four units, none has a delay below one period. The nearest is 1.1596 ns in s2, 0.16 ns above one period. The ideal-tap reset band of decision 0023, 0.845 T to 0.950 T, is therefore not entered from any of these starts, and the false reset is not exercised.
 
