@@ -118,6 +118,25 @@ relationship to VCTRL, timeout and LOCK. A trajectory interrupted before
 reaching the band also needs to be recorded. The final locked predicate alone
 cannot identify earlier resets. A reduced-set run is diagnostic only.
 
-The five failed tt/ff units and seven independent ss
-simulations remain owed. Record actual simulator results in new result
-directories.
+The slow-corner replay and the retry of the five tt/ff units that failed in the
+solver are recorded in
+[results/20261225T192024Z-near-lock-ss](results/20261225T192024Z-near-lock-ss/record.md)
+and
+[results/20261225T195129Z-near-lock-ttff-retry](results/20261225T195129Z-near-lock-ttff-retry/record.md).
+A unit that aborts before its first time point with `Transient op failed,
+timestep too small` has no operating point on the solver's default path. The
+retry record explains the failure and the one setting it adds,
+`options.ngspice_options: {"noopiter": true}`, and why that setting is not a
+general remedy.
+
+The fleet can stay over its shared vCPU budget for hours, as it did for both of
+these submissions. `--wait-for-capacity` retries each launch only for its own
+budget. To survive a busy hour, add `--submit-only` to the `klt sim` line and
+re-run the same command until it reports every shard launched: it reuses the
+shard map under `-o` and submits only the shards not yet launched. Collect from
+a copy of that directory with `klt sim <request> --backend batch
+--max-units-per-job 1 --attach <copy>/batch-shards.json --collect-partial -o
+<copy> --report-out <tag>.envelope.json`, which merges the finished shards and
+reports the others as `lost_shard`. Keep the submit log: it is the only record
+of a refused launch. A unit klt reports `pass` with `perr` absent did not lock;
+read LOCK and the trace.

@@ -1,0 +1,91 @@
+{
+  "fingerprint": "c476d36dcbbbb6b32cf319cecfba1c83fb93dfe5e34306bbfcb9fea708ef8330",
+  "hosts": 4,
+  "jobs_prefix": "jobs",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sections": {
+    "_comment": "c76f5a2f9132",
+    "analysis": "334011e38187",
+    "batch.job_ceiling_check": "cc987419aec2",
+    "batch.max_units_per_job": "6b86b273ff34",
+    "corners": "967d74f85efe",
+    "engine": "82d75290f9eb",
+    "measurements": "0f4724bc7266",
+    "models": "b9134e9c4475",
+    "netlist": "52124b59307b",
+    "netlist_source": "f349e0d8cbee",
+    "options.keep_artifacts": "b5bea41b6c62",
+    "options.ngspice_options": "ac635788c7a4",
+    "options.osdi_preload": "a9ec86c50b12",
+    "options.save_vectors": "2457044e0f63",
+    "options.stage_model_inputs": "b5bea41b6c62",
+    "options.timeout_s": "fcc9071baa27",
+    "options.waveforms": "b5bea41b6c62"
+  },
+  "request_sha256": "16b25f6bc77b719269896c356041e362bf99967a9959233cdf7ac852aa5f0640",
+  "schema_version": 1,
+  "shards": [
+    {
+      "allocation_confirmed": true,
+      "collected_at": null,
+      "index": 0,
+      "interrupted_at": null,
+      "job_id": "klt-sim-681ddc58ab24",
+      "launch_started_at": "2026-12-25T19:51:33.333777+00:00",
+      "launched_at": "2026-12-25T20:42:33.147919+00:00",
+      "state": "launched",
+      "submitted_at": "2026-12-25T19:51:33.333283+00:00",
+      "units": [
+        "mos_tt/Vdd=1.200_vic=0.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C"
+      ],
+      "units_sha256": "cb43ee52e7158114d80bf81f8b10cce4f08352092c759037a2fb29bbafd27dbf",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 1,
+      "interrupted_at": null,
+      "job_id": "klt-sim-f52c468db765",
+      "launch_started_at": "2026-12-25T20:42:37.530150+00:00",
+      "launched_at": null,
+      "state": "submitted",
+      "submitted_at": "2026-12-25T20:42:37.529692+00:00",
+      "units": [
+        "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C"
+      ],
+      "units_sha256": "d5c2701289ba11864a211999fea8d4eff8665d501e90bf2e99405ad9df7a3817",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 2,
+      "interrupted_at": null,
+      "job_id": "klt-sim-a861cfddaf36",
+      "launch_started_at": null,
+      "launched_at": null,
+      "state": "pending",
+      "submitted_at": null,
+      "units": [
+        "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/27C"
+      ],
+      "units_sha256": "7f8cd3e4331bca353806bdcaa258e2894f153a6dc0cc1c91d76207c3bc898baa",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 3,
+      "interrupted_at": null,
+      "job_id": "klt-sim-635ea11e243b",
+      "launch_started_at": null,
+      "launched_at": null,
+      "state": "pending",
+      "submitted_at": null,
+      "units": [
+        "mos_ff/Vdd=1.320_vic=1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C"
+      ],
+      "units_sha256": "8e7cc74de736172ac232bc75a69862969e0ae0ab5cf7873cae8ebd5aeb40fcb0",
+      "unstarted_waited_at": null
+    }
+  ]
+}

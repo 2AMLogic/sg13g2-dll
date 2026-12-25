@@ -1,0 +1,71 @@
+# Submit-only attempts (UTC). Each line: klt's own receipt for one attempt.
+# The loop re-ran the same --submit-only command, reusing the shard map:
+# klt sim requests/<tag>.request.json --backend batch --max-units-per-job 1 \
+#   --wait-for-capacity <600 first attempt, then 240> --submit-only --format json -o artifacts/<tag>
+19:20:24Z first attempt (wait 600): rc=1 batch_no_capacity, f100
+2026-12-25T19:37:56Z attempt 1 for f100
+2026-12-25T19:42:44Z rc=1 for f100
+2026-12-25T19:43:24Z attempt 2 for f100
+2026-12-25T19:48:05Z rc=1 for f100
+2026-12-25T19:48:45Z attempt 3 for f100
+2026-12-25T19:53:23Z rc=1 for f100
+2026-12-25T19:54:03Z attempt 4 for f100
+2026-12-25T19:58:13Z rc=1 for f100
+2026-12-25T19:58:53Z attempt 5 for f100
+2026-12-25T20:09:08Z rc=1 for f100
+2026-12-25T20:09:48Z attempt 6 for f100
+2026-12-25T20:14:22Z rc=1 for f100
+2026-12-25T20:15:02Z attempt 7 for f100
+2026-12-25T20:19:49Z rc=1 for f100
+2026-12-25T20:20:29Z attempt 8 for f100
+2026-12-25T20:25:11Z rc=1 for f100
+2026-12-25T20:25:51Z attempt 9 for f100
+2026-12-25T20:28:02Z attempt 101 for f100c200 (retry_tag)
+2026-12-25T20:32:23Z rc=1 for f100
+2026-12-25T20:32:48Z rc=1 for f100c200
+2026-12-25T20:33:03Z attempt 10 for f100
+2026-12-25T20:33:28Z attempt 102 for f100c200 (retry_tag)
+2026-12-25T20:38:23Z rc=1 for f100c200
+2026-12-25T20:39:03Z attempt 103 for f100c200 (retry_tag)
+2026-12-25T20:41:49Z rc=1 for f100
+2026-12-25T20:42:29Z attempt 11 for f100
+2026-12-25T20:43:40Z rc=1 for f100c200
+2026-12-25T20:44:20Z attempt 104 for f100c200 (retry_tag)
+2026-12-25T20:47:11Z rc=1 for f100
+2026-12-25T20:47:51Z attempt 12 for f100
+2026-12-25T20:49:48Z rc=0 for f100c200
+2026-12-25T20:49:48Z done f100c200 (retry_tag)
+2026-12-25T20:52:40Z rc=1 for f100
+2026-12-25T20:53:20Z attempt 13 for f100
+2026-12-25T20:57:45Z rc=1 for f100
+2026-12-25T20:58:25Z attempt 14 for f100
+2026-12-25T21:03:12Z rc=1 for f100
+2026-12-25T21:03:52Z attempt 15 for f100
+2026-12-25T21:08:14Z rc=1 for f100
+2026-12-25T21:08:54Z attempt 16 for f100
+2026-12-25T21:13:49Z rc=1 for f100
+2026-12-25T21:14:29Z attempt 17 for f100
+2026-12-25T21:17:24Z ss submit loop stopped by the builder at its deadline; shards 3-5 (s5a, s5b, s5c) never launched. The late-clock job klt-sim-5f41b26b7ba6 had launched at 20:49:48Z (single-job receipt, artifacts/f100c200.batch-receipt.json) and ran to completion; its later re-attempts were refused and changed nothing
+
+? f100 attempt 0: batch_no_capacity (shared_vcpu_budget): 16 vCPU already running + 416 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1408 vCPU held by 44 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -208 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T19:37:56Z f100 attempt 1: batch_no_capacity (shared_vcpu_budget): 16 vCPU already running + 768 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -560 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T19:43:24Z f100 attempt 2: batch_no_capacity (shared_vcpu_budget): 16 vCPU already running + 448 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 416 vCPU held by 13 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -240 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T19:48:45Z f100 attempt 3: batch_no_capacity (shared_vcpu_budget): 32 vCPU already running + 416 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -224 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T19:54:03Z f100 attempt 4: batch_no_capacity (shared_vcpu_budget): 32 vCPU already running + 448 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -256 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T19:58:53Z f100 attempt 5: batch_no_capacity (shared_vcpu_budget): 112 vCPU already running + 544 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -432 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T20:09:48Z f100 attempt 6: batch_no_capacity (shared_vcpu_budget): 128 vCPU already running + 128 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -32 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T20:15:02Z f100 attempt 7: batch_no_capacity (shared_vcpu_budget): 128 vCPU already running + 192 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -96 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T20:20:29Z f100 attempt 8: batch_no_capacity (shared_vcpu_budget): 128 vCPU already running + 544 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -448 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T20:25:51Z f100 attempt 9: batch_no_capacity (shared_vcpu_budget): 112 vCPU already running + 384 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -272 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T20:33:03Z f100 attempt 10: batch_no_capacity (shared_vcpu_budget): 112 vCPU already running + 192 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -80 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T20:42:29Z f100 attempt 11: batch_no_capacity (shared_vcpu_budget): 112 vCPU already running + 224 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -112 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T20:47:51Z f100 attempt 12: batch_no_capacity (shared_vcpu_budget): 128 vCPU already running + 128 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -32 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T20:53:20Z f100 attempt 13: batch_no_capacity (shared_vcpu_budget): 112 vCPU already running + 352 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -240 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T20:58:25Z f100 attempt 14: batch_no_capacity (shared_vcpu_budget): 96 vCPU already running + 160 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 128 vCPU held by 4 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -32 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T21:03:52Z f100 attempt 15: batch_no_capacity (shared_vcpu_budget): 80 vCPU already running + 1184 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -1040 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T21:08:54Z f100 attempt 16: batch_no_capacity (shared_vcpu_budget): 80 vCPU already running + 256 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 480 vCPU held by 15 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -112 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T21:14:29Z f100 attempt 17: batch_no_capacity (shared_vcpu_budget): 112 vCPU already running + 320 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 96 vCPU held by 3 other waiting launch(es), not counted here (2am#10172) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -208 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T20:28:02Z f100c200 attempt 101: batch_no_capacity (shared_vcpu_budget): 112 vCPU already running + 192 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -80 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T20:33:28Z f100c200 attempt 102: batch_no_capacity (shared_vcpu_budget): 64 vCPU already running + 864 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -704 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T20:39:03Z f100c200 attempt 103: batch_no_capacity (shared_vcpu_budget): 112 vCPU already running + 128 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 32 vCPU of it under 1 durable request(s) of finished job(s) — diagnostic only, still counted (2am#10251) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=224, and only 0 type(s) fit the -16 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget)
+2026-12-25T20:44:20Z f100c200 attempt 104: (no receipt) pe(s) fit the -160 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 3, 74s of 240s capacity wait left
