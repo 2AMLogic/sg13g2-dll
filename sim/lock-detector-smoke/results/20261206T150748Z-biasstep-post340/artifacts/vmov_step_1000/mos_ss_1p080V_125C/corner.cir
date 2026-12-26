@@ -1,0 +1,262 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-441600b3980d/inputs/cornerMOSlv.lib mos_ss
+.lib /var/tmp/eda-job-klt-sim-441600b3980d/inputs/cornerRES.lib res_typ
+.lib /var/tmp/eda-job-klt-sim-441600b3980d/inputs/cornerCAP.lib cap_typ
+.include /var/tmp/eda-job-klt-sim-441600b3980d/inputs/netlist.cir
+.temp 125
+.meas tran still_quiet_95n find v(still) at=95n
+.meas tran stillg_quiet_95n find v(stillg) at=95n
+.meas tran badg_quiet_95n find v(badg) at=95n
+.meas tran goodg_quiet_95n find v(goodg) at=95n
+.meas tran still_min_s01_up3mV min v(still) from=101n to=160n
+.meas tran still_end_s01 find v(still) at=195n
+.meas tran stillg_min_s01_up3mV min v(stillg) from=101n to=160n
+.meas tran badg_max_s01_up3mV max v(badg) from=101n to=160n
+.meas tran badg_end_s01 find v(badg) at=195n
+.meas tran goodg_min_s01_up3mV min v(goodg) from=101n to=160n
+.meas tran still_min_s02_dn3mV min v(still) from=201n to=260n
+.meas tran still_end_s02 find v(still) at=295n
+.meas tran stillg_min_s02_dn3mV min v(stillg) from=201n to=260n
+.meas tran badg_max_s02_dn3mV max v(badg) from=201n to=260n
+.meas tran badg_end_s02 find v(badg) at=295n
+.meas tran goodg_min_s02_dn3mV min v(goodg) from=201n to=260n
+.meas tran still_min_s03_dn3mV min v(still) from=301n to=360n
+.meas tran still_end_s03 find v(still) at=395n
+.meas tran stillg_min_s03_dn3mV min v(stillg) from=301n to=360n
+.meas tran badg_max_s03_dn3mV max v(badg) from=301n to=360n
+.meas tran badg_end_s03 find v(badg) at=395n
+.meas tran goodg_min_s03_dn3mV min v(goodg) from=301n to=360n
+.meas tran still_min_s04_up3mV min v(still) from=401n to=460n
+.meas tran still_end_s04 find v(still) at=495n
+.meas tran stillg_min_s04_up3mV min v(stillg) from=401n to=460n
+.meas tran badg_max_s04_up3mV max v(badg) from=401n to=460n
+.meas tran badg_end_s04 find v(badg) at=495n
+.meas tran goodg_min_s04_up3mV min v(goodg) from=401n to=460n
+.meas tran still_min_s05_up5mV min v(still) from=501n to=560n
+.meas tran still_end_s05 find v(still) at=595n
+.meas tran stillg_min_s05_up5mV min v(stillg) from=501n to=560n
+.meas tran badg_max_s05_up5mV max v(badg) from=501n to=560n
+.meas tran badg_end_s05 find v(badg) at=595n
+.meas tran goodg_min_s05_up5mV min v(goodg) from=501n to=560n
+.meas tran still_min_s06_dn5mV min v(still) from=601n to=660n
+.meas tran still_end_s06 find v(still) at=695n
+.meas tran stillg_min_s06_dn5mV min v(stillg) from=601n to=660n
+.meas tran badg_max_s06_dn5mV max v(badg) from=601n to=660n
+.meas tran badg_end_s06 find v(badg) at=695n
+.meas tran goodg_min_s06_dn5mV min v(goodg) from=601n to=660n
+.meas tran still_min_s07_dn5mV min v(still) from=701n to=760n
+.meas tran still_end_s07 find v(still) at=795n
+.meas tran stillg_min_s07_dn5mV min v(stillg) from=701n to=760n
+.meas tran badg_max_s07_dn5mV max v(badg) from=701n to=760n
+.meas tran badg_end_s07 find v(badg) at=795n
+.meas tran goodg_min_s07_dn5mV min v(goodg) from=701n to=760n
+.meas tran still_min_s08_up5mV min v(still) from=801n to=860n
+.meas tran still_end_s08 find v(still) at=895n
+.meas tran stillg_min_s08_up5mV min v(stillg) from=801n to=860n
+.meas tran badg_max_s08_up5mV max v(badg) from=801n to=860n
+.meas tran badg_end_s08 find v(badg) at=895n
+.meas tran goodg_min_s08_up5mV min v(goodg) from=801n to=860n
+.meas tran still_min_s09_up8mV min v(still) from=901n to=960n
+.meas tran still_end_s09 find v(still) at=995n
+.meas tran stillg_min_s09_up8mV min v(stillg) from=901n to=960n
+.meas tran badg_max_s09_up8mV max v(badg) from=901n to=960n
+.meas tran badg_end_s09 find v(badg) at=995n
+.meas tran goodg_min_s09_up8mV min v(goodg) from=901n to=960n
+.meas tran still_min_s10_dn8mV min v(still) from=1001n to=1060n
+.meas tran still_end_s10 find v(still) at=1095n
+.meas tran stillg_min_s10_dn8mV min v(stillg) from=1001n to=1060n
+.meas tran badg_max_s10_dn8mV max v(badg) from=1001n to=1060n
+.meas tran badg_end_s10 find v(badg) at=1095n
+.meas tran goodg_min_s10_dn8mV min v(goodg) from=1001n to=1060n
+.meas tran still_min_s11_dn8mV min v(still) from=1101n to=1160n
+.meas tran still_end_s11 find v(still) at=1195n
+.meas tran stillg_min_s11_dn8mV min v(stillg) from=1101n to=1160n
+.meas tran badg_max_s11_dn8mV max v(badg) from=1101n to=1160n
+.meas tran badg_end_s11 find v(badg) at=1195n
+.meas tran goodg_min_s11_dn8mV min v(goodg) from=1101n to=1160n
+.meas tran still_min_s12_up8mV min v(still) from=1201n to=1260n
+.meas tran still_end_s12 find v(still) at=1295n
+.meas tran stillg_min_s12_up8mV min v(stillg) from=1201n to=1260n
+.meas tran badg_max_s12_up8mV max v(badg) from=1201n to=1260n
+.meas tran badg_end_s12 find v(badg) at=1295n
+.meas tran goodg_min_s12_up8mV min v(goodg) from=1201n to=1260n
+.meas tran still_min_s13_up1mV min v(still) from=1401n to=1460n
+.meas tran still_end_s13 find v(still) at=1495n
+.meas tran stillg_min_s13_up1mV min v(stillg) from=1401n to=1460n
+.meas tran badg_max_s13_up1mV max v(badg) from=1401n to=1460n
+.meas tran badg_end_s13 find v(badg) at=1495n
+.meas tran goodg_min_s13_up1mV min v(goodg) from=1401n to=1460n
+.meas tran still_min_s14_dn1mV min v(still) from=1501n to=1560n
+.meas tran still_end_s14 find v(still) at=1595n
+.meas tran stillg_min_s14_dn1mV min v(stillg) from=1501n to=1560n
+.meas tran badg_max_s14_dn1mV max v(badg) from=1501n to=1560n
+.meas tran badg_end_s14 find v(badg) at=1595n
+.meas tran goodg_min_s14_dn1mV min v(goodg) from=1501n to=1560n
+.meas tran still_min_s15_dn1mV min v(still) from=1601n to=1660n
+.meas tran still_end_s15 find v(still) at=1695n
+.meas tran stillg_min_s15_dn1mV min v(stillg) from=1601n to=1660n
+.meas tran badg_max_s15_dn1mV max v(badg) from=1601n to=1660n
+.meas tran badg_end_s15 find v(badg) at=1695n
+.meas tran goodg_min_s15_dn1mV min v(goodg) from=1601n to=1660n
+.meas tran still_min_s16_up1mV min v(still) from=1701n to=1760n
+.meas tran still_end_s16 find v(still) at=1795n
+.meas tran stillg_min_s16_up1mV min v(stillg) from=1701n to=1760n
+.meas tran badg_max_s16_up1mV max v(badg) from=1701n to=1760n
+.meas tran badg_end_s16 find v(badg) at=1795n
+.meas tran goodg_min_s16_up1mV min v(goodg) from=1701n to=1760n
+.meas tran still_min_s17_up2mV min v(still) from=1801n to=1860n
+.meas tran still_end_s17 find v(still) at=1895n
+.meas tran stillg_min_s17_up2mV min v(stillg) from=1801n to=1860n
+.meas tran badg_max_s17_up2mV max v(badg) from=1801n to=1860n
+.meas tran badg_end_s17 find v(badg) at=1895n
+.meas tran goodg_min_s17_up2mV min v(goodg) from=1801n to=1860n
+.meas tran still_min_s18_dn2mV min v(still) from=1901n to=1960n
+.meas tran still_end_s18 find v(still) at=1995n
+.meas tran stillg_min_s18_dn2mV min v(stillg) from=1901n to=1960n
+.meas tran badg_max_s18_dn2mV max v(badg) from=1901n to=1960n
+.meas tran badg_end_s18 find v(badg) at=1995n
+.meas tran goodg_min_s18_dn2mV min v(goodg) from=1901n to=1960n
+.meas tran still_min_s19_dn2mV min v(still) from=2001n to=2060n
+.meas tran still_end_s19 find v(still) at=2095n
+.meas tran stillg_min_s19_dn2mV min v(stillg) from=2001n to=2060n
+.meas tran badg_max_s19_dn2mV max v(badg) from=2001n to=2060n
+.meas tran badg_end_s19 find v(badg) at=2095n
+.meas tran goodg_min_s19_dn2mV min v(goodg) from=2001n to=2060n
+.meas tran still_min_s20_up2mV min v(still) from=2101n to=2160n
+.meas tran still_end_s20 find v(still) at=2195n
+.meas tran stillg_min_s20_up2mV min v(stillg) from=2101n to=2160n
+.meas tran badg_max_s20_up2mV max v(badg) from=2101n to=2160n
+.meas tran badg_end_s20 find v(badg) at=2195n
+.meas tran goodg_min_s20_up2mV min v(goodg) from=2101n to=2160n
+.meas tran still_min_s21_up4mV min v(still) from=2201n to=2260n
+.meas tran still_end_s21 find v(still) at=2295n
+.meas tran stillg_min_s21_up4mV min v(stillg) from=2201n to=2260n
+.meas tran badg_max_s21_up4mV max v(badg) from=2201n to=2260n
+.meas tran badg_end_s21 find v(badg) at=2295n
+.meas tran goodg_min_s21_up4mV min v(goodg) from=2201n to=2260n
+.meas tran still_min_s22_dn4mV min v(still) from=2301n to=2360n
+.meas tran still_end_s22 find v(still) at=2395n
+.meas tran stillg_min_s22_dn4mV min v(stillg) from=2301n to=2360n
+.meas tran badg_max_s22_dn4mV max v(badg) from=2301n to=2360n
+.meas tran badg_end_s22 find v(badg) at=2395n
+.meas tran goodg_min_s22_dn4mV min v(goodg) from=2301n to=2360n
+.meas tran still_min_s23_dn4mV min v(still) from=2401n to=2460n
+.meas tran still_end_s23 find v(still) at=2495n
+.meas tran stillg_min_s23_dn4mV min v(stillg) from=2401n to=2460n
+.meas tran badg_max_s23_dn4mV max v(badg) from=2401n to=2460n
+.meas tran badg_end_s23 find v(badg) at=2495n
+.meas tran goodg_min_s23_dn4mV min v(goodg) from=2401n to=2460n
+.meas tran still_min_s24_up4mV min v(still) from=2501n to=2560n
+.meas tran still_end_s24 find v(still) at=2595n
+.meas tran stillg_min_s24_up4mV min v(stillg) from=2501n to=2560n
+.meas tran badg_max_s24_up4mV max v(badg) from=2501n to=2560n
+.meas tran badg_end_s24 find v(badg) at=2595n
+.meas tran goodg_min_s24_up4mV min v(goodg) from=2501n to=2560n
+.control
+pre_osdi /var/tmp/eda-job-klt-sim-441600b3980d/inputs/psp103.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-441600b3980d/inputs/psp103_nqs.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-441600b3980d/inputs/r3_cmc.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-441600b3980d/inputs/mosvar.osdi
+save all
+alter Vdd=1.08
+set filetype=ascii
+tran 20p 2600n
+let __klt_xing_0 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_0.raw __klt_xing_0
+let __klt_xing_1 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_1.raw __klt_xing_1
+let __klt_xing_2 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_2.raw __klt_xing_2
+let __klt_xing_3 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_3.raw __klt_xing_3
+let __klt_xing_4 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_4.raw __klt_xing_4
+let __klt_xing_5 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_5.raw __klt_xing_5
+let __klt_xing_6 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_6.raw __klt_xing_6
+let __klt_xing_7 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_7.raw __klt_xing_7
+let __klt_xing_8 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_8.raw __klt_xing_8
+let __klt_xing_9 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_9.raw __klt_xing_9
+let __klt_xing_10 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_10.raw __klt_xing_10
+let __klt_xing_11 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_11.raw __klt_xing_11
+let __klt_xing_12 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_12.raw __klt_xing_12
+let __klt_xing_13 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_13.raw __klt_xing_13
+let __klt_xing_14 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_14.raw __klt_xing_14
+let __klt_xing_15 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_15.raw __klt_xing_15
+let __klt_xing_16 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_16.raw __klt_xing_16
+let __klt_xing_17 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_17.raw __klt_xing_17
+let __klt_xing_18 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_18.raw __klt_xing_18
+let __klt_xing_19 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_19.raw __klt_xing_19
+let __klt_xing_20 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_20.raw __klt_xing_20
+let __klt_xing_21 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_21.raw __klt_xing_21
+let __klt_xing_22 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_22.raw __klt_xing_22
+let __klt_xing_23 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_23.raw __klt_xing_23
+let __klt_xing_24 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_24.raw __klt_xing_24
+let __klt_xing_25 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_25.raw __klt_xing_25
+let __klt_xing_26 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_26.raw __klt_xing_26
+let __klt_xing_27 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_27.raw __klt_xing_27
+let __klt_xing_28 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_28.raw __klt_xing_28
+let __klt_xing_29 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_29.raw __klt_xing_29
+let __klt_xing_30 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_30.raw __klt_xing_30
+let __klt_xing_31 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_31.raw __klt_xing_31
+let __klt_xing_32 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_32.raw __klt_xing_32
+let __klt_xing_33 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_33.raw __klt_xing_33
+let __klt_xing_34 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_34.raw __klt_xing_34
+let __klt_xing_35 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_35.raw __klt_xing_35
+let __klt_xing_36 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_36.raw __klt_xing_36
+let __klt_xing_37 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_37.raw __klt_xing_37
+let __klt_xing_38 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_38.raw __klt_xing_38
+let __klt_xing_39 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_39.raw __klt_xing_39
+let __klt_xing_40 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_40.raw __klt_xing_40
+let __klt_xing_41 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_41.raw __klt_xing_41
+let __klt_xing_42 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_42.raw __klt_xing_42
+let __klt_xing_43 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_43.raw __klt_xing_43
+let __klt_xing_44 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_44.raw __klt_xing_44
+let __klt_xing_45 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_45.raw __klt_xing_45
+let __klt_xing_46 = v(still)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_46.raw __klt_xing_46
+let __klt_xing_47 = v(badg)
+write /var/tmp/eda-job-klt-sim-441600b3980d/outputs/artifacts/mos_ss_1p080V_125C/crossings_47.raw __klt_xing_47
+quit
+.endc
+.end
