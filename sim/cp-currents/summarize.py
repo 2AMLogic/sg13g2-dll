@@ -184,32 +184,43 @@ def grade_k7(charge, current, end_ns, name, lines, fails):
 
 def grade_pulses(v, name, lines, fails):
     """Append the pulse tables and failures. Return whether UP failed a K7 fit."""
-    leak = v["i_leak"]
+    idle_min, idle_max = v["i_pulse_idle_min"], v["i_pulse_idle_max"]
+    idle = (idle_min + idle_max) / 2
+    idle_uncertainty = (idle_max - idle_min) / 2
+    tail_duration = (LATE_TO_NS - CHARGE_TO_NS) * 1e-9
+    tail_uncertainty = idle_uncertainty * tail_duration
     current = {"up": v["i_up"], "dn": -v["i_dn"]}
     weaker = min(abs(i) for i in current.values())
     late_limit = 0.02 * weaker
     lines += [f"### {name}", "",
+              (f"Before drive, idle current spans {idle_min*1e9:.4g} to {idle_max*1e9:.4g} nA. "
+               f"The reference is {idle*1e9:.4g} nA with ±{idle_uncertainty*1e9:.4g} nA observed variation, "
+               f"equivalent to ±{tail_uncertainty*1e15:.4g} fC over 13 ns."), "",
               ("| pins | width at VDD/2 (ps) | Q to +4 ns (fC) | I × width (fC) | Q_tail (fC) | "
-               "tail allowance (fC) | Q to +17 ns (fC) | late min / max (nA) | late current excursion |"),
-              "|---|---:|---:|---:|---:|---:|---:|---:|---|"]
+               "worst-case tail magnitude (fC) | tail allowance (fC) | Q to +17 ns (fC) | "
+               "late min / max (nA) | late current excursion |"),
+              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
     short_charge = {}
     extended_charge = {}
     for leg, width, _ in pulses():
         suffix = f"{leg}_{width}"
         sign = -1 if leg == "dn" else 1
-        q = sign * (v[f"q_{suffix}"] - leak * (CHARGE_TO_NS - CHARGE_FROM_NS) * 1e-9)
-        tail = sign * (v[f"qtail_{suffix}"] - leak * (LATE_TO_NS - CHARGE_TO_NS) * 1e-9)
+        q = sign * (v[f"q_{suffix}"] - idle * (CHARGE_TO_NS - CHARGE_FROM_NS) * 1e-9)
+        tail = sign * (v[f"qtail_{suffix}"] - idle * tail_duration)
+        tail_magnitude = abs(tail) + tail_uncertainty
         short_charge[leg, width] = q
         extended_charge[leg, width] = q + tail
         tail_allowance = abs(current.get(leg, weaker)) * PHASE_BUDGET_S
         reference = "—" if leg == "both" else f"{current[leg] * width * 1e3:.3f}"
         low, high = v[f"min_{suffix}"], v[f"max_{suffix}"]
-        late = max(abs(low - leak), abs(high - leak)) > late_limit
+        late = max(abs(low - idle), abs(high - idle)) + idle_uncertainty > late_limit
         lines.append(f"| {leg.upper()} | {width} | {q*1e15:.3f} | {reference} | "
-                     f"{tail*1e15:.3f} | {tail_allowance*1e15:.3f} | {(q+tail)*1e15:.3f} | "
+                     f"{tail*1e15:.3f} | {tail_magnitude*1e15:.3f} | {tail_allowance*1e15:.3f} | "
+                     f"{(q+tail)*1e15:.3f} | "
                      f"{low*1e9:.2f} / {high*1e9:.2f} | {'yes' if late else 'no'} |")
-        if abs(tail) > tail_allowance:
-            fails.append(f"{name}: {suffix} tail charge {tail*1e15:.4g} fC outside ±{tail_allowance*1e15:.4g} fC")
+        if tail_magnitude > tail_allowance:
+            fails.append(f"{name}: {suffix} tail charge {tail*1e15:.4g} fC with ±{tail_uncertainty*1e15:.4g} fC "
+                         f"idle uncertainty exceeds ±{tail_allowance*1e15:.4g} fC")
         if late:
             fails.append(f"{name}: {suffix} late excursion beyond idle ± {late_limit*1e9:.2f} nA")
 
@@ -255,7 +266,8 @@ def main(argv):
     if legacy:
         needed = NEEDED + ["q_up", "q_dn"]
     else:
-        needed = NEEDED + [f"{metric}_{leg}_{w}" for leg, w, _ in pulses() for metric, *_ in ISOLATED_MEASUREMENTS]
+        needed = NEEDED + ["i_pulse_idle_min", "i_pulse_idle_max"]
+        needed += [f"{metric}_{leg}_{w}" for leg, w, _ in pulses() for metric, *_ in ISOLATED_MEASUREMENTS]
         needed += [f"qcycle_{w}_{extension}_{cycle}" for w in LOCK_WIDTHS_PS
                    for extension in OFFSETS_PS for cycle in SAMPLED_CYCLES]
     if env and "error" not in env and not legacy and evidence.backend_of(env.get("environment")) != "batch":
@@ -278,6 +290,8 @@ def main(argv):
         missing = [n for n in needed if not isinstance(v.get(n), (int, float)) or not math.isfinite(v[n])]
         if missing:
             errs.append(f"{c.get('corner_id', '?')}: missing or nonfinite: {', '.join(missing)}")
+        elif not legacy and v["i_pulse_idle_min"] > v["i_pulse_idle_max"]:
+            errs.append(f"{c.get('corner_id', '?')}: inverted pulse idle current range")
     if errs:
         if notices:
             lines += ["## Simulator notices", ""] + [f"- {n}" for n in notices] + [""]
@@ -333,10 +347,11 @@ def main(argv):
     else:
         lines += ["", "## Pulse charge (decision 0025)", "",
                   "Negative control (UP leg disconnected)." if args.up_open else "DUT with both legs connected.",
-                  ("Widths are at half supply. Q through +4 ns subtracts 5 ns of idle current. Q_tail "
-                  "subtracts 13 ns of idle current over +4 to +17 ns. Single-leg charges are positive in "
-                  "the intended direction. BOTH and the late extrema are signed into VOUT. K7 grades both "
-                  "window ends. K8 integrates complete 1 GHz periods."), ""]
+                  ("Widths are at half supply. Q through +4 ns and Q_tail subtract 5 ns and 13 ns, respectively, "
+                  "of the midpoint idle current from 25–35 ns with both pins low. Tail charge and late current "
+                  "must meet their limits across the full idle range. Single-leg charges are positive in the "
+                  "intended direction. BOTH and the late extrema are signed into VOUT. K7 grades both window "
+                  "ends. K8 integrates complete 1 GHz periods."), ""]
     lines += pulse_lines + [""]
     lines += [("K_dl is a secant between the two 1 GHz Vc points of the delay-sanity envelopes whose mid "
               "delay is nearest T; the ss line does not reach T at 1 GHz (decision 0010), so its K_dl is at the fastest-reachable end."), ""]

@@ -27,11 +27,14 @@ envelopes into `delay-sanity/`.
 For K7, the record gives isolated-pulse charge versus half-supply width,
 the steady-current reference, the fitted gain and its extrapolated charge
 intercept. The bench integrates the tail from +4 to +17 ns after each
-isolated event starts and subtracts the idle charge for those 13 ns.
-The tail magnitude must fit within 20 ps of steady leg current (the
-weaker leg for simultaneous pulses). The record gives the current extrema
-over the same window. K7 fits UP and DN charge through +4 ns and again
-through +17 ns. Both fits must pass.
+isolated event starts and subtracts the idle charge for those 13 ns. It
+uses the midpoint of the output-current range from 25–35 ns, with both
+pins low and before the first drive. K3 uses its historical post-DN
+leakage window. The record gives the idle range, its contribution to
+tail-charge uncertainty, and the late current extrema. Tail magnitude
+must fit within 20 ps of steady leg current (the weaker leg for
+simultaneous pulses) over the full observed idle range. K7 fits UP and DN
+charge through +4 ns and again through +17 ns. Both fits must pass.
 
 For K8, both pins switch at 1 GHz with VOUT clamped to 0.6 V. For each
 representative overlap (88, 131, 200 and 208 ps), the bench extends DN by

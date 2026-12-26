@@ -24,6 +24,7 @@ class ChargeGrade(unittest.TestCase):
             cards[:] = [m for m in cards if not m["name"].startswith(("q_", "qw_"))]
             currents = {m["name"]: m["value"] for m in cards}
             leak = currents["i_leak"]
+            cards.extend({"name": f"i_pulse_idle_{op}", "value": leak} for op in ("min", "max"))
             for leg in ("up", "dn", "both"):
                 for width in (88, 131, 200, 208, 300, 500):
                     if leg == "both" and width > 208:
@@ -100,10 +101,70 @@ class ChargeGrade(unittest.TestCase):
         rc, report = self.grade()
         self.assertEqual(rc, 6)
         for leg, charge in (("up", 1), ("dn", -1), ("both", -1)):
-            self.assertIn(f"{leg}_200 tail charge {charge} fC outside", report)
+            self.assertIn(f"{leg}_200 tail charge {charge} fC with ±0 fC", report)
         self.assertNotIn("late excursion beyond idle", report)
         self.assertNotIn("K7 UP failed", report)
         self.assertNotIn("K7 DN failed", report)
+
+    def test_post_dn_recovery_cannot_cancel_isolated_tails(self):
+        corner = next(c for c in self.env["corners"] if c["process"] == "mos_ss")
+        cards = {m["name"]: m for m in corner["measurements"]}
+        # The review's behavioral pump has zero quiescent leakage. Recovery
+        # from the long DN pulse biases the historical K3 average to 11.5112 nA.
+        # Subtracting that current for 13 ns would hide a +0.147 fC tail.
+        old_leak = cards["i_leak"]["value"]
+        cards["i_leak"]["value"] = 11.5112e-9
+        cards["i_pulse_idle_min"]["value"] = cards["i_pulse_idle_max"]["value"] = 0
+        for key, card in cards.items():
+            if key.startswith("q_"):
+                card["value"] -= old_leak * 5e-9
+            elif key.startswith("qtail_"):
+                card["value"] = 0.147e-15
+            elif key.startswith("min_"):
+                card["value"] = 5e-9
+            elif key.startswith("max_"):
+                card["value"] = 22e-9
+        rc, report = self.grade()
+        self.assertEqual(rc, 6, report)
+        self.assertIn("up_200 tail charge 0.147 fC", report)
+        self.assertNotIn("late excursion beyond idle", report)
+        self.assertNotIn("K3 leakage", report)
+
+        # K3 still grades the historical sample on its own.
+        cards["i_leak"]["value"] = 120e-9
+        _, report = self.grade()
+        self.assertIn("K3 leakage 120.0 nA", report)
+
+    def test_tail_needs_margin_for_idle_reference_uncertainty(self):
+        corner = next(c for c in self.env["corners"] if c["process"] == "mos_ss")
+        cards = {m["name"]: m for m in corner["measurements"]}
+        cards["i_pulse_idle_min"]["value"] -= 4e-9
+        cards["i_pulse_idle_max"]["value"] += 4e-9
+        rc, report = self.grade()
+        self.assertEqual(rc, 0, report)
+        self.assertIn("±0.052 fC", report)
+
+        # The nominal 0.075 fC tail fits. The worst-case 0.127 fC does not.
+        cards["qtail_up_131"]["value"] += 0.075e-15
+        cards["max_up_131"]["value"] += 10e-9
+        rc, report = self.grade()
+        self.assertEqual(rc, 6, report)
+        self.assertIn("up_131 tail charge 0.075 fC with ±0.052 fC", report)
+        self.assertNotIn("K7 UP failed", report)
+
+    def test_missing_or_inverted_idle_range_is_incomplete(self):
+        cards = self.env["corners"][0]["measurements"]
+        high = next(m for m in cards if m["name"] == "i_pulse_idle_max")
+        high["value"] -= 1e-9
+        rc, report = self.grade("--up-open")
+        self.assertEqual(rc, 6, report)
+        self.assertIn("incomplete (K6)", report)
+        self.assertIn("inverted pulse idle current range", report)
+        cards.remove(high)
+        rc, report = self.grade("--pulse-sweep")
+        self.assertEqual(rc, 6, report)
+        self.assertIn("incomplete (K6)", report)
+        self.assertIn("i_pulse_idle_max", report)
 
     def test_single_leg_and_simultaneous_tail_allowances(self):
         corner = next(c for c in self.env["corners"] if c["process"] == "mos_tt")
@@ -121,7 +182,7 @@ class ChargeGrade(unittest.TestCase):
         cards["min_both_200"]["value"] -= 20e-9
         rc, report = self.grade()
         self.assertEqual(rc, 6)
-        self.assertIn("both_200 tail charge -0.2 fC outside", report)
+        self.assertIn("both_200 tail charge -0.2 fC with ±0 fC", report)
 
     def test_subbudget_tails_can_reverse_the_extended_fit(self):
         corner = next(c for c in self.env["corners"] if c["process"] == "mos_tt")
@@ -266,6 +327,12 @@ class PulseDeck(unittest.TestCase):
             self.waveforms[pin] = events
         self.request = json.loads(req.read_text())
         self.cards = {m["name"]: m["spice"] for m in self.request["measurements"]}
+
+    def test_pulse_idle_range_uses_pre_drive_window_and_preserves_k3(self):
+        for op in ("min", "max"):
+            name = f"i_pulse_idle_{op}"
+            self.assertEqual(self.cards[name], f".meas tran {name} {op} i(Vo) from=25n to=35n")
+        self.assertEqual(self.cards["i_leak"], ".meas tran i_leak avg i(Vo) from=105n to=115n")
 
     def test_half_amplitude_widths_and_windows_on_the_generated_sources(self):
         for leg in ("up", "dn", "both"):

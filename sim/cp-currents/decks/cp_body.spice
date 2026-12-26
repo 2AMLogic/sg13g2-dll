@@ -2,9 +2,10 @@
 * design/netlist/cp.spice (the committed exports). Not a design.
 * VOUT is held by an ideal source, so i(Vo) is the pump's output current (positive = sourced
 * into VOUT). Long enables have 100 ps edges. The short pulses have 80 ps edges.
+*   25-35 ns   both pins low     -> pulse idle current range, before any drive
 *   40-60 ns   UP only            -> I_up   (avg 50-60 ns)
 *   80-100 ns  DN only            -> I_dn   (avg 90-100 ns, negative)
-*   105-115 ns idle               -> leakage, and I(Vdd) = bias + idle current
+*   105-115 ns after DN           -> K3 leakage
 *   120-140 ns UP and DN together -> net current (mismatch)
 *   160-477 ns pulse series from pulses.py (UP only, DN only, both) with VOUT at 0.6 V
 *   500-580 ns idle VDUMP tracking at 0.6/0.3/0.9 V (same dwell times as the original bench)

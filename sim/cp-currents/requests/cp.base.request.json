@@ -16,6 +16,16 @@
   },
   "measurements": [
     {
+      "name": "i_pulse_idle_min",
+      "spice": ".meas tran i_pulse_idle_min min i(Vo) from=25n to=35n",
+      "unit": "A"
+    },
+    {
+      "name": "i_pulse_idle_max",
+      "spice": ".meas tran i_pulse_idle_max max i(Vo) from=25n to=35n",
+      "unit": "A"
+    },
+    {
       "name": "i_up",
       "spice": ".meas tran i_up avg i(Vo) from=50n to=60n",
       "unit": "A"
