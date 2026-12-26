@@ -6,9 +6,10 @@ existing definitions and pinned 1x delay-sanity input. Decision 0020 gives
 the separate K4 result for the selected 4x cell.
 
 At 1 GHz the row 5 static phase error budget is 0.02 T = 20 ps. A phase
-correction of 20 ps gives the pump about `I × 20 ps` of charge. Use that as
-the largest discrepancy this isolated bench may tolerate. It spends the
-whole budget on the pump and assumes unity PFD width gain. Row 5 itself
+correction of 20 ps gives the pump about `I × 20 ps` of charge. K7 uses that
+allowance for gain error over the width span and for departures from the
+fitted line. The extrapolated intercept is report-only. Assigning the whole
+budget to the pump assumes unity PFD width gain. Row 5 itself
 requires the 64-cycle locked-loop test over 45 corners.
 
 Hold VOUT at 0.6 V. Apply ideal pulses of each corner's own supply, with
@@ -20,8 +21,11 @@ pulses extend the baseline for estimating gain. The common 80 ps edges allow
 even the 88 ps pulse to reach the rail. These are ideal pump-pin stimuli.
 
 For isolated events, integrate signed output current from 1 ns before the
-rising edge starts to 4 ns after it starts. Subtract the separately simulated idle current
-times those 5 ns. Call this excess charge Q, positive into VOUT.
+rising edge starts to 4 ns after it starts. Subtract the separately simulated
+idle current times those 5 ns to obtain Q. Integrate the adjacent +4 to +17 ns
+window separately and subtract 13 ns of the same idle current to obtain
+Q_tail. Q + Q_tail is the excess charge through +17 ns. Positive signed
+charge flows into VOUT.
 
 - **K7, isolated UP and DN.** Orient Q and steady current I positive in the
   leg's intended direction. Take the secant G between the shortest and
@@ -31,9 +35,10 @@ times those 5 ns. Call this excess charge Q, positive into VOUT.
   usable pump-current range as K1. For the 412 ps span require
   `abs(G − I) × 412 ps ≤ I × 20 ps`. At each width require
   `abs(Q − G × width − B) ≤ I × 20 ps` and a strictly increasing Q between
-  adjacent widths. This checks both the gain assumed by the bounded-step
-  model in 0005/0008 and departures from linear correction. Report I × width
-  separately so that a fixed offset is visible.
+  adjacent widths. Fit the same six widths again using Q + Q_tail. Both
+  windows must independently meet all K7 criteria. This checks whether
+  including a width-dependent tail changes the grade, even when each tail is
+  individually within its allowance. Report I × width alongside the charges.
 - **K8, periodic UP and DN.** For each representative near-lock overlap, drive
   both pins at 1 GHz for 64 periods at each of three relative offsets. Align
   the falling edges. At −20 ps start DN 20 ps earlier, at zero use equal
@@ -43,7 +48,8 @@ times those 5 ns. Call this excess charge Q, positive into VOUT.
   - Compare cycle 32 with cycles 61–64 to check settling across the latter
     half of each train and between consecutive cycles. At each offset require
     the maximum minus minimum of these five charges to be at most 1% of
-    the charge allowance `min(G_up, G_dn) × 20 ps`, with both gains positive.
+    the charge allowance `min(G_up, G_dn) × 20 ps`, using the gains from
+    the +4 ns fits and requiring both to be positive.
     This limits observed variation to 0.2 ps of equivalent weaker-leg charge.
   - At zero offset require every sampled charge magnitude to stay within
     that allowance. At −20 ps require every sampled charge to be nonpositive,
@@ -51,13 +57,15 @@ times those 5 ns. Call this excess charge Q, positive into VOUT.
     largest DN-extended charge must be below the smallest UP-extended charge
     to demonstrate a correcting response. This tests cancellation within the
     phase budget with both legs switching into their shared dump node.
-- **Late current.** Report signed minimum and maximum output current from 4 to
-  17 ns after each isolated event starts. At 500 ps width this starts over 3 ns after
-  the falling edge ends. It extends beyond the original DN window ending at
-  195 ns for a pulse starting at 180 ns. Flag a late excursion when either
-  extremum differs from the idle current by more than K3's idle allowance,
-  2% of the weaker steady leg current. A flagged tail calls the finite
-  charge integral into question and fails the pulse gate. K8 uses its own full-period integrals.
+- **Late charge and current.** For every isolated event require
+  `abs(Q_tail) ≤ abs(I) × 20 ps`. Use the driven leg's steady current for
+  UP or DN and the smaller steady-current magnitude for simultaneous pulses.
+  Also report the signed minimum and maximum current in the tail window.
+  At 500 ps width this window starts over 3 ns after the falling edge ends
+  and extends beyond the original 16 ns charge window. Fail the pulse gate
+  if the tail charge exceeds its allowance or if either extremum differs
+  from idle by more than 2% of the weaker steady leg current (K3's idle
+  allowance). K8 uses its own full-period integrals.
 
 Repeat the same requests on a scratch deck with the sourcing leg disconnected.
 A valid negative control must yield a complete run and fail **K7 on UP**.
