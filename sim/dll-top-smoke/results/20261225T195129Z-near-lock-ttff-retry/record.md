@@ -1,6 +1,6 @@
 # tt/ff retry of the five solver-failed units with `noopiter`
 
-**One of the five units is graded.** tt s2, which aborted in the solver on 2026-12-22, completes with `noopiter` on the same worker binary and shows the tt hold of decision 0023 from a third start: OVER asserts below one period and RST stays latched. The other four units were refused launch for the whole submission window and remain ungraded.
+**The tt s2 retry completed 2 µs with LOCK low.** tt s2, which aborted in the solver on 2026-12-22, completes with `noopiter` on the same worker binary and reproduces the final RST hold seen in the earlier tt starts. OVER asserts three times and RST stays latched after the third assertion. Capacity blocked launch attempts for tt s5a and tt s5d. The tt s5c and ff s1 shards were still pending with no recorded submission. All four remain ungraded.
 
 All results are schematic simulations at 1 GHz with the committed `dll_top` (supervisor driven by the loaded line's T4 and T8), 2 µs run: MOS tt, typical resistors and capacitors, 1.200 V, 27 °C, and MOS ff, 1.320 V, −40 °C. No mismatch. These are reduced-set diagnostics and grade no row.
 
@@ -39,30 +39,39 @@ The seven slow-corner units were probed the same way with no changed setting. Al
 
 ## Fleet retry
 
-One of the five ran: tt s2 ([trace.json](trace.json)). The other four were refused launch for the whole submission window and stay ungraded on the fleet. For them this record has only the local probes above.
+One of the five ran: tt s2 ([trace.json](trace.json)). The other four have only the local probes above. The shard map records a launch attempt for tt s5a, followed by two pending shards with null submission and launch-start times. The submit log records a capacity refusal for the separate, single-unit tt s5d request.
 
 | Unit | Outcome on the fleet |
 |---|---|
-| tt s2 max rail, `klt-sim-681ddc58ab24` | graded in 1750 s: OVER asserts three times, at 0.832, 0.7525 and 0.7529 ns; RST held from 50.59 ns |
+| tt s2 max rail, `klt-sim-681ddc58ab24` | completed in 1750 s, three OVER rises, RST held from 50.59 ns, LOCK low |
 | tt s5a power-up, `klt-sim-f52c468db765` | not run: launch refused |
-| tt s5c re-enable, `klt-sim-a861cfddaf36` | not run: launch refused |
+| tt s5c re-enable, `klt-sim-a861cfddaf36` | pending, no recorded submission |
 | tt s5d late clock | not run: launch refused; no job id, see the [submit log](artifacts/submit-attempts.txt) |
-| ff s1 min rail, `klt-sim-635ea11e243b` | not run: launch refused |
+| ff s1 min rail, `klt-sim-635ea11e243b` | pending, no recorded submission |
 
-**tt s2, and how it relates to VCTRL.** The worker's ngspice is the same binary as on 2026-12-22 (sha256 `b53a1e335ff2`), so the comparison with the first attempt is like for like: that binary aborts on the generated request and completes with `noopiter`. The first 20 ns reproduce the local probe: OVER first rises at 14.2818 ns, with the traced delay at 0.8320 ns and VCTRL at 1.1917 V. RST is high from t = 0, where VCTRL is 0.0321 V, and releases at 3.784 ns; by then XMRST has charged VCTRL to 1.2072 V. OVER asserts three times and RST follows each within 0.18 ns:
+**tt s2, and how it relates to VCTRL.** The worker's ngspice is the same binary as on 2026-12-22 (sha256 `b53a1e335ff2`), so the comparison with the first attempt is like for like: that binary aborts on the generated request and completes with `noopiter`. The first 20 ns reproduce the local probe: OVER first rises at 14.2818 ns, with VCTRL at 1.1917 V. RST is high from t = 0, where VCTRL is 0.0321 V and REF has yet to rise (first rise 0.05 ns). The delay at this assertion is null. RST releases at 3.784 ns; by then XMRST has charged VCTRL to 1.2072 V. OVER asserts three times and RST follows each within 0.18 ns:
 
-| OVER rise (ns) | Delay then (ns) | VCTRL then (V) | RST high (ns) |
-|---|---|---|---|
-| 14.282 | 0.8320 | 1.1917 | 14.453 to 21.963 |
-| 31.541 | 0.7525 | 1.1355 | 31.712 to 45.030 |
-| 50.418 | 0.7529 | 1.1688 | 50.587 to the end |
+| OVER rise (ns) | VCTRL then (V) | RST high (ns) |
+|---|---|---|
+| 14.282 | 1.1917 | 14.453 to 21.963 |
+| 31.541 | 1.1355 | 31.712 to 45.030 |
+| 50.418 | 1.1688 | 50.587 to the end |
 
-Between the releases the delay rises from 0.7440 toward 0.7529 ns while VCTRL falls from 1.205 V: the loop is moving toward one period, and OVER interrupts it each time. From 50.6 ns RST and OVER stay high, VCTRL sits at 1.1987 V and the delay at 0.7522 ns. The timeout pulse never fires (at or below 1.7 mV) and LOCK stays at 0. Eleven REF edges between 0.05 and 10.05 ns do not pass the first cell within a period while VCTRL is near 0 V, and are untraced. Two traced edges have a delay of one period or more (`edges_at_or_above_T: 2`): the first, 2.1905 ns at start-up, which is the largest, and one more before the first VCTRL discharge brings the line below T. The delay comes no closer to one period than 0.9281 ns, at 13.05 ns.
+From 50.6 ns RST and OVER stay high and VCTRL sits at 1.1987 V. The timeout pulse stays at or below 1.7 mV and LOCK stays at 0.
 
+The [original trace](https://github.com/2AMLogic/sg13g2-dll/blob/cd45f129cbf51a4b5e71e327a01b71dd132bc373/sim/dll-top-smoke/results/20261225T195129Z-near-lock-ttff-retry/trace.json) could count two REF launches against the same tap rise. It reported 1989 paths. The independent measurement cards return `d8_55` (T8 rise 1988) but leave `d8_56` (rise 1989) absent. At most 1988 of the 2000 REF launches can have a unique T8 arrival. The startup maximum, number of delays at or above T, closest approach to T and delays at the three OVER assertions need the original waveform. [trace.json](trace.json) preserves assertion times and VCTRL and marks edge pairing as awaiting replay.
+
+[trace.py](trace.py) follows REF through T0–T8. For an assertion or trajectory sample it reports the delay of the latest REF launch at or before that time, even when its T8 arrival follows the sample. A launch with a missing or contested tap rise has no delay. Assertions before the first REF rise also have no delay.
 
 ## Provenance
 
-Submitted from `main` at `e87b910` through the klt batch backend (klt 0.10.12.dev16, ngspice 47 on the worker) with `--submit-only --max-units-per-job 1 --wait-for-capacity 240`, the same command re-run from 19:51 to 21:33 UTC on 2026-12-25 for `f100-noopiter` and at 21:19 and 21:23 UTC for `f100c200-noopiter`. The fleet stayed over its shared vCPU budget for the whole window, by 64 to 976 vCPU, and 17 attempts carry a `batch_no_capacity` receipt ([submit log](artifacts/submit-attempts.txt)). One launch was admitted: `klt-sim-681ddc58ab24`, tt s2, at 20:42 UTC on a c7i.4xlarge Spot instance, 1762 s. It was collected at 21:15 UTC with `--collect-partial` from a copy of the shard map. Envelope: [f100-noopiter](f100-noopiter.envelope.json). The three units of that request that never launched keep their job ids in its [shard map](artifacts/f100-noopiter.batch-shards.json). Inputs: [requests](requests/), [manifest](manifest.json) (the generated one; each retry request carries only its failed units), [deck and DUT export](decks/), byte-identical to the generated replay.
+Submitted from `main` at `e87b910` through the klt batch backend (klt 0.10.12.dev16, ngspice 47 on the worker) with `--submit-only --max-units-per-job 1 --wait-for-capacity 240`, the same command re-run from 19:51 to 21:33 UTC on 2026-12-25 for `f100-noopiter` and at 21:19 and 21:23 UTC for `f100c200-noopiter`. The fleet stayed over its shared vCPU budget for the whole window, by 64 to 976 vCPU, and 17 attempts carry a `batch_no_capacity` receipt ([submit log](artifacts/submit-attempts.txt)). One launch was admitted: `klt-sim-681ddc58ab24`, tt s2, at 20:42 UTC on a c7i.4xlarge Spot instance, 1762 s. It was collected at 21:15 UTC with `--collect-partial` from a copy of the shard map. Envelope: [f100-noopiter](f100-noopiter.envelope.json). The [shard map](artifacts/f100-noopiter.batch-shards.json) identifies the submitted tt s5a shard and the two pending shards listed above. Inputs: [requests](requests/), [manifest](manifest.json) (the generated one; each retry request carries only its failed units), [deck and DUT export](decks/), byte-identical to the generated replay.
 
-The waveform (about 54 MB) is not committed. Its SHA-256 is in [waveform.sha256](artifacts/waveform.sha256). To regenerate `trace.json` from a collected or replayed run: `python3 -I trace.py manifest.json <klt -o directory of f100-noopiter>`.
+The waveform (about 54 MB) is not committed. Its SHA-256 is in [waveform.sha256](artifacts/waveform.sha256). From this record directory, set `collection` to the parent of the collected tag directories. Verify the original files before replacing the pending trace.
 
+```bash
+record=$PWD
+(cd "$collection" && sha256sum -c "$record/artifacts/waveform.sha256") &&
+  python3 -I trace.py manifest.json "$collection/f100-noopiter" > trace.replay.json &&
+  mv trace.replay.json trace.json
+```

@@ -133,10 +133,32 @@ The fleet can stay over its shared vCPU budget for hours, as it did for both of
 these submissions. `--wait-for-capacity` retries each launch only for its own
 budget. To survive a busy hour, add `--submit-only` to the `klt sim` line and
 re-run the same command until it reports every shard launched: it reuses the
-shard map under `-o` and submits only the shards not yet launched. Collect from
-a copy of that directory with `klt sim <request> --backend batch
---max-units-per-job 1 --attach <copy>/batch-shards.json --collect-partial -o
-<copy> --report-out <tag>.envelope.json`, which merges the finished shards and
-reports the others as `lost_shard`. Keep the submit log: it is the only record
-of a refused launch. A unit klt reports `pass` with `perr` absent did not lock;
-read LOCK and the trace.
+shard map under `-o` and submits only the shards that have yet to launch.
+
+For a sharded request, copy the submission directory to `$collect` and attach
+to its map. Use the original request and the same shard size. This merges
+finished shards and reports unfinished units as `lost_shard`.
+
+```bash
+klt sim "$request" --backend batch --max-units-per-job 1 \
+  --attach "$collect/batch-shards.json" --collect-partial \
+  -o "$collect" --report-out "$tag.envelope.json"
+```
+
+For a single job, take the ID from the receipt and attach with
+`--attach <job_id>`. For the recorded ss late-clock job, run from the
+[ss result directory](results/20261225T192024Z-near-lock-ss/record.md) with
+a fresh output directory.
+
+```bash
+collect=$(mktemp -d)
+job_id=$(jq -er '.job_id' artifacts/f100c200.batch-receipt.json)
+klt sim requests/f100c200.request.json --backend batch --attach "$job_id" \
+  -o "$collect/f100c200" --report-out "$collect/f100c200.envelope.json"
+```
+
+Keep the submit log with the map. A capacity error belongs to a launch
+attempt. A pending shard with null `submitted_at` and `launch_started_at`
+has no recorded submission, even when the map already assigns it a job ID.
+A klt `pass` with `perr` absent needs the LOCK signal and the edge trace to
+grade acquisition.

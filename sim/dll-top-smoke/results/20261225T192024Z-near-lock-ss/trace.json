@@ -1,29 +1,31 @@
 {
  "f100/s2_max_rail": {
+  "edge_pairing_status": "awaiting_waveform_replay",
+  "first_ref_ns": 0.05,
   "ref_edges": 2000,
-  "traced_edges": 1983,
-  "untraced_edges": 17,
-  "delay_first_ns": 2.7461,
-  "delay_min_ns": 1.1596,
-  "delay_max_ns": 2.7461,
-  "delay_last_ns": 1.3137,
-  "closest_to_T_ns": 1.1596,
-  "closest_to_T_at_ref_ns": 29.05,
+  "traced_edges": null,
+  "untraced_edges": null,
+  "delay_first_ns": null,
+  "delay_min_ns": null,
+  "delay_max_ns": null,
+  "delay_last_ns": null,
+  "closest_to_T_ns": null,
+  "closest_to_T_at_ref_ns": null,
   "edges_below_T": 0,
   "edges_0p8T_to_T": 0,
-  "edges_at_or_above_T": 1983,
-  "delay_max_after_rst_release_ns": 2.7461,
+  "edges_at_or_above_T": null,
+  "delay_max_after_rst_release_ns": null,
   "first_over_ns": 0.0,
-  "delay_at_first_over_ns": 2.7461,
+  "delay_at_first_over_ns": null,
   "vctrl_at_first_over_v": 0.0175,
   "en_at_first_over": 1.0,
   "first_rst_ns": 0.0,
-  "delay_at_first_rst_ns": 2.7461,
+  "delay_at_first_rst_ns": null,
   "vctrl_at_first_rst_v": 0.0175,
   "en_at_first_rst": 1.0,
   "rst_first_fall_ns": 6.3962,
   "delay_at_rst_rise_ns": [
-   1.1802
+   null
   ],
   "over_rise_ns": [],
   "delay_at_over_rise_ns": [],
@@ -88,306 +90,309 @@
   "trajectory": [
    {
     "t_ns": 0.0,
-    "delay_ns": 2.7461,
+    "delay_ns": null,
     "vctrl_v": 0.0175,
     "rst": true,
     "over": true
    },
    {
     "t_ns": 49.9856,
-    "delay_ns": 1.1883,
+    "delay_ns": null,
     "vctrl_v": 0.9552,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 99.9856,
-    "delay_ns": 1.2017,
+    "delay_ns": null,
     "vctrl_v": 0.8833,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 149.9856,
-    "delay_ns": 1.22,
+    "delay_ns": null,
     "vctrl_v": 0.838,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 199.9856,
-    "delay_ns": 1.2369,
+    "delay_ns": null,
     "vctrl_v": 0.8051,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 249.9856,
-    "delay_ns": 1.2532,
+    "delay_ns": null,
     "vctrl_v": 0.7806,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 299.9856,
-    "delay_ns": 1.2674,
+    "delay_ns": null,
     "vctrl_v": 0.7625,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 349.9856,
-    "delay_ns": 1.2793,
+    "delay_ns": null,
     "vctrl_v": 0.749,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 399.9856,
-    "delay_ns": 1.2884,
+    "delay_ns": null,
     "vctrl_v": 0.7397,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 449.9856,
-    "delay_ns": 1.2956,
+    "delay_ns": null,
     "vctrl_v": 0.7329,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 499.9856,
-    "delay_ns": 1.3009,
+    "delay_ns": null,
     "vctrl_v": 0.7283,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 549.9856,
-    "delay_ns": 1.3043,
+    "delay_ns": null,
     "vctrl_v": 0.7254,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 599.9856,
-    "delay_ns": 1.3066,
+    "delay_ns": null,
     "vctrl_v": 0.7234,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 649.9856,
-    "delay_ns": 1.3084,
+    "delay_ns": null,
     "vctrl_v": 0.722,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 699.9856,
-    "delay_ns": 1.3097,
+    "delay_ns": null,
     "vctrl_v": 0.7209,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 749.9856,
-    "delay_ns": 1.3108,
+    "delay_ns": null,
     "vctrl_v": 0.7201,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 799.9856,
-    "delay_ns": 1.3116,
+    "delay_ns": null,
     "vctrl_v": 0.7194,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 849.9856,
-    "delay_ns": 1.3122,
+    "delay_ns": null,
     "vctrl_v": 0.719,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 899.9856,
-    "delay_ns": 1.3126,
+    "delay_ns": null,
     "vctrl_v": 0.7186,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 949.9856,
-    "delay_ns": 1.3129,
+    "delay_ns": null,
     "vctrl_v": 0.7184,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 999.9856,
-    "delay_ns": 1.3131,
+    "delay_ns": null,
     "vctrl_v": 0.7182,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1049.9856,
-    "delay_ns": 1.3133,
+    "delay_ns": null,
     "vctrl_v": 0.7181,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1099.9856,
-    "delay_ns": 1.3134,
+    "delay_ns": null,
     "vctrl_v": 0.718,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1149.9856,
-    "delay_ns": 1.3135,
+    "delay_ns": null,
     "vctrl_v": 0.7179,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1199.9856,
-    "delay_ns": 1.3135,
+    "delay_ns": null,
     "vctrl_v": 0.7179,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1249.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7179,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1299.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7179,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1349.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1399.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1449.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1499.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1549.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1599.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1649.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1699.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1749.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1799.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1849.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1899.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1949.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 2000.0,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7176,
     "rst": false,
     "over": false
    }
-  ]
+  ],
+  "untraced_launches": null
  },
  "f100/s1_min_rail": {
+  "edge_pairing_status": "awaiting_waveform_replay",
+  "first_ref_ns": 0.05,
   "ref_edges": 2000,
-  "traced_edges": 1999,
-  "untraced_edges": 1,
-  "delay_first_ns": 1.1774,
-  "delay_min_ns": 1.1755,
-  "delay_max_ns": 1.3137,
-  "delay_last_ns": 1.3137,
-  "closest_to_T_ns": 1.1755,
-  "closest_to_T_at_ref_ns": 1.05,
+  "traced_edges": null,
+  "untraced_edges": null,
+  "delay_first_ns": null,
+  "delay_min_ns": null,
+  "delay_max_ns": null,
+  "delay_last_ns": null,
+  "closest_to_T_ns": null,
+  "closest_to_T_at_ref_ns": null,
   "edges_below_T": 0,
   "edges_0p8T_to_T": 0,
-  "edges_at_or_above_T": 1999,
+  "edges_at_or_above_T": null,
   "delay_max_after_rst_release_ns": null,
   "first_over_ns": null,
   "delay_at_first_over_ns": null,
@@ -451,306 +456,309 @@
   "trajectory": [
    {
     "t_ns": 0.0,
-    "delay_ns": 1.1774,
+    "delay_ns": null,
     "vctrl_v": 1.0799,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 49.9856,
-    "delay_ns": 1.1895,
+    "delay_ns": null,
     "vctrl_v": 0.9395,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 99.9856,
-    "delay_ns": 1.2054,
+    "delay_ns": null,
     "vctrl_v": 0.875,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 149.9856,
-    "delay_ns": 1.2227,
+    "delay_ns": null,
     "vctrl_v": 0.8322,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 199.9856,
-    "delay_ns": 1.2397,
+    "delay_ns": null,
     "vctrl_v": 0.8008,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 249.9856,
-    "delay_ns": 1.2555,
+    "delay_ns": null,
     "vctrl_v": 0.7774,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 299.9856,
-    "delay_ns": 1.2694,
+    "delay_ns": null,
     "vctrl_v": 0.7601,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 349.9856,
-    "delay_ns": 1.2809,
+    "delay_ns": null,
     "vctrl_v": 0.7473,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 399.9856,
-    "delay_ns": 1.2896,
+    "delay_ns": null,
     "vctrl_v": 0.7385,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 449.9856,
-    "delay_ns": 1.2965,
+    "delay_ns": null,
     "vctrl_v": 0.732,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 499.9856,
-    "delay_ns": 1.3015,
+    "delay_ns": null,
     "vctrl_v": 0.7277,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 549.9856,
-    "delay_ns": 1.3047,
+    "delay_ns": null,
     "vctrl_v": 0.725,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 599.9856,
-    "delay_ns": 1.3069,
+    "delay_ns": null,
     "vctrl_v": 0.7232,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 649.9856,
-    "delay_ns": 1.3086,
+    "delay_ns": null,
     "vctrl_v": 0.7218,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 699.9856,
-    "delay_ns": 1.3099,
+    "delay_ns": null,
     "vctrl_v": 0.7208,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 749.9856,
-    "delay_ns": 1.3109,
+    "delay_ns": null,
     "vctrl_v": 0.72,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 799.9856,
-    "delay_ns": 1.3117,
+    "delay_ns": null,
     "vctrl_v": 0.7194,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 849.9856,
-    "delay_ns": 1.3123,
+    "delay_ns": null,
     "vctrl_v": 0.7189,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 899.9856,
-    "delay_ns": 1.3127,
+    "delay_ns": null,
     "vctrl_v": 0.7186,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 949.9856,
-    "delay_ns": 1.313,
+    "delay_ns": null,
     "vctrl_v": 0.7184,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 999.9856,
-    "delay_ns": 1.3132,
+    "delay_ns": null,
     "vctrl_v": 0.7182,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1049.9856,
-    "delay_ns": 1.3133,
+    "delay_ns": null,
     "vctrl_v": 0.7181,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1099.9856,
-    "delay_ns": 1.3134,
+    "delay_ns": null,
     "vctrl_v": 0.718,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1149.9856,
-    "delay_ns": 1.3135,
+    "delay_ns": null,
     "vctrl_v": 0.7179,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1199.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7179,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1249.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7179,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1299.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1349.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1399.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1449.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1499.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1549.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1599.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1649.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1699.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1749.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1799.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1849.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1899.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1949.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 2000.0,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7176,
     "rst": false,
     "over": false
    }
-  ]
+  ],
+  "untraced_launches": null
  },
  "f100/s3_mid": {
+  "edge_pairing_status": "awaiting_waveform_replay",
+  "first_ref_ns": 0.05,
   "ref_edges": 2000,
-  "traced_edges": 1998,
-  "untraced_edges": 2,
-  "delay_first_ns": 2.1869,
-  "delay_min_ns": 2.1563,
-  "delay_max_ns": 2.236,
-  "delay_last_ns": 2.1767,
-  "closest_to_T_ns": 2.1563,
-  "closest_to_T_at_ref_ns": 1.05,
+  "traced_edges": null,
+  "untraced_edges": null,
+  "delay_first_ns": null,
+  "delay_min_ns": null,
+  "delay_max_ns": null,
+  "delay_last_ns": null,
+  "closest_to_T_ns": null,
+  "closest_to_T_at_ref_ns": null,
   "edges_below_T": 0,
   "edges_0p8T_to_T": 0,
-  "edges_at_or_above_T": 1998,
+  "edges_at_or_above_T": null,
   "delay_max_after_rst_release_ns": null,
   "first_over_ns": null,
   "delay_at_first_over_ns": null,
@@ -814,313 +822,316 @@
   "trajectory": [
    {
     "t_ns": 0.0,
-    "delay_ns": 2.1869,
+    "delay_ns": null,
     "vctrl_v": 0.5399,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 49.9856,
-    "delay_ns": 2.175,
+    "delay_ns": null,
     "vctrl_v": 0.5357,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 99.9856,
-    "delay_ns": 2.177,
+    "delay_ns": null,
     "vctrl_v": 0.5358,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 149.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 199.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 249.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 299.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 349.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 399.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 449.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 499.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 549.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 599.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 649.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 699.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 749.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 799.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 849.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 899.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 949.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 999.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1049.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1099.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1149.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1199.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1249.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1299.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1349.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1399.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1449.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1499.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1549.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1599.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1649.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1699.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1749.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1799.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1849.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1899.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1949.9856,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 2000.0,
-    "delay_ns": 2.1767,
+    "delay_ns": null,
     "vctrl_v": 0.5359,
     "rst": false,
     "over": false
    }
-  ]
+  ],
+  "untraced_launches": null
  },
  "f100c200/s5d_clock_late": {
+  "edge_pairing_status": "awaiting_waveform_replay",
+  "first_ref_ns": 200.05,
   "ref_edges": 1800,
-  "traced_edges": 1799,
-  "untraced_edges": 1,
-  "delay_first_ns": 1.1774,
-  "delay_min_ns": 1.1749,
-  "delay_max_ns": 1.3137,
-  "delay_last_ns": 1.3137,
-  "closest_to_T_ns": 1.1749,
-  "closest_to_T_at_ref_ns": 201.05,
+  "traced_edges": null,
+  "untraced_edges": null,
+  "delay_first_ns": null,
+  "delay_min_ns": null,
+  "delay_max_ns": null,
+  "delay_last_ns": null,
+  "closest_to_T_ns": null,
+  "closest_to_T_at_ref_ns": null,
   "edges_below_T": 0,
   "edges_0p8T_to_T": 0,
-  "edges_at_or_above_T": 1799,
-  "delay_max_after_rst_release_ns": 1.3137,
+  "edges_at_or_above_T": null,
+  "delay_max_after_rst_release_ns": null,
   "first_over_ns": 0.0,
-  "delay_at_first_over_ns": 1.1774,
+  "delay_at_first_over_ns": null,
   "vctrl_at_first_over_v": 1.0789,
   "en_at_first_over": 1.0,
   "first_rst_ns": 0.0,
-  "delay_at_first_rst_ns": 1.1774,
+  "delay_at_first_rst_ns": null,
   "vctrl_at_first_rst_v": 1.0789,
   "en_at_first_rst": 1.0,
   "rst_first_fall_ns": 201.2468,
@@ -1181,291 +1192,292 @@
   "trajectory": [
    {
     "t_ns": 0.0,
-    "delay_ns": 1.1774,
+    "delay_ns": null,
     "vctrl_v": 1.0789,
     "rst": true,
     "over": true
    },
    {
     "t_ns": 49.9856,
-    "delay_ns": 1.1774,
+    "delay_ns": null,
     "vctrl_v": 1.0789,
     "rst": true,
     "over": true
    },
    {
     "t_ns": 99.9856,
-    "delay_ns": 1.1774,
+    "delay_ns": null,
     "vctrl_v": 1.0789,
     "rst": true,
     "over": true
    },
    {
     "t_ns": 149.9856,
-    "delay_ns": 1.1774,
+    "delay_ns": null,
     "vctrl_v": 1.0789,
     "rst": true,
     "over": true
    },
    {
     "t_ns": 199.9856,
-    "delay_ns": 1.1774,
+    "delay_ns": null,
     "vctrl_v": 1.0789,
     "rst": true,
     "over": true
    },
    {
     "t_ns": 249.9856,
-    "delay_ns": 1.1888,
+    "delay_ns": null,
     "vctrl_v": 0.9438,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 299.9856,
-    "delay_ns": 1.2045,
+    "delay_ns": null,
     "vctrl_v": 0.8775,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 349.9856,
-    "delay_ns": 1.2219,
+    "delay_ns": null,
     "vctrl_v": 0.834,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 399.9856,
-    "delay_ns": 1.2388,
+    "delay_ns": null,
     "vctrl_v": 0.8022,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 449.9856,
-    "delay_ns": 1.2548,
+    "delay_ns": null,
     "vctrl_v": 0.7784,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 499.9856,
-    "delay_ns": 1.2688,
+    "delay_ns": null,
     "vctrl_v": 0.7609,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 549.9856,
-    "delay_ns": 1.2804,
+    "delay_ns": null,
     "vctrl_v": 0.7479,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 599.9856,
-    "delay_ns": 1.2892,
+    "delay_ns": null,
     "vctrl_v": 0.7389,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 649.9856,
-    "delay_ns": 1.2962,
+    "delay_ns": null,
     "vctrl_v": 0.7323,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 699.9856,
-    "delay_ns": 1.3013,
+    "delay_ns": null,
     "vctrl_v": 0.7279,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 749.9856,
-    "delay_ns": 1.3045,
+    "delay_ns": null,
     "vctrl_v": 0.7252,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 799.9856,
-    "delay_ns": 1.3068,
+    "delay_ns": null,
     "vctrl_v": 0.7233,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 849.9856,
-    "delay_ns": 1.3085,
+    "delay_ns": null,
     "vctrl_v": 0.7219,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 899.9856,
-    "delay_ns": 1.3099,
+    "delay_ns": null,
     "vctrl_v": 0.7208,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 949.9856,
-    "delay_ns": 1.3109,
+    "delay_ns": null,
     "vctrl_v": 0.72,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 999.9856,
-    "delay_ns": 1.3117,
+    "delay_ns": null,
     "vctrl_v": 0.7194,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1049.9856,
-    "delay_ns": 1.3122,
+    "delay_ns": null,
     "vctrl_v": 0.7189,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1099.9856,
-    "delay_ns": 1.3126,
+    "delay_ns": null,
     "vctrl_v": 0.7186,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1149.9856,
-    "delay_ns": 1.3129,
+    "delay_ns": null,
     "vctrl_v": 0.7184,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1199.9856,
-    "delay_ns": 1.3132,
+    "delay_ns": null,
     "vctrl_v": 0.7182,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1249.9856,
-    "delay_ns": 1.3133,
+    "delay_ns": null,
     "vctrl_v": 0.7181,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1299.9856,
-    "delay_ns": 1.3134,
+    "delay_ns": null,
     "vctrl_v": 0.718,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1349.9856,
-    "delay_ns": 1.3135,
+    "delay_ns": null,
     "vctrl_v": 0.7179,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1399.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7179,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1449.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7179,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1499.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1549.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1599.9856,
-    "delay_ns": 1.3136,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1649.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1699.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1749.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1799.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1849.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1899.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 1949.9856,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7178,
     "rst": false,
     "over": false
    },
    {
     "t_ns": 2000.0,
-    "delay_ns": 1.3137,
+    "delay_ns": null,
     "vctrl_v": 0.7176,
     "rst": false,
     "over": false
    }
-  ]
+  ],
+  "untraced_launches": null
  }
 }

@@ -9,14 +9,18 @@ fractions of the supply; VCTRL, RST, OVER and the timeout pulse are in volts.
 Waveforms are saved every 20 ps and crossings are linearly interpolated.
 
 "Delay" is the time from a REF rise to the T8 rise it produces, followed tap by
-tap. A stage that takes a period or more means the edge was not propagated; that
-REF edge is untraced and excluded from the delay figures. A signal that is
-already high at t = 0 has its first assertion at t = 0.
+tap. The next rise must be strictly later, less than a period away and unique
+to the preceding tap rise. A missing or contested rise ends that trace.
+Event and trajectory delays use the most recent REF launch at or before the
+sample, even if its T8 arrival follows the sample. The delay is null before
+the first REF launch or if that launch is untraced. An initially high signal
+has its first assertion at t = 0.
 """
 
 import json
 import sys
 from bisect import bisect_right
+from collections import Counter
 from pathlib import Path
 
 T = 1e-9
@@ -48,20 +52,39 @@ def crossings(t, v, level, rising=True):
 
 
 def follow(ref, taps):
-    """(REF time, REF-to-T8 delay) per traced edge. A stage that takes a
-    period or more means the edge was not propagated; it is dropped."""
-    out, lost = [], 0
-    for r in ref:
-        at = r
-        for edges in taps:
-            k = bisect_right(edges, at)
-            if k == len(edges) or edges[k] - at >= T:
-                lost += 1
-                break
-            at = edges[k]
-        else:
-            out.append((r, at - r))
-    return out, lost
+    """Carry a REF launch through uniquely matched crossings at each tap."""
+    upstream = origins = ref
+    untraced = []
+    for tap, downstream in enumerate(taps):
+        # Include every physical upstream rise, even one with no REF origin.
+        # A contested output cannot identify either of the competing launches.
+        candidates = []
+        for at in upstream:
+            k = bisect_right(downstream, at)
+            candidates.append(k if k < len(downstream) and downstream[k] - at < T else None)
+        claims = Counter(candidates)
+        next_origins = [None] * len(downstream)
+        for i, (launch, k) in enumerate(zip(origins, candidates)):
+            if launch is None:
+                continue
+            if k is None:
+                untraced.append((launch, tap, "missing"))
+                continue
+            # A second admissible output before the next input also leaves
+            # attribution unresolved, even if only one input claims k.
+            extra_output = (
+                k + 1 < len(downstream)
+                and downstream[k + 1] - upstream[i] < T
+                and (i + 1 == len(upstream) or downstream[k + 1] <= upstream[i + 1])
+            )
+            if claims[k] > 1 or extra_output:
+                untraced.append((launch, tap, "ambiguous"))
+            else:
+                next_origins[k] = launch
+        upstream, origins = downstream, next_origins
+
+    edges = [(r, end - r) for r, end in zip(origins, upstream) if r is not None]
+    return edges, sorted(untraced)
 
 
 def number(token):
@@ -98,8 +121,8 @@ def analyse(path, vdd):
     w = load(path)
     t = w["time"]
     ref = crossings(t, w["v(inn)"], 0.5)
-    edges, lost = follow(ref, [crossings(t, w[f"v(tn{i})"], 0.5) for i in range(9)])
-    ref_t = [r for r, _ in edges]
+    edges, untraced = follow(ref, [crossings(t, w[f"v(tn{i})"], 0.5) for i in range(9)])
+    delay_by_launch = dict(edges)
     delays = [d for _, d in edges]
     vc, en = w["v(vc)"], w["v(enn)"]
 
@@ -111,7 +134,8 @@ def analyse(path, vdd):
         return seq[k] if k >= 0 else seq[0]
 
     def delay_at(x):
-        return ns(sample(delays, ref_t, x)) if delays else None
+        k = bisect_right(ref, x) - 1
+        return ns(delay_by_launch.get(ref[k])) if k >= 0 else None
 
     def vctrl_at(x):
         return round(sample(vc, t, x), 4)
@@ -147,7 +171,7 @@ def analyse(path, vdd):
     after = [d for r, d in edges if release is not None and r >= release]
     near = min(edges, key=lambda e: abs(e[1] - T)) if edges else None
     over_delays = [delay_at(x) for x in over_up]
-    over_delays = [d for d in over_delays if d is not None]
+    known_over_delays = [d for d in over_delays if d is not None]
     rst_v, over_v = w["v(xdut.xdut.rst)"], w["v(xdut.xdut.xsup.over)"]
     trajectory = []
     for want in range(0, int(round(t[-1] * 1e9)) + 1, 50):
@@ -162,9 +186,15 @@ def analyse(path, vdd):
             "over": over_v[k] > vdd / 2,
         })
     return {
+        "edge_pairing_status": "one-to-one",
+        "first_ref_ns": ns(ref[0]) if ref else None,
         "ref_edges": len(ref),
         "traced_edges": len(edges),
-        "untraced_edges": lost,
+        "untraced_edges": len(untraced),
+        "untraced_launches": [
+            {"ref_ns": ns(r), "tap": f"T{tap}", "reason": reason}
+            for r, tap, reason in untraced
+        ],
         "delay_first_ns": ns(delays[0]) if delays else None,
         "delay_min_ns": ns(min(delays)) if delays else None,
         "delay_max_ns": ns(max(delays)) if delays else None,
@@ -184,11 +214,11 @@ def analyse(path, vdd):
         "vctrl_at_first_rst_v": vctrl_at(first_rst) if first_rst is not None else None,
         "en_at_first_rst": en_at(first_rst) if first_rst is not None else None,
         "rst_first_fall_ns": ns(release),
-        "delay_at_rst_rise_ns": [delay_at(x * 1e-9) for x in rst["rise_ns"]],
+        "delay_at_rst_rise_ns": [delay_at(x) for x in rst_up[:6]],
         "over_rise_ns": [ns(x) for x in over_up],
         "delay_at_over_rise_ns": over_delays,
         "vctrl_at_over_rise_v": [vctrl_at(x) for x in over_up],
-        "delay_at_over_rise_range_ns": [min(over_delays), max(over_delays)] if over_delays else None,
+        "delay_at_over_rise_range_ns": [min(known_over_delays), max(known_over_delays)] if known_over_delays else None,
         "rst": rst,
         "over": over,
         "timeout_pulse": pt,
@@ -210,9 +240,13 @@ def main(argv):
     manifest = json.loads(Path(argv[1]).read_text())
     names = state_names(manifest)
     result = {}
-    for d in argv[2:]:
-        d = Path(d)
-        for raw in sorted(d.rglob("waveform.raw")):
+    if not argv[2:]:
+        raise SystemExit("expected a collected artifact directory after the manifest")
+    for d in map(Path, argv[2:]):
+        waveforms = sorted(d.rglob("waveform.raw"))
+        if not waveforms:
+            raise SystemExit(f"no waveform.raw found in {d}")
+        for raw in waveforms:
             unit = raw.parent.name
             corner = "_".join(unit.split("_")[:2])
             name = names.get((d.name, tuple(sorted(sources_of(unit).items()))))
