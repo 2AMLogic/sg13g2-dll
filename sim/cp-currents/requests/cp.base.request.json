@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "sg13g2-dll charge-pump / cp_bias bench (issue #30) BASE request: no corners (the harness owns that axis). run.sh adds them with `gridspec.py --reduced-set`, which reads the three-corner reduced_set of sim/corners.json. Measurements carry no limits; sim/cp-currents/summarize.py grades them against criteria fixed in that file before any result existed.",
+    "Reduced corners come from gridspec.py. pulses.py extends the transient through the final 1 GHz train and adds the decision 0025 charge integrals and late current extrema to the staged request. summarize.py grades the envelope.",
     "Simulated, never measured. @OSDI_DIR@ is substituted by run.sh."
   ],
   "engine": "ngspice",
@@ -12,9 +12,19 @@
   },
   "analysis": {
     "kind": "tran",
-    "args": "20p 300n"
+    "args": "5p @TRAIN_END@ 0 5p"
   },
   "measurements": [
+    {
+      "name": "i_pulse_idle_min",
+      "spice": ".meas tran i_pulse_idle_min min i(Vo) from=25n to=35n",
+      "unit": "A"
+    },
+    {
+      "name": "i_pulse_idle_max",
+      "spice": ".meas tran i_pulse_idle_max max i(Vo) from=25n to=35n",
+      "unit": "A"
+    },
     {
       "name": "i_up",
       "spice": ".meas tran i_up avg i(Vo) from=50n to=60n",
@@ -41,49 +51,19 @@
       "unit": "A"
     },
     {
-      "name": "q_up",
-      "spice": ".meas tran q_up integ i(Vo) from=159n to=164n",
-      "unit": "C"
-    },
-    {
-      "name": "q_dn",
-      "spice": ".meas tran q_dn integ i(Vo) from=179n to=184n",
-      "unit": "C"
-    },
-    {
       "name": "vd_mid",
-      "spice": ".meas tran vd_mid avg v(xdut.vdump) from=190n to=200n",
+      "spice": ".meas tran vd_mid avg v(xdut.vdump) from=490n to=500n",
       "unit": "V"
     },
     {
       "name": "vd_lo",
-      "spice": ".meas tran vd_lo avg v(xdut.vdump) from=230n to=240n",
+      "spice": ".meas tran vd_lo avg v(xdut.vdump) from=530n to=540n",
       "unit": "V"
     },
     {
       "name": "vd_hi",
-      "spice": ".meas tran vd_hi avg v(xdut.vdump) from=270n to=280n",
+      "spice": ".meas tran vd_hi avg v(xdut.vdump) from=570n to=580n",
       "unit": "V"
-    },
-    {
-      "name": "qw_up_max",
-      "spice": ".meas tran qw_up_max max i(Vo) from=159n to=164n",
-      "unit": "A"
-    },
-    {
-      "name": "qw_up_min",
-      "spice": ".meas tran qw_up_min min i(Vo) from=159n to=164n",
-      "unit": "A"
-    },
-    {
-      "name": "qw_dn_max",
-      "spice": ".meas tran qw_dn_max max i(Vo) from=179n to=184n",
-      "unit": "A"
-    },
-    {
-      "name": "qw_dn_min",
-      "spice": ".meas tran qw_dn_min min i(Vo) from=179n to=184n",
-      "unit": "A"
     }
   ],
   "options": {
@@ -95,5 +75,6 @@
     ],
     "stage_model_inputs": true,
     "keep_artifacts": true
-  }
+  },
+  "backend": "batch"
 }
