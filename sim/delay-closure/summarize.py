@@ -2,7 +2,8 @@
 """Write record.md for a delay-closure run: per corner and candidate, REF -> tap delay vs VCTRL.
 
   summarize.py OUT_DIR KLT_EXIT_CODE
-Reads OUT_DIR/closure.envelope.json and OUT_DIR/candidates.json. Simulated, never measured.
+Reads OUT_DIR/closure.envelope.json, OUT_DIR/candidates.json and the run deck
+OUT_DIR/decks/closure.spice (the device sizes of each candidate's delay line). Simulated, never measured.
 Exit 0 written, 1 harness fault (no envelope or an errored corner). Stdlib only.
 """
 import json, os, sys
@@ -23,15 +24,13 @@ def cross(xs, ys, level):
     return None
 
 
-def area_um2(top_text, edits):
-    """Sum of W*L*m over the devices of the 9 delay cells and 9 tap buffers of the delay line (um^2, schematic estimate)."""
+def area_um2(deck, k):
+    """Sum of W*L*m over the devices of candidate k's 9 delay cells and 9 tap buffers, as the run deck sized them (um^2, schematic estimate)."""
     import re
-    from make_deck import subckt_block, apply_widths
+    from make_deck import subckt_block
     total = 0.0
     for sub, n in (("delay_cell", 9), ("tap_buffer", 9)):
-        b = subckt_block(top_text, sub)
-        if sub in edits:
-            b = apply_widths(b, edits[sub])
+        b = subckt_block(deck, f"{sub}_c{k}")
         a = 0.0
         for w, l in re.findall(r"^X\S+ .* w=([\d.]+)u l=([\d.]+)u", b, re.M):
             a += float(w) * float(l)
@@ -50,11 +49,11 @@ def main(out, rc):
         return 1
     env = json.load(open(env_path))
     cands = json.load(open(os.path.join(out, "candidates.json")))
-    top = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "design", "netlist", "dll_top.spice")).read()
+    deck = open(os.path.join(out, "decks", "closure.spice")).read()
     L += ["Device area of the delay line (9 cells + 9 tap buffers, sum W x L, schematic estimate, not layout):", "",
           "| candidate | cell edits | area (um^2) |", "|---|---|---|"]
-    for cand in cands:
-        L.append(f"| {cand['name']} | `{json.dumps(cand.get('edits', {}))}` | {area_um2(top, cand.get('edits', {})):.2f} |")
+    for k, cand in enumerate(cands):
+        L.append(f"| {cand['name']} | `{json.dumps(cand.get('edits', {}))}` | {area_um2(deck, k):.2f} |")
     L.append("")
     bad = [c.get("corner_id") for c in env.get("corners", []) if c.get("status") == "errored"]
     for c in env.get("corners", []):
