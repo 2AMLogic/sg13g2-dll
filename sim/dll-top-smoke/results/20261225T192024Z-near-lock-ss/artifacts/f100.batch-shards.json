@@ -1,0 +1,122 @@
+{
+  "fingerprint": "a15d37642bef0dcf7a9aa0dd260dc39f5d41184dfb2c691e24e58ccdbd990819",
+  "hosts": 6,
+  "jobs_prefix": "jobs",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sections": {
+    "_comment": "c76f5a2f9132",
+    "analysis": "334011e38187",
+    "batch.job_ceiling_check": "cc987419aec2",
+    "batch.max_units_per_job": "6b86b273ff34",
+    "corners": "190095806fc2",
+    "engine": "82d75290f9eb",
+    "measurements": "0f4724bc7266",
+    "models": "b9134e9c4475",
+    "netlist": "52124b59307b",
+    "netlist_source": "f349e0d8cbee",
+    "options.keep_artifacts": "b5bea41b6c62",
+    "options.osdi_preload": "a9ec86c50b12",
+    "options.save_vectors": "2457044e0f63",
+    "options.stage_model_inputs": "b5bea41b6c62",
+    "options.timeout_s": "fcc9071baa27",
+    "options.waveforms": "b5bea41b6c62"
+  },
+  "request_sha256": "b5ae9a7ce4ebab23807644ab2b0c59a3b69b711733d4c6276c264832f56625a1",
+  "schema_version": 1,
+  "shards": [
+    {
+      "allocation_confirmed": true,
+      "collected_at": null,
+      "index": 0,
+      "interrupted_at": null,
+      "job_id": "klt-sim-96a32b8c617a",
+      "launch_started_at": "2026-12-25T19:20:24.246618+00:00",
+      "launched_at": "2026-12-25T20:04:31.487611+00:00",
+      "state": "launched",
+      "submitted_at": "2026-12-25T19:20:24.246119+00:00",
+      "units": [
+        "mos_ss/Vdd=1.080_vic=1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C"
+      ],
+      "units_sha256": "01edefe41a2c2e687aefcc8a1c5b0afae31eae70f510c5dea9d72d81de4a52ab",
+      "unstarted_waited_at": null
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": null,
+      "index": 1,
+      "interrupted_at": null,
+      "job_id": "klt-sim-7302ffe27135",
+      "launch_started_at": "2026-12-25T20:04:36.332034+00:00",
+      "launched_at": "2026-12-25T20:27:36.093168+00:00",
+      "state": "launched",
+      "submitted_at": "2026-12-25T20:04:36.331522+00:00",
+      "units": [
+        "mos_ss/Vdd=1.080_vic=0.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C"
+      ],
+      "units_sha256": "29499b9c7db5ce0cdfc058bf422344fa4cf5801a731d9140fd6c2a6b6fd44899",
+      "unstarted_waited_at": null
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": null,
+      "index": 2,
+      "interrupted_at": null,
+      "job_id": "klt-sim-daaa2d20e046",
+      "launch_started_at": "2026-12-25T20:27:39.105785+00:00",
+      "launched_at": "2026-12-25T20:37:03.625611+00:00",
+      "state": "launched",
+      "submitted_at": "2026-12-25T20:27:39.101602+00:00",
+      "units": [
+        "mos_ss/Vdd=1.080_vic=0.500_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C"
+      ],
+      "units_sha256": "5af0219919b984099374152d115fc9a8cf24d9ddfd378d2033d3b4915efc4883",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 3,
+      "interrupted_at": null,
+      "job_id": "klt-sim-562e9bb430fc",
+      "launch_started_at": "2026-12-25T20:37:11.357210+00:00",
+      "launched_at": null,
+      "state": "submitted",
+      "submitted_at": "2026-12-25T20:37:11.356689+00:00",
+      "units": [
+        "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C"
+      ],
+      "units_sha256": "f9619ad635336d4a8af5dd3334e6cc79a2646ec3c7624540792b2fd1af9cfdb2",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 4,
+      "interrupted_at": null,
+      "job_id": "klt-sim-c68d5926f7f9",
+      "launch_started_at": null,
+      "launched_at": null,
+      "state": "pending",
+      "submitted_at": null,
+      "units": [
+        "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/125C"
+      ],
+      "units_sha256": "3200f41227a41aaab75ee688fa96a600b71d13c07aba570ba0d5c99ea9de3a04",
+      "unstarted_waited_at": null
+    },
+    {
+      "collected_at": null,
+      "index": 5,
+      "interrupted_at": null,
+      "job_id": "klt-sim-ca69d0a7d313",
+      "launch_started_at": null,
+      "launched_at": null,
+      "state": "pending",
+      "submitted_at": null,
+      "units": [
+        "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/125C"
+      ],
+      "units_sha256": "1ae69f94f57d09dedbdb1c96c765b3352cdaea9e3dbcf9a4e5664603a6342351",
+      "unstarted_waited_at": null
+    }
+  ]
+}

@@ -1,0 +1,478 @@
+{
+ "f100-noopiter/mos_tt_Vdd1p200_vic0p000_vtclkn1p000_vtdis100000p000_vtonn1p000_vtre100000p000V_27C": {
+  "edge_pairing_status": "one-to-one",
+  "first_ref_ns": 0.05,
+  "ref_edges": 2000,
+  "traced_edges": 1985,
+  "untraced_edges": 15,
+  "untraced_launches": [
+   {
+    "ref_ns": 0.05,
+    "tap": "T1",
+    "reason": "missing"
+   },
+   {
+    "ref_ns": 1.05,
+    "tap": "T1",
+    "reason": "missing"
+   },
+   {
+    "ref_ns": 2.05,
+    "tap": "T1",
+    "reason": "missing"
+   },
+   {
+    "ref_ns": 3.05,
+    "tap": "T1",
+    "reason": "missing"
+   },
+   {
+    "ref_ns": 4.05,
+    "tap": "T1",
+    "reason": "missing"
+   },
+   {
+    "ref_ns": 5.05,
+    "tap": "T1",
+    "reason": "missing"
+   },
+   {
+    "ref_ns": 6.05,
+    "tap": "T1",
+    "reason": "missing"
+   },
+   {
+    "ref_ns": 7.05,
+    "tap": "T1",
+    "reason": "missing"
+   },
+   {
+    "ref_ns": 8.05,
+    "tap": "T1",
+    "reason": "missing"
+   },
+   {
+    "ref_ns": 9.05,
+    "tap": "T1",
+    "reason": "missing"
+   },
+   {
+    "ref_ns": 10.05,
+    "tap": "T1",
+    "reason": "missing"
+   },
+   {
+    "ref_ns": 11.05,
+    "tap": "T2",
+    "reason": "ambiguous"
+   },
+   {
+    "ref_ns": 12.05,
+    "tap": "T2",
+    "reason": "ambiguous"
+   },
+   {
+    "ref_ns": 13.05,
+    "tap": "T3",
+    "reason": "ambiguous"
+   },
+   {
+    "ref_ns": 14.05,
+    "tap": "T7",
+    "reason": "ambiguous"
+   }
+  ],
+  "delay_first_ns": 0.7921,
+  "delay_min_ns": 0.744,
+  "delay_max_ns": 0.7921,
+  "delay_last_ns": 0.7522,
+  "closest_to_T_ns": 0.7921,
+  "closest_to_T_at_ref_ns": 15.05,
+  "edges_below_T": 1985,
+  "edges_0p8T_to_T": 0,
+  "edges_at_or_above_T": 0,
+  "delay_max_after_rst_release_ns": 0.7921,
+  "first_over_ns": 14.2818,
+  "delay_at_first_over_ns": null,
+  "vctrl_at_first_over_v": 1.1917,
+  "en_at_first_over": 1.0,
+  "first_rst_ns": 0.0,
+  "delay_at_first_rst_ns": null,
+  "vctrl_at_first_rst_v": 0.0321,
+  "en_at_first_rst": 1.0,
+  "rst_first_fall_ns": 3.7841,
+  "delay_at_rst_rise_ns": [
+   null,
+   0.7525,
+   0.7529
+  ],
+  "over_rise_ns": [
+   14.2818,
+   31.5413,
+   50.4176
+  ],
+  "delay_at_over_rise_ns": [
+   null,
+   0.7525,
+   0.7529
+  ],
+  "vctrl_at_over_rise_v": [
+   1.1917,
+   1.1355,
+   1.1688
+  ],
+  "delay_at_over_rise_range_ns": [
+   0.7525,
+   0.7529
+  ],
+  "rst": {
+   "high_at_t0": true,
+   "rise_count": 3,
+   "fall_count": 3,
+   "rise_ns": [
+    14.4528,
+    31.7123,
+    50.587
+   ],
+   "fall_ns": [
+    3.7841,
+    21.9626,
+    45.0296
+   ],
+   "last_rise_ns": 50.587,
+   "high_at_end": true
+  },
+  "over": {
+   "high_at_t0": false,
+   "rise_count": 3,
+   "fall_count": 2,
+   "rise_ns": [
+    14.2818,
+    31.5413,
+    50.4176
+   ],
+   "fall_ns": [
+    21.4578,
+    44.524
+   ],
+   "last_rise_ns": 50.4176,
+   "high_at_end": true
+  },
+  "timeout_pulse": {
+   "high_at_t0": false,
+   "rise_count": 0,
+   "fall_count": 0,
+   "rise_ns": [],
+   "fall_ns": [],
+   "last_rise_ns": null,
+   "high_at_end": false
+  },
+  "rst_max_v": 1.2413,
+  "over_max_v": 1.2649,
+  "timeout_pulse_max_v": 0.0017,
+  "en": {
+   "high_at_t0": true,
+   "rise_count": 0,
+   "fall_count": 0,
+   "rise_ns": [],
+   "fall_ns": [],
+   "last_rise_ns": null,
+   "high_at_end": true
+  },
+  "lock_max_fraction": 0.0,
+  "lock_end_fraction": 0.0,
+  "vctrl_t0_v": 0.0321,
+  "vctrl_min_v": 0.0321,
+  "vctrl_max_v": 1.2099,
+  "vctrl_end_v": 1.1987,
+  "trajectory": [
+   {
+    "t_ns": 0.0,
+    "delay_ns": null,
+    "vctrl_v": 0.0321,
+    "rst": true,
+    "over": false
+   },
+   {
+    "t_ns": 49.9856,
+    "delay_ns": 0.7513,
+    "vctrl_v": 1.1712,
+    "rst": false,
+    "over": false
+   },
+   {
+    "t_ns": 99.9856,
+    "delay_ns": 0.7518,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 149.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 199.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 249.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 299.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 349.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 399.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 449.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 499.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 549.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 599.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 649.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 699.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 749.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 799.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 849.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 899.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 949.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 999.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1049.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1099.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1149.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1199.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1249.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1299.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1349.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1399.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1449.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1499.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1549.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1599.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1649.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1699.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1749.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1799.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1849.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1899.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 1949.9856,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   },
+   {
+    "t_ns": 2000.0,
+    "delay_ns": 0.7522,
+    "vctrl_v": 1.1987,
+    "rst": true,
+    "over": true
+   }
+  ]
+ }
+}

@@ -118,6 +118,47 @@ relationship to VCTRL, timeout and LOCK. A trajectory interrupted before
 reaching the band also needs to be recorded. The final locked predicate alone
 cannot identify earlier resets. A reduced-set run is diagnostic only.
 
-The five failed tt/ff units and seven independent ss
-simulations remain owed. Record actual simulator results in new result
-directories.
+The slow-corner replay and the retry of the five tt/ff units that failed in the
+solver are recorded in
+[results/20261225T192024Z-near-lock-ss](results/20261225T192024Z-near-lock-ss/record.md)
+and
+[results/20261225T195129Z-near-lock-ttff-retry](results/20261225T195129Z-near-lock-ttff-retry/record.md).
+A unit that aborts before its first time point with `Transient op failed,
+timestep too small` has no operating point on the solver's default path. The
+retry record explains the failure and the one setting it adds,
+`options.ngspice_options: {"noopiter": true}`, and why that setting is not a
+general remedy.
+
+The fleet can stay over its shared vCPU budget for hours, as it did for both of
+these submissions. `--wait-for-capacity` retries each launch only for its own
+budget. To survive a busy hour, add `--submit-only` to the `klt sim` line and
+re-run the same command until it reports every shard launched: it reuses the
+shard map under `-o` and submits only the shards that have yet to launch.
+
+For a sharded request, copy the submission directory to `$collect` and attach
+to its map. Use the original request and the same shard size. This merges
+finished shards and reports unfinished units as `lost_shard`.
+
+```bash
+klt sim "$request" --backend batch --max-units-per-job 1 \
+  --attach "$collect/batch-shards.json" --collect-partial \
+  -o "$collect" --report-out "$tag.envelope.json"
+```
+
+For a single job, take the ID from the receipt and attach with
+`--attach <job_id>`. For the recorded ss late-clock job, run from the
+[ss result directory](results/20261225T192024Z-near-lock-ss/record.md) with
+a fresh output directory.
+
+```bash
+collect=$(mktemp -d)
+job_id=$(jq -er '.job_id' artifacts/f100c200.batch-receipt.json)
+klt sim requests/f100c200.request.json --backend batch --attach "$job_id" \
+  -o "$collect/f100c200" --report-out "$collect/f100c200.envelope.json"
+```
+
+Keep the submit log with the map. A capacity error belongs to a launch
+attempt. A pending shard with null `submitted_at` and `launch_started_at`
+has no recorded submission, even when the map already assigns it a job ID.
+A klt `pass` with `perr` absent needs the LOCK signal and the edge trace to
+grade acquisition.
