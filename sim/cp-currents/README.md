@@ -1,25 +1,37 @@
 # sim/cp-currents
 
-Charge-pump / `cp_bias` bench (issue #30): UP and DN output current per corner, idle
-leakage and supply current, both-on net current, and dump-buffer (`VDUMP`) tracking of
-`VOUT`, on the three `reduced_set` corners of `sim/corners.json`. One `klt sim` request
-(three units), so it rides the batch fleet; there is no local fallback.
+This bench exercises the charge pump and its bias at the three reduced PVT
+corners in `sim/corners.json`. On a batch-submit worker, run the DUT and the
+disconnected-UP control separately. Each command checks the schematic exports,
+stages an independent copy of the deck, and submits one three-unit request.
 
+```sh
+sim/cp-currents/run.sh
+sim/cp-currents/run.sh --up-open
 ```
-design/netlist.sh && sim/cp-currents/run.sh
-```
 
-`decks/cp_body.spice` is the stimulus (ideal UP/DN, `VOUT` held by an ideal source);
-`run.sh` prepends the committed `cp_bias.spice` and `cp.spice` exports. The request
-carries no limits: `summarize.py` grades criteria K1-K6, fixed in its docstring before the
-first result, and takes K_dl from the `1GHz_{ss,tt,ff}.envelope.json` files of one *pinned*
-delay-sanity run — the pin is `DELAY_RUN` in `run.sh`, overridable with `CPI_DELAY_RUN`, and
-each results directory names it in `record.md` and keeps a copy of those three envelopes
-under `delay-sanity/`. The pin, rather than "the newest run", is what keeps a later
-delay-sanity run from silently moving the K4 verdict of a cp-currents re-run. C_loop is the
-nominal 1 pF of 0008, not extracted.
+The DUT run exits 0 on a pass or 6 on a failed criterion. The control removes
+`XLEGP` from the staged deck. It exits 0 only if a complete run reports a
+K7 UP failure at every corner. Both commands keep the actual circuit verdict
+in `record.md`. A missing prerequisite exits 3. For a submit-free check,
+append `--dry-run`. Set `CPI_RESULTS_DIR` to a fresh path to stage either
+request outside the append-only results tree.
 
-Results (append-only, simulated, never measured), exit 6 on a failed criterion:
+K1–K6 cover source and sink currents, mismatch, idle leakage, bounded step,
+dump-buffer tracking and completeness. K4 uses the 1 GHz envelopes of one
+1x delay-sanity run pinned in `run.sh` (override with `CPI_DELAY_RUN`) and
+the nominal 1 pF loop capacitor of decision 0008. Each run copies the
+envelopes into `delay-sanity/`.
+
+For K7 and K8, `pulses.py` generates the short-pulse sources and measurement
+cards from the same schedule. VOUT stays at 0.6 V during the sweep. The
+record gives charge versus half-amplitude width, steady-current references,
+gain and fixed switching charge for each leg, and net charge per cycle for
+simultaneous pulses. Late extrema cover 4 through 17 ns after each pulse
+starts. The limits and their relationship to the loop are in
+[decision 0025](../../spec/decisions/0025-charge-pump-pulse-charge.md).
+
+## Earlier simulated runs
 
 - `20261105T125658Z` first run (killed client re-attached to its remote job; the 16 ns charge
   windows hit an unexplained current sample near the window end).

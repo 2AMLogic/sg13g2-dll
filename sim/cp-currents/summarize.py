@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Grade the charge-pump / cp_bias bench (issue #30) and write record.md.
 
-    summarize.py OUT_DIR DELAY_SANITY_RUN_DIR KLT_EXIT_CODE
+    summarize.py OUT_DIR DELAY_SANITY_RUN_DIR KLT_EXIT_CODE [--pulse-sweep] [--up-open]
 
 Reads OUT_DIR/cp.envelope.json (one `klt sim` request, three reduced_set corners).
 Criteria, fixed before any result existed (change them only through a decision record):
@@ -16,21 +16,30 @@ Criteria, fixed before any result existed (change them only through a decision r
                 (26 um x 26 um MIM, nominal density, NOT extracted).
   K5 dump       VDUMP follows VOUT: (vd_hi - vd_lo) / 0.6 V in 0.8..1.2 (offset reported)
   K6 present    every measurement has a value at every corner
-Charge per 200 ps pulse is reported against I * 200 ps (informational, not graded).
-Simulated, never measured. Exit 0 all pass, 6 otherwise (NOT-RUN included).
+Decision 0025 adds K7 pulse gain/linearity, K8 simultaneous charge and a late-current check.
+A historical envelope with only q_up/q_dn is graded against K1-K6.
+Exit 0 for a passing DUT or a detected UP-open control, 6 otherwise (NOT-RUN included).
+Simulated, never measured.
 """
+import argparse
+import math
 import os
 import sys
+from itertools import pairwise
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "harness"))
 
 import evidence  # noqa: E402
+import gridspec  # noqa: E402
+from pulses import CHARGE_FROM_NS, CHARGE_TO_NS, LOCK_WIDTHS_PS, WIDTHS_PS, pulses  # noqa: E402
 
 C_LOOP = 1.0e-12
 T = 1.0e-9
-PULSE_S = 200e-12
-NEEDED = ["i_up", "i_dn", "i_leak", "i_both", "i_vdd_idle", "q_up", "q_dn", "vd_mid", "vd_lo", "vd_hi"]
+PHASE_BUDGET_S = 20e-12
+NEEDED = ["i_up", "i_dn", "i_leak", "i_both", "i_vdd_idle", "vd_mid", "vd_lo", "vd_hi"]
 CORNERS = ("ss", "tt", "ff")
 DELAY_CROSSINGS = {f"d{k}" for k in range(1, 9)}
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -97,82 +106,194 @@ def kdl_from_envelopes(run_dir):
             bad.append(f"{name}: {len(pts)} Vc point(s) with a d8 value, need 2 for a secant")
             continue
         secants = [(abs((d0 + d1) / 2 - T), abs(d1 - d0) / (v1 - v0))
-                   for (v0, d0), (v1, d1) in zip(pts, pts[1:])]
+                   for (v0, d0), (v1, d1) in pairwise(pts)]
         out[corner] = min(secants, key=lambda s: s[0])[1]
     return out, bad, notices
 
 
+def grade_pulses(v, name, lines, fails):
+    """Append the pulse tables and failures. Return whether UP failed K7."""
+    leak = v["i_leak"]
+    current = {"up": v["i_up"], "dn": -v["i_dn"]}
+    late_limit = 0.02 * min(abs(i) for i in current.values())
+    lines += [f"### {name}", "",
+              "| pins | width at VDD/2 (ps) | excess Q (fC) | I × width (fC) | late min / max (nA) | late excursion |",
+              "|---|---:|---:|---:|---:|---|"]
+    charge = {}
+    for leg, width, _ in pulses():
+        suffix = f"{leg}_{width}"
+        q = v[f"q_{suffix}"] - leak * (CHARGE_TO_NS - CHARGE_FROM_NS) * 1e-9
+        charge[leg, width] = -q if leg == "dn" else q
+        reference = "—" if leg == "both" else f"{current[leg] * width * 1e3:.3f}"
+        low, high = v[f"min_{suffix}"], v[f"max_{suffix}"]
+        late = max(abs(low - leak), abs(high - leak)) > late_limit
+        lines.append(f"| {leg.upper()} | {width} | {charge[leg, width]*1e15:.3f} | {reference} | "
+                     f"{low*1e9:.2f} / {high*1e9:.2f} | {'yes' if late else 'no'} |")
+        if late:
+            fails.append(f"{name}: {suffix} late excursion beyond idle ± {late_limit*1e9:.2f} nA")
+
+    lines += ["", ("| K7 leg | G (µA) | fixed B (fC) | gain error over span (fC) | "
+              "max residual (fC) | allowance (fC) | grade |"), "|---|---:|---:|---:|---:|---:|---|"]
+    gains = {}
+    up_failed = False
+    span = (WIDTHS_PS[-1] - WIDTHS_PS[0]) * 1e-12
+    for leg, i in current.items():
+        qs = [charge[leg, width] for width in WIDTHS_PS]
+        gain = (qs[-1] - qs[0]) / span
+        gains[leg] = gain
+        fixed = qs[0] - gain * WIDTHS_PS[0] * 1e-12
+        residual = max(abs(q - gain * w * 1e-12 - fixed) for q, w in zip(qs, WIDTHS_PS))
+        gain_error = abs(gain - i) * span
+        allowance = i * PHASE_BUDGET_S
+        monotone = all(a < b for a, b in pairwise(qs))
+        passed = 5e-6 <= gain <= 40e-6 and max(gain_error, residual) <= allowance and monotone
+        lines.append(f"| {leg.upper()} | {gain*1e6:.3f} | {fixed*1e15:.3f} | {gain_error*1e15:.3f} | "
+                     f"{residual*1e15:.3f} | {allowance*1e15:.3f} | {'PASS' if passed else 'FAIL'} |")
+        if not passed:
+            fails.append(f"{name}: K7 {leg.upper()} failed (G={gain*1e6:.3f} µA, "
+                         f"gain error={gain_error*1e15:.3f} fC, residual={residual*1e15:.3f} fC, "
+                         f"allowance={allowance*1e15:.3f} fC, increasing={monotone})")
+            if leg == "up":
+                up_failed = True
+
+    budget = min(gains.values()) * PHASE_BUDGET_S
+    lines += ["", "| K8 overlap (ps) | signed Q/cycle (fC) | allowance (fC) | grade |", "|---:|---:|---:|---|"]
+    for width in LOCK_WIDTHS_PS:
+        net = charge["both", width] + leak * T
+        passed = budget > 0 and abs(net) <= budget
+        lines.append(f"| {width} | {net*1e15:.3f} | {budget*1e15:.3f} | {'PASS' if passed else 'FAIL'} |")
+        if not passed:
+            fails.append(f"{name}: K8 {width} ps overlap, net={net*1e15:.3f} fC, allowance={budget*1e15:.3f} fC")
+    lines.append("")
+    return up_failed
+
+
 def main(argv):
-    out, delay_run, klt_rc = argv[1], argv[2], int(argv[3])
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("out")
+    parser.add_argument("delay_run")
+    parser.add_argument("klt_rc", type=int)
+    parser.add_argument("--pulse-sweep", action="store_true", help="require all decision 0025 measurements")
+    parser.add_argument("--up-open", action="store_true", help="verify the disconnected-UP negative control")
+    args = parser.parse_args(argv[1:])
+    out, delay_run, klt_rc = args.out, args.delay_run, args.klt_rc
     try:
         env = evidence.load(os.path.join(out, "cp.envelope.json"))
     except (OSError, ValueError):
         env = None
     lines = ["# cp-currents record", "",
-             "Charge pump (`design/cp.sch`) with `cp_bias`, VOUT held by an ideal source at 0.6 V, "
-             f"{evidence.corners_of(env)}, one `klt sim` request.",
+             ("Charge pump (`design/cp.sch`) with `cp_bias`, VOUT held by an ideal source at 0.6 V, "
+             f"{evidence.corners_of(env)}, one `klt sim` request."),
              "Simulated, never measured. Criteria K1-K6 are in `sim/cp-currents/summarize.py`.", ""]
     kdl, errs, notices = kdl_from_envelopes(delay_run)
     if env is None:
         errs.append(f"no envelope written (klt exit {klt_rc}); see cp.stderr")
     else:
         errs += evidence.basic_problems("cp", env, result_status=("fail",))
+        errs += evidence.check_measurement_names("cp", env)
         notices += evidence.diagnostic_notices("cp", env)
     corners = env.get("corners", []) if env else []
-    vals = []
-    for c in corners:
-        v = evidence.mvals(c)
-        vals.append((c, v))
-    if errs or not vals or any(any(v.get(n) is None for n in NEEDED) for _, v in vals):
+    vals = [(c, evidence.mvals(c)) for c in corners]
+    # The pre-0025 deck alone emits the unqualified q_up/q_dn pair. Keep its
+    # documented invocation usable without awarding historical data K7 or K8.
+    legacy = bool(vals) and not (args.pulse_sweep or args.up_open) and all(
+        "q_up" in v and "q_dn" in v and not any(n.startswith("q_up_") for n in v) for _, v in vals)
+    needed = NEEDED + (["q_up", "q_dn"] if legacy else [
+        f"{metric}_{leg}_{w}" for leg, w, _ in pulses() for metric in ("q", "min", "max")])
+    if env and "error" not in env and not legacy and evidence.backend_of(env.get("environment")) != "batch":
+        errs.append("pulse sweep requires a recorded batch backend")
+    if klt_rc:
+        errs.append(f"klt sim exited {klt_rc}; see cp.stderr")
+    corners_file = os.path.join(out, "corners.json")
+    if not os.path.exists(corners_file):
+        corners_file = os.path.join(HERE, "../corners.json")
+    expected = gridspec.load_reduced_set(corners_file)["units"]
+
+    def pvt(c):
+        return c.get("process"), c.get("temperature_c"), (c.get("supply_v") or {}).get("Vdd")
+
+    if len(corners) != len(expected) or {pvt(c) for c in corners} != {pvt(c) for c in expected}:
+        errs.append(f"expected one unit per reduced corner, got {[pvt(c) for c in corners]}")
+    for c, v in vals:
+        if c.get("status") == "error":
+            errs.append(f"{c.get('corner_id', '?')}: status=error")
+        missing = [n for n in needed if not isinstance(v.get(n), (int, float)) or not math.isfinite(v[n])]
+        if missing:
+            errs.append(f"{c.get('corner_id', '?')}: missing or nonfinite: {', '.join(missing)}")
+    if errs:
         if notices:
             lines += ["## Simulator notices", ""] + [f"- {n}" for n in notices] + [""]
         lines += ["RESULT: NOT-RUN or incomplete (K6)", "", "Errors (verbatim):", ""]
-        lines += ["    " + e for e in (errs or ["(a measurement has no value)"])]
-        open(os.path.join(out, "record.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+        lines += ["    " + e for e in errs]
+        Path(out, "record.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
         print("\n".join(lines))
         return 6
-    lines += [f"Delay-sanity run for K_dl: `{cite(delay_run)}` "
-              f"(1GHz_{{{','.join(CORNERS)}}}.envelope.json; copies in `delay-sanity/`).", "",
-              "| corner | I_up uA | I_dn uA | mismatch | leak nA | I(Vdd) idle uA | both-on net uA | "
-              "Q_up fC (I*200ps) | Q_dn fC (I*200ps) | VDUMP-VOUT mV (0.3/0.6/0.9 V) | dump slope | "
-              "K_dl ns/V | K_dl*I/C |", "|" + "---|" * 13]
+    lines += [(f"Delay-sanity run for K_dl: `{cite(delay_run)}` "
+              f"(1GHz_{{{','.join(CORNERS)}}}.envelope.json; copies in `delay-sanity/`)."), "",
+              ("| corner | I_up uA | I_dn uA | mismatch | leak nA | I(Vdd) idle uA | both-on net uA | "
+              "VDUMP-VOUT mV (0.3/0.6/0.9 V) | dump slope | "
+              "K_dl ns/V | K_dl*I/C |"), "|" + "---|" * 11]
     fails = []
+    pulse_lines = []
+    up_failed = []
+    dc_fails = []
     for c, v in vals:
         pr = c.get("process") or c.get("corner") or ""
         name = f"{pr}/{c.get('supply_v', {}).get('Vdd', '?')}V/{c.get('temperature_c', '?')}C"
         key = {"mos_tt": "tt", "mos_ss": "ss", "mos_ff": "ff"}.get(str(pr).split("/")[0], None)
         iu, idn = v["i_up"], -v["i_dn"]
         mean = (abs(iu) + abs(idn)) / 2
-        mis = abs(abs(iu) - abs(idn)) / mean
+        mis = abs(abs(iu) - abs(idn)) / mean if mean else float("inf")
         slope = (v["vd_hi"] - v["vd_lo"]) / 0.6
         k = kdl.get(key)
         ratio = k * max(abs(iu), abs(idn)) / C_LOOP if k is not None else float("nan")
         if not all(5e-6 <= abs(x) <= 40e-6 for x in (iu, idn)):
-            fails.append(f"{name}: K1 current {iu*1e6:.1f}/{idn*1e6:.1f} uA outside 5..40 uA")
+            dc_fails.append(f"{name}: K1 current {iu*1e6:.1f}/{idn*1e6:.1f} uA outside 5..40 uA")
         if mis > 0.25:
-            fails.append(f"{name}: K2 mismatch {mis:.2f} > 0.25")
+            dc_fails.append(f"{name}: K2 mismatch {mis:.2f} > 0.25")
         if abs(v["i_leak"]) > 0.02 * min(abs(iu), abs(idn)):
-            fails.append(f"{name}: K3 leakage {v['i_leak']*1e9:.1f} nA")
+            dc_fails.append(f"{name}: K3 leakage {v['i_leak']*1e9:.1f} nA")
         if not (ratio <= 0.1):
-            fails.append(f"{name}: K4 K_dl*I/C = {ratio:.3f} > 0.1")
+            dc_fails.append(f"{name}: K4 K_dl*I/C = {ratio:.3f} > 0.1")
         if not (0.8 <= slope <= 1.2):
-            fails.append(f"{name}: K5 dump slope {slope:.2f}")
+            dc_fails.append(f"{name}: K5 dump slope {slope:.2f}")
         off = [(v['vd_lo'] - 0.3) * 1e3, (v['vd_mid'] - 0.6) * 1e3, (v['vd_hi'] - 0.9) * 1e3]
         lines.append(f"| {name} | {iu*1e6:.2f} | {idn*1e6:.2f} | {mis:.2f} | {v['i_leak']*1e9:.2f} | "
-                     f"{-v['i_vdd_idle']*1e6:.1f} | {v['i_both']*1e6:.2f} | {v['q_up']*1e15:.2f} ({iu*PULSE_S*1e15:.2f}) | "
-                     f"{-v['q_dn']*1e15:.2f} ({idn*PULSE_S*1e15:.2f}) | {off[0]:.0f}/{off[1]:.0f}/{off[2]:.0f} | {slope:.2f} | "
+                     f"{-v['i_vdd_idle']*1e6:.1f} | {v['i_both']*1e6:.2f} | "
+                     f"{off[0]:.0f}/{off[1]:.0f}/{off[2]:.0f} | {slope:.2f} | "
                      f"{(k*1e9 if k is not None else float('nan')):.2f} | {ratio:.3f} |")
-    lines += ["", "Charge-per-pulse columns are NOT a usable result: the DN window contains an unexplained late current spike "
-              "(see the qw_dn_min measurement in the envelope), the UP charge is dominated by switching injection, and "
-              "neither was graded. K1-K5 do not depend on them.", ""]
-    lines += ["K_dl is a secant between the two 1 GHz Vc points of the delay-sanity envelopes whose mid "
-              "delay is nearest T; the ss line does not reach T at 1 GHz (decision 0010), so its K_dl is at the fastest-reachable end.", ""]
+        if legacy:
+            pulse_lines.append(f"- {name}: UP {v['q_up']*1e15:.2f} fC (I × 300 ps = {iu*300e-12*1e15:.2f} fC), "
+                               f"DN {-v['q_dn']*1e15:.2f} fC ({idn*300e-12*1e15:.2f} fC).")
+        else:
+            up_failed.append(grade_pulses(v, name, pulse_lines, fails))
+    lines += ["", "K1–K6: " + ("FAIL" if dc_fails else "PASS") + " (pinned delay line)."]
+    fails = dc_fails + fails
+    if legacy:
+        lines += ["", ("Historical 300 ps half-amplitude pulses (200 ps flat top). Charge is informational. "
+                  "The envelope has no settled late-current windows or pulse-width sweep."), ""]
+    else:
+        lines += ["", "## Pulse charge (decision 0025)", "",
+                  "Negative control (UP leg disconnected)." if args.up_open else "DUT with both legs connected.",
+                  ("Widths are at half supply. Excess Q subtracts 5 ns of idle current. Positive single-leg Q "
+                  "is in the intended direction. BOTH and the late extrema are signed into VOUT. "
+                  "Late min/max cover +4 to +17 ns from each rising-edge start. K8 includes one period of leakage."), ""]
+    lines += pulse_lines + [""]
+    lines += [("K_dl is a secant between the two 1 GHz Vc points of the delay-sanity envelopes whose mid "
+              "delay is nearest T; the ss line does not reach T at 1 GHz (decision 0010), so its K_dl is at the fastest-reachable end."), ""]
+    lines += evidence.environment_lines({"cp": env.get("environment") or {}}) + [""]
     if notices:
         lines += ["## Simulator notices", ""] + [f"- {n}" for n in notices] + [""]
     lines += ["RESULT: " + ("PASS" if not fails else "FAIL")] + [f"- {f}" for f in fails]
-    open(os.path.join(out, "record.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    rc = 6 if fails else 0
+    if args.up_open:
+        detected = all(up_failed)
+        lines += ["", "UP-open negative control: " + ("DETECTED" if detected else "MISSED") +
+                  " (requires K7 UP failure at every reduced corner)."]
+        rc = 0 if detected else 6
+    Path(out, "record.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
-    return 0 if not fails else 6
+    return rc
 
 
 if __name__ == "__main__":

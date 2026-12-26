@@ -1,0 +1,142 @@
+"""Exercise the pulse gate with known charges, independently of ngspice."""
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SIM = Path(__file__).resolve().parents[2]
+BENCH = SIM / "cp-currents"
+DELAY = SIM / "delay-sanity" / "results" / "20261105T080322Z"
+
+
+class ChargeGrade(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.out = Path(tmp.name)
+        self.env = json.loads((BENCH / "results/20261106T182524Z/cp.envelope.json").read_text())
+        for corner in self.env["corners"]:
+            cards = corner["measurements"]
+            cards[:] = [m for m in cards if not m["name"].startswith(("q_", "qw_"))]
+            currents = {m["name"]: m["value"] for m in cards}
+            leak = currents["i_leak"]
+            for leg in ("up", "dn", "both"):
+                for width in (88, 131, 200, 208, 300, 500):
+                    if leg == "both" and width > 208:
+                        continue
+                    # Exact affine response with a fixed signed switching contribution.
+                    q = 0 if leg == "both" else currents["i_" + leg] * width * 1e-12 + 0.3e-15
+                    for metric, value in (("q", q + leak * 5e-9), ("min", leak), ("max", leak)):
+                        cards.append({"name": f"{metric}_{leg}_{width}", "value": value})
+
+    def grade(self, *args):
+        (self.out / "cp.envelope.json").write_text(json.dumps(self.env))
+        p = subprocess.run([sys.executable, "-I", str(BENCH / "summarize.py"),
+                            str(self.out), str(DELAY), "0", *args], capture_output=True, text=True, check=False)
+        self.assertNotIn("Traceback", p.stderr)
+        return p.returncode, (self.out / "record.md").read_text()
+
+    def test_affine_charge_and_fixed_offset(self):
+        rc, report = self.grade()
+        self.assertEqual(rc, 0, report)
+        self.assertIn("| UP | 200 | 2.127 | 1.827 |", report)
+        self.assertIn("| UP | 9.134 | 0.300 |", report)
+        self.assertIn("| DN | 11.072 | -0.300 |", report)
+        self.assertIn("K8", report)
+        self.assertIn("RESULT: PASS", report)
+
+    def test_each_charge_fault_is_detected(self):
+        cards = self.env["corners"][0]["measurements"]
+        for name, change, diagnostic in (("q_up_200", 1e-15, "K7 UP"),
+                                         ("q_both_208", -1e-15, "K8"),
+                                         ("max_dn_131", 1e-6, "late excursion")):
+            with self.subTest(name=name):
+                card = next(m for m in cards if m["name"] == name)
+                prev = card["value"]
+                card["value"] += change
+                rc, report = self.grade()
+                self.assertEqual(rc, 6, report)
+                self.assertIn(diagnostic, report)
+                card["value"] = prev
+
+    def test_absent_late_window_is_incomplete(self):
+        cards = self.env["corners"][0]["measurements"]
+        cards.remove(next(m for m in cards if m["name"] == "min_both_200"))
+        rc, report = self.grade()
+        self.assertEqual(rc, 6, report)
+        self.assertIn("incomplete (K6)", report)
+        self.assertIn("min_both_200", report)
+
+    def test_missing_corner_is_incomplete(self):
+        self.env["corners"].pop()
+        rc, report = self.grade()
+        self.assertEqual(rc, 6, report)
+        self.assertIn("incomplete (K6)", report)
+
+    def test_archive_uses_300_ps_reference_and_cannot_satisfy_new_gate(self):
+        self.env = json.loads((BENCH / "results/20261106T182524Z/cp.envelope.json").read_text())
+        rc, report = self.grade()
+        self.assertEqual(rc, 0, report)
+        self.assertIn("UP 2.43 fC (I × 300 ps = 2.74 fC)", report)
+        rc, report = self.grade("--pulse-sweep")
+        self.assertEqual(rc, 6, report)
+        self.assertIn("incomplete (K6)", report)
+
+    def test_control_requires_complete_up_failure_at_all_corners(self):
+        rc, report = self.grade("--up-open")
+        self.assertEqual(rc, 6, report)
+        self.assertIn("control: MISSED", report)
+        for corner in self.env["corners"]:
+            cards = corner["measurements"]
+            leak = next(m["value"] for m in cards if m["name"] == "i_leak")
+            for m in cards:
+                if m["name"].startswith("q_up_"):
+                    m["value"] = leak * 5e-9
+        rc, report = self.grade("--up-open")
+        self.assertEqual(rc, 0, report)
+        self.assertIn("RESULT: FAIL", report)
+        self.assertIn("control: DETECTED", report)
+
+        self.env["corners"].pop()
+        rc, report = self.grade("--up-open")
+        self.assertEqual(rc, 6)
+        self.assertNotIn("DETECTED", report)
+
+
+class PulseDeck(unittest.TestCase):
+    def test_half_amplitude_widths_and_windows_on_the_generated_sources(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "decks").mkdir()
+            (out / "requests").mkdir()
+            deck = out / "decks/cp_bench.spice"
+            deck.write_text((BENCH / "decks/cp_body.spice").read_text())
+            req = out / "requests/cp.base.request.json"
+            shutil.copy(BENCH / "requests" / req.name, req)
+            subprocess.run([sys.executable, "-I", str(BENCH / "pulses.py"), str(out)], check=True)
+            waveforms = {}
+            for pin, points in re.findall(r"Vshort_(up|dn) [^\n]+\n((?:\+ [^\n]+\n)+)", deck.read_text()):
+                # The final point holds the source low after the last pulse.
+                events = {}
+                for a, b, c, d in re.findall(r"\+ (\d+)p 0 (\d+)p 1 (\d+)p 1 (\d+)p 0", points):
+                    start, high, fall, end = map(int, (a, b, c, d))
+                    self.assertEqual((high - start, end - fall), (80, 80))
+                    events[start] = ((fall + end) - (start + high)) / 2
+                waveforms[pin] = events
+            cards = {m["name"]: m["spice"] for m in json.loads(req.read_text())["measurements"]}
+            for leg in ("up", "dn", "both"):
+                widths = [88, 131, 200, 208] if leg == "both" else [88, 131, 200, 208, 300, 500]
+                for width in widths:
+                    suffix = f"{leg}_{width}"
+                    window = re.search(r"from=(\d+)n to=(\d+)n", cards[f"q_{suffix}"])
+                    begin, end = map(int, window.groups())
+                    start_ns = begin + 1
+                    self.assertEqual(end, start_ns + 4)
+                    for pin in ("up", "dn"):
+                        self.assertEqual(waveforms[pin].get(start_ns * 1000), width if leg in (pin, "both") else None)
+                    for op in ("min", "max"):
+                        self.assertIn(f"{op} i(Vo) from={end}n to={start_ns + 17}n", cards[f"{op}_{suffix}"])
