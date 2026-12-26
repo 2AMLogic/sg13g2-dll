@@ -44,11 +44,14 @@ import sys
 import klayout.db as kdb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+
+from matched import DBU, U  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(HERE))
 NETLIST = os.path.join(ROOT, "design", "netlist", "dll_top.spice")
 OUT = os.path.join(HERE, "dll_top.gds")
 
-DBU = 0.001
 CELL_GAP = 20.0        # um between neighbouring streams
 CHANNEL_GAP = 6.0      # um from the tallest stream to the first track
 TRACK_PITCH = 2.5      # um between channel tracks
@@ -66,10 +69,6 @@ M4_TEXT, M5_TEXT, TM1_TEXT = (50, 25), (67, 25), (126, 25)
 SUPPLY = ("VDD", "VSS")
 BAND_X = 2000.0        # um: half-width of the Metal2 search band at a label
 BAND_Y = 0.02          # um: half-height of that band
-
-
-def U(x):
-    return int(round(x / DBU))
 
 
 def parse_netlist(path):
