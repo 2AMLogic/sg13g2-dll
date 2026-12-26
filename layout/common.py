@@ -33,10 +33,8 @@ import subprocess
 
 import klayout.db as kdb
 
-from matched import check_mirror_pair, check_regular_array, mirror_transform  # noqa: E402
+from matched import DBU, U, check_mirror_pair, check_regular_array, mirror_transform  # noqa: E402
 # (matched.py is in this directory, which the generators put on sys.path)
-
-DBU = 0.001  # um per dbu -- klt gen output and our writes use 1 nm
 
 # --- curated sg13g2 deck layers --------------------------------------------
 ACTIV = (1, 0)
@@ -63,10 +61,6 @@ TAP_PSD_ENC = 0.03   # pSD.c1: enclosure of P+ substrate-tie Activ
 PSD_SPACE = 0.31     # pSD.b: minimum implant spacing / notch
 NWELL_ENC = 0.40   # NWell enclosure of pfet Activ (deck min 0.31)
 PAD_W = 0.42       # generator S/D and gate Metal1 pad width
-
-
-def U(x):
-    return int(round(x / DBU))
 
 
 def klt_env():
