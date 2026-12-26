@@ -23,13 +23,18 @@ dump-buffer tracking and completeness. K4 uses the 1 GHz envelopes of one
 the nominal 1 pF loop capacitor of decision 0008. Each run copies the
 envelopes into `delay-sanity/`.
 
-For K7 and K8, `pulses.py` generates the short-pulse sources and measurement
-cards from the same schedule. VOUT stays at 0.6 V during the sweep. The
-record gives charge versus half-amplitude width, steady-current references,
-gain and fixed switching charge for each leg, and net charge per cycle for
-simultaneous pulses. Late extrema cover 4 through 17 ns after each pulse
-starts. The limits and their relationship to the loop are in
-[decision 0025](../../spec/decisions/0025-charge-pump-pulse-charge.md).
+For K7, the record gives isolated-pulse charge versus half-supply width,
+the steady-current reference, the fitted gain and its extrapolated charge
+intercept. Late current extrema cover 4 through 17 ns after each isolated
+event starts.
+
+For K8, both pins switch at 1 GHz with VOUT clamped to 0.6 V. For each
+representative overlap (88, 131, 200 and 208 ps), the bench extends DN by
+20 ps, drives equal widths, then extends UP by 20 ps. The falling edges
+coincide. Each offset runs for 64 periods. The record reports the range of
+signed charge integrated over cycles 32 and 61–64. K8 checks settling, the
+equal-width charge allowance and whether the two offsets bracket zero in the
+correcting direction. [Decision 0025](../../spec/decisions/0025-charge-pump-pulse-charge.md)
 
 ## Earlier simulated runs
 

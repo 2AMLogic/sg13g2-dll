@@ -8,8 +8,9 @@
 *   120-140 ns UP and DN together -> net current (mismatch)
 *   160-477 ns pulse series from pulses.py (UP only, DN only, both) with VOUT at 0.6 V
 *   500-580 ns idle VDUMP tracking at 0.6/0.3/0.9 V (same dwell times as the original bench)
+*   Return VOUT to 0.6 V by 582 ns. Periodic two-pin charge tests begin at 620 ns.
 Vdd vdd 0 1.2
-Vo vout 0 PWL(0 0.6 500n 0.6 502n 0.3 540n 0.3 542n 0.9 580n 0.9)
+Vo vout 0 PWL(0 0.6 500n 0.6 502n 0.3 540n 0.3 542n 0.9 580n 0.9 582n 0.6)
 Bup up 0 V = v(vdd)*(pwl(time, 0,0, 40n,0, 40.1n,1, 60n,1, 60.1n,0, 120n,0, 120.1n,1, 140n,1, 140.1n,0, 580n,0) + v(short_up))
 Bdn dn 0 V = v(vdd)*(pwl(time, 0,0, 80n,0, 80.1n,1, 100n,1, 100.1n,0, 120n,0, 120.1n,1, 140n,1, 140.1n,0, 580n,0) + v(short_dn))
 XB ibp icp ibn icn vdd 0 cp_bias

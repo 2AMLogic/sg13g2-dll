@@ -33,6 +33,12 @@ class ChargeGrade(unittest.TestCase):
                     for metric, value in (("q", q + leak * 5e-9), ("min", leak), ("max", leak)):
                         cards.append({"name": f"{metric}_{leg}_{width}", "value": value})
 
+            for width in (88, 131, 200, 208):
+                for extension, offset in (("dn", -20), ("equal", 0), ("up", 20)):
+                    q = leak * 1e-9 + 10e-6 * offset * 1e-12
+                    for cycle in (32, 61, 62, 63, 64):
+                        cards.append({"name": f"qcycle_{width}_{extension}_{cycle}", "value": q})
+
     def grade(self, *args):
         (self.out / "cp.envelope.json").write_text(json.dumps(self.env))
         p = subprocess.run([sys.executable, "-I", str(BENCH / "summarize.py"),
@@ -52,7 +58,7 @@ class ChargeGrade(unittest.TestCase):
     def test_each_charge_fault_is_detected(self):
         cards = self.env["corners"][0]["measurements"]
         for name, change, diagnostic in (("q_up_200", 1e-15, "K7 UP"),
-                                         ("q_both_208", -1e-15, "K8"),
+                                         ("qcycle_208_equal_64", -1e-15, "K8"),
                                          ("max_dn_131", 1e-6, "late excursion")):
             with self.subTest(name=name):
                 card = next(m for m in cards if m["name"] == name)
@@ -62,6 +68,61 @@ class ChargeGrade(unittest.TestCase):
                 self.assertEqual(rc, 6, report)
                 self.assertIn(diagnostic, report)
                 card["value"] = prev
+
+    def test_shared_dump_can_suppress_the_correction_from_either_leg(self):
+        cards = {m["name"]: m for m in self.env["corners"][0]["measurements"]}
+        leak = cards["i_leak"]["value"]
+        # Isolated-leg gains pass and equal-width imbalance is below the old limit.
+        # With both legs switching, advancing either pin delivers the same +0.1 fC.
+        cards["q_both_200"]["value"] = 0.1e-15 + leak * 5e-9
+        for key, card in cards.items():
+            if key.startswith("qcycle_200_"):
+                card["value"] = 0.1e-15
+        rc, report = self.grade()
+        self.assertEqual(rc, 6, report)
+        self.assertIn("K8 200 ps: endpoints do not bracket zero", report)
+        self.assertNotIn("K7 UP failed", report)
+
+    def test_endpoint_at_zero_requires_a_response_in_the_correcting_direction(self):
+        cards = {m["name"]: m for m in self.env["corners"][0]["measurements"]}
+        for dn, up, expected_rc in ((0, 0.1e-15, 0), (-0.1e-15, 0, 0), (0, 0, 6), (0.1e-15, -0.1e-15, 6)):
+            with self.subTest(dn=dn, up=up):
+                for cycle in (32, 61, 62, 63, 64):
+                    cards[f"qcycle_200_dn_{cycle}"]["value"] = dn
+                    cards[f"qcycle_200_up_{cycle}"]["value"] = up
+                rc, report = self.grade()
+                self.assertEqual(rc, expected_rc, report)
+
+    def test_periodic_charge_includes_tail_below_late_current_threshold(self):
+        cards = {m["name"]: m for m in self.env["corners"][0]["measurements"]}
+        # A 100 nA tail from +5 to +15 ns is outside the single-event integral
+        # and below the late-excursion threshold. Repetition adds 1 fC per cycle.
+        tail_current = 100e-9
+        cards["max_both_200"]["value"] += tail_current
+        for key, card in cards.items():
+            if key.startswith("qcycle_200_"):
+                card["value"] += tail_current * 10e-9
+        rc, report = self.grade()
+        self.assertEqual(rc, 6, report)
+        self.assertIn("K8 200 ps: equal-width charge exceeds", report)
+        self.assertNotIn("late excursion beyond idle", report)
+
+    def test_periodic_charge_must_settle(self):
+        cards = {m["name"]: m for m in self.env["corners"][0]["measurements"]}
+        # All endpoint signs are correct, but charge drifts by 0.01 fC.
+        cards["qcycle_88_up_32"]["value"] += 0.01e-15
+        rc, report = self.grade()
+        self.assertEqual(rc, 6, report)
+        self.assertIn("K8 88 ps: unsettled", report)
+
+    def test_single_events_alone_cannot_satisfy_the_pulse_gate(self):
+        for corner in self.env["corners"]:
+            cards = corner["measurements"]
+            cards[:] = [m for m in cards if not m["name"].startswith("qcycle_")]
+        rc, report = self.grade("--pulse-sweep")
+        self.assertEqual(rc, 6, report)
+        self.assertIn("incomplete (K6)", report)
+        self.assertIn("qcycle_200_up_64", report)
 
     def test_absent_late_window_is_incomplete(self):
         cards = self.env["corners"][0]["measurements"]
@@ -108,35 +169,69 @@ class ChargeGrade(unittest.TestCase):
 
 
 class PulseDeck(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        out = Path(tmp.name)
+        (out / "decks").mkdir()
+        (out / "requests").mkdir()
+        deck = out / "decks/cp_bench.spice"
+        deck.write_text((BENCH / "decks/cp_body.spice").read_text())
+        req = out / "requests/cp.base.request.json"
+        shutil.copy(BENCH / "requests" / req.name, req)
+        subprocess.run([sys.executable, "-I", str(BENCH / "pulses.py"), str(out)], check=True)
+        self.waveforms = {}
+        for pin, points in re.findall(r"Vshort_(up|dn) [^\n]+\n((?:\+ [^\n]+\n)+)", deck.read_text()):
+            # The final point holds the source low after the last pulse.
+            events = {}
+            for a, b, c, d in re.findall(r"\+ (\d+)p 0 (\d+)p 1 (\d+)p 1 (\d+)p 0", points):
+                start, high, fall, end = map(int, (a, b, c, d))
+                self.assertEqual((high - start, end - fall), (80, 80))
+                events[start] = ((fall + end) - (start + high)) / 2
+            self.waveforms[pin] = events
+        self.request = json.loads(req.read_text())
+        self.cards = {m["name"]: m["spice"] for m in self.request["measurements"]}
+
     def test_half_amplitude_widths_and_windows_on_the_generated_sources(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)
-            (out / "decks").mkdir()
-            (out / "requests").mkdir()
-            deck = out / "decks/cp_bench.spice"
-            deck.write_text((BENCH / "decks/cp_body.spice").read_text())
-            req = out / "requests/cp.base.request.json"
-            shutil.copy(BENCH / "requests" / req.name, req)
-            subprocess.run([sys.executable, "-I", str(BENCH / "pulses.py"), str(out)], check=True)
-            waveforms = {}
-            for pin, points in re.findall(r"Vshort_(up|dn) [^\n]+\n((?:\+ [^\n]+\n)+)", deck.read_text()):
-                # The final point holds the source low after the last pulse.
-                events = {}
-                for a, b, c, d in re.findall(r"\+ (\d+)p 0 (\d+)p 1 (\d+)p 1 (\d+)p 0", points):
-                    start, high, fall, end = map(int, (a, b, c, d))
-                    self.assertEqual((high - start, end - fall), (80, 80))
-                    events[start] = ((fall + end) - (start + high)) / 2
-                waveforms[pin] = events
-            cards = {m["name"]: m["spice"] for m in json.loads(req.read_text())["measurements"]}
-            for leg in ("up", "dn", "both"):
-                widths = [88, 131, 200, 208] if leg == "both" else [88, 131, 200, 208, 300, 500]
-                for width in widths:
-                    suffix = f"{leg}_{width}"
-                    window = re.search(r"from=(\d+)n to=(\d+)n", cards[f"q_{suffix}"])
+        for leg in ("up", "dn", "both"):
+            widths = [88, 131, 200, 208] if leg == "both" else [88, 131, 200, 208, 300, 500]
+            for width in widths:
+                suffix = f"{leg}_{width}"
+                window = re.search(r"from=(\d+)n to=(\d+)n", self.cards[f"q_{suffix}"])
+                begin, end = map(int, window.groups())
+                start_ns = begin + 1
+                self.assertEqual(end, start_ns + 4)
+                for pin in ("up", "dn"):
+                    self.assertEqual(self.waveforms[pin].get(start_ns * 1000), width if leg in (pin, "both") else None)
+                for op in ("min", "max"):
+                    self.assertIn(f"{op} i(Vo) from={end}n to={start_ns + 17}n", self.cards[f"{op}_{suffix}"])
+
+    def test_periodic_windows_and_offsets_on_the_generated_sources(self):
+        # Read the actual measurement cards and PWL half-amplitude widths.
+        # Every sampled integral must cover exactly one of 64 driven periods.
+        for width in (88, 131, 200, 208):
+            for extension, offset in (("dn", -20), ("equal", 0), ("up", 20)):
+                prefix = f"qcycle_{width}_{extension}_"
+                windows = {}
+                for cycle in (32, 61, 62, 63, 64):
+                    card = self.cards[prefix + str(cycle)]
+                    window = re.fullmatch(r"\.meas tran \w+ integ i\(Vo\) from=(\d+)n to=(\d+)n", card)
+                    self.assertIsNotNone(window, card)
                     begin, end = map(int, window.groups())
-                    start_ns = begin + 1
-                    self.assertEqual(end, start_ns + 4)
-                    for pin in ("up", "dn"):
-                        self.assertEqual(waveforms[pin].get(start_ns * 1000), width if leg in (pin, "both") else None)
-                    for op in ("min", "max"):
-                        self.assertIn(f"{op} i(Vo) from={end}n to={start_ns + 17}n", cards[f"{op}_{suffix}"])
+                    self.assertEqual(end - begin, 1)
+                    windows[cycle] = begin
+                train_start = windows[32] - 31
+                self.assertTrue(all(begin == train_start + cycle - 1 for cycle, begin in windows.items()))
+                for cycle in range(64):
+                    begin_ps = (train_start + cycle) * 1000
+                    rises = {}
+                    for pin, advance in (("up", max(offset, 0)), ("dn", max(-offset, 0))):
+                        events = [(t, w) for t, w in self.waveforms[pin].items() if begin_ps <= t < begin_ps + 1000]
+                        self.assertEqual(len(events), 1)
+                        t, w = events[0]
+                        self.assertEqual(w, width + advance)
+                        self.assertLess(t + w + 80, begin_ps + 1000)
+                        rises[pin] = t
+                    self.assertEqual(rises["dn"] - rises["up"], offset)
+                stop_ns = int(self.request["analysis"]["args"].split()[1].removesuffix("n"))
+                self.assertLessEqual(train_start + 64, stop_ns)

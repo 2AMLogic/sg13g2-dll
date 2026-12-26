@@ -1,6 +1,6 @@
 {
   "_comment": [
-    "Reduced corners come from gridspec.py. pulses.py adds the decision 0025 charge integrals and late current extrema to the staged request. summarize.py grades the envelope.",
+    "Reduced corners come from gridspec.py. pulses.py extends the transient through the final 1 GHz train and adds the decision 0025 charge integrals and late current extrema to the staged request. summarize.py grades the envelope.",
     "Simulated, never measured. @OSDI_DIR@ is substituted by run.sh."
   ],
   "engine": "ngspice",
@@ -12,7 +12,7 @@
   },
   "analysis": {
     "kind": "tran",
-    "args": "5p 580n 0 5p"
+    "args": "5p @TRAIN_END@ 0 5p"
   },
   "measurements": [
     {
