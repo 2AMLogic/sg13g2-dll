@@ -8,6 +8,12 @@ LOCK_WIDTHS_PS = WIDTHS_PS[:4]
 EDGE_PS = 80
 CHARGE_FROM_NS, CHARGE_TO_NS = -1, 4
 LATE_TO_NS = 17
+ISOLATED_MEASUREMENTS = (
+    ("q", "integ", CHARGE_FROM_NS, CHARGE_TO_NS, "C"),
+    ("qtail", "integ", CHARGE_TO_NS, LATE_TO_NS, "C"),
+    ("min", "min", CHARGE_TO_NS, LATE_TO_NS, "A"),
+    ("max", "max", CHARGE_TO_NS, LATE_TO_NS, "A"),
+)
 PHASE_BUDGET_PS = 20
 OFFSETS_PS = {"dn": -PHASE_BUDGET_PS, "equal": 0, "up": PHASE_BUDGET_PS}
 TRAIN_START_NS = 620
@@ -71,11 +77,7 @@ def prepare(out, up_open=False):
         for pin, waveform in waveforms.items():
             if leg in (pin, "both"):
                 waveform.append(points)
-        for metric, op, begin, end, unit in (
-            ("q", "integ", CHARGE_FROM_NS, CHARGE_TO_NS, "C"),
-            ("min", "min", CHARGE_TO_NS, LATE_TO_NS, "A"),
-            ("max", "max", CHARGE_TO_NS, LATE_TO_NS, "A"),
-        ):
+        for metric, op, begin, end, unit in ISOLATED_MEASUREMENTS:
             name = f"{metric}_{leg}_{width}"
             card = f".meas tran {name} {op} i(Vo) from={start + begin}n to={start + end}n"
             spec["measurements"].append({"name": name, "spice": card, "unit": unit})

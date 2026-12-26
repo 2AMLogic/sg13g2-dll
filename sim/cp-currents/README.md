@@ -13,9 +13,10 @@ sim/cp-currents/run.sh --up-open
 The DUT run exits 0 on a pass or 6 on a failed criterion. The control removes
 `XLEGP` from the staged deck. It exits 0 only if a complete run reports a
 K7 UP failure at every corner. Both commands keep the actual circuit verdict
-in `record.md`. A missing prerequisite exits 3. For a submit-free check,
-append `--dry-run`. Set `CPI_RESULTS_DIR` to a fresh path to stage either
-request outside the append-only results tree.
+in `record.md`. A missing prerequisite exits 3. Append `--dry-run` to
+validate the request without submitting it. The runner prints the temporary
+directory containing the staged dry run. Set `CPI_RESULTS_DIR` to a fresh
+path to choose the output location for either a dry run or a live run.
 
 K1–K6 cover source and sink currents, mismatch, idle leakage, bounded step,
 dump-buffer tracking and completeness. K4 uses the 1 GHz envelopes of one
@@ -25,8 +26,12 @@ envelopes into `delay-sanity/`.
 
 For K7, the record gives isolated-pulse charge versus half-supply width,
 the steady-current reference, the fitted gain and its extrapolated charge
-intercept. Late current extrema cover 4 through 17 ns after each isolated
-event starts.
+intercept. The bench integrates the tail from +4 to +17 ns after each
+isolated event starts and subtracts the idle charge for those 13 ns.
+The tail magnitude must fit within 20 ps of steady leg current (the
+weaker leg for simultaneous pulses). The record gives the current extrema
+over the same window. K7 fits UP and DN charge through +4 ns and again
+through +17 ns. Both fits must pass.
 
 For K8, both pins switch at 1 GHz with VOUT clamped to 0.6 V. For each
 representative overlap (88, 131, 200 and 208 ps), the bench extends DN by

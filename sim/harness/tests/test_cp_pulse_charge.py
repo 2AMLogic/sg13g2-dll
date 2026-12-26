@@ -30,7 +30,8 @@ class ChargeGrade(unittest.TestCase):
                         continue
                     # Exact affine response with a fixed signed switching contribution.
                     q = 0 if leg == "both" else currents["i_" + leg] * width * 1e-12 + 0.3e-15
-                    for metric, value in (("q", q + leak * 5e-9), ("min", leak), ("max", leak)):
+                    for metric, value in (("q", q + leak * 5e-9), ("qtail", leak * 13e-9),
+                                          ("min", leak), ("max", leak)):
                         cards.append({"name": f"{metric}_{leg}_{width}", "value": value})
 
             for width in (88, 131, 200, 208):
@@ -50,8 +51,9 @@ class ChargeGrade(unittest.TestCase):
         rc, report = self.grade()
         self.assertEqual(rc, 0, report)
         self.assertIn("| UP | 200 | 2.127 | 1.827 |", report)
-        self.assertIn("| UP | 9.134 | 0.300 |", report)
-        self.assertIn("| DN | 11.072 | -0.300 |", report)
+        for end in ("+4", "+17"):
+            self.assertIn(f"| UP | {end} | 9.134 | 0.300 |", report)
+            self.assertIn(f"| DN | {end} | 11.072 | -0.300 |", report)
         self.assertIn("K8", report)
         self.assertIn("RESULT: PASS", report)
 
@@ -83,6 +85,67 @@ class ChargeGrade(unittest.TestCase):
         self.assertIn("K8 200 ps: endpoints do not bracket zero", report)
         self.assertNotIn("K7 UP failed", report)
 
+    def test_subthreshold_late_current_can_exceed_the_charge_allowance(self):
+        corner = next(c for c in self.env["corners"] if c["process"] == "mos_ss")
+        cards = {m["name"]: m for m in corner["measurements"]}
+        # A 100 nA excess from +5 to +15 ns adds 1 fC. Its peak passes at ss.
+        # A width-independent tail shifts only B and evades a fit-only check.
+        for key, card in cards.items():
+            if key.startswith("qtail_"):
+                _, leg, width = key.split("_")
+                sign = -1 if leg == "both" else 1
+                card["value"] += sign * 100e-9 * 10e-9
+                extremum = "min" if sign < 0 else "max"
+                cards[f"{extremum}_{leg}_{width}"]["value"] += sign * 100e-9
+        rc, report = self.grade()
+        self.assertEqual(rc, 6)
+        for leg, charge in (("up", 1), ("dn", -1), ("both", -1)):
+            self.assertIn(f"{leg}_200 tail charge {charge} fC outside", report)
+        self.assertNotIn("late excursion beyond idle", report)
+        self.assertNotIn("K7 UP failed", report)
+        self.assertNotIn("K7 DN failed", report)
+
+    def test_single_leg_and_simultaneous_tail_allowances(self):
+        corner = next(c for c in self.env["corners"] if c["process"] == "mos_tt")
+        cards = {m["name"]: m for m in corner["measurements"]}
+        # A uniform 0.200 fC tail fits the DN budget (0.221 fC) and shifts B.
+        for width in (88, 131, 200, 208, 300, 500):
+            cards[f"qtail_dn_{width}"]["value"] -= 0.2e-15
+            cards[f"min_dn_{width}"]["value"] -= 20e-9
+        rc, report = self.grade()
+        self.assertEqual(rc, 0, report)
+        self.assertIn("| DN | +17 | 11.072 | -0.100 |", report)
+
+        # The same charge exceeds the weaker-leg budget (0.183 fC) for BOTH.
+        cards["qtail_both_200"]["value"] -= 0.2e-15
+        cards["min_both_200"]["value"] -= 20e-9
+        rc, report = self.grade()
+        self.assertEqual(rc, 6)
+        self.assertIn("both_200 tail charge -0.2 fC outside", report)
+
+    def test_subbudget_tails_can_reverse_the_extended_fit(self):
+        corner = next(c for c in self.env["corners"] if c["process"] == "mos_tt")
+        cards = {m["name"]: m for m in corner["measurements"]}
+        # The two DN tails are individually under its 0.221 fC allowance.
+        # Together they change the endpoint charge difference by 0.24 fC.
+        cards["qtail_dn_88"]["value"] += 0.12e-15
+        cards["max_dn_88"]["value"] += 12e-9
+        cards["qtail_dn_500"]["value"] -= 0.12e-15
+        cards["min_dn_500"]["value"] -= 12e-9
+        rc, report = self.grade()
+        self.assertEqual(rc, 6)
+        self.assertIn("K7 DN failed through +17 ns", report)
+        self.assertNotIn("K7 DN failed through +4 ns", report)
+        self.assertIn("| DN | +17 | 11.654 |", report)
+
+        # The converse also fails: a tail cannot repair an out-of-budget short fit.
+        cards["q_dn_88"]["value"] -= 0.12e-15
+        cards["q_dn_500"]["value"] += 0.12e-15
+        rc, report = self.grade()
+        self.assertEqual(rc, 6)
+        self.assertIn("K7 DN failed through +4 ns", report)
+        self.assertNotIn("K7 DN failed through +17 ns", report)
+
     def test_endpoint_at_zero_requires_a_response_in_the_correcting_direction(self):
         cards = {m["name"]: m for m in self.env["corners"][0]["measurements"]}
         for dn, up, expected_rc in ((0, 0.1e-15, 0), (-0.1e-15, 0, 0), (0, 0, 6), (0.1e-15, -0.1e-15, 6)):
@@ -99,6 +162,7 @@ class ChargeGrade(unittest.TestCase):
         # and below the late-excursion threshold. Repetition adds 1 fC per cycle.
         tail_current = 100e-9
         cards["max_both_200"]["value"] += tail_current
+        cards["qtail_both_200"]["value"] += tail_current * 10e-9
         for key, card in cards.items():
             if key.startswith("qcycle_200_"):
                 card["value"] += tail_current * 10e-9
@@ -131,6 +195,17 @@ class ChargeGrade(unittest.TestCase):
         self.assertEqual(rc, 6, report)
         self.assertIn("incomplete (K6)", report)
         self.assertIn("min_both_200", report)
+
+    def test_missing_tail_integral_cannot_establish_a_dut_or_control_result(self):
+        cards = self.env["corners"][0]["measurements"]
+        cards.remove(next(m for m in cards if m["name"] == "qtail_up_200"))
+        for mode in ("--pulse-sweep", "--up-open"):
+            with self.subTest(mode=mode):
+                rc, report = self.grade(mode)
+                self.assertEqual(rc, 6)
+                self.assertIn("incomplete (K6)", report)
+                self.assertIn("qtail_up_200", report)
+                self.assertNotIn("DETECTED", report)
 
     def test_missing_corner_is_incomplete(self):
         self.env["corners"].pop()
@@ -205,6 +280,8 @@ class PulseDeck(unittest.TestCase):
                     self.assertEqual(self.waveforms[pin].get(start_ns * 1000), width if leg in (pin, "both") else None)
                 for op in ("min", "max"):
                     self.assertIn(f"{op} i(Vo) from={end}n to={start_ns + 17}n", self.cards[f"{op}_{suffix}"])
+                self.assertEqual(self.cards[f"qtail_{suffix}"],
+                                 f".meas tran qtail_{suffix} integ i(Vo) from={end}n to={start_ns + 17}n")
 
     def test_periodic_windows_and_offsets_on_the_generated_sources(self):
         # Read the actual measurement cards and PWL half-amplitude widths.

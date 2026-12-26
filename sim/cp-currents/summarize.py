@@ -16,7 +16,7 @@ Criteria, fixed before any result existed (change them only through a decision r
                 (26 um x 26 um MIM, nominal density, NOT extracted).
   K5 dump       VDUMP follows VOUT: (vd_hi - vd_lo) / 0.6 V in 0.8..1.2 (offset reported)
   K6 present    every measurement has a value at every corner
-Decision 0025 adds K7 pulse gain/linearity, K8 periodic charge balance and a late-current check.
+Decision 0025 adds K7 pulse gain/linearity, K8 periodic charge balance, and late charge and current limits.
 A historical envelope with only q_up/q_dn is graded against K1-K6.
 Exit 0 for a passing DUT or a detected UP-open control, 6 otherwise (NOT-RUN included).
 Simulated, never measured.
@@ -36,6 +36,8 @@ import gridspec
 from pulses import (
     CHARGE_FROM_NS,
     CHARGE_TO_NS,
+    ISOLATED_MEASUREMENTS,
+    LATE_TO_NS,
     LOCK_WIDTHS_PS,
     OFFSETS_PS,
     PHASE_BUDGET_PS,
@@ -153,29 +155,8 @@ def grade_periodic(v, name, lines, fails, allowance):
         lines.append("| " + " | ".join(cells) + " |")
 
 
-def grade_pulses(v, name, lines, fails):
-    """Append the pulse tables and failures. Return whether UP failed K7."""
-    leak = v["i_leak"]
-    current = {"up": v["i_up"], "dn": -v["i_dn"]}
-    late_limit = 0.02 * min(abs(i) for i in current.values())
-    lines += [f"### {name}", "",
-              "| pins | width at VDD/2 (ps) | excess Q (fC) | I × width (fC) | late min / max (nA) | late excursion |",
-              "|---|---:|---:|---:|---:|---|"]
-    charge = {}
-    for leg, width, _ in pulses():
-        suffix = f"{leg}_{width}"
-        q = v[f"q_{suffix}"] - leak * (CHARGE_TO_NS - CHARGE_FROM_NS) * 1e-9
-        charge[leg, width] = -q if leg == "dn" else q
-        reference = "—" if leg == "both" else f"{current[leg] * width * 1e3:.3f}"
-        low, high = v[f"min_{suffix}"], v[f"max_{suffix}"]
-        late = max(abs(low - leak), abs(high - leak)) > late_limit
-        lines.append(f"| {leg.upper()} | {width} | {charge[leg, width]*1e15:.3f} | {reference} | "
-                     f"{low*1e9:.2f} / {high*1e9:.2f} | {'yes' if late else 'no'} |")
-        if late:
-            fails.append(f"{name}: {suffix} late excursion beyond idle ± {late_limit*1e9:.2f} nA")
-
-    lines += ["", ("| K7 leg | G (µA) | extrapolated B (fC) | gain error over span (fC) | "
-              "max residual (fC) | allowance (fC) | grade |"), "|---|---:|---:|---:|---:|---:|---|"]
+def grade_k7(charge, current, end_ns, name, lines, fails):
+    """Fit each leg through this window's end using the same K7 criteria."""
     gains = {}
     up_failed = False
     span = (WIDTHS_PS[-1] - WIDTHS_PS[0]) * 1e-12
@@ -189,18 +170,56 @@ def grade_pulses(v, name, lines, fails):
         allowance = i * PHASE_BUDGET_S
         monotone = all(a < b for a, b in pairwise(qs))
         passed = 5e-6 <= gain <= 40e-6 and max(gain_error, residual) <= allowance and monotone
-        lines.append(f"| {leg.upper()} | {gain*1e6:.3f} | {intercept*1e15:.3f} | {gain_error*1e15:.3f} | "
+        lines.append(f"| {leg.upper()} | +{end_ns} | {gain*1e6:.3f} | {intercept*1e15:.3f} | {gain_error*1e15:.3f} | "
                      f"{residual*1e15:.3f} | {allowance*1e15:.3f} | {'PASS' if passed else 'FAIL'} |")
         if not passed:
-            fails.append(f"{name}: K7 {leg.upper()} failed (G={gain*1e6:.3f} µA, "
+            fails.append(f"{name}: K7 {leg.upper()} failed through +{end_ns} ns (G={gain*1e6:.3f} µA, "
                          f"gain error={gain_error*1e15:.3f} fC, residual={residual*1e15:.3f} fC, "
                          f"allowance={allowance*1e15:.3f} fC, increasing={monotone})")
             if leg == "up":
                 up_failed = True
 
+    return gains, up_failed
+
+
+def grade_pulses(v, name, lines, fails):
+    """Append the pulse tables and failures. Return whether UP failed a K7 fit."""
+    leak = v["i_leak"]
+    current = {"up": v["i_up"], "dn": -v["i_dn"]}
+    weaker = min(abs(i) for i in current.values())
+    late_limit = 0.02 * weaker
+    lines += [f"### {name}", "",
+              ("| pins | width at VDD/2 (ps) | Q to +4 ns (fC) | I × width (fC) | Q_tail (fC) | "
+               "tail allowance (fC) | Q to +17 ns (fC) | late min / max (nA) | late current excursion |"),
+              "|---|---:|---:|---:|---:|---:|---:|---:|---|"]
+    short_charge = {}
+    extended_charge = {}
+    for leg, width, _ in pulses():
+        suffix = f"{leg}_{width}"
+        sign = -1 if leg == "dn" else 1
+        q = sign * (v[f"q_{suffix}"] - leak * (CHARGE_TO_NS - CHARGE_FROM_NS) * 1e-9)
+        tail = sign * (v[f"qtail_{suffix}"] - leak * (LATE_TO_NS - CHARGE_TO_NS) * 1e-9)
+        short_charge[leg, width] = q
+        extended_charge[leg, width] = q + tail
+        tail_allowance = abs(current.get(leg, weaker)) * PHASE_BUDGET_S
+        reference = "—" if leg == "both" else f"{current[leg] * width * 1e3:.3f}"
+        low, high = v[f"min_{suffix}"], v[f"max_{suffix}"]
+        late = max(abs(low - leak), abs(high - leak)) > late_limit
+        lines.append(f"| {leg.upper()} | {width} | {q*1e15:.3f} | {reference} | "
+                     f"{tail*1e15:.3f} | {tail_allowance*1e15:.3f} | {(q+tail)*1e15:.3f} | "
+                     f"{low*1e9:.2f} / {high*1e9:.2f} | {'yes' if late else 'no'} |")
+        if abs(tail) > tail_allowance:
+            fails.append(f"{name}: {suffix} tail charge {tail*1e15:.4g} fC outside ±{tail_allowance*1e15:.4g} fC")
+        if late:
+            fails.append(f"{name}: {suffix} late excursion beyond idle ± {late_limit*1e9:.2f} nA")
+
+    lines += ["", ("| K7 leg | window end (ns) | G (µA) | extrapolated B (fC) | gain error over span (fC) | "
+              "max residual (fC) | allowance (fC) | grade |"), "|---|---:|---:|---:|---:|---:|---:|---|"]
+    gains, short_up_failed = grade_k7(short_charge, current, CHARGE_TO_NS, name, lines, fails)
+    _, extended_up_failed = grade_k7(extended_charge, current, LATE_TO_NS, name, lines, fails)
     grade_periodic(v, name, lines, fails, min(gains.values()) * PHASE_BUDGET_S)
     lines.append("")
-    return up_failed
+    return short_up_failed or extended_up_failed
 
 
 def main(argv):
@@ -236,7 +255,7 @@ def main(argv):
     if legacy:
         needed = NEEDED + ["q_up", "q_dn"]
     else:
-        needed = NEEDED + [f"{metric}_{leg}_{w}" for leg, w, _ in pulses() for metric in ("q", "min", "max")]
+        needed = NEEDED + [f"{metric}_{leg}_{w}" for leg, w, _ in pulses() for metric, *_ in ISOLATED_MEASUREMENTS]
         needed += [f"qcycle_{w}_{extension}_{cycle}" for w in LOCK_WIDTHS_PS
                    for extension in OFFSETS_PS for cycle in SAMPLED_CYCLES]
     if env and "error" not in env and not legacy and evidence.backend_of(env.get("environment")) != "batch":
@@ -314,9 +333,10 @@ def main(argv):
     else:
         lines += ["", "## Pulse charge (decision 0025)", "",
                   "Negative control (UP leg disconnected)." if args.up_open else "DUT with both legs connected.",
-                  ("Widths are at half supply. Excess Q subtracts 5 ns of idle current. Positive single-leg Q "
-                  "is in the intended direction. BOTH and the late extrema are signed into VOUT. "
-                  "Late min/max cover +4 to +17 ns from each isolated event. K8 integrates complete 1 GHz periods."), ""]
+                  ("Widths are at half supply. Q through +4 ns subtracts 5 ns of idle current. Q_tail "
+                  "subtracts 13 ns of idle current over +4 to +17 ns. Single-leg charges are positive in "
+                  "the intended direction. BOTH and the late extrema are signed into VOUT. K7 grades both "
+                  "window ends. K8 integrates complete 1 GHz periods."), ""]
     lines += pulse_lines + [""]
     lines += [("K_dl is a secant between the two 1 GHz Vc points of the delay-sanity envelopes whose mid "
               "delay is nearest T; the ss line does not reach T at 1 GHz (decision 0010), so its K_dl is at the fastest-reachable end."), ""]

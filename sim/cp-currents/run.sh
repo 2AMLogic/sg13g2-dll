@@ -6,7 +6,8 @@
 #
 #   sim/cp-currents/run.sh [--up-open] [--dry-run]
 #
-# Env: CPI_BACKEND, CPI_CAPACITY_WAIT_S (default 900), CPI_RESULTS_DIR, CPI_DELAY_RUN
+# Env: CPI_CAPACITY_WAIT_S (default 900), CPI_RESULTS_DIR, CPI_DELAY_RUN.
+# CPI_BACKEND must be batch if set.
 # Exit: 0 DUT pass or UP-open control detected, 3 missing prerequisite, 6 failed or incomplete.
 set -euo pipefail
 
@@ -49,8 +50,14 @@ done
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 [[ ${#control[@]} == 0 ]] || STAMP+=-up-open
-[[ ${#dry_run[@]} == 0 ]] || STAMP+=-dry-run
-OUT="${CPI_RESULTS_DIR:-${HERE}/results/${STAMP}}"
+if [[ -n "${CPI_RESULTS_DIR:-}" ]]; then
+  OUT="${CPI_RESULTS_DIR}"
+elif [[ ${#dry_run[@]} != 0 ]]; then
+  scratch="$(mktemp -d "${TMPDIR:-/tmp}/cp-currents.XXXXXXXX")"
+  OUT="${scratch}/${STAMP}-dry-run"
+else
+  OUT="${HERE}/results/${STAMP}"
+fi
 sim_stage_inputs "${HERE}" "${OUT}" requests
 { cat "${DESIGN_DIR}/netlist/cp_bias.spice"; cat "${DESIGN_DIR}/netlist/cp.spice"; cat "${HERE}/decks/cp_body.spice"; } > "${OUT}/decks/cp_bench.spice"
 python3 -I "${HERE}/pulses.py" "${OUT}" "${control[@]}"
