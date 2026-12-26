@@ -1,26 +1,28 @@
 """Follow each REF rise through T0-T8 and time the supervisor events.
 
-Usage: python3 -I trace.py MANIFEST_JSON ARTIFACTS_DIR [ARTIFACTS_DIR ...] > trace.json
+Usage: python3 -I trace.py MANIFEST_JSON WAVEFORM_SHA256 COLLECTION_DIR > trace.json
 
-Each ARTIFACTS_DIR is a `klt sim -o` directory of one manifest request tag
-(named after it, for example `f100`) holding the ASCII waveform.raw files
-(searched recursively). REF, taps, EN and LOCK are recorded by the bench as
+COLLECTION_DIR holds one `klt sim -o` directory per manifest request tag
+(named after it, for example `f100`). Only the ASCII waveform.raw files listed
+in WAVEFORM_SHA256 (`sha256sum` format, paths relative to COLLECTION_DIR) are
+read, each after its hash is checked. REF, taps, EN and LOCK are recorded by the bench as
 fractions of the supply; VCTRL, RST, OVER and the timeout pulse are in volts.
 Waveforms are saved every 20 ps and crossings are linearly interpolated.
 
 "Delay" is the time from a REF rise to the T8 rise it produces, followed tap by
-tap. The next rise must be strictly later, less than a period away and unique
-to the preceding tap rise. A missing or contested rise ends that trace.
+tap. A rise is paired with the next tap only if exactly one rise there is
+strictly later and less than a period away, and that rise has no other such
+predecessor. A missing or disputed pairing ends that trace.
 Event and trajectory delays use the most recent REF launch at or before the
 sample, even if its T8 arrival follows the sample. The delay is null before
 the first REF launch or if that launch is untraced. An initially high signal
 has its first assertion at t = 0.
 """
 
+import hashlib
 import json
 import sys
-from bisect import bisect_right
-from collections import Counter
+from bisect import bisect_left, bisect_right
 from pathlib import Path
 
 T = 1e-9
@@ -56,28 +58,22 @@ def follow(ref, taps):
     upstream = origins = ref
     untraced = []
     for tap, downstream in enumerate(taps):
-        # Include every physical upstream rise, even one with no REF origin.
-        # A contested output cannot identify either of the competing launches.
-        candidates = []
-        for at in upstream:
-            k = bisect_right(downstream, at)
-            candidates.append(k if k < len(downstream) and downstream[k] - at < T else None)
-        claims = Counter(candidates)
+        # Include every physical upstream rise, even one with no REF origin:
+        # it can still be the source of a downstream rise.
         next_origins = [None] * len(downstream)
-        for i, (launch, k) in enumerate(zip(origins, candidates)):
+        for launch, at in zip(origins, upstream):
             if launch is None:
                 continue
-            if k is None:
+            first = bisect_right(downstream, at)
+            later = [k for k in range(first, min(first + 2, len(downstream)))
+                     if downstream[k] - at < T]
+            if not later:
                 untraced.append((launch, tap, "missing"))
                 continue
-            # A second admissible output before the next input also leaves
-            # attribution unresolved, even if only one input claims k.
-            extra_output = (
-                k + 1 < len(downstream)
-                and downstream[k + 1] - upstream[i] < T
-                and (i + 1 == len(upstream) or downstream[k + 1] <= upstream[i + 1])
-            )
-            if claims[k] > 1 or extra_output:
+            k = later[0]
+            end = downstream[k]
+            predecessors = bisect_left(upstream, end) - bisect_right(upstream, end - T)
+            if len(later) > 1 or predecessors > 1:
                 untraced.append((launch, tap, "ambiguous"))
             else:
                 next_origins[k] = launch
@@ -143,18 +139,18 @@ def analyse(path, vdd):
     def en_at(x):
         return round(sample(en, t, x), 3)
 
-    def events(name):
+    def events(name, half=vdd / 2):
         v = w[name]
-        up = crossings(t, v, vdd / 2)
-        down = crossings(t, v, vdd / 2, rising=False)
+        up = crossings(t, v, half)
+        down = crossings(t, v, half, rising=False)
         card = {
-            "high_at_t0": v[0] > vdd / 2,
+            "high_at_t0": v[0] > half,
             "rise_count": len(up),
             "fall_count": len(down),
             "rise_ns": [ns(x) for x in up[:6]],
             "fall_ns": [ns(x) for x in down[:6]],
             "last_rise_ns": ns(up[-1]) if up else None,
-            "high_at_end": v[-1] > vdd / 2,
+            "high_at_end": v[-1] > half,
         }
         return card, up, down
 
@@ -164,7 +160,7 @@ def analyse(path, vdd):
     rst, rst_up, rst_down = events("v(xdut.xdut.rst)")
     over, over_up, _ = events("v(xdut.xdut.xsup.over)")
     pt = events("v(xdut.xdut.xsup.pt)")[0]
-    en_card = events("v(enn)")[0]
+    en_card = events("v(enn)", 0.5)[0]  # fraction of VDD
     first_over = first_assertion(over, over_up)
     first_rst = first_assertion(rst, rst_up)
     release = rst_down[0] if rst_down else None
@@ -236,21 +232,46 @@ def analyse(path, vdd):
     }
 
 
+def verified_waveforms(listing, root):
+    """(tag, path) for every listed waveform, after its hash is checked."""
+    out = []
+    for line in Path(listing).read_text().splitlines():
+        if not line.strip():
+            continue
+        digest, name = line.split(maxsplit=1)
+        rel = Path(name.lstrip("*"))
+        path = Path(root) / rel
+        if not path.is_file():
+            raise SystemExit(f"listed waveform is missing: {path}")
+        h = hashlib.sha256()
+        with path.open("rb") as f:
+            for block in iter(lambda: f.read(1 << 20), b""):
+                h.update(block)
+        if h.hexdigest() != digest:
+            raise SystemExit(f"sha256 mismatch: {path}")
+        out.append((rel.parts[0], path))
+    if not out:
+        raise SystemExit(f"no waveform.raw listed in {listing}")
+    return out
+
+
 def main(argv):
+    if len(argv) != 4:
+        raise SystemExit("usage: trace.py MANIFEST_JSON WAVEFORM_SHA256 COLLECTION_DIR")
     manifest = json.loads(Path(argv[1]).read_text())
     names = state_names(manifest)
-    result = {}
-    if not argv[2:]:
-        raise SystemExit("expected a collected artifact directory after the manifest")
-    for d in map(Path, argv[2:]):
-        waveforms = sorted(d.rglob("waveform.raw"))
-        if not waveforms:
-            raise SystemExit(f"no waveform.raw found in {d}")
-        for raw in waveforms:
-            unit = raw.parent.name
-            corner = "_".join(unit.split("_")[:2])
-            name = names.get((d.name, tuple(sorted(sources_of(unit).items()))))
-            result[f"{d.name}/{name or unit}"] = analyse(raw, VDD[corner])
+    units = {}
+    for tag, raw in verified_waveforms(argv[2], argv[3]):
+        unit = raw.parent.name
+        name = names.get((tag, tuple(sorted(sources_of(unit).items()))))
+        key = f"{tag}/{name or unit}"
+        if key in units:
+            raise SystemExit(f"two listed waveforms are both {key}")
+        units[key] = raw
+    result = {
+        key: analyse(raw, VDD["_".join(raw.parent.name.split("_")[:2])])
+        for key, raw in units.items()
+    }
     json.dump(result, sys.stdout, indent=1)
     print()
 
