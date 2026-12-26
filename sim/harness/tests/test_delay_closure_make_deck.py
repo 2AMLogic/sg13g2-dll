@@ -7,7 +7,6 @@ candidate so two candidates coexist in one deck. Nothing here simulates.
 import importlib.util
 import json
 import os
-import re
 import tempfile
 import unittest
 

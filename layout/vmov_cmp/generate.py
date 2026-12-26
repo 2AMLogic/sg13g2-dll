@@ -293,7 +293,7 @@ c.top.insert(kdb.CellInstArray(cap_cell.cell_index(),
                                kdb.Trans(kdb.Trans.R0, U(CAP_OX), U(CAP_OY))))
 
 
-def stack(net, x, y):
+def stack(x, y):
     """Via4 .. Via2 from a Metal5 pad at (x, y) up to Metal2 (already drawn)."""
     for layer, half_w in ((M4, 0.25), (M3, 0.25)):
         c.rect(layer, x - half_w, y - half_w, x + half_w, y + half_w)
@@ -305,10 +305,10 @@ def stack(net, x, y):
 Y_TV = CAP_OY + 22.52
 c.rect(TV1, CAP_X - 0.21, Y_TV - 0.21, CAP_X + 0.21, Y_TV + 0.21)
 c.rect(M5, CAP_X - 0.6, CAP_OY + 21.85, CAP_X + 0.6, CAP_OY + 22.95)
-stack("vsb", CAP_X, CAP_OY + 22.1)
+stack(CAP_X, CAP_OY + 22.1)  # vsb
 # bottom plate (Metal5) -> tab -> stack -> bottom VSS track
 c.rect(M5, CAP_OX - 1.6, VSS_Y - 0.6, CAP_OX + 0.5, VSS_Y + 0.6)
-stack("VSS", VSS_X, VSS_Y)
+stack(VSS_X, VSS_Y)  # VSS
 
 # --- Metal2 tracks of the top level ------------------------------------------------
 PX1 = CAP_OX + 21.2 + 3.0

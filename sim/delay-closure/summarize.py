@@ -66,7 +66,6 @@ def main(out, rc):
               "|---|" + "---|" * (len(vcs) + 4)]
         for k, cand in enumerate(cands):
             d8 = [m.get(f"d8_c{k}_v{i}") for i in range(len(vcs))]
-            d0 = [m.get(f"d0_c{k}_v{i}") for i in range(len(vcs))]
             ok = all(x is not None for x in d8)
             row = " | ".join("n/a" if x is None else f"{x*1e9:.3f}" for x in d8)
             if ok:
