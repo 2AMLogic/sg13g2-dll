@@ -21,11 +21,17 @@ pulses extend the baseline for estimating gain. The common 80 ps edges allow
 even the 88 ps pulse to reach the rail. These are ideal pump-pin stimuli.
 
 For isolated events, integrate signed output current from 1 ns before the
-rising edge starts to 4 ns after it starts. Subtract the separately simulated
-idle current times those 5 ns to obtain Q. Integrate the adjacent +4 to +17 ns
-window separately and subtract 13 ns of the same idle current to obtain
-Q_tail. Q + Q_tail is the excess charge through +17 ns. Positive signed
-charge flows into VOUT.
+rising edge starts to 4 ns after it starts. At each corner the transient
+starts from the DC operating point with both pins low and VOUT at 0.6 V.
+Take the midpoint of the minimum and maximum output current over 25–35 ns,
+before the first drive at 40 ns, as the pulse idle reference. Use half that
+range as the observed reference uncertainty. K3 continues to use its
+historical 105–115 ns post-DN leakage window.
+
+Subtract 5 ns of the pulse idle reference to obtain Q. Integrate the adjacent
++4 to +17 ns window separately and subtract 13 ns of the same reference to
+obtain Q_tail. Q + Q_tail is the excess charge through +17 ns. Positive
+signed charge flows into VOUT.
 
 - **K7, isolated UP and DN.** Orient Q and steady current I positive in the
   leg's intended direction. Take the secant G between the shortest and
@@ -58,14 +64,16 @@ charge flows into VOUT.
     to demonstrate a correcting response. This tests cancellation within the
     phase budget with both legs switching into their shared dump node.
 - **Late charge and current.** For every isolated event require
-  `abs(Q_tail) ≤ abs(I) × 20 ps`. Use the driven leg's steady current for
-  UP or DN and the smaller steady-current magnitude for simultaneous pulses.
-  Also report the signed minimum and maximum current in the tail window.
+  `abs(Q_tail) + 13 ns × idle uncertainty ≤ abs(I) × 20 ps`, so the tail
+  must fit the allowance over the full observed idle range. Use the driven
+  leg's steady current for UP or DN and the smaller steady-current magnitude
+  for simultaneous pulses. Record the idle range, its charge uncertainty,
+  and the signed minimum and maximum current in the tail window.
   At 500 ps width this window starts over 3 ns after the falling edge ends
   and extends beyond the original 16 ns charge window. Fail the pulse gate
-  if the tail charge exceeds its allowance or if either extremum differs
-  from idle by more than 2% of the weaker steady leg current (K3's idle
-  allowance). K8 uses its own full-period integrals.
+  if the tail charge exceeds its allowance at either end of the idle range
+  or if either extremum differs from either idle endpoint by more than 2%
+  of the weaker steady leg current. K8 uses its own full-period integrals.
 
 Repeat the same requests on a scratch deck with the sourcing leg disconnected.
 A valid negative control must yield a complete run and fail **K7 on UP**.
