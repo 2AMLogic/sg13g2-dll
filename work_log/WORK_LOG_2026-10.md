@@ -2,6 +2,17 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-27
+
+- **PR #40**: build: pin klt to released klayout-tools 0.8.0 and regenerate signoff records
+- **Issue #39** (closed): Bump klayout-tools pin fc02bdf0b6aa → 0.8.0
+- **PR #7**: feat(signoff): add block manifest, committed klt signoff record and CI
+- **Issue #5** (closed): Signoff scaffolding: block manifest, committed klt signoff record, and CI (T1 item 10)
+- **PR #35**: fix: resolve repo symbols before stock xschem ones and declare delay-line item-1 inventory
+- **PR #32**: feat(design): delay_cell/tap_buffer/delay_line sources, export gate and unrun sanity bench
+- **PR #33**: feat(sim): DLL row benches, behavioural stand-in and testbench inventory
+- **PR #31**: feat(design): PFD, charge pump, bias and loop filter on sg13_lv with staleness-checked exporter
+- **Issue #24** (closed): T1 item 1 (design sources): PFD/CP redrawn on sg13_lv, loop filter, lock detector and dll_top schematic
 ### 2026-10-21
 
 - **PR #19**: Bump Repo Skills 0.24.3 -> 0.24.7
