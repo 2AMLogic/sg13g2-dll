@@ -41,7 +41,7 @@ T4 rises 68.7 to 68.9 ps after half the REF-to-T8 delay of the same launch, at a
 At each REF rise: the T4 and T8 edges around it; the level of each term just before it (H/L) and its first transition after it.
 
 | REF rise (ns) | Sampled delay | New delay | New T4 rise | T4 fall | T8 rise | T8 fall | b_up | a_up | a_dn_n | OVER | RST (V) | VCTRL (V) |
-|---:|---:|---:|---:|---:|---:|---:|---:|:---:|:---:|:---:|:---:|---:|---:|
+|---:|---:|---:|---:|---:|---:|---:|---:|:---:|:---:|:---:|:---:|---:|
 | 0.0500 | – | +751.8 | +444.8 | - | - | - | L | L | H | L | 0.000 | 1.200 |
 | 1.0500 | +751.8 | +752.3 | +444.8 | -54.0 | -248.2 | - | L, rises +291.3 | L, rises +108.8 | H | L, rises +370.1 | 0.000 | 1.200 |
 | 2.0500 | +752.3 | +752.3 | +444.9 | -53.7 | -247.7 | - | H | H | H | H | 1.198 | 1.190 |
@@ -92,7 +92,7 @@ Tap rises after REF over the run: T0 +144.0; T1 218.1 to 266.2; T2 289.0 to 365.
 
 REF rises: 110; run to 110 ns. OVER rises at 8.2455 and 101.2549 ns, RST at 8.3613 and 101.3693 ns; RST releases at 10.5229 and 103.5287 ns. At the end RST 0.000 V, OVER 0.000 V, VCTRL 1.241 V. The 2026-12-22 trace has OVER at 8.2455 and 101.2549 ns.
 
-The mid-range preset starts the line at 0.702 T with VCTRL at 0.660 V. VCTRL falls to 0.612 V by 8 ns while the T4 rise moves from 399 to 464 ps after REF; at 8.0500 ns `b_up` goes stale and OVER asserts. RST latches, `XMRST` drives VCTRL to 1.321 V by 9 ns, RST releases at 10.52 ns, and VCTRL then falls for 90 ns while the delay climbs from 0.51 T to 0.80 T and the cycle repeats at 101.25 ns. `a_up` and `a_dn_n` are high at every REF rise from 2 to 100 ns. Near the minimum delay `a_dn_n` pulses low 625 ps after each REF rise from 17 to 32 ns (T8 rises before `refb`), which is the ordinary mask below 0.5 T.
+The mid-range preset starts the line at 0.702 T with VCTRL at 0.660 V. VCTRL falls to 0.612 V by 8 ns while the T4 rise moves from 399 to 464 ps after REF; at 8.0500 ns `b_up` goes stale and OVER asserts. RST latches, `XMRST` drives VCTRL to 1.321 V by 9 ns, RST releases at 10.52 ns, and VCTRL then falls for 90 ns while the delay climbs from 0.51 T to 0.80 T and the cycle repeats at 101.25 ns. `a_up` and `a_dn_n` are both high before the two asserting REF rises (8.0500 and 101.0500 ns), but not throughout the ramps. `a_dn_n` is low at every REF rise from 17.05 to 32.05 ns and from 38.05 to 44.05 ns, when the delay is near its minimum; in each of those periods it pulses high, for example rising at +624.5 ps and falling at +702.5 ps after the 17.05 ns rise. A low `a_dn_n` masks `OVER` on those edges.
 
 | OVER rise (ns) | REF rise (ns) | Sampled delay (ps) | New delay (ps) | T4 fall lead | T8 rise lead | b_up before | b_up rise | `dn` rise | `ckb` fall | `qmb` rise | `qmb` fall | `qm` minimum | `ckd` rise | OVER rise |
 |---:|---:|---:|---:|---:|---:|:---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -107,7 +107,7 @@ Tap rises after REF over the run: T0 +101.9 to +103.1 ps and T8 509.5 to 808.6 p
 
 REF rises: 195; run to 195 ns. OVER rises at 98.2478 and 191.2488 ns, RST at 98.3612 and 191.3642 ns; RST releases at 2.2612, 100.5209 and 193.5228 ns. At the end RST 0.000 V, OVER 0.000 V, VCTRL 1.303 V. The 2026-12-22 trace has OVER at 98.2478 and 191.2488 ns.
 
-The maximum-rail preset starts the line at 0.927 T with VCTRL at 0.056 V; the first eight REF launches have no T8 rise within a period, as the 2026-12-22 trace's eight untraced edges. RST releases at 2.26 ns with VCTRL at the rail, and VCTRL then falls for 96 ns while the delay climbs from 0.51 T to 0.80 T. At 98.0500 ns `b_up` goes stale and OVER asserts; the cycle repeats at 191.25 ns. `a_up` and `a_dn_n` are high at every REF rise of both ramps.
+The maximum-rail preset starts the line at 0.927 T with VCTRL at 0.056 V; the first eight REF launches have no T8 rise within a period, as the 2026-12-22 trace's eight untraced edges. RST releases at 2.26 ns with VCTRL at the rail, and VCTRL then falls for 96 ns while the delay climbs from 0.51 T to 0.80 T. At 98.0500 ns `b_up` goes stale and OVER asserts; the cycle repeats at 191.25 ns. `a_up` and `a_dn_n` are both high before the two asserting REF rises (98.0500 and 191.0500 ns), but not throughout the ramps. `a_up` is low at the REF rises from 1.05 to 9.05 ns. `a_dn_n` is low from 14.05 to 29.05 ns and from 37.05 to 41.05 ns on the first ramp, and from 108.05 to 122.05 ns and from 128.05 to 134.05 ns on the second.
 
 | OVER rise (ns) | REF rise (ns) | Sampled delay (ps) | New delay (ps) | T4 fall lead | T8 rise lead | b_up before | b_up rise | `dn` rise | `ckb` fall | `qmb` rise | `qmb` fall | `qm` minimum | `ckd` rise | OVER rise |
 |---:|---:|---:|---:|---:|---:|:---:|---:|---:|---:|---:|---:|---:|---:|---:|

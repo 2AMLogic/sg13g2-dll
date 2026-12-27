@@ -1,0 +1,76 @@
+"""The #477 probe replay selects units by identity and refuses partial traces."""
+
+import copy
+import importlib.util
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+SMOKE = Path(__file__).resolve().parents[2] / "dll-top-smoke"
+ARCHIVE = SMOKE / "results" / "20261227T180000Z-near-lock-probe-ttff"
+
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+PROBE = load("near_lock_probe", SMOKE / "near_lock_probe.py")
+MERGE = load("probe_merge", ARCHIVE / "probe_merge.py")
+TRACE = load("probe_trace", ARCHIVE / "probe_trace.py")
+
+
+class NearLockProbeReplayTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.manifest = json.loads((ARCHIVE / "manifest.json").read_text())
+        cls.traces = json.loads((ARCHIVE / "probe_trace.json").read_text())
+        cls.units = [
+            json.loads((ARCHIVE / "requests" / f"{p['tag']}.request.json").read_text())["corners"]["units"][0]
+            for p in cls.manifest["probes"]
+        ]
+
+    def test_selection_does_not_depend_on_unit_order(self):
+        for units in (self.units, self.units[::-1]):
+            for probe, unit in zip(self.manifest["probes"], self.units):
+                index, found = PROBE.select_unit(units, probe["tag"])
+                self.assertEqual((found, units[index]), (unit, unit))
+
+    def test_another_corner_in_the_same_position_is_rejected(self):
+        slow = copy.deepcopy(self.units)
+        for unit in slow:
+            if unit["process"]["name"] == "mos_ff":
+                unit["process"]["name"] = "mos_ss"
+                unit["temperature_c"] = 125
+                unit["supply_v"]["Vdd"] = 1.08
+        with self.assertRaises(SystemExit):
+            PROBE.select_unit(slow, "ff_s3")
+        with self.assertRaises(ValueError):
+            TRACE.supply_of("mos_ss_Vdd1p080_vic0p500_125C")
+
+    def test_merge_needs_every_unit(self):
+        with tempfile.TemporaryDirectory() as tempdir:
+            result = Path(tempdir)
+            (result / "manifest.json").write_text(json.dumps(self.manifest))
+            paths = []
+            for probe in self.manifest["probes"]:
+                name = MERGE.unit_name(probe)
+                paths.append(result / f"{probe['tag']}.trace.json")
+                paths[-1].write_text(json.dumps({name: self.traces[name]}))
+            self.assertEqual(MERGE.merge(result), self.traces)
+            good = paths[-1].read_text()
+            for bad in ("", paths[0].read_text()):
+                paths[-1].write_text(bad)
+                with self.assertRaises(SystemExit):
+                    MERGE.merge(result)
+            paths[-1].unlink()
+            with self.assertRaises(SystemExit):
+                MERGE.merge(result)
+            paths[-1].write_text(good)
+
+
+if __name__ == "__main__":
+    unittest.main()

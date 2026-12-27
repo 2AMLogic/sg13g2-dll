@@ -49,7 +49,7 @@ Sustained `OVER` keeps `set` high and `clr = nhi AND !set` low (0018). RST turns
 
 At the first s3 assertion, the REF rise at 8.0500 ns samples the T8 crossing 191.4 ps before it. The 7.0500 ns launch took 808.6 ps to reach T8. T4 rose 452.0 ps after that launch, an offset of 47.7 ps from half its T8 delay, and fell 27.0 ps before the sampling edge. This gives a 521.0 ps sampled pulse. The new launch at 8.0500 ns has a 797.2 ps T8 delay and a 65.2 ps T4 rise offset. Its T8 rise at 8.8472 ns follows both OVER at 8.2455 ns and RST at 8.3613 ns.
 
-`a_up` and `a_dn_n` are high at the asserting REF rises on the ramps. The `b_up` master runs the same race as at tt. At 8.0500 ns, `dn` rose 1 ps before REF, `ckb` fell at +55.7 ps, `qmb` rose at +68.2 ps, and `b_up` rose at +144.4 ps with TAPH at 0 V. RST then drives VCTRL to the rail. It releases and the ramp recurs about 93 ns later.
+`a_up` and `a_dn_n` are high at the four asserting REF rises on the ramps; at other REF rises on those ramps the recorded levels include low ones, which mask `OVER` there. The `b_up` master runs the same race as at tt. At 8.0500 ns, `dn` rose 1 ps after REF, `ckb` fell at +55.7 ps, `qmb` rose at +68.2 ps, and `b_up` rose at +144.4 ps with TAPH at 0 V. RST then drives VCTRL to the rail. It releases and the ramp recurs about 93 ns later.
 
 | Start | Sampling REF (ns) | Last passing sampled delay (ps) | First stale sampled delay (ps) | New delay at assertion (ps) | T4 lead, pass → stale (ps) |
 |---|---:|---:|---:|---:|---:|

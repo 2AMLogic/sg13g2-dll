@@ -35,9 +35,13 @@ def start_of(name):
 
 
 def corner_of(name):
-    proc = "tt" if name.startswith("mos_tt") else "ff"
-    vdd, temp = (1.200, 27) if proc == "tt" else (1.320, -40)
-    return proc, vdd, temp
+    for proc, prefix, suffix, vdd, temp in (
+        ("tt", "mos_tt_Vdd1p200_", "_27C", 1.200, 27),
+        ("ff", "mos_ff_Vdd1p320_", "_n40C", 1.320, -40),
+    ):
+        if name.startswith(prefix) and name.endswith(suffix):
+            return proc, vdd, temp
+    raise ValueError(f"unknown probe corner: {name}")
 
 
 def fmt(x):
@@ -88,7 +92,7 @@ def main(path):
             previous = row
         print("At each REF rise: sampled REF-to-T8 delay, sampled T4 offset and pulse width, new REF-to-T8 delay, and the T4 and T8 edges and sampler transitions around the current REF rise.\n")
         print("| REF rise (ns) | Sampled delay | Sampled T4 offset | Sampled T4 width | New delay | T4 fall | T8 rise | T8 fall | b_up | a_up | a_dn_n | OVER | RST (V) | VCTRL (V) |")
-        print("|---:|---:|---:|---:|---:|---:|:---:|:---:|:---:|---:|---:|---:|")
+        print("|---:|---:|---:|---:|---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|---:|")
         for r in u["per_edge"]:
             delay, offset, width = sampled[r["ref_edge"]]
             cells = []

@@ -44,15 +44,47 @@ PROBE_NODES = [
     f"{SUP}.near",
     f"{SUP}.rstb",
 ]
-# tag, replay tag, unit index in the replay request, stop time, OVER rise
+# tag, replay tag, stop time, OVER rise
 # times of the 2026-12-22 replay (ns; the first three), what the unit is for.
 PROBES = (
-    ("tt_s1", "f100", 0, 5e-9, [1.4185], "tt s1 min rail: the held tt reset"),
-    ("tt_s5b", "f100", 4, 5e-9, [1.4185], "tt s5b enable while running (EN still low): OVER does not depend on EN"),
-    ("tt_s3", "f100", 2, 45e-9, [2.2938, 22.3764, 40.416], "tt s3 mid: three assertions, then the hold"),
-    ("ff_s3", "f100", 8, 110e-9, [8.2455, 101.2549], "ff s3 mid: the repeated ff reset, two cycles"),
-    ("ff_s2", "f100", 7, 195e-9, [98.2478, 191.2488], "ff s2 max rail: the repeated ff reset after the longest ramp"),
+    ("tt_s1", "f100", 5e-9, [1.4185], "tt s1 min rail: the held tt reset"),
+    ("tt_s5b", "f100", 5e-9, [1.4185], "tt s5b enable while running (EN still low): OVER does not depend on EN"),
+    ("tt_s3", "f100", 45e-9, [2.2938, 22.3764, 40.416], "tt s3 mid: three assertions, then the hold"),
+    ("ff_s3", "f100", 110e-9, [8.2455, 101.2549], "ff s3 mid: the repeated ff reset, two cycles"),
+    ("ff_s2", "f100", 195e-9, [98.2478, 191.2488], "ff s2 max rail: the repeated ff reset after the longest ramp"),
 )
+# Corner and start state of each probe unit. A probe selects its replay unit by
+# this identity, not by position: a replay built for other corners is rejected.
+_CORNERS = {"tt": ("mos_tt", 27, 1.2), "ff": ("mos_ff", -40, 1.32)}
+_STATES = {  # start state -> (vic, vton)
+    "s1": (1.0, -1.0),
+    "s2": (0.0, -1.0),
+    "s3": (0.5, -1.0),
+    "s5b": (-1.0, 200.0),
+}
+
+
+def select_unit(units, tag):
+    """The one replay unit with the corner and start state named by tag."""
+    corner, state = tag.split("_")
+    process, temperature, vdd = _CORNERS[corner]
+    vic, vton = _STATES[state]
+    supply = {"Vdd": vdd, "vic": vic, "vton": vton, "vtdis": 100000, "vtre": 100000, "vtclk": -1.0}
+    found = [
+        (index, unit)
+        for index, unit in enumerate(units)
+        if unit["process"]["name"] == process
+        and unit["temperature_c"] == temperature
+        and unit["supply_v"] == supply
+    ]
+    if len(found) != 1:
+        raise SystemExit(
+            f"probe {tag}: the replay needs exactly one {process} / {vdd:g} V / "
+            f"{temperature} C unit for start {state}, found {len(found)}"
+        )
+    return found[0]
+
+
 COMMENT = [
     "Issue #477 win_det sampler probe, derived by sim/dll-top-smoke/near_lock_probe.py",
     "from the near-lock replay request named in the manifest: one unit, the",
@@ -90,20 +122,25 @@ def measurements(vdd, over_rises, stop):
 
 def build(out, osdi, source=None):
     out = Path(out)
-    (out / "requests").mkdir(parents=True, exist_ok=True)
     if source is None:
         with tempfile.TemporaryDirectory() as tempdir:
             replay = Path(tempdir) / "starts"
             near_lock_starts.build(replay, Path(osdi), ("mos_tt", "mos_ff"))
             return build(out, osdi, replay)
     source = Path(source)
+    # Resolve every unit before writing anything.
+    selected = {}
+    for tag, rtag, *_ in PROBES:
+        units = json.loads((source / "requests" / f"{rtag}.request.json").read_text())["corners"]["units"]
+        selected[tag] = select_unit(units, tag)
+    (out / "requests").mkdir(parents=True, exist_ok=True)
     shutil.copytree(source / "decks", out / "decks", dirs_exist_ok=True)
     replay_manifest = json.loads((source / "manifest.json").read_text())
     entries = []
-    for tag, rtag, index, stop, over_rises, note in PROBES:
+    for tag, rtag, stop, over_rises, note in PROBES:
         replay_request = source / "requests" / f"{rtag}.request.json"
         request = json.loads(replay_request.read_text())
-        unit = request["corners"]["units"][index]
+        index, unit = selected[tag]
         vdd = unit["supply_v"]["Vdd"]
         tstep, _, tstart, tmax = request["analysis"]["args"].split()
         request["analysis"]["args"] = f"{tstep} {stop:g} {tstart} {tmax}"

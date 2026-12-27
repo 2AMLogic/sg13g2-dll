@@ -94,6 +94,14 @@ def slew(t, v, a, b, rising, limit=3):
     return [round((y - x) * 1e12, 1) for x, y in zip(ra, rb)][:limit]
 
 
+def supply_of(name):
+    """VDD of a unit directory name; only the probe's two corners are known."""
+    for prefix, suffix, vdd in (("mos_tt_Vdd1p200_", "_27C", 1.2), ("mos_ff_Vdd1p320_", "_n40C", 1.32)):
+        if name.startswith(prefix) and name.endswith(suffix):
+            return vdd
+    raise ValueError(f"not a tt 1.20 V 27 C or ff 1.32 V -40 C probe unit: {name}")
+
+
 def analyse(path, vdd, windows=None):
     w = load(path)
     t = w["time"]
@@ -203,7 +211,6 @@ if __name__ == "__main__":
         args.windows.mkdir(parents=True, exist_ok=True)
     result = {}
     for raw in waveforms:
-        vdd = 1.2 if raw.parent.name.startswith("mos_tt") else 1.32
-        result[raw.parent.name] = analyse(raw, vdd, args.windows)
+        result[raw.parent.name] = analyse(raw, supply_of(raw.parent.name), args.windows)
     json.dump(result, sys.stdout, indent=1)
     print()
