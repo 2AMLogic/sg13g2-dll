@@ -8,8 +8,27 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-27
+
+- **PR #493**: refactor(sim): share the envelope-mutation helpers between the evidence tests
+- **Issue #492** (closed): Share the duplicated envelope-mutation helpers across the four evidence-grading test modules
+
+### 2026-12-26
+
+- **PR #491**: chore(loom): resync installed Loom to v0.20.187
+- **PR #490**: fix(sim): read the delay-closure area table from the run's saved deck
+- **PR #487**: refactor: one 1 nm grid conversion for placement, matching and dll_top routing (#485)
+- **PR #488**: fix(sim): build delay-closure request paths before writing JSON
+- **PR #486**: chore(loom): resync installed Loom to v0.20.186
+- **PR #483**: refactor: remove unused imports, parameters and bindings in layout generators and delay-closure code
+- **Issue #489** (closed): Read delay-closure area from the saved candidate deck
+- **Issue #485** (closed): Use one 1 nm layout grid conversion for placement, matching and dll_top routing
+- **Issue #482** (closed): Build delay-closure request paths before writing JSON
+- **Issue #479** (closed): Remove unused imports, parameters and bindings in three layout generators and delay-closure code
+
 ### 2026-12-25
 
+- **PR #437**: test(sim): bound the slow-corner supervisor false-reset interval
 - **PR #475**: chore(loom): resync installed Loom to v0.20.184
 
 ### 2026-12-24
@@ -451,15 +470,3 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - **PR #47**: docs: add README Reproduce section and cite item-10 hygiene envelope
 - **Issue #45** (closed): T1 item 10 (repo hygiene): cite the existing item-10 envelope in the manifest and give the README a true status and reproduce section
-
-### 2026-10-27
-
-- **PR #40**: build: pin klt to released klayout-tools 0.8.0 and regenerate signoff records
-- **Issue #39** (closed): Bump klayout-tools pin fc02bdf0b6aa → 0.8.0
-- **PR #7**: feat(signoff): add block manifest, committed klt signoff record and CI
-- **Issue #5** (closed): Signoff scaffolding: block manifest, committed klt signoff record, and CI (T1 item 10)
-- **PR #35**: fix: resolve repo symbols before stock xschem ones and declare delay-line item-1 inventory
-- **PR #32**: feat(design): delay_cell/tap_buffer/delay_line sources, export gate and unrun sanity bench
-- **PR #33**: feat(sim): DLL row benches, behavioural stand-in and testbench inventory
-- **PR #31**: feat(design): PFD, charge pump, bias and loop filter on sg13_lv with staleness-checked exporter
-- **Issue #24** (closed): T1 item 1 (design sources): PFD/CP redrawn on sg13_lv, loop filter, lock detector and dll_top schematic
