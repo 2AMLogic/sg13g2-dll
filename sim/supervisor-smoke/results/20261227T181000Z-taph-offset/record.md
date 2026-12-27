@@ -3,7 +3,8 @@
 > **Historical stimulus.** At the offset-block boundary these decks contain
 > nonmonotonic PWL times (TAPN 81,830 → 81,200 ps and TAPH 80,930 → 80,922 ps).
 > The envelopes and table below record the outputs of those decks. The
-> settled offset comparison is pending a corrected batch run. The
+> [corrected batch run](../20261227T201600Z-taph-offset/record.md) gives the
+> same 32 settled classifications. The
 > [replay instructions](../../README.md#taph-offset-sweep-issue-477) use the
 > corrected generator with a one-cycle tap-launch gap.
 
@@ -61,7 +62,7 @@ ff / 1.320 V / −40 °C, same stimulus:
 
 ## Reading
 
-The ideal stimulus gives a T4 fall lead of (T − d)/2 minus the offset. The 0 ps plateau values at 0.90 T and 0.95 T correspond to 50 and 25 ps of lead. The 72 ps plateau values at 0.75 T and 0.80 T correspond to 53 and 28 ps. The corrected replay checks whether the same settled classifications follow with chronological pulses. The [real-tap probe](../../../dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff/record.md) reports the sampled pulse width, rise offset, and entry lead separately.
+The ideal stimulus gives a T4 fall lead of (T − d)/2 minus the offset. The 0 ps plateau values at 0.90 T and 0.95 T correspond to 50 and 25 ps of lead. The 72 ps plateau values at 0.75 T and 0.80 T correspond to 53 and 28 ps. The [corrected replay](../20261227T201600Z-taph-offset/record.md) gives the same settled classifications with chronological pulses. The [real-tap probe](../../../dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff/record.md) reports the sampled pulse width, rise offset, and entry lead separately.
 
 ## Provenance
 

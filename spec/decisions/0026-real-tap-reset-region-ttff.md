@@ -4,7 +4,7 @@
 - **Date**: 2026-12-27
 - **Decided by**: Builder agent, issue #477
 - **Consumes**: [0023](0023-supervisor-near-lock-bound.md) (the real-tap tt/ff acquisition runs); [0018](0018-win-det-taph-sampler-dffr-fast.md) (the `OVER` predicate, `dffr_fast`, the set/clear latch); [0005](0005-false-lock-exclusion.md) part 3 (the half-period window detector)
-- **Evidence**: the sampler probe [sim/dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff](../../sim/dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff/record.md) and the historical TAPH-offset sweep [sim/supervisor-smoke/results/20261227T181000Z-taph-offset](../../sim/supervisor-smoke/results/20261227T181000Z-taph-offset/record.md). Schematic simulations at 1 GHz on the committed `dll_top` and `supervisor`, nominal devices, reduced-set corners: tt / 1.200 V / 27 °C and ff / 1.320 V / −40 °C. Simulated, never measured; no row is graded here.
+- **Evidence**: the sampler probe [sim/dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff](../../sim/dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff/record.md) and the TAPH-offset sweep [sim/supervisor-smoke/results/20261227T201600Z-taph-offset](../../sim/supervisor-smoke/results/20261227T201600Z-taph-offset/record.md). Schematic simulations at 1 GHz on the committed `dll_top` and `supervisor`, nominal devices, reduced-set corners: tt / 1.200 V / 27 °C and ff / 1.320 V / −40 °C. Simulated, never measured; no row is graded here.
 
 ## Decision
 
@@ -62,7 +62,7 @@ On the four stale samples, the T4 rise offsets of 47.7–48.9 ps and the pulse-w
 
 ## The TAPH-offset sweep
 
-The [archived sweep](../../sim/supervisor-smoke/results/20261227T181000Z-taph-offset/record.md) exercised the supervisor alone with ideal 30 ps taps at `d/2` and `d/2 + 72 ps`. Both decks contain overlapping PWL pulses where the sweep goes from 1.8 T to 0.70 T. The archived outputs describe those decks. Verification of the settled comparison requires a fresh batch run. The corrected generator skips one tap launch between blocks and shifts the measurement windows with the stimulus.
+The [corrected sweep](../../sim/supervisor-smoke/results/20261227T201600Z-taph-offset/record.md) exercised the supervisor alone with ideal 30 ps taps at `d/2` and `d/2 + 72 ps`, at tt and ff. With no offset, RST first settles high at 0.95 T; with 72 ps, at 0.80 T. Both offsets show RST low at 1.00 T and high at the 1.8 T control. All 32 settled classifications match the [historical run](../../sim/supervisor-smoke/results/20261227T181000Z-taph-offset/record.md), whose decks had overlapping PWL pulses at the offset-block boundary.
 
 The real-tap waveforms establish the lead and capture mechanism above. They do not isolate the effect of edge rate or sampler load. The next probe below uses loaded timing to bound that effect and locate the region on both sides of T.
 
@@ -91,5 +91,5 @@ Next probe: sweep supervisor timing at tt, ff and ss in 10 ps steps with each co
 
 ## Costs and what is not established
 
-- **Not established**: the exit of the region above T on real taps at tt or ff; the ss real-tap region; a static ff threshold beyond the four ramp brackets; mismatch (nominal devices only); the separate shares of the T4 offset, the sampler aperture and the pulse shape pending a corrected ideal-tap sweep and loaded timing sweep; behaviour at 0.8 and 1.2 GHz (nothing simulated off 1 GHz); whether the loop could sit at d = T if it reached it, where `b_up` is a correct 1 and `OVER` reduces to `a_up AND NOT a_dn`, both marginal.
+- **Not established**: the exit of the region above T on real taps at tt or ff; the ss real-tap region; a static ff threshold beyond the four ramp brackets; mismatch (nominal devices only); the separate shares of the T4 offset, the sampler aperture and the pulse shape pending a loaded timing sweep; behaviour at 0.8 and 1.2 GHz (nothing simulated off 1 GHz); whether the loop could sit at d = T if it reached it, where `b_up` is a correct 1 and `OVER` reduces to `a_up AND NOT a_dn`, both marginal.
 - The tt s5b, ff s3 and ff s2 units, which include both ff units this record rests on, carry a `nonconvergence` warning (dynamic gmin stepping failed). tt s5b recovered the DC point by homotopy and agrees with s1 within 2 ps on the times quoted here; no homotopy recovery was recorded at ff ([probe record](../../sim/dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff/record.md), Provenance).

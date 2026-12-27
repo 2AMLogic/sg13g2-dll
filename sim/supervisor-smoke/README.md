@@ -68,8 +68,9 @@ for offsets of 0 and 72 ps in one transient per corner at tt / 1.200 V /
 27 °C and ff / 1.320 V / −40 °C, delays 0.70 T to 1.0 T in 50 ps steps and
 the 1.8 T control. The generator skips one tap launch between offset blocks
 while REF continues. This leaves time for the final pulses of the preceding
-block to fall. The [original run](results/20261227T181000Z-taph-offset/record.md)
-used the earlier stimulus.
+block to fall. The [corrected run](results/20261227T201600Z-taph-offset/record.md)
+uses this stimulus; the [original run](results/20261227T181000Z-taph-offset/record.md)
+used the earlier one.
 
 ```bash
 source sim/harness/env.sh
