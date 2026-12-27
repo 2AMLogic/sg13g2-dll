@@ -1,0 +1,536 @@
+{
+  "0800-ff": {
+    "f0_ghz": 0.8,
+    "asserted_phases": [
+      0.952,
+      0.956,
+      0.96,
+      0.964,
+      0.968,
+      0.972,
+      0.976,
+      0.98,
+      0.984
+    ],
+    "entry": [
+      0.948,
+      0.952
+    ],
+    "release": [
+      0.984,
+      0.988
+    ],
+    "width_T": 0.036,
+    "entry_taph_lead_ps": [
+      32.5,
+      30.0
+    ],
+    "release_tapn_lead_ps": [
+      20.0,
+      15.0
+    ],
+    "control_1p8T_rst": "H",
+    "range": [
+      0.752,
+      1.0
+    ],
+    "step": 0.004,
+    "status": "pass",
+    "runtime_s": 2337.51,
+    "diagnostics": [
+      "nonconvergence",
+      "dc_homotopy_recovery"
+    ],
+    "source": "sweep-f0800.envelope.json",
+    "first_rst_ns": [
+      632.1831,
+      744.9156,
+      795.874
+    ],
+    "pt_peak_V": 0.00216838
+  },
+  "0800-ss": {
+    "f0_ghz": 0.8,
+    "asserted_phases": [
+      0.876,
+      0.88,
+      0.884,
+      0.888,
+      0.892,
+      0.896,
+      0.9,
+      0.904,
+      0.908,
+      0.912,
+      0.916,
+      0.92,
+      0.924,
+      0.928,
+      0.932,
+      0.936,
+      0.94,
+      0.944,
+      0.948,
+      0.952,
+      0.956,
+      0.96
+    ],
+    "entry": [
+      0.872,
+      0.876
+    ],
+    "release": [
+      0.96,
+      0.964
+    ],
+    "width_T": 0.088,
+    "entry_taph_lead_ps": [
+      80.0,
+      77.5
+    ],
+    "release_tapn_lead_ps": [
+      50.0,
+      45.0
+    ],
+    "control_1p8T_rst": "H",
+    "range": [
+      0.752,
+      1.0
+    ],
+    "step": 0.004,
+    "status": "pass",
+    "runtime_s": 2514.313,
+    "diagnostics": [
+      "nonconvergence",
+      "dc_homotopy_recovery"
+    ],
+    "source": "sweep-f0800.envelope.json",
+    "first_rst_ns": [
+      395.1978,
+      670.7539,
+      796.1915
+    ],
+    "pt_peak_V": 0.0010726
+  },
+  "0800-tt": {
+    "f0_ghz": 0.8,
+    "asserted_phases": [
+      0.924,
+      0.928,
+      0.932,
+      0.936,
+      0.94,
+      0.944,
+      0.948,
+      0.952,
+      0.956,
+      0.96,
+      0.964,
+      0.968,
+      0.972,
+      0.976
+    ],
+    "entry": [
+      0.92,
+      0.924
+    ],
+    "release": [
+      0.976,
+      0.98
+    ],
+    "width_T": 0.056,
+    "entry_taph_lead_ps": [
+      50.0,
+      47.5
+    ],
+    "release_tapn_lead_ps": [
+      30.0,
+      25.0
+    ],
+    "control_1p8T_rst": "H",
+    "range": [
+      0.752,
+      1.0
+    ],
+    "step": 0.004,
+    "status": "pass",
+    "runtime_s": 2369.296,
+    "diagnostics": [
+      "nonconvergence",
+      "dc_homotopy_recovery"
+    ],
+    "source": "sweep-f0800.envelope.json",
+    "first_rst_ns": [
+      544.8431,
+      720.2019,
+      795.9884
+    ],
+    "pt_peak_V": 0.00153365
+  },
+  "1000-ff": {
+    "f0_ghz": 1.0,
+    "asserted_phases": [
+      0.936,
+      0.94,
+      0.944,
+      0.948,
+      0.952,
+      0.956,
+      0.96,
+      0.964,
+      0.968,
+      0.972,
+      0.976,
+      0.98
+    ],
+    "entry": [
+      0.932,
+      0.936
+    ],
+    "release": [
+      0.98,
+      0.984
+    ],
+    "width_T": 0.048,
+    "entry_taph_lead_ps": [
+      34.0,
+      32.0
+    ],
+    "release_tapn_lead_ps": [
+      20.0,
+      16.0
+    ],
+    "control_1p8T_rst": "H",
+    "range": [
+      0.752,
+      1.0
+    ],
+    "step": 0.004,
+    "status": "pass",
+    "runtime_s": 1923.344,
+    "diagnostics": [
+      "nonconvergence",
+      "dc_homotopy_recovery"
+    ],
+    "source": "sweep-f1000.envelope.json",
+    "first_rst_ns": [
+      465.8597,
+      586.0481,
+      636.7488
+    ],
+    "pt_peak_V": 0.00216943
+  },
+  "1000-ss": {
+    "f0_ghz": 1.0,
+    "asserted_phases": [
+      0.848,
+      0.852,
+      0.856,
+      0.86,
+      0.864,
+      0.868,
+      0.872,
+      0.876,
+      0.88,
+      0.884,
+      0.888,
+      0.892,
+      0.896,
+      0.9,
+      0.904,
+      0.908,
+      0.912,
+      0.916,
+      0.92,
+      0.924,
+      0.928,
+      0.932,
+      0.936,
+      0.94,
+      0.944,
+      0.948,
+      0.952
+    ],
+    "entry": [
+      0.844,
+      0.848
+    ],
+    "release": [
+      0.952,
+      0.956
+    ],
+    "width_T": 0.108,
+    "entry_taph_lead_ps": [
+      78.0,
+      76.0
+    ],
+    "release_tapn_lead_ps": [
+      48.0,
+      44.0
+    ],
+    "control_1p8T_rst": "H",
+    "range": [
+      0.752,
+      1.0
+    ],
+    "step": 0.004,
+    "status": "pass",
+    "runtime_s": 2016.501,
+    "diagnostics": [
+      "nonconvergence",
+      "dc_homotopy_recovery"
+    ],
+    "source": "sweep-f1000.envelope.json",
+    "first_rst_ns": [
+      246.2948,
+      516.8497,
+      637.0689
+    ],
+    "pt_peak_V": 0.00107264
+  },
+  "1000-tt": {
+    "f0_ghz": 1.0,
+    "asserted_phases": [
+      0.904,
+      0.908,
+      0.912,
+      0.916,
+      0.92,
+      0.924,
+      0.928,
+      0.932,
+      0.936,
+      0.94,
+      0.944,
+      0.948,
+      0.952,
+      0.956,
+      0.96,
+      0.964,
+      0.968
+    ],
+    "entry": [
+      0.9,
+      0.904
+    ],
+    "release": [
+      0.968,
+      0.972
+    ],
+    "width_T": 0.068,
+    "entry_taph_lead_ps": [
+      50.0,
+      48.0
+    ],
+    "release_tapn_lead_ps": [
+      32.0,
+      28.0
+    ],
+    "control_1p8T_rst": "H",
+    "range": [
+      0.752,
+      1.0
+    ],
+    "step": 0.004,
+    "status": "pass",
+    "runtime_s": 1936.928,
+    "diagnostics": [
+      "nonconvergence",
+      "dc_homotopy_recovery"
+    ],
+    "source": "sweep-f1000.envelope.json",
+    "first_rst_ns": [
+      385.9776,
+      556.3931,
+      636.8633
+    ],
+    "pt_peak_V": 0.00153351
+  },
+  "1200-ff": {
+    "f0_ghz": 1.2,
+    "asserted_phases": [
+      0.924,
+      0.928,
+      0.932,
+      0.936,
+      0.94,
+      0.944,
+      0.948,
+      0.952,
+      0.956,
+      0.96,
+      0.964,
+      0.968,
+      0.972,
+      0.976
+    ],
+    "entry": [
+      0.92,
+      0.924
+    ],
+    "release": [
+      0.976,
+      0.98
+    ],
+    "width_T": 0.056,
+    "entry_taph_lead_ps": [
+      33.333333333333314,
+      31.66666666666663
+    ],
+    "release_tapn_lead_ps": [
+      20.0,
+      16.66666666666663
+    ],
+    "control_1p8T_rst": "H",
+    "range": [
+      0.752,
+      1.0
+    ],
+    "step": 0.004,
+    "status": "pass",
+    "runtime_s": 1947.891,
+    "diagnostics": [
+      "nonconvergence",
+      "dc_homotopy_recovery"
+    ],
+    "source": "sweep-f1200.envelope.json",
+    "first_rst_ns": [
+      363.2498,
+      480.1367,
+      530.6652
+    ],
+    "pt_peak_V": 0.00217037
+  },
+  "1200-ss": {
+    "f0_ghz": 1.2,
+    "asserted_phases": [
+      0.832,
+      0.836,
+      0.84,
+      0.844,
+      0.848,
+      0.852,
+      0.856,
+      0.86,
+      0.864,
+      0.868,
+      0.872,
+      0.876,
+      0.88,
+      0.884,
+      0.888,
+      0.892,
+      0.896,
+      0.9,
+      0.904,
+      0.908,
+      0.912,
+      0.916,
+      0.92,
+      0.924,
+      0.928,
+      0.932,
+      0.936,
+      0.94,
+      0.944
+    ],
+    "entry": [
+      0.828,
+      0.832
+    ],
+    "release": [
+      0.944,
+      0.948
+    ],
+    "width_T": 0.116,
+    "entry_taph_lead_ps": [
+      71.66666666666669,
+      70.0
+    ],
+    "release_tapn_lead_ps": [
+      46.66666666666674,
+      43.33333333333337
+    ],
+    "control_1p8T_rst": "H",
+    "range": [
+      0.752,
+      1.0
+    ],
+    "step": 0.004,
+    "status": "pass",
+    "runtime_s": 2023.212,
+    "diagnostics": [
+      "nonconvergence",
+      "dc_homotopy_recovery"
+    ],
+    "source": "sweep-f1200.envelope.json",
+    "first_rst_ns": [
+      172.871,
+      415.1017,
+      530.989
+    ],
+    "pt_peak_V": 0.00107433
+  },
+  "1200-tt": {
+    "f0_ghz": 1.2,
+    "asserted_phases": [
+      0.884,
+      0.888,
+      0.892,
+      0.896,
+      0.9,
+      0.904,
+      0.908,
+      0.912,
+      0.916,
+      0.92,
+      0.924,
+      0.928,
+      0.932,
+      0.936,
+      0.94,
+      0.944,
+      0.948,
+      0.952,
+      0.956,
+      0.96,
+      0.964
+    ],
+    "entry": [
+      0.88,
+      0.884
+    ],
+    "release": [
+      0.964,
+      0.968
+    ],
+    "width_T": 0.084,
+    "entry_taph_lead_ps": [
+      50.0,
+      48.333333333333314
+    ],
+    "release_tapn_lead_ps": [
+      30.0,
+      26.666666666666742
+    ],
+    "control_1p8T_rst": "H",
+    "range": [
+      0.752,
+      1.0
+    ],
+    "step": 0.004,
+    "status": "pass",
+    "runtime_s": 1944.777,
+    "diagnostics": [
+      "nonconvergence",
+      "dc_homotopy_recovery"
+    ],
+    "source": "sweep-f1200.envelope.json",
+    "first_rst_ns": [
+      280.0661,
+      455.4325,
+      530.7801
+    ],
+    "pt_peak_V": 0.00153412
+  }
+}

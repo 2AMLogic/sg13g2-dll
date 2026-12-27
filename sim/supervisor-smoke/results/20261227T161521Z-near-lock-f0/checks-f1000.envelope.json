@@ -1,0 +1,1422 @@
+{
+  "schema_version": 4,
+  "netlist": {
+    "path": "sim/supervisor-smoke/results/20261227T161521Z-near-lock-f0/decks/checks-f1000.spice",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 3,
+  "passed": 3,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "nonconvergence": 3,
+      "dc_homotopy_recovery": 3
+    },
+    "by_severity": {
+      "warning": 3,
+      "info": 3
+    },
+    "corners_with_diagnostics": 3
+  },
+  "metrics": {
+    "sim__corner__count": 3,
+    "sim__corner__passed_count": 3,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+      "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e",
+      "probe": "ok",
+      "reason": null
+    },
+    "ngspice_init": {
+      "source": "runner",
+      "lines": null,
+      "sha256": null
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+    "models_lib_sha256_scope": "client",
+    "netlist_sha256": "18caeda9f5489a702145614c9a7c7137c4039fb090dc136a534e03a5de367494",
+    "netlist_sha256_scope": "client-at-collection",
+    "netlist_closure": [
+      {
+        "path": "sim/supervisor-smoke/results/20261227T161521Z-near-lock-f0/decks/checks-f1000.spice",
+        "scope": "repo",
+        "sha256": "18caeda9f5489a702145614c9a7c7137c4039fb090dc136a534e03a5de367494"
+      }
+    ],
+    "netlist_closure_scope": "staged",
+    "netlist_identity": "sha256:5958a5ae4ad64d3de839985493a55de40141dd6046a415a18f4942ea824624e3",
+    "netlist_source": "schematic",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "corner_section_libs": [
+      {
+        "name": "cornerRES.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+      }
+    ],
+    "staged_model_inputs": [
+      {
+        "name": "cornerMOSlv.lib",
+        "field": "models.lib",
+        "kind": "library",
+        "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "rewritten": true,
+        "source_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "cornerRES.lib",
+        "field": "corners.units[0].process.sections[1].lib",
+        "kind": "library",
+        "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61",
+        "rewritten": true,
+        "source_sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "psp103.osdi",
+        "field": "options.osdi_preload[0]",
+        "kind": "osdi",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "rewritten": false,
+        "source_sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "field": "options.osdi_preload[1]",
+        "kind": "osdi",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "rewritten": false,
+        "source_sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "field": "options.osdi_preload[2]",
+        "kind": "osdi",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "rewritten": false,
+        "source_sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      },
+      {
+        "name": "mosvar.osdi",
+        "field": "options.osdi_preload[3]",
+        "kind": "osdi",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "rewritten": false,
+        "source_sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      },
+      {
+        "name": "sg13g2_moslv_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332",
+        "rewritten": true,
+        "source_sha256": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_moslv_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+        "rewritten": false,
+        "source_sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+      },
+      {
+        "name": "sg13g2_moslv_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b",
+        "rewritten": true,
+        "source_sha256": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_moslv_stat.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+        "rewritten": false,
+        "source_sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+      },
+      {
+        "name": "resistors_mod.lib",
+        "field": "corners.units[0].process.sections[1].lib",
+        "kind": "dependency",
+        "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+        "rewritten": false,
+        "source_sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+      },
+      {
+        "name": "resistors_mod_mismatch.lib",
+        "field": "corners.units[0].process.sections[1].lib",
+        "kind": "dependency",
+        "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+        "rewritten": false,
+        "source_sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+      },
+      {
+        "name": "resistors_stat.lib",
+        "field": "corners.units[0].process.sections[1].lib",
+        "kind": "dependency",
+        "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+        "rewritten": false,
+        "source_sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+      },
+      {
+        "name": "sg13g2_moslv_parm.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+        "rewritten": false,
+        "source_sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+      }
+    ],
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "job_id": "klt-sim-5278ccc1de8b",
+      "capacity": "spot",
+      "image_profile": "sim",
+      "region": "us-east-1",
+      "instance_type": "m6i.4xlarge",
+      "lifecycle": "spot",
+      "spot": true,
+      "state": "done",
+      "exit_code": "0",
+      "concurrency": "1",
+      "physical_cores": "8",
+      "elapsed_seconds": 129,
+      "client_submitted_at": null,
+      "client_launched_at": null,
+      "client_status_terminal_at": "2026-12-27T18:20:32.892965Z",
+      "client_collected_at": "2026-12-27T18:20:34.180646Z",
+      "requested_max_workers": null,
+      "worker_max_workers": 8,
+      "runner_netlist_closure": [
+        {
+          "sha256": "18caeda9f5489a702145614c9a7c7137c4039fb090dc136a534e03a5de367494"
+        }
+      ],
+      "netlist_closure_verified_by": "worker",
+      "runner_klt_version": "0.10.0",
+      "client_klt_version": "0.10.14.dev890+g7f510ae0cc2a",
+      "runner_compatibility": "match",
+      "runner_request_features": {
+        "required": [
+          "options.ngspice_init",
+          "corners.units",
+          "options.osdi_preload",
+          "options.stage_model_inputs"
+        ],
+        "missing": [],
+        "status": "supported"
+      },
+      "worker_environment": {
+        "capture": "ok",
+        "simulator": {
+          "requested_binary": "ngspice",
+          "binary_source": "PATH",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******\n",
+          "version_probe": "ok",
+          "binary_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+        },
+        "pdk": {
+          "variant": "ihp-sg13g2",
+          "root": "/opt/pdk",
+          "stamp_scheme": "store-version-sha256",
+          "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+          "stamp_text": "store:0.3.0",
+          "models_staged": true,
+          "stamp_scope": "image",
+          "install": {
+            "sha256": "8427eaebcedbd3eddcd085dd07494bc86557e73e7e3efb8aac12d1ae02e34708",
+            "version": "0.3.0",
+            "via": null,
+            "synced": null
+          },
+          "store_layout": "flat"
+        },
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+        "omp_num_threads": null,
+        "image_manifest": null,
+        "model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "cornerRES.lib",
+            "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "resistors_mod.lib",
+            "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+          },
+          {
+            "name": "resistors_mod_mismatch.lib",
+            "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+          },
+          {
+            "name": "resistors_stat.lib",
+            "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "model_inputs_closure": {
+          "count": 14,
+          "sha256": "e369f737c84126e89cffea69cab983c11c30c743d3e77381d120161adf5078a0"
+        },
+        "diagnostics": [
+          "pdk stamp unreadable: FileNotFoundError"
+        ],
+        "pdk_stamp_comparison": {
+          "basis": "staged_model_inputs",
+          "client_stamp": {
+            "variant": "ihp-sg13g2",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49"
+          },
+          "status": "match"
+        },
+        "ngspice_init": {
+          "source": "request",
+          "lines": [
+            "set num_threads=1",
+            "set num_threads=1"
+          ],
+          "sha256": "sha256:c52a2e34f4f3eb9b953099fcb28a854710fd073c95af109e1f04d17e91c3982b"
+        },
+        "threads_per_worker": 1,
+        "engine_build_comparison": {
+          "status": "mismatch",
+          "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+          "digest": "mismatch"
+        }
+      },
+      "runner_model_inputs": [
+        {
+          "name": "cornerMOSlv.lib",
+          "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+        },
+        {
+          "name": "cornerRES.lib",
+          "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+        },
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "r3_cmc.osdi",
+          "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        },
+        {
+          "name": "sg13g2_moslv_mod.lib",
+          "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+        },
+        {
+          "name": "sg13g2_moslv_mismatch.lib",
+          "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+        },
+        {
+          "name": "sg13g2_moslv_mod_mismatch.lib",
+          "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+        },
+        {
+          "name": "sg13g2_moslv_stat.lib",
+          "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+        },
+        {
+          "name": "resistors_mod.lib",
+          "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+        },
+        {
+          "name": "resistors_mod_mismatch.lib",
+          "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+        },
+        {
+          "name": "resistors_stat.lib",
+          "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+        },
+        {
+          "name": "sg13g2_moslv_parm.lib",
+          "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+        }
+      ],
+      "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+      "runner_corner_section_libs": [
+        {
+          "name": "cornerRES.lib",
+          "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61"
+        }
+      ],
+      "runner_osdi_preload": [
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "r3_cmc.osdi",
+          "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        }
+      ],
+      "corner_ids": [
+        "ss/1.080V/125C",
+        "tt/1.200V/27C",
+        "ff/1.320V/-40C"
+      ],
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "models_staged"
+      },
+      "corner_section_libs_comparison": {
+        "status": "not_comparable",
+        "reason": "models_staged"
+      }
+    },
+    "engine_host": "worker",
+    "client_engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null
+    },
+    "backend": {
+      "resolved": "batch",
+      "source": "flag",
+      "requested": "batch"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 3,
+    "measurements_declared": 4,
+    "measurements_with_limits": 0,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "measurement:[0,\"ss/1.080V/125C\",\"refm_rise\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"rst_fall\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"rst_rise\"]/observation",
+      "measurement:[0,\"ss/1.080V/125C\",\"to_rise\"]/observation",
+      "measurement:[1,\"tt/1.200V/27C\",\"refm_rise\"]/observation",
+      "measurement:[1,\"tt/1.200V/27C\",\"rst_fall\"]/observation",
+      "measurement:[1,\"tt/1.200V/27C\",\"rst_rise\"]/observation",
+      "measurement:[1,\"tt/1.200V/27C\",\"to_rise\"]/observation",
+      "measurement:[2,\"ff/1.320V/-40C\",\"refm_rise\"]/observation",
+      "measurement:[2,\"ff/1.320V/-40C\",\"rst_fall\"]/observation",
+      "measurement:[2,\"ff/1.320V/-40C\",\"rst_rise\"]/observation",
+      "measurement:[2,\"ff/1.320V/-40C\",\"to_rise\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"refm_rise\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"rst_fall\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"rst_rise\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"ss/1.080V/125C\",\"to_rise\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"tt/1.200V/27C\",\"refm_rise\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"tt/1.200V/27C\",\"rst_fall\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"tt/1.200V/27C\",\"rst_rise\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"tt/1.200V/27C\",\"to_rise\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"ff/1.320V/-40C\",\"refm_rise\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"ff/1.320V/-40C\",\"rst_fall\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"ff/1.320V/-40C\",\"rst_rise\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"ff/1.320V/-40C\",\"to_rise\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.14.dev890+g7f510ae0cc2a",
+    "klt_git_commit": "7f510ae0cc2a12e3ebf0d8e7bf0e272eac5e2bd1",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@7f510ae0cc2a12e3ebf0d8e7bf0e272eac5e2bd1",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "search root: ~/share/pdk",
+      "version": "fetched:0.3.0",
+      "install": {
+        "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+        "version": "0.3.0",
+        "via": "artifact-broker",
+        "synced": "2026-12-04T04:02:13Z"
+      },
+      "store_layout": "flat"
+    },
+    "deck": {
+      "name": "cornerMOSlv.lib",
+      "content_hash": "sha256:03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:18caeda9f5489a702145614c9a7c7137c4039fb090dc136a534e03a5de367494",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "rst_rise",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 2,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 2
+      },
+      "max": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 2
+      }
+    },
+    {
+      "name": "rst_fall",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 3,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 3
+      },
+      "max": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 3
+      }
+    },
+    {
+      "name": "refm_rise",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 71,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "tt/1.200V/27C",
+        "value": 70
+      },
+      "max": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 71
+      }
+    },
+    {
+      "name": "to_rise",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 1,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 1
+      },
+      "max": {
+        "corner_id": "ss/1.080V/125C",
+        "value": 1
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "ss/1.080V/125C",
+      "process": "ss",
+      "supply_v": {
+        "Vdd": 1.08
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 97.037,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "rst_rise",
+          "value": 2,
+          "unit": "s",
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              2.6160462900107402e-08,
+              8.31370659042951e-08
+            ],
+            "edges": [
+              "rise",
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.54
+          }
+        },
+        {
+          "name": "rst_fall",
+          "value": 3,
+          "unit": "s",
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              3.816982348000967e-09,
+              5.180180347865252e-08,
+              8.325698872835803e-08
+            ],
+            "edges": [
+              "fall",
+              "fall",
+              "fall"
+            ],
+            "truncated": false,
+            "level": 0.54
+          }
+        },
+        {
+          "name": "refm_rise",
+          "value": 71,
+          "unit": "s",
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              4.607862498599577e-09,
+              5.607852852793413e-09,
+              6.607852560920422e-09,
+              7.607852887999264e-09,
+              8.607852871721364e-09,
+              9.607852864673874e-09,
+              1.0607852861466242e-08,
+              1.1607852860162527e-08,
+              1.2607852859819881e-08,
+              1.3607852859955071e-08,
+              1.4607852860317718e-08,
+              1.5607852860778508e-08,
+              1.660785286127161e-08,
+              1.7607852861764462e-08,
+              1.8607852862241767e-08,
+              1.9607852862697186e-08,
+              2.0607852863128788e-08,
+              2.160785286353686e-08,
+              2.2607852863922753e-08,
+              2.3607852864287873e-08,
+              2.4607852864634017e-08,
+              2.5607852839029415e-08,
+              2.6607225527803968e-08,
+              5.2607863556089593e-08,
+              5.360785288657157e-08,
+              5.460785296824733e-08,
+              5.560785291229615e-08,
+              5.6607852885180696e-08,
+              5.760785287201913e-08,
+              5.860785286584341e-08,
+              5.96078528631385e-08,
+              6.060785286214379e-08,
+              6.160785286198185e-08,
+              6.260785286221376e-08,
+              6.360785286262078e-08,
+              6.460785286308683e-08,
+              6.560785273615674e-08,
+              6.660785286552742e-08,
+              6.760785286419014e-08,
+              6.860785286542209e-08,
+              6.960785286502858e-08,
+              7.060785286564136e-08,
+              7.160785286576815e-08,
+              7.260785286702164e-08,
+              7.36078528664555e-08,
+              7.460785286770883e-08,
+              7.560785286705856e-08,
+              7.660785286817441e-08,
+              7.7607852867633e-08,
+              7.86078528683586e-08,
+              7.960785286812706e-08,
+              8.060785286928002e-08,
+              8.16078528686159e-08,
+              8.26078528938231e-08,
+              8.36078555962523e-08,
+              8.460785287867191e-08,
+              8.560785287315456e-08,
+              8.660785287224542e-08,
+              8.760785287147805e-08,
+              8.860785287217671e-08,
+              8.960785287120292e-08,
+              9.060785287212933e-08,
+              9.160785287122368e-08,
+              9.260785287212664e-08,
+              9.360785287139723e-08,
+              9.460785287195459e-08,
+              9.560785287157465e-08,
+              9.660785287259107e-08,
+              9.76078528718044e-08,
+              9.860785289692017e-08,
+              9.960785287200517e-08
+            ],
+            "edges": [
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.54
+          }
+        },
+        {
+          "name": "to_rise",
+          "value": 1,
+          "unit": "s",
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              8.272943692977244e-08
+            ],
+            "edges": [
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.54
+          }
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        },
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "source_stepping",
+          "message": "DC operating point recovered via source stepping after dynamic gmin stepping failed, true gmin stepping failed"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-478/sim/supervisor-smoke/results/20261227T161521Z-near-lock-f0/artifacts/checks-f1000/ss_1p080V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-478/sim/supervisor-smoke/results/20261227T161521Z-near-lock-f0/artifacts/checks-f1000/ss_1p080V_125C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "tt/1.200V/27C",
+      "process": "tt",
+      "supply_v": {
+        "Vdd": 1.2
+      },
+      "temperature_c": 27,
+      "status": "pass",
+      "runtime_s": 97.998,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "rst_rise",
+          "value": 2,
+          "unit": "s",
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              2.5926005456332428e-08,
+              7.855151012387544e-08
+            ],
+            "edges": [
+              "rise",
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.6
+          }
+        },
+        {
+          "name": "rst_fall",
+          "value": 3,
+          "unit": "s",
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              3.5491675731494833e-09,
+              5.132639406875218e-08,
+              7.862424046272498e-08
+            ],
+            "edges": [
+              "fall",
+              "fall",
+              "fall"
+            ],
+            "truncated": false,
+            "level": 0.6
+          }
+        },
+        {
+          "name": "refm_rise",
+          "value": 70,
+          "unit": "s",
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              4.575079395439435e-09,
+              5.5750790562776265e-09,
+              6.575079075068205e-09,
+              7.575079065556737e-09,
+              8.575079060956807e-09,
+              9.575079058757316e-09,
+              1.0575079057783305e-08,
+              1.1575079057435871e-08,
+              1.2575079057404247e-08,
+              1.3575079057526636e-08,
+              1.457507905771916e-08,
+              1.5575079057938907e-08,
+              1.6575079058164356e-08,
+              1.7575079058385202e-08,
+              1.8575079058596894e-08,
+              1.9575079058797795e-08,
+              2.05750790589877e-08,
+              2.1575079059167066e-08,
+              2.2575079059336607e-08,
+              2.357507905949713e-08,
+              2.4575079059649412e-08,
+              2.557507905979454e-08,
+              5.257507941598621e-08,
+              5.3575079113901576e-08,
+              5.457507908701686e-08,
+              5.5575079072490266e-08,
+              5.6575079065304504e-08,
+              5.757507906193858e-08,
+              5.857507906045718e-08,
+              5.957507905989534e-08,
+              6.057507905978076e-08,
+              6.157507976964721e-08,
+              6.257507906074289e-08,
+              6.357507906036577e-08,
+              6.457507906113993e-08,
+              6.557507906081047e-08,
+              6.657507906156432e-08,
+              6.757507906123491e-08,
+              6.85750790619696e-08,
+              6.957507906160065e-08,
+              7.057507906241217e-08,
+              7.157507906194e-08,
+              7.257507906264535e-08,
+              7.357507906223468e-08,
+              7.457507906292274e-08,
+              7.557507906251022e-08,
+              7.65750790631804e-08,
+              7.757507906275102e-08,
+              7.857507670076711e-08,
+              7.957507906646227e-08,
+              8.05750790648577e-08,
+              8.157507906391344e-08,
+              8.25750790643307e-08,
+              8.357507906376563e-08,
+              8.457507906432499e-08,
+              8.55750790638095e-08,
+              8.657507906441778e-08,
+              8.757507906391864e-08,
+              8.857507906453014e-08,
+              8.957507906403707e-08,
+              9.057507906464906e-08,
+              9.157507906416887e-08,
+              9.257507906477536e-08,
+              9.357507906428902e-08,
+              9.457507906462522e-08,
+              9.557507906441719e-08,
+              9.657507906502676e-08,
+              9.757507906453455e-08,
+              9.857507906513435e-08,
+              9.957507906465962e-08
+            ],
+            "edges": [
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.6
+          }
+        },
+        {
+          "name": "to_rise",
+          "value": 1,
+          "unit": "s",
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              7.829387719010951e-08
+            ],
+            "edges": [
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.6
+          }
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        },
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "source_stepping",
+          "message": "DC operating point recovered via source stepping after dynamic gmin stepping failed, true gmin stepping failed"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-478/sim/supervisor-smoke/results/20261227T161521Z-near-lock-f0/artifacts/checks-f1000/tt_1p200V_27C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-478/sim/supervisor-smoke/results/20261227T161521Z-near-lock-f0/artifacts/checks-f1000/tt_1p200V_27C/corner.cir"
+      },
+      "monte_carlo": null
+    },
+    {
+      "corner_id": "ff/1.320V/-40C",
+      "process": "ff",
+      "supply_v": {
+        "Vdd": 1.32
+      },
+      "temperature_c": -40,
+      "status": "pass",
+      "runtime_s": 100.053,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "rst_rise",
+          "value": 2,
+          "unit": "s",
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              2.5792228738936055e-08,
+              7.620308360250612e-08
+            ],
+            "edges": [
+              "rise",
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.66
+          }
+        },
+        {
+          "name": "rst_fall",
+          "value": 3,
+          "unit": "s",
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              3.3843385786476294e-09,
+              5.1054474924726813e-08,
+              7.625268715997988e-08
+            ],
+            "edges": [
+              "fall",
+              "fall",
+              "fall"
+            ],
+            "truncated": false,
+            "level": 0.66
+          }
+        },
+        {
+          "name": "refm_rise",
+          "value": 70,
+          "unit": "s",
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              4.557580520925648e-09,
+              5.557580464521918e-09,
+              6.557580461303959e-09,
+              7.55758045973392e-09,
+              8.557580459012132e-09,
+              9.557580458720785e-09,
+              1.0557580458645499e-08,
+              1.1557580458675877e-08,
+              1.2557580458755148e-08,
+              1.3557580458854399e-08,
+              1.4557580458959203e-08,
+              1.5557580459062662e-08,
+              1.6557580459161688e-08,
+              1.755758045925518e-08,
+              1.855758045934294e-08,
+              1.9557580459425195e-08,
+              2.055758045950236e-08,
+              2.155758045957491e-08,
+              2.2557580459643274e-08,
+              2.355758045970786e-08,
+              2.455758045976905e-08,
+              2.5557580174923465e-08,
+              5.2557580572778533e-08,
+              5.355758046799273e-08,
+              5.455758046421595e-08,
+              5.555758046189906e-08,
+              5.655758046082925e-08,
+              5.7557580460394604e-08,
+              5.85575804602628e-08,
+              5.95575804602796e-08,
+              6.055758046100962e-08,
+              6.155758046088169e-08,
+              6.255758046121314e-08,
+              6.355758046109116e-08,
+              6.455758046141777e-08,
+              6.555758046129105e-08,
+              6.655758046160174e-08,
+              6.755758046145771e-08,
+              6.85575804617611e-08,
+              6.95575804616124e-08,
+              7.055758046190806e-08,
+              7.155758046174466e-08,
+              7.25575804620285e-08,
+              7.355758046186585e-08,
+              7.455758046214366e-08,
+              7.555758046196954e-08,
+              7.655758053013012e-08,
+              7.755758046238875e-08,
+              7.855758046250149e-08,
+              7.955758046226123e-08,
+              8.055758046250235e-08,
+              8.155758046230471e-08,
+              8.25575804625565e-08,
+              8.355758046235975e-08,
+              8.455758046261238e-08,
+              8.555758046242401e-08,
+              8.655758046268234e-08,
+              8.755758046248578e-08,
+              8.855758046273863e-08,
+              8.955758046254824e-08,
+              9.055758046279983e-08,
+              9.155758046260214e-08,
+              9.255758046284989e-08,
+              9.355758046265828e-08,
+              9.455758046291117e-08,
+              9.55575804627109e-08,
+              9.65575804629632e-08,
+              9.755758046276743e-08,
+              9.855758046301456e-08,
+              9.955758046281211e-08
+            ],
+            "edges": [
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.66
+          }
+        },
+        {
+          "name": "to_rise",
+          "value": 1,
+          "unit": "s",
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              7.603190376884052e-08
+            ],
+            "edges": [
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.66
+          }
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "warning",
+          "code": "nonconvergence",
+          "message": "Warning: Dynamic gmin stepping failed"
+        },
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "source_stepping",
+          "message": "DC operating point recovered via source stepping after dynamic gmin stepping failed, true gmin stepping failed"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-478/sim/supervisor-smoke/results/20261227T161521Z-near-lock-f0/artifacts/checks-f1000/ff_1p320V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-478/sim/supervisor-smoke/results/20261227T161521Z-near-lock-f0/artifacts/checks-f1000/ff_1p320V_n40C/corner.cir"
+      },
+      "monte_carlo": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "batch_ngspice_init_unverified",
+      "severity": "warning",
+      "feature": "options.ngspice_init",
+      "simulator_application": "unverified",
+      "jobs": [
+        {
+          "job_id": "klt-sim-5278ccc1de8b",
+          "fleet_index": null,
+          "request_identity": "digest_reported"
+        }
+      ],
+      "message": "Worker reports do not confirm that ngspice applied options.ngspice_init. Jobs marked digest_reported reported the requested init contents. For jobs marked unverified, the request identity is also unknown."
+    }
+  ]
+}

@@ -55,3 +55,23 @@ only (60, 80] ps: a cell-speed failure of the sampler at ss, not a
 sampling-edge construction artefact. See that directory's `record.md`.
 
 The [ordered near-lock sweep](results/20261210T201000Z-near-lock/record.md) moves both taps together on the merged sampler. Simulated at ss / 1.080 V / 125 °C, reset stays high at every tested phase from 0.845 T through 0.950 T. The record traces the first incorrect capture and compares 0.9 T with #211. [Operating bound and real-line acquisition](../../spec/decisions/0023-supervisor-near-lock-bound.md)
+
+## Near lock across row 2's lock range (issues #478, #496)
+
+`near_lock.py OUT OSDI --f0-ghz F` stages the same ordered sweep at one
+frequency over the three reduced-set corners, one `klt sim` request with three
+units, for the batch fleet; `near_lock_report.py OUT` reads the collected
+`OUT/sweep-f<MHz>.envelope.json` into [bands](results/20261227T161521Z-near-lock-f0/bands.json)
+and per-phase tables. `checks.py stage OUT --f0-ghz F OSDI` restates the #195
+bench with every time in units of T over the same three corners, and
+`checks.py report OUT --f0-ghz F` derives its six gates from the half-rail
+crossing series; the 1 GHz tt bench above (`run.sh`, `decks/sup_body.spice`,
+`requests/sup.request.json`) is unchanged. Both refuse to overwrite a deck or
+request with other content.
+
+The [row-2 sweep](results/20261227T161521Z-near-lock-f0/record.md) ran 0.8, 1.0
+and 1.2 GHz at ss, tt and ff: the false reset is present at all nine, and its
+share of T widens with frequency at every corner. Five of the six #195 checks
+pass at every corner off 1 GHz; the time-out first-edge mask fails its gate at
+tt 0.8 GHz and at ss and ff 1.2 GHz and is reported, not relaxed.
+[Bound across row 2](../../spec/decisions/0024-supervisor-near-lock-across-row-2.md)
