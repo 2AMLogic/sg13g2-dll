@@ -25,6 +25,8 @@ import sys
 import tempfile
 import unittest
 
+from envelope_mutations import _both, _declare_n, _drop_first_id, _truncate
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(os.path.dirname(HERE))
 SUMMARIZE = os.path.join(SIM, "delay-sizing", "summarize.py")
@@ -76,13 +78,6 @@ def _shift_tap(env):
             m["value"] += 1e-12
 
 
-def _truncate(k):
-    """Keep the first `k` samples; the declared sample count stays at 32."""
-    def edit(env):
-        env["corners"] = env["corners"][:k]
-    return edit
-
-
 def _prepend_conflicting_duplicate(env):
     """A 33rd row repeating the first sample's ID with `dr3` 1 ps later."""
     dup = json.loads(json.dumps(env["corners"][0]))
@@ -92,10 +87,6 @@ def _prepend_conflicting_duplicate(env):
     env["corners"].insert(0, dup)
 
 
-def _drop_first_id(env):
-    del env["corners"][0]["corner_id"]
-
-
 def _duplicate_measurement(name, position, delta):
     def edit(env):
         measurements = env["corners"][-1]["measurements"]
@@ -103,19 +94,6 @@ def _duplicate_measurement(name, position, delta):
         duplicate = measurements[index].copy()
         duplicate["value"] += delta
         measurements.insert(index if position == "before" else index + 1, duplicate)
-    return edit
-
-
-def _declare_n(n):
-    def edit(env):
-        env["environment"]["monte_carlo"]["n"] = n
-    return edit
-
-
-def _both(*fns):
-    def edit(env):
-        for f in fns:
-            f(env)
     return edit
 
 

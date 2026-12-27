@@ -21,12 +21,13 @@ simulates.
 """
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+
+from envelope_mutations import _empty_samples, _problems
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(os.path.dirname(HERE))
@@ -49,21 +50,8 @@ SETS = {
 SOURCES = tuple(SETS)
 
 
-def _problems(record):
-    """The bullet lines under the verdict; [] when the record says PASS."""
-    verdict, _, tail = record.split("## Verdict: ", 1)[1].partition("\n")
-    return re.findall(r"^- (.*)$", tail, re.M) if verdict.startswith("FAIL") else []
-
-
 def _no_samples(tag):
     return f"{tag}.envelope.json: corners array holds no sample"
-
-
-def _empty_samples(env):
-    """No sample at all, with the rollups edited to agree (`corner_count: 0`, `passed: 0`); `status` stays "pass"."""
-    env["corners"] = []
-    env["corner_count"] = 0
-    env["passed"] = 0
 
 
 def _empty_array_only(env):
