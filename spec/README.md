@@ -26,6 +26,7 @@
 | [`decisions/0021-delay-line-pmos-head-bias.md`](decisions/0021-delay-line-pmos-head-bias.md) | `vbp_gen` generates the delay line’s PMOS-head bias on chip as `VDD − VCTRL` (proposed). |
 | [`decisions/0022-no-delay-cell-candidate-closes-the-ss-range.md`](decisions/0022-no-delay-cell-candidate-closes-the-ss-range.md) | Every tested sizing of the 0020 delay cell misses the 0.833 ns minimum-delay target at ss. The choice returns to the operator (proposed). |
 | [`decisions/0023-supervisor-near-lock-bound.md`](decisions/0023-supervisor-near-lock-bound.md) | Proposed ideal-tap bound for the slow-corner near-lock false reset, and its observed effect on real-line acquisition. |
+| [`decisions/0026-real-tap-reset-region-ttff.md`](decisions/0026-real-tap-reset-region-ttff.md) | With the real line, OVER resets delays below one period at tt and ff because T4 carries half the line's input offset (69 ps at tt) and the `b_up` sampler needs more lead than that leaves at the tt minimum delay. Accepted limit of the current supervisor; rows 2 and 8 cannot pass at tt or ff at 1 GHz until the predicate or its sampling point changes (proposed). |
 
 Machine-readable corner set: [`../sim/corners.json`](../sim/corners.json)
 (schema 1, consumed by `../sim/harness/gridspec.py`).

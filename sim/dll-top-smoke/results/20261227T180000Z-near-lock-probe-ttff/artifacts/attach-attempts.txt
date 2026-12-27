@@ -1,0 +1,5 @@
+2026-12-27T18:10:02Z attaching tt_s5b to klt-sim-3c161e871303
+2026-12-27T18:15:02Z attaching tt_s3 to klt-sim-f2ec7023a260
+2026-12-27T18:17:02Z attaching ff_s3 to klt-sim-6488e7a8254b
+2026-12-27T18:28:32Z attaching ff_s2 to klt-sim-d77b8e4ba828
+2026-12-27T18:31:02Z all five collected
