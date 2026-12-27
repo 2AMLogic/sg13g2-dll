@@ -133,8 +133,9 @@ def build(out, osdi, source=None):
     for tag, rtag, *_ in PROBES:
         units = json.loads((source / "requests" / f"{rtag}.request.json").read_text())["corners"]["units"]
         selected[tag] = select_unit(units, tag)
-    (out / "requests").mkdir(parents=True, exist_ok=True)
-    shutil.copytree(source / "decks", out / "decks", dirs_exist_ok=True)
+    out.mkdir(parents=True, exist_ok=False)
+    (out / "requests").mkdir()
+    shutil.copytree(source / "decks", out / "decks")
     replay_manifest = json.loads((source / "manifest.json").read_text())
     entries = []
     for tag, rtag, stop, over_rises, note in PROBES:

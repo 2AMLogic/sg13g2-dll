@@ -3,6 +3,7 @@
 import copy
 import importlib.util
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -50,6 +51,22 @@ class NearLockProbeReplayTest(unittest.TestCase):
             PROBE.select_unit(slow, "ff_s3")
         with self.assertRaises(ValueError):
             TRACE.supply_of("mos_ss_Vdd1p080_vic0p500_125C")
+
+    def test_restage_preserves_the_complete_result(self):
+        with tempfile.TemporaryDirectory() as tempdir:
+            root = Path(tempdir)
+            result = root / "probe"
+            PROBE.build(result, root / "first-osdi")
+            shutil.copy(ARCHIVE / "ff_s3.envelope.json", result)
+            shutil.copy(ARCHIVE / "probe_trace.json", result)
+
+            def contents():
+                return {p.relative_to(result): p.read_bytes() for p in result.rglob("*") if p.is_file()}
+
+            original = contents()
+            with self.assertRaises(FileExistsError):
+                PROBE.build(result, root / "different-osdi")
+            self.assertEqual(contents(), original)
 
     def test_merge_needs_every_unit(self):
         with tempfile.TemporaryDirectory() as tempdir:

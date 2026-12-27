@@ -137,26 +137,28 @@ models, start state and step are the replay's. The first record is
 
 On a worker with the pinned SG13G2 PDK, compiled OSDI models and batch
 submission profile, run from the repo root. `--from` reuses a replay set
-built by the commands above; without it the probe regenerates one.
+built by the commands above; without it the probe regenerates one. Each run
+needs a new result directory.
 
 ```bash
-source sim/harness/env.sh
-res="sim/dll-top-smoke/results/$(date -u +%Y%m%dT%H%M%SZ)-near-lock-probe-ttff"
-probe=sim/dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff
-python3 -I sim/dll-top-smoke/near_lock_probe.py "$res" "$SG13G2_OSDI_DIR"
-mkdir -p "$res/artifacts"
-for tag in tt_s1 tt_s5b tt_s3 ff_s3 ff_s2; do
-  klt sim "$res/requests/$tag.request.json" --backend batch --wait-for-capacity 600 \
-    -o "$res/artifacts/$tag" --report-out "$res/$tag.envelope.json"
-done
 (
-  set -e
+  set -eu
+  source sim/harness/env.sh
+  res="sim/dll-top-smoke/results/$(date -u +%Y%m%dT%H%M%SZ)-near-lock-probe-ttff"
+  probe=sim/dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff
+  python3 -I sim/dll-top-smoke/near_lock_probe.py "$res" "$SG13G2_OSDI_DIR"
+  mkdir "$res/artifacts"
+  for tag in tt_s1 tt_s5b tt_s3 ff_s3 ff_s2; do
+    klt sim "$res/requests/$tag.request.json" --backend batch --wait-for-capacity 600 \
+      -o "$res/artifacts/$tag" --report-out "$res/$tag.envelope.json"
+  done
   for tag in tt_s1 tt_s5b tt_s3 ff_s3 ff_s2; do
     python3 -I "$probe/probe_trace.py" "$res/artifacts/$tag" \
       --windows "$res/windows/$tag" > "$res/$tag.trace.json"
   done
   python3 -I "$probe/probe_merge.py" "$res"
-  python3 -I "$probe/probe_table.py" "$res/probe_trace.json" > "$res/probe_table.md"
+  python3 -I "$probe/probe_table.py" "$res/probe_trace.json" > "$res/probe_table.md.tmp"
+  mv "$res/probe_table.md.tmp" "$res/probe_table.md"
 )
 ```
 

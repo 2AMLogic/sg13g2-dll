@@ -70,20 +70,24 @@ the 1.8 T control. The generator skips one tap launch between offset blocks
 while REF continues. This leaves time for the final pulses of the preceding
 block to fall. The [corrected run](results/20261227T201600Z-taph-offset/record.md)
 uses this stimulus; the [original run](results/20261227T181000Z-taph-offset/record.md)
-used the earlier one.
+used the earlier one. Stage each replay in a new result directory.
 
 ```bash
-source sim/harness/env.sh
-res="sim/supervisor-smoke/results/$(date -u +%Y%m%dT%H%M%SZ)-taph-offset"
-sweep=sim/supervisor-smoke/results/20261227T181000Z-taph-offset
-python3 -I sim/supervisor-smoke/taph_offset.py "$res" "$SG13G2_OSDI_DIR"
-mkdir -p "$res/artifacts"
-for tag in sweep-tt sweep-ff; do
-  klt sim "$res/requests/$tag.json" --backend batch --wait-for-capacity 600 \
-    -o "$res/artifacts/$tag" --report-out "$res/$tag.envelope.json"
-done
-python3 -I "$sweep/sweep_table.py" "$res/sweep-tt.envelope.json" \
-  "$res/sweep-ff.envelope.json" > "$res/sweep_table.md"
+(
+  set -eu
+  source sim/harness/env.sh
+  res="sim/supervisor-smoke/results/$(date -u +%Y%m%dT%H%M%SZ)-taph-offset"
+  sweep=sim/supervisor-smoke/results/20261227T181000Z-taph-offset
+  python3 -I sim/supervisor-smoke/taph_offset.py "$res" "$SG13G2_OSDI_DIR"
+  mkdir "$res/artifacts"
+  for tag in sweep-tt sweep-ff; do
+    klt sim "$res/requests/$tag.json" --backend batch --wait-for-capacity 600 \
+      -o "$res/artifacts/$tag" --report-out "$res/$tag.envelope.json"
+  done
+  python3 -I "$sweep/sweep_table.py" "$res/sweep-tt.envelope.json" \
+    "$res/sweep-ff.envelope.json" > "$res/sweep_table.md.tmp"
+  mv "$res/sweep_table.md.tmp" "$res/sweep_table.md"
+)
 ```
 
 `sweep_table.py` renders the settled H/L table from the envelopes. Ideal

@@ -48,6 +48,21 @@ def fmt(x):
     return "-" if x is None or x == [] else (f"{x[0]:+.1f}" if isinstance(x, list) else f"{x:+.1f}" if isinstance(x, float) else str(x))
 
 
+def tap_crossings(row, edge):
+    offsets = (row[f"{edge}_before_ps"], row[f"{edge}_after_ps"])
+    return [offset for offset in offsets if offset is not None]
+
+
+def transitions(row, signal):
+    level = "H" if row[f"{signal}_before"] else "L"
+    events = sorted(
+        (offset, direction)
+        for direction in ("rise", "fall")
+        for offset in row[f"{signal}_{direction}_after_ps"]
+    )
+    return ", ".join([level] + [f"{direction}s {offset:+.1f}" for offset, direction in events])
+
+
 def sampled_pulse(previous, row):
     """Associate the observed T8 crossing with the preceding REF interval."""
     if previous is None or row["t8_rise_before_ps"] is None:
@@ -82,29 +97,32 @@ def main(path):
             print(f"| {tap} | {fmt(s['rise_after_ref_ps_first'])} | {fmt(s['rise_after_ref_ps_min'])} | {fmt(s['rise_after_ref_ps_max'])} | {fmt(s['rise_after_ref_ps_last'])} | {fmt(s['rise_10_90_ps'])} | {fmt(s['fall_90_10_ps'])} |")
         rows = [r for r in u["per_edge"] if r["delay_ps"] is not None]
         deltas = [r["t4_minus_half_delay_ps"] for r in rows if r["t4_minus_half_delay_ps"] is not None]
-        leads = [-r["t4_fall_before_ps"] for r in rows if r["t4_fall_before_ps"] is not None]
         if deltas:
-            print(f"\nT4 rise minus half the REF-to-T8 delay of the same launch: {min(deltas):.1f} to {max(deltas):.1f} ps over {len(deltas)} launches. T4 fall lead over the next REF rise: {min(leads):.1f} to {max(leads):.1f} ps.\n")
+            print(f"\nT4 rose {min(deltas):.1f} to {max(deltas):.1f} ps after half the REF-to-T8 delay over {len(deltas)} launches.")
+        falls = [offset for row in u["per_edge"] for offset in tap_crossings(row, "t4_fall")]
+        if falls:
+            print(f"T4 fell between {min(falls):+.1f} and {max(falls):+.1f} ps relative to the sampling REF rise.\n")
         sampled = {}
         previous = None
         for row in u["per_edge"]:
             sampled[row["ref_edge"]] = sampled_pulse(previous, row)
             previous = row
-        print("At each REF rise: sampled REF-to-T8 delay, sampled T4 offset and pulse width, new REF-to-T8 delay, and the T4 and T8 edges and sampler transitions around the current REF rise.\n")
+        print("Delays, offsets and widths are in ps. Tap crossings are timed from this REF rise "
+              "over half a period on each side. The sampler and OVER columns give the level just "
+              "before REF and each transition in the following period, in ps from REF.\n")
         print("| REF rise (ns) | Sampled delay | Sampled T4 offset | Sampled T4 width | New delay | T4 fall | T8 rise | T8 fall | b_up | a_up | a_dn_n | OVER | RST (V) | VCTRL (V) |")
         print("|---:|---:|---:|---:|---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|---:|")
         for r in u["per_edge"]:
             delay, offset, width = sampled[r["ref_edge"]]
-            cells = []
-            for n in TERMS:
-                after = r[f"{n}_rise_after_ps"] or r[f"{n}_fall_after_ps"]
-                tag = "H" if r[f"{n}_before"] else "L"
-                cells.append(f"{tag}{fmt(after)}")
-            over = "H" if r["over_before"] else "L"
+            taps = [
+                ", ".join(f"{t:+.1f}" for t in tap_crossings(r, edge)) or "-"
+                for edge in ("t4_fall", "t8_rise", "t8_fall")
+            ]
+            signals = [transitions(r, name) for name in (*TERMS, "over")]
             print(
-                f"| {r['ref_ns']:.4f} | {fmt(delay)} | {fmt(offset)} | {fmt(width)} | {fmt(r['delay_ps'])} | {fmt(r['t4_fall_before_ps'])} | {fmt(r['t8_rise_before_ps'])} | {fmt(r['t8_fall_before_ps'])} | "
-                + " | ".join(cells)
-                + f" | {over}{fmt(r['over_rise_after_ps'])} | {r['rst_v']:.3f} | {r['vctrl_v']:.3f} |"
+                f"| {r['ref_ns']:.4f} | {fmt(delay)} | {fmt(offset)} | {fmt(width)} | {fmt(r['delay_ps'])} | "
+                + " | ".join(taps + signals)
+                + f" | {r['rst_v']:.3f} | {r['vctrl_v']:.3f} |"
             )
         if u["assertions"]:
             print("\nAt each OVER rise: the T4 fall and T8 rise relative to the REF rise that produced the samples (positive = before the rise), and the `b_up` master.\n")
@@ -119,7 +137,7 @@ def main(path):
                 print(
                     f"| {a['over_rise_ns']:.4f} | {a['ref_ns']:.4f} | {fmt(delay)} | {fmt(a['delay_ps'])} | {fmt(a['t4_fall_lead_ps'])} | {fmt(a['t8_rise_lead_ps'])} | "
                     + " | ".join(cells)
-                    + f" | {fmt(a['b_up_rise_after_ps'])} | {fmt(a['a_up_rise_after_ps'])} | {'H' if a['a_dn_n_before'] else 'L'}{fmt(a['a_dn_n_fall_after_ps'])} |"
+                    + f" | {fmt(a['b_up_rise_after_ps'])} | {fmt(a['a_up_rise_after_ps'])} | {transitions(a, 'a_dn_n')} |"
                 )
         print()
 

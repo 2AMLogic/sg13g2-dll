@@ -38,15 +38,15 @@ REF rises: 5; REF rise 10–90 % 81.7 ps. OVER rises at 1.4201 ns, RST at 1.5908
 
 T4 rises 68.7 to 68.9 ps after half the REF-to-T8 delay of the same launch, at all five launches. The T4 fall leads the next REF rise by 53.7 to 54.0 ps.
 
-At each REF rise: the T4 and T8 edges around it; the level of each term just before it (H/L) and its first transition after it.
+The tap columns give crossings within half a period on either side of REF, in signed ps. The logic columns give the level just before REF (H/L) and transitions in the following period.
 
 | REF rise (ns) | Sampled delay | New delay | New T4 rise | T4 fall | T8 rise | T8 fall | b_up | a_up | a_dn_n | OVER | RST (V) | VCTRL (V) |
 |---:|---:|---:|---:|---:|---:|---:|---:|:---:|:---:|:---:|:---:|---:|
 | 0.0500 | – | +751.8 | +444.8 | - | - | - | L | L | H | L | 0.000 | 1.200 |
-| 1.0500 | +751.8 | +752.3 | +444.8 | -54.0 | -248.2 | - | L, rises +291.3 | L, rises +108.8 | H | L, rises +370.1 | 0.000 | 1.200 |
-| 2.0500 | +752.3 | +752.3 | +444.9 | -53.7 | -247.7 | - | H | H | H | H | 1.198 | 1.190 |
-| 3.0500 | +752.3 | +752.3 | +444.8 | -53.9 | -247.7 | - | H | H | H | H | 1.200 | 1.199 |
-| 4.0500 | +752.3 | +752.3 | +444.8 | -53.9 | -247.7 | - | H | H | H | H | 1.200 | 1.199 |
+| 1.0500 | +751.8 | +752.3 | +444.8 | -54.0 | -248.2 | +248.1 | L, rises +291.3 | L, rises +108.8 | H | L, rises +370.1 | 0.000 | 1.200 |
+| 2.0500 | +752.3 | +752.3 | +444.9 | -53.7 | -247.7 | +248.4 | H | H | H | H | 1.198 | 1.190 |
+| 3.0500 | +752.3 | +752.3 | +444.8 | -53.9 | -247.7 | +248.1 | H | H | H | H | 1.200 | 1.199 |
+| 4.0500 | +752.3 | +752.3 | +444.8 | -53.9 | -247.7 | +248.1 | H | H | H | H | 1.200 | 1.199 |
 
 The `b_up` master at the asserting edge, 1.0500 ns: [window](windows/tt_s1/mos_tt_edge2.csv)
 
@@ -84,7 +84,7 @@ The mid-range preset starts the line at 0.9615 T while RST holds VCTRL at the ra
 
 At 2.0500 ns T4 falls 16 ps after the REF rise, so `b_up` = 1 is the right answer and the assertion comes from `a_up` rising: T8 rose 60.7 ps before REF and `a_up` took it. At 1.0500 ns (T8 lead 38.5 ps) `a_up` stayed low and OVER stayed low. So on real taps at tt the `a_up` mask ends between T8 leads of 38.5 and 60.7 ps, that is between sampled delays of 939.3 ps (asserts) and 961.5 ps (masked).
 
-On entry with RST low, `b_up` stayed low at 21.0500 and 39.0500 ns (54.5 ps lead), then rose one cycle later at 53.3 and 53.9 ps. At s1 and s5b startup it rose at a 54.0 ps lead. These observations put the entry aperture in (54.0, 54.5] ps for the observed launch conditions. With RST already held, `b_up` stayed high at 33.0500 ns (54.9 ps) and 34.0500 ns (55.3 ps). At 35.0500 ns the sampled launch delay was 748.5 ps with a 55.5 ps lead. `b_up` fell at +385.9 ps, OVER followed, and RST released at 36.0261 ns. After the third assertion, the sampled lead settled at 52.7–53.2 ps and `b_up` stayed high.
+On entry with RST low, `b_up` stayed low at 21.0500 and 39.0500 ns (54.5 ps lead), then rose one cycle later at 53.3 and 53.9 ps. At s1 and s5b startup it rose at a 54.0 ps lead. These observations put the entry aperture in (54.0, 54.5] ps for the observed launch conditions. With RST already held, `b_up` stayed high at 33.0500 ns (54.9 ps) and 34.0500 ns (55.3 ps). At 35.0500 ns the sampled launch delay was 748.5 ps with a 55.5 ps lead. `b_up` fell at +385.9 ps, OVER fell at +470.8 ps, and RST released at 36.0261 ns. After the third assertion, the sampled lead settled at 52.7–53.2 ps and `b_up` stayed high.
 
 Tap rises after REF over the run: T0 +144.0; T1 218.1 to 266.2; T2 289.0 to 365.0; T3 359.7 to 461.4; T4 440.6 to 566.2; T5 501.4 to 650.4; T6 572.3 to 744.2; T7 643.0 to 838.1; T8 744.5 to 961.5 ps. T4 minus half the delay is 68.2 to 85.5 ps (the larger values are the first launches, while the preset delay is still settling). Windows: [2.05](windows/tt_s3/mos_tt_edge3.csv), [22.05](windows/tt_s3/mos_tt_edge23.csv), [40.05](windows/tt_s3/mos_tt_edge41.csv).
 
@@ -107,7 +107,9 @@ Tap rises after REF over the run: T0 +101.9 to +103.1 ps and T8 509.5 to 808.6 p
 
 REF rises: 195; run to 195 ns. OVER rises at 98.2478 and 191.2488 ns, RST at 98.3612 and 191.3642 ns; RST releases at 2.2612, 100.5209 and 193.5228 ns. At the end RST 0.000 V, OVER 0.000 V, VCTRL 1.303 V. The 2026-12-22 trace has OVER at 98.2478 and 191.2488 ns.
 
-The maximum-rail preset starts the line at 0.927 T with VCTRL at 0.056 V; the first eight REF launches have no T8 rise within a period, as the 2026-12-22 trace's eight untraced edges. RST releases at 2.26 ns with VCTRL at the rail, and VCTRL then falls for 96 ns while the delay climbs from 0.51 T to 0.80 T. At 98.0500 ns `b_up` goes stale and OVER asserts; the cycle repeats at 191.25 ns. `a_up` and `a_dn_n` are both high before the two asserting REF rises (98.0500 and 191.0500 ns), but not throughout the ramps. `a_up` is low at the REF rises from 1.05 to 9.05 ns. `a_dn_n` is low from 14.05 to 29.05 ns and from 37.05 to 41.05 ns on the first ramp, and from 108.05 to 122.05 ns and from 128.05 to 134.05 ns on the second.
+On the first REF rise (0.050 ns), VCTRL was 0.0563 V. The first eight REF intervals had no T8 rise. RST released at 2.2612 ns. The first traceable REF-to-T8 delay was 927.0 ps (0.927 T) for the 8.050 ns launch, when VCTRL was 1.2874 V. The traced delays then fell to about 0.51 T before climbing back to 0.80 T as VCTRL fell.
+
+At 98.0500 ns `b_up` goes stale and OVER asserts. The cycle repeats at 191.25 ns. `a_up` and `a_dn_n` are both high before the two asserting REF rises (98.0500 and 191.0500 ns), but not throughout the ramps. `a_up` is low at the REF rises from 1.05 to 9.05 ns. `a_dn_n` is low from 14.05 to 29.05 ns and from 37.05 to 41.05 ns on the first ramp, and from 108.05 to 122.05 ns and from 128.05 to 134.05 ns on the second.
 
 | OVER rise (ns) | REF rise (ns) | Sampled delay (ps) | New delay (ps) | T4 fall lead | T8 rise lead | b_up before | b_up rise | `dn` rise | `ckb` fall | `qmb` rise | `qmb` fall | `qm` minimum | `ckd` rise | OVER rise |
 |---:|---:|---:|---:|---:|---:|:---:|---:|---:|---:|---:|---:|---:|---:|---:|

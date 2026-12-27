@@ -1,8 +1,10 @@
 """Regression for sampled versus newly launched edges in the #477 probe."""
 
 import importlib.util
+import io
 import json
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 ARCHIVE = (Path(__file__).resolve().parents[2] / "dll-top-smoke" / "results"
@@ -39,3 +41,24 @@ class NearLockProbeTableTest(unittest.TestCase):
         self.assertEqual(TABLE.sampled_pulse(initial, masked)[0], 961.5)
         self.assertEqual(TABLE.sampled_pulse(masked, asserts)[0], 939.3)
         self.assertEqual(asserts["delay_ps"], 936.6)
+
+    def test_rendered_rows_include_post_ref_taps_and_both_transition_directions(self):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            TABLE.main(ARCHIVE / "probe_trace.json")
+        sections = output.getvalue().split("### ")
+
+        def cells(heading, ref):
+            section = next(s for s in sections if s.startswith(heading))
+            row = next(line for line in section.splitlines() if line.startswith(f"| {ref} |"))
+            return [cell.strip() for cell in row.strip("|").split("|")]
+
+        tt = "tt / 1.200 V / 27 °C, s3 mid"
+        assertion = cells(tt, "2.0500")
+        self.assertEqual(assertion[5:8], ["+16.1", "-60.7", "+392.6"])
+        self.assertEqual(assertion[11], "L, rises +243.8")
+        release = cells(tt, "35.0500")
+        self.assertEqual(release[8], "H, falls +385.9")
+        self.assertEqual(release[11], "H, falls +470.8")
+        ff = cells("ff / 1.320 V / -40 °C, s3 mid", "17.0500")
+        self.assertEqual(ff[10], "L, rises +624.5, falls +702.5")
