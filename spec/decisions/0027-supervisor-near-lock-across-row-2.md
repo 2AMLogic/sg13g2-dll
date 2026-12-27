@@ -1,4 +1,4 @@
-# 0024 — Supervisor near-lock false reset across row 2's lock range
+# 0027 — Supervisor near-lock false reset across row 2's lock range
 
 **Status** — Proposed, issue #478. Supersedes the arithmetic-scaled phases of [0023](0023-supervisor-near-lock-bound.md) with simulated bands at 0.8, 1.0 and 1.2 GHz and at tt and ff. It changes no decision of 0023: the supervisor of [0018](0018-win-det-taph-sampler-dffr-fast.md) still resets a legal delay near one period with ideal taps, at every row-2 frequency and every reduced-set corner tested.
 

@@ -26,7 +26,7 @@
 | [`decisions/0021-delay-line-pmos-head-bias.md`](decisions/0021-delay-line-pmos-head-bias.md) | `vbp_gen` generates the delay line’s PMOS-head bias on chip as `VDD − VCTRL` (proposed). |
 | [`decisions/0022-no-delay-cell-candidate-closes-the-ss-range.md`](decisions/0022-no-delay-cell-candidate-closes-the-ss-range.md) | Every tested sizing of the 0020 delay cell misses the 0.833 ns minimum-delay target at ss. The choice returns to the operator (proposed). |
 | [`decisions/0023-supervisor-near-lock-bound.md`](decisions/0023-supervisor-near-lock-bound.md) | Proposed ideal-tap bound for the slow-corner near-lock false reset, and its observed effect on real-line acquisition. |
-| [`decisions/0024-supervisor-near-lock-across-row-2.md`](decisions/0024-supervisor-near-lock-across-row-2.md) | Simulated ideal-tap false-reset bands at 0.8, 1.0 and 1.2 GHz over ss, tt and ff replace 0023's scaled phases; the band widens as a fraction of T with frequency at every corner; real-tap acquisition off 1 GHz is #496 (proposed). |
+| [`decisions/0027-supervisor-near-lock-across-row-2.md`](decisions/0027-supervisor-near-lock-across-row-2.md) | Simulated ideal-tap false-reset bands at 0.8, 1.0 and 1.2 GHz over ss, tt and ff replace 0023's scaled phases; the band widens as a fraction of T with frequency at every corner; real-tap acquisition off 1 GHz is #496 (proposed). |
 
 Machine-readable corner set: [`../sim/corners.json`](../sim/corners.json)
 (schema 1, consumed by `../sim/harness/gridspec.py`).

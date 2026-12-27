@@ -3,6 +3,7 @@ band reader. Nothing here simulates."""
 import importlib.util
 import os
 import unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BENCH = os.path.join(os.path.dirname(os.path.dirname(HERE)), "supervisor-smoke")
@@ -18,6 +19,17 @@ def load(name):
 near_lock = load("near_lock")
 checks = load("checks")
 report = load("near_lock_report")
+
+
+class DecisionRecord(unittest.TestCase):
+    def test_decision_0027_identifies_the_supervisor_bound(self):
+        bench = Path(BENCH)
+        spec = bench.parents[1] / "spec"
+        record = spec / "decisions/0027-supervisor-near-lock-across-row-2.md"
+        self.assertEqual(list(record.parent.glob("0027-*.md")), [record])
+        self.assertRegex(record.read_text(), r"^# 0027\b")
+        self.assertIn(f"](decisions/{record.name})", (spec / "README.md").read_text())
+        self.assertIn(f"](../../spec/decisions/{record.name})", (bench / "README.md").read_text())
 
 
 class Grid(unittest.TestCase):

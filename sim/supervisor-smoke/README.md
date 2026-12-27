@@ -74,4 +74,4 @@ and 1.2 GHz at ss, tt and ff: the false reset is present at all nine, and its
 share of T widens with frequency at every corner. Five of the six #195 checks
 pass at every corner off 1 GHz; the time-out first-edge mask fails its gate at
 tt 0.8 GHz and at ss and ff 1.2 GHz and is reported, not relaxed.
-[Bound across row 2](../../spec/decisions/0024-supervisor-near-lock-across-row-2.md)
+[Bound across row 2](../../spec/decisions/0027-supervisor-near-lock-across-row-2.md)
