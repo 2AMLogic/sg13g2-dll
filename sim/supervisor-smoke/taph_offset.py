@@ -6,7 +6,8 @@ T4 arriving about 69 ps after half the REF-to-T8 delay, because T0 itself
 arrives about 144 ps after REF. This sweep moves only that offset: ideal
 30 ps taps as in sim/supervisor-smoke/near_lock.py, TAPN at d and TAPH at
 d/2 + OFFSET, on the committed supervisor at tt and ff. Each offset is swept
-over the same delays in one transient per corner, ten periods per delay.
+over the same delays in one transient per corner, ten periods per delay
+with an idle tap launch between offset blocks.
 """
 
 import argparse
@@ -19,6 +20,7 @@ ARCHIVE = HERE / "results/20261210T201000Z-near-lock"
 DELAYS = [700, 750, 800, 850, 900, 950, 1000, 1800]
 OFFSETS = [0, 72]
 PERIODS = 10
+OFFSET_GAP_PERIODS = 1
 CORNERS = {
     "tt": {"sections": ["mos_tt"], "temperature_c": 27, "vdd": 1.2},
     "ff": {"sections": ["mos_ff"], "temperature_c": -40, "vdd": 1.32},
@@ -34,17 +36,24 @@ NODES = {
 
 
 def segments():
-    return [(offset, delay) for offset in OFFSETS for delay in DELAYS]
+    for block, offset in enumerate(OFFSETS):
+        first_cycle = block * (len(DELAYS) * PERIODS + OFFSET_GAP_PERIODS)
+        for index, delay in enumerate(DELAYS):
+            yield first_cycle + index * PERIODS, offset, delay
 
 
 def tap_source(node, vdd, kind):
     """kind 'tapn' delays by d, 'taph' by d / 2 + offset. Each output edge
     comes from one identifiable REF edge."""
     lines = [f"V{node} {node} 0 PWL(0 0"]
-    for index, (offset, delay) in enumerate(segments()):
+    previous_end = 0
+    for start_cycle, offset, delay in segments():
         lead = delay if kind == "tapn" else delay / 2 + offset
-        for cycle in range(index * PERIODS, (index + 1) * PERIODS):
+        for cycle in range(start_cycle, start_cycle + PERIODS):
             t = 500 + cycle * 1000 + lead
+            if t <= previous_end:
+                raise ValueError(f"{node}: PWL pulse at {t:g} ps overlaps the previous pulse")
+            previous_end = t + 530
             lines.append(
                 f"+ {t:.1f}p 0 {t + 30:.1f}p {vdd:g} {t + 500:.1f}p {vdd:g} {t + 530:.1f}p 0"
             )
@@ -66,7 +75,8 @@ def stage(out, osdi):
     request["options"]["osdi_preload"] = [
         str(osdi / Path(path).name) for path in request["options"]["osdi_preload"]
     ]
-    request["analysis"]["args"] = f"2p {len(segments()) * PERIODS}n"
+    plateaus = list(segments())
+    request["analysis"]["args"] = f"2p {plateaus[-1][0] + PERIODS}n"
     request["options"]["timeout_s"] = 1800
     units = []
     for name, corner in CORNERS.items():
@@ -103,8 +113,8 @@ def stage(out, osdi):
             "supply_v": {"Vdd": [vdd]},
         }
         measurements = []
-        for index, (offset, delay) in enumerate(segments()):
-            window = f"from={index * PERIODS + 7}n to={index * PERIODS + 9}n"
+        for start_cycle, offset, delay in plateaus:
+            window = f"from={start_cycle + 7}n to={start_cycle + 9}n"
             for tag, node in NODES.items():
                 for op in ("min", "max"):
                     measurements.append(
@@ -122,6 +132,7 @@ def stage(out, osdi):
                 "delays_ps": DELAYS,
                 "offsets_ps": OFFSETS,
                 "periods_per_delay": PERIODS,
+                "idle_tap_launches_between_offsets": OFFSET_GAP_PERIODS,
                 "corners": CORNERS,
                 "supervisor_export_sha256": __import__("hashlib").sha256(export.encode()).hexdigest(),
                 "template": "results/20261210T201000Z-near-lock (requests/sweep.json)",

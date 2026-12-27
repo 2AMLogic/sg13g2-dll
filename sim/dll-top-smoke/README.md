@@ -141,15 +141,20 @@ built by the commands above; without it the probe regenerates one.
 
 ```bash
 source sim/harness/env.sh
-res=sim/dll-top-smoke/results/<UTC stamp>-near-lock-probe-ttff && mkdir -p "$res/artifacts"
-python3 -I sim/dll-top-smoke/near_lock_probe.py "$res" "$SG13G2_OSDI_DIR" --from <replay set>
+res="sim/dll-top-smoke/results/$(date -u +%Y%m%dT%H%M%SZ)-near-lock-probe-ttff"
+probe=sim/dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff
+python3 -I sim/dll-top-smoke/near_lock_probe.py "$res" "$SG13G2_OSDI_DIR"
+mkdir -p "$res/artifacts"
 for tag in tt_s1 tt_s5b tt_s3 ff_s3 ff_s2; do
   klt sim "$res/requests/$tag.request.json" --backend batch --wait-for-capacity 600 \
     -o "$res/artifacts/$tag" --report-out "$res/$tag.envelope.json"
 done
 for tag in tt_s1 tt_s5b tt_s3 ff_s3 ff_s2; do
-  python3 -I "$res/probe_trace.py" "$res/artifacts/$tag" --windows "$res/windows/$tag"
+  python3 -I "$probe/probe_trace.py" "$res/artifacts/$tag" \
+    --windows "$res/windows/$tag" > "$res/$tag.trace.json"
 done
+jq -s add "$res"/*.trace.json > "$res/probe_trace.json"
+python3 -I "$probe/probe_table.py" "$res/probe_trace.json" > "$res/probe_table.md"
 ```
 
 Each request is one unit, so there is no sharding; the five can be
@@ -158,6 +163,7 @@ submitted at once. When the fleet is over its vCPU budget, add
 `job_id`, then attach each with `--attach <job_id>`. `probe_trace.py`
 writes, per unit, every REF rise with the T4 and T8 edges around it, the
 three sample levels before the rise and their transitions after it, and
-per OVER rise the master internals; `--windows` adds a CSV of the sampler
-nodes around each asserting REF rise. Simulated, never measured; a
+per OVER rise the master internals. `--windows` adds a CSV around each
+asserting REF rise. The table reports the sampled and new launch delays
+in separate columns. Simulated, never measured; a
 reduced-set diagnostic that grades no row.

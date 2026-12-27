@@ -6,10 +6,12 @@ Usage: python3 -I probe_trace.py COLLECTED_DIR [--windows OUT_DIR] > probe_trace
 COLLECTED_DIR is a `klt sim -o` directory (searched recursively for the ASCII
 waveform.raw files). For every REF rise the tracer records, relative to that
 rise: the T4 and T8 edges around it (negative = before the rise), the delay
-of the launch at that rise, the levels of `b_up`, `a_up` and `a_dn_n` just
+of the launch at that rise (the `delay_ps` field), the levels of `b_up`, `a_up` and `a_dn_n` just
 before it and their transitions after it, and the OVER transitions. The
 assertions list the REF rise that each OVER rise follows, with the `b_up`
-master internals. Taps, REF and the sampler outputs are recorded by the
+master internals. For the preceding launch sampled by REF, use the T8
+crossing before REF and the preceding row's launch, as in probe_table.py.
+Taps, REF and the sampler outputs are recorded by the
 bench as fractions of the supply; VCTRL, RST, OVER and the supervisor nodes
 are in volts. Waveforms are saved at the solver's steps (20 ps at most;
 `step_ps_max`), crossings are linearly interpolated.
@@ -130,7 +132,8 @@ def analyse(path, vdd, windows=None):
                 a = {key: row[key] for key in row}
                 a["over_rise_ns"] = ns(o)
                 a["t4_fall_offset_ps"] = row["t4_fall_before_ps"] if row["t4_fall_before_ps"] is not None else row["t4_fall_after_ps"]
-                a["t4_fall_lead_ps"] = -a["t4_fall_offset_ps"]
+                fall_offset = a["t4_fall_offset_ps"]
+                a["t4_fall_lead_ps"] = -fall_offset if fall_offset is not None else None
                 a["t8_rise_lead_ps"] = -row["t8_rise_before_ps"] if row["t8_rise_before_ps"] is not None else None
                 i0, i1 = bisect_right(t, r), bisect_right(t, r + 0.4e-9)
                 qm = w[v(f"{WIN}.xbup.qm")][i0:i1]
@@ -193,10 +196,13 @@ if __name__ == "__main__":
     ap.add_argument("collected", type=Path)
     ap.add_argument("--windows", type=Path, help="also write one CSV of the sampler window per assertion here")
     args = ap.parse_args()
+    waveforms = sorted(args.collected.rglob("waveform.raw"))
+    if not waveforms:
+        ap.error(f"no waveform.raw files in {args.collected}")
     if args.windows:
         args.windows.mkdir(parents=True, exist_ok=True)
     result = {}
-    for raw in sorted(args.collected.rglob("waveform.raw")):
+    for raw in waveforms:
         vdd = 1.2 if raw.parent.name.startswith("mos_tt") else 1.32
         result[raw.parent.name] = analyse(raw, vdd, args.windows)
     json.dump(result, sys.stdout, indent=1)

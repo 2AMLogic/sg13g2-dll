@@ -66,18 +66,23 @@ arrives 144 ps after REF
 ideal 30 ps taps and 10-period plateaus, TAPN at d and TAPH at d/2 + offset,
 for offsets of 0 and 72 ps in one transient per corner at tt / 1.200 V /
 27 °C and ff / 1.320 V / −40 °C, delays 0.70 T to 1.0 T in 50 ps steps and
-the 1.8 T control. The record is
-[results/20261227T181000Z-taph-offset](results/20261227T181000Z-taph-offset/record.md).
+the 1.8 T control. The generator skips one tap launch between offset blocks
+while REF continues. This leaves time for the final pulses of the preceding
+block to fall. The [original run](results/20261227T181000Z-taph-offset/record.md)
+used the earlier stimulus.
 
 ```bash
 source sim/harness/env.sh
-res=sim/supervisor-smoke/results/<UTC stamp>-taph-offset
+res="sim/supervisor-smoke/results/$(date -u +%Y%m%dT%H%M%SZ)-taph-offset"
+sweep=sim/supervisor-smoke/results/20261227T181000Z-taph-offset
 python3 -I sim/supervisor-smoke/taph_offset.py "$res" "$SG13G2_OSDI_DIR"
+mkdir -p "$res/artifacts"
 for tag in sweep-tt sweep-ff; do
   klt sim "$res/requests/$tag.json" --backend batch --wait-for-capacity 600 \
     -o "$res/artifacts/$tag" --report-out "$res/$tag.envelope.json"
 done
-python3 -I "$res/sweep_table.py" "$res/sweep-tt.envelope.json" "$res/sweep-ff.envelope.json"
+python3 -I "$sweep/sweep_table.py" "$res/sweep-tt.envelope.json" \
+  "$res/sweep-ff.envelope.json" > "$res/sweep_table.md"
 ```
 
 `sweep_table.py` renders the settled H/L table from the envelopes. Ideal
