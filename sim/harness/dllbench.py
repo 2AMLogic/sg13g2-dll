@@ -368,13 +368,15 @@ def netlist_identities(files):
     return out
 
 
-def reduced_units(corner_path, axes, sections):
-    """`corners.units` of a reduced-set build: every corner of sim/corners.json
-    `reduced_set` crossed with the start states, each unit carrying the
-    passive model sections the DUT needs beside its MOS section (the units
-    form, because a start-state axis cannot cross `units` as supply rows)."""
+def reduced_units(reduced_corners, axes, sections):
+    """`corners.units` of a reduced-set build: every corner of the validated
+    reduced set (`gridspec.load_reduced_set(...)["units"]`, which build reads
+    once so the manifest's count and every request group share one grid)
+    crossed with the start states, each unit carrying the passive model
+    sections the DUT needs beside its MOS section (the units form, because a
+    start-state axis cannot cross `units` as supply rows)."""
     units = []
-    for corner in gridspec.load_reduced_set(corner_path)["units"]:
+    for corner in reduced_corners:
         for a in axes:
             units.append({
                 "process": gridspec.process_bundle(corner["process"], sections),
@@ -456,7 +458,11 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
         raise BenchError(f"{bench_dir}: unknown start states {unknown}")
     corner_set = gridspec.load_corners(corner_path)
     if reduced:
-        n_corners = len(gridspec.load_reduced_set(corner_path)["units"])
+        # Read once: the manifest's count and every request group below (row 8
+        # emits a second group for the late-clock start) come from this one
+        # validated list, so they cannot disagree (issue #499).
+        reduced_corners = gridspec.load_reduced_set(corner_path)["units"]
+        n_corners = len(reduced_corners)
     else:
         # load_corners has already refused supply axes of unequal length
         n_corners = (len(corner_set["process"]) * len(corner_set["temperature_c"])
@@ -536,7 +542,7 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
                     })
                 continue
             if reduced:
-                req = gridspec.build_request(base, {"units": reduced_units(corner_path, axes, sections)})
+                req = gridspec.build_request(base, {"units": reduced_units(reduced_corners, axes, sections)})
             else:
                 req = gridspec.build_request(base, corner_set, {a: [row[a] for row in axes] for a in AXES},
                                              sections=sections or None)

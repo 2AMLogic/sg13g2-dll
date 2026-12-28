@@ -11,10 +11,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SIM = HERE.parent
 DESIGN = SIM.parent / "design"
+SMOKE = SIM / "dll-top-smoke"
 sys.path[:0] = [str(DESIGN / "tools"), str(SIM / "harness"), str(HERE)]
 from cells import CELLS
 from gridspec import reduced_set_units
-from make_deck import CYCLE, subckt_block
+from make_deck import CYCLE, smoke_request, subckt_block
 from mksch import Cell
 
 # Consumer, pin, public tap, private branch, lumped route C in fF. #434 gives
@@ -60,13 +61,10 @@ def export_candidate(out):
     return netlist.read_text()
 
 
-def write_request(out, name, deck, measurements, analysis, units, timeout):
-    smoke = SIM / "dll-top-smoke/requests/dll.base.request.json"
-    req = json.loads(smoke.read_text().replace("@OSDI_DIR@", os.environ["SG13G2_OSDI_DIR"]))
+def write_request(out, name, deck, base, **overrides):
+    req = deepcopy(base)
     req.pop("_comment")
-    req.update(netlist=name + ".spice", backend="batch", measurements=measurements,
-               analysis=analysis, corners={"units": units})
-    req["options"]["timeout_s"] = timeout
+    req.update(netlist=name + ".spice", backend="batch", **overrides)
     (out / req["netlist"]).write_text(deck)
     (out / (name + ".request.json")).write_text(json.dumps(req, indent=2) + "\n")
 
@@ -105,15 +103,15 @@ def stage(out):
         # Include both exact 100 mV margin endpoints and the reset rail.
         for mv in sorted({*range(100, rail - 100, 50), rail - 100, rail}):
             grid.append({**corner, "supply_v": {**corner["supply_v"], "Vc": mv / 1000}})
-    write_request(out, "open", "\n".join(deck) + "\n", measures,
-                  {"kind": "tran", "args": "20p 7n"}, grid, 50)
+    base = smoke_request(SMOKE / "requests/dll.base.request.json", os.environ["SG13G2_OSDI_DIR"])
+    write_request(out, "open", "\n".join(deck) + "\n", base, measurements=measures,
+                  analysis={"kind": "tran", "args": "20p 7n"}, corners={"units": grid},
+                  options={**base["options"], "timeout_s": 50})
 
-    smoke = SIM / "dll-top-smoke"
-    req = json.loads((smoke / "requests/dll.base.request.json").read_text())
-    body = (smoke / "decks/dll_body.spice").read_text()
+    body = (SMOKE / "decks/dll_body.spice").read_text()
     caps = [f"C_{b} xdut.{b} 0 {cap}f" for _, _, _, b, cap in BRANCHES]
     write_request(out, "smoke", netlist + "\n" + body + "\n" + "\n".join(caps) + "\n",
-                  req["measurements"], req["analysis"], corners, req["options"]["timeout_s"])
+                  base, corners={"units": corners})
 
 
 if __name__ == "__main__":
