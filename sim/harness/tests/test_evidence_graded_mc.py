@@ -21,12 +21,15 @@ delay-sizing set (one group, 32 samples). Nothing here simulates.
 """
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+
+from envelope_mutations import (
+    _both, _coverage, _drop_first_id, _drop_n, _drop_other_groups, _duplicate_measurement,
+    _empty_samples, _prepend_conflicting_duplicate, _problems, _truncate)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(os.path.dirname(HERE))
@@ -56,69 +59,6 @@ FIRST_GROUP = {"harness-example": "mos_tt_mismatch/27 C", "delay-sizing": None}
 def _envelope(source, tag):
     with open(os.path.join(SETS[source]["dir"], tag + ".envelope.json"), encoding="utf-8") as fh:
         return json.load(fh)
-
-
-def _problems(record):
-    """The bullet lines under the verdict; [] when the record says PASS."""
-    verdict, _, tail = record.split("## Verdict: ", 1)[1].partition("\n")
-    return re.findall(r"^- (.*)$", tail, re.M) if verdict.startswith("FAIL") else []
-
-
-def _coverage(tag, n, got, group=None):
-    where = f"{tag}.envelope.json" + (f" ({group})" if group else "")
-    return f"{where}: expected {n} distinct Monte Carlo samples, got {got}"
-
-
-def _truncate(k):
-    """Keep the first `k` samples; the declared `n` and the rollups stay."""
-    def edit(env):
-        env["corners"] = env["corners"][:k]
-    return edit
-
-
-def _drop_other_groups(env):
-    """Keep only the first sample's PVT group, whole; the rollups stay."""
-    keep = env["corners"][0]["process"]
-    env["corners"] = [c for c in env["corners"] if c.get("process") == keep]
-
-
-def _empty_samples(env):
-    """No sample at all, with the rollups edited to agree (`corner_count: 0`, `passed: 0`)."""
-    env["corners"] = []
-    env["corner_count"] = 0
-    env["passed"] = 0
-
-
-def _prepend_conflicting_duplicate(env):
-    """An extra row repeating the first sample's ID, placed before it, with one value shifted."""
-    dup = json.loads(json.dumps(env["corners"][0]))
-    dup["measurements"][0]["value"] += 1e-12
-    env["corners"].insert(0, dup)
-
-
-def _drop_first_id(env):
-    del env["corners"][0]["corner_id"]
-
-
-def _duplicate_measurement(position):
-    """Repeat the first sample's first measurement, 1e-12 away from the original."""
-    def edit(env):
-        measurements = env["corners"][0]["measurements"]
-        duplicate = dict(measurements[0])
-        duplicate["value"] += 1e-12
-        measurements.insert(1 if position == "after" else 0, duplicate)
-    return edit
-
-
-def _drop_n(env):
-    del env["environment"]["monte_carlo"]["n"]
-
-
-def _both(*fns):
-    def edit(env):
-        for fn in fns:
-            fn(env)
-    return edit
 
 
 class GradedMcCli(unittest.TestCase):
@@ -231,7 +171,7 @@ class GradedMcCli(unittest.TestCase):
             line = f"{mc}.envelope.json: {sample['corner_id']} duplicate measurement {sample['measurements'][0]['name']!r}"
             for position in ("before", "after"):
                 with self.subTest(source=source, position=position):
-                    self._assert_fails(source, [line], **{mc: _duplicate_measurement(position)})
+                    self._assert_fails(source, [line], **{mc: _duplicate_measurement(position, 1e-12)})
 
 
 if __name__ == "__main__":

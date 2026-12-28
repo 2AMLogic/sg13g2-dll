@@ -86,7 +86,7 @@ def res(name, l):
 R190, R95, RZP = res("vb_r190", 190.0), res("vb_r95", 95.0), res("vb_rz", 8.0)
 
 
-def stack_up(x, y, top_layer_m5_pad=False):
+def stack_up(x, y):
     """Via2 + M3 pad + Via3 + M4 pad + Via4, centred on (x, y), from the
     Metal2 track at y up to a Metal5 shape drawn by the caller."""
     h = 0.25
@@ -161,7 +161,7 @@ def ota(ox, inn, inp, out, k, n_in_link):
     # RZ: b -- cz, CC: cz (top plate) -- out (bottom plate)
     rz_x = po.bbox()[2] + 3.0
     y_b = Y_T[b]
-    rz = c.place(RZP, rz_x, y_b - 0.25)
+    c.place(RZP, rz_x, y_b - 0.25)
     xa = rz_x + RZP.ports["R0_A"]["x_um"]
     xb = rz_x + RZP.ports["R0_B"]["x_um"]
     c.via(b, xa, y_b)
