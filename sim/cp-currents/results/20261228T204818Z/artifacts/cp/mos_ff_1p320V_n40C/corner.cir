@@ -1,0 +1,149 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-e2899dcf51ce/inputs/cornerMOSlv.lib mos_ff
+.include /home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-473/sim/cp-currents/results/20261228T204818Z/decks/cp_bench.spice
+.temp -40
+.meas tran i_pulse_idle_min min i(Vo) from=25n to=35n
+.meas tran i_pulse_idle_max max i(Vo) from=25n to=35n
+.meas tran i_up avg i(Vo) from=50n to=60n
+.meas tran i_dn avg i(Vo) from=90n to=100n
+.meas tran i_leak avg i(Vo) from=105n to=115n
+.meas tran i_both avg i(Vo) from=130n to=140n
+.meas tran i_vdd_idle avg i(Vdd) from=30n to=40n
+.meas tran vd_mid avg v(xdut.vdump) from=490n to=500n
+.meas tran vd_lo avg v(xdut.vdump) from=530n to=540n
+.meas tran vd_hi avg v(xdut.vdump) from=570n to=580n
+.meas tran q_up_88 integ i(Vo) from=159n to=164n
+.meas tran qtail_up_88 integ i(Vo) from=164n to=177n
+.meas tran min_up_88 min i(Vo) from=164n to=177n
+.meas tran max_up_88 max i(Vo) from=164n to=177n
+.meas tran q_dn_88 integ i(Vo) from=179n to=184n
+.meas tran qtail_dn_88 integ i(Vo) from=184n to=197n
+.meas tran min_dn_88 min i(Vo) from=184n to=197n
+.meas tran max_dn_88 max i(Vo) from=184n to=197n
+.meas tran q_both_88 integ i(Vo) from=199n to=204n
+.meas tran qtail_both_88 integ i(Vo) from=204n to=217n
+.meas tran min_both_88 min i(Vo) from=204n to=217n
+.meas tran max_both_88 max i(Vo) from=204n to=217n
+.meas tran q_up_131 integ i(Vo) from=219n to=224n
+.meas tran qtail_up_131 integ i(Vo) from=224n to=237n
+.meas tran min_up_131 min i(Vo) from=224n to=237n
+.meas tran max_up_131 max i(Vo) from=224n to=237n
+.meas tran q_dn_131 integ i(Vo) from=239n to=244n
+.meas tran qtail_dn_131 integ i(Vo) from=244n to=257n
+.meas tran min_dn_131 min i(Vo) from=244n to=257n
+.meas tran max_dn_131 max i(Vo) from=244n to=257n
+.meas tran q_both_131 integ i(Vo) from=259n to=264n
+.meas tran qtail_both_131 integ i(Vo) from=264n to=277n
+.meas tran min_both_131 min i(Vo) from=264n to=277n
+.meas tran max_both_131 max i(Vo) from=264n to=277n
+.meas tran q_up_200 integ i(Vo) from=279n to=284n
+.meas tran qtail_up_200 integ i(Vo) from=284n to=297n
+.meas tran min_up_200 min i(Vo) from=284n to=297n
+.meas tran max_up_200 max i(Vo) from=284n to=297n
+.meas tran q_dn_200 integ i(Vo) from=299n to=304n
+.meas tran qtail_dn_200 integ i(Vo) from=304n to=317n
+.meas tran min_dn_200 min i(Vo) from=304n to=317n
+.meas tran max_dn_200 max i(Vo) from=304n to=317n
+.meas tran q_both_200 integ i(Vo) from=319n to=324n
+.meas tran qtail_both_200 integ i(Vo) from=324n to=337n
+.meas tran min_both_200 min i(Vo) from=324n to=337n
+.meas tran max_both_200 max i(Vo) from=324n to=337n
+.meas tran q_up_208 integ i(Vo) from=339n to=344n
+.meas tran qtail_up_208 integ i(Vo) from=344n to=357n
+.meas tran min_up_208 min i(Vo) from=344n to=357n
+.meas tran max_up_208 max i(Vo) from=344n to=357n
+.meas tran q_dn_208 integ i(Vo) from=359n to=364n
+.meas tran qtail_dn_208 integ i(Vo) from=364n to=377n
+.meas tran min_dn_208 min i(Vo) from=364n to=377n
+.meas tran max_dn_208 max i(Vo) from=364n to=377n
+.meas tran q_both_208 integ i(Vo) from=379n to=384n
+.meas tran qtail_both_208 integ i(Vo) from=384n to=397n
+.meas tran min_both_208 min i(Vo) from=384n to=397n
+.meas tran max_both_208 max i(Vo) from=384n to=397n
+.meas tran q_up_300 integ i(Vo) from=399n to=404n
+.meas tran qtail_up_300 integ i(Vo) from=404n to=417n
+.meas tran min_up_300 min i(Vo) from=404n to=417n
+.meas tran max_up_300 max i(Vo) from=404n to=417n
+.meas tran q_dn_300 integ i(Vo) from=419n to=424n
+.meas tran qtail_dn_300 integ i(Vo) from=424n to=437n
+.meas tran min_dn_300 min i(Vo) from=424n to=437n
+.meas tran max_dn_300 max i(Vo) from=424n to=437n
+.meas tran q_up_500 integ i(Vo) from=439n to=444n
+.meas tran qtail_up_500 integ i(Vo) from=444n to=457n
+.meas tran min_up_500 min i(Vo) from=444n to=457n
+.meas tran max_up_500 max i(Vo) from=444n to=457n
+.meas tran q_dn_500 integ i(Vo) from=459n to=464n
+.meas tran qtail_dn_500 integ i(Vo) from=464n to=477n
+.meas tran min_dn_500 min i(Vo) from=464n to=477n
+.meas tran max_dn_500 max i(Vo) from=464n to=477n
+.meas tran qcycle_88_dn_32 integ i(Vo) from=651n to=652n
+.meas tran qcycle_88_dn_61 integ i(Vo) from=680n to=681n
+.meas tran qcycle_88_dn_62 integ i(Vo) from=681n to=682n
+.meas tran qcycle_88_dn_63 integ i(Vo) from=682n to=683n
+.meas tran qcycle_88_dn_64 integ i(Vo) from=683n to=684n
+.meas tran qcycle_88_equal_32 integ i(Vo) from=715n to=716n
+.meas tran qcycle_88_equal_61 integ i(Vo) from=744n to=745n
+.meas tran qcycle_88_equal_62 integ i(Vo) from=745n to=746n
+.meas tran qcycle_88_equal_63 integ i(Vo) from=746n to=747n
+.meas tran qcycle_88_equal_64 integ i(Vo) from=747n to=748n
+.meas tran qcycle_88_up_32 integ i(Vo) from=779n to=780n
+.meas tran qcycle_88_up_61 integ i(Vo) from=808n to=809n
+.meas tran qcycle_88_up_62 integ i(Vo) from=809n to=810n
+.meas tran qcycle_88_up_63 integ i(Vo) from=810n to=811n
+.meas tran qcycle_88_up_64 integ i(Vo) from=811n to=812n
+.meas tran qcycle_131_dn_32 integ i(Vo) from=843n to=844n
+.meas tran qcycle_131_dn_61 integ i(Vo) from=872n to=873n
+.meas tran qcycle_131_dn_62 integ i(Vo) from=873n to=874n
+.meas tran qcycle_131_dn_63 integ i(Vo) from=874n to=875n
+.meas tran qcycle_131_dn_64 integ i(Vo) from=875n to=876n
+.meas tran qcycle_131_equal_32 integ i(Vo) from=907n to=908n
+.meas tran qcycle_131_equal_61 integ i(Vo) from=936n to=937n
+.meas tran qcycle_131_equal_62 integ i(Vo) from=937n to=938n
+.meas tran qcycle_131_equal_63 integ i(Vo) from=938n to=939n
+.meas tran qcycle_131_equal_64 integ i(Vo) from=939n to=940n
+.meas tran qcycle_131_up_32 integ i(Vo) from=971n to=972n
+.meas tran qcycle_131_up_61 integ i(Vo) from=1000n to=1001n
+.meas tran qcycle_131_up_62 integ i(Vo) from=1001n to=1002n
+.meas tran qcycle_131_up_63 integ i(Vo) from=1002n to=1003n
+.meas tran qcycle_131_up_64 integ i(Vo) from=1003n to=1004n
+.meas tran qcycle_200_dn_32 integ i(Vo) from=1035n to=1036n
+.meas tran qcycle_200_dn_61 integ i(Vo) from=1064n to=1065n
+.meas tran qcycle_200_dn_62 integ i(Vo) from=1065n to=1066n
+.meas tran qcycle_200_dn_63 integ i(Vo) from=1066n to=1067n
+.meas tran qcycle_200_dn_64 integ i(Vo) from=1067n to=1068n
+.meas tran qcycle_200_equal_32 integ i(Vo) from=1099n to=1100n
+.meas tran qcycle_200_equal_61 integ i(Vo) from=1128n to=1129n
+.meas tran qcycle_200_equal_62 integ i(Vo) from=1129n to=1130n
+.meas tran qcycle_200_equal_63 integ i(Vo) from=1130n to=1131n
+.meas tran qcycle_200_equal_64 integ i(Vo) from=1131n to=1132n
+.meas tran qcycle_200_up_32 integ i(Vo) from=1163n to=1164n
+.meas tran qcycle_200_up_61 integ i(Vo) from=1192n to=1193n
+.meas tran qcycle_200_up_62 integ i(Vo) from=1193n to=1194n
+.meas tran qcycle_200_up_63 integ i(Vo) from=1194n to=1195n
+.meas tran qcycle_200_up_64 integ i(Vo) from=1195n to=1196n
+.meas tran qcycle_208_dn_32 integ i(Vo) from=1227n to=1228n
+.meas tran qcycle_208_dn_61 integ i(Vo) from=1256n to=1257n
+.meas tran qcycle_208_dn_62 integ i(Vo) from=1257n to=1258n
+.meas tran qcycle_208_dn_63 integ i(Vo) from=1258n to=1259n
+.meas tran qcycle_208_dn_64 integ i(Vo) from=1259n to=1260n
+.meas tran qcycle_208_equal_32 integ i(Vo) from=1291n to=1292n
+.meas tran qcycle_208_equal_61 integ i(Vo) from=1320n to=1321n
+.meas tran qcycle_208_equal_62 integ i(Vo) from=1321n to=1322n
+.meas tran qcycle_208_equal_63 integ i(Vo) from=1322n to=1323n
+.meas tran qcycle_208_equal_64 integ i(Vo) from=1323n to=1324n
+.meas tran qcycle_208_up_32 integ i(Vo) from=1355n to=1356n
+.meas tran qcycle_208_up_61 integ i(Vo) from=1384n to=1385n
+.meas tran qcycle_208_up_62 integ i(Vo) from=1385n to=1386n
+.meas tran qcycle_208_up_63 integ i(Vo) from=1386n to=1387n
+.meas tran qcycle_208_up_64 integ i(Vo) from=1387n to=1388n
+.control
+pre_osdi /var/tmp/eda-job-klt-sim-e2899dcf51ce/inputs/psp103.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-e2899dcf51ce/inputs/psp103_nqs.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-e2899dcf51ce/inputs/r3_cmc.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-e2899dcf51ce/inputs/mosvar.osdi
+save all
+alter Vdd=1.32
+tran 5p 1388n 0 5p
+quit
+.endc
+.end

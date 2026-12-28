@@ -1,0 +1,700 @@
+{
+  "_comment": [
+    "Reduced corners come from gridspec.py. pulses.py extends the transient through the final 1 GHz train and adds the decision 0025 charge integrals and late current extrema to the staged request. summarize.py grades the envelope.",
+    "Simulated, never measured. /home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi is substituted by run.sh."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/cp_bench.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "5p 1388n 0 5p"
+  },
+  "measurements": [
+    {
+      "name": "i_pulse_idle_min",
+      "spice": ".meas tran i_pulse_idle_min min i(Vo) from=25n to=35n",
+      "unit": "A"
+    },
+    {
+      "name": "i_pulse_idle_max",
+      "spice": ".meas tran i_pulse_idle_max max i(Vo) from=25n to=35n",
+      "unit": "A"
+    },
+    {
+      "name": "i_up",
+      "spice": ".meas tran i_up avg i(Vo) from=50n to=60n",
+      "unit": "A"
+    },
+    {
+      "name": "i_dn",
+      "spice": ".meas tran i_dn avg i(Vo) from=90n to=100n",
+      "unit": "A"
+    },
+    {
+      "name": "i_leak",
+      "spice": ".meas tran i_leak avg i(Vo) from=105n to=115n",
+      "unit": "A"
+    },
+    {
+      "name": "i_both",
+      "spice": ".meas tran i_both avg i(Vo) from=130n to=140n",
+      "unit": "A"
+    },
+    {
+      "name": "i_vdd_idle",
+      "spice": ".meas tran i_vdd_idle avg i(Vdd) from=30n to=40n",
+      "unit": "A"
+    },
+    {
+      "name": "vd_mid",
+      "spice": ".meas tran vd_mid avg v(xdut.vdump) from=490n to=500n",
+      "unit": "V"
+    },
+    {
+      "name": "vd_lo",
+      "spice": ".meas tran vd_lo avg v(xdut.vdump) from=530n to=540n",
+      "unit": "V"
+    },
+    {
+      "name": "vd_hi",
+      "spice": ".meas tran vd_hi avg v(xdut.vdump) from=570n to=580n",
+      "unit": "V"
+    },
+    {
+      "name": "q_up_88",
+      "spice": ".meas tran q_up_88 integ i(Vo) from=159n to=164n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_up_88",
+      "spice": ".meas tran qtail_up_88 integ i(Vo) from=164n to=177n",
+      "unit": "C"
+    },
+    {
+      "name": "min_up_88",
+      "spice": ".meas tran min_up_88 min i(Vo) from=164n to=177n",
+      "unit": "A"
+    },
+    {
+      "name": "max_up_88",
+      "spice": ".meas tran max_up_88 max i(Vo) from=164n to=177n",
+      "unit": "A"
+    },
+    {
+      "name": "q_dn_88",
+      "spice": ".meas tran q_dn_88 integ i(Vo) from=179n to=184n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_dn_88",
+      "spice": ".meas tran qtail_dn_88 integ i(Vo) from=184n to=197n",
+      "unit": "C"
+    },
+    {
+      "name": "min_dn_88",
+      "spice": ".meas tran min_dn_88 min i(Vo) from=184n to=197n",
+      "unit": "A"
+    },
+    {
+      "name": "max_dn_88",
+      "spice": ".meas tran max_dn_88 max i(Vo) from=184n to=197n",
+      "unit": "A"
+    },
+    {
+      "name": "q_both_88",
+      "spice": ".meas tran q_both_88 integ i(Vo) from=199n to=204n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_both_88",
+      "spice": ".meas tran qtail_both_88 integ i(Vo) from=204n to=217n",
+      "unit": "C"
+    },
+    {
+      "name": "min_both_88",
+      "spice": ".meas tran min_both_88 min i(Vo) from=204n to=217n",
+      "unit": "A"
+    },
+    {
+      "name": "max_both_88",
+      "spice": ".meas tran max_both_88 max i(Vo) from=204n to=217n",
+      "unit": "A"
+    },
+    {
+      "name": "q_up_131",
+      "spice": ".meas tran q_up_131 integ i(Vo) from=219n to=224n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_up_131",
+      "spice": ".meas tran qtail_up_131 integ i(Vo) from=224n to=237n",
+      "unit": "C"
+    },
+    {
+      "name": "min_up_131",
+      "spice": ".meas tran min_up_131 min i(Vo) from=224n to=237n",
+      "unit": "A"
+    },
+    {
+      "name": "max_up_131",
+      "spice": ".meas tran max_up_131 max i(Vo) from=224n to=237n",
+      "unit": "A"
+    },
+    {
+      "name": "q_dn_131",
+      "spice": ".meas tran q_dn_131 integ i(Vo) from=239n to=244n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_dn_131",
+      "spice": ".meas tran qtail_dn_131 integ i(Vo) from=244n to=257n",
+      "unit": "C"
+    },
+    {
+      "name": "min_dn_131",
+      "spice": ".meas tran min_dn_131 min i(Vo) from=244n to=257n",
+      "unit": "A"
+    },
+    {
+      "name": "max_dn_131",
+      "spice": ".meas tran max_dn_131 max i(Vo) from=244n to=257n",
+      "unit": "A"
+    },
+    {
+      "name": "q_both_131",
+      "spice": ".meas tran q_both_131 integ i(Vo) from=259n to=264n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_both_131",
+      "spice": ".meas tran qtail_both_131 integ i(Vo) from=264n to=277n",
+      "unit": "C"
+    },
+    {
+      "name": "min_both_131",
+      "spice": ".meas tran min_both_131 min i(Vo) from=264n to=277n",
+      "unit": "A"
+    },
+    {
+      "name": "max_both_131",
+      "spice": ".meas tran max_both_131 max i(Vo) from=264n to=277n",
+      "unit": "A"
+    },
+    {
+      "name": "q_up_200",
+      "spice": ".meas tran q_up_200 integ i(Vo) from=279n to=284n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_up_200",
+      "spice": ".meas tran qtail_up_200 integ i(Vo) from=284n to=297n",
+      "unit": "C"
+    },
+    {
+      "name": "min_up_200",
+      "spice": ".meas tran min_up_200 min i(Vo) from=284n to=297n",
+      "unit": "A"
+    },
+    {
+      "name": "max_up_200",
+      "spice": ".meas tran max_up_200 max i(Vo) from=284n to=297n",
+      "unit": "A"
+    },
+    {
+      "name": "q_dn_200",
+      "spice": ".meas tran q_dn_200 integ i(Vo) from=299n to=304n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_dn_200",
+      "spice": ".meas tran qtail_dn_200 integ i(Vo) from=304n to=317n",
+      "unit": "C"
+    },
+    {
+      "name": "min_dn_200",
+      "spice": ".meas tran min_dn_200 min i(Vo) from=304n to=317n",
+      "unit": "A"
+    },
+    {
+      "name": "max_dn_200",
+      "spice": ".meas tran max_dn_200 max i(Vo) from=304n to=317n",
+      "unit": "A"
+    },
+    {
+      "name": "q_both_200",
+      "spice": ".meas tran q_both_200 integ i(Vo) from=319n to=324n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_both_200",
+      "spice": ".meas tran qtail_both_200 integ i(Vo) from=324n to=337n",
+      "unit": "C"
+    },
+    {
+      "name": "min_both_200",
+      "spice": ".meas tran min_both_200 min i(Vo) from=324n to=337n",
+      "unit": "A"
+    },
+    {
+      "name": "max_both_200",
+      "spice": ".meas tran max_both_200 max i(Vo) from=324n to=337n",
+      "unit": "A"
+    },
+    {
+      "name": "q_up_208",
+      "spice": ".meas tran q_up_208 integ i(Vo) from=339n to=344n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_up_208",
+      "spice": ".meas tran qtail_up_208 integ i(Vo) from=344n to=357n",
+      "unit": "C"
+    },
+    {
+      "name": "min_up_208",
+      "spice": ".meas tran min_up_208 min i(Vo) from=344n to=357n",
+      "unit": "A"
+    },
+    {
+      "name": "max_up_208",
+      "spice": ".meas tran max_up_208 max i(Vo) from=344n to=357n",
+      "unit": "A"
+    },
+    {
+      "name": "q_dn_208",
+      "spice": ".meas tran q_dn_208 integ i(Vo) from=359n to=364n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_dn_208",
+      "spice": ".meas tran qtail_dn_208 integ i(Vo) from=364n to=377n",
+      "unit": "C"
+    },
+    {
+      "name": "min_dn_208",
+      "spice": ".meas tran min_dn_208 min i(Vo) from=364n to=377n",
+      "unit": "A"
+    },
+    {
+      "name": "max_dn_208",
+      "spice": ".meas tran max_dn_208 max i(Vo) from=364n to=377n",
+      "unit": "A"
+    },
+    {
+      "name": "q_both_208",
+      "spice": ".meas tran q_both_208 integ i(Vo) from=379n to=384n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_both_208",
+      "spice": ".meas tran qtail_both_208 integ i(Vo) from=384n to=397n",
+      "unit": "C"
+    },
+    {
+      "name": "min_both_208",
+      "spice": ".meas tran min_both_208 min i(Vo) from=384n to=397n",
+      "unit": "A"
+    },
+    {
+      "name": "max_both_208",
+      "spice": ".meas tran max_both_208 max i(Vo) from=384n to=397n",
+      "unit": "A"
+    },
+    {
+      "name": "q_up_300",
+      "spice": ".meas tran q_up_300 integ i(Vo) from=399n to=404n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_up_300",
+      "spice": ".meas tran qtail_up_300 integ i(Vo) from=404n to=417n",
+      "unit": "C"
+    },
+    {
+      "name": "min_up_300",
+      "spice": ".meas tran min_up_300 min i(Vo) from=404n to=417n",
+      "unit": "A"
+    },
+    {
+      "name": "max_up_300",
+      "spice": ".meas tran max_up_300 max i(Vo) from=404n to=417n",
+      "unit": "A"
+    },
+    {
+      "name": "q_dn_300",
+      "spice": ".meas tran q_dn_300 integ i(Vo) from=419n to=424n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_dn_300",
+      "spice": ".meas tran qtail_dn_300 integ i(Vo) from=424n to=437n",
+      "unit": "C"
+    },
+    {
+      "name": "min_dn_300",
+      "spice": ".meas tran min_dn_300 min i(Vo) from=424n to=437n",
+      "unit": "A"
+    },
+    {
+      "name": "max_dn_300",
+      "spice": ".meas tran max_dn_300 max i(Vo) from=424n to=437n",
+      "unit": "A"
+    },
+    {
+      "name": "q_up_500",
+      "spice": ".meas tran q_up_500 integ i(Vo) from=439n to=444n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_up_500",
+      "spice": ".meas tran qtail_up_500 integ i(Vo) from=444n to=457n",
+      "unit": "C"
+    },
+    {
+      "name": "min_up_500",
+      "spice": ".meas tran min_up_500 min i(Vo) from=444n to=457n",
+      "unit": "A"
+    },
+    {
+      "name": "max_up_500",
+      "spice": ".meas tran max_up_500 max i(Vo) from=444n to=457n",
+      "unit": "A"
+    },
+    {
+      "name": "q_dn_500",
+      "spice": ".meas tran q_dn_500 integ i(Vo) from=459n to=464n",
+      "unit": "C"
+    },
+    {
+      "name": "qtail_dn_500",
+      "spice": ".meas tran qtail_dn_500 integ i(Vo) from=464n to=477n",
+      "unit": "C"
+    },
+    {
+      "name": "min_dn_500",
+      "spice": ".meas tran min_dn_500 min i(Vo) from=464n to=477n",
+      "unit": "A"
+    },
+    {
+      "name": "max_dn_500",
+      "spice": ".meas tran max_dn_500 max i(Vo) from=464n to=477n",
+      "unit": "A"
+    },
+    {
+      "name": "qcycle_88_dn_32",
+      "spice": ".meas tran qcycle_88_dn_32 integ i(Vo) from=651n to=652n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_dn_61",
+      "spice": ".meas tran qcycle_88_dn_61 integ i(Vo) from=680n to=681n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_dn_62",
+      "spice": ".meas tran qcycle_88_dn_62 integ i(Vo) from=681n to=682n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_dn_63",
+      "spice": ".meas tran qcycle_88_dn_63 integ i(Vo) from=682n to=683n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_dn_64",
+      "spice": ".meas tran qcycle_88_dn_64 integ i(Vo) from=683n to=684n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_equal_32",
+      "spice": ".meas tran qcycle_88_equal_32 integ i(Vo) from=715n to=716n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_equal_61",
+      "spice": ".meas tran qcycle_88_equal_61 integ i(Vo) from=744n to=745n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_equal_62",
+      "spice": ".meas tran qcycle_88_equal_62 integ i(Vo) from=745n to=746n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_equal_63",
+      "spice": ".meas tran qcycle_88_equal_63 integ i(Vo) from=746n to=747n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_equal_64",
+      "spice": ".meas tran qcycle_88_equal_64 integ i(Vo) from=747n to=748n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_up_32",
+      "spice": ".meas tran qcycle_88_up_32 integ i(Vo) from=779n to=780n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_up_61",
+      "spice": ".meas tran qcycle_88_up_61 integ i(Vo) from=808n to=809n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_up_62",
+      "spice": ".meas tran qcycle_88_up_62 integ i(Vo) from=809n to=810n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_up_63",
+      "spice": ".meas tran qcycle_88_up_63 integ i(Vo) from=810n to=811n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_88_up_64",
+      "spice": ".meas tran qcycle_88_up_64 integ i(Vo) from=811n to=812n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_dn_32",
+      "spice": ".meas tran qcycle_131_dn_32 integ i(Vo) from=843n to=844n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_dn_61",
+      "spice": ".meas tran qcycle_131_dn_61 integ i(Vo) from=872n to=873n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_dn_62",
+      "spice": ".meas tran qcycle_131_dn_62 integ i(Vo) from=873n to=874n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_dn_63",
+      "spice": ".meas tran qcycle_131_dn_63 integ i(Vo) from=874n to=875n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_dn_64",
+      "spice": ".meas tran qcycle_131_dn_64 integ i(Vo) from=875n to=876n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_equal_32",
+      "spice": ".meas tran qcycle_131_equal_32 integ i(Vo) from=907n to=908n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_equal_61",
+      "spice": ".meas tran qcycle_131_equal_61 integ i(Vo) from=936n to=937n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_equal_62",
+      "spice": ".meas tran qcycle_131_equal_62 integ i(Vo) from=937n to=938n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_equal_63",
+      "spice": ".meas tran qcycle_131_equal_63 integ i(Vo) from=938n to=939n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_equal_64",
+      "spice": ".meas tran qcycle_131_equal_64 integ i(Vo) from=939n to=940n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_up_32",
+      "spice": ".meas tran qcycle_131_up_32 integ i(Vo) from=971n to=972n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_up_61",
+      "spice": ".meas tran qcycle_131_up_61 integ i(Vo) from=1000n to=1001n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_up_62",
+      "spice": ".meas tran qcycle_131_up_62 integ i(Vo) from=1001n to=1002n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_up_63",
+      "spice": ".meas tran qcycle_131_up_63 integ i(Vo) from=1002n to=1003n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_131_up_64",
+      "spice": ".meas tran qcycle_131_up_64 integ i(Vo) from=1003n to=1004n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_dn_32",
+      "spice": ".meas tran qcycle_200_dn_32 integ i(Vo) from=1035n to=1036n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_dn_61",
+      "spice": ".meas tran qcycle_200_dn_61 integ i(Vo) from=1064n to=1065n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_dn_62",
+      "spice": ".meas tran qcycle_200_dn_62 integ i(Vo) from=1065n to=1066n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_dn_63",
+      "spice": ".meas tran qcycle_200_dn_63 integ i(Vo) from=1066n to=1067n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_dn_64",
+      "spice": ".meas tran qcycle_200_dn_64 integ i(Vo) from=1067n to=1068n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_equal_32",
+      "spice": ".meas tran qcycle_200_equal_32 integ i(Vo) from=1099n to=1100n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_equal_61",
+      "spice": ".meas tran qcycle_200_equal_61 integ i(Vo) from=1128n to=1129n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_equal_62",
+      "spice": ".meas tran qcycle_200_equal_62 integ i(Vo) from=1129n to=1130n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_equal_63",
+      "spice": ".meas tran qcycle_200_equal_63 integ i(Vo) from=1130n to=1131n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_equal_64",
+      "spice": ".meas tran qcycle_200_equal_64 integ i(Vo) from=1131n to=1132n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_up_32",
+      "spice": ".meas tran qcycle_200_up_32 integ i(Vo) from=1163n to=1164n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_up_61",
+      "spice": ".meas tran qcycle_200_up_61 integ i(Vo) from=1192n to=1193n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_up_62",
+      "spice": ".meas tran qcycle_200_up_62 integ i(Vo) from=1193n to=1194n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_up_63",
+      "spice": ".meas tran qcycle_200_up_63 integ i(Vo) from=1194n to=1195n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_200_up_64",
+      "spice": ".meas tran qcycle_200_up_64 integ i(Vo) from=1195n to=1196n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_dn_32",
+      "spice": ".meas tran qcycle_208_dn_32 integ i(Vo) from=1227n to=1228n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_dn_61",
+      "spice": ".meas tran qcycle_208_dn_61 integ i(Vo) from=1256n to=1257n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_dn_62",
+      "spice": ".meas tran qcycle_208_dn_62 integ i(Vo) from=1257n to=1258n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_dn_63",
+      "spice": ".meas tran qcycle_208_dn_63 integ i(Vo) from=1258n to=1259n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_dn_64",
+      "spice": ".meas tran qcycle_208_dn_64 integ i(Vo) from=1259n to=1260n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_equal_32",
+      "spice": ".meas tran qcycle_208_equal_32 integ i(Vo) from=1291n to=1292n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_equal_61",
+      "spice": ".meas tran qcycle_208_equal_61 integ i(Vo) from=1320n to=1321n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_equal_62",
+      "spice": ".meas tran qcycle_208_equal_62 integ i(Vo) from=1321n to=1322n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_equal_63",
+      "spice": ".meas tran qcycle_208_equal_63 integ i(Vo) from=1322n to=1323n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_equal_64",
+      "spice": ".meas tran qcycle_208_equal_64 integ i(Vo) from=1323n to=1324n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_up_32",
+      "spice": ".meas tran qcycle_208_up_32 integ i(Vo) from=1355n to=1356n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_up_61",
+      "spice": ".meas tran qcycle_208_up_61 integ i(Vo) from=1384n to=1385n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_up_62",
+      "spice": ".meas tran qcycle_208_up_62 integ i(Vo) from=1385n to=1386n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_up_63",
+      "spice": ".meas tran qcycle_208_up_63 integ i(Vo) from=1386n to=1387n",
+      "unit": "C"
+    },
+    {
+      "name": "qcycle_208_up_64",
+      "spice": ".meas tran qcycle_208_up_64 integ i(Vo) from=1387n to=1388n",
+      "unit": "C"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true
+  },
+  "backend": "batch"
+}
