@@ -8,6 +8,17 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-28
+
+- **PR #497**: test(sim): isolate the real-tap tt/ff false reset and record the reset region (#477)
+- **PR #504**: sim(cp): record the decision 0025 charge-pulse grade (DUT fails, UP-open control detected)
+- **PR #484**: feat: grade charge-pump pulse gain and overlap charge
+- **PR #501**: chore: resync installed Loom surfaces
+- **PR #500**: refactor(sim): read the reduced corner set once per DLL bench build
+- **Issue #477** (closed): Real-tap tt/ff false reset: OVER asserts below 0.8 T and holds tt at its minimum delay. Own the remedy or the accepted limit
+- **Issue #473** (closed): Grade the charge pump's charge per pulse with the corrected stimulus and fixed criteria
+- **Issue #499** (closed): Read the reduced corner set once per DLL bench build
+
 ### 2026-12-27
 
 - **PR #493**: refactor(sim): share the envelope-mutation helpers between the evidence tests
@@ -465,8 +476,3 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #52**: feat(harness): derive bench run length per column from lock-time limit
 - **PR #42**: docs: install two-key ratification trees and propose spec ratification (0009)
 - **PR #51**: Bump Repo Skills 0.24.7 -> 0.25.1
-
-### 2026-10-28
-
-- **PR #47**: docs: add README Reproduce section and cite item-10 hygiene envelope
-- **Issue #45** (closed): T1 item 10 (repo hygiene): cite the existing item-10 envelope in the manifest and give the README a true status and reproduce section
