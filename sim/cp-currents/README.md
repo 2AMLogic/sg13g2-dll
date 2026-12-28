@@ -44,6 +44,17 @@ signed charge integrated over cycles 32 and 61–64. K8 checks settling, the
 equal-width charge allowance and whether the two offsets bracket zero in the
 correcting direction. [Decision 0025](../../spec/decisions/0025-charge-pump-pulse-charge.md)
 
+## Decision 0025 grade (simulated)
+
+- [`20261228T204818Z`](results/20261228T204818Z/record.md), DUT: **FAIL**, complete
+  at tt, ss and ff; **the record to cite**. K1–K6 pass with the pinned 1x delay
+  line. K7 UP fails at every corner; K7 DN fails at ss, and at tt through +17 ns
+  only. K8 fails at every overlap at tt and ss (the +20 ps UP extension still
+  gives negative net charge) and at 88 ps at ff (unsettled cycle charge).
+  Tail charge and late current are within limits.
+- [`20261228T204828Z-up-open`](results/20261228T204828Z-up-open/record.md),
+  disconnected-UP control: `UP-open negative control: DETECTED`.
+
 ## Earlier simulated runs
 
 - `20261105T125658Z` first run (killed client re-attached to its remote job; the 16 ns charge
@@ -54,7 +65,7 @@ correcting direction. [Decision 0025](../../spec/decisions/0025-charge-pump-puls
 
 - `20261106T182524Z` after the issue #62 redraw (`cp_bias` MR 2.2u/4u, unity-gain `cp_dumpbuf`) and a
   stimulus fix (`Bup`/`Bdn` `pwl()` lists now end with an explicit `400n,0` point: ngspice extrapolates
-  the last slope, which drove UP/DN to about -175 V after the charge pulses); **the record to cite**.
+  the last slope, which drove UP/DN to about -175 V after the charge pulses); predates decision 0025.
   K1–K6 passed at all three corners with the pinned 1x delay line. The 4x cell
   selected for `dll_top` gives K4 = 0.1073 at ff on the finer 1 GHz sweep,
   above the 0.1 limit. [4x bounded-step re-grade](../../spec/decisions/0020-delay-tap-two-stage-widened-starving-devices.md#bounded-step-re-grade-for-the-4x-cell)

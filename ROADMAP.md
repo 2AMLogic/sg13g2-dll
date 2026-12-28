@@ -139,8 +139,9 @@ an extraction.
   post-layout re-verification of rows 4, 5 and 8 (spec row 11) and the
   characterization report. Each needs the ratified spec (#41) and a block
   that locks post-layout.
-- **Move `cp` from `adopting` to `kept`** in `reuse.lock.json`. Charge per
-  pulse is still not graded (decision 0012).
+- **Move `cp` from `adopting` to `kept`** in `reuse.lock.json`. The charge
+  per pulse grade fails K7 and K8 (decision 0025, simulated,
+  `sim/cp-currents/results/20261228T204818Z`), and the 4x cell fails K4.
 - **2 GHz stretch column.** Question first: does 1 GHz close at all 45
   corners? `CLAUDE.md`: do not let 2 GHz drive the architecture before 1 GHz
   closes.
