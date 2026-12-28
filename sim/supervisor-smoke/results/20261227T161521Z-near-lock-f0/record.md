@@ -28,7 +28,13 @@ With the half-delay stimulus the TAPH fall leads REF rise by (T − d)/2 at entr
 
 The apertures are close to fixed in picoseconds at each corner, so the band, which is 2·(TAPH lead) − (TAPN lead) wide, keeps its picosecond width (ss 110 / 108 / 97 ps, tt 70 / 68 / 70 ps, ff 45 / 48 / 47 ps) while growing as a fraction of T with frequency, as the model predicts. The ss entry aperture narrows by about 8 ps from 0.8 to 1.2 GHz, so the model's fixed-aperture assumption is approximate at ss, not exact. The 0023 arithmetic that scaled only the ss 1 GHz apertures (entry about 0.872–0.876 T at 0.8 GHz and 0.808–0.814 T at 1.2 GHz) gave the right 0.8 GHz entry and an entry 0.02 T too low at 1.2 GHz; the tt and ff bands were not predicted at all.
 
-At every corner the band is far narrower than at ss: 0.036–0.056 T at ff against 0.088–0.116 T at ss, because both apertures are two to three times smaller. The upper edge sits within 0.012–0.02 T of T at tt and ff, and within 0.036–0.052 T at ss.
+For a simulated release in (a, b] T, the remaining gap to one period is [1 − b, 1 − a) T. The ratios divide the sampled ss width by the tt or ff width at the same frequency.
+
+| REF (GHz) | ss gap (T) | tt gap (T) | ff gap (T) | ss/tt width | ss/ff width |
+|---:|---|---|---|---:|---:|
+| 0.8 | [0.036, 0.040) | [0.020, 0.024) | [0.012, 0.016) | 1.57 | 2.44 |
+| 1.0 | [0.044, 0.048) | [0.028, 0.032) | [0.016, 0.020) | 1.59 | 2.25 |
+| 1.2 | [0.052, 0.056) | [0.032, 0.036) | [0.020, 0.024) | 1.38 | 2.07 |
 
 ## The #195 checks at 0.8, 1.0 and 1.2 GHz
 
@@ -43,7 +49,7 @@ The bench of `decks/sup_body.spice` with every time restated in units of T, one 
 | first-edge mask `d_mask0` | 0.3–2 | 1.146 / 1.384 / 1.533 pass | 0.553 / 0.787 / 0.934 pass |
 | time-out first-edge mask `d_mask_timeout` | 0.3–2 | 0.850 pass / 0.200 **fail** / 0.554 pass | 0.020 **fail** / 0.618 pass / 0.140 **fail** |
 
-The 1 GHz control reproduces the committed tt record to four digits (3.5492, 25.926, 51.3264, 78.5515, 1.0259 and 0.9508 ns against 3.549, 25.93, 51.33, 78.55, 1.026 and 0.951; [committed](../20261210T201400Z-smoke/record.md)), which also shows that the committed `d_mask_timeout` card measures the first time-out release: its value equals the delay from the third RST fall. Its `td=78.6n` finds no further fall within 100 T at the other two frequencies, so the td-less form is reported under the committed name. At 1 GHz the time-out mask passes at ss (0.351 ns, 0.051 ns above the gate) and ff (0.305 ns) and at tt.
+The 1 GHz tt control reproduces the six committed values to four digits (3.5492, 25.926, 51.3264, 78.5515, 1.0259 and 0.9508 ns). For `d_mask_timeout` the committed card triggers on the third RST fall. Its `td=78.6n` starts the search for the REFM target at that corner. The crossing reader selects the first REFM rise after the third RST fall at each corner and frequency, using half rail for both signals. At tt and 1 GHz these crossings are at 78.62424 and 79.57508 ns, a delay of 0.95084 ns. The 1 GHz mask also passes at ss (0.351 ns) and ff (0.305 ns). [Committed tt control](../20261210T201400Z-smoke/record.md)
 
 **The three failures are reported, not relaxed.** At each corner the time-out RST pulse is 119 (ss), 73 (tt) or 50 ps (ff) wide at every frequency, and REFM resumes at the first REF rise after it or, at ss 1.2 GHz, 20 ps after the release while REF is already high. Where that rise comes within 0.3 T of the release the gate fails: at tt 0.8 GHz the release at 95.500 ns precedes the 95.625 ns REF rise by 125 ps, at ss 1.2 GHz the release at 72.171 ns falls inside REF high, and at ff 1.2 GHz the release at 65.335 ns precedes the 65.417 ns rise by 82 ps. The committed gate passes only where the release happens to fall early in the REF cycle (ss and ff at 0.8 GHz, tt at 1.2 GHz and all three at 1 GHz). So the gate does not establish that the first REF edge after a time-out release is masked; it bounds when REFM resumes. Whether the refmask's clear holds through a 50–120 ps RST pulse is not isolated here and belongs to the time-out mask's owner.
 
@@ -67,6 +73,7 @@ for stem in sweep-f0800 sweep-f1200 checks-f0800 checks-f1200 sweep-f1000 checks
 done
 klt sim "$out/requests/<stem>.request.json" --backend batch --attach <job id> \
     -o "$out/artifacts/<stem>" --report-out "$out/<stem>.envelope.json"
+python3 -I sim/supervisor-smoke/near_lock_report.py "$out" > "$out/tables.md"
 python3 -I sim/supervisor-smoke/near_lock_report.py "$out" --json > "$out/bands.json"
 python3 -I sim/supervisor-smoke/checks.py facts "$out" > "$out/checks.json"
 ```

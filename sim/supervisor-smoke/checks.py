@@ -47,8 +47,6 @@ UNITS = [
     },
 ]
 OSDI = ["psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi"]
-# td of the committed d_mask_timeout card, in units of T.
-MASK_TD_T = 78.6
 # Gates in units of T: the committed 1 GHz tt limits.
 GATES = {
     "t_release0": (3.1, 6.0),
@@ -56,7 +54,7 @@ GATES = {
     "t_release_over": (50.0, 55.0),
     "t_timeout": (66.0, 90.0),
     "d_mask0": (0.3, 2.0),
-    "d_mask_timeout_t3": (0.3, 2.0),
+    "d_mask_timeout": (0.3, 2.0),
 }
 HALF = {"frac_of": "Vdd", "fraction": 0.5}
 
@@ -175,29 +173,35 @@ def first_after(series, t):
     return None
 
 
+def mask_delay(falls, release_index, refm):
+    """Time from the selected RST fall to the next REFM rise, in seconds."""
+    if len(falls) <= release_index:
+        return None
+    release = falls[release_index]
+    target = first_after(refm, release)
+    return target - release if target is not None else None
+
+
 def derive(t_ns, rises, falls, refm):
     """The six checks from the RST rise and fall and REFM rise crossing series."""
     t = t_ns * 1e-9
-    out = {
+    return {
         "t_release0": falls[0] if falls else None,
         "t_over": first_after(rises, 20 * t),
         "t_release_over": first_after(falls, 40 * t),
         "t_timeout": first_after(rises, 55 * t),
+        "d_mask0": mask_delay(falls, 0, refm),
+        # The tt card's td=78.6n selects the REFM target. Anchor that search
+        # to the actual third RST fall at each frequency and corner.
+        "d_mask_timeout": mask_delay(falls, 2, refm),
     }
-    for name, trig in (("d_mask0", falls[:1]), ("d_mask_timeout_t3", falls[2:3])):
-        targ = first_after(refm, trig[0]) if trig else None
-        out[name] = targ - trig[0] if targ is not None else None
-    later = [x for x in falls if x > MASK_TD_T * t]
-    targ = first_after(refm, later[2]) if len(later) >= 3 else None
-    out["d_mask_timeout"] = targ - later[2] if targ is not None else None
-    return out
 
 
 def grade(t_ns, derived):
     """(name, value s, low s, high s, status) per gate; n/a when no event was found."""
     rows = []
     for name, value in derived.items():
-        low, high = GATES.get(name, GATES["d_mask_timeout_t3"])
+        low, high = GATES[name]
         low, high = low * t_ns * 1e-9, high * t_ns * 1e-9
         status = "n/a" if value is None else ("pass" if low <= value <= high else "fail")
         rows.append((name, value, low, high, status))
@@ -218,7 +222,7 @@ def corner_report(corner, f0_ghz):
     derived = derive(t_ns, rises, falls, refm)
     rows = []
     for name, value, low, high, status in grade(t_ns, derived):
-        gate = GATES.get(name, GATES["d_mask_timeout_t3"])
+        gate = GATES[name]
         shown = "no event" if value is None else f"{value * 1e9:.4f}"
         rows.append(
             f"| {name} | {gate[0]:g}–{gate[1]:g} | [{low * 1e9:.4f}, {high * 1e9:.4f}] | {shown} | {status} |"

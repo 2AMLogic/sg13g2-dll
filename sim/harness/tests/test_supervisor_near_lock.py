@@ -1,16 +1,19 @@
 """near_lock.py and checks.py (#478): the phase grid, the 1 GHz tt body and the
 band reader. Nothing here simulates."""
 import importlib.util
-import os
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-BENCH = os.path.join(os.path.dirname(os.path.dirname(HERE)), "supervisor-smoke")
+BENCH = Path(__file__).resolve().parents[2] / "supervisor-smoke"
+RESULTS = BENCH / "results/20261227T161521Z-near-lock-f0"
 
 
 def load(name):
-    spec = importlib.util.spec_from_file_location(name, os.path.join(BENCH, name + ".py"))
+    spec = importlib.util.spec_from_file_location(name, BENCH / (name + ".py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -23,16 +26,60 @@ report = load("near_lock_report")
 
 class DecisionRecord(unittest.TestCase):
     def test_decision_0027_identifies_the_supervisor_bound(self):
-        bench = Path(BENCH)
-        spec = bench.parents[1] / "spec"
+        spec = BENCH.parents[1] / "spec"
         record = spec / "decisions/0027-supervisor-near-lock-across-row-2.md"
         self.assertEqual(list(record.parent.glob("0027-*.md")), [record])
         self.assertRegex(record.read_text(), r"^# 0027\b")
         self.assertIn(f"](decisions/{record.name})", (spec / "README.md").read_text())
-        self.assertIn(f"](../../spec/decisions/{record.name})", (bench / "README.md").read_text())
+        self.assertIn(f"](../../spec/decisions/{record.name})", (BENCH / "README.md").read_text())
+
+    def test_release_gaps_and_width_ratios_follow_the_recorded_bands(self):
+        bands = json.loads((RESULTS / "bands.json").read_text())
+        decision = BENCH.parents[1] / "spec/decisions/0027-supervisor-near-lock-across-row-2.md"
+        for mhz in (800, 1000, 1200):
+            corners = [bands[f"{mhz:04d}-{p}"] for p in ("ss", "tt", "ff")]
+            gaps = []
+            for band in corners:
+                low, high = band["release"]
+                gaps.append(f"[{1 - high:.3f}, {1 - low:.3f})")
+            ss, tt, ff = (c["width_T"] for c in corners)
+            expected = [f"{mhz / 1000:.1f}", *gaps, f"{ss / tt:.2f}", f"{ss / ff:.2f}"]
+            for path in (decision, RESULTS / "record.md"):
+                with self.subTest(mhz=mhz, document=path.name):
+                    rows = [
+                        [cell.strip() for cell in line.strip("|").split("|")]
+                        for line in path.read_text().splitlines() if line.startswith("|")
+                    ]
+                    self.assertIn(expected, rows)
 
 
 class Grid(unittest.TestCase):
+    def test_documented_single_corner_and_explicit_three_corner_commands(self):
+        archive = BENCH / "results/20261210T201000Z-near-lock"
+        with tempfile.TemporaryDirectory() as directory:
+            osdi = Path(directory) / "osdi"
+            out = Path(directory) / "sweep"
+            command = [sys.executable, "-I", BENCH / "near_lock.py", out, osdi]
+            subprocess.run(command, check=True)
+            request_path = out / "requests/sweep.json"
+            request = json.loads(request_path.read_text())
+            expected = json.loads((archive / "requests/sweep.json").read_text())
+            expected["options"]["osdi_preload"] = [
+                str(osdi / Path(path).name) for path in expected["options"]["osdi_preload"]
+            ]
+            self.assertEqual(request, expected)
+            deck = (request_path.parent / request["netlist"]).read_text()
+            # The 0.955 T plateau starts at cycle 250. Keep the corrected
+            # half-picosecond TAPH delay when regenerating the ss deck.
+            self.assertIn("+ 250977.5p 0 251007.5p 1.08", deck)
+            self.assertFalse((out / "requests/sweep-f1000.request.json").exists())
+
+            subprocess.run([*command, "--f0-ghz", "1"], check=True, capture_output=True)
+            multi = json.loads((out / "requests/sweep-f1000.request.json").read_text())
+            processes = [unit["process"]["name"] for unit in multi["corners"]["units"]]
+            self.assertEqual(processes, ["ss", "tt", "ff"])
+            self.assertTrue((out / "requests" / multi["netlist"]).is_file())
+
     def test_grid_is_ordered_fine_and_holds_the_control(self):
         phases = near_lock.phases()
         self.assertEqual(phases[0], 0.752)
@@ -65,7 +112,7 @@ class Grid(unittest.TestCase):
 
 class Checks(unittest.TestCase):
     def test_1ghz_body_is_the_committed_bench(self):
-        committed = open(os.path.join(BENCH, "decks/sup_body.spice")).read().splitlines()
+        committed = (BENCH / "decks/sup_body.spice").read_text().splitlines()
         start = committed.index("Vdd vdd 0 1.2")
         expected = [l.replace("Ven enr", "Ven_u enr") for l in committed[start:] if l.strip()]
         self.assertEqual(checks.body(1.0)[2:], expected)
@@ -79,31 +126,78 @@ class Checks(unittest.TestCase):
         self.assertEqual(rows[1][4], "fail")
 
     def test_derive_reads_the_committed_tt_record(self):
-        # The 1 GHz tt control: RST falls 3.549, 51.326, 78.624 ns; REFM rises 79.575.
-        derived = checks.derive(1.0, [25.926e-9, 78.552e-9], [3.549e-9, 51.326e-9, 78.624e-9],
-                                [4.575e-9, 79.575e-9])
-        self.assertAlmostEqual(derived["d_mask0"], 1.026e-9, places=12)
-        self.assertAlmostEqual(derived["d_mask_timeout_t3"], 0.951e-9, places=12)
-        self.assertIsNone(derived["d_mask_timeout"])
+        markdown, facts = checks.report(RESULTS, 1.0)
+        tt = next(f for f in facts if f["corner_id"] == "tt/1.200V/27C")
+        derived = tt["derived_s"]
+        self.assertEqual(set(derived), set(tt["gates_s"]))
+        self.assertEqual(len(derived), 6)
+        self.assertAlmostEqual(derived["d_mask0"] * 1e9, 1.026, places=3)
+        self.assertAlmostEqual(derived["d_mask_timeout"] * 1e9, 0.95084, places=5)
+        self.assertIn("| d_mask_timeout | 0.3–2 | [0.3000, 2.0000] | 0.9508 | pass |", markdown)
+
+    def test_timeout_mask_uses_first_refm_rise_after_third_fall(self):
+        falls = [3e-9, 42e-9, 72e-9, 90e-9]
+        refm = [4e-9, 71e-9, 72.02e-9, 79e-9, 91e-9]
+        self.assertAlmostEqual(checks.derive(1.0, [], falls, refm)["d_mask_timeout"] * 1e9, 0.02)
+        for triggers, targets in [(falls[:2], refm), (falls, refm[:2])]:
+            with self.subTest(triggers=triggers, targets=targets):
+                self.assertIsNone(checks.derive(1.0, [], triggers, targets)["d_mask_timeout"])
 
 
 class Band(unittest.TestCase):
-    def row(self, phase, rst, bup="H", aup="H"):
-        return (phase, {"bup": bup, "aup": aup, "adnn": "H", "over": rst, "set": rst, "rst": rst}, 0, 1)
-
     def test_brackets_from_an_increasing_sweep(self):
-        rows = [self.row(p, "L") for p in (0.752, 0.8, 0.872)] + [self.row(p, "H") for p in (0.876, 0.9, 0.96)] \
-            + [self.row(p, "L") for p in (0.964, 1.0)] + [self.row(1.8, "H")]
-        band = report.band(rows)
-        self.assertEqual(band["entry"], (0.872, 0.876))
-        self.assertEqual(band["release"], (0.96, 0.964))
-        self.assertEqual(report.band_facts(0.8, rows, band)["width_T"], 0.088)
+        env = json.loads((RESULTS / "sweep-f0800.envelope.json").read_text())
+        ss = next(c for c in env["corners"] if c["process"] == "ss")
+        band = report.band_facts(0.8, report.rows_for(0.8, ss), ss["status"])
+        self.assertEqual(band["band_status"], "bounded")
+        self.assertEqual(band["entry"], [0.872, 0.876])
+        self.assertEqual(band["release"], [0.96, 0.964])
+        self.assertEqual(band["width_T"], 0.088)
 
-    def test_no_assertion_in_range(self):
-        rows = [self.row(p, "L") for p in near_lock.phases()[:-1]] + [self.row(1.8, "H")]
-        band = report.band(rows)
-        self.assertIsNone(band["entry"])
-        self.assertIsNone(report.band_facts(1.0, rows, band)["width_T"])
+    def test_no_assertion_needs_all_low_in_range_and_a_high_control(self):
+        rows = [(p, {"rst": "L"}, 0, 0) for p in near_lock.phases()[:-1]]
+        for control, status in [("H", "no assertion"), ("L", "indeterminate")]:
+            with self.subTest(control=control):
+                band = report.band_facts(1.0, [*rows, (1.8, {"rst": control}, 0, 1)], "pass")
+                self.assertEqual(band["band_status"], status)
+                self.assertIsNone(band["entry"])
+                self.assertIsNone(band["width_T"])
+
+    def test_reader_withholds_brackets_for_ambiguous_and_errored_corners(self):
+        filename = "sweep-f1200.envelope.json"
+        env = json.loads((RESULTS / filename).read_text())
+        corners = {c["process"]: c for c in env["corners"]}
+        # In tt, RST crosses half rail inside the high interval. In ff, a
+        # settled low hole splits the interval into two. Neither has one band.
+        tt = {m["name"]: m for m in corners["tt"]["measurements"]}
+        tt["rst_900_min"]["value"] = 0.1
+        ff = {m["name"]: m for m in corners["ff"]["measurements"]}
+        ff["rst_940_min"]["value"] = 0.1
+        ff["rst_940_max"]["value"] = 0.2
+        # A partial error can retain all the samples around both true edges.
+        ss = corners["ss"]
+        ss["status"] = "error"
+        ss["measurements"] = [m for m in ss["measurements"] if m["name"] != "rst_900_max"]
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / filename).write_text(json.dumps(env))
+            command = [sys.executable, "-I", BENCH / "near_lock_report.py", directory]
+            bands = json.loads(subprocess.check_output([*command, "--json"]))
+            table = subprocess.check_output(command, text=True)
+        for corner, status in [("tt", "indeterminate"), ("ff", "indeterminate"), ("ss", "ungraded")]:
+            with self.subTest(corner=corner):
+                band = bands[f"1200-{corner}"]
+                self.assertEqual(band["band_status"], status)
+                for key in ("entry", "release", "width_T", "entry_taph_lead_ps", "release_tapn_lead_ps"):
+                    self.assertIsNone(band[key])
+                self.assertIn(f"Band {status}.", table)
+
+    def test_reader_preserves_missing_phases_as_unknown(self):
+        env = json.loads((RESULTS / "sweep-f1200.envelope.json").read_text())
+        tt = next(c for c in env["corners"] if c["process"] == "tt")
+        tt["measurements"] = [m for m in tt["measurements"] if m["name"] != "rst_900_min"]
+        rows = report.rows_for(1.2, tt)
+        self.assertEqual(next(states["rst"] for p, states, *_ in rows if p == 0.9), "?")
+        self.assertEqual(report.band_facts(1.2, rows, "pass")["band_status"], "indeterminate")
 
 
 if __name__ == "__main__":

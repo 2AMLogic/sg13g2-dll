@@ -1,6 +1,7 @@
 {
   "0800-ff": {
     "f0_ghz": 0.8,
+    "band_status": "bounded",
     "asserted_phases": [
       0.952,
       0.956,
@@ -51,6 +52,7 @@
   },
   "0800-ss": {
     "f0_ghz": 0.8,
+    "band_status": "bounded",
     "asserted_phases": [
       0.876,
       0.88,
@@ -114,6 +116,7 @@
   },
   "0800-tt": {
     "f0_ghz": 0.8,
+    "band_status": "bounded",
     "asserted_phases": [
       0.924,
       0.928,
@@ -169,6 +172,7 @@
   },
   "1000-ff": {
     "f0_ghz": 1.0,
+    "band_status": "bounded",
     "asserted_phases": [
       0.936,
       0.94,
@@ -222,6 +226,7 @@
   },
   "1000-ss": {
     "f0_ghz": 1.0,
+    "band_status": "bounded",
     "asserted_phases": [
       0.848,
       0.852,
@@ -290,6 +295,7 @@
   },
   "1000-tt": {
     "f0_ghz": 1.0,
+    "band_status": "bounded",
     "asserted_phases": [
       0.904,
       0.908,
@@ -348,6 +354,7 @@
   },
   "1200-ff": {
     "f0_ghz": 1.2,
+    "band_status": "bounded",
     "asserted_phases": [
       0.924,
       0.928,
@@ -403,6 +410,7 @@
   },
   "1200-ss": {
     "f0_ghz": 1.2,
+    "band_status": "bounded",
     "asserted_phases": [
       0.832,
       0.836,
@@ -473,6 +481,7 @@
   },
   "1200-tt": {
     "f0_ghz": 1.2,
+    "band_status": "bounded",
     "asserted_phases": [
       0.884,
       0.888,

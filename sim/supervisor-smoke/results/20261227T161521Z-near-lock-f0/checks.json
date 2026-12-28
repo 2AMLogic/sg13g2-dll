@@ -26,8 +26,7 @@
         "t_release_over": 6.441629050050063e-08,
         "t_timeout": 9.976350319775698e-08,
         "d_mask0": 1.146167393208783e-09,
-        "d_mask_timeout_t3": 8.499707479269373e-10,
-        "d_mask_timeout": null
+        "d_mask_timeout": 8.499707479269373e-10
       },
       "gates_s": {
         "t_release0": [
@@ -50,7 +49,7 @@
           3.7500000000000005e-10,
           2.5e-09
         ],
-        "d_mask_timeout_t3": [
+        "d_mask_timeout": [
           3.7500000000000005e-10,
           2.5e-09
         ]
@@ -82,8 +81,7 @@
         "t_release_over": 6.395141127606311e-08,
         "t_timeout": 9.542705809494176e-08,
         "d_mask0": 1.3842549455706666e-09,
-        "d_mask_timeout_t3": 1.997963611126212e-10,
-        "d_mask_timeout": null
+        "d_mask_timeout": 1.997963611126212e-10
       },
       "gates_s": {
         "t_release0": [
@@ -106,7 +104,7 @@
           3.7500000000000005e-10,
           2.5e-09
         ],
-        "d_mask_timeout_t3": [
+        "d_mask_timeout": [
           3.7500000000000005e-10,
           2.5e-09
         ]
@@ -138,8 +136,7 @@
         "t_release_over": 6.36799761520759e-08,
         "t_timeout": 9.257810202619313e-08,
         "d_mask0": 1.5328798762785803e-09,
-        "d_mask_timeout_t3": 5.544373692263103e-10,
-        "d_mask_timeout": null
+        "d_mask_timeout": 5.544373692263103e-10
       },
       "gates_s": {
         "t_release0": [
@@ -162,7 +159,7 @@
           3.7500000000000005e-10,
           2.5e-09
         ],
-        "d_mask_timeout_t3": [
+        "d_mask_timeout": [
           3.7500000000000005e-10,
           2.5e-09
         ]
@@ -196,8 +193,7 @@
         "t_release_over": 5.180180347865252e-08,
         "t_timeout": 8.31370659042951e-08,
         "d_mask0": 7.9088015059861e-10,
-        "d_mask_timeout_t3": 3.508668678942748e-10,
-        "d_mask_timeout": null
+        "d_mask_timeout": 3.508668678942748e-10
       },
       "gates_s": {
         "t_release0": [
@@ -220,7 +216,7 @@
           3e-10,
           2e-09
         ],
-        "d_mask_timeout_t3": [
+        "d_mask_timeout": [
           3e-10,
           2e-09
         ]
@@ -252,8 +248,7 @@
         "t_release_over": 5.132639406875218e-08,
         "t_timeout": 7.855151012387544e-08,
         "d_mask0": 1.0259118222899516e-09,
-        "d_mask_timeout_t3": 9.508386037372925e-10,
-        "d_mask_timeout": null
+        "d_mask_timeout": 9.508386037372925e-10
       },
       "gates_s": {
         "t_release0": [
@@ -276,7 +271,7 @@
           3e-10,
           2e-09
         ],
-        "d_mask_timeout_t3": [
+        "d_mask_timeout": [
           3e-10,
           2e-09
         ]
@@ -308,8 +303,7 @@
         "t_release_over": 5.1054474924726813e-08,
         "t_timeout": 7.620308360250612e-08,
         "d_mask0": 1.173241942278019e-09,
-        "d_mask_timeout_t3": 3.048933701502322e-10,
-        "d_mask_timeout": null
+        "d_mask_timeout": 3.048933701502322e-10
       },
       "gates_s": {
         "t_release0": [
@@ -332,7 +326,7 @@
           3e-10,
           2e-09
         ],
-        "d_mask_timeout_t3": [
+        "d_mask_timeout": [
           3e-10,
           2e-09
         ]
@@ -366,8 +360,7 @@
         "t_release_over": 4.346721367042362e-08,
         "t_timeout": 7.205199799926211e-08,
         "d_mask0": 5.529023855908652e-10,
-        "d_mask_timeout_t3": 2.0021652916626233e-11,
-        "d_mask_timeout": null
+        "d_mask_timeout": 2.0021652916626233e-11
       },
       "gates_s": {
         "t_release0": [
@@ -390,7 +383,7 @@
           2.5e-10,
           1.666666666666667e-09
         ],
-        "d_mask_timeout_t3": [
+        "d_mask_timeout": [
           2.5e-10,
           1.666666666666667e-09
         ]
@@ -422,8 +415,7 @@
         "t_release_over": 4.2910698791557017e-08,
         "t_timeout": 6.730114198505228e-08,
         "d_mask0": 7.869565582369199e-10,
-        "d_mask_timeout_t3": 6.178117412671347e-10,
-        "d_mask_timeout": null
+        "d_mask_timeout": 6.178117412671347e-10
       },
       "gates_s": {
         "t_release0": [
@@ -446,7 +438,7 @@
           2.5e-10,
           1.666666666666667e-09
         ],
-        "d_mask_timeout_t3": [
+        "d_mask_timeout": [
           2.5e-10,
           1.666666666666667e-09
         ]
@@ -478,8 +470,7 @@
         "t_release_over": 4.26382524357994e-08,
         "t_timeout": 6.528508739211936e-08,
         "d_mask0": 9.338840926858446e-10,
-        "d_mask_timeout_t3": 1.3968563645850063e-10,
-        "d_mask_timeout": null
+        "d_mask_timeout": 1.3968563645850063e-10
       },
       "gates_s": {
         "t_release0": [
@@ -502,7 +493,7 @@
           2.5e-10,
           1.666666666666667e-09
         ],
-        "d_mask_timeout_t3": [
+        "d_mask_timeout": [
           2.5e-10,
           1.666666666666667e-09
         ]

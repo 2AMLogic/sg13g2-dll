@@ -1,8 +1,8 @@
 ## 0.8 GHz, ff / 1.32 V (ff/1.320V/-40C)
 
-Status pass, runtime 2337.51 s. Entry bracket (0.948, 0.952), release bracket (0.984, 0.988).
+Status pass, runtime 2337.51 s. Entry (0.948, 0.952] T, release (0.984, 0.988] T.
 
-RST high means its minimum over the window exceeds 0.66 V; low means its maximum is below it.
+RST is high when its minimum exceeds 0.66 V and low when its maximum is below that threshold.
 
 | d/T | Window (ns) | b_up | a_up | a_dn_n | OVER | set | RST | RST min (V) | RST max (V) |
 |---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|---:|
@@ -73,9 +73,9 @@ RST high means its minimum over the window exceeds 0.66 V; low means its maximum
 
 ## 0.8 GHz, ss / 1.08 V (ss/1.080V/125C)
 
-Status pass, runtime 2514.313 s. Entry bracket (0.872, 0.876), release bracket (0.96, 0.964).
+Status pass, runtime 2514.313 s. Entry (0.872, 0.876] T, release (0.960, 0.964] T.
 
-RST high means its minimum over the window exceeds 0.54 V; low means its maximum is below it.
+RST is high when its minimum exceeds 0.54 V and low when its maximum is below that threshold.
 
 | d/T | Window (ns) | b_up | a_up | a_dn_n | OVER | set | RST | RST min (V) | RST max (V) |
 |---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|---:|
@@ -146,9 +146,9 @@ RST high means its minimum over the window exceeds 0.54 V; low means its maximum
 
 ## 0.8 GHz, tt / 1.2 V (tt/1.200V/27C)
 
-Status pass, runtime 2369.296 s. Entry bracket (0.92, 0.924), release bracket (0.976, 0.98).
+Status pass, runtime 2369.296 s. Entry (0.920, 0.924] T, release (0.976, 0.980] T.
 
-RST high means its minimum over the window exceeds 0.6 V; low means its maximum is below it.
+RST is high when its minimum exceeds 0.6 V and low when its maximum is below that threshold.
 
 | d/T | Window (ns) | b_up | a_up | a_dn_n | OVER | set | RST | RST min (V) | RST max (V) |
 |---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|---:|
@@ -219,9 +219,9 @@ RST high means its minimum over the window exceeds 0.6 V; low means its maximum 
 
 ## 1 GHz, ff / 1.32 V (ff/1.320V/-40C)
 
-Status pass, runtime 1923.344 s. Entry bracket (0.932, 0.936), release bracket (0.98, 0.984).
+Status pass, runtime 1923.344 s. Entry (0.932, 0.936] T, release (0.980, 0.984] T.
 
-RST high means its minimum over the window exceeds 0.66 V; low means its maximum is below it.
+RST is high when its minimum exceeds 0.66 V and low when its maximum is below that threshold.
 
 | d/T | Window (ns) | b_up | a_up | a_dn_n | OVER | set | RST | RST min (V) | RST max (V) |
 |---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|---:|
@@ -292,9 +292,9 @@ RST high means its minimum over the window exceeds 0.66 V; low means its maximum
 
 ## 1 GHz, ss / 1.08 V (ss/1.080V/125C)
 
-Status pass, runtime 2016.501 s. Entry bracket (0.844, 0.848), release bracket (0.952, 0.956).
+Status pass, runtime 2016.501 s. Entry (0.844, 0.848] T, release (0.952, 0.956] T.
 
-RST high means its minimum over the window exceeds 0.54 V; low means its maximum is below it.
+RST is high when its minimum exceeds 0.54 V and low when its maximum is below that threshold.
 
 | d/T | Window (ns) | b_up | a_up | a_dn_n | OVER | set | RST | RST min (V) | RST max (V) |
 |---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|---:|
@@ -365,9 +365,9 @@ RST high means its minimum over the window exceeds 0.54 V; low means its maximum
 
 ## 1 GHz, tt / 1.2 V (tt/1.200V/27C)
 
-Status pass, runtime 1936.928 s. Entry bracket (0.9, 0.904), release bracket (0.968, 0.972).
+Status pass, runtime 1936.928 s. Entry (0.900, 0.904] T, release (0.968, 0.972] T.
 
-RST high means its minimum over the window exceeds 0.6 V; low means its maximum is below it.
+RST is high when its minimum exceeds 0.6 V and low when its maximum is below that threshold.
 
 | d/T | Window (ns) | b_up | a_up | a_dn_n | OVER | set | RST | RST min (V) | RST max (V) |
 |---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|---:|
@@ -438,9 +438,9 @@ RST high means its minimum over the window exceeds 0.6 V; low means its maximum 
 
 ## 1.2 GHz, ff / 1.32 V (ff/1.320V/-40C)
 
-Status pass, runtime 1947.891 s. Entry bracket (0.92, 0.924), release bracket (0.976, 0.98).
+Status pass, runtime 1947.891 s. Entry (0.920, 0.924] T, release (0.976, 0.980] T.
 
-RST high means its minimum over the window exceeds 0.66 V; low means its maximum is below it.
+RST is high when its minimum exceeds 0.66 V and low when its maximum is below that threshold.
 
 | d/T | Window (ns) | b_up | a_up | a_dn_n | OVER | set | RST | RST min (V) | RST max (V) |
 |---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|---:|
@@ -511,9 +511,9 @@ RST high means its minimum over the window exceeds 0.66 V; low means its maximum
 
 ## 1.2 GHz, ss / 1.08 V (ss/1.080V/125C)
 
-Status pass, runtime 2023.212 s. Entry bracket (0.828, 0.832), release bracket (0.944, 0.948).
+Status pass, runtime 2023.212 s. Entry (0.828, 0.832] T, release (0.944, 0.948] T.
 
-RST high means its minimum over the window exceeds 0.54 V; low means its maximum is below it.
+RST is high when its minimum exceeds 0.54 V and low when its maximum is below that threshold.
 
 | d/T | Window (ns) | b_up | a_up | a_dn_n | OVER | set | RST | RST min (V) | RST max (V) |
 |---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|---:|
@@ -584,9 +584,9 @@ RST high means its minimum over the window exceeds 0.54 V; low means its maximum
 
 ## 1.2 GHz, tt / 1.2 V (tt/1.200V/27C)
 
-Status pass, runtime 1944.777 s. Entry bracket (0.88, 0.884), release bracket (0.964, 0.968).
+Status pass, runtime 1944.777 s. Entry (0.880, 0.884] T, release (0.964, 0.968] T.
 
-RST high means its minimum over the window exceeds 0.6 V; low means its maximum is below it.
+RST is high when its minimum exceeds 0.6 V and low when its maximum is below that threshold.
 
 | d/T | Window (ns) | b_up | a_up | a_dn_n | OVER | set | RST | RST min (V) | RST max (V) |
 |---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|---:|

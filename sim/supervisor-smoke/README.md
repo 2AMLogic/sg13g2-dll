@@ -58,11 +58,19 @@ The [ordered near-lock sweep](results/20261210T201000Z-near-lock/record.md) move
 
 ## Near lock across row 2's lock range (issues #478, #496)
 
+Two arguments, `near_lock.py OUT OSDI`, stage the 1 GHz ss sweep of 0023
+at `OUT/requests/sweep.json` for a single-corner run.
+
 `near_lock.py OUT OSDI --f0-ghz F` stages the same ordered sweep at one
 frequency over the three reduced-set corners, one `klt sim` request with three
 units, for the batch fleet; `near_lock_report.py OUT` reads the collected
 `OUT/sweep-f<MHz>.envelope.json` into [bands](results/20261227T161521Z-near-lock-f0/bands.json)
-and per-phase tables. `checks.py stage OUT --f0-ghz F OSDI` restates the #195
+and per-phase tables. A bounded band requires a passing corner, a high 1.8 T
+control, and a single interval of settled high RST samples with settled low
+samples on both sides. A missing or mixed RST sample makes the band
+indeterminate. An errored corner is ungraded.
+
+`checks.py stage OUT --f0-ghz F OSDI` restates the #195
 bench with every time in units of T over the same three corners, and
 `checks.py report OUT --f0-ghz F` derives its six gates from the half-rail
 crossing series; the 1 GHz tt bench above (`run.sh`, `decks/sup_body.spice`,
