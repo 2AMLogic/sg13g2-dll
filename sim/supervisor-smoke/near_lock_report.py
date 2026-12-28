@@ -19,8 +19,6 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import near_lock  # noqa: E402
 
-CORNERS = {"ss": 1.08, "tt": 1.2, "ff": 1.32}
-
 
 def mvals(corner):
     return {
@@ -43,7 +41,7 @@ def state(lo, hi, half):
 def rows_for(f0_ghz, corner):
     """[(phase, {tag: state}, rst_min, rst_max)] for one corner of one sweep."""
     table, _ = near_lock.windows(f0_ghz)
-    half = CORNERS[corner["process"]] / 2
+    half = corner["supply_v"]["Vdd"] / 2
     values = mvals(corner)
     rows = []
     for phase, _, _ in table:
@@ -114,8 +112,8 @@ def band_facts(f0_ghz, rows, corner_status):
     return facts
 
 
-def table(rows, corner, f0_ghz):
-    half = CORNERS[corner] / 2
+def table(rows, vdd, f0_ghz):
+    half = vdd / 2
     table_, _ = near_lock.windows(f0_ghz)
     starts = {round(p * 1000): (a, b) for p, a, b in table_}
     lines = [
@@ -170,13 +168,14 @@ def main():
                     f"Entry ({entry_lo:.3f}, {entry_hi:.3f}] T, "
                     f"release ({release_lo:.3f}, {release_hi:.3f}] T."
                 )
+            vdd = corner["supply_v"]["Vdd"]
             lines += [
-                f"## {f0_ghz:g} GHz, {corner_name} / {CORNERS[corner_name]:g} V ({corner['corner_id']})",
+                f"## {f0_ghz:g} GHz, {corner_name} / {vdd:g} V ({corner['corner_id']})",
                 "",
                 f"Status {corner.get('status')}, runtime {corner.get('runtime_s')} s. {summary}",
                 "",
             ]
-            lines += table(rows, corner_name, f0_ghz)
+            lines += table(rows, vdd, f0_ghz)
             lines.append("")
     if args.json:
         print(json.dumps(facts, indent=2))

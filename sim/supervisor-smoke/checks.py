@@ -24,28 +24,15 @@ gates, not spec numbers.
 
 import argparse
 import json
+import math
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import supervisor_grid  # noqa: E402
+
 EDGE_PS = 30.0
-TYPICAL_RES = {"lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ"}
-UNITS = [
-    {
-        "process": {"name": "ss", "sections": ["mos_ss", TYPICAL_RES]},
-        "temperature_c": 125,
-        "supply_v": {"Vdd": 1.08},
-    },
-    {
-        "process": {"name": "tt", "sections": ["mos_tt", TYPICAL_RES]},
-        "temperature_c": 27,
-        "supply_v": {"Vdd": 1.2},
-    },
-    {
-        "process": {"name": "ff", "sections": ["mos_ff", TYPICAL_RES]},
-        "temperature_c": -40,
-        "supply_v": {"Vdd": 1.32},
-    },
-]
 OSDI = ["psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi"]
 # Gates in units of T: the committed 1 GHz tt limits.
 GATES = {
@@ -135,9 +122,12 @@ def stage(out, osdi, f0_ghz):
     t_ns = 1 / f0_ghz
     export = (HERE.parents[1] / "design/netlist/supervisor.spice").read_text()
     write(deck_path, export + "\n" + "\n".join(body(t_ns)) + "\n")
+    units = supervisor_grid.reduced_units()
+    names = [unit["process"]["name"] for unit in units]
+    names[-2:] = [" and ".join(names[-2:])]
     request = {
         "_comment": [
-            f"supervisor #195 checks (issue #478) at {f0_ghz:g} GHz over ss, tt and ff, one unit each. "
+            f"supervisor #195 checks (issue #478) at {f0_ghz:g} GHz over {', '.join(names)}, one unit each. "
             "The stimulus is decks/sup_body.spice with every time in units of T. No .meas card: "
             "checks.py report derives the six gates from the half-rail crossing series, against "
             "the committed 1 GHz tt limits restated in units of T. Smoke gates, not spec numbers. "
@@ -160,7 +150,7 @@ def stage(out, osdi, f0_ghz):
             "ngspice_init": ["set num_threads=1"],
         },
         "batch": {"job_timeout_s": 2400},
-        "corners": {"units": UNITS},
+        "corners": {"units": units},
     }
     write(request_path, json.dumps(request, indent=2) + "\n")
     return name
@@ -198,32 +188,56 @@ def derive(t_ns, rises, falls, refm):
 
 
 def grade(t_ns, derived):
-    """(name, value s, low s, high s, status) per gate; n/a when no event was found."""
+    """A missing event fails a completed trace. An unusable trace has no grades."""
     rows = []
-    for name, value in derived.items():
+    values = dict.fromkeys(GATES) if derived is None else derived
+    for name, value in values.items():
         low, high = GATES[name]
         low, high = low * t_ns * 1e-9, high * t_ns * 1e-9
-        status = "n/a" if value is None else ("pass" if low <= value <= high else "fail")
+        if derived is None:
+            status = "ungraded"
+        else:
+            status = "pass" if value is not None and low <= value <= high else "fail"
         rows.append((name, value, low, high, status))
     return rows
 
 
 def series(corner, name):
-    for m in corner.get("measurements", []):
-        if m["name"] == name and m.get("crossings"):
-            return list(m["crossings"].get("times") or [])
-    return []
+    """Return None for an unusable measurement and [] for a valid trace with no edges."""
+    for measurement in corner.get("measurements", []):
+        if measurement.get("name") != name:
+            continue
+        crossings = measurement.get("crossings") or {}
+        times = crossings.get("times")
+        if measurement.get("status") != "pass" or crossings.get("truncated"):
+            return None
+        if not isinstance(times, list) or not all(
+            type(t) in (int, float) and math.isfinite(t) for t in times
+        ):
+            return None
+        if any(a >= b for a, b in zip(times, times[1:])):
+            return None
+        return times
+    return None
 
 
 def corner_report(corner, f0_ghz):
     """(header, rows, facts) for one corner's six checks."""
     t_ns = 1 / f0_ghz
     rises, falls, refm, to = (series(corner, n) for n in ("rst_rise", "rst_fall", "refm_rise", "to_rise"))
-    derived = derive(t_ns, rises, falls, refm)
+    derived = None
+    if corner.get("status") == "pass" and None not in (rises, falls, refm, to):
+        derived = derive(t_ns, rises, falls, refm)
+    grades = grade(t_ns, derived)
     rows = []
-    for name, value, low, high, status in grade(t_ns, derived):
+    for name, value, low, high, status in grades:
         gate = GATES[name]
-        shown = "no event" if value is None else f"{value * 1e9:.4f}"
+        if value is not None:
+            shown = f"{value * 1e9:.4f}"
+        elif status == "ungraded":
+            shown = "unavailable"
+        else:
+            shown = "no event"
         rows.append(
             f"| {name} | {gate[0]:g}–{gate[1]:g} | [{low * 1e9:.4f}, {high * 1e9:.4f}] | {shown} | {status} |"
         )
@@ -238,11 +252,19 @@ def corner_report(corner, f0_ghz):
         "derived_s": derived,
         "gates_s": {k: [v[0] * t_ns * 1e-9, v[1] * t_ns * 1e-9] for k, v in GATES.items()},
     }
+    # Preserve the archived facts format for complete traces. Where a time is
+    # absent, spell out whether the edge failed its gate or the trace was unusable.
+    if derived is None or None in derived.values():
+        facts["gate_status"] = {name: status for name, _, _, _, status in grades}
+
+    def ns(times):
+        return "unavailable" if times is None else [round(x * 1e9, 3) for x in times]
+
     header = (
         f"corner {corner['corner_id']}, status {corner.get('status')}, runtime {corner.get('runtime_s')} s. "
-        f"RST rises at {[round(x * 1e9, 3) for x in rises]} ns and falls at "
-        f"{[round(x * 1e9, 3) for x in falls]} ns; the time-out output TO rises at "
-        f"{[round(x * 1e9, 3) for x in to]} ns."
+        f"RST rises at {ns(rises)} ns and falls at "
+        f"{ns(falls)} ns; the time-out output TO rises at "
+        f"{ns(to)} ns."
     )
     return header, rows, facts
 

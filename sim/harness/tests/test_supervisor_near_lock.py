@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 BENCH = Path(__file__).resolve().parents[2] / "supervisor-smoke"
 RESULTS = BENCH / "results/20261227T161521Z-near-lock-f0"
@@ -54,6 +55,27 @@ class DecisionRecord(unittest.TestCase):
 
 
 class Grid(unittest.TestCase):
+    def test_both_requests_follow_the_configured_reduced_set(self):
+        grid = json.loads((BENCH.parent / "corners.json").read_text())
+        ss = next(c for c in grid["reduced_set"]["corners"] if c["process"] == "mos_ss")
+        ss.update(process="mos_sf", Vdd=1.2, temperature_c=85)
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            (out / "corners.json").write_text(json.dumps(grid))
+            with patch.object(near_lock.supervisor_grid, "SIM", out):
+                near_lock.stage(out, out / "osdi", 1.0)
+                checks.stage(out, out / "osdi", 1.0)
+            for bench in ("sweep", "checks"):
+                request = json.loads((out / f"requests/{bench}-f1000.request.json").read_text())
+                units = request["corners"]["units"]
+                self.assertEqual(len(units), 3)
+                self.assertEqual({u["process"]["name"] for u in units}, {"sf", "tt", "ff"})
+                sf = next(u for u in units if u["process"]["name"] == "sf")
+                self.assertEqual(sf["process"]["sections"][0], "mos_sf")
+                self.assertEqual(sf["temperature_c"], 85)
+                self.assertEqual(sf["supply_v"], {"Vdd": 1.2})
+            self.assertIn("sf / 1.200 V / 85 C", (out / "requests/sweep-f1000.request.json").read_text())
+
     def test_documented_single_corner_and_explicit_three_corner_commands(self):
         archive = BENCH / "results/20261210T201000Z-near-lock"
         with tempfile.TemporaryDirectory() as directory:
@@ -111,6 +133,60 @@ class Grid(unittest.TestCase):
 
 
 class Checks(unittest.TestCase):
+    def setUp(self):
+        self.filename = "checks-f1000.envelope.json"
+        self.env = json.loads((RESULTS / self.filename).read_text())
+        self.tt = next(c for c in self.env["corners"] if c["process"] == "tt")
+        self.measurements = {m["name"]: m for m in self.tt["measurements"]}
+
+    def run_reports(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / self.filename).write_text(json.dumps(self.env))
+            command = [sys.executable, "-I", BENCH / "checks.py"]
+            markdown = subprocess.check_output([*command, "report", directory], text=True)
+            facts = json.loads(subprocess.check_output([*command, "facts", directory]))
+        tt = next(f for f in facts["1000"] if f["corner_id"] == self.tt["corner_id"])
+        rows = markdown.split(f"**corner {self.tt['corner_id']}")[1].split("**corner ")[0]
+        return rows, tt
+
+    def test_solver_error_with_complete_crossings_is_ungraded(self):
+        self.tt["status"] = "error"
+        rows, facts = self.run_reports()
+        self.assertEqual(rows.count("| ungraded |"), 6)
+        self.assertIsNone(facts["derived_s"])
+        self.assertEqual(facts["gate_status"], dict.fromkeys(checks.GATES, "ungraded"))
+
+    def test_invalid_measurements_are_ungraded(self):
+        measurement = self.measurements["rst_rise"]
+        invalid = [
+            {"status": "error"},
+            {"crossings": {**measurement["crossings"], "truncated": True}},
+            {"crossings": None},
+            {"crossings": {"times": None}},
+            {"crossings": {"times": [2e-9, 1e-9]}},
+        ]
+        for change in invalid:
+            with self.subTest(change=change):
+                with patch.dict(measurement, change):
+                    _, rows, facts = checks.corner_report(self.tt, 1.0)
+                    self.assertTrue(all(row.endswith("| ungraded |") for row in rows))
+                    self.assertIsNone(facts["derived_s"])
+
+    def test_completed_trace_without_timeout_fails_the_required_gates(self):
+        for name, count in (("rst_rise", 1), ("rst_fall", 2), ("to_rise", 0)):
+            measurement = self.measurements[name]
+            measurement["value"] = count
+            crossings = measurement["crossings"]
+            crossings["times"] = crossings["times"][:count]
+            crossings["edges"] = crossings["edges"][:count]
+        rows, facts = self.run_reports()
+        self.assertIn("| t_timeout | 66–90 | [66.0000, 90.0000] | no event | fail |", rows)
+        self.assertEqual(rows.count("| pass |"), 4)
+        self.assertEqual(rows.count("| fail |"), 2)
+        for gate in ("t_timeout", "d_mask_timeout"):
+            self.assertIsNone(facts["derived_s"][gate])
+            self.assertEqual(facts["gate_status"][gate], "fail")
+
     def test_1ghz_body_is_the_committed_bench(self):
         committed = (BENCH / "decks/sup_body.spice").read_text().splitlines()
         start = committed.index("Vdd vdd 0 1.2")
@@ -145,6 +221,25 @@ class Checks(unittest.TestCase):
 
 
 class Band(unittest.TestCase):
+    def test_recorded_supply_sets_threshold_and_label(self):
+        filename = "sweep-f1000.envelope.json"
+        env = json.loads((RESULTS / filename).read_text())
+        ss = next(c for c in env["corners"] if c["process"] == "ss")
+        ss["supply_v"]["Vdd"] = 1.2
+        ss["corner_id"] = "ss/1.200V/125C"
+        measurements = {m["name"]: m for m in ss["measurements"]}
+        measurements["rst_848_min"]["value"] = 0.56
+        measurements["rst_848_max"]["value"] = 0.58
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / filename).write_text(json.dumps(env))
+            command = [sys.executable, "-I", BENCH / "near_lock_report.py", directory]
+            table = subprocess.check_output(command, text=True)
+            bands = json.loads(subprocess.check_output([*command, "--json"]))
+        self.assertIn("## 1 GHz, ss / 1.2 V (ss/1.200V/125C)", table)
+        self.assertIn("minimum exceeds 0.6 V", table)
+        self.assertIn("| L | 0.56000 | 0.58000 |", table)
+        self.assertEqual(bands["1000-ss"]["entry"], [0.848, 0.852])
+
     def test_brackets_from_an_increasing_sweep(self):
         env = json.loads((RESULTS / "sweep-f0800.envelope.json").read_text())
         ss = next(c for c in env["corners"] if c["process"] == "ss")

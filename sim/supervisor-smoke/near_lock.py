@@ -16,6 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import near_lock_ss  # noqa: E402
+import supervisor_grid  # noqa: E402
 
 PERIODS = 10
 FIRST_PERIODS = 14
@@ -36,26 +37,7 @@ NODES = {
     "set": "xdut.set",
     "rst": "rst",
 }
-TYPICAL_RES = {"lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ"}
-UNITS = [
-    {
-        "process": {"name": "ss", "sections": ["mos_ss", TYPICAL_RES]},
-        "temperature_c": 125,
-        "supply_v": {"Vdd": 1.08},
-    },
-    {
-        "process": {"name": "tt", "sections": ["mos_tt", TYPICAL_RES]},
-        "temperature_c": 27,
-        "supply_v": {"Vdd": 1.2},
-    },
-    {
-        "process": {"name": "ff", "sections": ["mos_ff", TYPICAL_RES]},
-        "temperature_c": -40,
-        "supply_v": {"Vdd": 1.32},
-    },
-]
 OSDI = ["psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi"]
-CORNERS = {"ss": ("mos_ss", 1.08, 125), "tt": ("mos_tt", 1.2, 27), "ff": ("mos_ff", 1.32, -40)}
 
 
 def phases():
@@ -182,10 +164,15 @@ def request_dict(out, osdi, f0_ghz):
                 },
             }
         )
+    units = supervisor_grid.reduced_units()
+    labels = ", ".join(
+        f"{unit['process']['name']} / {unit['supply_v']['Vdd']:.3f} V / {unit['temperature_c']} C"
+        for unit in units
+    )
     return {
         "_comment": [
             f"#478 ordered phase sweep, {f0_ghz:g} GHz, one transient per reduced-set corner "
-            "(ss / 1.080 V / 125 C, tt / 1.200 V / 27 C, ff / 1.320 V / -40 C). No spec grades.",
+            f"({labels}). No spec grades.",
             "Ideal sources are unit-amplitude PWLs scaled by v(vdd): the supply corner sets every "
             "amplitude through one source.",
         ],
@@ -206,7 +193,7 @@ def request_dict(out, osdi, f0_ghz):
             "ngspice_init": ["set num_threads=1"],
         },
         "batch": {"image_profile": "simlong", "job_timeout_s": 4200},
-        "corners": {"units": UNITS},
+        "corners": {"units": units},
     }
 
 

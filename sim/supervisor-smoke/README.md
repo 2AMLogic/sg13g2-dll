@@ -69,6 +69,8 @@ and per-phase tables. A bounded band requires a passing corner, a high 1.8 T
 control, and a single interval of settled high RST samples with settled low
 samples on both sides. A missing or mixed RST sample makes the band
 indeterminate. An errored corner is ungraded.
+The reader uses the Vdd recorded in each envelope for the half-rail threshold
+and table heading.
 
 `checks.py stage OUT --f0-ghz F OSDI` restates the #195
 bench with every time in units of T over the same three corners, and
@@ -76,6 +78,12 @@ bench with every time in units of T over the same three corners, and
 crossing series; the 1 GHz tt bench above (`run.sh`, `decks/sup_body.spice`,
 `requests/sup.request.json`) is unchanged. Both refuse to overwrite a deck or
 request with other content.
+
+Both frequency-specific commands read the reduced set from `sim/corners.json`.
+The six checks require a passing corner and valid, complete crossing series.
+A missing required edge on a completed trace fails its gate. An errored
+corner or an unusable series leaves all six gates ungraded. In either case
+`checks.py facts` includes `gate_status` to explain the missing times.
 
 The [row-2 sweep](results/20261227T161521Z-near-lock-f0/record.md) ran 0.8, 1.0
 and 1.2 GHz at ss, tt and ff: the false reset is present at all nine, and its
