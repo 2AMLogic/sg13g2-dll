@@ -121,3 +121,57 @@ cannot identify earlier resets. A reduced-set run is diagnostic only.
 The five failed tt/ff units and seven independent ss
 simulations remain owed. Record actual simulator results in new result
 directories.
+
+## Sampler probe at the asserting edge (issue #477)
+
+The replay above saves REF, the taps, VCTRL, LOCK, RST, OVER and the timeout
+pulse, not the three `win_det` samples that make OVER. Issue #477's probe
+saves `b_up`, `a_up`, `a_dn_n` and the `b_up` master (`xbup.dn`, `ckb`, `qmb`,
+`qm`, `ckd`) and stops each unit after its recorded OVER assertions, so it
+is a few nanoseconds to a few hundred instead of 2 us. A probe request is
+the generated replay request with one unit, a shorter transient, the
+sampler nodes added to the saved vectors and the row's 141 measurements
+replaced by optional OVER/RST edge and sampler-level cross-checks. Deck,
+models, start state and step are the replay's. The first record is
+[results/20261227T180000Z-near-lock-probe-ttff](results/20261227T180000Z-near-lock-probe-ttff/record.md).
+
+On a worker with the pinned SG13G2 PDK, compiled OSDI models and batch
+submission profile, run from the repo root. `--from` reuses a replay set
+built by the commands above; without it the probe regenerates one. Each run
+needs a new result directory.
+
+```bash
+(
+  set -eu
+  source sim/harness/env.sh
+  res="sim/dll-top-smoke/results/$(date -u +%Y%m%dT%H%M%SZ)-near-lock-probe-ttff"
+  probe=sim/dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff
+  python3 -I sim/dll-top-smoke/near_lock_probe.py "$res" "$SG13G2_OSDI_DIR"
+  mkdir "$res/artifacts"
+  for tag in tt_s1 tt_s5b tt_s3 ff_s3 ff_s2; do
+    klt sim "$res/requests/$tag.request.json" --backend batch --wait-for-capacity 600 \
+      -o "$res/artifacts/$tag" --report-out "$res/$tag.envelope.json"
+  done
+  for tag in tt_s1 tt_s5b tt_s3 ff_s3 ff_s2; do
+    python3 -I "$probe/probe_trace.py" "$res/artifacts/$tag" \
+      --windows "$res/windows/$tag" > "$res/$tag.trace.json"
+  done
+  python3 -I "$probe/probe_merge.py" "$res"
+  python3 -I "$probe/probe_table.py" "$res/probe_trace.json" > "$res/probe_table.md.tmp"
+  mv "$res/probe_table.md.tmp" "$res/probe_table.md"
+)
+```
+
+Each request is one unit, so there is no sharding; the five can be
+submitted at once. When the fleet is over its vCPU budget, add
+`--submit-only` and re-run the same command until every receipt carries a
+`job_id`, then attach each with `--attach <job_id>`. `probe_trace.py`
+writes, per unit, every REF rise with the T4 and T8 edges around it, the
+three sample levels before the rise and their transitions after it, and
+per OVER rise the master internals. `--windows` adds a CSV around each
+asserting REF rise. `probe_merge.py` writes `probe_trace.json` only when all
+five units in the manifest have a trace; the block stops at the first error.
+`--from` must be a replay that contains the tt and ff units; the probe rejects
+any other. The table reports the sampled and new launch delays
+in separate columns. Simulated, never measured; a
+reduced-set diagnostic that grades no row.

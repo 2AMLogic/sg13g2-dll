@@ -1,0 +1,5 @@
+2026-12-27T18:12:10Z attaching sweep-tt to klt-sim-600350333101
+2026-12-27T18:19:10Z attaching sweep-ff to klt-sim-b4a1f04b4459
+2026-12-27T18:27:11Z attaching sweep-ff to klt-sim-b4a1f04b4459
+2026-12-27T18:27:41Z attaching sweep-ff to klt-sim-b4a1f04b4459
+2026-12-27T18:28:11Z both collected
