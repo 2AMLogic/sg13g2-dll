@@ -84,6 +84,10 @@ The six checks require a passing corner and valid, complete crossing series.
 A missing required edge on a completed trace fails its gate. An errored
 corner or an unusable series leaves all six gates ungraded. In either case
 `checks.py facts` includes `gate_status` to explain the missing times.
+The time-out gates read the RST pulse that answers the one TO rise after 50 T,
+and the REFM rise that follows its release. A missing edge in that sequence
+fails; an ambiguous one (several TO rises or RST rises, or RST not low at TO)
+is reported `ambiguous` and not graded.
 
 The [row-2 sweep](results/20261227T161521Z-near-lock-f0/record.md) ran 0.8, 1.0
 and 1.2 GHz at ss, tt and ff: the false reset is present at all nine, and its

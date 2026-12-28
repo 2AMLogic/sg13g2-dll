@@ -163,32 +163,67 @@ def first_after(series, t):
     return None
 
 
-def mask_delay(falls, release_index, refm):
-    """Time from the selected RST fall to the next REFM rise, in seconds."""
-    if len(falls) <= release_index:
+def mask_delay(falls, refm):
+    """Time from the power-up RST fall to the next REFM rise, in seconds."""
+    if not falls:
         return None
-    release = falls[release_index]
-    target = first_after(refm, release)
-    return target - release if target is not None else None
+    target = first_after(refm, falls[0])
+    return target - falls[0] if target is not None else None
 
 
-def derive(t_ns, rises, falls, refm):
-    """The six checks from the RST rise and fall and REFM rise crossing series."""
+def timeout_sequence(t_ns, rises, falls, to):
+    """(assertion, release, flags): the RST pulse that answers the low-rail TO.
+
+    The stimulus pulls VCTRL low at 50 T, so the event is the one TO rise after
+    that. RST must be low there (its last edge a fall), and the one RST rise
+    that follows is the time-out assertion; the next fall is its release. flags
+    maps a gate to why its edge is missing or cannot be attributed.
+    """
+
+    def unresolved(reason):
+        return None, None, {"t_timeout": reason, "d_mask_timeout": reason}
+
+    events = [x for x in to if x > 50 * t_ns * 1e-9]
+    if not events:
+        return unresolved("missing: no TO rise after 50 T")
+    if len(events) > 1:
+        return unresolved(f"ambiguous: {len(events)} TO rises after 50 T")
+    event = events[0]
+    before = sorted([(x, "rise") for x in rises if x <= event] + [(x, "fall") for x in falls if x <= event])
+    if not before or before[-1][1] != "fall":
+        return unresolved("ambiguous: RST not low at the TO rise")
+    after = [x for x in rises if x > event]
+    if not after:
+        return unresolved("missing: no RST rise after TO")
+    if len(after) > 1:
+        return unresolved(f"ambiguous: {len(after)} RST rises after TO")
+    release = first_after(falls, after[0])
+    if release is None:
+        return after[0], None, {"d_mask_timeout": "missing: no RST fall after the time-out assertion"}
+    return after[0], release, {}
+
+
+def derive(t_ns, rises, falls, refm, to):
+    """(six checks, flags) from the RST rise and fall, REFM rise and TO rise series."""
     t = t_ns * 1e-9
-    return {
+    assertion, release, flags = timeout_sequence(t_ns, rises, falls, to)
+    target = None if release is None else first_after(refm, release)
+    if release is not None and target is None:
+        flags["d_mask_timeout"] = "missing: no REFM rise after the time-out release"
+    derived = {
         "t_release0": falls[0] if falls else None,
         "t_over": first_after(rises, 20 * t),
         "t_release_over": first_after(falls, 40 * t),
-        "t_timeout": first_after(rises, 55 * t),
-        "d_mask0": mask_delay(falls, 0, refm),
-        # The tt card's td=78.6n selects the REFM target. Anchor that search
-        # to the actual third RST fall at each frequency and corner.
-        "d_mask_timeout": mask_delay(falls, 2, refm),
+        "t_timeout": assertion,
+        "d_mask0": mask_delay(falls, refm),
+        "d_mask_timeout": None if target is None else target - release,
     }
+    return derived, flags
 
 
-def grade(t_ns, derived):
-    """A missing event fails a completed trace. An unusable trace has no grades."""
+def grade(t_ns, derived, flags=None):
+    """A missing event fails a completed trace. An unusable trace or an ambiguous
+    sequence has no grade."""
     rows = []
     values = dict.fromkeys(GATES) if derived is None else derived
     for name, value in values.items():
@@ -196,6 +231,8 @@ def grade(t_ns, derived):
         low, high = low * t_ns * 1e-9, high * t_ns * 1e-9
         if derived is None:
             status = "ungraded"
+        elif (flags or {}).get(name, "").startswith("ambiguous"):
+            status = "ambiguous"
         else:
             status = "pass" if value is not None and low <= value <= high else "fail"
         rows.append((name, value, low, high, status))
@@ -225,15 +262,17 @@ def corner_report(corner, f0_ghz):
     """(header, rows, facts) for one corner's six checks."""
     t_ns = 1 / f0_ghz
     rises, falls, refm, to = (series(corner, n) for n in ("rst_rise", "rst_fall", "refm_rise", "to_rise"))
-    derived = None
+    derived, flags = None, {}
     if corner.get("status") == "pass" and None not in (rises, falls, refm, to):
-        derived = derive(t_ns, rises, falls, refm)
-    grades = grade(t_ns, derived)
+        derived, flags = derive(t_ns, rises, falls, refm, to)
+    grades = grade(t_ns, derived, flags)
     rows = []
     for name, value, low, high, status in grades:
         gate = GATES[name]
         if value is not None:
             shown = f"{value * 1e9:.4f}"
+        elif name in flags:
+            shown = flags[name]
         elif status == "ungraded":
             shown = "unavailable"
         else:
@@ -256,6 +295,9 @@ def corner_report(corner, f0_ghz):
     # absent, spell out whether the edge failed its gate or the trace was unusable.
     if derived is None or None in derived.values():
         facts["gate_status"] = {name: status for name, _, _, _, status in grades}
+
+    if flags:
+        facts["sequence_flags"] = flags
 
     def ns(times):
         return "unavailable" if times is None else [round(x * 1e9, 3) for x in times]
@@ -305,7 +347,7 @@ if __name__ == "__main__":
         print(report(args.out, args.f0_ghz)[0])
     else:
         facts = {}
-        for f0_ghz in (0.8, 1.0, 1.2):
-            if (args.out / f"checks-{case_name(f0_ghz)}.envelope.json").exists():
-                facts[f"{round(f0_ghz * 1000):04d}"] = report(args.out, f0_ghz)[1]
+        for path in sorted(args.out.glob("checks-f*.envelope.json")):
+            mhz = path.name[len("checks-f") : -len(".envelope.json")]
+            facts[mhz] = report(args.out, int(mhz) / 1000)[1]
         print(json.dumps(facts, indent=2))

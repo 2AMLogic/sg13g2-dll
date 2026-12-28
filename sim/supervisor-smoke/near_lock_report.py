@@ -13,6 +13,7 @@ import argparse
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -60,7 +61,7 @@ def load_sweeps(out):
         env = json.loads(path.read_text())
         mhz = int(path.name[len("sweep-f") : -len(".envelope.json")])
         for corner in env.get("corners", []):
-            sweeps[(mhz / 1000, corner["process"])] = (corner, path.name)
+            sweeps[(mhz / 1000, corner["process"], corner["corner_id"])] = (corner, path.name)
     return sweeps
 
 
@@ -141,8 +142,12 @@ def main():
     sweeps = load_sweeps(args.out)
     facts = {}
     lines = []
-    for (f0_ghz, corner_name), (corner, source) in sorted(sweeps.items()):
+    units = Counter((f0_ghz, process) for f0_ghz, process, _ in sweeps)
+    for (f0_ghz, corner_name, corner_id), (corner, source) in sorted(sweeps.items()):
         key = f"{round(f0_ghz * 1000):04d}-{corner_name}"
+        # Two units of one process (other supply or temperature) keep both.
+        if units[(f0_ghz, corner_name)] > 1:
+            key += f" ({corner_id})"
         rows = rows_for(f0_ghz, corner)
         band = band_facts(f0_ghz, rows, corner.get("status"))
         facts[key] = band

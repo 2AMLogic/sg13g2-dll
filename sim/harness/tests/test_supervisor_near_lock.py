@@ -180,7 +180,7 @@ class Checks(unittest.TestCase):
             crossings["times"] = crossings["times"][:count]
             crossings["edges"] = crossings["edges"][:count]
         rows, facts = self.run_reports()
-        self.assertIn("| t_timeout | 66–90 | [66.0000, 90.0000] | no event | fail |", rows)
+        self.assertIn("| t_timeout | 66–90 | [66.0000, 90.0000] | missing: no TO rise after 50 T | fail |", rows)
         self.assertEqual(rows.count("| pass |"), 4)
         self.assertEqual(rows.count("| fail |"), 2)
         for gate in ("t_timeout", "d_mask_timeout"):
@@ -211,16 +211,84 @@ class Checks(unittest.TestCase):
         self.assertAlmostEqual(derived["d_mask_timeout"] * 1e9, 0.95084, places=5)
         self.assertIn("| d_mask_timeout | 0.3–2 | [0.3000, 2.0000] | 0.9508 | pass |", markdown)
 
-    def test_timeout_mask_uses_first_refm_rise_after_third_fall(self):
-        falls = [3e-9, 42e-9, 72e-9, 90e-9]
-        refm = [4e-9, 71e-9, 72.02e-9, 79e-9, 91e-9]
-        self.assertAlmostEqual(checks.derive(1.0, [], falls, refm)["d_mask_timeout"] * 1e9, 0.02)
-        for triggers, targets in [(falls[:2], refm), (falls, refm[:2])]:
-            with self.subTest(triggers=triggers, targets=targets):
-                self.assertIsNone(checks.derive(1.0, [], triggers, targets)["d_mask_timeout"])
+    def test_timeout_mask_uses_first_refm_rise_after_the_timeout_release(self):
+        rises = [30e-9, 76e-9]
+        falls = [3e-9, 52e-9, 78e-9]
+        refm = [4e-9, 77e-9, 78.02e-9, 79e-9]
+        derived, flags = checks.derive(1.0, rises, falls, refm, [75e-9])
+        self.assertEqual(derived["t_timeout"], 76e-9)
+        self.assertAlmostEqual(derived["d_mask_timeout"] * 1e9, 0.02)
+        self.assertEqual(flags, {})
+        cases = [
+            ("no TO rise", rises, falls, refm, [40e-9]),
+            ("2 TO rises", rises, falls, refm, [60e-9, 75e-9]),
+            ("RST not low", rises, falls[:1], refm, [75e-9]),
+            ("no RST rise", rises[:1], falls, refm, [75e-9]),
+            ("2 RST rises", [*rises, 90e-9], falls, refm, [75e-9]),
+            ("no RST fall", rises, falls[:2], refm, [75e-9]),
+            ("no REFM rise", rises, falls, refm[:2], [75e-9]),
+        ]
+        for reason, r, f, m, to in cases:
+            with self.subTest(reason=reason):
+                derived, flags = checks.derive(1.0, r, f, m, to)
+                self.assertIsNone(derived["d_mask_timeout"])
+                self.assertIn(reason, flags["d_mask_timeout"])
+
+    def test_earlier_rst_pulse_cannot_pass_the_timeout_mask(self):
+        env = json.loads((RESULTS / "checks-f0800.envelope.json").read_text())
+        tt = next(c for c in env["corners"] if c["process"] == "tt")
+        _, rows, before = checks.corner_report(tt, 0.8)
+        measurements = {m["name"]: m for m in tt["measurements"]}
+        for name, t in (("rst_rise", 11e-9), ("rst_fall", 11.08e-9)):
+            crossings = measurements[name]["crossings"]
+            crossings["times"] = sorted([*crossings["times"], t])
+        _, rows_after, after = checks.corner_report(tt, 0.8)
+        for gate in ("t_timeout", "d_mask_timeout"):
+            self.assertEqual(after["derived_s"][gate], before["derived_s"][gate])
+        self.assertAlmostEqual(after["derived_s"]["d_mask_timeout"] * 1e9, 0.1998, places=4)
+        self.assertTrue(rows[-1].endswith("| fail |"))
+        self.assertEqual(rows_after[-1], rows[-1])
+
+    def test_missing_to_event_fails_the_timeout_gates(self):
+        crossings = self.measurements["to_rise"]["crossings"]
+        crossings["times"], crossings["edges"] = [], []
+        rows, facts = self.run_reports()
+        self.assertEqual(rows.count("| pass |"), 4)
+        self.assertEqual(rows.count("| missing: no TO rise after 50 T | fail |"), 2)
+        self.assertEqual(facts["gate_status"]["t_timeout"], "fail")
+
+    def test_ambiguous_to_event_is_flagged_not_graded(self):
+        crossings = self.measurements["to_rise"]["crossings"]
+        crossings["times"] = [60e-9, *crossings["times"]]
+        rows, facts = self.run_reports()
+        self.assertEqual(rows.count("| ambiguous: 2 TO rises after 50 T | ambiguous |"), 2)
+        self.assertEqual(facts["gate_status"]["d_mask_timeout"], "ambiguous")
+
+    def test_facts_collects_every_frequency_present(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "checks-f0900.envelope.json").write_text(json.dumps(self.env))
+            command = [sys.executable, "-I", BENCH / "checks.py", "facts", directory]
+            self.assertEqual(list(json.loads(subprocess.check_output(command))), ["0900"])
 
 
 class Band(unittest.TestCase):
+    def test_reader_keeps_two_units_of_one_process(self):
+        filename = "sweep-f1000.envelope.json"
+        env = json.loads((RESULTS / filename).read_text())
+        ss = next(c for c in env["corners"] if c["process"] == "ss")
+        other = json.loads(json.dumps(ss))
+        other["supply_v"]["Vdd"] = 1.2
+        other["corner_id"] = "ss/1.200V/125C"
+        env["corners"].append(other)
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / filename).write_text(json.dumps(env))
+            command = [sys.executable, "-I", BENCH / "near_lock_report.py", directory]
+            table = subprocess.check_output(command, text=True)
+            bands = json.loads(subprocess.check_output([*command, "--json"]))
+        for corner in (ss, other):
+            self.assertIn(f"1000-ss ({corner['corner_id']})", bands)
+            self.assertIn(f"({corner['corner_id']})", table)
+
     def test_recorded_supply_sets_threshold_and_label(self):
         filename = "sweep-f1000.envelope.json"
         env = json.loads((RESULTS / filename).read_text())
