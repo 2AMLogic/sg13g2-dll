@@ -88,4 +88,4 @@ The initial baseline and single-point wiring check are in the
 [option-d record](results/20261211T002800Z/record.md). The fleet results are in
 [the candidate record](results/20261229T074744Z/record.md), read by
 [decision 0028](../../spec/decisions/0028-one-stage-candidate-not-selected.md):
-the range passes open loop and the loop does not lock.
+the range passes open loop, the loop does not lock at tt or ff, and the 300 ns run is too short to say at ss.

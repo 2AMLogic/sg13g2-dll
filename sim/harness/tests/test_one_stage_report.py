@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "delay-closure"))
-from report_one_stage import crossing, grade, k4, steps
+from report_one_stage import closed_verdict, crossing, grade, k4, no_crossing_text, steps
 
 
 def point(t8, t0=0.2e-9, pfd=None):
@@ -36,6 +36,21 @@ class OneStageReport(unittest.TestCase):
         self.assertEqual((lo, hi), (500, 505))  # mean T0->T8 delay 0.99 ns; 501 mV is off-grid
         self.assertAlmostEqual(kdl, 8e-9)
         self.assertAlmostEqual(value, 8e-9 * 18.55e-6 / 1e-12)
+
+    def test_missing_crossing_is_told_apart_from_an_unresolved_grid(self):
+        above = {500: point(1.0e-9, pfd=1.2e-9), 600: point(0.9e-9, pfd=1.0389e-9)}
+        self.assertIn("minimum 1.0389 ns", no_crossing_text(above, 1200, "rise_t8_pfd"))
+        above[700] = point(0.8e-9, pfd=0.9e-9)
+        self.assertNotIn("no crossing", no_crossing_text(above, 1200, "rise_t8_pfd"))
+
+    def test_a_still_moving_loop_is_inconclusive_not_failed(self):
+        def result(*failed):
+            return {"verdict": "FAIL", "gates": [{"id": f"S{i}", "passed": f"S{i}" not in failed}
+                                                 for i in range(1, 10)]}
+
+        self.assertEqual(closed_verdict(result("S5", "S7", "S9")), "INCONCLUSIVE")
+        self.assertEqual(closed_verdict(result("S2", "S5", "S7", "S9")), "FAIL")  # reset re-asserted
+        self.assertEqual(closed_verdict(result("S5", "S9")), "FAIL")  # settled away from one period
 
 
 if __name__ == "__main__":

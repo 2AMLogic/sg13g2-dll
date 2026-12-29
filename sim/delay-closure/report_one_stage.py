@@ -25,6 +25,7 @@ FAST = 0.833e-9         # decision 0004
 MARGIN_MV = 100
 I_PUMP, C_LOOP = 18.55e-6, 1e-12   # 0020's ff K4 current and nominal loop capacitor
 K4_LIMIT = 0.1
+HALF = T / 2               # REF high time: a branch fall this long after REF fall meets the next REF rise
 CORNERS = ("mos_ss", "mos_tt", "mos_ff")
 
 
@@ -98,6 +99,26 @@ def ps(x):
     return "none" if x is None else f"{x * 1e12:.1f}"
 
 
+def no_crossing_text(points, rail, signal):
+    """Why `crossing` returned None: no crossing exists, or the grid did not resolve it."""
+    have = [points[v][signal] for v in in_margin(points, rail) if points[v][signal] is not None]
+    if have and min(have) > T + TOL:
+        return f"no crossing: every in-margin sample is above 1 ns (minimum {min(have) * 1e9:.4f} ns)"
+    return "no in-margin sample within 2 % of 1 ns"
+
+
+def closed_verdict(result):
+    """A run shorter than rows 7 and 8 allow cannot fail a loop whose VCTRL is still moving.
+
+    Only the gates that depend on having finished acquiring (S5, S7, S9) may be
+    open, and S7 (VCTRL moving) must be one of them.
+    """
+    failed = {x["id"] for x in result["gates"] if not x["passed"]}
+    if "S7" in failed and failed <= {"S5", "S7", "S9"}:
+        return "INCONCLUSIVE"
+    return result["verdict"]
+
+
 def lines(data, rail):
     g = {c: grade(data[c], rail[c]) for c in CORNERS}
     out = ["## Range (public T8, REF rise, edge 3)", "",
@@ -110,16 +131,26 @@ def lines(data, rail):
                    f"{'yes' if r['fast_ok'] else 'NO'} | {x} | {r['longest_in_margin'] * 1e9:.4f} | "
                    f"{'pass' if r['pass'] else 'FAIL'} |")
 
-    out += ["", "## Lock point of the loop (PFD branch `t8_pfd`)", "",
-            "| corner | VCTRL where `t8_pfd` is 1 ns (V) | `t8_pfd` (ns) | public T8 there (ns) |",
+    out += ["", "## PFD branch `t8_pfd` timed against input REF", "",
+            "This is not the loop's lock point. The PFD compares `t8_pfd` with `refm` (REF through "
+            "`refmask`), and no run here records the REF to `refm` delay.", "",
+            "| corner | VCTRL where REF to `t8_pfd` is 1 ns (V) | `t8_pfd` (ns) | public T8 there (ns) |",
             "|---|---:|---:|---:|"]
     for c in CORNERS:
         x = g[c]["pfd"]
         if x is None:
-            out.append(f"| {c} | no in-margin sample within 2 % of 1 ns | - | - |")
+            out.append(f"| {c} | {no_crossing_text(data[c], rail[c], 'rise_t8_pfd')} | - | - |")
         else:
             public = data[c][x[0]]["rise_t8"]
             out.append(f"| {c} | {x[0] / 1000:.3f} | {x[1] * 1e9:.4f} | {public * 1e9:.4f} |")
+
+    out += ["", "## T4 at the minimum delay (VCTRL = VDD)", "",
+            "Lead of the T4 fall over the next REF rise, 500 ps minus the REF-fall to T4-fall delay. "
+            "Negative means T4 is still high when the supervisor samples it.", "",
+            "| corner | public T4 lead (ps) | `t4_sup` lead (ps) |", "|---|---:|---:|"]
+    for c in CORNERS:
+        m = data[c][rail[c]]
+        out.append(f"| {c} | {ps(HALF - m['fall_t4'])} | {ps(HALF - m['fall_t4_sup'])} |")
 
     out += ["", "## Tap steps at the public 1 ns bias (ps)", "",
             "Odd taps invert, so each step pairs a launch with the opposite edge there.", "",
@@ -167,7 +198,11 @@ def closed_loop(out, env):
     text = ["## Closed loop (staged candidate, real `vbp_gen`, 1 GHz, from the minimum-delay start)", ""]
     for name in ("dll_top.spice", "smoke.spice"):
         text.append(f"- `{name}`: `sha256:{hashlib.sha256((out / name).read_bytes()).hexdigest()}`")
-    text += ["- Gates S1-S9: `sim/dll-top-smoke/summarize.py`. `design/` is not the DUT of this run.", "",
+    text += ["- Gates S1-S9: `sim/dll-top-smoke/summarize.py`. `design/` is not the DUT of this run.",
+             "- The run is 300 ns; rows 7 and 8 allow 1 us to lock over a 2 us run. A corner whose VCTRL "
+             "is still moving with RST low is INCONCLUSIVE.",
+             "- A LOCK failure alone does not separate this candidate from `design/`, which also fails "
+             "its 1 GHz smoke (decisions 0020, 0026).", "",
              "| corner | verdict | failed gates | `lock_max_all` | REF to T8 at cycle 5 / 297 (ns) | "
              "VCTRL, last 64 cycles (V) |", "|---|---|---|---:|---|---|"]
     details = []
@@ -175,10 +210,16 @@ def closed_loop(out, env):
         m = evidence.mvals(c)
         r = grade_smoke(m)
         failed = ", ".join(x["id"] for x in r["gates"] if not x["passed"]) or "none"
-        text.append(f"| {c['process']} | {r['verdict']} | {failed} | {m['lock_max_all']:.3f} | "
+        verdict = closed_verdict(r)
+        text.append(f"| {c['process']} | {verdict} | {failed} | {m['lock_max_all']:.3f} | "
                     f"{m['d8_c5'] * 1e9:.3f} / {m['d8_c297'] * 1e9:.3f} | "
                     f"{m['vc_min_late']:.3f}-{m['vc_max_late']:.3f} |")
-        if r["first_failure"]:
+        if verdict == "INCONCLUSIVE":
+            details.append(f"- {c['process']}: RST stays low and VCTRL is still moving when the run ends "
+                           f"({m['vc_min_late']:.3f} to {m['vc_max_late']:.3f} V in the last 64 cycles, REF to "
+                           f"T8 {m['d8_c297'] * 1e9:.3f} ns at cycle 297). This run does not show whether "
+                           "the loop locks.")
+        elif r["first_failure"]:
             details.append(f"- {c['process']}, `{r['first_failure']['stage']}`: {r['first_failure']['detail']}")
     return text + [""] + details
 
