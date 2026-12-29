@@ -271,11 +271,10 @@ stated. None changes a `spec/` row or a gate limit, and none changes the cell.
 2. **Setup re-bracket with the committed `tap_buffer` on TAPH** (ideal 30 ps source into
    the buffer; pin leads). Largest failing / smallest passing lead: **ss (99.9, 101.0] ps**
    (1 ps step), tt (59.0, 69.0] ps and ff (34.9, 44.9] ps (10 ps step). The ideal-source
-   brackets were (70, 80] ps ss and (40, 60] ps tt. **The committed 100 ps lead sits
-   inside the ss bracket: it has no margin at ss on this bench**, and the "clears the ss
-   requirement by >= 20 ps" statement in Evidence item 1 holds for the ideal-source bench only. tt
-   (99.0 ps passes, 30 ps above the smallest passing lead) and ff (104.9 ps passes, 60 ps above) clear it. The lead
-   stays 100 ps until a decision record changes it.
+   brackets were (70, 80] ps ss and (40, 60] ps tt. **Nominal ss capture at
+   100 ps remains unresolved** between the fail at 99.94 ps and pass at 100.99 ps.
+   The 20 ps headroom in Evidence item 1 applies to its ideal-source bench.
+   The buffered tt and ff brackets both put 100 ps above the first passing lead.
 3. **Monte Carlo at ss** (`monte_carlo`, `mos_ss_mismatch`, n = 32, seed 20261211,
    `vary: mismatch`, `seed_scope: shared`, MOS mismatch only): smallest passing lead
    (5.3 ps grid, upper end of each bracket) min 93.9 / median 103.1 / max 108.9 ps,
@@ -296,9 +295,32 @@ stated. None changes a `spec/` row or a gate limit, and none changes the cell.
    every corner.
    [Record](../../sim/supervisor-smoke/results/20261210T233700Z-tapbuf-rise-hold/record.md).
 
-Still open after this addendum: mismatch beyond MOS and beyond ss, the real-line tap
-slew and loading (#41), the 0.05 T resolution of the band edges, and the ss near-lock
-bound (#321).
+### Review clarification, 2026-12-29
+
+At 1 GHz and the legal delay `d = 0.8 T`, the falling TAPH edge leads REF by
+`(T − d)/2 = 100 ps` for evenly spaced taps and 50% duty. That is the time the
+sampler has to capture low. Allowing a longer required setup time would leave
+this phase unprotected. Keep 100 ps as the acceptance criterion. Positive
+nominal ss margin remains unverified on the buffered bench, and at least
+eight of the 32 mismatch draws miss the criterion.
+
+Issue #389 uses the three reduced corners to compare the buffered setup
+probe with the ideal-source results at ss and tt and add an ff point. Decision 0001 reserves the full 45-corner matrix
+for grading. On the sampling REF rise,
+`XIC` pulls `ckb` **low** to close the master. Its PMOS pulls `ckb` high on
+REF fall. The buffer and the master data path each contain both device types,
+so the slow-N/fast-P (`mos_sf`) setup bracket requires simulation. Its result
+at 1.08 V / 125 °C is open. The ss result bounds only the three corners tested.
+The MOS mismatch sample has no deterministic negative control on record.
+T1 items 5 and 6 remain unmet.
+
+Still open are the nominal ss result and the exact mismatch failure count at
+100 ps, mismatch beyond MOS and ss, the rising-TAPH hold bound near 2 T,
+real tap slew and loading (#41), and the false-reset band edges between the
+0.05 T grid points (ss bound in #321). The rising-edge probe above brackets
+capture for a single transition with nominal devices. The near-lock sweep
+varies tap delay at a fixed 1 GHz. Closed-loop acquisition at the five row 2
+input frequencies and the row 7 enable-to-lock time still need their own runs.
 
 ## Costs and what is not established
 
@@ -317,7 +339,7 @@ slew with a real tap buffer require separate characterization. The smoke
 bench drives TAPH and REF with ideal sources. The real-line tap-buffer
 drive is part of #41.
 
-- **Not established**: the relative contributions of the 2x D-path scaling,
+- **Limits of the November 23 replays**: the relative contributions of the 2x D-path scaling,
   heavier `ckb` loading and delayed slave enable to the 30 ps shift; rising-TAPH
   feedthrough with `b_up` low beyond the REF-fall probe's limits (nominal
   devices, offset steps of 10-20 ps, ideal drive; the overlap itself remains); mismatch spread (no Monte Carlo run — the bracket is a

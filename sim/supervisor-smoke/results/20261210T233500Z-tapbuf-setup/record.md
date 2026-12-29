@@ -10,12 +10,12 @@ v0.3.0 `cornerMOSlv.lib`, ngspice 47, batch fleet (`klt sim --backend batch
 
 With the committed `tap_buffer` driving `win_det.XBUP.D`, the **ss setup bracket
 moves from (70, 80] ps (ideal source) to (99.9, 101.0] ps** at the TAPH pin. The
-committed 100 ps no-fault lead sits inside that 1.1 ps bracket: 99.9 ps latches
-the stale high, 101.0 ps captures low. **At ss on this bench the 100 ps lead has
-no margin and is not cleared**; 0018's "clears by >= 20 ps" holds for the ideal-source
-bench only. tt and ff still clear 100 ps. Under mismatch (32 draws at ss) the smallest
-passing lead is spread over roughly 94-109 ps, so a large share of draws fail at
-100 ps. The lead stays 100 ps; changing it needs a decision record.
+committed 100 ps no-fault lead sits between the last stale-high sample at
+99.94 ps and the first capture-low sample at 100.99 ps. **Nominal ss capture
+at 100 ps is unresolved.** The 20 ps headroom in 0018 applies to the
+ideal-source bench. The buffered tt and ff brackets clear 100 ps. Under MOS
+mismatch at ss, the grid establishes 8 failures and 6 passes at 100 ps.
+The other 18 draws need finer pin-lead samples.
 
 ## Method
 
@@ -28,7 +28,8 @@ passing lead is spread over roughly 94-109 ps, so a large share of draws fail at
   edges) drives `XTB tap_buffer` whose `OUT` is the TAPH pin. Everything else is
   unchanged: REF is the smoke clock, REF drives `XIREF` plus the three sampler clock
   pins, TAPN is the 0.8 T copy, `over` carries the `XIPO` inv_lv load. `gen.py`
-  regenerates decks and requests.
+  regenerates the deck and three nominal ss/tt/ff requests. The extended ss,
+  fine ss and ss mismatch requests are separately archived in `requests/`.
 - `VLEAD` is the **source** lead; the buffer adds a corner-dependent delay (about
   164 ps at ss, 111 ps at tt, 75 ps at ff, falling edge). The **pin lead** is `t_ref_r2 - t_taph_f`
   per unit (50 % crossings), and is the lead quoted below.
@@ -44,7 +45,7 @@ passing lead is spread over roughly 94-109 ps, so a large share of draws fail at
 
 | corner | largest failing (ps) | smallest passing (ps) | step | ideal-source bracket (0018) | 100 ps clears? |
 |---|---|---|---|---|---|
-| ss | 99.9 | 101.0 | 1 ps | (70, 80] | **no** (inside the bracket; 99.9 fails) |
+| ss | 99.9 | 101.0 | 1 ps | (70, 80] | **unresolved** (99.94 fails, 100.99 passes) |
 | tt | 59.0 | 69.0 | 10 ps | (40, 60] | yes: passes at 99.0 ps, 30 ps above the smallest passing lead |
 | ff | 34.9 | 44.9 | 10 ps | not run | yes: passes at 104.9 ps, 60 ps above the smallest passing lead |
 
@@ -67,15 +68,15 @@ of 0.54 / 0.60 / 0.66 V: no half-rail excursion where capture is low.
 `requests/setup_tapbuf_ss_mc.request.json`, job `klt-sim-7cf3a95d8f1f`: a
 `monte_carlo` request (not a loop), `process` `mos_ss_mismatch`, **n = 32 draws,
 seed 20261211, `vary: mismatch`, `seed_scope: shared`** (draw *k* is the same die at every
-lead), 13 source leads 240-300 ps in 5 ps steps (pin leads about 75-139 ps, 5.2-5.5 ps
-apart), 416 units. Varied: the `sg13g2_lv_*_mm` MOS mismatch parameters of the
+lead), 13 source leads 240–300 ps in 5 ps steps (individual pin leads span
+68.87–148.70 ps, with adjacent points 5.11–6.32 ps apart within a draw), 416 units. Varied: the `sg13g2_lv_*_mm` MOS mismatch parameters of the
 `mos_ss_mismatch` section. Not varied: resistors (the supervisor's rail ladder),
 capacitors and the supply. `mc_tab.py` reduces the envelope.
 
 Per draw, the lead brackets are monotonic (no draw passes at a smaller lead and fails at
 a larger one) and every draw passes at the highest lead, so each has a bracket
-(largest failing, smallest passing]. The grid is 5.3 ps wide, so the smallest passing
-lead is known to within one step; the value below is the upper end.
+(largest failing, smallest passing]. The bracket at each transition is 5.16–5.68 ps
+wide. The smallest passing grid lead below is its upper end.
 
 | quantity (n = 32 draws) | min | median | max | mean | sigma |
 |---|---|---|---|---|---|
@@ -88,6 +89,24 @@ to fail** (largest failing lead >= 100 ps), **6 of 32 pass** (smallest passing l
 grid). So between 25 % (8/32) and 81 % (26/32) of draws fail at 100 ps. With n = 32 the
 mean and sigma are rough (sigma 3.7 ps, n = 32). This is MOS mismatch at one corner only; it
 is not a yield figure.
+
+### Refinement at 100 ps
+
+From the repo root, `python3 -I sim/supervisor-smoke/prepare_setup_refinement.py
+OUT --osdi-dir "$SG13G2_OSDI_DIR"` stages five batch requests in a new directory.
+The two nominal ss requests use 264.02 and 264.12 ps **source** leads, estimated
+from the 264 and 265 ps samples above. Evaluate the returned **pin** leads before
+classifying 100 ps. The mismatch request fills the gaps around the unresolved
+draws and repeats the 265 ps source point on all 32 seeds. Run `mc_tab.py` with
+its collected report as an argument to combine it with the archive. It checks
+the per-draw seeds, the pin lead and capture on repeated points, and monotonic
+capture. A bracket that still straddles 100 ps needs a further source point.
+
+The deterministic control uses the same 32 draws with mismatch switched off
+(`mos_ss`) at 260 and 270 ps source lead. At each lead separately the pin
+crossings and settled voltage should repeat identically across draws. The
+fifth request sweeps nominal `mos_sf` at 1.08 V / 125 °C. These are staged
+inputs. The control, skew-corner result and refined counts await batch receipts.
 
 ## What this does not show
 
