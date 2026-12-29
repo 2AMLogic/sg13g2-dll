@@ -3,11 +3,12 @@
 
     report_one_stage.py OUT
 
-Writes OUT/record.md, with the closed-loop S1-S9 gates appended when
-OUT/dll.envelope.json exists. Reads OUT/open.envelope.json, OUT/fine.envelope.json and, if present, OUT/verify.envelope.json. Criteria are those of
-issue #357: shortest REF-to-T8 delay < 0.833 ns, and a 1 ns crossing with VCTRL
-at least 100 mV from each rail, at every corner. A crossing counts only when a
-simulated sample lies within 2 % of 1 ns. Simulated, never measured.
+Writes OUT/record.md from the open, fine and optional verify envelopes, and
+appends the closed-loop S1-S9 gates when OUT/dll.envelope.json exists.
+For issue #357, check for REF-to-T8 delay below 0.833 ns and an in-margin
+sample within 2 % of 1 ns at each corner. Grade decision 0004's slow endpoint
+separately using the longest sampled delay at least 100 mV from each rail.
+Simulated, never measured.
 """
 import hashlib
 import json
@@ -22,6 +23,7 @@ from summarize import grade as grade_smoke  # noqa: E402
 T = 1e-9
 TOL = 0.02 * T          # the Locked predicate's target-column tolerance
 FAST = 0.833e-9         # decision 0004
+SLOW = 1.25e-9         # decision 0004
 MARGIN_MV = 100
 I_PUMP, C_LOOP = 18.55e-6, 1e-12   # 0020's ff K4 current and nominal loop capacitor
 K4_LIMIT = 0.1
@@ -86,13 +88,31 @@ def k4(points, rail, spacing_mv):
 
 
 def grade(points, rail):
-    present = [(points[v]["rise_t8"], v) for v in points if points[v]["rise_t8"] is not None]
-    fastest, at = min(present)
-    slow = [points[v]["rise_t8"] for v in in_margin(points, rail) if points[v]["rise_t8"] is not None]
+    measured = {v: m["rise_t8"] for v, m in points.items() if m["rise_t8"] is not None}
+    fastest = min(measured, key=lambda v: (measured[v], v), default=None)
+    inside = in_margin(points, rail)
+    valid = [v for v in inside if v in measured]
+    slowest = max(valid, key=measured.get, default=None)
+    lower_edge_bracket = None
+    if valid:
+        first = inside.index(valid[0])
+        if first > 0:
+            lower_edge_bracket = (inside[first - 1], inside[first])
+
     cross = crossing(points, rail, "rise_t8")
-    return {"fastest": fastest, "fastest_mv": at, "longest_in_margin": max(slow),
-            "fast_ok": fastest < FAST, "cross": cross, "pfd": crossing(points, rail, "rise_t8_pfd"),
-            "pass": fastest < FAST and cross is not None}
+    fast_ok = fastest is not None and measured[fastest] < FAST
+    return {
+        "fastest": measured.get(fastest),
+        "fastest_mv": fastest,
+        "fast_ok": fast_ok,
+        "cross": cross,
+        "issue_357_ok": fast_ok and cross is not None,
+        "slowest_in_margin": measured.get(slowest),
+        "slowest_mv": slowest,
+        "slow_ok": slowest is not None and measured[slowest] > SLOW,
+        "lower_edge_bracket": lower_edge_bracket,
+        "pfd": crossing(points, rail, "rise_t8_pfd"),
+    }
 
 
 def ps(x):
@@ -100,10 +120,10 @@ def ps(x):
 
 
 def no_crossing_text(points, rail, signal):
-    """Why `crossing` returned None: no crossing exists, or the grid did not resolve it."""
+    """Describe the sampled delays when `crossing` finds no qualifying point."""
     have = [points[v][signal] for v in in_margin(points, rail) if points[v][signal] is not None]
     if have and min(have) > T + TOL:
-        return f"no crossing: every in-margin sample is above 1 ns (minimum {min(have) * 1e9:.4f} ns)"
+        return f"no in-margin crossing observed (minimum valid sample {min(have) * 1e9:.4f} ns)"
     return "no in-margin sample within 2 % of 1 ns"
 
 
@@ -121,20 +141,37 @@ def closed_verdict(result):
 
 def lines(data, rail):
     g = {c: grade(data[c], rail[c]) for c in CORNERS}
-    out = ["## Range (public T8, REF rise, edge 3)", "",
+    out = ["## Open-loop #357 checks (public T8, REF rise, edge 3)", "",
+           "The 1 ns check requires a simulated sample within 2 % of 1 ns at least 100 mV from each rail.", "",
            "| corner | shortest (ns) | at VCTRL (V) | < 0.833 ns | 1 ns sample: VCTRL (V), delay (ns) | "
-           "longest sampled in margin (ns) | verdict |", "|---|---:|---:|---|---|---:|---|"]
+           "#357 verdict |", "|---|---:|---:|---|---|---|"]
     for c in CORNERS:
         r = g[c]
+        fastest = "– | –" if r["fastest"] is None else f"{r['fastest'] * 1e9:.4f} | {r['fastest_mv'] / 1000:.3f}"
         x = "none within 2 %" if r["cross"] is None else f"{r['cross'][0] / 1000:.3f}, {r['cross'][1] * 1e9:.4f}"
-        out.append(f"| {c} | {r['fastest'] * 1e9:.4f} | {r['fastest_mv'] / 1000:.3f} | "
-                   f"{'yes' if r['fast_ok'] else 'NO'} | {x} | {r['longest_in_margin'] * 1e9:.4f} | "
-                   f"{'pass' if r['pass'] else 'FAIL'} |")
+        out.append(f"| {c} | {fastest} | {'yes' if r['fast_ok'] else 'NO'} | {x} | "
+                   f"{'pass' if r['issue_357_ok'] else 'FAIL'} |")
+    verdict = "PASS" if all(r["issue_357_ok"] for r in g.values()) else "FAIL"
+    out += ["", f"OPEN-LOOP #357 CHECKS: {verdict}", "",
+            "## Decision 0004 slow endpoint (public T8, REF rise, edge 3)", "",
+            "The slow endpoint requires more than 1.25 ns with VCTRL at least 100 mV from each rail. "
+            "The bracket lists adjacent sampled biases without and with a third T8 rise, in that order.", "",
+            "| corner | longest in-margin (ns) | at VCTRL (V) | lower VCTRL bracket (V) | > 1.25 ns on sampled grid |",
+            "|---|---:|---:|---:|---|"]
+    for c in CORNERS:
+        r = g[c]
+        longest = ("– | –" if r["slowest_in_margin"] is None
+                   else f"{r['slowest_in_margin'] * 1e9:.4f} | {r['slowest_mv'] / 1000:.3f}")
+        bracket = "–"
+        if r["lower_edge_bracket"] is not None:
+            lo, hi = r["lower_edge_bracket"]
+            bracket = f"{lo / 1000:.3f} → {hi / 1000:.3f}"
+        out.append(f"| {c} | {longest} | {bracket} | {'pass' if r['slow_ok'] else 'FAIL'} |")
 
     out += ["", "## PFD branch `t8_pfd` timed against input REF", "",
             "This is not the loop's lock point. The PFD compares `t8_pfd` with `refm` (REF through "
             "`refmask`), and no run here records the REF to `refm` delay.", "",
-            "| corner | VCTRL where REF to `t8_pfd` is 1 ns (V) | `t8_pfd` (ns) | public T8 there (ns) |",
+            "| corner | in-margin VCTRL near 1 ns (V) | REF to `t8_pfd` (ns) | REF to public T8 there (ns) |",
             "|---|---:|---:|---:|"]
     for c in CORNERS:
         x = g[c]["pfd"]
@@ -142,11 +179,12 @@ def lines(data, rail):
             out.append(f"| {c} | {no_crossing_text(data[c], rail[c], 'rise_t8_pfd')} | - | - |")
         else:
             public = data[c][x[0]]["rise_t8"]
-            out.append(f"| {c} | {x[0] / 1000:.3f} | {x[1] * 1e9:.4f} | {public * 1e9:.4f} |")
+            public_text = "no T8 rise" if public is None else f"{public * 1e9:.4f}"
+            out.append(f"| {c} | {x[0] / 1000:.3f} | {x[1] * 1e9:.4f} | {public_text} |")
 
-    out += ["", "## T4 at the minimum delay (VCTRL = VDD)", "",
+    out += ["", "## Open-loop T4 at the minimum delay (VCTRL = VDD)", "",
             "Lead of the T4 fall over the next REF rise, 500 ps minus the REF-fall to T4-fall delay. "
-            "Negative means T4 is still high when the supervisor samples it.", "",
+            "Negative means the node is still high at that REF edge in the open-loop deck.", "",
             "| corner | public T4 lead (ps) | `t4_sup` lead (ps) |", "|---|---:|---:|"]
     for c in CORNERS:
         m = data[c][rail[c]]
@@ -185,8 +223,6 @@ def lines(data, rail):
             out.append(f"| {spacing} mV | {lo / 1000:.3f}-{hi / 1000:.3f} | {kdl * 1e9:.3f} | {val:.4f} | "
                        f"{'pass' if val <= K4_LIMIT else 'FAIL'} |")
 
-    verdict = "PASS" if all(g[c]["pass"] for c in CORNERS) else "FAIL"
-    out += ["", f"OPEN-LOOP RANGE: {verdict}"]
     return out
 
 

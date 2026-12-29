@@ -73,8 +73,10 @@ klt sim "$out/verify.request.json" --backend batch --wait-for-capacity 600 \
 python3 -I sim/delay-closure/report_one_stage.py "$out"
 ```
 
-Once all three corners demonstrate both a minimum below 0.833 ns and an
-in-margin 1 ns crossing, run the staged smoke. Read `lock_max_all` for a
+Run the staged smoke once all three corners pass the #357 open-loop checks
+for a minimum below 0.833 ns and an in-margin sample within 2 % of 1 ns. The
+grader also reports whether any in-margin sample at each corner exceeds
+the 1.25 ns slow endpoint from decision 0004. Read `lock_max_all` for a
 LOCK rise at any time and `lock_min_late` for sustained LOCK in the final
 64 cycles. Both are normalized to VDD. The S1–S9 gates in
 `sim/dll-top-smoke/summarize.py` apply to the unchanged measurement set.
@@ -88,4 +90,6 @@ The initial baseline and single-point wiring check are in the
 [option-d record](results/20261211T002800Z/record.md). The fleet results are in
 [the candidate record](results/20261229T074744Z/record.md), read by
 [decision 0028](../../spec/decisions/0028-one-stage-candidate-not-selected.md):
-the range passes open loop, the loop does not lock at tt or ff, and the 300 ns run is too short to say at ss.
+the candidate passes the two #357 open-loop checks and falls short of
+0004's slow endpoint on the sampled grid. LOCK stays low at tt and ff,
+and the 300 ns run is inconclusive at ss.

@@ -1,4 +1,4 @@
-"""delay-closure option-d grader: verified crossings, margins, steps and the K4 secant."""
+"""Tests for option-d delay checks, tap spacing and closed-loop grading."""
 import sys
 import unittest
 from pathlib import Path
@@ -20,9 +20,31 @@ class OneStageReport(unittest.TestCase):
 
     def test_grade_needs_both_the_fast_end_and_the_crossing(self):
         points = {500: point(1.0e-9), 1200: point(0.9e-9)}
-        self.assertFalse(grade(points, 1200)["pass"])
+        self.assertFalse(grade(points, 1200)["issue_357_ok"])
         points[1200] = point(0.8e-9)
-        self.assertTrue(grade(points, 1200)["pass"])
+        self.assertTrue(grade(points, 1200)["issue_357_ok"])
+        points[500] = point(1.05e-9)
+        self.assertFalse(grade(points, 1200)["issue_357_ok"])
+
+    def test_slow_endpoint_is_separate_and_requires_an_in_margin_sample_above_1_25_ns(self):
+        points = {50: point(1.5e-9), 450: point(None), 500: point(1.25e-9),
+                  550: point(1.0e-9), 1200: point(0.8e-9)}
+        result = grade(points, 1200)
+        self.assertTrue(result["issue_357_ok"])
+        self.assertFalse(result["slow_ok"])
+        self.assertEqual(result["slowest_in_margin"], 1.25e-9)
+        self.assertEqual(result["slowest_mv"], 500)
+        self.assertEqual(result["lower_edge_bracket"], (450, 500))
+        points[500] = point(1.2501e-9)
+        self.assertTrue(grade(points, 1200)["slow_ok"])
+
+    def test_no_in_margin_rise_gives_no_slow_endpoint_or_bracket(self):
+        points = {500: point(None), 1200: point(0.8e-9)}
+        result = grade(points, 1200)
+        self.assertFalse(result["issue_357_ok"])
+        self.assertFalse(result["slow_ok"])
+        self.assertIsNone(result["slowest_in_margin"])
+        self.assertIsNone(result["lower_edge_bracket"])
 
     def test_steps_refuse_a_missing_tap(self):
         m = {f"rise_t{k}": k * 1e-10 for k in range(9)}
@@ -38,10 +60,12 @@ class OneStageReport(unittest.TestCase):
         self.assertAlmostEqual(value, 8e-9 * 18.55e-6 / 1e-12)
 
     def test_missing_crossing_is_told_apart_from_an_unresolved_grid(self):
-        above = {500: point(1.0e-9, pfd=1.2e-9), 600: point(0.9e-9, pfd=1.0389e-9)}
-        self.assertIn("minimum 1.0389 ns", no_crossing_text(above, 1200, "rise_t8_pfd"))
+        above = {450: point(None), 500: point(1.0e-9, pfd=1.2e-9), 600: point(0.9e-9, pfd=1.0444e-9)}
+        self.assertEqual(no_crossing_text(above, 1200, "rise_t8_pfd"),
+                         "no in-margin crossing observed (minimum valid sample 1.0444 ns)")
         above[700] = point(0.8e-9, pfd=0.9e-9)
-        self.assertNotIn("no crossing", no_crossing_text(above, 1200, "rise_t8_pfd"))
+        self.assertEqual(no_crossing_text(above, 1200, "rise_t8_pfd"),
+                         "no in-margin sample within 2 % of 1 ns")
 
     def test_a_still_moving_loop_is_inconclusive_not_failed(self):
         def result(*failed):

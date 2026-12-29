@@ -45,8 +45,8 @@ def refine(out):
             raise ValueError(f"check edge pairing at {c['corner_id']}")
         if vc in groups.setdefault(key, {}):
             raise ValueError(f"duplicate result: {key}, {vc} mV")
-        # Column 2 is the PFD's own branch: the loop locks where it, not public
-        # T8, reaches one period.
+        # Column 2 is the PFD feedback branch timed from input REF. The PFD
+        # itself compares this branch with refm.
         groups[key][vc] = (d8, None if d8 is None else d8 - d0, m.get("rise_t8_pfd"))
 
     expected = {}
@@ -63,7 +63,7 @@ def refine(out):
         in_margin = sorted(v for v in units if 100 <= v <= round(key[2] * 1000) - 100)
         # Column 0 is the public REF-to-T8 crossing. For ff, also refine
         # column 1, the T0-to-T8 crossing for the 0020 K4 secant. Column 2
-        # brackets the loop's own lock point at the PFD branch.
+        # brackets one period from input REF to the PFD feedback branch.
         biases = set()
         for column in ([0, 1, 2] if key[0] == "mos_ff" else [0, 2]):
             biases.update(refinement_points([(v, groups[key][v][column]) for v in in_margin]))

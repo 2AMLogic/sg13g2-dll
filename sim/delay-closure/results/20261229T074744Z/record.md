@@ -15,27 +15,41 @@ Simulated, never measured. Reduced corner set: ss 1.08 V 125 C, tt 1.20 V 27 C, 
 - open.envelope.json: batch job `klt-sim-520f7283813b`
 - verify.envelope.json: batch job `klt-sim-0268dcbb8fc2`
 
-## Range (public T8, REF rise, edge 3)
+## Open-loop #357 checks (public T8, REF rise, edge 3)
 
-| corner | shortest (ns) | at VCTRL (V) | < 0.833 ns | 1 ns sample: VCTRL (V), delay (ns) | longest sampled in margin (ns) | verdict |
-|---|---:|---:|---|---|---:|---|
-| mos_ss | 0.7346 | 1.080 | yes | 0.602, 0.9980 | 1.2443 | pass |
-| mos_tt | 0.4686 | 1.200 | yes | 0.550, 1.0031 | 1.0031 | pass |
-| mos_ff | 0.3210 | 1.320 | yes | 0.512, 1.0016 | 1.1240 | pass |
+The 1 ns check requires a simulated sample within 2 % of 1 ns at least 100 mV from each rail.
+
+| corner | shortest (ns) | at VCTRL (V) | < 0.833 ns | 1 ns sample: VCTRL (V), delay (ns) | #357 verdict |
+|---|---:|---:|---|---|---|
+| mos_ss | 0.7346 | 1.080 | yes | 0.602, 0.9980 | pass |
+| mos_tt | 0.4686 | 1.200 | yes | 0.550, 1.0031 | pass |
+| mos_ff | 0.3210 | 1.320 | yes | 0.512, 1.0016 | pass |
+
+OPEN-LOOP #357 CHECKS: PASS
+
+## Decision 0004 slow endpoint (public T8, REF rise, edge 3)
+
+The slow endpoint requires more than 1.25 ns with VCTRL at least 100 mV from each rail. The bracket lists adjacent sampled biases without and with a third T8 rise, in that order.
+
+| corner | longest in-margin (ns) | at VCTRL (V) | lower VCTRL bracket (V) | > 1.25 ns on sampled grid |
+|---|---:|---:|---:|---|
+| mos_ss | 1.2443 | 0.550 | 0.500 → 0.550 | FAIL |
+| mos_tt | 1.0031 | 0.550 | 0.500 → 0.550 | FAIL |
+| mos_ff | 1.1240 | 0.500 | 0.450 → 0.500 | FAIL |
 
 ## PFD branch `t8_pfd` timed against input REF
 
 This is not the loop's lock point. The PFD compares `t8_pfd` with `refm` (REF through `refmask`), and no run here records the REF to `refm` delay.
 
-| corner | VCTRL where REF to `t8_pfd` is 1 ns (V) | `t8_pfd` (ns) | public T8 there (ns) |
+| corner | in-margin VCTRL near 1 ns (V) | REF to `t8_pfd` (ns) | REF to public T8 there (ns) |
 |---|---:|---:|---:|
-| mos_ss | no crossing: every in-margin sample is above 1 ns (minimum 1.0444 ns) | - | - |
+| mos_ss | no in-margin crossing observed (minimum valid sample 1.0444 ns) | - | - |
 | mos_tt | 0.585 | 0.9958 | 0.8070 |
 | mos_ff | 0.525 | 1.0155 | 0.8902 |
 
-## T4 at the minimum delay (VCTRL = VDD)
+## Open-loop T4 at the minimum delay (VCTRL = VDD)
 
-Lead of the T4 fall over the next REF rise, 500 ps minus the REF-fall to T4-fall delay. Negative means T4 is still high when the supervisor samples it.
+Lead of the T4 fall over the next REF rise, 500 ps minus the REF-fall to T4-fall delay. Negative means the node is still high at that REF edge in the open-loop deck.
 
 | corner | public T4 lead (ps) | `t4_sup` lead (ps) |
 |---|---:|---:|
@@ -66,8 +80,6 @@ Odd taps invert, so each step pairs a launch with the opposite edge there.
 |---|---|---:|---:|---|
 | 50 mV | 0.500-0.550 | 7.938 | 0.1473 | FAIL |
 | 5 mV | 0.500-0.505 | 10.580 | 0.1963 | FAIL |
-
-OPEN-LOOP RANGE: PASS
 
 ## Closed loop (staged candidate, real `vbp_gen`, 1 GHz, from the minimum-delay start)
 

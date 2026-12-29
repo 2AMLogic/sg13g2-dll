@@ -28,7 +28,7 @@
 | [`decisions/0023-supervisor-near-lock-bound.md`](decisions/0023-supervisor-near-lock-bound.md) | Proposed ideal-tap bound for the slow-corner near-lock false reset, and its observed effect on real-line acquisition. |
 | [`decisions/0025-charge-pump-pulse-charge.md`](decisions/0025-charge-pump-pulse-charge.md) | Criteria for pulse-width gain, extrapolated charge intercept, periodic charge balance, late charge and late current at the charge pump (proposed). |
 | [`decisions/0026-real-tap-reset-region-ttff.md`](decisions/0026-real-tap-reset-region-ttff.md) | With the real line, OVER resets delays below one period at tt and ff because T4 carries half the line's input offset (69 ps at tt) and the `b_up` sampler needs more lead than that leaves at the tt minimum delay. Accepted limit of the current supervisor; rows 2 and 8 cannot pass at tt or ff at 1 GHz until the predicate or its sampling point changes (proposed). |
-| [`decisions/0028-one-stage-candidate-not-selected.md`](decisions/0028-one-stage-candidate-not-selected.md) | The one-stage, branch-buffered candidate passes the open-loop range but alternates its tap steps and does not lock at tt or ff in a 300 ns run (ss inconclusive). No design change; the choice returns to the operator (proposed). |
+| [`decisions/0028-one-stage-candidate-not-selected.md`](decisions/0028-one-stage-candidate-not-selected.md) | The one-stage candidate passes the #357 fast and in-margin 1 ns checks at ss, tt and ff. The sampled slow endpoint falls short of 1.25 ns at all three corners, and tap steps alternate at tt and ff. The choice returns to the operator (proposed). |
 
 Machine-readable corner set: [`../sim/corners.json`](../sim/corners.json)
 (schema 1, consumed by `../sim/harness/gridspec.py`).
