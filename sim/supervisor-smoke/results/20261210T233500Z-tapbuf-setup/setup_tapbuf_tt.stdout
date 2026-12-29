@@ -1,0 +1,193 @@
+netlist: sim/supervisor-smoke/results/20261210T233500Z-tapbuf-setup/decks/setup_tapbuf.spice
+status: error
+corners: 21  passed: 14  failed: 0  errored: 7  inconclusive: 0
+engine: ngspice 47
+models_lib: <outside repo>
+pdk: ihp-sg13g2 fetched:0.3.0 (via search root: ~/share/pdk)
+pdk_stamp: match [basis: staged_model_inputs]
+models_lib: not_comparable (models_staged)
+models_staged: true
+
+measurements:
+  t_ref_r2 [pass]  worst=1.515e-09 @ mos_tt/VLEAD=0.040_Vdd=1.200V/27C (margin=None)
+    mos_tt/VLEAD=0.040_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.050_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.060_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.070_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.080_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.090_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.100_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.110_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.120_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.130_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.140_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.150_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.160_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.170_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.180_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.190_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.200_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.210_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.220_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.230_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.240_Vdd=1.200V/27C: 1.515e-09
+  t_taph_f [pass]  worst=1.58558e-09 @ mos_tt/VLEAD=0.040_Vdd=1.200V/27C (margin=None)
+    mos_tt/VLEAD=0.040_Vdd=1.200V/27C: 1.58558e-09
+    mos_tt/VLEAD=0.050_Vdd=1.200V/27C: 1.57548e-09
+    mos_tt/VLEAD=0.060_Vdd=1.200V/27C: 1.56552e-09
+    mos_tt/VLEAD=0.070_Vdd=1.200V/27C: 1.5556e-09
+    mos_tt/VLEAD=0.080_Vdd=1.200V/27C: 1.54567e-09
+    mos_tt/VLEAD=0.090_Vdd=1.200V/27C: 1.53575e-09
+    mos_tt/VLEAD=0.100_Vdd=1.200V/27C: 1.52596e-09
+    mos_tt/VLEAD=0.110_Vdd=1.200V/27C: 1.51606e-09
+    mos_tt/VLEAD=0.120_Vdd=1.200V/27C: 1.50605e-09
+    mos_tt/VLEAD=0.130_Vdd=1.200V/27C: 1.49601e-09
+    mos_tt/VLEAD=0.140_Vdd=1.200V/27C: 1.48601e-09
+    mos_tt/VLEAD=0.150_Vdd=1.200V/27C: 1.47601e-09
+    mos_tt/VLEAD=0.160_Vdd=1.200V/27C: 1.46601e-09
+    mos_tt/VLEAD=0.170_Vdd=1.200V/27C: 1.45601e-09
+    mos_tt/VLEAD=0.180_Vdd=1.200V/27C: 1.446e-09
+    mos_tt/VLEAD=0.190_Vdd=1.200V/27C: 1.436e-09
+    mos_tt/VLEAD=0.200_Vdd=1.200V/27C: 1.42599e-09
+    mos_tt/VLEAD=0.210_Vdd=1.200V/27C: 1.41599e-09
+    mos_tt/VLEAD=0.220_Vdd=1.200V/27C: 1.40599e-09
+    mos_tt/VLEAD=0.230_Vdd=1.200V/27C: 1.39596e-09
+    mos_tt/VLEAD=0.240_Vdd=1.200V/27C: 1.38596e-09
+  bup_end [pass]  worst=1.19908 @ mos_tt/VLEAD=0.040_Vdd=1.200V/27C (margin=None)
+    mos_tt/VLEAD=0.040_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.050_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.060_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.070_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.080_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.090_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.100_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.110_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.120_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.130_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.140_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.150_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.160_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.170_Vdd=1.200V/27C: 1.19908
+    mos_tt/VLEAD=0.180_Vdd=1.200V/27C: 4.05467e-05
+    mos_tt/VLEAD=0.190_Vdd=1.200V/27C: 4.07535e-05
+    mos_tt/VLEAD=0.200_Vdd=1.200V/27C: 4.21807e-05
+    mos_tt/VLEAD=0.210_Vdd=1.200V/27C: 4.37224e-05
+    mos_tt/VLEAD=0.220_Vdd=1.200V/27C: 4.49215e-05
+    mos_tt/VLEAD=0.230_Vdd=1.200V/27C: 4.57293e-05
+    mos_tt/VLEAD=0.240_Vdd=1.200V/27C: 4.62577e-05
+  t_bup_r [error]  worst=1.68381e-09 @ mos_tt/VLEAD=0.040_Vdd=1.200V/27C (margin=None)
+    mos_tt/VLEAD=0.040_Vdd=1.200V/27C: 1.68381e-09
+    mos_tt/VLEAD=0.050_Vdd=1.200V/27C: 1.68399e-09
+    mos_tt/VLEAD=0.060_Vdd=1.200V/27C: 1.68423e-09
+    mos_tt/VLEAD=0.070_Vdd=1.200V/27C: 1.68447e-09
+    mos_tt/VLEAD=0.080_Vdd=1.200V/27C: 1.68469e-09
+    mos_tt/VLEAD=0.090_Vdd=1.200V/27C: 1.68487e-09
+    mos_tt/VLEAD=0.100_Vdd=1.200V/27C: 1.685e-09
+    mos_tt/VLEAD=0.110_Vdd=1.200V/27C: 1.68509e-09
+    mos_tt/VLEAD=0.120_Vdd=1.200V/27C: 1.68512e-09
+    mos_tt/VLEAD=0.130_Vdd=1.200V/27C: 1.68509e-09
+    mos_tt/VLEAD=0.140_Vdd=1.200V/27C: 1.68506e-09
+    mos_tt/VLEAD=0.150_Vdd=1.200V/27C: 1.68486e-09
+    mos_tt/VLEAD=0.160_Vdd=1.200V/27C: 1.68464e-09
+    mos_tt/VLEAD=0.170_Vdd=1.200V/27C: 1.71742e-09
+    mos_tt/VLEAD=0.180_Vdd=1.200V/27C: None
+    mos_tt/VLEAD=0.190_Vdd=1.200V/27C: None
+    mos_tt/VLEAD=0.200_Vdd=1.200V/27C: None
+    mos_tt/VLEAD=0.210_Vdd=1.200V/27C: None
+    mos_tt/VLEAD=0.220_Vdd=1.200V/27C: None
+    mos_tt/VLEAD=0.230_Vdd=1.200V/27C: None
+    mos_tt/VLEAD=0.240_Vdd=1.200V/27C: None
+  bup_max [pass]  worst=1.22074 @ mos_tt/VLEAD=0.040_Vdd=1.200V/27C (margin=None)
+    mos_tt/VLEAD=0.040_Vdd=1.200V/27C: 1.22074
+    mos_tt/VLEAD=0.050_Vdd=1.200V/27C: 1.22074
+    mos_tt/VLEAD=0.060_Vdd=1.200V/27C: 1.22074
+    mos_tt/VLEAD=0.070_Vdd=1.200V/27C: 1.22074
+    mos_tt/VLEAD=0.080_Vdd=1.200V/27C: 1.22074
+    mos_tt/VLEAD=0.090_Vdd=1.200V/27C: 1.22074
+    mos_tt/VLEAD=0.100_Vdd=1.200V/27C: 1.22074
+    mos_tt/VLEAD=0.110_Vdd=1.200V/27C: 1.22074
+    mos_tt/VLEAD=0.120_Vdd=1.200V/27C: 1.22074
+    mos_tt/VLEAD=0.130_Vdd=1.200V/27C: 1.22074
+    mos_tt/VLEAD=0.140_Vdd=1.200V/27C: 1.22074
+    mos_tt/VLEAD=0.150_Vdd=1.200V/27C: 1.22074
+    mos_tt/VLEAD=0.160_Vdd=1.200V/27C: 1.22073
+    mos_tt/VLEAD=0.170_Vdd=1.200V/27C: 1.22068
+    mos_tt/VLEAD=0.180_Vdd=1.200V/27C: 0.0106807
+    mos_tt/VLEAD=0.190_Vdd=1.200V/27C: 0.0106807
+    mos_tt/VLEAD=0.200_Vdd=1.200V/27C: 0.010681
+    mos_tt/VLEAD=0.210_Vdd=1.200V/27C: 0.0106814
+    mos_tt/VLEAD=0.220_Vdd=1.200V/27C: 0.0106817
+    mos_tt/VLEAD=0.230_Vdd=1.200V/27C: 0.0106819
+    mos_tt/VLEAD=0.240_Vdd=1.200V/27C: 0.010682
+  over_pk [pass]  worst=1.20041 @ mos_tt/VLEAD=0.040_Vdd=1.200V/27C (margin=None)
+    mos_tt/VLEAD=0.040_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.050_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.060_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.070_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.080_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.090_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.100_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.110_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.120_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.130_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.140_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.150_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.160_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.170_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=0.180_Vdd=1.200V/27C: 0.000683145
+    mos_tt/VLEAD=0.190_Vdd=1.200V/27C: 0.000657756
+    mos_tt/VLEAD=0.200_Vdd=1.200V/27C: 0.000673863
+    mos_tt/VLEAD=0.210_Vdd=1.200V/27C: 0.000685234
+    mos_tt/VLEAD=0.220_Vdd=1.200V/27C: 0.000678957
+    mos_tt/VLEAD=0.230_Vdd=1.200V/27C: 0.000681295
+    mos_tt/VLEAD=0.240_Vdd=1.200V/27C: 0.000681995
+
+mos_tt/VLEAD=0.040_Vdd=1.200V/27C  [pass]  runtime=4.024s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.050_Vdd=1.200V/27C  [pass]  runtime=4.124s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.060_Vdd=1.200V/27C  [pass]  runtime=4.025s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.070_Vdd=1.200V/27C  [pass]  runtime=4.024s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.080_Vdd=1.200V/27C  [pass]  runtime=4.024s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.090_Vdd=1.200V/27C  [pass]  runtime=4.024s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.100_Vdd=1.200V/27C  [pass]  runtime=4.023s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.110_Vdd=1.200V/27C  [pass]  runtime=4.022s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.120_Vdd=1.200V/27C  [pass]  runtime=3.924s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.130_Vdd=1.200V/27C  [pass]  runtime=3.975s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.140_Vdd=1.200V/27C  [pass]  runtime=3.974s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.150_Vdd=1.200V/27C  [pass]  runtime=3.923s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.160_Vdd=1.200V/27C  [pass]  runtime=3.975s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.170_Vdd=1.200V/27C  [pass]  runtime=3.974s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.180_Vdd=1.200V/27C  [error]  runtime=3.974s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.190_Vdd=1.200V/27C  [error]  runtime=3.974s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.200_Vdd=1.200V/27C  [error]  runtime=3.931s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.210_Vdd=1.200V/27C  [error]  runtime=3.924s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.220_Vdd=1.200V/27C  [error]  runtime=3.925s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.230_Vdd=1.200V/27C  [error]  runtime=3.927s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.240_Vdd=1.200V/27C  [error]  runtime=3.924s
+    diagnostic: measurement - measurement 't_bup_r' produced no value -- ngspice reported: out of interval -- the analysis completed but the target was never reached inside the analysis window (not a simulator failure): lengthen the window, or set `on_unreached: "null"` / `optional: true` on this measurement to grade it instead of erroring
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping

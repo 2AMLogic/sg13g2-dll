@@ -31,7 +31,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from common import Cell, Part, write_flat_reference  # noqa: E402
+from common import Cell, Part, mos_part, write_flat_reference  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "vbp_gen.gds")
@@ -53,25 +53,17 @@ xs_t = {n: [] for n in TOP}
 
 
 def mos(name, flavor, w, l, cols):
-    return Part(name, "mos_array",
-                {"rows": 1, "cols": cols, "dummy": 1, "flavor": flavor,
-                 "w_um": w, "l_um": l, "topology": "array",
-                 "gate_contact": True}, HERE)
-
-
-def pc(pl, i, term):
-    a, b = pl.pad(i, term)
-    return (a + b) / 2
+    return mos_part(name, flavor, w, l, cols, HERE)
 
 
 def bot(net, pl, i, term):
     c.stub_sd_dn(net, pl, i, term, Y_B[net])
-    xs_b[net].append(pc(pl, i, term))
+    xs_b[net].append(pl.pad_centre(i, term))
 
 
 def top(net, pl, i):
     c.stub_g_up(net, pl, i, Y_T[net])
-    xs_t[net].append(pc(pl, i, "g"))
+    xs_t[net].append(pl.pad_centre(i, "g"))
 
 
 def link(net, x):
@@ -94,7 +86,7 @@ def res(name, l):
 R190, R95, RZP = res("vb_r190", 190.0), res("vb_r95", 95.0), res("vb_rz", 8.0)
 
 
-def stack_up(x, y, top_layer_m5_pad=False):
+def stack_up(x, y):
     """Via2 + M3 pad + Via3 + M4 pad + Via4, centred on (x, y), from the
     Metal2 track at y up to a Metal5 shape drawn by the caller."""
     h = 0.25
@@ -111,7 +103,7 @@ MNB = mos("vb_mnb", "nfet", 2.0, 0.5, 1)
 mnb = c.place(MNB, X0 - MNB.bbox["x0"], 0.0)
 c.stub_d_up("nb", mnb, 0, Y_T["nb"])
 c.stub_g_up("nb", mnb, 0, Y_T["nb"])
-xs_t["nb"] += [pc(mnb, 0, "d"), pc(mnb, 0, "g")]
+xs_t["nb"] += [mnb.pad_centre(0, "d"), mnb.pad_centre(0, "g")]
 bot("VSS", mnb, 0, "s")
 x_left = mnb.bbox()[0]
 c.psub_tap(x_left - 2.2, -0.5, "VSS", Y_B["VSS"])
@@ -169,7 +161,7 @@ def ota(ox, inn, inp, out, k, n_in_link):
     # RZ: b -- cz, CC: cz (top plate) -- out (bottom plate)
     rz_x = po.bbox()[2] + 3.0
     y_b = Y_T[b]
-    rz = c.place(RZP, rz_x, y_b - 0.25)
+    c.place(RZP, rz_x, y_b - 0.25)
     xa = rz_x + RZP.ports["R0_A"]["x_um"]
     xb = rz_x + RZP.ports["R0_B"]["x_um"]
     c.via(b, xa, y_b)

@@ -1,0 +1,192 @@
+netlist: sim/supervisor-smoke/results/20261208T034312Z-refall/decks/refall.spice
+status: pass
+corners: 13  passed: 13  failed: 0  errored: 0  inconclusive: 0
+engine: ngspice 47
+models_lib: <outside repo>
+pdk: ihp-sg13g2 fetched:0.3.0 (via search root: ~/share/pdk)
+pdk_stamp: match [basis: staged_model_inputs]
+models_lib: not_comparable (models_staged)
+models_staged: true
+
+measurements:
+  t_ref_f3 [pass]  worst=3.015e-09 @ mos_ss/Vdd=1.080_Vdelta=-0.060V/125C (margin=None)
+    mos_ss/Vdd=1.080_Vdelta=-0.060V/125C: 3.015e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.040V/125C: 3.015e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.030V/125C: 3.015e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.020V/125C: 3.015e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.010V/125C: 3.015e-09
+    mos_ss/Vdd=1.080_Vdelta=0.000V/125C: 3.015e-09
+    mos_ss/Vdd=1.080_Vdelta=0.010V/125C: 3.015e-09
+    mos_ss/Vdd=1.080_Vdelta=0.020V/125C: 3.015e-09
+    mos_ss/Vdd=1.080_Vdelta=0.030V/125C: 3.015e-09
+    mos_ss/Vdd=1.080_Vdelta=0.040V/125C: 3.015e-09
+    mos_ss/Vdd=1.080_Vdelta=0.060V/125C: 3.015e-09
+    mos_ss/Vdd=1.080_Vdelta=0.080V/125C: 3.015e-09
+    mos_ss/Vdd=1.080_Vdelta=0.100V/125C: 3.015e-09
+  t_taph_r4 [pass]  worst=3.955e-09 @ mos_ss/Vdd=1.080_Vdelta=-0.060V/125C (margin=None)
+    mos_ss/Vdd=1.080_Vdelta=-0.060V/125C: 3.955e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.040V/125C: 3.975e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.030V/125C: 3.985e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.020V/125C: 3.995e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.010V/125C: 3.005e-09
+    mos_ss/Vdd=1.080_Vdelta=0.000V/125C: 3.015e-09
+    mos_ss/Vdd=1.080_Vdelta=0.010V/125C: 3.025e-09
+    mos_ss/Vdd=1.080_Vdelta=0.020V/125C: 3.035e-09
+    mos_ss/Vdd=1.080_Vdelta=0.030V/125C: 3.045e-09
+    mos_ss/Vdd=1.080_Vdelta=0.040V/125C: 3.055e-09
+    mos_ss/Vdd=1.080_Vdelta=0.060V/125C: 3.075e-09
+    mos_ss/Vdd=1.080_Vdelta=0.080V/125C: 3.095e-09
+    mos_ss/Vdd=1.080_Vdelta=0.100V/125C: 3.115e-09
+  t_ckb_r3 [pass]  worst=4.07798e-09 @ mos_ss/Vdd=1.080_Vdelta=-0.060V/125C (margin=None)
+    mos_ss/Vdd=1.080_Vdelta=-0.060V/125C: 4.07798e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.040V/125C: 4.07839e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.030V/125C: 4.07838e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.020V/125C: 4.07799e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.010V/125C: 4.0775e-09
+    mos_ss/Vdd=1.080_Vdelta=0.000V/125C: 4.07738e-09
+    mos_ss/Vdd=1.080_Vdelta=0.010V/125C: 4.07753e-09
+    mos_ss/Vdd=1.080_Vdelta=0.020V/125C: 4.07738e-09
+    mos_ss/Vdd=1.080_Vdelta=0.030V/125C: 4.07639e-09
+    mos_ss/Vdd=1.080_Vdelta=0.040V/125C: 4.07447e-09
+    mos_ss/Vdd=1.080_Vdelta=0.060V/125C: 4.07537e-09
+    mos_ss/Vdd=1.080_Vdelta=0.080V/125C: 4.07807e-09
+    mos_ss/Vdd=1.080_Vdelta=0.100V/125C: 4.07807e-09
+  t_ckd_f3 [pass]  worst=3.11831e-09 @ mos_ss/Vdd=1.080_Vdelta=-0.060V/125C (margin=None)
+    mos_ss/Vdd=1.080_Vdelta=-0.060V/125C: 3.11831e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.040V/125C: 3.1183e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.030V/125C: 3.1183e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.020V/125C: 3.11831e-09
+    mos_ss/Vdd=1.080_Vdelta=-0.010V/125C: 3.11832e-09
+    mos_ss/Vdd=1.080_Vdelta=0.000V/125C: 3.11832e-09
+    mos_ss/Vdd=1.080_Vdelta=0.010V/125C: 3.11832e-09
+    mos_ss/Vdd=1.080_Vdelta=0.020V/125C: 3.11833e-09
+    mos_ss/Vdd=1.080_Vdelta=0.030V/125C: 3.11835e-09
+    mos_ss/Vdd=1.080_Vdelta=0.040V/125C: 3.11836e-09
+    mos_ss/Vdd=1.080_Vdelta=0.060V/125C: 3.11829e-09
+    mos_ss/Vdd=1.080_Vdelta=0.080V/125C: 3.11816e-09
+    mos_ss/Vdd=1.080_Vdelta=0.100V/125C: 3.11832e-09
+  bup_max [pass]  worst=0.00949964 @ mos_ss/Vdd=1.080_Vdelta=-0.060V/125C (margin=None)
+    mos_ss/Vdd=1.080_Vdelta=-0.060V/125C: 0.00949964
+    mos_ss/Vdd=1.080_Vdelta=-0.040V/125C: 0.00950511
+    mos_ss/Vdd=1.080_Vdelta=-0.030V/125C: 0.00951869
+    mos_ss/Vdd=1.080_Vdelta=-0.020V/125C: 0.00954945
+    mos_ss/Vdd=1.080_Vdelta=-0.010V/125C: 0.00958557
+    mos_ss/Vdd=1.080_Vdelta=0.000V/125C: 0.00963196
+    mos_ss/Vdd=1.080_Vdelta=0.010V/125C: 0.00964091
+    mos_ss/Vdd=1.080_Vdelta=0.020V/125C: 0.00963665
+    mos_ss/Vdd=1.080_Vdelta=0.030V/125C: 0.00962384
+    mos_ss/Vdd=1.080_Vdelta=0.040V/125C: 0.00960452
+    mos_ss/Vdd=1.080_Vdelta=0.060V/125C: 0.00954982
+    mos_ss/Vdd=1.080_Vdelta=0.080V/125C: 0.00942254
+    mos_ss/Vdd=1.080_Vdelta=0.100V/125C: 0.00899919
+  bup_min [pass]  worst=-0.0111041 @ mos_ss/Vdd=1.080_Vdelta=-0.060V/125C (margin=None)
+    mos_ss/Vdd=1.080_Vdelta=-0.060V/125C: -0.0111041
+    mos_ss/Vdd=1.080_Vdelta=-0.040V/125C: -0.0110274
+    mos_ss/Vdd=1.080_Vdelta=-0.030V/125C: -0.0109596
+    mos_ss/Vdd=1.080_Vdelta=-0.020V/125C: -0.010865
+    mos_ss/Vdd=1.080_Vdelta=-0.010V/125C: -0.0107459
+    mos_ss/Vdd=1.080_Vdelta=0.000V/125C: -0.0105655
+    mos_ss/Vdd=1.080_Vdelta=0.010V/125C: -0.0102753
+    mos_ss/Vdd=1.080_Vdelta=0.020V/125C: -0.00985886
+    mos_ss/Vdd=1.080_Vdelta=0.030V/125C: -0.00931283
+    mos_ss/Vdd=1.080_Vdelta=0.040V/125C: -0.00865995
+    mos_ss/Vdd=1.080_Vdelta=0.060V/125C: -0.00744954
+    mos_ss/Vdd=1.080_Vdelta=0.080V/125C: -0.0109927
+    mos_ss/Vdd=1.080_Vdelta=0.100V/125C: -0.0174363
+  qm_max [pass]  worst=0.783051 @ mos_ss/Vdd=1.080_Vdelta=-0.060V/125C (margin=None)
+    mos_ss/Vdd=1.080_Vdelta=-0.060V/125C: 0.783051
+    mos_ss/Vdd=1.080_Vdelta=-0.040V/125C: 0.928482
+    mos_ss/Vdd=1.080_Vdelta=-0.030V/125C: 0.976486
+    mos_ss/Vdd=1.080_Vdelta=-0.020V/125C: 1.018
+    mos_ss/Vdd=1.080_Vdelta=-0.010V/125C: 1.08599
+    mos_ss/Vdd=1.080_Vdelta=0.000V/125C: 1.11656
+    mos_ss/Vdd=1.080_Vdelta=0.010V/125C: 1.13028
+    mos_ss/Vdd=1.080_Vdelta=0.020V/125C: 1.13687
+    mos_ss/Vdd=1.080_Vdelta=0.030V/125C: 1.14065
+    mos_ss/Vdd=1.080_Vdelta=0.040V/125C: 1.14193
+    mos_ss/Vdd=1.080_Vdelta=0.060V/125C: 1.14189
+    mos_ss/Vdd=1.080_Vdelta=0.080V/125C: 1.14707
+    mos_ss/Vdd=1.080_Vdelta=0.100V/125C: 1.15363
+  qmb_min [pass]  worst=0.847461 @ mos_ss/Vdd=1.080_Vdelta=-0.060V/125C (margin=None)
+    mos_ss/Vdd=1.080_Vdelta=-0.060V/125C: 0.847461
+    mos_ss/Vdd=1.080_Vdelta=-0.040V/125C: 0.602508
+    mos_ss/Vdd=1.080_Vdelta=-0.030V/125C: 0.486082
+    mos_ss/Vdd=1.080_Vdelta=-0.020V/125C: 0.363219
+    mos_ss/Vdd=1.080_Vdelta=-0.010V/125C: 0.237078
+    mos_ss/Vdd=1.080_Vdelta=0.000V/125C: 0.12466
+    mos_ss/Vdd=1.080_Vdelta=0.010V/125C: 0.0475096
+    mos_ss/Vdd=1.080_Vdelta=0.020V/125C: 0.00306898
+    mos_ss/Vdd=1.080_Vdelta=0.030V/125C: -0.0231218
+    mos_ss/Vdd=1.080_Vdelta=0.040V/125C: -0.0393355
+    mos_ss/Vdd=1.080_Vdelta=0.060V/125C: -0.0565626
+    mos_ss/Vdd=1.080_Vdelta=0.080V/125C: -0.063881
+    mos_ss/Vdd=1.080_Vdelta=0.100V/125C: -0.0663113
+  over_pk [pass]  worst=0.000153549 @ mos_ss/Vdd=1.080_Vdelta=-0.060V/125C (margin=None)
+    mos_ss/Vdd=1.080_Vdelta=-0.060V/125C: 0.000153549
+    mos_ss/Vdd=1.080_Vdelta=-0.040V/125C: 0.000151812
+    mos_ss/Vdd=1.080_Vdelta=-0.030V/125C: 0.000155958
+    mos_ss/Vdd=1.080_Vdelta=-0.020V/125C: 0.00016324
+    mos_ss/Vdd=1.080_Vdelta=-0.010V/125C: 0.000166322
+    mos_ss/Vdd=1.080_Vdelta=0.000V/125C: 0.000148519
+    mos_ss/Vdd=1.080_Vdelta=0.010V/125C: 0.000148966
+    mos_ss/Vdd=1.080_Vdelta=0.020V/125C: 0.000152626
+    mos_ss/Vdd=1.080_Vdelta=0.030V/125C: 0.000162851
+    mos_ss/Vdd=1.080_Vdelta=0.040V/125C: 0.000155524
+    mos_ss/Vdd=1.080_Vdelta=0.060V/125C: 0.000155527
+    mos_ss/Vdd=1.080_Vdelta=0.080V/125C: 0.000155531
+    mos_ss/Vdd=1.080_Vdelta=0.100V/125C: 0.000155545
+  aup_min [pass]  worst=1.04124 @ mos_ss/Vdd=1.080_Vdelta=-0.060V/125C (margin=None)
+    mos_ss/Vdd=1.080_Vdelta=-0.060V/125C: 1.04124
+    mos_ss/Vdd=1.080_Vdelta=-0.040V/125C: 1.04124
+    mos_ss/Vdd=1.080_Vdelta=-0.030V/125C: 1.04124
+    mos_ss/Vdd=1.080_Vdelta=-0.020V/125C: 1.04123
+    mos_ss/Vdd=1.080_Vdelta=-0.010V/125C: 1.04123
+    mos_ss/Vdd=1.080_Vdelta=0.000V/125C: 1.04124
+    mos_ss/Vdd=1.080_Vdelta=0.010V/125C: 1.04125
+    mos_ss/Vdd=1.080_Vdelta=0.020V/125C: 1.04126
+    mos_ss/Vdd=1.080_Vdelta=0.030V/125C: 1.04126
+    mos_ss/Vdd=1.080_Vdelta=0.040V/125C: 1.04126
+    mos_ss/Vdd=1.080_Vdelta=0.060V/125C: 1.04125
+    mos_ss/Vdd=1.080_Vdelta=0.080V/125C: 1.04124
+    mos_ss/Vdd=1.080_Vdelta=0.100V/125C: 1.04126
+  adnn_min [pass]  worst=1.03596 @ mos_ss/Vdd=1.080_Vdelta=-0.060V/125C (margin=None)
+    mos_ss/Vdd=1.080_Vdelta=-0.060V/125C: 1.03596
+    mos_ss/Vdd=1.080_Vdelta=-0.040V/125C: 1.03596
+    mos_ss/Vdd=1.080_Vdelta=-0.030V/125C: 1.03596
+    mos_ss/Vdd=1.080_Vdelta=-0.020V/125C: 1.03596
+    mos_ss/Vdd=1.080_Vdelta=-0.010V/125C: 1.03596
+    mos_ss/Vdd=1.080_Vdelta=0.000V/125C: 1.03596
+    mos_ss/Vdd=1.080_Vdelta=0.010V/125C: 1.03596
+    mos_ss/Vdd=1.080_Vdelta=0.020V/125C: 1.03596
+    mos_ss/Vdd=1.080_Vdelta=0.030V/125C: 1.03596
+    mos_ss/Vdd=1.080_Vdelta=0.040V/125C: 1.03596
+    mos_ss/Vdd=1.080_Vdelta=0.060V/125C: 1.03596
+    mos_ss/Vdd=1.080_Vdelta=0.080V/125C: 1.03596
+    mos_ss/Vdd=1.080_Vdelta=0.100V/125C: 1.03596
+
+mos_ss/Vdd=1.080_Vdelta=-0.060V/125C  [pass]  runtime=7.884s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ss/Vdd=1.080_Vdelta=-0.040V/125C  [pass]  runtime=7.88s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ss/Vdd=1.080_Vdelta=-0.030V/125C  [pass]  runtime=7.879s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ss/Vdd=1.080_Vdelta=-0.020V/125C  [pass]  runtime=7.929s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ss/Vdd=1.080_Vdelta=-0.010V/125C  [pass]  runtime=8.03s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ss/Vdd=1.080_Vdelta=0.000V/125C  [pass]  runtime=7.932s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ss/Vdd=1.080_Vdelta=0.010V/125C  [pass]  runtime=7.977s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ss/Vdd=1.080_Vdelta=0.020V/125C  [pass]  runtime=7.876s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ss/Vdd=1.080_Vdelta=0.030V/125C  [pass]  runtime=7.834s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ss/Vdd=1.080_Vdelta=0.040V/125C  [pass]  runtime=8.028s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ss/Vdd=1.080_Vdelta=0.060V/125C  [pass]  runtime=7.878s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ss/Vdd=1.080_Vdelta=0.080V/125C  [pass]  runtime=7.877s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_ss/Vdd=1.080_Vdelta=0.100V/125C  [pass]  runtime=7.98s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping

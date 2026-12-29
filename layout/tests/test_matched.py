@@ -150,7 +150,7 @@ class MatchedTaps(unittest.TestCase):
                                 "T8": _tap_route(0.60, [91.80, 36.90], 2)})
 
     def test_another_via_count_fails(self):
-        with self.assertRaisesRegex(AssertionError, "T8.*via"):
+        with self.assertRaisesRegex(AssertionError, "T8.*Via3 cuts"):
             check_matched_taps({"T0": _tap_route(0.60, [91.80], 1),
                                 "T8": _tap_route(0.60, [91.80], 5)})
 

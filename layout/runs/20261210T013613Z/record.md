@@ -39,3 +39,11 @@ delay_cell gds=1ab9bd1060ac11b973e717f1323ec5a3ce548350ad957f130b1db1373c2ca356 
 delay_line gds=fcb656ecba6755b6e136849bb16861ea8641d22b22244c399a027a9095013ca6 drc=clean lvs=match
 vbp_gen gds=f11c3948a590f15f6689b11a2ce7467479bd6d849eb7bdcd8632620f19057b25 drc=clean lvs=match
 dll_top gds=d33cdfc3ede7957f5c7f75eae247ba16b9fa34fd4fd4bcc557d7f88e137baebf drc=not-run lvs=not-run
+
+Follow-up verification on the same `d33cdfc3…` stream was completed after
+this run. At PR #418's reviewed head `306e3b653a5f9169207ce0a6565d2b705fb98c05`,
+`layout/dll_top/drc_report.json` records curated DRC `clean` and
+`layout/dll_top/lvs_report.json` records LVS `match`. Both reports cite the
+full hash above. The DRC result covers the deck's reported rule subset.
+The [2026-12-29 integration run](../20261229T220811Z/record.md) records
+verification of the later matched stream with the decision 0018 supervisor.

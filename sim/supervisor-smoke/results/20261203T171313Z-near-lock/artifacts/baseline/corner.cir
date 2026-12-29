@@ -1,0 +1,67 @@
+* klt sim -- generated corner deck, do not edit
+.lib /tmp/doctor211-probe.sa3Oh7/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib mos_ss
+.lib /tmp/doctor211-probe.sa3Oh7/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.include /tmp/doctor211-probe.sa3Oh7/requests/../decks/baseline.spice
+.temp 125
+.meas tran bup_08_min min v(xdut.xwin.b_up) from=7n to=9n
+.meas tran bup_08_max max v(xdut.xwin.b_up) from=7n to=9n
+.meas tran aup_08_min min v(xdut.xwin.a_up) from=7n to=9n
+.meas tran aup_08_max max v(xdut.xwin.a_up) from=7n to=9n
+.meas tran adnn_08_min min v(xdut.xwin.a_dn_n) from=7n to=9n
+.meas tran adnn_08_max max v(xdut.xwin.a_dn_n) from=7n to=9n
+.meas tran over_08_min min v(xdut.over) from=7n to=9n
+.meas tran over_08_max max v(xdut.over) from=7n to=9n
+.meas tran set_08_min min v(xdut.set) from=7n to=9n
+.meas tran set_08_max max v(xdut.set) from=7n to=9n
+.meas tran rst_08_min min v(rst) from=7n to=9n
+.meas tran rst_08_max max v(rst) from=7n to=9n
+.meas tran bup_09_min min v(xdut.xwin.b_up) from=17n to=19n
+.meas tran bup_09_max max v(xdut.xwin.b_up) from=17n to=19n
+.meas tran aup_09_min min v(xdut.xwin.a_up) from=17n to=19n
+.meas tran aup_09_max max v(xdut.xwin.a_up) from=17n to=19n
+.meas tran adnn_09_min min v(xdut.xwin.a_dn_n) from=17n to=19n
+.meas tran adnn_09_max max v(xdut.xwin.a_dn_n) from=17n to=19n
+.meas tran over_09_min min v(xdut.over) from=17n to=19n
+.meas tran over_09_max max v(xdut.over) from=17n to=19n
+.meas tran set_09_min min v(xdut.set) from=17n to=19n
+.meas tran set_09_max max v(xdut.set) from=17n to=19n
+.meas tran rst_09_min min v(rst) from=17n to=19n
+.meas tran rst_09_max max v(rst) from=17n to=19n
+.meas tran bup_10_min min v(xdut.xwin.b_up) from=27n to=29n
+.meas tran bup_10_max max v(xdut.xwin.b_up) from=27n to=29n
+.meas tran aup_10_min min v(xdut.xwin.a_up) from=27n to=29n
+.meas tran aup_10_max max v(xdut.xwin.a_up) from=27n to=29n
+.meas tran adnn_10_min min v(xdut.xwin.a_dn_n) from=27n to=29n
+.meas tran adnn_10_max max v(xdut.xwin.a_dn_n) from=27n to=29n
+.meas tran over_10_min min v(xdut.over) from=27n to=29n
+.meas tran over_10_max max v(xdut.over) from=27n to=29n
+.meas tran set_10_min min v(xdut.set) from=27n to=29n
+.meas tran set_10_max max v(xdut.set) from=27n to=29n
+.meas tran rst_10_min min v(rst) from=27n to=29n
+.meas tran rst_10_max max v(rst) from=27n to=29n
+.meas tran bup_18_min min v(xdut.xwin.b_up) from=37n to=39n
+.meas tran bup_18_max max v(xdut.xwin.b_up) from=37n to=39n
+.meas tran aup_18_min min v(xdut.xwin.a_up) from=37n to=39n
+.meas tran aup_18_max max v(xdut.xwin.a_up) from=37n to=39n
+.meas tran adnn_18_min min v(xdut.xwin.a_dn_n) from=37n to=39n
+.meas tran adnn_18_max max v(xdut.xwin.a_dn_n) from=37n to=39n
+.meas tran over_18_min min v(xdut.over) from=37n to=39n
+.meas tran over_18_max max v(xdut.over) from=37n to=39n
+.meas tran set_18_min min v(xdut.set) from=37n to=39n
+.meas tran set_18_max max v(xdut.set) from=37n to=39n
+.meas tran rst_18_min min v(rst) from=37n to=39n
+.meas tran rst_18_max max v(rst) from=37n to=39n
+.meas tran t_ref when v(ref)=0.54 fall=1 td=27.9n
+.meas tran t_taph when v(taph)=0.54 rise=1 td=27.9n
+.meas tran t_ckb when v(xdut.xwin.xbup.ckb)=0.54 rise=1 td=27.9n
+.control
+pre_osdi /tmp/doctor211-probe.sa3Oh7/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi
+pre_osdi /tmp/doctor211-probe.sa3Oh7/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi
+pre_osdi /tmp/doctor211-probe.sa3Oh7/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+pre_osdi /tmp/doctor211-probe.sa3Oh7/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi
+save all
+alter Vdd=1.08
+tran 2p 40n
+quit
+.endc
+.end

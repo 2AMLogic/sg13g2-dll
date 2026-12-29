@@ -33,10 +33,8 @@ import subprocess
 
 import klayout.db as kdb
 
-from matched import check_mirror_pair, check_regular_array, mirror_transform  # noqa: E402
+from matched import DBU, U, check_mirror_pair, check_regular_array, mirror_transform  # noqa: E402
 # (matched.py is in this directory, which the generators put on sys.path)
-
-DBU = 0.001  # um per dbu -- klt gen output and our writes use 1 nm
 
 # --- curated sg13g2 deck layers --------------------------------------------
 ACTIV = (1, 0)
@@ -63,10 +61,6 @@ TAP_PSD_ENC = 0.03   # pSD.c1: enclosure of P+ substrate-tie Activ
 PSD_SPACE = 0.31     # pSD.b: minimum implant spacing / notch
 NWELL_ENC = 0.40   # NWell enclosure of pfet Activ (deck min 0.31)
 PAD_W = 0.42       # generator S/D and gate Metal1 pad width
-
-
-def U(x):
-    return int(round(x / DBU))
 
 
 def klt_env():
@@ -134,6 +128,19 @@ class Part:
     def pad_g(self, i):
         c = self.ports[f"U{i}_G"]["x_um"]
         return (c - PAD_W / 2, c + PAD_W / 2)
+
+
+def mos_params(flavor, w, l, cols, dummy=1):
+    """The `klt gen mos_array` request: the one contract every generator
+    shares (rows=1 array, gate contact). `dummy` is the dummy ring count."""
+    return {"rows": 1, "cols": cols, "dummy": dummy, "flavor": flavor,
+            "w_um": w, "l_um": l, "topology": "array", "gate_contact": True}
+
+
+def mos_part(name, flavor, w, l, cols, cell_dir, dummy=1):
+    """One `mos_array` Part built from `mos_params`."""
+    return Part(name, "mos_array", mos_params(flavor, w, l, cols, dummy),
+                cell_dir)
 
 
 MOS_FLOOR = 0.42   # klt 0.8.0 `gen mos_array` w_um floor: contact 0.16 + 2 x
@@ -230,6 +237,10 @@ class _Placed:
     def pad(self, i, term):
         x0, x1 = getattr(self.part, "pad_" + term)(i)
         return (self.x + x0, self.x + x1)
+
+    def pad_centre(self, i, term):
+        a, b = self.pad(i, term)
+        return (a + b) / 2
 
     def activ_bottom(self):
         return self.y
@@ -566,11 +577,8 @@ class Leaf(Cell):
             if cols == 1 and w < MOS_FLOOR:
                 self._parts[key] = NarrowPart(name, flavor, w, l, self.here)
             else:
-                self._parts[key] = Part(
-                    name, "mos_array",
-                    {"rows": 1, "cols": cols, "dummy": 0, "flavor": flavor,
-                     "w_um": w, "l_um": l, "topology": "array",
-                     "gate_contact": True}, self.here)
+                self._parts[key] = mos_part(name, flavor, w, l, cols,
+                                            self.here, dummy=0)
         return self._parts[key]
 
     def add(self, part, x, units):
@@ -858,21 +866,30 @@ def nand3(c, x, a1, a2, a3, y, m1, m2, name, wp=1.0, wn=1.5, l=0.13):
     return _after(p, x)
 
 
-def dffr(c, x, d, ck, clrb, q, qb, pre, l=0.13):
-    """design/tools/cells.py dffr_lv: NAND master-slave with async clear.
-    Internal net names are prefixed with `pre` so several instances share a
-    Leaf."""
+def dffr(c, x, d, ck, clrb, q, qb, pre, l=0.13, *, fast=False):
+    """Draw dffr_lv or dffr_fast, with instance-local nets prefixed by `pre`.
+
+    dffr_fast doubles XID, XRM, XQM and XQMB and clocks the slave through
+    the two unit inverters XD1 and XD2 (design/dffr_fast.sch).
+    """
     n = lambda s: pre + s  # noqa: E731
     ckb, dn, sm, rm, qm, qmb, ss, rs = map(
         n, ("ckb", "dn", "sm", "rm", "qm", "qmb", "ss", "rs"))
     x = inv(c, x, ck, ckb, pre + "IC", l=l)
-    x = inv(c, x, d, dn, pre + "ID", l=l)
+    drive = 2.0 if fast else 1.0
+    x = inv(c, x, d, dn, pre + "ID", wp=drive, wn=0.5 * drive, l=l)
     x = nand3(c, x, d, ckb, clrb, sm, pre + "msm", pre + "mst", pre + "SM", l=l)
-    x = nand2(c, x, dn, ckb, rm, pre + "mrm", pre + "RM", l=l)
-    x = nand2(c, x, sm, qmb, qm, pre + "mqm", pre + "QM", l=l)
-    x = nand3(c, x, rm, qm, clrb, qmb, pre + "mqb", pre + "mq2", pre + "QMB", l=l)
-    x = nand3(c, x, qm, ck, clrb, ss, pre + "mss", pre + "ms2", pre + "SS", l=l)
-    x = nand2(c, x, qmb, ck, rs, pre + "mrs", pre + "RS", l=l)
+    x = nand2(c, x, dn, ckb, rm, pre + "mrm", pre + "RM", wp=drive, wn=drive, l=l)
+    x = nand2(c, x, sm, qmb, qm, pre + "mqm", pre + "QM", wp=drive, wn=drive, l=l)
+    x = nand3(c, x, rm, qm, clrb, qmb, pre + "mqb", pre + "mq2", pre + "QMB",
+              wp=drive, wn=1.5 * drive, l=l)
+    slave_ck = ck
+    if fast:
+        slave_ck = n("ckd")
+        x = inv(c, x, ck, n("ckd1"), pre + "D1", l=l)
+        x = inv(c, x, n("ckd1"), slave_ck, pre + "D2", l=l)
+    x = nand3(c, x, qm, slave_ck, clrb, ss, pre + "mss", pre + "ms2", pre + "SS", l=l)
+    x = nand2(c, x, qmb, slave_ck, rs, pre + "mrs", pre + "RS", l=l)
     x = nand2(c, x, ss, qb, q, pre + "mq", pre + "Q", l=l)
     x = nand3(c, x, rs, q, clrb, qb, pre + "mqb2", pre + "mq3", pre + "QB", l=l)
     return x

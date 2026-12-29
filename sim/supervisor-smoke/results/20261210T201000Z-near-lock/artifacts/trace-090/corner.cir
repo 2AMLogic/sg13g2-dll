@@ -1,0 +1,34 @@
+* klt sim -- generated corner deck, do not edit
+.lib /workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib mos_ss
+.lib /workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.include /workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/sim/supervisor-smoke/results/20261210T201000Z-near-lock/requests/../../20261203T171313Z-near-lock/decks/near-lock.spice
+.temp 125
+.meas tran t_tapn when v(tapn)=0.54 td=10n rise=1
+.meas tran t_taph when v(taph)=0.54 td=10n fall=1
+.meas tran t_ref when v(ref)=0.54 td=10n rise=1
+.meas tran t_bup when v(xdut.xwin.b_up)=0.54 td=10n rise=1
+.meas tran t_over when v(xdut.over)=0.54 td=10n rise=1
+.meas tran t_set when v(xdut.set)=0.54 td=10n rise=1
+.meas tran t_rst when v(rst)=0.54 td=10n rise=1
+.meas tran taph_at_ref find v(taph) when v(ref)=0.54 td=10n rise=1
+.meas tran bup_at_ref find v(xdut.xwin.b_up) when v(ref)=0.54 td=10n rise=1
+.meas tran aup_at_ref find v(xdut.xwin.a_up) when v(ref)=0.54 td=10n rise=1
+.meas tran adnn_at_ref find v(xdut.xwin.a_dn_n) when v(ref)=0.54 td=10n rise=1
+.meas tran en_at_ref find v(en) when v(ref)=0.54 td=10n rise=1
+.meas tran pt_at_ref find v(xdut.pt) when v(ref)=0.54 td=10n rise=1
+.meas tran rst_at_ref find v(rst) when v(ref)=0.54 td=10n rise=1
+.meas tran bup_late find v(xdut.xwin.b_up) at=11.9n
+.meas tran over_late find v(xdut.over) at=11.9n
+.meas tran set_late find v(xdut.set) at=11.9n
+.meas tran rst_late find v(rst) at=11.9n
+.control
+pre_osdi /workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi
+pre_osdi /workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi
+pre_osdi /workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+pre_osdi /workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-321/.loom/bench321/pdks/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi
+save all
+alter Vdd=1.08
+tran 2p 13n
+quit
+.endc
+.end

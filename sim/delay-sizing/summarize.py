@@ -5,8 +5,9 @@ usage: summarize.py {probe|full|mc} OUT_DIR
 Per-step rule: step k = d_k - d_(k-1) with d_0 = 0 (T0 is the reference). A has
 inverting stages, so rising/falling INPUT edges give different steps; steps are
 split by the OUTPUT edge direction at tap k and min/max are over both.
-Exit 1 on a missing/errored envelope or diagnostic; unmet targets are recorded,
-not hidden (a target miss alone is not an error of the run).
+Exit 1 on a missing/errored envelope or error-severity diagnostic (warning/info
+diagnostics are recorded as notices); unmet targets are recorded, not hidden
+(a target miss alone is not an error of the run).
 """
 import glob, json, math, os, sys
 from collections import Counter
@@ -23,15 +24,16 @@ RAIL = 0.1
 def load(p):
     try:
         return evidence.load(p)
-    except OSError:
+    except (OSError, ValueError):
         return None
 
 
-def rows(env, bad, tag):
+def rows(env, bad=None, tag=None):
+    if bad is not None:
+        faults, _ = evidence.corner_diagnostics(env)
+        bad.extend(f"{tag} {f[:160]}" if tag else f[:160] for f in faults)
     out = []
     for cr in env.get("corners", []):
-        for d in cr.get("diagnostics", []):
-            bad.append(f"{tag} {cr['corner_id']}: [{d.get('code')}] {str(d.get('message'))[:90]}")
         m = evidence.mvals(cr)
         out.append((cr["supply_v"].get("VC"), cr["supply_v"].get("Vdd"), m))
     return sorted(out, key=lambda r: (r[0] if r[0] is not None else -1))
@@ -55,7 +57,7 @@ def steps(m, var):
     return rout, fout, dr[7], df[7]
 
 
-def table(env, var, bad, tag):
+def table(env, var, bad=None, tag=None):
     L = ["| Vc (V) | d8 rise-in / fall-in (ps) | mean step (ps) | step min..max, all (ps) | rise-out min..max | fall-out min..max | I(vdd) mean (uA) |",
          "|---|---|---|---|---|---|---|"]
     pts, dz = [], None
@@ -83,7 +85,7 @@ def main_grid(mode, out):
           "sources (VBN=Vc, VBP=Vdd-Vc), 20 fF ideal load on every tap buffer, the delay-sanity method. "
           "Current = mean supply current over 6..10 ns (integer clock periods, line toggling). "
           "Tool versions: " + (open(os.path.join(out, "tool-versions.txt")).read().strip() if os.path.exists(os.path.join(out, "tool-versions.txt")) else "?"), ""]
-    bad, verdict = [], []
+    bad, notices, verdict = [], [], []
     envs = sorted(glob.glob(os.path.join(out, "*.envelope.json")))
     for p in envs:
         tag = os.path.basename(p)[:-len(".envelope.json")]
@@ -92,15 +94,19 @@ def main_grid(mode, out):
         var = parts[0][0] if parts[0][0] in "ab" else parts[0]
         if parts[0].startswith("base"):
             var = "base"
-        if env is None or "error" in env:
-            bad.append(f"{tag}: missing/error {None if env is None else env['error']}"); continue
+        if env is None:
+            bad.append(f"{tag}: missing/error None"); continue
+        bad.extend(evidence.basic_problems(tag, env, result_status=("fail",)))
+        if "error" in env:
+            continue
+        notices.extend(evidence.diagnostic_notices(tag, env))
         fq = "500MHz" if "500MHz" in tag else "1GHz"
         target = PERIOD[fq] / 8
         e = env.get("environment") or {}
         Ls += [f"## {tag} (variant {parts[0]}; T/8 = {target*1e12:.0f} ps; status {env.get('status')}, "
                f"{env.get('passed')}/{env.get('corner_count')} pass; backend {evidence.backend_of(e) or '?'}; "
                f"job {(e.get('remote') or {}).get('job_id','-')})", ""]
-        L, pts, dz = table(env, var, bad, tag)
+        L, pts, dz = table(env, var)
         Ls += L + [""]
         usable = [p for p in pts if RAIL <= p[0] <= p[1] - RAIL]
         if usable:
@@ -119,7 +125,9 @@ def main_grid(mode, out):
     Ls += ["## Target check (mean tap step span contains T/8, usable window)", ""]
     Ls += [f"- {t}: {'covered' if c else 'NOT covered'}; fastest mean step "
            + (f"{f*1e12:.1f} ps" if f else "n/a") + f"; dead zone top {dz}" for t, c, f, dz in verdict]
-    Ls += ["", "## Run status", "", ("ERRORS:" if bad else "no diagnostics / errors")] + [f"- {b}" for b in bad]
+    if notices:
+        Ls += ["", "## Simulator notices", ""] + [f"- {n}" for n in notices]
+    Ls += ["", "## Run status", "", ("ERRORS:" if bad else "no errors")] + [f"- {b}" for b in bad]
     open(os.path.join(out, "record.md"), "w").write("\n".join(Ls) + "\n")
     print("\n".join(Ls[-(len(verdict) + len(bad) + 6):]))
     return 1 if bad else 0
@@ -191,21 +199,34 @@ def main_mc(out):
     Ls = ["# delay-sizing Monte Carlo matching record", "",
           "SIMULATED, never measured. 1 GHz, mismatch-only Monte Carlo; "
           "negative control must give sigma exactly 0 and repeat identically.", ""]
-    bad = []
+    bad, notices = [], []
     for v in ("a", "b"):
         env = load(os.path.join(out, f"{v}_mc_ss_1GHz.envelope.json"))
         ctl = load(os.path.join(out, f"{v}_ctl_ss_1GHz.envelope.json"))
         rep = load(os.path.join(out, f"{v}_ctl_repeat_ss_1GHz.envelope.json"))
-        if env is None or "error" in env:
+        # Screen both controls even when the candidate or its paired control failed.
+        for name, control in ((f"{v} control", ctl), (f"{v} control repeat", rep)):
+            if control is not None and "error" not in control:
+                bad.extend(evidence.basic_problems(name, control, result_status=("fail",)))
+                notices.extend(evidence.diagnostic_notices(name, control))
+        control_record = None
+        if ctl is not None and "error" not in ctl:
+            control_record = control_line(v, ctl, rep, bad)
+        else:
+            bad.append(f"{v}: control missing")
+        if env is None:
             bad.append(f"{v} mc missing/error"); continue
+        bad.extend(evidence.basic_problems(f"{v} mc", env, result_status=("fail",)))
+        if "error" in env:
+            continue
+        notices.extend(evidence.diagnostic_notices(f"{v} mc", env))
+        bad.extend(evidence.check_samples_present(f"{v} mc", env))
         mc = (env.get("environment") or {}).get("monte_carlo")
         Ls += [f"## candidate {v.upper()}: n={len(env.get('corners', []))} runs, monte_carlo {json.dumps(mc)}; "
                f"mismatch corners {evidence.corners_of(env)}, control corners {evidence.corners_of(ctl)}; "
                f"job {((env.get('environment') or {}).get('remote') or {}).get('job_id','-')}", ""]
         ds = []
-        for cr in env["corners"]:
-            for d in cr.get("diagnostics", []):
-                bad.append(f"{v} mc {cr['corner_id']}: [{d.get('code')}]")
+        for cr in env.get("corners", []):
             m = evidence.mvals(cr)
             if steps(m, v) is None:
                 bad.append(f"{v} mc {cr['corner_id']}: missing edge"); continue
@@ -230,11 +251,11 @@ def main_mc(out):
         Ls += ["", f"Worst per-tap step sigma/mean: {100*worst:.2f} %. Per-sample max |step - line-mean step| (rising input): "
                f"mean {sum(dnl)/len(dnl)*1e12:.2f} ps, max {max(dnl)*1e12:.2f} ps (n={len(dnl)}). "
                + ("Note: for A the rising-input steps alternate fall/rise outputs, so this includes the systematic tpHL/tpLH step alternation." if v == "a" else ""), ""]
-        if ctl is not None and "error" not in ctl:
-            Ls += [control_line(v, ctl, rep, bad), ""]
-        else:
-            bad.append(f"{v}: control missing")
-    Ls += ["## Run status", "", ("ERRORS:" if bad else "no diagnostics / errors")] + [f"- {b}" for b in bad]
+        if control_record:
+            Ls += [control_record, ""]
+    if notices:
+        Ls += ["## Simulator notices", ""] + [f"- {n}" for n in notices] + [""]
+    Ls += ["## Run status", "", ("ERRORS:" if bad else "no errors")] + [f"- {b}" for b in bad]
     open(os.path.join(out, "record.md"), "w").write("\n".join(Ls) + "\n")
     print("\n".join(Ls[-6:]))
     return 1 if bad else 0

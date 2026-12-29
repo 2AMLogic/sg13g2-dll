@@ -1,0 +1,36 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-0eadabd6117b/inputs/cornerMOSlv.lib mos_tt
+.lib /var/tmp/eda-job-klt-sim-0eadabd6117b/inputs/cornerRES.lib res_typ
+.lib /var/tmp/eda-job-klt-sim-0eadabd6117b/inputs/cornerCAP.lib cap_typ
+.include /var/tmp/eda-job-klt-sim-0eadabd6117b/inputs/netlist.cir
+.temp 27
+.meas tran d0 trig v(refn) val=0.5 rise=4 targ v(n0) val=0.5 rise=4
+.meas tran d1 trig v(refn) val=0.5 rise=4 targ v(n1) val=0.5 rise=4
+.meas tran d2 trig v(refn) val=0.5 rise=4 targ v(n2) val=0.5 rise=4
+.meas tran d3 trig v(refn) val=0.5 rise=4 targ v(n3) val=0.5 rise=4
+.meas tran d4 trig v(refn) val=0.5 rise=4 targ v(n4) val=0.5 rise=4
+.meas tran d5 trig v(refn) val=0.5 rise=4 targ v(n5) val=0.5 rise=4
+.meas tran d6 trig v(refn) val=0.5 rise=4 targ v(n6) val=0.5 rise=4
+.meas tran d7 trig v(refn) val=0.5 rise=4 targ v(n7) val=0.5 rise=4
+.meas tran d8 trig v(refn) val=0.5 rise=4 targ v(n8) val=0.5 rise=4
+.meas tran d0_b trig v(refn) val=0.5 rise=6 targ v(n0) val=0.5 rise=6
+.meas tran d1_b trig v(refn) val=0.5 rise=6 targ v(n1) val=0.5 rise=6
+.meas tran d2_b trig v(refn) val=0.5 rise=6 targ v(n2) val=0.5 rise=6
+.meas tran d3_b trig v(refn) val=0.5 rise=6 targ v(n3) val=0.5 rise=6
+.meas tran d4_b trig v(refn) val=0.5 rise=6 targ v(n4) val=0.5 rise=6
+.meas tran d5_b trig v(refn) val=0.5 rise=6 targ v(n5) val=0.5 rise=6
+.meas tran d6_b trig v(refn) val=0.5 rise=6 targ v(n6) val=0.5 rise=6
+.meas tran d7_b trig v(refn) val=0.5 rise=6 targ v(n7) val=0.5 rise=6
+.meas tran d8_b trig v(refn) val=0.5 rise=6 targ v(n8) val=0.5 rise=6
+.control
+pre_osdi /var/tmp/eda-job-klt-sim-0eadabd6117b/inputs/psp103.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-0eadabd6117b/inputs/psp103_nqs.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-0eadabd6117b/inputs/r3_cmc.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-0eadabd6117b/inputs/mosvar.osdi
+save all
+alter Vdd=1.2
+alter vc=0.84
+tran 5e-12 1.2e-08 0 2e-11
+quit
+.endc
+.end

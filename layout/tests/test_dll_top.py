@@ -3,9 +3,9 @@ klayout (no PDK). The generator asserts the same invariants at build time, but
 CI never runs layout/build.sh, so they are locked here too. Skipped where
 klayout is not installed (the rest of this directory is stdlib-only).
 
-The matched tap bus (issue #416) is checked on the same stream: T0..T8 carry
-the same top-level interconnect, and decision 0024 names the boundary a
-post-layout spacing number is for.
+The matched tap bus (issue #416) is checked on the same stream: T0..T8 share
+Metal3 riser lengths, Metal4 run length and Via3 count. Decision 0024 names
+the boundary for post-layout spacing.
 """
 import sys
 import unittest
@@ -17,7 +17,7 @@ except ImportError:  # pragma: no cover
     kdb = None
 
 LAYOUT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(LAYOUT))            # matched.py: the rules a route is checked against
+sys.path.insert(0, str(LAYOUT))
 sys.path.insert(0, str(LAYOUT / "dll_top"))
 GDS = LAYOUT / "dll_top" / "dll_top.gds"
 
@@ -197,6 +197,21 @@ class PinSelection(unittest.TestCase):
     def test_no_track_refuses(self):
         with self.assertRaises(AssertionError):
             self.child(1.0, []).pin("P")
+
+
+@unittest.skipIf(kdb is None, "klayout not installed")
+class OneGridConversion(unittest.TestCase):
+    """common and the top generator bind matched's DBU and U rather than
+    define their own, so placement, the matched checks and the routing
+    convert on one grid (issue #485)."""
+
+    def test_common_and_generate_expose_matcheds_names(self):
+        import common
+        import generate
+        import matched
+        for mod in (common, generate):
+            self.assertIs(mod.DBU, matched.DBU)
+            self.assertIs(mod.U, matched.U)
 
 
 if __name__ == "__main__":

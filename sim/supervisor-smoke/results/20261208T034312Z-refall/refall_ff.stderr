@@ -1,0 +1,9 @@
+klt sim: warning: the fleet runner's klt version could not be read from the published batch image pointer, so it cannot be checked against this client (klt 0.10.1.dev1094+g0cd2c1665f3b) before launch; the runner-side gate requires the runner's klt major.minor to equal the client's (0.10) and otherwise refuses the job with exit 87 after the instance launches -- submit from a client of the runner's major.minor, or update the runner image (see docs/cli/sim.md)
+klt sim: warning: batch job bound 7920s (options.timeout_s 600s x 13 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and every unit is reported batch_job_timeout. Set request.remote.hosts to at least 3 to run one job per shard of at most 5 units, each within the ceiling
+klt: batch job klt-sim-32507e10fe31 submitting to s3://<bucket>/jobs/klt-sim-32507e10fe31
+klt sim: batch job klt-sim-32507e10fe31: submitted
+klt sim: batch job klt-sim-32507e10fe31 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-32507e10fe31`
+klt sim: batch job klt-sim-32507e10fe31 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-32507e10fe31: running
+klt sim: batch job klt-sim-32507e10fe31 state=running elapsed=31s
+klt sim: batch job klt-sim-32507e10fe31: done

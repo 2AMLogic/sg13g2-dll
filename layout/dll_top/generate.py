@@ -27,18 +27,16 @@ The generator refuses a vertical that would touch a child's Metal3 or another
 vertical, and asserts that every pin of every multi-pin net got a connection.
 Only netlist ports are labelled (Metal4 text), on the left end of their track.
 
-The taps T0..T8 ride a matched bus (issue #416): consecutive tracks between
-the two supply rails, so a switching tap run neighbours only another tap or a
-rail. Every tap's route is the heaviest tap's. Its main vertical rises from its
-pin to the highest tap track, whatever its own, so all nine are one length; its
-Metal4 run is as long as the longest; and every drop a tap makes into another
-block (T4 to the supervisor; T8 to the PFD, the supervisor and the lock
-detector) is copied at the same offset and length onto every other tap as a
-dummy, so what sits on each track is one rigid copy of what sits on the last.
+The taps T0..T8 ride consecutive tracks between the two supply rails (issue
+#416). The nine main Metal3 risers rise to the highest tap track. Each Metal4
+run takes the longest run's length. The Metal3 receiver drops (T4 to the
+supervisor and T8 to the PFD, supervisor and lock detector) are copied as
+dummies at the same offset and length on the other taps. Every tap has the
+same number of Via3 cuts. The real receiver drops add Via2 connections at
+their Metal2 pins.
 The risers off the delay line's full-width pin tracks (REF, vbp, VCTRL, VDD,
 VSS) keep TAP_CLEAR from T0's riser, which sits on a 0.6 um pin beside them.
-What the netlist connects to a tap is not matched: the input of each fan-out
-destination stays a load only its tap drives.
+The real receiver inputs stay a load on T4 and T8.
 
 This is placement and connection only: it claims no DRC or LVS closure
 (#26, #27), no extraction and no phase accuracy.
@@ -58,14 +56,14 @@ import sys
 import klayout.db as kdb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+
+from matched import DBU, U, check_matched_taps, plan_tap_bus  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(HERE))
 NETLIST = os.path.join(ROOT, "design", "netlist", "dll_top.spice")
 OUT = os.path.join(HERE, "dll_top.gds")
 
-sys.path.insert(0, os.path.dirname(HERE))
-from matched import check_matched_taps, plan_tap_bus  # noqa: E402
-
-DBU = 0.001
 CELL_GAP = 20.0        # um between neighbouring streams
 CHANNEL_GAP = 6.0      # um from the tallest stream to the first track
 TRACK_PITCH = 2.5      # um between channel tracks
@@ -87,10 +85,6 @@ M4_TEXT, M5_TEXT, TM1_TEXT = (50, 25), (67, 25), (126, 25)
 SUPPLY = ("VDD", "VSS")
 BAND_X = 2000.0        # um: half-width of the Metal2 search band at a label
 BAND_Y = 0.02          # um: half-height of that band
-
-
-def U(x):
-    return int(round(x / DBU))
 
 
 def parse_netlist(path):
@@ -265,7 +259,7 @@ def tap_routes(top, taps):
 def check_tap_copies(routes, taps):
     """The drawn-stream half of the tap-bus rule. Every tap's main riser is
     the last tap's moved to its own column, and what sits on its track -- the
-    run, the drops and their copies, via for via -- is the last tap's moved by
+    Metal4 run, Metal3 drops and Via3 cuts -- is the last tap's moved by
     the offset between the two port labels, so a copy of a drop stands where
     its owner's does relative to the tap's own riser."""
     ref = routes[taps[-1]]

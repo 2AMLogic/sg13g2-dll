@@ -104,9 +104,8 @@ def check_tree_paths(route, axis_x, source_pin, tol=1e-6):
 
 def check_matched_taps(routes, tol=1e-6):
     """The matched tap-bus rule (issue #416, the `dll_top` routes of the delay
-    line's taps): every tap carries the same interconnect, so no tap drives a
-    load another does not -- the same Metal4 run length, the same multiset of
-    Metal3 riser lengths and the same number of via stacks. A route is
+    line's taps): the same Metal4 run length, the same multiset of Metal3
+    riser lengths and the same number of Via3 cuts. A route is
     {"run": length, "verticals": [lengths], "vias": n} in um, as
     `dll_top/generate.py` measures it. Raises AssertionError naming the first
     tap that differs from the first one."""
@@ -126,14 +125,14 @@ def check_matched_taps(routes, tol=1e-6):
                 f" carries {ref['verticals']} um")
         if got["vias"] != ref["vias"]:
             raise AssertionError(
-                f"{name}: {got['vias']} via stacks, {names[0]} carries {ref['vias']}")
+                f"{name}: {got['vias']} Via3 cuts, {names[0]} carries {ref['vias']}")
 
 
 def plan_tap_bus(taps, columns, tracks, drops, end=0.3):
     """The constructive half of the matched tap-bus rule (issue #416): every
     tap carries every drop at the drop's offset from its owner's main riser,
-    so each tap's route is one rigid copy of the others whatever the netlist
-    fans out from it. `columns[tap]` is the x of the tap's main riser and
+    so the Metal3 drops and Metal4 run copy the same geometry on each tap.
+    `columns[tap]` is the x of the tap's main riser and
     `tracks[tap]` its channel track y; `drops` are the risers a tap makes into
     another block, [(owner tap, x, length)], all in um. `end` is the metal
     past the outermost via. -> (the run length every tap gets, {tap: [(x, y0,

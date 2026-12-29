@@ -4,8 +4,159 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Entries
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
+### 2026-12-29
+
+- **PR #506**: chore(loom): resync installed Loom to v0.20.200
+- **PR #505**: chore(loom): resync installed Loom to v0.20.199
+
+### 2026-12-28
+
+- **PR #497**: test(sim): isolate the real-tap tt/ff false reset and record the reset region (#477)
+- **PR #504**: sim(cp): record the decision 0025 charge-pulse grade (DUT fails, UP-open control detected)
+- **PR #484**: feat: grade charge-pump pulse gain and overlap charge
+- **PR #501**: chore: resync installed Loom surfaces
+- **PR #500**: refactor(sim): read the reduced corner set once per DLL bench build
+- **Issue #477** (closed): Real-tap tt/ff false reset: OVER asserts below 0.8 T and holds tt at its minimum delay. Own the remedy or the accepted limit
+- **Issue #473** (closed): Grade the charge pump's charge per pulse with the corrected stimulus and fixed criteria
+- **Issue #499** (closed): Read the reduced corner set once per DLL bench build
+
+### 2026-12-27
+
+- **PR #493**: refactor(sim): share the envelope-mutation helpers between the evidence tests
+- **Issue #492** (closed): Share the duplicated envelope-mutation helpers across the four evidence-grading test modules
+
+### 2026-12-26
+
+- **PR #491**: chore(loom): resync installed Loom to v0.20.187
+- **PR #490**: fix(sim): read the delay-closure area table from the run's saved deck
+- **PR #487**: refactor: one 1 nm grid conversion for placement, matching and dll_top routing (#485)
+- **PR #488**: fix(sim): build delay-closure request paths before writing JSON
+- **PR #486**: chore(loom): resync installed Loom to v0.20.186
+- **PR #483**: refactor: remove unused imports, parameters and bindings in layout generators and delay-closure code
+- **Issue #489** (closed): Read delay-closure area from the saved candidate deck
+- **Issue #485** (closed): Use one 1 nm layout grid conversion for placement, matching and dll_top routing
+- **Issue #482** (closed): Build delay-closure request paths before writing JSON
+- **Issue #479** (closed): Remove unused imports, parameters and bindings in three layout generators and delay-closure code
+
+### 2026-12-25
+
+- **PR #437**: test(sim): bound the slow-corner supervisor false-reset interval
+- **PR #475**: chore(loom): resync installed Loom to v0.20.184
+
+### 2026-12-24
+
+- **PR #471**: chore(loom): resync installed Loom to v0.20.176
+
+### 2026-12-22
+
+- **PR #469**: chore(loom): resync installed Loom to v0.20.165
+- **PR #468**: test: retire the migration-test pin and restore the release copy
+- **PR #465**: chore(loom): resync installed Loom to v0.20.164
+- **Issue #466** (closed): Retire the migration-test pin that causes 13 false failures
+
+### 2026-12-21
+
+- **PR #463**: docs: drop the README repo-layout claim that the spec is ratified
+- **PR #460**: docs: drop the README's claim that agents work from a ratified spec
+- **PR #458**: docs: correct the README's account of the full DLL layout status
+- **PR #456**: docs: refresh the roadmap to 2026-12-21
+- **Issue #461** (closed): README repo-layout block still calls the proposed spec ratified
+- **Issue #459** (closed): README claims a ratified spec while the spec is proposed
+- **Issue #457** (closed): Correct the root README’s full DLL layout status
+
+### 2026-12-19
+
+- **Issue #342** (closed): Batch klt sim from the worker's provisioned klt is refused by the fleet runner (client 0.10.1, runner 0.9.0)
+
+### 2026-12-17
+
+- **PR #455**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #453**: chore(loom): resync installed Loom to v0.20.144
+- **PR #452**: chore(loom): resync installed Loom to v0.20.136
+
+### 2026-12-13
+
+- **PR #444**: chore(loom): resync installed Loom to v0.20.125
+- **PR #451**: feat(sim): add lock and phase coverage report against corner grid
+- **Issue #450** (closed): T1 item 8 — report lock and phase coverage against the declared corner grid
+
+### 2026-12-12
+
+- **PR #447**: fix: unify sim envelope diagnostic screening across graders
+- **PR #448**: fix: count expanded request units in mc-spacing fleet guard
+- **Issue #74** (closed): Consolidate klt sim envelope screening onto evidence.basic_problems: five graders disagree on what a diagnostic is
+- **Issue #446** (closed): Use one request-unit calculation for the mc-spacing fleet guard and coverage report
+- **PR #440**: docs: index delay-line decisions 0021 and 0022
+- **Issue #438** (closed): spec/README.md decision index is missing the 0021 and 0022 rows
+
+### 2026-12-11
+
+- **PR #381**: refactor(sim): share the five-bias step probe across archives
+- **PR #443**: Stage the one-stage DLL candidate and verify its buffered feedback path
+
+### 2026-12-10
+
+- **PR #439**: fix(layout): verify the fast TAPH sampler through dll_top
+- **PR #436**: docs(sim): dated erratum beside the Nov 23 supervisor setup record
+- **PR #211**: supervisor: sample win_det b_up with a local dffr_fast to restore ss reset release
+- **PR #435**: sim(mc-spacing): record four unlocked draws and sampled delay ranges
+- **PR #432**: sim(mc-spacing): record ss negative control on extracted dll_top (unlocked, n=2)
+- **PR #431**: refactor(layout): share the mos_array request and pad_centre in common.py
+- **PR #427**: feat(layout): commit dll_top DRC envelope, cite as T1 item 3
+- **PR #425**: feat(sim): mc-spacing bench scaffold and dll_top extraction (Part of #173)
+- **PR #429**: fix(signoff): derive the T1 item-1 pin in check-signoff.sh --write
+- **PR #424**: feat(layout): klt erc supply spec and report for dll_top (T1 item 11)
+- **PR #426**: fix(signoff): pin T1 item 1 to the committed design-sources inventory hash
+- **PR #423**: feat(layout): anchor top-level pins in all per-cell LVS requests
+- **PR #421**: feat(layout): commit dll_top LVS match envelope, cite as T1 item 4
+- **PR #417**: fix(layout): move cp's DN pin label onto its track; re-attest dll_top
+- **PR #414**: feat(layout): assemble dll_top GDS and attest T1 item 2 (slice 3 of #25)
+- **PR #413**: feat(sim): no sizing change to the 0020 delay cell closes the ss range (decision 0022)
+- **Issue #336** (closed): Scale lock-detector probe stimulus to the corner supply (ss runs overdrive inputs by 120 mV)
+- **Issue #433** (closed): Re-verify LVS after decision 0018: 146-device win_det, supervisor and dll_top (restores T1 items 4 and 11)
+- **Issue #148** (closed): Supervisor and lock detector fail at ss / 1.080 V / 125 C: win_det mis-sample and vmov_cmp still-sensor (remedy for #145)
+- **Issue #251** (closed): Add a dated erratum to the November 23 supervisor setup record
+- **Issue #275** (closed): Supervisor evidence records cite spec/decisions/0017 for a record renumbered to 0018
+- **Issue #213** (closed): Record and bound dffr_fast's falling-edge master/slave transparency overlap in decision 0017
+- **Issue #195** (closed): Restore supervisor reset release at ss with adequate TAPH sampler setup margin
+- **Issue #430** (closed): Layout generators hand-copy the klt gen mos_array request four times: move it into layout/common.py
+- **Issue #26** (closed): T1 item 3 (DRC clean): klt drc on dll_top and its sub-cells, with the coverage disclosure
+- **Issue #428** (closed): scripts/check-signoff.sh --write does not re-pin the item-1 inventory hash, so a design-source change silently demotes T1 item 1 with CI green
+- **Issue #29** (closed): T1 item 11 (power delivery): klt erc supply spec for dll_top, with supplies paired in LVS
+- **Issue #420** (closed): T1 item 1 grades stale_evidence: the block manifest pins an older item-1 inventory hash
+- **Issue #422** (closed): LVS: per-cell requests leave anchor_top_level_pins unset, so delay_line tap-to-pin identity is unverified
+- **Issue #27** (closed): T1 item 4 (LVS clean): klt lvs of dll_top against the schematic netlist
+- **Issue #415** (closed): layout/cp: the DN pin label sits on no metal (x=16.0, y=32.1)
+- **Issue #25** (closed): T1 item 2 (layout): dll_top GDS with a regular delay-line array, built by a committed script
+- **Issue #367** (closed): Assemble dll_top GDS, extend build script, attest T1 item 2 (slice 3 of #25)
+
+### 2026-12-09
+
+- **PR #412**: feat(layout): vbp_gen delay-line bias cell, DRC clean and LVS match
+- **PR #409**: feat(layout): lock_detector block from leaf streams, DRC clean and LVS match
+- **PR #410**: ci: install klayout and fail on skips in layout unit tests
+- **PR #406**: feat(design): vbp_gen generates the delay line's PMOS-head bias inside dll_top
+- **PR #407**: feat(layout): drawn-geometry mirror check for hand-planned Cells
+- **PR #404**: feat(layout): vmov_cmp VCTRL-ripple sensor, DRC clean and LVS match
+- **Issue #411** (closed): Layout vbp_gen, the delay-line bias cell (T1 item 2, prerequisite of #367)
+- **Issue #366** (closed): Layout the PFD, supervisor and lock detector with their leaf cells (T1 item 2, slice 2 of #25)
+- **Issue #378** (closed): Layout lock_detector from its leaves (follow-up of #366, blocked by #377)
+- **Issue #408** (closed): layout/tests: 14 klayout-dependent tests are skipped in CI, including every drawn-geometry guard
+- **Issue #356** (closed): No cell generates the delay line's VBP bias (VDD - VCTRL): dll_top exposes it as a port
+- **Issue #405** (closed): layout: give a hand-planned Cell a drawn-geometry mirror check (vmov_cmp's matched-pair assert is transform arithmetic only)
+- **Issue #377** (closed): Layout vmov_cmp: the VCTRL ripple sensor with its rppd low-pass and MiM (follow-up of #366)
+
 ### 2026-12-08
 
+- **PR #402**: feat(layout): delay_cell, tap_buffer and the delay_line array, DRC clean and LVS match
+- **Issue #365** (closed): Layout the regular delay-line array: delay_cell, tap_buffer, delay_line (T1 item 2, slice 1 of #25)
 - **PR #400**: feat(layout): supervisor block from its leaves, DRC clean and LVS match
 - **PR #399**: feat(layout): rail_cmp comparator layout (DRC clean, LVS match)
 - **PR #398**: chore(loom): resync installed Loom to v0.20.112
@@ -335,42 +486,3 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - **PR #47**: docs: add README Reproduce section and cite item-10 hygiene envelope
 - **Issue #45** (closed): T1 item 10 (repo hygiene): cite the existing item-10 envelope in the manifest and give the README a true status and reproduce section
-
-### 2026-10-27
-
-- **PR #40**: build: pin klt to released klayout-tools 0.8.0 and regenerate signoff records
-- **Issue #39** (closed): Bump klayout-tools pin fc02bdf0b6aa → 0.8.0
-- **PR #7**: feat(signoff): add block manifest, committed klt signoff record and CI
-- **Issue #5** (closed): Signoff scaffolding: block manifest, committed klt signoff record, and CI (T1 item 10)
-- **PR #35**: fix: resolve repo symbols before stock xschem ones and declare delay-line item-1 inventory
-- **PR #32**: feat(design): delay_cell/tap_buffer/delay_line sources, export gate and unrun sanity bench
-- **PR #33**: feat(sim): DLL row benches, behavioural stand-in and testbench inventory
-- **PR #31**: feat(design): PFD, charge pump, bias and loop filter on sg13_lv with staleness-checked exporter
-- **Issue #24** (closed): T1 item 1 (design sources): PFD/CP redrawn on sg13_lv, loop filter, lock detector and dll_top schematic
-
-### 2026-10-21
-
-- **PR #19**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-20
-
-- **PR #8**: docs(spec): propose DLL target spec, decision records and corner set
-- **Issue #2** (closed): Draft and ratify the target spec
-
-### 2026-10-19
-
-- **PR #16**: refactor(sim): share bench preflight and grade pdk-smoke via evidence.py
-- **Issue #15** (closed): Consolidate duplicated sim preflight and envelope grader under sim/
-
-### 2026-10-18
-
-- **PR #12**: feat(sim): add grid harness for PVT, start-state and Monte Carlo sweeps
-- **Issue #4** (closed): Simulation harness skeleton: klt sim corner runner, initial-condition axis and Monte Carlo mode (T1 item 9)
-
-### 2026-10-17
-
-- **PR #11**: docs(spec): disposition record for sg13g2-aib consumer requirements
-- **PR #9**: feat(sim): pin SG13G2 PDK, vendor OSDI build, add device smoke
-- **PR #1**: chore(loom): Install Loom 0.19.1181
-- **Issue #10** (closed): Consumer requirements from sg13g2-aib: lock at 500/250 MHz, 16 phases per period, DCC scope
-- **Issue #3** (closed): Pin the SG13G2 PDK, port the OSDI build step, and commit a device smoke simulation

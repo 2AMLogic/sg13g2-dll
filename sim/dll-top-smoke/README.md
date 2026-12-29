@@ -79,3 +79,140 @@ simulation. It produced no result and none is recorded; the recorded run was
 submitted from a throwaway klt 0.9.2 client.
 
 `results/20261209T234213Z/` (issue #357): the committed cell re-run unchanged as the baseline for `sim/delay-closure`. It reproduces `20261209T211914Z` (ss tap N 1.174 ns at cycle 5, 1.265 ns at cycle 297; tt 0.749 ns; ff 0.510 ns) and fails at the same stages.
+
+## Near-lock acquisition at the reduced corners
+
+Issue #321 and decision [0023](../../spec/decisions/0023-supervisor-near-lock-bound.md)
+need the merged supervisor's acquisition trajectories with real T4 and T8 at
+tt / 1.200 V / 27 °C and ff / 1.320 V / −40 °C. The earlier ss restart diagnostic
+did not reach the near-lock band. The first tt/ff runs are recorded in
+[results/20261222T000300Z-near-lock-ttff](results/20261222T000300Z-near-lock-ttff/record.md):
+9 of 14 units returned waveforms, none locked, and 5 failed in the solver.
+
+On a worker with the pinned SG13G2 PDK, compiled OSDI models and batch submission
+profile, run from the repo root.
+
+```bash
+source sim/harness/env.sh
+out=$(mktemp -d)/starts
+python3 -I sim/dll-top-smoke/near_lock_starts.py "$out" "$SG13G2_OSDI_DIR" \
+  --process mos_tt mos_ff
+python3 -I sim/harness/dllbench.py check "$out"
+for tag in f100 f100c200; do
+  klt sim "$out/requests/$tag.request.json" --backend batch \
+    --max-units-per-job 1 --max-concurrent-jobs 1 --wait-for-capacity 600 \
+    -o "$out/artifacts/$tag" --report-out "$out/$tag.envelope.json"
+done
+```
+
+The default without `--process` remains the ss replay in the
+[restart record](results/20261210T201200Z-restart/record.md#replaying-the-independent-starts).
+Each selected corner runs all nine named row-8 starts, collapsed to six
+distinct ordinary-clock starts and one late-clock start per corner, with the
+row bench's 2 µs run. The generated requests preserve the
+same initial conditions, 141 measurements and the 16 saved waveform vectors.
+For each unit follow each REF edge through T0–T8 in the raw waveform to obtain
+the absolute delay, especially if a tap loses an edge. Record whether delay
+approaches or crosses one period, the first OVER/RST assertions and their
+relationship to VCTRL, timeout and LOCK. A trajectory interrupted before
+reaching the band also needs to be recorded. The final locked predicate alone
+cannot identify earlier resets. A reduced-set run is diagnostic only.
+
+The slow-corner replay and the retry of the five tt/ff units that failed in the
+solver are recorded in
+[results/20261225T192024Z-near-lock-ss](results/20261225T192024Z-near-lock-ss/record.md)
+and
+[results/20261225T195129Z-near-lock-ttff-retry](results/20261225T195129Z-near-lock-ttff-retry/record.md).
+A unit that aborts before its first time point with `Transient op failed,
+timestep too small` has no operating point on the solver's default path. The
+retry record explains the failure and the one setting it adds,
+`options.ngspice_options: {"noopiter": true}`, and why that setting is not a
+general remedy.
+
+The fleet can stay over its shared vCPU budget for hours, as it did for both of
+these submissions. `--wait-for-capacity` retries each launch only for its own
+budget. To survive a busy hour, add `--submit-only` to the `klt sim` line and
+re-run the same command until it reports every shard launched: it reuses the
+shard map under `-o` and submits only the shards that have yet to launch.
+
+For a sharded request, copy the submission directory to `$collect` and attach
+to its map. Use the original request and the same shard size. This merges
+finished shards and reports unfinished units as `lost_shard`.
+
+```bash
+klt sim "$request" --backend batch --max-units-per-job 1 \
+  --attach "$collect/batch-shards.json" --collect-partial \
+  -o "$collect" --report-out "$tag.envelope.json"
+```
+
+For a single job, take the ID from the receipt and attach with
+`--attach <job_id>`. For the recorded ss late-clock job, run from the
+[ss result directory](results/20261225T192024Z-near-lock-ss/record.md) with
+a fresh output directory.
+
+```bash
+collect=$(mktemp -d)
+job_id=$(jq -er '.job_id' artifacts/f100c200.batch-receipt.json)
+klt sim requests/f100c200.request.json --backend batch --attach "$job_id" \
+  -o "$collect/f100c200" --report-out "$collect/f100c200.envelope.json"
+```
+
+Keep the submit log with the map. A capacity error belongs to a launch
+attempt. A pending shard with null `submitted_at` and `launch_started_at`
+has no recorded submission, even when the map already assigns it a job ID.
+A klt `pass` with `perr` absent needs the LOCK signal and the edge trace to
+grade acquisition.
+
+## Sampler probe at the asserting edge (issue #477)
+
+The replay above saves REF, the taps, VCTRL, LOCK, RST, OVER and the timeout
+pulse, not the three `win_det` samples that make OVER. Issue #477's probe
+saves `b_up`, `a_up`, `a_dn_n` and the `b_up` master (`xbup.dn`, `ckb`, `qmb`,
+`qm`, `ckd`) and stops each unit after its recorded OVER assertions, so it
+is a few nanoseconds to a few hundred instead of 2 us. A probe request is
+the generated replay request with one unit, a shorter transient, the
+sampler nodes added to the saved vectors and the row's 141 measurements
+replaced by optional OVER/RST edge and sampler-level cross-checks. Deck,
+models, start state and step are the replay's. The first record is
+[results/20261227T180000Z-near-lock-probe-ttff](results/20261227T180000Z-near-lock-probe-ttff/record.md).
+
+On a worker with the pinned SG13G2 PDK, compiled OSDI models and batch
+submission profile, run from the repo root. `--from` reuses a replay set
+built by the commands above; without it the probe regenerates one. Each run
+needs a new result directory.
+
+```bash
+(
+  set -eu
+  source sim/harness/env.sh
+  res="sim/dll-top-smoke/results/$(date -u +%Y%m%dT%H%M%SZ)-near-lock-probe-ttff"
+  probe=sim/dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff
+  python3 -I sim/dll-top-smoke/near_lock_probe.py "$res" "$SG13G2_OSDI_DIR"
+  mkdir "$res/artifacts"
+  for tag in tt_s1 tt_s5b tt_s3 ff_s3 ff_s2; do
+    klt sim "$res/requests/$tag.request.json" --backend batch --wait-for-capacity 600 \
+      -o "$res/artifacts/$tag" --report-out "$res/$tag.envelope.json"
+  done
+  for tag in tt_s1 tt_s5b tt_s3 ff_s3 ff_s2; do
+    python3 -I "$probe/probe_trace.py" "$res/artifacts/$tag" \
+      --windows "$res/windows/$tag" > "$res/$tag.trace.json"
+  done
+  python3 -I "$probe/probe_merge.py" "$res"
+  python3 -I "$probe/probe_table.py" "$res/probe_trace.json" > "$res/probe_table.md.tmp"
+  mv "$res/probe_table.md.tmp" "$res/probe_table.md"
+)
+```
+
+Each request is one unit, so there is no sharding; the five can be
+submitted at once. When the fleet is over its vCPU budget, add
+`--submit-only` and re-run the same command until every receipt carries a
+`job_id`, then attach each with `--attach <job_id>`. `probe_trace.py`
+writes, per unit, every REF rise with the T4 and T8 edges around it, the
+three sample levels before the rise and their transitions after it, and
+per OVER rise the master internals. `--windows` adds a CSV around each
+asserting REF rise. `probe_merge.py` writes `probe_trace.json` only when all
+five units in the manifest have a trace; the block stops at the first error.
+`--from` must be a replay that contains the tt and ff units; the probe rejects
+any other. The table reports the sampled and new launch delays
+in separate columns. Simulated, never measured; a
+reduced-set diagnostic that grades no row.

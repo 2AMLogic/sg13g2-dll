@@ -1,0 +1,138 @@
+{
+  "bench": "mc-spacing",
+  "rows": [
+    4
+  ],
+  "profile": "phase",
+  "f0_hz": 1000000000.0,
+  "run_s": 2e-06,
+  "tol": 0.02,
+  "dut": "dll_top_pex",
+  "stand_in": false,
+  "supply_current": true,
+  "corners_per_state": 45,
+  "reduced_set": false,
+  "sections": [
+    {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+    },
+    {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+    }
+  ],
+  "timeout_s": 3000.0,
+  "tmax_s": 2e-11,
+  "dut_note": "post-layout extracted dll_top (klt extract --parasitics) behind sim/dut/dll_top_bench.spice; simulated, never measured",
+  "dut_netlists": [
+    {
+      "file": "layout/dll_top/extract/dll_top.pex.spice",
+      "sha256": "4e4a09b01517629e5b9dd37ee1db226f50034eb8ee396cfbfb14d3aaf851d3ba"
+    },
+    {
+      "file": "sim/dut/dll_top_bench.spice",
+      "sha256": "1248b4fa7942de8d69cce69843f641b8189808de17dc2b8cd4e711863d0c4d36"
+    }
+  ],
+  "dut_extracted_from": {
+    "gds": "layout/dll_top/dll_top.gds",
+    "gds_sha256": "8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244",
+    "run": "klt extract --deck sg13g2 --top dll_top --parasitics, klt 0.10.1.dev1554+g28e293d6a7a0 (lumped RC)",
+    "run_record": "layout/dll_top/extract/README.md"
+  },
+  "requests": [
+    {
+      "tag": "f100_tt",
+      "freq_hz": 1000000000.0,
+      "period_s": 1e-09,
+      "clock_start_s": 0.0,
+      "mc": {
+        "n": 1,
+        "seed": 20261210,
+        "vary": "mismatch",
+        "seed_scope": "per_corner",
+        "corners": [
+          {
+            "tag": "tt",
+            "process": "mos_tt",
+            "temperature_c": 27,
+            "Vdd": 1.2
+          },
+          {
+            "tag": "ff",
+            "process": "mos_ff",
+            "temperature_c": -40,
+            "Vdd": 1.32
+          }
+        ],
+        "control": false
+      },
+      "control": false,
+      "window": {
+        "j_end": 1997,
+        "samples": false
+      },
+      "states": [
+        {
+          "name": "s1_min_rail",
+          "ic": {
+            "vic": 1.0,
+            "vton": -1.0,
+            "vtdis": 100000,
+            "vtre": 100000,
+            "vtclk": -1.0
+          },
+          "ref_ns": 0.0
+        }
+      ],
+      "state_aliases": {}
+    },
+    {
+      "tag": "f100_ff",
+      "freq_hz": 1000000000.0,
+      "period_s": 1e-09,
+      "clock_start_s": 0.0,
+      "mc": {
+        "n": 1,
+        "seed": 20261210,
+        "vary": "mismatch",
+        "seed_scope": "per_corner",
+        "corners": [
+          {
+            "tag": "tt",
+            "process": "mos_tt",
+            "temperature_c": 27,
+            "Vdd": 1.2
+          },
+          {
+            "tag": "ff",
+            "process": "mos_ff",
+            "temperature_c": -40,
+            "Vdd": 1.32
+          }
+        ],
+        "control": false
+      },
+      "control": false,
+      "window": {
+        "j_end": 1997,
+        "samples": false
+      },
+      "states": [
+        {
+          "name": "s1_min_rail",
+          "ic": {
+            "vic": 1.0,
+            "vton": -1.0,
+            "vtdis": 100000,
+            "vtre": 100000,
+            "vtclk": -1.0
+          },
+          "ref_ns": 0.0
+        }
+      ],
+      "state_aliases": {}
+    }
+  ]
+}

@@ -4,10 +4,11 @@
 # sim/corners.json. One `klt sim` request (3 units -> batch fleet; NO local fallback:
 # a failed submit fails the run). Simulated, never measured; results are append-only.
 #
-#   design/netlist.sh && sim/cp-currents/run.sh
+#   sim/cp-currents/run.sh [--up-open] [--dry-run]
 #
-# Env: CPI_BACKEND, CPI_CAPACITY_WAIT_S (default 900), CPI_RESULTS_DIR, CPI_DELAY_RUN
-# Exit: 0 pass, 3 missing prerequisite, 6 a criterion failed or the run is NOT-RUN.
+# Env: CPI_CAPACITY_WAIT_S (default 900), CPI_RESULTS_DIR, CPI_DELAY_RUN.
+# CPI_BACKEND must be batch if set.
+# Exit: 0 DUT pass or UP-open control detected, 3 missing prerequisite, 6 failed or incomplete.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,6 +16,19 @@ SIM_DIR="$(cd "${HERE}/.." && pwd)"
 DESIGN_DIR="$(cd "${SIM_DIR}/../design" && pwd)"
 # shellcheck source=/dev/null
 source "${SIM_DIR}/harness/preflight.sh"
+
+control=()
+dry_run=()
+for arg in "$@"; do
+  case "$arg" in
+    --up-open) control=(--up-open) ;;
+    --dry-run) dry_run=(--dry-run) ;;
+    *) echo "usage: $0 [--up-open] [--dry-run]" >&2; exit 2 ;;
+  esac
+done
+if [[ "${CPI_BACKEND:-batch}" != batch ]]; then
+  echo "run.sh: the charge grid requires the batch backend" >&2; exit 3
+fi
 sim_preflight
 "${DESIGN_DIR}/netlist.sh" --check
 
@@ -35,9 +49,18 @@ for c in ss tt ff; do
 done
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT="${CPI_RESULTS_DIR:-${HERE}/results/${STAMP}}"
+[[ ${#control[@]} == 0 ]] || STAMP+=-up-open
+if [[ -n "${CPI_RESULTS_DIR:-}" ]]; then
+  OUT="${CPI_RESULTS_DIR}"
+elif [[ ${#dry_run[@]} != 0 ]]; then
+  scratch="$(mktemp -d "${TMPDIR:-/tmp}/cp-currents.XXXXXXXX")"
+  OUT="${scratch}/${STAMP}-dry-run"
+else
+  OUT="${HERE}/results/${STAMP}"
+fi
 sim_stage_inputs "${HERE}" "${OUT}" requests
 { cat "${DESIGN_DIR}/netlist/cp_bias.spice"; cat "${DESIGN_DIR}/netlist/cp.spice"; cat "${HERE}/decks/cp_body.spice"; } > "${OUT}/decks/cp_bench.spice"
+python3 -I "${HERE}/pulses.py" "${OUT}" "${control[@]}"
 # the K_dl inputs themselves, so a result directory carries what it graded against
 mkdir -p "${OUT}/delay-sanity"
 for c in ss tt ff; do cp "${DELAY_RUN}/1GHz_${c}.envelope.json" "${OUT}/delay-sanity/"; done
@@ -47,10 +70,11 @@ cp "${SIM_DIR}/corners.json" "${OUT}/"
 python3 -I "${SIM_DIR}/harness/gridspec.py" "${OUT}/requests/cp.base.request.json" \
     -o "${OUT}/requests/cp.request.json" --reduced-set
 
-BACKEND_ARGS=()
-[[ -z "${CPI_BACKEND:-}" ]] || BACKEND_ARGS=(--backend "${CPI_BACKEND}")
-
 rc=0
-sim_submit "${OUT}" cp "${OUT}/requests/cp.request.json" \
-    "${BACKEND_ARGS[@]}" --wait-for-capacity "${CPI_CAPACITY_WAIT_S:-900}" || rc=$?
-python3 -I "${HERE}/summarize.py" "${OUT}" "${DELAY_RUN}" "${rc}" || exit $?
+sim_submit "${OUT}" cp "${OUT}/requests/cp.request.json" --backend batch \
+    "${dry_run[@]}" --wait-for-capacity "${CPI_CAPACITY_WAIT_S:-900}" || rc=$?
+if [[ ${#dry_run[@]} != 0 ]]; then
+  echo "Dry-run request and report in ${OUT}" >&2
+  exit "${rc}"
+fi
+python3 -I "${HERE}/summarize.py" "${OUT}" "${DELAY_RUN}" "${rc}" --pulse-sweep "${control[@]}"

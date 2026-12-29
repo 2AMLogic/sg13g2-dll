@@ -1,0 +1,314 @@
+{
+  "_comment": [
+    "PR #211 slow-corner open-loop phase probe. 1 GHz, 30 ps edges, midrail loop bias. No grading limits."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/near-lock.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "2p 40n"
+  },
+  "measurements": [
+    {
+      "name": "bup_08_min",
+      "spice": ".meas tran bup_08_min min v(xdut.xwin.b_up) from=7n to=9n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_08_max",
+      "spice": ".meas tran bup_08_max max v(xdut.xwin.b_up) from=7n to=9n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_08_min",
+      "spice": ".meas tran aup_08_min min v(xdut.xwin.a_up) from=7n to=9n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_08_max",
+      "spice": ".meas tran aup_08_max max v(xdut.xwin.a_up) from=7n to=9n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_08_min",
+      "spice": ".meas tran adnn_08_min min v(xdut.xwin.a_dn_n) from=7n to=9n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_08_max",
+      "spice": ".meas tran adnn_08_max max v(xdut.xwin.a_dn_n) from=7n to=9n",
+      "unit": "V"
+    },
+    {
+      "name": "over_08_min",
+      "spice": ".meas tran over_08_min min v(xdut.over) from=7n to=9n",
+      "unit": "V"
+    },
+    {
+      "name": "over_08_max",
+      "spice": ".meas tran over_08_max max v(xdut.over) from=7n to=9n",
+      "unit": "V"
+    },
+    {
+      "name": "set_08_min",
+      "spice": ".meas tran set_08_min min v(xdut.set) from=7n to=9n",
+      "unit": "V"
+    },
+    {
+      "name": "set_08_max",
+      "spice": ".meas tran set_08_max max v(xdut.set) from=7n to=9n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_08_min",
+      "spice": ".meas tran rst_08_min min v(rst) from=7n to=9n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_08_max",
+      "spice": ".meas tran rst_08_max max v(rst) from=7n to=9n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_09_min",
+      "spice": ".meas tran bup_09_min min v(xdut.xwin.b_up) from=17n to=19n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_09_max",
+      "spice": ".meas tran bup_09_max max v(xdut.xwin.b_up) from=17n to=19n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_09_min",
+      "spice": ".meas tran aup_09_min min v(xdut.xwin.a_up) from=17n to=19n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_09_max",
+      "spice": ".meas tran aup_09_max max v(xdut.xwin.a_up) from=17n to=19n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_09_min",
+      "spice": ".meas tran adnn_09_min min v(xdut.xwin.a_dn_n) from=17n to=19n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_09_max",
+      "spice": ".meas tran adnn_09_max max v(xdut.xwin.a_dn_n) from=17n to=19n",
+      "unit": "V"
+    },
+    {
+      "name": "over_09_min",
+      "spice": ".meas tran over_09_min min v(xdut.over) from=17n to=19n",
+      "unit": "V"
+    },
+    {
+      "name": "over_09_max",
+      "spice": ".meas tran over_09_max max v(xdut.over) from=17n to=19n",
+      "unit": "V"
+    },
+    {
+      "name": "set_09_min",
+      "spice": ".meas tran set_09_min min v(xdut.set) from=17n to=19n",
+      "unit": "V"
+    },
+    {
+      "name": "set_09_max",
+      "spice": ".meas tran set_09_max max v(xdut.set) from=17n to=19n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_09_min",
+      "spice": ".meas tran rst_09_min min v(rst) from=17n to=19n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_09_max",
+      "spice": ".meas tran rst_09_max max v(rst) from=17n to=19n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_10_min",
+      "spice": ".meas tran bup_10_min min v(xdut.xwin.b_up) from=27n to=29n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_10_max",
+      "spice": ".meas tran bup_10_max max v(xdut.xwin.b_up) from=27n to=29n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_10_min",
+      "spice": ".meas tran aup_10_min min v(xdut.xwin.a_up) from=27n to=29n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_10_max",
+      "spice": ".meas tran aup_10_max max v(xdut.xwin.a_up) from=27n to=29n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_10_min",
+      "spice": ".meas tran adnn_10_min min v(xdut.xwin.a_dn_n) from=27n to=29n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_10_max",
+      "spice": ".meas tran adnn_10_max max v(xdut.xwin.a_dn_n) from=27n to=29n",
+      "unit": "V"
+    },
+    {
+      "name": "over_10_min",
+      "spice": ".meas tran over_10_min min v(xdut.over) from=27n to=29n",
+      "unit": "V"
+    },
+    {
+      "name": "over_10_max",
+      "spice": ".meas tran over_10_max max v(xdut.over) from=27n to=29n",
+      "unit": "V"
+    },
+    {
+      "name": "set_10_min",
+      "spice": ".meas tran set_10_min min v(xdut.set) from=27n to=29n",
+      "unit": "V"
+    },
+    {
+      "name": "set_10_max",
+      "spice": ".meas tran set_10_max max v(xdut.set) from=27n to=29n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_10_min",
+      "spice": ".meas tran rst_10_min min v(rst) from=27n to=29n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_10_max",
+      "spice": ".meas tran rst_10_max max v(rst) from=27n to=29n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_18_min",
+      "spice": ".meas tran bup_18_min min v(xdut.xwin.b_up) from=37n to=39n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_18_max",
+      "spice": ".meas tran bup_18_max max v(xdut.xwin.b_up) from=37n to=39n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_18_min",
+      "spice": ".meas tran aup_18_min min v(xdut.xwin.a_up) from=37n to=39n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_18_max",
+      "spice": ".meas tran aup_18_max max v(xdut.xwin.a_up) from=37n to=39n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_18_min",
+      "spice": ".meas tran adnn_18_min min v(xdut.xwin.a_dn_n) from=37n to=39n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_18_max",
+      "spice": ".meas tran adnn_18_max max v(xdut.xwin.a_dn_n) from=37n to=39n",
+      "unit": "V"
+    },
+    {
+      "name": "over_18_min",
+      "spice": ".meas tran over_18_min min v(xdut.over) from=37n to=39n",
+      "unit": "V"
+    },
+    {
+      "name": "over_18_max",
+      "spice": ".meas tran over_18_max max v(xdut.over) from=37n to=39n",
+      "unit": "V"
+    },
+    {
+      "name": "set_18_min",
+      "spice": ".meas tran set_18_min min v(xdut.set) from=37n to=39n",
+      "unit": "V"
+    },
+    {
+      "name": "set_18_max",
+      "spice": ".meas tran set_18_max max v(xdut.set) from=37n to=39n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_18_min",
+      "spice": ".meas tran rst_18_min min v(rst) from=37n to=39n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_18_max",
+      "spice": ".meas tran rst_18_max max v(rst) from=37n to=39n",
+      "unit": "V"
+    },
+    {
+      "name": "t_ref",
+      "spice": ".meas tran t_ref when v(ref)=0.54 fall=1 td=27.9n",
+      "unit": "s"
+    },
+    {
+      "name": "t_taph",
+      "spice": ".meas tran t_taph when v(taph)=0.54 rise=1 td=27.9n",
+      "unit": "s"
+    },
+    {
+      "name": "t_ckb",
+      "spice": ".meas tran t_ckb when v(xdut.xwin.xbup.ckb)=0.54 rise=1 td=27.9n",
+      "unit": "s"
+    },
+    {
+      "name": "t_ckd",
+      "spice": ".meas tran t_ckd when v(xdut.xwin.xbup.ckd)=0.54 fall=1 td=27.9n",
+      "unit": "s"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/tmp/doctor211-probe.sa3Oh7/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/tmp/doctor211-probe.sa3Oh7/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/tmp/doctor211-probe.sa3Oh7/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/tmp/doctor211-probe.sa3Oh7/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 900,
+    "ngspice_init": [
+      "set num_threads=1"
+    ]
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "ss",
+        "sections": [
+          "mos_ss",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      125
+    ],
+    "supply_v": {
+      "Vdd": [
+        1.08
+      ]
+    }
+  }
+}

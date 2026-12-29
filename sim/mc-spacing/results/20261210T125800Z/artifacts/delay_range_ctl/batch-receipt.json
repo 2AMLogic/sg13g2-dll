@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "status": "submitted",
+  "sharded": true,
+  "shards": [
+    {
+      "index": 0,
+      "job_id": "klt-sim-2c2f325e1d29",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-2c2f325e1d29",
+      "unit_start": 0,
+      "unit_count": 3
+    },
+    {
+      "index": 1,
+      "job_id": "klt-sim-3822d4171850",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-3822d4171850",
+      "unit_start": 3,
+      "unit_count": 3
+    },
+    {
+      "index": 2,
+      "job_id": "klt-sim-1183a7c1eb2f",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-1183a7c1eb2f",
+      "unit_start": 6,
+      "unit_count": 3
+    },
+    {
+      "index": 3,
+      "job_id": "klt-sim-071e5d75e1a4",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-071e5d75e1a4",
+      "unit_start": 9,
+      "unit_count": 3
+    },
+    {
+      "index": 4,
+      "job_id": "klt-sim-29e01f5c9703",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-29e01f5c9703",
+      "unit_start": 12,
+      "unit_count": 3
+    },
+    {
+      "index": 5,
+      "job_id": "klt-sim-d1f24d0bc841",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-d1f24d0bc841",
+      "unit_start": 15,
+      "unit_count": 3
+    },
+    {
+      "index": 6,
+      "job_id": "klt-sim-41f80b9ee931",
+      "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-41f80b9ee931",
+      "unit_start": 18,
+      "unit_count": 3
+    }
+  ],
+  "manifest_path": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-173/sim/mc-spacing/results/20261210T125800Z/artifacts/delay_range_ctl/submit/batch-shards.json",
+  "bucket": "2am-batch-jobs-221082181346",
+  "region": "us-east-1",
+  "jobs_prefix": "jobs",
+  "launched_at": "2026-12-10T13:04:26Z",
+  "request_sha256": "264e8f9e19626a3304c62692c3afb8c166c53a123f7c346f8a1c45d4c2de77a1",
+  "unit_count": 21,
+  "job_ceiling": {
+    "basis": "conservative_serial_bound",
+    "unit_count": 21,
+    "job_unit_count": 3,
+    "per_unit_timeout_s": 900,
+    "overhead_s": 120.0,
+    "job_bound_s": 2820.0,
+    "max_job_seconds": 3600.0,
+    "max_job_seconds_source": "fleet_config",
+    "exceeds_ceiling": false,
+    "check": "split",
+    "max_units_per_job": 3,
+    "recommended_hosts": 7,
+    "image_profile": "sim",
+    "split": true,
+    "effective_hosts": 7
+  }
+}

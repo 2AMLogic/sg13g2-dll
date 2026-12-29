@@ -7,20 +7,25 @@ clock, producing evenly spaced output phases — designed by AI agents driving
 [klayout-tools](https://github.com/2AMLogic/klayout-tools) and the
 open-source xschem + ngspice flow.
 
-**Schematics and initial cell layouts.** The spec is proposed (ratification pending, issue #41).
-`design/` holds the xschem schematics and exported netlists for the delay
-line, delay cell, tap buffer, PFD, charge pump, bias, loop filter,
-false-lock supervisor, lock detector and `dll_top`, which assembles them. `sim/`
-holds the PVT corner set, the PDK smoke and delay-sanity benches, and the
-row benches (false lock, lock range, lock time, jitter, phase, power) over a
-shared harness. The charge pump, its bias circuit and the loop filter each have
-a committed GDS, a clean per-cell DRC report and a matching LVS report. See
-[the layout records and deck coverage](layout/README.md). The full DLL layout
-is pending (#25). Performance figures come from simulation.
+**Schematics and a committed `dll_top` layout.** The spec is proposed
+(ratification pending, issue #41). `design/` holds the xschem schematics and
+exported netlists for the delay line, delay cell, tap buffer, PFD, charge
+pump, bias, loop filter, false-lock supervisor, lock detector and `dll_top`,
+which assembles them. `sim/` holds the PVT corner set, the PDK smoke and
+delay-sanity benches, and the row benches (false lock, lock range, lock
+time, jitter, phase, power) over a shared harness. `layout/` holds
+committed GDS files, each with accompanying DRC and LVS reports, including the
+full block (`layout/dll_top/dll_top.gds`); layout, DRC and LVS are graded `met`
+in [`manifests/sg13g2-dll.signoff.json`](manifests/sg13g2-dll.signoff.json).
+See [the layout records and deck coverage](layout/README.md). No recorded
+closed-loop simulation locks, on the schematic or on an extraction, and no
+simulation is yet recorded on the extraction of the current GDS.
+Performance figures come from simulation; [`ROADMAP.md`](ROADMAP.md) carries
+the current status.
 
 **Built agent-native.** Every specification, decision record, testbench, and
-line of documentation here is produced by AI agents working from a ratified
-spec and an append-only evidence trail — not human-authored work that agents
+line of documentation here is produced by AI agents working from a spec
+and an append-only evidence trail — not human-authored work that agents
 merely assisted with. Verification is the product: every claim traces to a
 recorded result under PVT corners. Where the agents hit friction with the
 open-source tooling — most often
@@ -86,12 +91,15 @@ Row-by-row min/typ/max, grading conditions and corner sets are in
 Maturity ladder: spec ratified → loop architecture and false-lock argument
 recorded → schematic simulated across PVT → layout DRC/LVS-clean →
 post-layout re-verification → shuttle seat → measured silicon. **Current
-position: spec proposed, awaiting ratification.**
+position: spec proposed, awaiting ratification (issue #41); the `dll_top`
+layout is committed and layout, DRC and LVS grade `met`; no recorded
+closed-loop simulation locks, on the schematic or on an extraction, and no
+simulation is yet recorded on the extraction of the committed GDS.**
 
 ## Repo layout
 
 ```
-spec/          ratified spec + decision records
+spec/          target spec + decision records
 design/        schematics / netlists (xschem)
 sim/           testbenches + PVT corner results (ngspice)
 layout/        GDS + DRC/LVS reports (klayout-tools driven)

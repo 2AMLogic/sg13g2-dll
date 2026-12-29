@@ -21,9 +21,7 @@ cp "${CANDS}" "${OUT}/candidates.json"
 cp "${SIM_DIR}/corners.json" "${OUT}/"
 python3 -I "${HERE}/make_deck.py" "${DESIGN_DIR}/netlist/dll_top.spice" "${CANDS}" \
     "${OUT}/decks/closure.spice" "${OUT}/requests/closure.base.request.json" \
-    "${SIM_DIR}/dll-top-smoke/requests/dll.base.request.json"
-sed -i "s#@OSDI_DIR@#${SG13G2_OSDI_DIR}#g; s#\"netlist\": \"[^\"]*\"#\"netlist\": \"../decks/closure.spice\"#" \
-    "${OUT}/requests/closure.base.request.json"
+    "${SIM_DIR}/dll-top-smoke/requests/dll.base.request.json" "${SG13G2_OSDI_DIR}"
 python3 -I "${SIM_DIR}/harness/gridspec.py" "${OUT}/requests/closure.base.request.json" \
     -o "${OUT}/requests/closure.request.json" --reduced-set-passives
 rc=0

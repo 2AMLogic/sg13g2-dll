@@ -43,7 +43,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 import klayout.db as kdb  # noqa: E402
 
-from common import (Cell, Leaf, Part, U, inv, write_flat_reference,  # noqa: E402
+from common import (Cell, Leaf, Part, U, inv, mos_part, write_flat_reference,  # noqa: E402
                     M1, W1, VIA)
 from matched import check_mirror_pair  # noqa: E402
 
@@ -73,10 +73,7 @@ UNIT_PITCH = 9.34
 
 
 def mos(name, flavor, w, l, cols):
-    return Part(name, "mos_array",
-                {"rows": 1, "cols": cols, "dummy": 1, "flavor": flavor,
-                 "w_um": w, "l_um": l, "topology": "array",
-                 "gate_contact": True}, HERE)
+    return mos_part(name, flavor, w, l, cols, HERE)
 
 
 # name, flavor, w, l, cols
@@ -103,11 +100,6 @@ TOPG = {
 }
 
 
-def pc(pl, i, term):
-    a, b = pl.pad(i, term)
-    return (a + b) / 2
-
-
 def half():
     """The one matched plan. Returns (cell, geometry) with geometry the x
     positions the top level wires to (all in the half's own frame)."""
@@ -131,7 +123,7 @@ def half():
     for net, items in BOT.items():
         for b, i, t in items:
             c.stub_sd_dn(net, B[b], i, t, Y_B[net])
-        xs = [pc(B[b], i, t) for b, i, t in items]
+        xs = [B[b].pad_centre(i, t) for b, i, t in items]
         if net in col:
             xs.append(col[net])
         if net == "VDD":   # the well-tie island right of the last pfet block
@@ -140,7 +132,7 @@ def half():
     for net, items in TOPG.items():
         for b, i in items:
             c.stub_g_up(net, B[b], i, Y_T[net])
-        xs = [pc(B[b], i, "g") for b, i in items]
+        xs = [B[b].pad_centre(i, "g") for b, i in items]
         if net in col:
             xs.append(col[net])
         c.m2(net, Y_T[net], min(xs), max(xs))
@@ -153,11 +145,11 @@ def half():
         c.psub_tap(B[k].bbox()[0] - 2.2, -0.5, "VSS", Y_B["VSS"])
     geo = {
         "right": B[7].bbox()[2],
-        "vs_x": pc(B[0], 0, "s"),
-        "s_x": pc(B[7], 0, "d"),
-        "mf_g": pc(B[0], 0, "g"), "ms_g": pc(B[1], 0, "g"),
-        "mt_g": pc(B[2], 0, "g"),
-        "p_g": pc(B[3], 0, "g"), "q_g": pc(B[3], 1, "g"),
+        "vs_x": B[0].pad_centre(0, "s"),
+        "s_x": B[7].pad_centre(0, "d"),
+        "mf_g": B[0].pad_centre(0, "g"), "ms_g": B[1].pad_centre(0, "g"),
+        "mt_g": B[2].pad_centre(0, "g"),
+        "p_g": B[3].pad_centre(0, "g"), "q_g": B[3].pad_centre(1, "g"),
         "left": B[0].bbox()[0],
     }
     path = os.path.join(PARTS, "vm_half.gds")
@@ -301,7 +293,7 @@ c.top.insert(kdb.CellInstArray(cap_cell.cell_index(),
                                kdb.Trans(kdb.Trans.R0, U(CAP_OX), U(CAP_OY))))
 
 
-def stack(net, x, y):
+def stack(x, y):
     """Via4 .. Via2 from a Metal5 pad at (x, y) up to Metal2 (already drawn)."""
     for layer, half_w in ((M4, 0.25), (M3, 0.25)):
         c.rect(layer, x - half_w, y - half_w, x + half_w, y + half_w)
@@ -313,10 +305,10 @@ def stack(net, x, y):
 Y_TV = CAP_OY + 22.52
 c.rect(TV1, CAP_X - 0.21, Y_TV - 0.21, CAP_X + 0.21, Y_TV + 0.21)
 c.rect(M5, CAP_X - 0.6, CAP_OY + 21.85, CAP_X + 0.6, CAP_OY + 22.95)
-stack("vsb", CAP_X, CAP_OY + 22.1)
+stack(CAP_X, CAP_OY + 22.1)  # vsb
 # bottom plate (Metal5) -> tab -> stack -> bottom VSS track
 c.rect(M5, CAP_OX - 1.6, VSS_Y - 0.6, CAP_OX + 0.5, VSS_Y + 0.6)
-stack("VSS", VSS_X, VSS_Y)
+stack(VSS_X, VSS_Y)  # VSS
 
 # --- Metal2 tracks of the top level ------------------------------------------------
 PX1 = CAP_OX + 21.2 + 3.0

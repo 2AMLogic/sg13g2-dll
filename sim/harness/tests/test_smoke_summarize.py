@@ -27,13 +27,14 @@ def header(bench, conditions=None):
     return f"# {bench} record\n\n" + (f"{conditions}\n" if conditions else "") + NOTE
 
 
-def envelope(meas, diags=None, environment=None, corner=None):
+def envelope(meas, diags=None, environment=None, corner=None, status="pass"):
     """A one-corner envelope. `corner`/`environment` default to the committed
     lock-detector smoke run: tt / Vdd 1.2 V / 27 C, ngspice 46, backend local."""
     c = {"measurements": meas, "diagnostics": diags or []}
     c.update({"process": "tt", "supply_v": {"Vdd": 1.2}, "temperature_c": 27}
              if corner is None else corner)
-    return {"corners": [c],
+    return {"status": status,
+            "corners": [c],
             "environment": {"engine": "ngspice", "engine_version": "46",
                             "backend": {"resolved": "local", "requested": "local"}}
             if environment is None else environment}
@@ -83,7 +84,7 @@ class SmokeSummarize(unittest.TestCase):
 
     def test_conditions_omitted_when_the_envelope_records_none(self):
         # Nothing known about the run: say nothing, do not invent conditions.
-        rc, rec, _ = self.run_case("supervisor-smoke", "sup", {"corners": [
+        rc, rec, _ = self.run_case("supervisor-smoke", "sup", {"status": "pass", "corners": [
             {"measurements": [{"name": "t", "value": 1e-9, "unit": "s", "status": "pass"}],
              "diagnostics": []}]})
         self.assertEqual(rc, 0)
@@ -98,8 +99,54 @@ class SmokeSummarize(unittest.TestCase):
 
     def test_fail(self):
         rc, rec, _ = self.run_case(
-            "supervisor-smoke", "sup", envelope([{"name": "t", "value": 2e-9, "status": "fail"}]))
+            "supervisor-smoke", "sup",
+            envelope([{"name": "t", "value": 2e-9, "status": "fail"}], status="fail"))
         self.assertEqual(rc, 6)
+        self.assertTrue(rec.endswith("RESULT: FAIL\n"))
+
+    def test_warning_diagnostic_passes_and_is_recorded(self):
+        warn = {
+            "severity": "warning",
+            "code": "nonconvergence",
+            "message": "Warning: Dynamic gmin stepping failed",
+        }
+        rc, rec, _ = self.run_case(
+            "supervisor-smoke", "sup",
+            envelope(
+                [{"name": "t", "value": 1e-9, "unit": "s", "status": "pass"}],
+                [warn],
+                corner={"corner_id": "tt/1.200V/27C", "process": "tt", "supply_v": {"Vdd": 1.2}, "temperature_c": 27},
+            ))
+        self.assertEqual(rc, 0)
+        self.assertIn("## Simulator notices", rec)
+        self.assertIn("sup tt/1.200V/27C: [nonconvergence] Warning: Dynamic gmin stepping failed", rec)
+        self.assertTrue(rec.endswith("RESULT: PASS\n"))
+
+    def test_info_diagnostic_passes_and_is_recorded(self):
+        info = {
+            "severity": "info",
+            "code": "dc_homotopy_recovery",
+            "message": "DC operating point recovered via source stepping",
+            "recovered_via": "source_stepping",
+        }
+        rc, rec, _ = self.run_case(
+            "supervisor-smoke", "sup",
+            envelope(
+                [{"name": "t", "value": 1e-9, "unit": "s", "status": "pass"}],
+                [info],
+                corner={"corner_id": "tt/1.200V/27C", "process": "tt", "supply_v": {"Vdd": 1.2}, "temperature_c": 27},
+            ))
+        self.assertEqual(rc, 0)
+        self.assertIn("DC operating point recovered via source stepping (recovered via source_stepping)", rec)
+        self.assertTrue(rec.endswith("RESULT: PASS\n"))
+
+    def test_warning_with_failed_limit_stays_fail_and_records_notice(self):
+        warn = {"severity": "warning", "code": "nonconvergence", "message": "Warning: Dynamic gmin stepping failed"}
+        rc, rec, _ = self.run_case(
+            "supervisor-smoke", "sup",
+            envelope([{"name": "t", "value": 2e-9, "unit": "s", "status": "fail"}], [warn], status="fail"))
+        self.assertEqual(rc, 6)
+        self.assertIn("Warning: Dynamic gmin stepping failed", rec)
         self.assertTrue(rec.endswith("RESULT: FAIL\n"))
 
     def test_error_diagnostic_is_not_run(self):
@@ -109,7 +156,24 @@ class SmokeSummarize(unittest.TestCase):
                      [{"severity": "error", "message": "model load failed"}]))
         self.assertEqual(rc, 6)
         self.assertEqual(rec, header("lock-detector-smoke", DEFAULT_CONDITIONS) +
-                         "RESULT: NOT-RUN\n\nBackend/engine error (verbatim):\n\n    model load failed\n")
+                         "RESULT: NOT-RUN\n\nBackend/engine error (verbatim):\n\n    ld model load failed\n")
+
+    def test_unlabelled_diagnostic_is_not_run(self):
+        rc, rec, _ = self.run_case(
+            "lock-detector-smoke", "ld",
+            envelope([{"name": "t", "value": 1e-9, "unit": "s", "status": "pass"}],
+                     [{"code": "mystery", "message": "unlabelled engine failure"}]))
+        self.assertEqual(rc, 6)
+        self.assertIn("RESULT: NOT-RUN", rec)
+        self.assertIn("unlabelled engine failure", rec)
+
+    def test_envelope_level_error_is_not_run(self):
+        rc, rec, _ = self.run_case(
+            "supervisor-smoke", "sup",
+            {"error": {"code": "batch_no_capacity", "message": "no capacity"}})
+        self.assertEqual(rc, 6)
+        self.assertIn("RESULT: NOT-RUN", rec)
+        self.assertIn("sup: batch_no_capacity: no capacity", rec)
 
     def test_missing_value_is_not_run(self):
         rc, rec, _ = self.run_case(

@@ -1,0 +1,39 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-3c161e871303/inputs/cornerMOSlv.lib mos_tt
+.lib /var/tmp/eda-job-klt-sim-3c161e871303/inputs/cornerRES.lib res_typ
+.lib /var/tmp/eda-job-klt-sim-3c161e871303/inputs/cornerCAP.lib cap_typ
+.include /home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-477/sim/dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff/decks/tb_f100.spice
+.temp 27
+.meas tran over_r1 when v(xdut.xdut.xsup.over)=0.6 rise=1
+.meas tran rst_r1 when v(xdut.xdut.rst)=0.6 rise=1
+.meas tran rst_f1 when v(xdut.xdut.rst)=0.6 fall=1
+.meas tran over_r2 when v(xdut.xdut.xsup.over)=0.6 rise=2
+.meas tran rst_r2 when v(xdut.xdut.rst)=0.6 rise=2
+.meas tran rst_f2 when v(xdut.xdut.rst)=0.6 fall=2
+.meas tran over_r3 when v(xdut.xdut.xsup.over)=0.6 rise=3
+.meas tran rst_r3 when v(xdut.xdut.rst)=0.6 rise=3
+.meas tran rst_f3 when v(xdut.xdut.rst)=0.6 fall=3
+.meas tran b_up_end find v(xdut.xdut.xsup.xwin.b_up) at=4.98e-09
+.meas tran b_up_o1 find v(xdut.xdut.xsup.xwin.b_up) at=1.9185e-09
+.meas tran a_up_end find v(xdut.xdut.xsup.xwin.a_up) at=4.98e-09
+.meas tran a_up_o1 find v(xdut.xdut.xsup.xwin.a_up) at=1.9185e-09
+.meas tran a_dn_n_end find v(xdut.xdut.xsup.xwin.a_dn_n) at=4.98e-09
+.meas tran a_dn_n_o1 find v(xdut.xdut.xsup.xwin.a_dn_n) at=1.9185e-09
+.control
+pre_osdi /var/tmp/eda-job-klt-sim-3c161e871303/inputs/psp103.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-3c161e871303/inputs/psp103_nqs.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-3c161e871303/inputs/r3_cmc.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-3c161e871303/inputs/mosvar.osdi
+save v(inn) v(enn) v(vc) v(lockn) v(xdut.xdut.rst) v(xdut.xdut.xsup.over) v(xdut.xdut.xsup.pt) v(tn0) v(tn1) v(tn2) v(tn3) v(tn4) v(tn5) v(tn6) v(tn7) v(tn8) v(xdut.xdut.xsup.xwin.b_up) v(xdut.xdut.xsup.xwin.a_up) v(xdut.xdut.xsup.xwin.a_dn_n) v(xdut.xdut.xsup.xwin.over_n) v(xdut.xdut.xsup.xwin.refb) v(xdut.xdut.xsup.xwin.xbup.qm) v(xdut.xdut.xsup.xwin.xbup.qmb) v(xdut.xdut.xsup.xwin.xbup.ckb) v(xdut.xdut.xsup.xwin.xbup.ckd) v(xdut.xdut.xsup.xwin.xbup.dn) v(xdut.xdut.xsup.xwin.xaup.qm) v(xdut.xdut.xsup.xwin.xadn.qm) v(xdut.xdut.xsup.set) v(xdut.xdut.xsup.nhi) v(xdut.xdut.xsup.near) v(xdut.xdut.xsup.rstb)
+alter Vdd=1.2
+alter vic=-1.0
+alter vtclk=-1.0
+alter vtdis=100000
+alter vton=200.0
+alter vtre=100000
+set filetype=ascii
+tran 5e-12 5e-09 0 2e-11
+write /var/tmp/eda-job-klt-sim-3c161e871303/outputs/artifacts/mos_tt_Vdd1p200_vicn1p000_vtclkn1p000_vtdis100000p000_vton200p000_vtre100000p000V_27C/waveform.raw
+quit
+.endc
+.end

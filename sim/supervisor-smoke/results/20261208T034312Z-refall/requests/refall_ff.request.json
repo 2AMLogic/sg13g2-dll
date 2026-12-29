@@ -1,0 +1,124 @@
+{
+ "_comment": [
+  "PR #211 F1 probe: REF-fall master/slave overlap of win_det.XBUP (dffr_fast) with a RISING TAPH and b_up low, a_up=1/a_dn_n=1 so over_n is unmasked. DELTA (ns, alter of Vdelta) = TAPH rise 50% minus REF fall 50%, swept per unit. PROBE at one corner, not a graded result. /home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi substituted at staging."
+ ],
+ "engine": "ngspice",
+ "netlist": "../decks/refall.spice",
+ "netlist_source": "schematic",
+ "models": {
+  "pdk": "ihp-sg13g2",
+  "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+ },
+ "analysis": {
+  "kind": "tran",
+  "args": "1p 6.2n"
+ },
+ "measurements": [
+  {
+   "name": "t_ref_f3",
+   "spice": ".meas tran t_ref_f3 when v(ref)=v(half) fall=3",
+   "unit": "s"
+  },
+  {
+   "name": "t_taph_r4",
+   "spice": ".meas tran t_taph_r4 when v(taph)=v(half) rise=4",
+   "unit": "s"
+  },
+  {
+   "name": "t_ckb_r3",
+   "spice": ".meas tran t_ckb_r3 when v(xwin.xbup.ckb)=v(half) rise=4",
+   "unit": "s"
+  },
+  {
+   "name": "t_ckd_f3",
+   "spice": ".meas tran t_ckd_f3 when v(xwin.xbup.ckd)=v(half) fall=3",
+   "unit": "s"
+  },
+  {
+   "name": "bup_max",
+   "spice": ".meas tran bup_max max v(xwin.b_up) from=3.0n to=6.0n",
+   "unit": "V"
+  },
+  {
+   "name": "bup_min",
+   "spice": ".meas tran bup_min min v(xwin.b_up) from=3.0n to=6.0n",
+   "unit": "V"
+  },
+  {
+   "name": "qm_max",
+   "spice": ".meas tran qm_max max v(xwin.xbup.qm) from=3.0n to=6.0n",
+   "unit": "V"
+  },
+  {
+   "name": "qmb_min",
+   "spice": ".meas tran qmb_min min v(xwin.xbup.qmb) from=3.0n to=6.0n",
+   "unit": "V"
+  },
+  {
+   "name": "over_pk",
+   "spice": ".meas tran over_pk max v(over) from=3.0n to=6.0n",
+   "unit": "V"
+  },
+  {
+   "name": "aup_min",
+   "spice": ".meas tran aup_min min v(xwin.a_up) from=3.6n to=6.0n",
+   "unit": "V"
+  },
+  {
+   "name": "adnn_min",
+   "spice": ".meas tran adnn_min min v(xwin.a_dn_n) from=3.6n to=6.0n",
+   "unit": "V"
+  }
+ ],
+ "options": {
+  "osdi_preload": [
+   "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+   "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+   "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+   "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+  ],
+  "stage_model_inputs": true,
+  "keep_artifacts": true,
+  "timeout_s": 600
+ },
+ "corners": {
+  "process": [
+   "mos_ff"
+  ],
+  "temperature_c": [
+   -40
+  ],
+  "supply_v": {
+   "Vdd": [
+    1.32,
+    1.32,
+    1.32,
+    1.32,
+    1.32,
+    1.32,
+    1.32,
+    1.32,
+    1.32,
+    1.32,
+    1.32,
+    1.32,
+    1.32
+   ],
+   "Vdelta": [
+    -0.06,
+    -0.04,
+    -0.03,
+    -0.02,
+    -0.01,
+    0.0,
+    0.01,
+    0.02,
+    0.03,
+    0.04,
+    0.06,
+    0.08,
+    0.1
+   ]
+  }
+ }
+}

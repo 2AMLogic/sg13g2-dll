@@ -1,0 +1,37 @@
+{
+  "sweep": "issue #477 TAPH-offset sweep (sim/supervisor-smoke/taph_offset.py)",
+  "delays_ps": [
+    700,
+    750,
+    800,
+    850,
+    900,
+    950,
+    1000,
+    1800
+  ],
+  "offsets_ps": [
+    0,
+    72
+  ],
+  "periods_per_delay": 10,
+  "idle_tap_launches_between_offsets": 1,
+  "corners": {
+    "tt": {
+      "sections": [
+        "mos_tt"
+      ],
+      "temperature_c": 27,
+      "vdd": 1.2
+    },
+    "ff": {
+      "sections": [
+        "mos_ff"
+      ],
+      "temperature_c": -40,
+      "vdd": 1.32
+    }
+  },
+  "supervisor_export_sha256": "567be887ad74152b5b9991f6b93573106e341e03bed6110ba552b5f68613a884",
+  "template": "results/20261210T201000Z-near-lock (requests/sweep.json)"
+}
