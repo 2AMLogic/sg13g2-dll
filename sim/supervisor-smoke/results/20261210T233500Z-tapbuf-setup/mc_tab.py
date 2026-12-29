@@ -21,21 +21,30 @@ def observation(unit):
     """Return the pin lead and capture outcome for one completed transient."""
     if unit["engine_exit_code"] != 0 or unit["engine_killed_by_signal"]:
         raise ValueError(f"{unit['corner_id']}: transient did not complete")
+    expected_error = False
     for diagnostic in unit["diagnostics"]:
         if diagnostic["severity"] in ("info", "warning"):
             continue
         # In the archived run t_bup_r can be absent when capture is low.
         if (diagnostic["code"] == "measurement"
                 and "measurement 't_bup_r' produced no value" in diagnostic["message"]):
+            expected_error = True
             continue
         raise ValueError(f"{unit['corner_id']}: {diagnostic['message']}")
+    # Any grade but pass disqualifies the readings, however finite they are.
+    status = unit["status"]
+    if status != "pass" and not (status == "error" and expected_error):
+        raise ValueError(f"{unit['corner_id']}: unit graded {status}")
     readings = {m["name"]: m["value"] for m in unit["measurements"] if m["status"] == "pass"}
     for name in ("t_ref_r2", "t_taph_f", "bup_end"):
         if readings.get(name) is None or not math.isfinite(readings[name]):
             raise ValueError(f"{unit['corner_id']}: missing or invalid {name}")
     # Preserve equality with 100 ps at the precision printed by ngspice.
     pin_ps = (Decimal(str(readings["t_ref_r2"])) - Decimal(str(readings["t_taph_f"]))) * 10**12
-    return pin_ps, readings["bup_end"] < 0.54
+    captured_low = readings["bup_end"] < 0.54
+    if status == "error" and not captured_low:
+        raise ValueError(f"{unit['corner_id']}: t_bup_r missing although b_up is high")
+    return pin_ps, captured_low
 
 
 def read_draws(paths):

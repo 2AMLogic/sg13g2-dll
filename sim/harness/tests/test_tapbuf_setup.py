@@ -39,6 +39,15 @@ class TapBufferSetupTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "non-monotonic"):
             mc.bracket(points + [(98, True)])
 
+    def test_inconclusive_unit_with_valid_readings_is_rejected(self):
+        report = json.loads(mc.ARCHIVE.read_text())
+        unit = next(u for u in report["corners"] if u["status"] == "pass")
+        mc.observation(unit)
+        unit["status"] = "inconclusive"
+        unit["diagnostics"][0]["severity"] = "warning"
+        with self.assertRaisesRegex(ValueError, "graded inconclusive"):
+            mc.observation(unit)
+
     def test_refinement_must_replay_the_same_draw(self):
         report = json.loads(mc.ARCHIVE.read_text())
         report["corners"] = [u for u in report["corners"] if u["supply_v"]["VLEAD"] == 0.265]
