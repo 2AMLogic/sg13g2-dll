@@ -148,8 +148,9 @@ vCPU budget (`batch_no_capacity`) and cancelled. They have no result. Both open
 - ss/tt/ff nominal devices for the brackets, a 5.3 ps grid for the MC,
   no resistor mismatch, no full PVT.
 
-## Erratum, 2026-12-29 (issue #509)
+## Follow-up, 2026-12-29 (issue #509)
 
-`ss_mc_ref3` holds source leads 266, 267, 268 ps, not the 263, 264, 265 ps stated above and
-in its request file. The two 100 ps questions left open here are reported in
-[`../20261229T193656Z-taph-100ps`](../20261229T193656Z-taph-100ps/record.md).
+The [100 ps follow-up](../20261229T193656Z-taph-100ps/record.md) reports the nominal
+capture and the remaining mismatch uncertainty. For the printed pin leads, `mc_tab.py`
+now requires a failure above 100 ps or a pass below 100 ps. Equality leaves the draw
+unresolved. The counts above are unchanged.

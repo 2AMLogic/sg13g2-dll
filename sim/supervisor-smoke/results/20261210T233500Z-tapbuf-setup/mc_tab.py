@@ -39,7 +39,7 @@ def observation(unit):
     for name in ("t_ref_r2", "t_taph_f", "bup_end"):
         if readings.get(name) is None or not math.isfinite(readings[name]):
             raise ValueError(f"{unit['corner_id']}: missing or invalid {name}")
-    # Preserve equality with 100 ps at the precision printed by ngspice.
+    # Subtract the reported decimals exactly so float roundoff cannot break a tie.
     pin_ps = (Decimal(str(readings["t_ref_r2"])) - Decimal(str(readings["t_taph_f"]))) * 10**12
     captured_low = readings["bup_end"] < 0.54
     if status == "error" and not captured_low:
@@ -111,9 +111,10 @@ def bracket(points):
     first_pass = min(lead for lead, captured in points if captured)
     if last_fail >= first_pass:
         raise ValueError(f"non-monotonic capture: fail at {last_fail} ps, pass at {first_pass} ps")
-    if last_fail >= TARGET_PS:
+    # A rounded crossing at the target can lie on either side of it.
+    if last_fail > TARGET_PS:
         return last_fail, first_pass, "fail"
-    if first_pass <= TARGET_PS:
+    if first_pass < TARGET_PS:
         return last_fail, first_pass, "pass"
     return last_fail, first_pass, "unresolved"
 

@@ -12,14 +12,23 @@ dropped `t_bup_r` measurement.
 pin lead is **100.01 ps** and `bup_end` is **1.07799 V** (stale high). A stale high at or
 above 100 ps decides the point. Job `klt-sim-cec6ee7f97fe`.
 
-**MOS mismatch (32 draws, seed 20261211, `vary: mismatch`, `seed_scope: shared`): at
-100 ps, **16 fail, 11 pass, 5 unresolved** (draws 0, 1, 9, 15, 31), so 16 to 21 failures.** This is not a yield. `mc_tab_509.py` output is in `mc_tab_509.txt`.
+**MOS mismatch at 100 ps (32 draws, seed 20261211, `vary: mismatch`, `seed_scope: shared`).**
+The [draw table](mc_tab_509.txt) gives **14 fail, 9 pass, 9 unresolved**, bounding the
+failure count at **14–23**. This is not a yield.
+
+The reducer requires a failing pin lead above 100 ps or a passing pin lead below 100 ps.
+For draws 14 and 22 the last failure, and for draws 18 and 21 the first pass, give the
+same printed crossings (REF 1.515 ns, TAPH 1.415 ns). Their difference of 100.00 ps
+leaves the true lead on either side of the limit.
 
 ## Still open
 
-Draws 0, 1, 9, 15 and 31 need one more source point each. `requests/setup_tapbuf_mm_e.request.json`
-(254, 257.5, 265.442, 266.509 ps; 128 units) is staged for that. It was refused for fleet
-capacity and has no result.
+Draws **0, 1, 9, 14, 15, 18, 21, 22 and 31** still need a deciding point. The staged
+`requests/setup_tapbuf_mm_e.request.json` targets draws 0, 1, 9, 15 and 31 with source
+leads of 254, 257.5, 265.442 and 266.509 ps (128 units). It was refused for fleet
+capacity and has no result. For draws 14, 18, 21 and 22, resolve the ties with
+higher-precision crossings or additional source points. Recheck all nine draws
+against the returned pin leads.
 
 ## Cross-build check
 
@@ -46,13 +55,6 @@ capacity and was cancelled. `mc_tab_509.py` drops the three incomplete leads fro
 refinement leads) and `klt-sim-6dd307dde133` (`mm_e`).
 
 Reproduce from this directory: `python3 -I mc_tab_509.py`.
-
-## Erratum to the #389 record
-
-`requests/setup_tapbuf_ss_mc_ref3.request.json` and the table in
-`../20261210T233500Z-tapbuf-setup/record.md` give 263, 264, 265 ps for `ss_mc_ref3`
-(`klt-sim-5b983ff562a6`). The collected report holds **266, 267, 268 ps**. The report
-contents are what `mc_tab.py` reads.
 
 ## What this does not show
 

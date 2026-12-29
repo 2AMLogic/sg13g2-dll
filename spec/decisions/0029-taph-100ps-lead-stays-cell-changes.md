@@ -16,7 +16,10 @@ change is tracked in #511; this record changes no `design/` cell, `spec/` row or
 At ss / 1.080 V / 125 C with the committed `tap_buffer` on TAPH:
 
 - **Nominal:** stale high at a 100.01 ps pin lead. The committed cell misses 100 ps.
-- **MOS mismatch** (32 shared draws, seed 20261211): at 100 ps, **16 fail, 11 pass, 5 unresolved** (draws 0, 1, 9, 15, 31), so 16 to 21 failures. Not a yield.
+- **MOS mismatch** (32 shared draws, seed 20261211): at 100 ps, **14 fail, 9 pass,
+  9 unresolved** (draws 0, 1, 9, 14, 15, 18, 21, 22, 31), so **14–23 failures**.
+  The printed 100.00 ps leads for draws 14, 18, 21 and 22 leave the exact side of
+  the limit uncertain. This is not a yield.
 
 The lead is not a free parameter. At 1 GHz and the legal delay `d = 0.8 T`, falling TAPH
 leads REF by `(T - d)/2 = 100 ps` (0018, review clarification). A longer required lead would

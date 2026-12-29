@@ -1,4 +1,4 @@
-"""Regressions for the 100 ps setup classification in issue #389."""
+"""Regressions for the 100 ps setup classification in issues #389 and #509."""
 
 from collections import Counter
 from decimal import Decimal
@@ -13,6 +13,7 @@ import unittest
 
 BENCH = Path(__file__).resolve().parents[2] / "supervisor-smoke"
 ARCHIVE = BENCH / "results/20261210T233500Z-tapbuf-setup"
+FOLLOWUP = BENCH / "results/20261229T193656Z-taph-100ps"
 REFINEMENTS = [ARCHIVE / f"setup_tapbuf_ss_mc_ref{shard}.envelope.json/report.json"
                for shard in (1, 2, 3)]
 
@@ -52,12 +53,24 @@ class TapBufferSetupTest(unittest.TestCase):
                 leads = Counter(unit["supply_v"]["VLEAD"] for unit in report["corners"])
                 self.assertEqual(leads, dict.fromkeys(request["corners"]["supply_v"]["VLEAD"], 32))
 
-    def test_nominal_straddle_and_measured_endpoints(self):
+    def test_followup_draws_at_printed_precision(self):
+        output = subprocess.check_output(
+            [sys.executable, "-IB", FOLLOWUP / "mc_tab_509.py"], text=True,
+        )
+        self.assertIn("At 100 ps (32 draws): 14 fail, 9 pass, 9 unresolved", output)
+        unresolved = [int(line.split()[0]) for line in output.splitlines()
+                      if line.endswith("  unresolved")]
+        self.assertEqual(unresolved, [0, 1, 9, 14, 15, 18, 21, 22, 31])
+        self.assertEqual(output, (FOLLOWUP / "mc_tab_509.txt").read_text())
+
+    def test_nominal_straddle_and_printed_endpoints(self):
         report = json.loads((ARCHIVE / "setup_tapbuf_ss_fine.envelope.json/report.json").read_text())
         points = [mc.observation(unit) for unit in report["corners"]]
         self.assertEqual(mc.bracket(points), (Decimal("99.94"), Decimal("100.99"), "unresolved"))
-        self.assertEqual(mc.bracket(points + [(100, False)])[2], "fail")
-        self.assertEqual(mc.bracket(points + [(100, True)])[2], "pass")
+        self.assertEqual(mc.bracket(points + [(Decimal("100.00"), False)])[2], "unresolved")
+        self.assertEqual(mc.bracket(points + [(Decimal("100.00"), True)])[2], "unresolved")
+        self.assertEqual(mc.bracket(points + [(Decimal("100.01"), False)])[2], "fail")
+        self.assertEqual(mc.bracket(points + [(Decimal("99.99"), True)])[2], "pass")
         with self.assertRaisesRegex(ValueError, "non-monotonic"):
             mc.bracket(points + [(98, True)])
 
