@@ -301,7 +301,7 @@ optimum.
   the ss falling-TAPH bracket moves to (70, 80] ps with the bench's ideal
   30 ps edges and loads. On that bench, the 100 ps source lead is 20 ps
   above the smallest passing point. With the committed `tap_buffer` driving
-  TAPH, the ss run captures stale high at 99.94 ps and low at 100.99 ps.
+  TAPH, the ss run captures stale high at 99.96 ps and low at 100.99 ps.
   Capture at the 100 ps pin lead and its nominal ss margin remain unresolved
   (issue #389, decision 0018). The 30 ps is not
   credited to the D-path scaling; faster master regeneration (`qm`/`qmb` load

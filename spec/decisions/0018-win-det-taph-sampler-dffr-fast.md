@@ -272,14 +272,15 @@ stated. None changes a `spec/` row or a gate limit, and none changes the cell.
    the buffer; pin leads). Largest failing / smallest passing lead: **ss (99.9, 101.0] ps**
    (1 ps step), tt (59.0, 69.0] ps and ff (34.9, 44.9] ps (10 ps step). The ideal-source
    brackets were (70, 80] ps ss and (40, 60] ps tt. **Nominal ss capture at
-   100 ps remains unresolved** between the fail at 99.94 ps and pass at 100.99 ps.
+   100 ps remains unresolved** between the fail at 99.96 ps and pass at 100.99 ps.
    The 20 ps headroom in Evidence item 1 applies to its ideal-source bench.
    The buffered tt and ff brackets both put 100 ps above the first passing lead.
 3. **Monte Carlo at ss** (`monte_carlo`, `mos_ss_mismatch`, n = 32, seed 20261211,
    `vary: mismatch`, `seed_scope: shared`, MOS mismatch only): smallest passing lead
    (5.3 ps grid, upper end of each bracket) min 93.9 / median 103.1 / max 108.9 ps,
-   mean 102.8 ps, sigma 3.7 ps (n = 32). At 100 ps, 8 of 32 draws are known to fail,
-   6 pass and 18 are undetermined at the grid, so 25-81 % fail. Not a yield figure.
+   mean 102.8 ps, sigma 3.7 ps (n = 32). A 2026-12-29 same-seed refinement
+   (three of four shards) gives, at 100 ps, **12 of 32 draws fail, 11 pass and 9 are
+   unresolved**, so 12 to 21 of 32 fail. Not a yield figure.
    [Record](../../sim/supervisor-smoke/results/20261210T233500Z-tapbuf-setup/record.md)
    (steps 2 and 3).
 4. **tt and ff periodic near-lock** (d = 0.80-1.20 T in 0.05 T steps, one grid, ideal
@@ -302,7 +303,7 @@ At 1 GHz and the legal delay `d = 0.8 T`, the falling TAPH edge leads REF by
 sampler has to capture low. Allowing a longer required setup time would leave
 this phase unprotected. Keep 100 ps as the acceptance criterion. Positive
 nominal ss margin remains unverified on the buffered bench, and at least
-eight of the 32 mismatch draws miss the criterion.
+12 of the 32 mismatch draws miss the criterion.
 
 Issue #389 uses the three reduced corners to compare the buffered setup
 probe with the ideal-source results at ss and tt and add an ff point. Decision 0001 reserves the full 45-corner matrix
@@ -311,7 +312,8 @@ for grading. On the sampling REF rise,
 REF fall. The buffer and the master data path each contain both device types,
 so the slow-N/fast-P (`mos_sf`) setup bracket requires simulation. Its result
 at 1.08 V / 125 °C is open. The ss result bounds only the three corners tested.
-The MOS mismatch sample has no deterministic negative control on record.
+The deterministic control (mismatch off, `mos_ss`, same 32 draws) repeats
+identically across draws at 260 ps (capture high) and 270 ps (low) source lead.
 T1 items 5 and 6 remain unmet.
 
 Still open are the nominal ss result and the exact mismatch failure count at

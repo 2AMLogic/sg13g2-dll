@@ -11,11 +11,10 @@ v0.3.0 `cornerMOSlv.lib`, ngspice 47, batch fleet (`klt sim --backend batch
 With the committed `tap_buffer` driving `win_det.XBUP.D`, the **ss setup bracket
 moves from (70, 80] ps (ideal source) to (99.9, 101.0] ps** at the TAPH pin. The
 committed 100 ps no-fault lead sits between the last stale-high sample at
-99.94 ps and the first capture-low sample at 100.99 ps. **Nominal ss capture
+99.96 ps and the first capture-low sample at 100.99 ps. **Nominal ss capture
 at 100 ps is unresolved.** The 20 ps headroom in 0018 applies to the
-ideal-source bench. The buffered tt and ff brackets clear 100 ps. Under MOS
-mismatch at ss, the grid establishes 8 failures and 6 passes at 100 ps.
-The other 18 draws need finer pin-lead samples.
+ideal-source bench. The buffered tt and ff brackets clear 100 ps. Under MOS mismatch at ss, **12 of 32 draws fail and 11 pass at 100 ps; 9 are
+unresolved** (after the 2026-12-29 refinement below).
 
 ## Method
 
@@ -45,7 +44,7 @@ The other 18 draws need finer pin-lead samples.
 
 | corner | largest failing (ps) | smallest passing (ps) | step | ideal-source bracket (0018) | 100 ps clears? |
 |---|---|---|---|---|---|
-| ss | 99.9 | 101.0 | 1 ps | (70, 80] | **unresolved** (99.94 fails, 100.99 passes) |
+| ss | 99.9 | 101.0 | 1 ps | (70, 80] | **unresolved** (99.96 fails, 100.99 passes) |
 | tt | 59.0 | 69.0 | 10 ps | (40, 60] | yes: passes at 99.0 ps, 30 ps above the smallest passing lead |
 | ff | 34.9 | 44.9 | 10 ps | not run | yes: passes at 104.9 ps, 60 ps above the smallest passing lead |
 
@@ -83,7 +82,7 @@ wide. The smallest passing grid lead below is its upper end.
 | smallest passing grid lead (ps) | 93.9 | 103.1 | 108.9 | 102.8 | 3.7 |
 | largest failing grid lead (ps) | 88.7 | 97.9 | 103.7 | | |
 
-Compare nominal (99.9, 101.0]. **At the committed 100 ps lead, 8 of 32 draws are known
+Compare nominal (99.9, 101.0]. From this archived grid alone (superseded by the refinement below), **at the committed 100 ps lead, 8 of 32 draws are known
 to fail** (largest failing lead >= 100 ps), **6 of 32 pass** (smallest passing lead <=
 100 ps), and 18 of 32 have a bracket that contains 100 ps (undetermined at the 5.3 ps
 grid). So between 25 % (8/32) and 81 % (26/32) of draws fail at 100 ps. With n = 32 the
@@ -102,11 +101,24 @@ its collected report as an argument to combine it with the archive. It checks
 the per-draw seeds, the pin lead and capture on repeated points, and monotonic
 capture. A bracket that still straddles 100 ps needs a further source point.
 
-The deterministic control uses the same 32 draws with mismatch switched off
-(`mos_ss`) at 260 and 270 ps source lead. At each lead separately the pin
-crossings and settled voltage should repeat identically across draws. The
-fifth request sweeps nominal `mos_sf` at 1.08 V / 125 °C. These are staged
-inputs. The control, skew-corner result and refined counts await batch receipts.
+### Refinement results, 2026-12-29 (partial)
+
+| report (`setup_tapbuf_<name>.envelope.json/report.json`) | source lead (ps) | batch job |
+|---|---|---|
+| `ss_below` | 264.02 (nominal) | `klt-sim-215fd3dad9ed` |
+| `ss_mc_ref1` | 254, 257, 258 | `klt-sim-d564aa7da68b` |
+| `ss_mc_ref2` | 259, 261, 262 | `klt-sim-419b18dcace4` |
+| `ss_mc_ref3` | 263, 264, 265 | `klt-sim-5b983ff562a6` |
+| `ss_control` | 260, 270, mismatch off | `klt-sim-e86e0b30bbc3` |
+
+The matching requests are in `requests/`. The reports are the collected
+`klt sim --attach` outputs; no separate `batch-receipt.json` was written.
+The nominal point reads stale high (`bup_end` 1.07806 V) at 99.96 ps, so it does
+not decide 100 ps. `python3 -I mc_tab.py setup_tapbuf_ss_mc_ref{1,2,3}.envelope.json/report.json`
+gives 12 fail, 11 pass and 9 unresolved (draws 10, 12, 14, 15, 16, 18, 21, 22, 31),
+with per-draw brackets 1.03 to 5.36 ps wide. The fourth shard (266 to 268 ps
+source) has no result. In the control, all 32 draws repeat identical crossings
+and settled voltage at each lead. The nominal `mos_sf` sweep has no result.
 
 ## What this does not show
 
