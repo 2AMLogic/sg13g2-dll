@@ -56,6 +56,45 @@ sampling-edge construction artefact. See that directory's `record.md`.
 
 The [ordered near-lock sweep](results/20261210T201000Z-near-lock/record.md) moves both taps together on the merged sampler. Simulated at ss / 1.080 V / 125 °C, reset stays high at every tested phase from 0.845 T through 0.950 T. The record traces the first incorrect capture and compares 0.9 T with #211. [Operating bound and real-line acquisition](../../spec/decisions/0023-supervisor-near-lock-bound.md)
 
+## TAPH-offset sweep (issue #477)
+
+The ordered near-lock sweep puts TAPH at exactly d/2. On the real line T4
+arrives about 69 ps after half the REF-to-T8 delay at tt, because T0 itself
+arrives 144 ps after REF
+([dll-top-smoke probe](../dll-top-smoke/results/20261227T180000Z-near-lock-probe-ttff/record.md)).
+`taph_offset.py` repeats the sweep with only that offset changed: the same
+ideal 30 ps taps and 10-period plateaus, TAPN at d and TAPH at d/2 + offset,
+for offsets of 0 and 72 ps in one transient per corner at tt / 1.200 V /
+27 °C and ff / 1.320 V / −40 °C, delays 0.70 T to 1.0 T in 50 ps steps and
+the 1.8 T control. The generator skips one tap launch between offset blocks
+while REF continues. This leaves time for the final pulses of the preceding
+block to fall. The [corrected run](results/20261227T201600Z-taph-offset/record.md)
+uses this stimulus; the [original run](results/20261227T181000Z-taph-offset/record.md)
+used the earlier one. Stage each replay in a new result directory.
+
+```bash
+(
+  set -eu
+  source sim/harness/env.sh
+  res="sim/supervisor-smoke/results/$(date -u +%Y%m%dT%H%M%SZ)-taph-offset"
+  sweep=sim/supervisor-smoke/results/20261227T181000Z-taph-offset
+  python3 -I sim/supervisor-smoke/taph_offset.py "$res" "$SG13G2_OSDI_DIR"
+  mkdir "$res/artifacts"
+  for tag in sweep-tt sweep-ff; do
+    klt sim "$res/requests/$tag.json" --backend batch --wait-for-capacity 600 \
+      -o "$res/artifacts/$tag" --report-out "$res/$tag.envelope.json"
+  done
+  python3 -I "$sweep/sweep_table.py" "$res/sweep-tt.envelope.json" \
+    "$res/sweep-ff.envelope.json" > "$res/sweep_table.md.tmp"
+  mv "$res/sweep_table.md.tmp" "$res/sweep_table.md"
+)
+```
+
+`sweep_table.py` renders the settled H/L table from the envelopes. Ideal
+edges only: the sweep separates the offset from the sampler load and edge
+rate, which the closed-loop probe carries. Simulated, never measured; a
+reduced-set diagnostic that grades no row.
+
 ## Near lock across row 2's lock range (issues #478, #496)
 
 Two arguments, `near_lock.py OUT OSDI`, stage the 1 GHz ss sweep of 0023

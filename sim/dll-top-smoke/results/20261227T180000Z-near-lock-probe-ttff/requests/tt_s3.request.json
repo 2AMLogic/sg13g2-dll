@@ -1,0 +1,226 @@
+{
+  "_comment": [
+    "Issue #477 win_det sampler probe, derived by sim/dll-top-smoke/near_lock_probe.py",
+    "from the near-lock replay request named in the manifest: one unit, the",
+    "transient stopped after its recorded OVER assertions, the sampler nodes",
+    "saved. Deck, models, start state and step are the replay's. Simulated,",
+    "never measured; a reduced-set diagnostic that grades no row."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/tb_f100.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "5e-12 4.5e-08 0 2e-11"
+  },
+  "measurements": [
+    {
+      "name": "over_r1",
+      "spice": ".meas tran over_r1 when v(xdut.xdut.xsup.over)=0.6 rise=1",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "rst_r1",
+      "spice": ".meas tran rst_r1 when v(xdut.xdut.rst)=0.6 rise=1",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "rst_f1",
+      "spice": ".meas tran rst_f1 when v(xdut.xdut.rst)=0.6 fall=1",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "over_r2",
+      "spice": ".meas tran over_r2 when v(xdut.xdut.xsup.over)=0.6 rise=2",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "rst_r2",
+      "spice": ".meas tran rst_r2 when v(xdut.xdut.rst)=0.6 rise=2",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "rst_f2",
+      "spice": ".meas tran rst_f2 when v(xdut.xdut.rst)=0.6 fall=2",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "over_r3",
+      "spice": ".meas tran over_r3 when v(xdut.xdut.xsup.over)=0.6 rise=3",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "rst_r3",
+      "spice": ".meas tran rst_r3 when v(xdut.xdut.rst)=0.6 rise=3",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "rst_f3",
+      "spice": ".meas tran rst_f3 when v(xdut.xdut.rst)=0.6 fall=3",
+      "unit": "s",
+      "optional": true
+    },
+    {
+      "name": "b_up_end",
+      "spice": ".meas tran b_up_end find v(xdut.xdut.xsup.xwin.b_up) at=4.498e-08",
+      "unit": "V",
+      "optional": true
+    },
+    {
+      "name": "b_up_o1",
+      "spice": ".meas tran b_up_o1 find v(xdut.xdut.xsup.xwin.b_up) at=2.7938e-09",
+      "unit": "V",
+      "optional": true
+    },
+    {
+      "name": "b_up_o2",
+      "spice": ".meas tran b_up_o2 find v(xdut.xdut.xsup.xwin.b_up) at=2.28764e-08",
+      "unit": "V",
+      "optional": true
+    },
+    {
+      "name": "b_up_o3",
+      "spice": ".meas tran b_up_o3 find v(xdut.xdut.xsup.xwin.b_up) at=4.0916e-08",
+      "unit": "V",
+      "optional": true
+    },
+    {
+      "name": "a_up_end",
+      "spice": ".meas tran a_up_end find v(xdut.xdut.xsup.xwin.a_up) at=4.498e-08",
+      "unit": "V",
+      "optional": true
+    },
+    {
+      "name": "a_up_o1",
+      "spice": ".meas tran a_up_o1 find v(xdut.xdut.xsup.xwin.a_up) at=2.7938e-09",
+      "unit": "V",
+      "optional": true
+    },
+    {
+      "name": "a_up_o2",
+      "spice": ".meas tran a_up_o2 find v(xdut.xdut.xsup.xwin.a_up) at=2.28764e-08",
+      "unit": "V",
+      "optional": true
+    },
+    {
+      "name": "a_up_o3",
+      "spice": ".meas tran a_up_o3 find v(xdut.xdut.xsup.xwin.a_up) at=4.0916e-08",
+      "unit": "V",
+      "optional": true
+    },
+    {
+      "name": "a_dn_n_end",
+      "spice": ".meas tran a_dn_n_end find v(xdut.xdut.xsup.xwin.a_dn_n) at=4.498e-08",
+      "unit": "V",
+      "optional": true
+    },
+    {
+      "name": "a_dn_n_o1",
+      "spice": ".meas tran a_dn_n_o1 find v(xdut.xdut.xsup.xwin.a_dn_n) at=2.7938e-09",
+      "unit": "V",
+      "optional": true
+    },
+    {
+      "name": "a_dn_n_o2",
+      "spice": ".meas tran a_dn_n_o2 find v(xdut.xdut.xsup.xwin.a_dn_n) at=2.28764e-08",
+      "unit": "V",
+      "optional": true
+    },
+    {
+      "name": "a_dn_n_o3",
+      "spice": ".meas tran a_dn_n_o3 find v(xdut.xdut.xsup.xwin.a_dn_n) at=4.0916e-08",
+      "unit": "V",
+      "optional": true
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 3000.0,
+    "waveforms": true,
+    "save_vectors": [
+      "v(inn)",
+      "v(enn)",
+      "v(vc)",
+      "v(lockn)",
+      "v(xdut.xdut.rst)",
+      "v(xdut.xdut.xsup.over)",
+      "v(xdut.xdut.xsup.pt)",
+      "v(tn0)",
+      "v(tn1)",
+      "v(tn2)",
+      "v(tn3)",
+      "v(tn4)",
+      "v(tn5)",
+      "v(tn6)",
+      "v(tn7)",
+      "v(tn8)",
+      "v(xdut.xdut.xsup.xwin.b_up)",
+      "v(xdut.xdut.xsup.xwin.a_up)",
+      "v(xdut.xdut.xsup.xwin.a_dn_n)",
+      "v(xdut.xdut.xsup.xwin.over_n)",
+      "v(xdut.xdut.xsup.xwin.refb)",
+      "v(xdut.xdut.xsup.xwin.xbup.qm)",
+      "v(xdut.xdut.xsup.xwin.xbup.qmb)",
+      "v(xdut.xdut.xsup.xwin.xbup.ckb)",
+      "v(xdut.xdut.xsup.xwin.xbup.ckd)",
+      "v(xdut.xdut.xsup.xwin.xbup.dn)",
+      "v(xdut.xdut.xsup.xwin.xaup.qm)",
+      "v(xdut.xdut.xsup.xwin.xadn.qm)",
+      "v(xdut.xdut.xsup.set)",
+      "v(xdut.xdut.xsup.nhi)",
+      "v(xdut.xdut.xsup.near)",
+      "v(xdut.xdut.xsup.rstb)"
+    ]
+  },
+  "batch": {
+    "job_ceiling_check": "split"
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_tt",
+          "sections": [
+            "mos_tt",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2,
+          "vic": 0.5,
+          "vton": -1.0,
+          "vtdis": 100000,
+          "vtre": 100000,
+          "vtclk": -1.0
+        }
+      }
+    ]
+  }
+}
