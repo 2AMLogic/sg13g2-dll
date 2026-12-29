@@ -22,7 +22,8 @@ unresolved** (after the 2026-12-29 refinement below).
   `344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2`, matches the
   envelope `runner_netlist_closure`) = committed `design/netlist/supervisor.spice`
   (`sha256:567be887ad74152b5b9991f6b93573106e341e03bed6110ba552b5f68613a884`,
-  verbatim) + committed `design/netlist/tap_buffer.spice` (verbatim) + the
+  verbatim) + committed `design/netlist/tap_buffer.spice` (verbatim except its two
+  header comment lines) + the
   `20261123T101910Z-setup` probe body with one change: the ideal TAPH source (30 ps
   edges) drives `XTB tap_buffer` whose `OUT` is the TAPH pin. Everything else is
   unchanged: REF is the smoke clock, REF drives `XIREF` plus the three sampler clock
@@ -119,6 +120,12 @@ gives 12 fail, 11 pass and 9 unresolved (draws 10, 12, 14, 15, 16, 18, 21, 22, 3
 with per-draw brackets 1.03 to 5.36 ps wide. The fourth shard (266 to 268 ps
 source) has no result. In the control, all 32 draws repeat identical crossings
 and settled voltage at each lead. The nominal `mos_sf` sweep has no result.
+
+A later resubmission of the 264.06 ps nominal point (`klt-sim-856f868b11d2`) and
+of the per-draw leads for the nine unresolved draws (`klt-sim-2dbca89d8f50`,
+`klt-sim-8f02d237b779`, `klt-sim-056ab051dd4d`) was refused on the fleet's shared
+vCPU budget (`batch_no_capacity`) and cancelled. They have no result. Both open
+100 ps questions are tracked in issue #509.
 
 ## What this does not show
 

@@ -319,7 +319,8 @@ T1 items 5 and 6 remain unmet.
 Still open are the nominal ss result and the exact mismatch failure count at
 100 ps, mismatch beyond MOS and ss, the rising-TAPH hold bound near 2 T,
 real tap slew and loading (#41), and the false-reset band edges between the
-0.05 T grid points (ss bound in #321). The rising-edge probe above brackets
+0.05 T grid points (ss bound in #321). The two 100 ps results, and the decision
+on the lead that depends on them, are tracked in issue #509. The rising-edge probe above brackets
 capture for a single transition with nominal devices. The near-lock sweep
 varies tap delay at a fixed 1 GHz. Closed-loop acquisition at the five row 2
 input frequencies and the row 7 enable-to-lock time still need their own runs.
