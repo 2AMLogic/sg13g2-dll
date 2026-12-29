@@ -147,3 +147,9 @@ vCPU budget (`batch_no_capacity`) and cancelled. They have no result. Both open
 - The rising-TAPH direction is step 5 (`../20261210T233700Z-tapbuf-rise-hold`).
 - ss/tt/ff nominal devices for the brackets, a 5.3 ps grid for the MC,
   no resistor mismatch, no full PVT.
+
+## Erratum, 2026-12-29 (issue #509)
+
+`ss_mc_ref3` holds source leads 266, 267, 268 ps, not the 263, 264, 265 ps stated above and
+in its request file. The two 100 ps questions left open here are reported in
+[`../20261229T193656Z-taph-100ps`](../20261229T193656Z-taph-100ps/record.md).

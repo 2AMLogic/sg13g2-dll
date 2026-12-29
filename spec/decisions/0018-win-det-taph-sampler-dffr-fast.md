@@ -328,6 +328,9 @@ capture for a single transition with nominal devices. The near-lock sweep
 varies tap delay at a fixed 1 GHz. Closed-loop acquisition at the five row 2
 input frequencies and the row 7 enable-to-lock time still need their own runs.
 
+**Update 2026-12-29 (#509):** nominal ss capture fails at a 100.01 ps pin lead. The lead
+stays and the sampling path must change; see [0029](0029-taph-100ps-lead-stays-cell-changes.md).
+
 ## Costs and what is not established
 
 `XBUP` grows from 10 to 12 leaf instances. The following sums count transistor
