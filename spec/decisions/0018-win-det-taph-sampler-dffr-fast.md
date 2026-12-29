@@ -278,9 +278,12 @@ stated. None changes a `spec/` row or a gate limit, and none changes the cell.
 3. **Monte Carlo at ss** (`monte_carlo`, `mos_ss_mismatch`, n = 32, seed 20261211,
    `vary: mismatch`, `seed_scope: shared`, MOS mismatch only): smallest passing lead
    (5.3 ps grid, upper end of each bracket) min 93.9 / median 103.1 / max 108.9 ps,
-   mean 102.8 ps, sigma 3.7 ps (n = 32). A 2026-12-29 same-seed refinement
-   (three of four shards) gives, at 100 ps, **12 of 32 draws fail, 11 pass and 9 are
-   unresolved**, so 12 to 21 of 32 fail. Not a yield figure.
+   mean 102.8 ps, sigma 3.7 ps (n = 32). At 100 ps the original grid gives
+   8 fail, 6 pass and 18 unresolved. Pooling three same-seed refinement shards
+   provisionally gives **12 fail, 11 pass and 9 unresolved** (12 to 21 failures
+   if the builds agree). The original and refinement ngspice 47 binaries
+   differ, and the planned replay at a common source lead is still open in #509.
+   These counts cover MOS mismatch at ss.
    [Record](../../sim/supervisor-smoke/results/20261210T233500Z-tapbuf-setup/record.md)
    (steps 2 and 3).
 4. **tt and ff periodic near-lock** (d = 0.80-1.20 T in 0.05 T steps, one grid, ideal
@@ -302,8 +305,8 @@ At 1 GHz and the legal delay `d = 0.8 T`, the falling TAPH edge leads REF by
 `(T − d)/2 = 100 ps` for evenly spaced taps and 50% duty. That is the time the
 sampler has to capture low. Allowing a longer required setup time would leave
 this phase unprotected. Keep 100 ps as the acceptance criterion. Positive
-nominal ss margin remains unverified on the buffered bench, and at least
-12 of the 32 mismatch draws miss the criterion.
+nominal ss margin remains unverified on the buffered bench, and the original
+grid alone establishes at least 8 misses among the 32 mismatch draws.
 
 Issue #389 uses the three reduced corners to compare the buffered setup
 probe with the ideal-source results at ss and tt and add an ff point. Decision 0001 reserves the full 45-corner matrix
@@ -316,11 +319,11 @@ The deterministic control (mismatch off, `mos_ss`, same 32 draws) repeats
 identically across draws at 260 ps (capture high) and 270 ps (low) source lead.
 T1 items 5 and 6 remain unmet.
 
-Still open are the nominal ss result and the exact mismatch failure count at
-100 ps, mismatch beyond MOS and ss, the rising-TAPH hold bound near 2 T,
+Still open at 100 ps are the nominal ss result, the cross-build replay and
+the exact mismatch failure count. Issue #509 tracks all three and the lead
+decision. Mismatch beyond MOS and ss, the rising-TAPH hold bound near 2 T,
 real tap slew and loading (#41), and the false-reset band edges between the
-0.05 T grid points (ss bound in #321). The two 100 ps results, and the decision
-on the lead that depends on them, are tracked in issue #509. The rising-edge probe above brackets
+0.05 T grid points (ss bound in #321) remain open. The rising-edge probe above brackets
 capture for a single transition with nominal devices. The near-lock sweep
 varies tap delay at a fixed 1 GHz. Closed-loop acquisition at the five row 2
 input frequencies and the row 7 enable-to-lock time still need their own runs.

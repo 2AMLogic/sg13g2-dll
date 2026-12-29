@@ -48,9 +48,12 @@ def observation(unit):
 
 
 def read_draws(paths):
+    """Return pooled pin observations and the builds without an archive replay."""
     draws = defaultdict(dict)
     seeds = {}
     archive_identity = None
+    archive_sources = None
+    sources_by_build = defaultdict(set)
     for path in paths:
         report = json.loads(path.read_text())
         problems, _ = evidence.check_mc_samples(str(path), report)
@@ -67,6 +70,13 @@ def read_draws(paths):
             archive_identity = identity
         if identity != archive_identity:
             raise ValueError(f"{path}: deck, engine or staged models differ from the archive")
+
+        build = env.get("engine_build") or {}
+        binary_sha = build.get("binary_sha256")
+        if build.get("binary_kind") == "launcher":
+            binary_sha = build.get("launcher_target_sha256")
+        if not binary_sha:
+            raise ValueError(f"{path}: missing worker ngspice binary SHA-256")
 
         indices = defaultdict(set)
         for unit in report["corners"]:
@@ -85,7 +95,15 @@ def read_draws(paths):
                 raise ValueError(f"{path}: pin lead or capture changed for draw {index} at VLEAD={source}")
         if not indices or any(group != set(range(32)) for group in indices.values()):
             raise ValueError(f"{path}: expected draw indices 0 to 31 at every source lead")
-    return {index: list(points.values()) for index, points in draws.items()}
+        if archive_sources is None:
+            archive_sources = set(indices)
+        sources_by_build[binary_sha].update(indices)
+
+    # Each shared lead has all 32 draws, and their pin leads and capture have
+    # already been compared above. A build can supply its replay in a separate shard.
+    missing_replays = [build for build, sources in sources_by_build.items()
+                       if archive_sources.isdisjoint(sources)]
+    return {index: list(points.values()) for index, points in draws.items()}, missing_replays
 
 
 def bracket(points):
@@ -104,7 +122,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("refinements", type=Path, nargs="*", help="additional collected mismatch report(s)")
     args = parser.parse_args()
-    draws = read_draws([ARCHIVE, *args.refinements])
+    draws, missing_replays = read_draws([ARCHIVE, *args.refinements])
+    count_label = "At"
+    if missing_replays:
+        builds = ", ".join(build[:12] for build in missing_replays)
+        print(f"Cross-build replay unverified: worker ngspice build(s) {builds} "
+              "share no source lead with the original grid.")
+        count_label = "Provisional pooled result at"
     counts = Counter()
     widths = []
     passing = []
@@ -115,7 +139,7 @@ def main():
         counts[result] += 1
         widths.append(first_pass - last_fail)
         passing.append(first_pass)
-    print(f"At 100 ps ({len(draws)} draws): {counts['fail']} fail, {counts['pass']} pass, "
+    print(f"{count_label} 100 ps ({len(draws)} draws): {counts['fail']} fail, {counts['pass']} pass, "
           f"{counts['unresolved']} unresolved")
     print(f"Per-draw bracket width: {min(widths):.2f} to {max(widths):.2f} ps")
     print(f"Smallest passing pin lead (ps): min {min(passing):.1f}, median {statistics.median(passing):.1f}, "
