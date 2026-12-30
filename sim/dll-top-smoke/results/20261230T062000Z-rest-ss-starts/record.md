@@ -172,10 +172,13 @@ from its rise during the disable, and candidate s2 sees FB before its first REFM
   The candidate does not change it.
 - **Candidate s3 does not test the detector.** It starts with RST high because
   the DC solution set the legacy OVER latch; `fault_n` never falls. Its escape
-  from the 2 T state is that initial reset. The detector's only evidence of
-  recovery remains the 224 ns and 435 ns controls in the
-  [earlier record](../20261229T224900Z-rest-ss/record.md#resetting-a-running-line-above-two-periods)
-  (reset at 201.437 ns on a 2.127 ns path with legacy OVER and timeout low).
+  from the 2 T state is that initial reset. The
+  [earlier controls](../20261229T224900Z-rest-ss/record.md#resetting-a-running-line-above-two-periods)
+  show two detector-triggered resets above 2 T. In the 224 ns control RST rises
+  at 201.437 ns after a 2.127 ns launch with legacy OVER and timeout low.
+  A legacy OVER reset follows at 208.724 ns.
+  In the 435 ns control RST rises at 148.427 ns after a 2.128 ns launch, and
+  the bench later forces presets. Uninterrupted recovery remains unverified.
 - **The added reset (candidate s2).** `fault_n` falls at 18.03 ns while the
   line is still flushing its max-rail preset: the first fronts reach T2 at
   16.84, T5 at 17.55 and T8 at 18.80 ns, and no launch before 20.05 ns can be

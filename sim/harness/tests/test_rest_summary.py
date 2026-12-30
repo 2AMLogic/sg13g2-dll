@@ -1,9 +1,15 @@
+import copy
+import csv
+import gzip
 import hashlib
 import json
+import stat
 import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Barrier
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "dll-top-smoke"))
@@ -14,11 +20,46 @@ DECK = b"deck"
 DECK_SHA = hashlib.sha256(DECK).hexdigest()
 
 
+# Ten 1 GHz cycles on the same 20 ps maximum time step as the replay.
+STEP_S = 20e-12
+STOP_NS = 10
+TICKS = range(501)
+
+
+def write_waveform(path, ticks=TICKS, clock_start=0):
+    """An ASCII ngspice capture with a clock, nine taps and two startup resets."""
+    top, sup = rest_summary.TOP, rest_summary.SUP
+    nodes = [
+        "inn", *(f"tn{i}" for i in range(9)), "vc", "lockn",
+        *(top + n for n in ("rst", "refm", "up", "dn", "xpfd.reset")),
+        *(sup + n for n in ("over", "near", "pt", "xwin.a_up", "xwin.b_up", "xwin.a_dn_n")),
+    ]
+    sample = {"time": 0.0, **{f"v({n})": 0 for n in nodes}, rest_summary.rest_trace.CURRENT: 0}
+    with path.open("w") as f:
+        print("Variables:", file=f)
+        for i, name in enumerate(sample):
+            print(i, name, "time" if name == "time" else "voltage", file=f)
+        print("Values:", file=f)
+        for i, tick in enumerate(ticks):
+            sample["time"] = tick * STEP_S
+            phase = (tick - clock_start) % 50 if tick >= clock_start else -1
+            sample["v(inn)"] = int(1 <= phase < 26)
+            for tap in range(9):
+                sample[f"v(tn{tap})"] = int(2 + tap <= phase < 27 + tap)
+            sample[f"v({top}rst)"] = int(tick < 10 or 65 <= tick < 75)
+            print(i, *sample.values(), file=f)
+
+
 def measurements(**values):
     return [{"name": n, "value": v, "status": "pass"} for n, v in values.items()]
 
 
 class RestSummaryTests(unittest.TestCase):
+    def setUp(self):
+        stop = mock.patch.object(rest_summary, "STOP_NS", STOP_NS)
+        stop.start()
+        self.addCleanup(stop.stop)
+
     def test_pulse_width_and_peak_are_interpolated_at_half_supply(self):
         t = [0, 1e-12, 2e-12, 3e-12]
         (pulse,) = rest_summary.pulses(t, [0.0, 1.08, 1.08, 0.0])
@@ -88,12 +129,16 @@ class RestSummaryTests(unittest.TestCase):
         self.assertIsNone(observe(1.08, 0.16))
 
     def stage(self, tmp):
-        """Two staged starts with one good ss report for both."""
+        """Two staged starts with one ss report for the first start."""
         (tmp / "tb.spice").write_bytes(DECK)
-        (tmp / "waveform.raw").write_bytes(b"raw")
+        write_waveform(tmp / "waveform.raw")
         (tmp / "requests").mkdir()
         states = [{"name": n, "ic": {"vic": i}} for i, n in enumerate(("a", "b"))]
-        manifest = {"staged_dut_sha256": "aa", "requests": [{"tag": "f100", "states": states}]}
+        manifest = {
+            "staged_dut_sha256": "aa",
+            "tmax_s": STEP_S,
+            "requests": [{"tag": "f100", "states": states}],
+        }
         (tmp / "manifest.json").write_text(json.dumps(manifest))
         corner = {"temperature_c": 125, "supply_v": {"Vdd": 1.08, "vic": 0}}
         staged = {"netlist": "../tb.spice", "measurements": [{"name": "perr"}]}
@@ -125,17 +170,15 @@ class RestSummaryTests(unittest.TestCase):
         for i, report in enumerate(reports):
             (tmp / f"{i}.json").write_text(json.dumps(report))
             args.append(f"f100={tmp / f'{i}.json'}")
-        with (
-            mock.patch.object(rest_summary.rest_trace, "load", return_value={"time": [2e-6]}),
-            mock.patch.object(rest_summary.rest_trace, "analyse", return_value=([], {})),
-        ):
-            rest_summary.main(args)
+        rest_summary.main(args)
         return json.loads((tmp / "out" / "summary.json").read_text())
 
     def test_unit_without_a_complete_cycle_does_not_abort_the_batch(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            summary = self.reduce(tmp, self.stage(tmp))
+            report = self.stage(tmp)
+            write_waveform(tmp / "waveform.raw", clock_start=TICKS.stop)
+            summary = self.reduce(tmp, report)
             self.assertFalse(summary["a"]["graded"])
             self.assertIn("no complete REF cycle", summary["a"]["reduction_error"])
             self.assertEqual(summary["b"]["status"], "not collected")
@@ -182,37 +225,169 @@ class RestSummaryTests(unittest.TestCase):
                 self.assertFalse((tmp / "out").exists())
 
     def test_retry_without_a_usable_waveform_keeps_the_earlier_one(self):
-        def reduce_unit(body):
-            if body != b"raw":
-                raise ValueError("truncated")
-            return [{"ref_ns": 0.05}], {}, {}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            good = self.stage(tmp)
+            missing = copy.deepcopy(good)
+            missing["corners"][0].update(status="error", artifacts={})
+            malformed = copy.deepcopy(good)
+            partial = tmp / "partial/waveform.raw"
+            partial.parent.mkdir()
+            partial.write_bytes(b"cut")
+            malformed["corners"][0]["artifacts"]["raw"] = str(partial)
+            entry = self.reduce(tmp, good, missing, malformed)["a"]
+            self.assertTrue(entry["graded"])
+            digest = hashlib.sha256((tmp / "waveform.raw").read_bytes()).hexdigest()
+            self.assertEqual(entry["waveform_sha256"], digest)
 
-        for cut in (False, True):
-            with tempfile.TemporaryDirectory() as tmp:
+    def test_retry_keeps_the_full_trace_and_both_startup_resets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            good = self.stage(tmp)
+            retry = copy.deepcopy(good)
+            partial = tmp / "tail/waveform.raw"
+            partial.parent.mkdir()
+            write_waveform(partial, range(350, 501))  # Only the last three cycles.
+            retry["corners"][0]["artifacts"]["raw"] = str(partial)
+            entry = self.reduce(tmp, good, retry)["a"]
+            self.assertTrue(entry["graded"])
+            self.assertAlmostEqual(entry["first_ref_ns"], 0.01)
+            self.assertEqual(entry["launches_traced"], 9)
+            self.assertEqual(len(entry["resets"]), 2)
+            with gzip.open(tmp / "out/a.cycles.csv.gz", "rt") as f:
+                self.assertEqual(len(list(csv.DictReader(f))), 9)
+            events = json.loads((tmp / "out/a.events.json").read_text())
+            self.assertEqual(events["ref_rises"], 10)
+            self.assertEqual(len(events["reset_releases"]), 2)
+
+    def test_complete_late_clock_retry_can_win(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            original = self.stage(tmp)
+            path = tmp / "waveform.raw"
+            write_waveform(path, clock_start=250)  # First REF at 5.01 ns.
+            retry = copy.deepcopy(original)
+            retry["corners"][0]["runtime_s"] = 42
+            entry = self.reduce(tmp, original, retry)["a"]
+            self.assertTrue(entry["graded"])
+            self.assertAlmostEqual(entry["first_ref_ns"], 5.01)
+            self.assertEqual(len(entry["resets"]), 2)
+            self.assertEqual(entry["runtime_s"], 42)
+
+    def test_waveform_missing_the_middle_or_end_is_unusable(self):
+        for times, reason in (([0.0, STEP_S], "ends at"), ([0.0, STOP_NS * 1e-9], "gap")):
+            with self.subTest(times=times), self.assertRaisesRegex(ValueError, reason):
+                rest_summary.reduce_unit({"time": times}, STEP_S)
+
+    def test_read_failure_is_local_to_the_attempt(self):
+        for earlier in (True, False):
+            with self.subTest(earlier=earlier), tempfile.TemporaryDirectory() as tmp:
                 tmp = Path(tmp)
                 good = self.stage(tmp)
-                retry = json.loads(json.dumps(good))
-                retry["corners"][0].update(status="error", artifacts={})
-                if cut:
-                    (tmp / "partial").mkdir()
-                    (tmp / "partial/waveform.raw").write_bytes(b"cut")
-                    retry["corners"][0]["artifacts"] = {"raw": str(tmp / "partial/waveform.raw")}
-                with (
-                    mock.patch.object(rest_summary.rest_trace, "load", Path.read_bytes),
-                    mock.patch.object(rest_summary, "reduce_unit", reduce_unit),
-                ):
-                    for name, report in (("0", good), ("1", retry)):
-                        (tmp / f"{name}.json").write_text(json.dumps(report))
-                    rest_summary.main(
-                        [str(tmp), str(tmp / "out"), f"f100={tmp}/0.json", f"f100={tmp}/1.json"]
-                    )
-                entry = json.loads((tmp / "out/summary.json").read_text())["a"]
-                self.assertEqual((entry["graded"], entry["status"]), (True, "fail"))
-                self.assertTrue((tmp / "out/a.cycles.csv.gz").is_file())
+                other = copy.deepcopy(good)
+                other["corners"][0]["supply_v"]["vic"] = 1
+                retry = copy.deepcopy(good)
+                path = tmp / "retry/waveform.raw"
+                path.parent.mkdir()
+                path.touch()
+                retry["corners"][0]["artifacts"]["raw"] = str(path)
+                read = Path.read_bytes
 
-    def test_waveform_that_stops_early_is_unusable(self):
-        with self.assertRaisesRegex(ValueError, "ends before"):
-            rest_summary.reduce_unit({"time": [0.0, 1e-6]})
+                def read_bytes(file):
+                    if file == path:
+                        raise PermissionError("unreadable retry")
+                    return read(file)
+
+                with mock.patch.object(Path, "read_bytes", read_bytes):
+                    reports = [good, other, retry] if earlier else [other, retry]
+                    summary = self.reduce(tmp, *reports)
+                self.assertTrue(summary["b"]["graded"])
+                self.assertEqual(summary["a"]["graded"], earlier)
+                self.assertEqual((tmp / "out/a.events.json").exists(), earlier)
+                if earlier:
+                    self.assertEqual(summary["a"]["waveform_sha256"], summary["b"]["waveform_sha256"])
+                else:
+                    self.assertIn("unreadable retry", summary["a"]["reduction_error"])
+                    self.assertNotIn("waveform_sha256", summary["a"])
+
+    def test_hash_describes_the_bytes_that_were_reduced(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            report = self.stage(tmp)
+            path = tmp / "waveform.raw"
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            reduce_unit = rest_summary.reduce_unit
+
+            def replace_source(*args):
+                path.write_bytes(b"replaced after parsing")
+                return reduce_unit(*args)
+
+            with mock.patch.object(rest_summary, "reduce_unit", replace_source):
+                entry = self.reduce(tmp, report)["a"]
+            self.assertTrue(entry["graded"])
+            self.assertEqual(entry["waveform_sha256"], digest)
+
+    def test_overlapping_collectors_publish_one_complete_result(self):
+        for existing in (False, True):
+            with self.subTest(existing=existing), tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                report = self.stage(tmp)
+                out = tmp / "out"
+                if existing:
+                    target = tmp / "empty"
+                    target.mkdir(mode=0o700)
+                    out.symlink_to(target, target_is_directory=True)
+                args = {}
+                for vic, name in enumerate(("a", "b")):
+                    report["corners"][0]["supply_v"]["vic"] = vic
+                    path = tmp / f"{name}.json"
+                    path.write_text(json.dumps(report))
+                    args[name] = [str(tmp), str(out), f"f100={path}"]
+
+                # Both writers have passed the initial emptiness check before either proceeds.
+                overlap = Barrier(2, timeout=10)
+                select_units = rest_summary.select_units
+
+                def select(*args):
+                    overlap.wait()
+                    return select_units(*args)
+
+                with (
+                    mock.patch.object(rest_summary, "select_units", select),
+                    ThreadPoolExecutor(2) as pool,
+                ):
+                    attempts = {
+                        name: pool.submit(rest_summary.main, argv) for name, argv in args.items()
+                    }
+                winners = [name for name, run in attempts.items() if run.exception() is None]
+                self.assertEqual(len(winners), 1)
+                (winner,) = winners
+                (loser,) = args.keys() - {winner}
+                with self.assertRaisesRegex(ValueError, "not empty"):
+                    attempts[loser].result()
+                summary = json.loads((out / "summary.json").read_text())
+                self.assertTrue(summary[winner]["graded"])
+                self.assertEqual(summary[loser]["status"], "not collected")
+                self.assertEqual(
+                    {p.name for p in out.iterdir()},
+                    {"summary.json", f"{winner}.events.json", f"{winner}.cycles.csv.gz"},
+                )
+                if existing:
+                    self.assertTrue(out.is_symlink())
+                    self.assertEqual(stat.S_IMODE(out.stat().st_mode), 0o700)
+
+    def test_failure_after_writing_one_start_leaves_destination_empty_for_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            good = self.stage(tmp)
+            other = copy.deepcopy(good)
+            other["corners"][0].update(supply_v={"Vdd": 1.08, "vic": 1}, measurements=[])
+            out = tmp / "out"
+            out.mkdir()
+            with self.assertRaisesRegex(ValueError, "measurement set"):
+                self.reduce(tmp, good, other)
+            self.assertEqual(list(out.iterdir()), [])
+            self.assertTrue(self.reduce(tmp, good)["a"]["graded"])
 
     def test_populated_output_directory_is_refused_untouched(self):
         with tempfile.TemporaryDirectory() as tmp:

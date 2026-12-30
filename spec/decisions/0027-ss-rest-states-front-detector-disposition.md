@@ -9,8 +9,8 @@
 ## Findings
 
 1. From the rail, power-up, enable and late-clock starts the loaded loop
-   descends to 1.3137 ns, VCTRL 0.7187 V, pairing k−1. The re-enable start
-   approaches the same point and is still settling at 2 µs (final 200 ns:
+   settles at a delay of 1.3137 ns and VCTRL of 0.7187 V with k−1 pairing.
+   The re-enable start approaches the same point and is still settling at 2 µs (final 200 ns:
    1.3131 ns, 0.7191 V). From midrange it holds 2.1767 ns, 0.5360 V, pairing k−2, and the supervisor never fires.
 2. Observed: at both rest points the loop-capacitor charge is near zero
    (below 0.001 fC per four cycles) with UP wider than DN. Inferred: the pump's
@@ -51,8 +51,8 @@ Before it can advance it needs:
 ## Consequence for row 8
 
 Row 8 stays open at this corner. No start reaches one period. The line cannot
-reach it here (0022, #357), and independently of that the midrange start stays
-two periods late with no reset in the production circuit. The above-2 T gap is
+reach it here (0022, #357). Independently, the production midrange start holds
+a launch-to-T8 delay of 2.1767 T with k−2 pairing and no supervisor reset. The above-2 T gap is
 **not** accepted as a limit; that would need an operator decision. Uncertainty
 remains on detector coverage, the mask, the ss timeout pulse with the candidate,
 its start-up reset and the pump's charge sign near the upper rest. The pump's VCTRL-dependent net

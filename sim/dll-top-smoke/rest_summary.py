@@ -13,23 +13,28 @@ So neither another experiment nor the other variant can stand in.
 A tag may be repeated (a retry). A unit applies to a start only if its
 process, temperature and whole supply map equal the unit in
 STAGED_DIR/requests/TAG.request.json. The latest report whose waveform reduces
-wins, so a retry without a usable waveform leaves an earlier usable one in
-place. For every such unit this writes ``<start>.cycles.csv.gz`` and
+wins. A usable waveform covers startup through 2 µs at the staged maximum
+time step. A missing, unreadable or incomplete retry leaves an earlier usable
+waveform in place. For every such unit this writes ``<start>.cycles.csv.gz`` and
 ``<start>.events.json`` through ``rest_trace.analyse`` and one summary.json
 entry. A start without a usable waveform is recorded as ungraded.
 
-OUT_DIR must be empty or absent, so that the summary and the traces in it
-always come from the same run.
+OUT_DIR must be empty or absent. The summary and traces are published together
+once reduction completes.
 """
 
 import csv
+import errno
 import gzip
 import hashlib
 import io
 import json
+import shutil
 import statistics
 import sys
+import tempfile
 from bisect import bisect_left, bisect_right
+from itertools import pairwise
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -199,25 +204,35 @@ def staged_experiment(staged, manifest, tag):
     }
 
 
-def attempt(path, report, unit, request, staged_sha256):
-    """Reduce one collected unit: (raw path or None, traces or None, error or None)."""
-    listed = [Path(a) for a in _strings(unit.get("artifacts"))]
-    raw = next((p for p in listed if p.name == "waveform.raw" and p.is_file()), None)
-    if raw is None:
-        return None, None, None
-    check_worker(path, report, unit, staged_sha256["DUT"])
-    expected = sorted(m["name"] for m in request["measurements"])
-    if sorted(m["name"] for m in unit.get("measurements", [])) != expected:
-        raise ValueError(f"{path}: {unit['corner_id']} lacks the staged measurement set")
+def attempt(path, report, unit, request, staged_sha256, max_step_s):
+    """Return the summary entry and any traces for this attempt at one start."""
+    entry = {"graded": False, "status": unit["status"]}
     try:
-        return raw, reduce_unit(rest_trace.load(raw)), None
+        listed = (Path(a) for a in _strings(unit.get("artifacts")))
+        raw = next((p for p in listed if p.name == "waveform.raw" and p.is_file()), None)
+        if raw is None:
+            return entry, None
+        check_worker(path, report, unit, staged_sha256["DUT"])
+        expected = sorted(m["name"] for m in request["measurements"])
+        if sorted(m["name"] for m in unit.get("measurements", [])) != expected:
+            raise ValueError(f"{path}: {unit['corner_id']} lacks the staged measurement set")
+        entry.update(corner_id=unit["corner_id"], runtime_s=unit.get("runtime_s"))
+        data = raw.read_bytes()
+    except OSError as error:
+        return {**entry, "reduction_error": repr(error)}, None
+
+    entry["waveform_sha256"] = hashlib.sha256(data).hexdigest()
+    entry["row8"] = grade(unit["measurements"])
+    try:
+        wave = rest_trace.read_waveform(io.BytesIO(data))
+        rows, events, summary = reduce_unit(wave, max_step_s)
     except (ValueError, KeyError, IndexError) as error:
-        return raw, None, repr(error)
+        return {**entry, "reduction_error": repr(error)}, None
+    return {**entry, **summary, "graded": True}, (rows, events)
 
 
 def select_units(manifest, experiments, envelopes, reports):
-    """One (tag, start, unit or None, attempt result) per staged start."""
-    out = []
+    """Yield the latest usable attempt, or the latest failure, per staged start."""
     for request in manifest["requests"]:
         tag = request["tag"]
         staged_request, staged_sha256 = experiments[tag]
@@ -229,19 +244,21 @@ def select_units(manifest, experiments, envelopes, reports):
         ]
         for state in request["states"]:
             corner = staged_corner(staged_request, state["ic"])
-            chosen, result = None, (None, None, None)
+            chosen = None
             # Latest first; keep the latest unit unless an earlier one is usable.
             for path, unit in reversed(units):
                 if corner_of(unit.get("process"), unit) != corner:
                     continue
-                tried = attempt(path, reports[path], unit, staged_request, staged_sha256)
+                tried = attempt(
+                    path, reports[path], unit, staged_request, staged_sha256, manifest["tmax_s"]
+                )
                 if tried[1] is not None:
-                    chosen, result = unit, tried
+                    chosen = tried
                     break
                 if chosen is None:
-                    chosen, result = unit, tried
-            out.append((tag, state["name"], chosen, result))
-    return out
+                    chosen = tried
+            entry, traces = chosen or ({"graded": False, "status": "not collected"}, None)
+            yield state["name"], {"tag": tag, **entry}, traces
 
 
 def power_up(rows, events):
@@ -277,9 +294,13 @@ def grade(measurements):
     return out
 
 
-def reduce_unit(w):
-    if w["time"][-1] < STOP_NS * 1e-9 * (1 - 1e-6):
-        raise ValueError(f"waveform ends before {STOP_NS} ns")
+def reduce_unit(w, max_step_s):
+    t = w["time"]
+    if not t or t[0] != 0:
+        raise ValueError("waveform must start at time zero")
+    # Allow for rounding when two separately printed timestamps are subtracted.
+    if any(b - a > max_step_s * (1 + 1e-8) for a, b in pairwise(t)):
+        raise ValueError(f"waveform has a gap above the staged maximum step of {max_step_s:g} s")
     rows, events = rest_trace.analyse(w, STOP_NS)
     if not rows:
         raise ValueError("no complete REF cycle")
@@ -290,7 +311,6 @@ def reduce_unit(w):
         if r["periods_back"] is not None:
             periods[r["periods_back"]] = periods.get(r["periods_back"], 0) + 1
     tail = [r for r in rows if r["ref_ns"] >= STOP_NS - 200]
-    t = w["time"]
     requests = pulses(t, w[f"v({SUP}pt)"])
     summary = {
         "first_ref_ns": first_ref,
@@ -329,7 +349,7 @@ def write_cycles(path, rows):
 
 
 def main(argv):
-    staged, out = Path(argv[0]), Path(argv[1])
+    staged, out = Path(argv[0]), Path(argv[1]).resolve()
     manifest = json.loads((staged / "manifest.json").read_text())
     envelopes = {}
     for arg in argv[2:]:
@@ -347,35 +367,33 @@ def main(argv):
         for path in paths
         if path.exists()
     }
-    selected = select_units(manifest, experiments, envelopes, reports)
-    out.mkdir(parents=True, exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        bundle = Path(tmp) / "results"
+        bundle.mkdir()
+        if out.is_dir():
+            shutil.copystat(out, bundle)
+        write_results(bundle, select_units(manifest, experiments, envelopes, reports))
+        # A completed bundle always contains summary.json. On the same filesystem
+        # rename can replace an empty directory, but never another complete bundle.
+        try:
+            bundle.rename(out)
+        except OSError as error:
+            if error.errno in (errno.EEXIST, errno.ENOTEMPTY):
+                raise ValueError(f"{out}: output directory is not empty") from error
+            raise
+
+
+def write_results(out, selected):
     result = {}
-    for tag, name, unit, (raw, traces, error) in selected:
-        if raw is None:
-            result[name] = {
-                "tag": tag,
-                "graded": False,
-                "status": unit["status"] if unit else "not collected",
-            }
-            continue
-        entry = {
-            "tag": tag,
-            "graded": True,
-            "status": unit["status"],
-            "corner_id": unit["corner_id"],
-            "runtime_s": unit.get("runtime_s"),
-            "waveform_sha256": hashlib.sha256(raw.read_bytes()).hexdigest(),
-            "row8": grade(unit["measurements"]),
-        }
-        if traces is None:
-            entry.update(graded=False, reduction_error=error)
-        else:
-            rows, events, summary = traces
-            entry.update(summary)
+    for name, entry, traces in selected:
+        if traces is not None:
+            rows, events = traces
             write_cycles(out / f"{name}.cycles.csv.gz", rows)
             (out / f"{name}.events.json").write_text(json.dumps(events, indent=2) + "\n")
         result[name] = entry
-        print(name, "graded" if entry["graded"] else entry, flush=True)
+        if entry["graded"] or "reduction_error" in entry:
+            print(name, "graded" if entry["graded"] else entry, flush=True)
     (out / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
 
 
