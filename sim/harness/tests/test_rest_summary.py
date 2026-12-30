@@ -1,6 +1,9 @@
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "dll-top-smoke"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -41,6 +44,67 @@ class RestSummaryTests(unittest.TestCase):
         self.assertEqual(picked["filter_fC"], 4.0)
         self.assertEqual(picked["delay_ns"], 1.0)
         self.assertIsNone(rest_summary.window(rows, 200.05, 1))
+
+    def test_timeout_reset_is_measured_on_rst_not_on_the_request(self):
+        requests = [{"at_ns": 23.6, "width_ps": 189.6, "peak_v": 1.143}]
+        rst = [{"at_ns": at} for at in (0.0, 23.69, 23.9, 40.0)]
+        self.assertEqual(rest_summary.timeout_rst_pulses(requests, rst), [{"at_ns": 23.69}])
+        self.assertEqual(rest_summary.timeout_rst_pulses(requests, rst[:1]), [])
+
+    def test_release_reports_its_immediate_pair_or_why_not(self):
+        rows = [
+            {"refm_ns": 902.165, "pair": "unique", "fb_ns": 801.3,
+             "fb_launch_ns": 800.05, "periods_back": 102},
+        ]
+        releases = [{"first_refm_ns": at} for at in (902.165, None, 5.0)]
+        first, none, outside = rest_summary.immediate_pairs(releases, rows)
+        self.assertEqual(first["immediate_pair"]["periods_back"], 102)
+        self.assertEqual(none["immediate_pair"], {"pair": "no REFM"})
+        self.assertEqual(outside["immediate_pair"], {"pair": "REFM outside the cycle table"})
+
+    def test_report_of_another_dut_is_rejected_before_anything_is_written(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            manifest = {"staged_dut_sha256": "aa", "requests": []}
+            (tmp / "manifest.json").write_text(json.dumps(manifest))
+            report = {"environment": {"netlist_closure": [{"sha256": "bb"}]}}
+            (tmp / "retry.json").write_text(json.dumps(report))
+            args = [str(tmp), str(tmp / "out"), f"f100={tmp / 'retry.json'}"]
+            with self.assertRaisesRegex(ValueError, "lacks the staged DUT"):
+                rest_summary.main(args)
+            self.assertFalse((tmp / "out").exists())
+
+    def test_unit_without_a_complete_cycle_does_not_abort_the_batch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "waveform.raw").write_bytes(b"raw")
+            states = [{"name": n, "ic": {"vic": i}} for i, n in enumerate(("a", "b"))]
+            manifest = {
+                "staged_dut_sha256": "aa",
+                "requests": [{"tag": "f100", "states": states}],
+            }
+            (tmp / "manifest.json").write_text(json.dumps(manifest))
+            unit = {
+                "supply_v": {"vic": 0},
+                "status": "fail",
+                "corner_id": "c",
+                "measurements": [],
+                "artifacts": {"raw": str(tmp / "waveform.raw")},
+            }
+            report = {
+                "environment": {"netlist_closure": [{"sha256": "aa"}]},
+                "corners": [unit],
+            }
+            (tmp / "report.json").write_text(json.dumps(report))
+            with (
+                mock.patch.object(rest_summary.rest_trace, "load", return_value={}),
+                mock.patch.object(rest_summary.rest_trace, "analyse", return_value=([], {})),
+            ):
+                rest_summary.main([str(tmp), str(tmp / "out"), f"f100={tmp / 'report.json'}"])
+            summary = json.loads((tmp / "out" / "summary.json").read_text())
+            self.assertFalse(summary["a"]["graded"])
+            self.assertIn("no complete REF cycle", summary["a"]["reduction_error"])
+            self.assertEqual(summary["b"]["status"], "not collected")
 
 
 if __name__ == "__main__":

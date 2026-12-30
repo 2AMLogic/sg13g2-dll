@@ -1,9 +1,11 @@
 # Independent nominal ss rest-state starts, baseline and detector candidate
 
 **No start acquires one period, with or without the detector candidate, and LOCK
-stays low in every usable run.** In the baseline, six starts (and the alias of
-one of them) end at 1.3137 ns and VCTRL 0.7187 V with the expected k−1
-pairing. The midrange start stays at 2.1767 ns and 0.5360 V with k−2 pairing
+stays low in every usable run.** In the baseline, five starts (s1, s2, s5a, s5b,
+s5d, and the s4a alias of s1) end at 1.3137 ns and VCTRL 0.7187 V with the
+expected k−1 pairing. The re-enable start (s5c) is approaching the same point
+but is still settling: its final 200 ns average 1.3131 ns and 0.7191 V, and its
+last complete launch reads 1.31342 ns at 0.71888 V. The midrange start stays at 2.1767 ns and 0.5360 V with k−2 pairing
 for 2 µs, and the supervisor never fires. The candidate adds one reset, during
 the start-up of its max-rail run.
 
@@ -40,9 +42,15 @@ largest |delay − T| / T over the final 64 cycles (limit 0.02).
 every one misses it. Control ripple is within 5 mV (1.4–1.6 mV) and no run parks within 50 mV
 of a rail in the final window. There is no lock time, so row 7 is not met. LOCK
 never asserts, which is consistent with row 12 for a run that fails row 8.
-Both s2 runs are reported `pass` by klt because their final-window delay cards
-are absent (the ordinal REF and T8 edges differ by the 21 launches lost at
-start-up); that is not a lock. The other units are `fail`, and klt's
+Both s2 runs are reported `pass` by klt, which is not a lock. Each envelope holds
+49 of the 64 ordinal delay values; the missing cards (50–64) leave the optional
+aggregate `perr` absent, so klt grades nothing on it. The 49 values pair the
+i-th REF rise with the i-th T8 rise and read 18.3137 ns (baseline) or
+18.3136 ns (candidate), 17 periods above the traced physical delays. The
+tracer's 21 untraced launches are a different count: they include the last
+launch at 1999.05 ns, which cannot arrive before the run ends, so 21 does not
+count lost start-up output edges. The traced final delay, about 31% above T,
+establishes the failure independently. The other units are `fail`, and klt's
 exit 3 makes the fleet job state read `failed`.
 
 Cycle tables name the reason for every ambiguous pairing in `pair`, and the
@@ -55,6 +63,7 @@ supply by the reset device meanwhile. The candidate shows the same s5c pattern.
 
 ## Internal histories, aligned by clock age
 
+Qfilter here and below is a loop-capacitor integral, not a pump-terminal one.
 Four-cycle windows starting the given time after each unit's first REF rise
 (baseline). Qfilter is the total signed charge into the loop capacitor over the
 window. All windows below pair k−1 except s3 (k−2).
@@ -79,7 +88,11 @@ windows, with UP/DN widths and FB − REFM, are in each `summary.json`.
 the case [decision 0008](../../../../spec/decisions/0008-false-lock-argument.md)
 expects to raise VCTRL. VCTRL falls and the filter loses charge. At the end the
 filter charge per four cycles is below 0.001 fC while UP still exceeds DN by
-237 ps (1.31 ns) or 102 ps (2.18 ns).
+237 ps (1.31 ns) or 102 ps (2.18 ns). This is charge balance on VCTRL, which the
+supervisor reset transistor, the delay line and the bias generator share with
+the pump and the filter. No integral of the pump's own branch at either rest is
+resolved: in the [instrumented loaded run](../20261229T224900Z-rest-ss/record.md#switching-dump-tracking-on-and-off-in-the-loaded-loop)
+two integrations of the same four-cycle pump current gave +0.019 and +16.003 fC.
 
 **Pump replay.** The [captured-pin pump replay](../20261229T224900Z-rest-ss/record.md#charge-at-the-pump-pins)
 was rerun over the same continuous capture at three maximum steps. Total charge
@@ -100,12 +113,14 @@ is not resolved**: its magnitude is below the integration sensitivity.
 
 **Inference.** The downward motion at high VCTRL comes from the dump-dependent
 steering charge: with the same pins, forcing the dump node to track VOUT turns
-−8.204 fC into +0.666 fC. Both rests are points where the pump's net charge
-vanishes despite unequal pulses. The k−1 pairing is the one 0008 assumes, so
+−8.204 fC into +0.666 fC. That sign reversal is resolved on the replayed
+trajectory. It is a further inference, not an observation, that the pump's net
+charge cancels at both rests despite unequal pulses, so that the other VCTRL
+branches carry no net charge there. The k−1 pairing is the one 0008 assumes, so
 pairing does not explain the motion on the upper branch; the assumption that
 fails is that a wider UP means positive net charge. At 2.18 ns the k−2 pairing
-is why the PFD sees only a small error (FB − REFM = 62 ps), and the pump's
-near-cancellation then holds it. The replayed pins come from the earlier
+is why the PFD sees only a small error (FB − REFM = 62 ps), and the inferred
+near-cancellation in the pump then holds it. The replayed pins come from the earlier
 disturbance capture, not from these independent runs, and the charge exactly at
 either rest is not resolved by it.
 
@@ -114,23 +129,28 @@ either rest is not resolved by it.
 Reset assertions, with the state in the preceding 1 ns. "Legacy" is the OVER
 or timeout path; "new" is the candidate's `fault_n`.
 
-| Run | RST at (ns) | Cause | Delay at assertion | Release (ns) | First raw REF after release / admitted | Skipped |
-|---|---|---|---|---:|---|---:|
-| baseline s2 | 0 | legacy OVER (initial state) | no launch yet | 6.396 | 7.05 / 7.05 | **0** |
-| baseline s2 | 23.693 | legacy timeout | 1.180 ns | 23.814 | 24.05 / 24.05 | **0** |
-| baseline s5a | 0 | legacy OVER (initial state) | no launch yet | 1.247 | 2.05 / 2.05 | **0** |
-| candidate s2 | 0 | legacy OVER (initial state) | no launch yet | 6.417 | 7.05 / 7.05 | **0** |
-| candidate s2 | 18.423 | **new** (`fault_n` falls at 18.032; OVER and timeout low) | not traceable | 19.908 | 20.05 / 21.05 | 1 |
-| candidate s5a | 0 | legacy OVER (initial state) | no launch yet | 1.267 | 2.05 / 2.05 | **0** |
-| baseline, candidate s5b | 0 | enable low (the candidate also starts with OVER set) | no launch yet | 200.8–200.9 | 201.05 / 202.05 | 1 |
-| baseline, candidate s5c | 0 | legacy OVER (initial state) | no launch yet | 1.25–1.27 | 2.05 / 2.05 | **0** |
-| baseline, candidate s5c | 800.3–800.4 | disable | 1.30 ns | 900.8–900.9 | 901.05 / 902.05 | 1 |
-| baseline, candidate s5d | 0 | legacy OVER (initial state) | no launch yet | 201.25–201.27 | 202.05 / 202.05 | **0** |
-| candidate s3 | 0 | legacy OVER (initial state) | no launch yet | 8.003 | 8.05 / 9.05 | 1 |
+"Immediate pair" is what the PFD does with the first REFM after that release:
+k−n from the cycle tables, or why it has no launch number. "Unresolved" means
+the tracer found a lane it could not attribute at the PFD reset.
+
+| Run | RST at (ns) | Cause | Delay at assertion | Release (ns) | First raw REF after release / admitted | Skipped | Immediate pair |
+|---|---|---|---|---:|---|---:|---|
+| baseline s2 | 0 | legacy OVER (initial state) | no launch yet | 6.396 | 7.05 / 7.05 | **0** | unresolved |
+| baseline s2 | 23.693 | legacy timeout | 1.180 ns | 23.814 | 24.05 / 24.05 | **0** | k−1 |
+| baseline s5a | 0 | legacy OVER (initial state) | no launch yet | 1.247 | 2.05 / 2.05 | **0** | unresolved |
+| candidate s2 | 0 | legacy OVER (initial state) | no launch yet | 6.417 | 7.05 / 7.05 | **0** | unresolved |
+| candidate s2 | 18.423 | **new** (`fault_n` falls at 18.032; OVER and timeout low) | not traceable | 19.908 | 20.05 / 21.05 | 1 | FB launch untraced; FB (20.373) precedes REFM (21.165) |
+| candidate s5a | 0 | legacy OVER (initial state) | no launch yet | 1.267 | 2.05 / 2.05 | **0** | unresolved |
+| baseline, candidate s5b | 0 | enable low (the candidate also starts with OVER set) | no launch yet | 200.8–200.9 | 201.05 / 202.05 | 1 | unresolved |
+| baseline, candidate s5c | 0 | legacy OVER (initial state) | no launch yet | 1.25–1.27 | 2.05 / 2.05 | **0** | unresolved |
+| baseline, candidate s5c | 800.3–800.4 | disable | 1.30 ns | 900.8–900.9 | 901.05 / 902.05 | 1 | **k−102** (FB from the 800.050 ns launch, across disable) |
+| baseline, candidate s5d | 0 | legacy OVER (initial state) | no launch yet | 201.25–201.27 | 202.05 / 202.05 | **0** | unresolved |
+| candidate s3 | 0 | legacy OVER (initial state) | no launch yet | 8.003 | 8.05 / 9.05 | 1 | unresolved |
 
 s1 (both variants) and baseline s3 have no reset. REFM follows the admitted raw
-edge by about 115 ps, and in the k−1 runs the following feedback edge gives the
-pairing tabulated above.
+edge by about 115 ps. The pairing tabulated per start is the settled one and
+does not describe these first comparisons: at s5c re-enable DN is still high
+from before the disable, and candidate s2 sees FB before its first REFM.
 
 - **First-edge mask.** Decision 0008 requires the first REF edge after release
   to be masked. Releases marked 0 violate that literally, in both variants.
@@ -149,12 +169,15 @@ pairing tabulated above.
   is 1.251 ns, below 1.5 T. The baseline has no reset here. Instead its rail
   timeout resets it at 23.69 ns, which does not happen in the candidate run.
 - **Other resets.** `fault_n` never falls in the other six candidate units.
-- **Recovery is not acquisition.** After any reset the loop returns to the
-  1.3137 ns rest. The one-period limit at this corner is
+- **Recovery is not acquisition.** Every 2 µs run here that was reset ends at,
+  or (s5c) is approaching, the 1.31 ns rest. The one-period limit at this corner is
   [decision 0022](../../../../spec/decisions/0022-no-delay-cell-candidate-closes-the-ss-range.md), #357.
-- **Timeout pulse.** The one timeout in these runs, baseline s2 at ss, peaks at
-  1.143 V with 189.6 ps half-rail width. The candidate value at this corner is
-  unmeasured: the added reset preempts the timeout in candidate s2. The typical-corner smoke values remain 1.112 V /
+- **Timeout pulse.** The one timeout in these runs is baseline s2 at ss. Its RST
+  pulse crosses half-rail at 23.693369 and 23.814216 ns, a width of 120.85 ps.
+  Its RST peak is unavailable: the waveform is not committed and the reduction
+  did not record it. The internal timeout request `xsup.pt`, which is not the
+  reset, peaks at 1.143 V with 189.6 ps half-rail width. The candidate RST pulse
+  at this corner is unmeasured: the added reset preempts the timeout in candidate s2. The typical-corner smoke values remain 1.112 V /
   72.7 ps baseline and 0.930 V / 61.6 ps candidate, and the six release
   controls there are unchanged from the earlier record (not rerun).
 
@@ -173,7 +196,10 @@ the 3000 s engine limit; those attempts are the `error` units in
 sit beside them. The receipts are the submission-time copies. The envelopes
 were collected with `--attach` (envelope paths are the collection host's).
 Waveforms (84–91 MB each) are not committed; see [waveform.sha256](waveform.sha256).
-`summary.json` and `traces/` come from `rest_summary.py`.
+`summary.json` and `traces/` come from `rest_summary.py`. After review, the
+`immediate_pair`, `timeout_request_pulses` (renamed) and `timeout_rst_pulses`
+fields in `summary.json` were derived with the same functions from the committed
+`traces/`, without the waveforms, so the RST `peak_v` is null.
 
 The pump replay used `rest_charge.py build` on the earlier record's
 `disturbance-history.csv.gz` with `--score-ns 72 215 288 381 423 --step-ps

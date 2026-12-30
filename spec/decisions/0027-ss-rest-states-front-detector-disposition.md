@@ -8,10 +8,15 @@
 
 ## Findings
 
-1. From the rail, power-up, enable, re-enable and late-clock starts the loaded
-   loop descends to 1.3137 ns, VCTRL 0.7187 V, pairing k−1. From midrange it
-   holds 2.1767 ns, 0.5360 V, pairing k−2, and the supervisor never fires.
-2. Both are points of zero net pump charge with UP wider than DN. At high
+1. From the rail, power-up, enable and late-clock starts the loaded loop
+   descends to 1.3137 ns, VCTRL 0.7187 V, pairing k−1. The re-enable start
+   approaches the same point and is still settling at 2 µs (final 200 ns:
+   1.3131 ns, 0.7191 V). From midrange it holds 2.1767 ns, 0.5360 V, pairing k−2, and the supervisor never fires.
+2. Observed: at both rest points the loop-capacitor charge is near zero
+   (below 0.001 fC per four cycles) with UP wider than DN. Inferred: the pump's
+   net charge cancels there. Other branches share VCTRL (including the
+   supervisor reset transistor) and no pump-branch integral is resolved at
+   either rest. At high
    VCTRL the dump-dependent steering charge reverses the sign that 0008 takes
    from the pulse widths. The sign of replayed charge just above the upper rest
    stays below integration sensitivity.
@@ -22,8 +27,13 @@
 ## Disposition
 
 **The front detector (T2 sampling T5 and T7) needs further work. It does not
-advance to `design/`.** What it has shown is one above-2 T reset at this corner,
-on a 2.127 ns path, followed by a return to the 1.31 ns rest and not to lock.
+advance to `design/`.** What it has shown at this corner is two detector-triggered
+resets above 2 T, in the controls of the earlier experiment. In the 224 ns
+control RST rises at 201.437 ns after a 2.127 ns launch; a legacy OVER reset
+follows at 208.724 ns, and the last traced delay is 1.163 ns. In the 435 ns
+control RST rises at 148.427 ns after a 2.128 ns launch; that run later applies
+forced presets. Neither shows an uninterrupted return from the detector's reset
+to the 1.31 ns rest, and LOCK stays low in both.
 In the 2 µs runs it caused one reset, at 18.4 ns of the max-rail start while the
 line was still flushing, at a delay that cannot be traced. That reset preempts
 the baseline's timeout reset. None of those runs tests recovery: the midrange

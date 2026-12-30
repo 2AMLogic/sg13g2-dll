@@ -5,7 +5,9 @@ Usage:
 
 STAGED_DIR is one ``rest_probe.py replay`` directory (it holds manifest.json).
 Each envelope is a collected ``klt sim`` report for that request tag. A tag
-may be repeated: a later report's unit replaces an earlier one (a retry). For
+may be repeated: a later report's unit replaces an earlier one (a retry). Every
+report's netlist closure must contain the manifest's ``staged_dut_sha256``,
+so that one variant's report cannot stand in for the other's. For
 every unit with a waveform this writes ``<start>.cycles.csv.gz`` and
 ``<start>.events.json`` through ``rest_trace.analyse`` and one summary.json
 entry. A unit without a usable waveform is recorded as ungraded.
@@ -108,6 +110,39 @@ def reset_causes(w, rows, events):
     return out
 
 
+def timeout_rst_pulses(requests, rst):
+    """The RST pulse each timeout request causes: the first starting within 1 ns."""
+    picked = []
+    for request in requests:
+        start = request["at_ns"]
+        picked += [p for p in rst if start <= p["at_ns"] < start + 1][:1]
+    return picked
+
+
+def immediate_pairs(releases, rows):
+    """Add the PFD pairing of the first REFM after each release, or why it has none."""
+    out = []
+    for release in releases:
+        at = release["first_refm_ns"]
+        row = None
+        if at is not None:
+            row = next((r for r in rows if r["refm_ns"] == at), None)
+        if row is None:
+            pair = {"pair": "no REFM" if at is None else "REFM outside the cycle table"}
+        else:
+            pair = {k: row[k] for k in ("pair", "fb_ns", "fb_launch_ns", "periods_back")}
+        out.append({**release, "immediate_pair": pair})
+    return out
+
+
+def check_closure(path, report, dut_sha256):
+    """Reject a report that did not simulate the staged DUT."""
+    closure = report.get("environment", {}).get("netlist_closure") or []
+    if dut_sha256 not in [item.get("sha256") for item in closure]:
+        raise ValueError(f"{path}: netlist closure lacks the staged DUT {dut_sha256}")
+    return report
+
+
 def grade(measurements):
     """Row-8 quantities exactly as the envelope reports them."""
     m = {x["name"]: x for x in measurements}
@@ -128,6 +163,8 @@ def grade(measurements):
 
 def reduce_unit(w):
     rows, events = rest_trace.analyse(w, STOP_NS)
+    if not rows:
+        raise ValueError("no complete REF cycle")
     first_ref = rows[0]["ref_ns"]
     delays = [r["delay_ns"] for r in rows if r["delay_ns"] is not None]
     periods = {}
@@ -136,6 +173,7 @@ def reduce_unit(w):
             periods[r["periods_back"]] = periods.get(r["periods_back"], 0) + 1
     tail = [r for r in rows if r["ref_ns"] >= STOP_NS - 200]
     t = w["time"]
+    requests = pulses(t, w[f"v({SUP}pt)"])
     summary = {
         "first_ref_ns": first_ref,
         "launches_traced": len(delays),
@@ -151,8 +189,9 @@ def reduce_unit(w):
         },
         "windows": [x for x in (window(rows, first_ref, a) for a in AGES) if x],
         "resets": reset_causes(w, rows, events),
-        "reset_releases": events["reset_releases"],
-        "timeout_pulses": pulses(t, w[f"v({SUP}pt)"]),
+        "reset_releases": immediate_pairs(events["reset_releases"], rows),
+        "timeout_request_pulses": requests,
+        "timeout_rst_pulses": timeout_rst_pulses(requests, pulses(t, w[f"v({TOP}rst)"])),
         "over_rises_ns": events["events"][SUP + "over"]["rises_ns"],
         "over_initial_v": events["events"][SUP + "over"]["initial_v"],
         "fault_n_falls_ns": events["events"].get(TOP + "fault_n", {}).get("falls_ns"),
@@ -177,6 +216,13 @@ def main(argv):
     for arg in argv[2:]:
         tag, path = arg.split("=", 1)
         envelopes.setdefault(tag, []).append(Path(path))
+    # Check every report before writing anything.
+    reports = {
+        path: check_closure(path, json.loads(path.read_text()), manifest["staged_dut_sha256"])
+        for paths in envelopes.values()
+        for path in paths
+        if path.exists()
+    }
     out.mkdir(parents=True, exist_ok=True)
     result = {}
     for request in manifest["requests"]:
@@ -184,8 +230,8 @@ def main(argv):
         units = [
             c
             for path in envelopes.get(tag, [])
-            if path.exists()
-            for c in json.loads(path.read_text()).get("corners", [])
+            if path in reports
+            for c in reports[path].get("corners", [])
         ]
         for state in request["states"]:
             name = state["name"]

@@ -202,7 +202,8 @@
     ],
     "resets": [],
     "reset_releases": [],
-    "timeout_pulses": [],
+    "timeout_request_pulses": [],
+    "timeout_rst_pulses": [],
     "over_rises_ns": [],
     "over_initial_v": 9.136861760223225e-07,
     "fault_n_falls_ns": [],
@@ -469,7 +470,13 @@
         "first_refm_ns": 7.164799317507909,
         "first_refm_launch_ns": 7.050000000007202,
         "raw_rises_skipped": 0,
-        "first_fb_ns": null
+        "first_fb_ns": null,
+        "immediate_pair": {
+          "pair": "unresolved lane at reset",
+          "fb_ns": null,
+          "fb_launch_ns": null,
+          "periods_back": null
+        }
       },
       {
         "release_ns": 19.90827882741805,
@@ -477,10 +484,17 @@
         "first_refm_ns": 21.16480298543244,
         "first_refm_launch_ns": 21.0500000000212,
         "raw_rises_skipped": 1,
-        "first_fb_ns": 20.37329449105924
+        "first_fb_ns": 20.37329449105924,
+        "immediate_pair": {
+          "pair": "untraced FB launch",
+          "fb_ns": 20.37329449105924,
+          "fb_launch_ns": null,
+          "periods_back": null
+        }
       }
     ],
-    "timeout_pulses": [],
+    "timeout_request_pulses": [],
+    "timeout_rst_pulses": [],
     "over_rises_ns": [],
     "over_initial_v": 1.079999776254849,
     "fault_n_falls_ns": [
@@ -708,10 +722,17 @@
         "first_refm_ns": 9.164800241323265,
         "first_refm_launch_ns": 9.050000000009202,
         "raw_rises_skipped": 1,
-        "first_fb_ns": 8.387289576556041
+        "first_fb_ns": 8.387289576556041,
+        "immediate_pair": {
+          "pair": "unresolved lane at reset",
+          "fb_ns": null,
+          "fb_launch_ns": null,
+          "periods_back": null
+        }
       }
     ],
-    "timeout_pulses": [],
+    "timeout_request_pulses": [],
+    "timeout_rst_pulses": [],
     "over_rises_ns": [
       2.4850618386564323
     ],
@@ -939,10 +960,17 @@
         "first_refm_ns": 2.164799075558568,
         "first_refm_launch_ns": 2.0500000000022007,
         "raw_rises_skipped": 0,
-        "first_fb_ns": 2.2248269842636175
+        "first_fb_ns": 2.2248269842636175,
+        "immediate_pair": {
+          "pair": "unresolved lane at reset",
+          "fb_ns": null,
+          "fb_launch_ns": null,
+          "periods_back": null
+        }
       }
     ],
-    "timeout_pulses": [],
+    "timeout_request_pulses": [],
+    "timeout_rst_pulses": [],
     "over_rises_ns": [],
     "over_initial_v": 1.079999794225963,
     "fault_n_falls_ns": [],
@@ -1158,10 +1186,17 @@
         "first_refm_ns": 202.1648031725934,
         "first_refm_launch_ns": 202.05000000020217,
         "raw_rises_skipped": 1,
-        "first_fb_ns": 201.22512284551811
+        "first_fb_ns": 201.22512284551811,
+        "immediate_pair": {
+          "pair": "unresolved lane at reset",
+          "fb_ns": null,
+          "fb_launch_ns": null,
+          "periods_back": null
+        }
       }
     ],
-    "timeout_pulses": [],
+    "timeout_request_pulses": [],
+    "timeout_rst_pulses": [],
     "over_rises_ns": [],
     "over_initial_v": 1.07999979422603,
     "fault_n_falls_ns": [],
@@ -1398,7 +1433,13 @@
         "first_refm_ns": 2.164799075558568,
         "first_refm_launch_ns": 2.0500000000022007,
         "raw_rises_skipped": 0,
-        "first_fb_ns": 2.2248269842636175
+        "first_fb_ns": 2.2248269842636175,
+        "immediate_pair": {
+          "pair": "unresolved lane at reset",
+          "fb_ns": null,
+          "fb_launch_ns": null,
+          "periods_back": null
+        }
       },
       {
         "release_ns": 900.9119508006969,
@@ -1406,10 +1447,17 @@
         "first_refm_ns": 902.1648024235122,
         "first_refm_launch_ns": 902.0500000009023,
         "raw_rises_skipped": 1,
-        "first_fb_ns": 901.2252627999203
+        "first_fb_ns": 901.2252627999203,
+        "immediate_pair": {
+          "pair": "unique",
+          "fb_ns": 801.3558437339101,
+          "fb_launch_ns": 800.0500000008003,
+          "periods_back": 102
+        }
       }
     ],
-    "timeout_pulses": [],
+    "timeout_request_pulses": [],
+    "timeout_rst_pulses": [],
     "over_rises_ns": [],
     "over_initial_v": 1.079999794225963,
     "fault_n_falls_ns": [],
@@ -1635,10 +1683,17 @@
         "first_refm_ns": 202.16479917081526,
         "first_refm_launch_ns": 202.0499999998021,
         "raw_rises_skipped": 0,
-        "first_fb_ns": 202.2248281866449
+        "first_fb_ns": 202.2248281866449,
+        "immediate_pair": {
+          "pair": "unresolved lane at reset",
+          "fb_ns": null,
+          "fb_launch_ns": null,
+          "periods_back": null
+        }
       }
     ],
-    "timeout_pulses": [],
+    "timeout_request_pulses": [],
+    "timeout_rst_pulses": [],
     "over_rises_ns": [],
     "over_initial_v": 1.07999979422605,
     "fault_n_falls_ns": [],
