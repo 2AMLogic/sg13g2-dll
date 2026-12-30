@@ -12,20 +12,20 @@ A complete mismatch result needs two locked draws for sigma and three for its
 interval. A complete negative control needs locked draws and zero spread.
 Stdlib only.
 """
-import glob
 import math
 import os
 import re
 import statistics
 import sys
 from collections import Counter
-from itertools import product
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "harness"))
 
 import dllbench  # noqa: E402
 import evidence  # noqa: E402
+import gridspec
 
 SPACINGS = dllbench.TAPS - 1
 TAPS = [f"T{k}" for k in range(dllbench.TAPS)]
@@ -219,24 +219,43 @@ def describe_unit(key):
     return f"{process}, {temp} C, {volts}{draw}"
 
 
+def request_corners(request):
+    """Expand a saved request's corner grid into one key per corner (no draw index)."""
+    return [unit_key(unit, None) for unit in gridspec.iter_request_corners(request)]
+
+
+def request_units(request):
+    """Expand a saved request into one key per scheduled simulation unit."""
+    mc = request.get("monte_carlo")
+    indices = range(mc["n"]) if mc else (None,)
+    return [corner[:3] + (index,) for corner in request_corners(request) for index in indices]
+
+
+def scheduled_units(out):
+    """Total simulation units across every built request under OUT/requests.
+
+    OUT is a literal directory, never a glob pattern. Counts corners times draws
+    without allocating a key per draw."""
+    requests = Path(out) / "requests"
+    paths = sorted(requests.glob("*.request.json"))
+    if not paths:
+        raise FileNotFoundError(f"no request files under {requests}")
+    total = 0
+    for path in paths:
+        request = evidence.load(str(path))
+        mc = request.get("monte_carlo")
+        total += len(request_corners(request)) * (mc["n"] if mc else 1)
+    return total
+
+
 def request_coverage(out, tag, env):
     """Match returned units to the saved request, including the per-PVT draw index."""
     path = os.path.join(out, "requests", f"{tag}.request.json")
     if not os.path.isfile(path):
         return [f"{tag}: missing request file, cannot verify returned units"]
     request = evidence.load(path)
-    grid = request["corners"]
     mc = request.get("monte_carlo")
-    if "units" in grid:
-        units = grid["units"]
-    else:
-        # klt zips the supply sources, then crosses each row with process and temperature.
-        supplies = grid["supply_v"]
-        rows = [dict(zip(supplies, values)) for values in zip(*supplies.values(), strict=True)]
-        units = ({"process": proc, "temperature_c": temp, "supply_v": row}
-                 for proc, temp, row in product(grid["process"], grid["temperature_c"], rows))
-    indices = range(mc["n"]) if mc else (None,)
-    expected = {unit_key(unit, index) for unit in units for index in indices}
+    expected = set(request_units(request))
     actual = Counter()
     problems = evidence.check_sample_ids(tag, env)
     for unit in env.get("corners", []):
@@ -338,7 +357,7 @@ def main(out):
     states = sorted({st["name"] for r in manifest["requests"] for st in r["states"]})
     scope = ("- Scope: spacing is for ports T0..T8 of the extracted `dll_top`, from the layout as committed: the tap buffers, their top-level "
              "routes and whatever the netlist connects to them included, not the `delay_line` tap pins.")
-    decks = glob.glob(os.path.join(out, "decks", "dut", "*.spice"))
+    decks = [str(d) for d in sorted((Path(out) / "decks" / "dut").glob("*.spice"))]
     if ex and len(decks) != 1:
         problems.append(f"staged DUT is not one deck: {[os.path.basename(d) for d in decks]}")
     elif ex:
@@ -376,5 +395,20 @@ def main(out):
     return 1 if problems else 0
 
 
+def cli(argv=None):
+    args = sys.argv[1:] if argv is None else list(argv)
+    if len(args) == 2 and args[0] == "--count-units":
+        try:
+            print(scheduled_units(args[1]))
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"summarize: FAIL -- {exc}", file=sys.stderr)
+            return 1
+        return 0
+    if len(args) == 1:
+        return main(args[0])
+    print("usage: summarize.py [--count-units] OUT", file=sys.stderr)
+    return 2
+
+
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    sys.exit(cli())

@@ -1,0 +1,157 @@
+{
+  "probe": "issue #477 win_det sampler probe (sim/dll-top-smoke/near_lock_probe.py)",
+  "replay_manifest": {
+    "bench": "false-lock",
+    "profile": "predicate",
+    "f0_hz": 1000000000.0,
+    "run_s": 2e-06,
+    "reduced_set": true,
+    "dut_netlists": [
+      {
+        "file": "design/netlist/dll_top.spice",
+        "sha256": "e6f56cf78b3f3996b5454a9e15bf3756b213050c6fdb2a05653d58cf1543b799"
+      },
+      {
+        "file": "sim/dut/dll_top_bench.spice",
+        "sha256": "1248b4fa7942de8d69cce69843f641b8189808de17dc2b8cd4e711863d0c4d36"
+      }
+    ],
+    "tmax_s": 2e-11
+  },
+  "replay_record": "results/20261222T000300Z-near-lock-ttff/record.md",
+  "changed_from_replay": [
+    "corners.units",
+    "analysis.args (stop time)",
+    "measurements",
+    "options.save_vectors"
+  ],
+  "probe_nodes": [
+    "xdut.xdut.xsup.xwin.b_up",
+    "xdut.xdut.xsup.xwin.a_up",
+    "xdut.xdut.xsup.xwin.a_dn_n",
+    "xdut.xdut.xsup.xwin.over_n",
+    "xdut.xdut.xsup.xwin.refb",
+    "xdut.xdut.xsup.xwin.xbup.qm",
+    "xdut.xdut.xsup.xwin.xbup.qmb",
+    "xdut.xdut.xsup.xwin.xbup.ckb",
+    "xdut.xdut.xsup.xwin.xbup.ckd",
+    "xdut.xdut.xsup.xwin.xbup.dn",
+    "xdut.xdut.xsup.xwin.xaup.qm",
+    "xdut.xdut.xsup.xwin.xadn.qm",
+    "xdut.xdut.xsup.set",
+    "xdut.xdut.xsup.nhi",
+    "xdut.xdut.xsup.near",
+    "xdut.xdut.xsup.rstb"
+  ],
+  "probes": [
+    {
+      "tag": "tt_s1",
+      "replay_tag": "f100",
+      "replay_request_sha256": "9a8c08fae2d2066c17b4bfc0f31abd5ccf0e448fb619ca10bf02fed77ad4a9d4",
+      "unit_index": 0,
+      "process": "mos_tt",
+      "temperature_c": 27,
+      "supply_v": {
+        "Vdd": 1.2,
+        "vic": 1.0,
+        "vton": -1.0,
+        "vtdis": 100000,
+        "vtre": 100000,
+        "vtclk": -1.0
+      },
+      "stop_s": 5e-09,
+      "over_rises_ns_of_replay": [
+        1.4185
+      ],
+      "note": "tt s1 min rail: the held tt reset"
+    },
+    {
+      "tag": "tt_s5b",
+      "replay_tag": "f100",
+      "replay_request_sha256": "9a8c08fae2d2066c17b4bfc0f31abd5ccf0e448fb619ca10bf02fed77ad4a9d4",
+      "unit_index": 4,
+      "process": "mos_tt",
+      "temperature_c": 27,
+      "supply_v": {
+        "Vdd": 1.2,
+        "vic": -1.0,
+        "vton": 200.0,
+        "vtdis": 100000,
+        "vtre": 100000,
+        "vtclk": -1.0
+      },
+      "stop_s": 5e-09,
+      "over_rises_ns_of_replay": [
+        1.4185
+      ],
+      "note": "tt s5b enable while running (EN still low): OVER does not depend on EN"
+    },
+    {
+      "tag": "tt_s3",
+      "replay_tag": "f100",
+      "replay_request_sha256": "9a8c08fae2d2066c17b4bfc0f31abd5ccf0e448fb619ca10bf02fed77ad4a9d4",
+      "unit_index": 2,
+      "process": "mos_tt",
+      "temperature_c": 27,
+      "supply_v": {
+        "Vdd": 1.2,
+        "vic": 0.5,
+        "vton": -1.0,
+        "vtdis": 100000,
+        "vtre": 100000,
+        "vtclk": -1.0
+      },
+      "stop_s": 4.5e-08,
+      "over_rises_ns_of_replay": [
+        2.2938,
+        22.3764,
+        40.416
+      ],
+      "note": "tt s3 mid: three assertions, then the hold"
+    },
+    {
+      "tag": "ff_s3",
+      "replay_tag": "f100",
+      "replay_request_sha256": "9a8c08fae2d2066c17b4bfc0f31abd5ccf0e448fb619ca10bf02fed77ad4a9d4",
+      "unit_index": 8,
+      "process": "mos_ff",
+      "temperature_c": -40,
+      "supply_v": {
+        "Vdd": 1.32,
+        "vic": 0.5,
+        "vton": -1.0,
+        "vtdis": 100000,
+        "vtre": 100000,
+        "vtclk": -1.0
+      },
+      "stop_s": 1.1e-07,
+      "over_rises_ns_of_replay": [
+        8.2455,
+        101.2549
+      ],
+      "note": "ff s3 mid: the repeated ff reset, two cycles"
+    },
+    {
+      "tag": "ff_s2",
+      "replay_tag": "f100",
+      "replay_request_sha256": "9a8c08fae2d2066c17b4bfc0f31abd5ccf0e448fb619ca10bf02fed77ad4a9d4",
+      "unit_index": 7,
+      "process": "mos_ff",
+      "temperature_c": -40,
+      "supply_v": {
+        "Vdd": 1.32,
+        "vic": 0.0,
+        "vton": -1.0,
+        "vtdis": 100000,
+        "vtre": 100000,
+        "vtclk": -1.0
+      },
+      "stop_s": 1.95e-07,
+      "over_rises_ns_of_replay": [
+        98.2478,
+        191.2488
+      ],
+      "note": "ff s2 max rail: the repeated ff reset after the longest ramp"
+    }
+  ]
+}

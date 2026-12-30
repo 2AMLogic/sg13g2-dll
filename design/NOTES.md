@@ -295,17 +295,19 @@ optimum.
   loads that local clock more heavily, so the two masters can close at
   different times. Later cutoff can trade setup for hold. The data gates,
   clock loading and delayed slave were tested together, so their shares
-  of the setup improvement are unknown. The rising-TAPH aperture near 2 T
-  is uncharacterized.
+  of the setup improvement are unknown. The rising-TAPH probe in decision
+  0018 brackets capture on a 10 ps grid. The hold-time bound near 2 T remains open.
   In the [#189 setup sweep replay](../sim/supervisor-smoke/results/20261123T101910Z-setup/record.md),
   the ss falling-TAPH bracket moves to (70, 80] ps with the bench's ideal
   30 ps edges and loads. On that bench, the 100 ps source lead is 20 ps
-  above the smallest passing point. The lead with a real tap buffer driving
-  the larger TAPH load is uncharacterized. The 30 ps is not
+  above the smallest passing point. With the committed `tap_buffer` driving
+  TAPH, the ss run captures stale high at 99.96 ps and low at 100.99 ps.
+  Capture at the 100 ps pin lead and its nominal ss margin remain unresolved
+  (issue #389, decision 0018). The 30 ps is not
   credited to the D-path scaling; faster master regeneration (`qm`/`qmb` load
   per drive falls ~1.33x) and later master cutoff are both plausible and
   unresolved, and the slave clock also changed in the same run.
-  At that lead `b_up` peaks at 8.7 mV and `over` at 0.51 mV.
+  On the ideal-source bench at 100 ps, `b_up` peaks at 8.7 mV and `over` at 0.51 mV.
   In the [#145 full-supervisor probe replay](../sim/supervisor-smoke/results/20261123T101910Z-probe/record.md),
   RST at ss runs
   the full expected sequence — release 3.817 ns, over-delay assert 26.160 ns

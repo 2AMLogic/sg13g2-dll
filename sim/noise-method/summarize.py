@@ -5,6 +5,7 @@ Usage:
   summarize.py derive OUT             check the deterministic derivation against 0014
   summarize.py calibrate OUT TAG IA   print the calibrated equivalent amplitude IA (A)
   summarize.py calibrate2 OUT IA_1    print IA_1 corrected by the two refinement runs
+  summarize.py submission-failed OUT TAG RC  record an interrupted run
   summarize.py summarize OUT          write OUT/record.md; exit 1 unless the verdict is PASS
 """
 import datetime
@@ -13,6 +14,7 @@ import math
 import os
 import pathlib
 import sys
+from contextlib import contextmanager
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "harness"))
@@ -45,18 +47,88 @@ SPOTS_EXPECTED = {"s_10M": 5.7825e-7, "s_1G": 7.8104e-8, "s_100G": 8.3017e-10}
 EDGE_COUNT = 45
 EDGE_PERIOD = 2e-9
 EDGE_T0 = 0.2e-9
+DERIVE_TAGS = ("vth", "noise", "sr", "control")
+CAL_TAGS = ("sigma-probe", "sigma-refine1", "sigma-refine2")
+MEAS_TAGS = (
+    DERIVE_TAGS
+    + CAL_TAGS
+    + tuple(f"sigma-s{i}" for i in range(1, N_SEEDS + 1))
+    + tuple(f"edge-s{i}" for i in range(1, N_SEEDS + 1))
+)
 
 
 def envelope(out, tag):
-    return evidence.load(pathlib.Path(out) / f"{tag}.envelope.json")
+    env = evidence.load(pathlib.Path(out) / f"{tag}.envelope.json")
+    if not isinstance(env, dict):
+        raise TypeError("expected a JSON object")
+    return env
 
 
 def measurements(env):
     return evidence.mvals(env["corners"][0])
 
 
-def diagnostics(env):
-    return env["corners"][0].get("diagnostics", []) or []
+def screen_measurements(out, tags):
+    faults, notices = [], []
+    for tag in tags:
+        try:
+            env = envelope(out, tag)
+        except (OSError, TypeError, ValueError) as exc:
+            faults.append(f"{tag}: unreadable envelope: {exc}")
+            continue
+        faults.extend(evidence.basic_problems(tag, env))
+        notices.extend(evidence.diagnostic_notices(tag, env))
+        if "error" not in env:
+            faults.extend(evidence.check_samples_present(tag, env))
+    return faults, notices
+
+
+def _is_expected_abort_diag(diag):
+    code = diag.get("code")
+    if code in ("timestep_too_small", "analysis_aborted"):
+        return True
+    return evidence.measurement_diagnostic_name(diag) == "t65_2"
+
+
+def screen_abort(out):
+    try:
+        env = envelope(out, "abort")
+    except (OSError, TypeError, ValueError) as exc:
+        return [], [f"abort: unreadable envelope: {exc}"], []
+    if "error" in env:
+        return [], evidence.basic_problems("abort", env), []
+    notices = evidence.diagnostic_notices("abort", env)
+    abort_diags, corners = [], []
+    unexplained = []
+    for corner in env.get("corners", []):
+        diags = corner.get("diagnostics") or []
+        if env.get("status") == "error" and corner.get("status") == "error":
+            causes = [d for d in diags if d.get("code") == "timestep_too_small"
+                      and d.get("severity") not in evidence.NOTICE_SEVERITY and not d.get("recovered_via")]
+            if causes:
+                abort_diags.extend(causes)
+                diags = [d for d in diags if not _is_expected_abort_diag(d)]
+            else:
+                unexplained.append(f"abort {corner.get('corner_id', '?')}: unexplained error status")
+        corners.append({**corner, "diagnostics": diags})
+    problems = evidence.basic_problems("abort", {**env, "corners": corners},
+                                       result_status=("error",) if abort_diags else ())
+    return abort_diags, problems + unexplained, notices
+
+
+@contextmanager
+def screened_stage(out, tags):
+    """Screen the required inputs and record partial results if the stage fails."""
+    faults, _ = screen_measurements(out, tags)
+    if not faults:
+        try:
+            yield
+        except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
+            faults.append(f"incomplete measurement inputs: {exc}")
+        else:
+            return
+    _write_partial_record(out, faults)
+    sys.exit(1)
 
 
 def noise_sigma(meas):
@@ -128,10 +200,10 @@ def fmt(x):
 
 
 def derive(out):
-    _, _, drift = derive_all(out)
+    with screened_stage(out, DERIVE_TAGS):
+        _, _, drift = derive_all(out)
     if drift:
-        for line in drift:
-            print(f"summarize: derivation drift: {line}", file=sys.stderr)
+        _write_partial_record(out, [f"derivation drift: {line}" for line in drift])
         sys.exit(1)
 
 
@@ -143,11 +215,7 @@ def scaled_amplitude(ia_current, sv, sigma):
 def probe_sigma(out, tag):
     sigma_probe = noise_sigma(measurements(envelope(out, tag)))
     if not sigma_probe or sigma_probe <= 0:
-        print(
-            f"summarize: calibration probe measured no noise: {sigma_probe}",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+        raise ValueError(f"calibration probe {tag} measured no noise: {sigma_probe}")
     return sigma_probe
 
 
@@ -156,65 +224,119 @@ def refinement_mean(out):
     for tag in ("sigma-refine1", "sigma-refine2"):
         m = noise_sigma(measurements(envelope(out, tag)))
         if not m or m <= 0:
-            print(
-                f"summarize: refinement run {tag} measured no noise: {m}",
-                file=sys.stderr,
-            )
-            sys.exit(1)
+            raise ValueError(f"refinement run {tag} measured no noise: {m}")
         sigmas.append(m)
     return sum(sigmas) / len(sigmas)
 
 
 def calibrate(out, tag, ia_current):
-    sv = measurements(envelope(out, "noise"))["sv_band"]
-    print(scaled_amplitude(ia_current, sv, probe_sigma(out, tag)))
+    with screened_stage(out, ("noise", tag)):
+        sv = measurements(envelope(out, "noise"))["sv_band"]
+        print(scaled_amplitude(ia_current, sv, probe_sigma(out, tag)))
 
 
 def calibrate2(out, ia_1):
-    sv = measurements(envelope(out, "noise"))["sv_band"]
-    print(scaled_amplitude(ia_1, sv, refinement_mean(out)))
+    with screened_stage(out, ("noise", "sigma-refine1", "sigma-refine2")):
+        sv = measurements(envelope(out, "noise"))["sv_band"]
+        print(scaled_amplitude(ia_1, sv, refinement_mean(out)))
+
+
+def submission_failed(out, tag, rc):
+    _write_partial_record(out, [f"{tag}: simulator submission exited {rc} (see {tag}.stderr)"])
+
+
+def _write_partial_record(out, problems):
+    """Record diagnostics from the run so far, including the expected-abort probe."""
+    tags = [
+        path.name.removesuffix(".envelope.json")
+        for path in sorted(pathlib.Path(out).glob("*.envelope.json"))
+    ]
+    faults, notices = screen_measurements(out, (tag for tag in tags if tag != "abort"))
+    if "abort" in tags:
+        _, abort_faults, abort_notices = screen_abort(out)
+        faults.extend(abort_faults)
+        notices.extend(abort_notices)
+    _write_fault_record(out, list(dict.fromkeys(problems + faults)), notices)
+
+
+def _write_fault_record(out, problems, notices):
+    out = pathlib.Path(out)
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    lines = [
+        "# noise-method record",
+        "",
+        "SIMULATED results, never measured. Validates spec/decisions/0014 on the known case",
+        "(one minimum sg13_lv inverter, mos_tt/1.20 V/27 C). No DLL jitter figure is produced",
+        "here (0014; row 6 stays blocked).",
+        "",
+        "- Verdict: **FAIL**",
+        f"- Stamp: {out.name} (UTC {now})",
+    ]
+    if notices:
+        lines += ["", "## Simulator notices", ""] + [f"- {n}" for n in notices]
+    lines += ["", "## Verdict", ""] + [f"- FAIL: {p}" for p in problems] + [
+        "",
+        "The bench FAILED; see the criteria above and 0014.",
+    ]
+    record = out / "record.md"
+    record.write_text("\n".join(lines) + "\n")
+    for p in problems:
+        print(f"summarize: FAIL: {p}", file=sys.stderr)
 
 
 def summarize(out):
     out = pathlib.Path(out)
-    derived, ctl_sigma, problems = derive_all(out)
-    sv = derived["sv_band"]
-    sr = measurements(envelope(out, "sr"))
-    sr2 = derived["sr"]
-    sigma_t_expected = sv / sr2
-    sr3 = 0.1 / (sr["t55_3"] - sr["t65_3"])
-
-    sigma_probe = probe_sigma(out, "sigma-probe")
-    ia_1 = scaled_amplitude(IA_PROBE, sv, sigma_probe)
-    sigma_cal = refinement_mean(out)
-    ia_cal = scaled_amplitude(ia_1, sv, sigma_cal)
-    sr605 = 0.01 / (sr["t595_2"] - sr["t605_2"])
-
-    sigmas = sigma_runs(out)
-    sigma_mean = sum(sigma for _, _, sigma in sigmas) / len(sigmas)
-    if abs(sigma_mean - EXPECTED["sv_band"]) > SIGMA_TOL * EXPECTED["sv_band"]:
-        problems.append(
-            f"sigma mean {fmt(sigma_mean)} outside {SIGMA_TOL_NOTE} of {fmt(EXPECTED['sv_band'])}"
-        )
-    pairs = {(vmavg, sigma) for _, vmavg, sigma in sigmas}
-    if len(pairs) != len(sigmas):
-        problems.append("two seeded sigma runs returned identical (vmavg, vmrms): a shared noise stream")
-
-    edges = edge_runs(out)
-    pooled_n = len(edges) * EDGE_COUNT
-    pooled_rms = math.sqrt(sum(rms ** 2 for _, _, rms in edges) / len(edges))
-    if not (abs(pooled_rms - sigma_t_expected) <= SIGMA_T_PCT_TOL * sigma_t_expected):
-        problems.append(
-            f"pooled sigma_t {fmt(pooled_rms)} s outside {SIGMA_T_PCT_TOL_NOTE} of {fmt(sigma_t_expected)} s"
-        )
-    edge_fprints = {(round(mean, 15), round(rms, 15)) for _, mean, rms in edges}
-    if len(edge_fprints) != len(edges):
-        problems.append("two seeded edge runs returned identical statistics: a shared noise stream")
-
-    abort_env = envelope(out, "abort")
-    abort_diags = [d for d in diagnostics(abort_env) if d.get("code") == "timestep_too_small"]
+    screen_problems, notices = screen_measurements(out, MEAS_TAGS)
+    measurement_faults = bool(screen_problems)
+    abort_diags, abort_bad, abort_notes = screen_abort(out)
+    screen_problems.extend(abort_bad)
+    notices.extend(abort_notes)
     if not abort_diags:
-        problems.append("abort probe did not produce timestep_too_small; the 0014 series-source limitation is void")
+        screen_problems.append(
+            "abort probe did not produce timestep_too_small on a failed transient; the 0014 series-source limitation is void"
+        )
+    if measurement_faults:
+        _write_fault_record(out, screen_problems, notices)
+        sys.exit(1)
+
+    try:
+        derived, ctl_sigma, derive_problems = derive_all(out)
+        problems = list(screen_problems) + derive_problems
+        sv = derived["sv_band"]
+        sr = measurements(envelope(out, "sr"))
+        sr2 = derived["sr"]
+        sigma_t_expected = sv / sr2
+        sr3 = 0.1 / (sr["t55_3"] - sr["t65_3"])
+
+        sigma_probe = probe_sigma(out, "sigma-probe")
+        ia_1 = scaled_amplitude(IA_PROBE, sv, sigma_probe)
+        sigma_cal = refinement_mean(out)
+        ia_cal = scaled_amplitude(ia_1, sv, sigma_cal)
+        sr605 = 0.01 / (sr["t595_2"] - sr["t605_2"])
+
+        sigmas = sigma_runs(out)
+        sigma_mean = sum(sigma for _, _, sigma in sigmas) / len(sigmas)
+        if abs(sigma_mean - EXPECTED["sv_band"]) > SIGMA_TOL * EXPECTED["sv_band"]:
+            problems.append(
+                f"sigma mean {fmt(sigma_mean)} outside {SIGMA_TOL_NOTE} of {fmt(EXPECTED['sv_band'])}"
+            )
+        pairs = {(vmavg, sigma) for _, vmavg, sigma in sigmas}
+        if len(pairs) != len(sigmas):
+            problems.append("two seeded sigma runs returned identical (vmavg, vmrms): a shared noise stream")
+
+        edges = edge_runs(out)
+        pooled_n = len(edges) * EDGE_COUNT
+        pooled_rms = math.sqrt(sum(rms ** 2 for _, _, rms in edges) / len(edges))
+        if not (abs(pooled_rms - sigma_t_expected) <= SIGMA_T_PCT_TOL * sigma_t_expected):
+            problems.append(
+                f"pooled sigma_t {fmt(pooled_rms)} s outside {SIGMA_T_PCT_TOL_NOTE} of {fmt(sigma_t_expected)} s"
+            )
+        edge_fprints = {(round(mean, 15), round(rms, 15)) for _, mean, rms in edges}
+        if len(edge_fprints) != len(edges):
+            problems.append("two seeded edge runs returned identical statistics: a shared noise stream")
+    except (KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
+        _write_fault_record(out, screen_problems + [f"incomplete measurement inputs: {exc}"], notices)
+        sys.exit(1)
 
     s1 = envelope(out, "sigma-s1")
     prov = s1.get("provenance", {})
@@ -383,9 +505,11 @@ def summarize(out):
         ]
     else:
         lines += [
-            "- NO timestep_too_small diagnostic: the abort 0014 documents did not reproduce.",
+            "- No failed transient with a timestep_too_small fault: the abort 0014 documents did not reproduce.",
             "  The series-source limitation is void and 0014 re-opens.",
         ]
+    if notices:
+        lines += ["", "## Simulator notices", ""] + [f"- {n}" for n in notices]
     lines += ["", "## Verdict", ""]
     if problems:
         for p in problems:
@@ -417,9 +541,10 @@ def main():
         "derive": lambda: derive(sys.argv[2]),
         "calibrate": lambda: calibrate(sys.argv[2], sys.argv[3], sys.argv[4]),
         "calibrate2": lambda: calibrate2(sys.argv[2], sys.argv[3]),
+        "submission-failed": lambda: submission_failed(sys.argv[2], sys.argv[3], sys.argv[4]),
         "summarize": lambda: summarize(sys.argv[2]),
     }
-    expected_args = {"derive": 3, "calibrate": 5, "calibrate2": 4, "summarize": 3}
+    expected_args = {"derive": 3, "calibrate": 5, "calibrate2": 4, "submission-failed": 5, "summarize": 3}
     if (
         len(sys.argv) < 2
         or sys.argv[1] not in usage

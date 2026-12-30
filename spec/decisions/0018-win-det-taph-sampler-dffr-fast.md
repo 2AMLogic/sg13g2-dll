@@ -257,6 +257,77 @@ not closed by this record:
 - **Hold bound** for a rising TAPH through the REF edge, the direction the OVER
   predicate needs near d = 2 T. The -50 ps control tests one polarity at one offset.
 
+### Addendum 2026-12-10 (issue #389): simulated results for the five findings
+
+Every number is simulated, never measured, at the reduced-set corners
+(ss 1.080 V 125 C, tt 1.200 V 27 C, ff 1.320 V -40 C), nominal devices unless
+stated. None changes a `spec/` row or a gate limit, and none changes the cell.
+
+1. **Reorder `ckb` off `ckd1`: rejected, a no-op.** `ckb` is already driven by its
+   own `XIC` from `CK`; `ckd1` only feeds `XD2`; both are `!CK` through one `inv_lv`.
+   No reorder removes the overlap (about 41 / 24 / 16 ps at ss / tt / ff, refall
+   record). Slave gating with `CK AND ckd` stays a named candidate and is not made here.
+   [Record](../../sim/supervisor-smoke/results/20261210T233400Z-ckb-reorder/record.md).
+2. **Setup re-bracket with the committed `tap_buffer` on TAPH** (ideal 30 ps source into
+   the buffer; pin leads). Largest failing / smallest passing lead: **ss (99.9, 101.0] ps**
+   (1 ps step), tt (59.0, 69.0] ps and ff (34.9, 44.9] ps (10 ps step). The ideal-source
+   brackets were (70, 80] ps ss and (40, 60] ps tt. **Nominal ss capture at
+   100 ps remains unresolved** between the fail at 99.96 ps and pass at 100.99 ps.
+   The 20 ps headroom in Evidence item 1 applies to its ideal-source bench.
+   The buffered tt and ff brackets both put 100 ps above the first passing lead.
+3. **Monte Carlo at ss** (`monte_carlo`, `mos_ss_mismatch`, n = 32, seed 20261211,
+   `vary: mismatch`, `seed_scope: shared`, MOS mismatch only): smallest passing lead
+   (5.3 ps grid, upper end of each bracket) min 93.9 / median 103.1 / max 108.9 ps,
+   mean 102.8 ps, sigma 3.7 ps (n = 32). At 100 ps the original grid gives
+   8 fail, 6 pass and 18 unresolved. Pooling three same-seed refinement shards
+   provisionally gives **12 fail, 11 pass and 9 unresolved** (12 to 21 failures
+   if the builds agree). The original and refinement ngspice 47 binaries
+   differ, and the planned replay at a common source lead is still open in #509.
+   These counts cover MOS mismatch at ss.
+   [Record](../../sim/supervisor-smoke/results/20261210T233500Z-tapbuf-setup/record.md)
+   (steps 2 and 3).
+4. **tt and ff periodic near-lock** (d = 0.80-1.20 T in 0.05 T steps, one grid, ideal
+   sources): RST is sustained at **0.95 T only** at both corners (lowest = highest = 0.95 T),
+   released at every other d including 0.80 T and 0.90 T. The edges lie in the 0.05 T
+   cells (0.90, 0.95) T and (0.95, 1.00) T. ss is #321's.
+   [Record](../../sim/supervisor-smoke/results/20261210T233600Z-nearlock-ttff/record.md).
+5. **Rising TAPH through the REF rise** (tap-buffer driven, 10 ps steps): the latest
+   rise still captured high is at pin offset -75.2 ps ss, -38.8 ps tt, -32.2 ps ff; the first
+   not captured is -65.2 / -28.8 / -22.2 ps. Where `b_up` stays low its peak is at most
+   15.0 / 11.6 / 20.4 mV against half rails of 0.54 / 0.60 / 0.66 V, out to +173 / +110 /
+   +77 ps after the REF rise. The rising direction needs less lead than the falling one at
+   every corner.
+   [Record](../../sim/supervisor-smoke/results/20261210T233700Z-tapbuf-rise-hold/record.md).
+
+### Review clarification, 2026-12-29
+
+At 1 GHz and the legal delay `d = 0.8 T`, the falling TAPH edge leads REF by
+`(T − d)/2 = 100 ps` for evenly spaced taps and 50% duty. That is the time the
+sampler has to capture low. Allowing a longer required setup time would leave
+this phase unprotected. Keep 100 ps as the acceptance criterion. Positive
+nominal ss margin remains unverified on the buffered bench, and the original
+grid alone establishes at least 8 misses among the 32 mismatch draws.
+
+Issue #389 uses the three reduced corners to compare the buffered setup
+probe with the ideal-source results at ss and tt and add an ff point. Decision 0001 reserves the full 45-corner matrix
+for grading. On the sampling REF rise,
+`XIC` pulls `ckb` **low** to close the master. Its PMOS pulls `ckb` high on
+REF fall. The buffer and the master data path each contain both device types,
+so the slow-N/fast-P (`mos_sf`) setup bracket requires simulation. Its result
+at 1.08 V / 125 °C is open. The ss result bounds only the three corners tested.
+The deterministic control (mismatch off, `mos_ss`, same 32 draws) repeats
+identically across draws at 260 ps (capture high) and 270 ps (low) source lead.
+T1 items 5 and 6 remain unmet.
+
+Still open at 100 ps are the nominal ss result, the cross-build replay and
+the exact mismatch failure count. Issue #509 tracks all three and the lead
+decision. Mismatch beyond MOS and ss, the rising-TAPH hold bound near 2 T,
+real tap slew and loading (#41), and the false-reset band edges between the
+0.05 T grid points (ss bound in #321) remain open. The rising-edge probe above brackets
+capture for a single transition with nominal devices. The near-lock sweep
+varies tap delay at a fixed 1 GHz. Closed-loop acquisition at the five row 2
+input frequencies and the row 7 enable-to-lock time still need their own runs.
+
 ## Costs and what is not established
 
 `XBUP` grows from 10 to 12 leaf instances. The following sums count transistor
@@ -274,7 +345,7 @@ slew with a real tap buffer require separate characterization. The smoke
 bench drives TAPH and REF with ideal sources. The real-line tap-buffer
 drive is part of #41.
 
-- **Not established**: the relative contributions of the 2x D-path scaling,
+- **Limits of the November 23 replays**: the relative contributions of the 2x D-path scaling,
   heavier `ckb` loading and delayed slave enable to the 30 ps shift; rising-TAPH
   feedthrough with `b_up` low beyond the REF-fall probe's limits (nominal
   devices, offset steps of 10-20 ps, ideal drive; the overlap itself remains); mismatch spread (no Monte Carlo run — the bracket is a

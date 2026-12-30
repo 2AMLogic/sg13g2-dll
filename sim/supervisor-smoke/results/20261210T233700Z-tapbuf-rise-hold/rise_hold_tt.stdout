@@ -1,0 +1,266 @@
+netlist: sim/supervisor-smoke/results/20261210T233700Z-tapbuf-rise-hold/decks/rise_hold.spice
+status: pass
+corners: 31  passed: 31  failed: 0  errored: 0  inconclusive: 0
+engine: ngspice 47
+models_lib: <outside repo>
+pdk: ihp-sg13g2 fetched:0.3.0 (via search root: ~/share/pdk)
+pdk_stamp: match [basis: staged_model_inputs]
+models_lib: not_comparable (models_staged)
+models_staged: true
+
+measurements:
+  t_ref_r2 [pass]  worst=1.515e-09 @ mos_tt/VLEAD=-0.280_Vdd=1.200V/27C (margin=None)
+    mos_tt/VLEAD=-0.280_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.270_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.260_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.250_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.240_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.230_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.220_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.210_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.200_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.190_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.180_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.170_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.160_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.150_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.140_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.130_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.120_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.110_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.100_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.090_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.080_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.070_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.060_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.050_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.040_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.030_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.020_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=-0.010_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.000_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.010_Vdd=1.200V/27C: 1.515e-09
+    mos_tt/VLEAD=0.020_Vdd=1.200V/27C: 1.515e-09
+  t_taph_r [pass]  worst=1.32624e-09 @ mos_tt/VLEAD=-0.280_Vdd=1.200V/27C (margin=None)
+    mos_tt/VLEAD=-0.280_Vdd=1.200V/27C: 1.32624e-09
+    mos_tt/VLEAD=-0.270_Vdd=1.200V/27C: 1.33624e-09
+    mos_tt/VLEAD=-0.260_Vdd=1.200V/27C: 1.34624e-09
+    mos_tt/VLEAD=-0.250_Vdd=1.200V/27C: 1.35624e-09
+    mos_tt/VLEAD=-0.240_Vdd=1.200V/27C: 1.36624e-09
+    mos_tt/VLEAD=-0.230_Vdd=1.200V/27C: 1.37624e-09
+    mos_tt/VLEAD=-0.220_Vdd=1.200V/27C: 1.38624e-09
+    mos_tt/VLEAD=-0.210_Vdd=1.200V/27C: 1.39624e-09
+    mos_tt/VLEAD=-0.200_Vdd=1.200V/27C: 1.40624e-09
+    mos_tt/VLEAD=-0.190_Vdd=1.200V/27C: 1.41624e-09
+    mos_tt/VLEAD=-0.180_Vdd=1.200V/27C: 1.42624e-09
+    mos_tt/VLEAD=-0.170_Vdd=1.200V/27C: 1.43624e-09
+    mos_tt/VLEAD=-0.160_Vdd=1.200V/27C: 1.44624e-09
+    mos_tt/VLEAD=-0.150_Vdd=1.200V/27C: 1.45624e-09
+    mos_tt/VLEAD=-0.140_Vdd=1.200V/27C: 1.46624e-09
+    mos_tt/VLEAD=-0.130_Vdd=1.200V/27C: 1.47624e-09
+    mos_tt/VLEAD=-0.120_Vdd=1.200V/27C: 1.48624e-09
+    mos_tt/VLEAD=-0.110_Vdd=1.200V/27C: 1.49624e-09
+    mos_tt/VLEAD=-0.100_Vdd=1.200V/27C: 1.50619e-09
+    mos_tt/VLEAD=-0.090_Vdd=1.200V/27C: 1.5162e-09
+    mos_tt/VLEAD=-0.080_Vdd=1.200V/27C: 1.52633e-09
+    mos_tt/VLEAD=-0.070_Vdd=1.200V/27C: 1.53651e-09
+    mos_tt/VLEAD=-0.060_Vdd=1.200V/27C: 1.54648e-09
+    mos_tt/VLEAD=-0.050_Vdd=1.200V/27C: 1.55642e-09
+    mos_tt/VLEAD=-0.040_Vdd=1.200V/27C: 1.56635e-09
+    mos_tt/VLEAD=-0.030_Vdd=1.200V/27C: 1.57619e-09
+    mos_tt/VLEAD=-0.020_Vdd=1.200V/27C: 1.58594e-09
+    mos_tt/VLEAD=-0.010_Vdd=1.200V/27C: 1.59564e-09
+    mos_tt/VLEAD=0.000_Vdd=1.200V/27C: 1.60538e-09
+    mos_tt/VLEAD=0.010_Vdd=1.200V/27C: 1.61522e-09
+    mos_tt/VLEAD=0.020_Vdd=1.200V/27C: 1.62518e-09
+  bup_end [pass]  worst=1.19921 @ mos_tt/VLEAD=-0.280_Vdd=1.200V/27C (margin=None)
+    mos_tt/VLEAD=-0.280_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.270_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.260_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.250_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.240_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.230_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.220_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.210_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.200_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.190_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.180_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.170_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.160_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.150_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.140_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.130_Vdd=1.200V/27C: 1.19921
+    mos_tt/VLEAD=-0.120_Vdd=1.200V/27C: 9.95294e-05
+    mos_tt/VLEAD=-0.110_Vdd=1.200V/27C: 9.93941e-05
+    mos_tt/VLEAD=-0.100_Vdd=1.200V/27C: 9.92389e-05
+    mos_tt/VLEAD=-0.090_Vdd=1.200V/27C: 9.9149e-05
+    mos_tt/VLEAD=-0.080_Vdd=1.200V/27C: 9.91831e-05
+    mos_tt/VLEAD=-0.070_Vdd=1.200V/27C: 9.93784e-05
+    mos_tt/VLEAD=-0.060_Vdd=1.200V/27C: 9.96108e-05
+    mos_tt/VLEAD=-0.050_Vdd=1.200V/27C: 9.97491e-05
+    mos_tt/VLEAD=-0.040_Vdd=1.200V/27C: 9.98783e-05
+    mos_tt/VLEAD=-0.030_Vdd=1.200V/27C: 0.000100138
+    mos_tt/VLEAD=-0.020_Vdd=1.200V/27C: 0.000100443
+    mos_tt/VLEAD=-0.010_Vdd=1.200V/27C: 0.000100754
+    mos_tt/VLEAD=0.000_Vdd=1.200V/27C: 0.000101039
+    mos_tt/VLEAD=0.010_Vdd=1.200V/27C: 0.000101278
+    mos_tt/VLEAD=0.020_Vdd=1.200V/27C: 0.000101454
+  bup_max [pass]  worst=1.22036 @ mos_tt/VLEAD=-0.280_Vdd=1.200V/27C (margin=None)
+    mos_tt/VLEAD=-0.280_Vdd=1.200V/27C: 1.22036
+    mos_tt/VLEAD=-0.270_Vdd=1.200V/27C: 1.22036
+    mos_tt/VLEAD=-0.260_Vdd=1.200V/27C: 1.22036
+    mos_tt/VLEAD=-0.250_Vdd=1.200V/27C: 1.22036
+    mos_tt/VLEAD=-0.240_Vdd=1.200V/27C: 1.22036
+    mos_tt/VLEAD=-0.230_Vdd=1.200V/27C: 1.22036
+    mos_tt/VLEAD=-0.220_Vdd=1.200V/27C: 1.22036
+    mos_tt/VLEAD=-0.210_Vdd=1.200V/27C: 1.22036
+    mos_tt/VLEAD=-0.200_Vdd=1.200V/27C: 1.22036
+    mos_tt/VLEAD=-0.190_Vdd=1.200V/27C: 1.22036
+    mos_tt/VLEAD=-0.180_Vdd=1.200V/27C: 1.22036
+    mos_tt/VLEAD=-0.170_Vdd=1.200V/27C: 1.22035
+    mos_tt/VLEAD=-0.160_Vdd=1.200V/27C: 1.22035
+    mos_tt/VLEAD=-0.150_Vdd=1.200V/27C: 1.22034
+    mos_tt/VLEAD=-0.140_Vdd=1.200V/27C: 1.22033
+    mos_tt/VLEAD=-0.130_Vdd=1.200V/27C: 1.22022
+    mos_tt/VLEAD=-0.120_Vdd=1.200V/27C: 0.0115914
+    mos_tt/VLEAD=-0.110_Vdd=1.200V/27C: 0.0115904
+    mos_tt/VLEAD=-0.100_Vdd=1.200V/27C: 0.011593
+    mos_tt/VLEAD=-0.090_Vdd=1.200V/27C: 0.0116004
+    mos_tt/VLEAD=-0.080_Vdd=1.200V/27C: 0.0116096
+    mos_tt/VLEAD=-0.070_Vdd=1.200V/27C: 0.0116143
+    mos_tt/VLEAD=-0.060_Vdd=1.200V/27C: 0.0116156
+    mos_tt/VLEAD=-0.050_Vdd=1.200V/27C: 0.0116137
+    mos_tt/VLEAD=-0.040_Vdd=1.200V/27C: 0.0115998
+    mos_tt/VLEAD=-0.030_Vdd=1.200V/27C: 0.0115671
+    mos_tt/VLEAD=-0.020_Vdd=1.200V/27C: 0.0115294
+    mos_tt/VLEAD=-0.010_Vdd=1.200V/27C: 0.0114931
+    mos_tt/VLEAD=0.000_Vdd=1.200V/27C: 0.0114605
+    mos_tt/VLEAD=0.010_Vdd=1.200V/27C: 0.011433
+    mos_tt/VLEAD=0.020_Vdd=1.200V/27C: 0.0114127
+  bup_pre_max [pass]  worst=0.00214149 @ mos_tt/VLEAD=-0.280_Vdd=1.200V/27C (margin=None)
+    mos_tt/VLEAD=-0.280_Vdd=1.200V/27C: 0.00214149
+    mos_tt/VLEAD=-0.270_Vdd=1.200V/27C: 0.00214922
+    mos_tt/VLEAD=-0.260_Vdd=1.200V/27C: 0.00215472
+    mos_tt/VLEAD=-0.250_Vdd=1.200V/27C: 0.0021558
+    mos_tt/VLEAD=-0.240_Vdd=1.200V/27C: 0.00215384
+    mos_tt/VLEAD=-0.230_Vdd=1.200V/27C: 0.00214689
+    mos_tt/VLEAD=-0.220_Vdd=1.200V/27C: 0.00214225
+    mos_tt/VLEAD=-0.210_Vdd=1.200V/27C: 0.00213458
+    mos_tt/VLEAD=-0.200_Vdd=1.200V/27C: 0.00212189
+    mos_tt/VLEAD=-0.190_Vdd=1.200V/27C: 0.00210832
+    mos_tt/VLEAD=-0.180_Vdd=1.200V/27C: 0.00187435
+    mos_tt/VLEAD=-0.170_Vdd=1.200V/27C: 0.00115397
+    mos_tt/VLEAD=-0.160_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.150_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.140_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.130_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.120_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.110_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.100_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.090_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.080_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.070_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.060_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.050_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.040_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.030_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.020_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=-0.010_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=0.000_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=0.010_Vdd=1.200V/27C: 0.000564836
+    mos_tt/VLEAD=0.020_Vdd=1.200V/27C: 0.000564836
+  over_pk [pass]  worst=1.20041 @ mos_tt/VLEAD=-0.280_Vdd=1.200V/27C (margin=None)
+    mos_tt/VLEAD=-0.280_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.270_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.260_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.250_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.240_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.230_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.220_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.210_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.200_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.190_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.180_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.170_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.160_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.150_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.140_Vdd=1.200V/27C: 1.20041
+    mos_tt/VLEAD=-0.130_Vdd=1.200V/27C: 1.2004
+    mos_tt/VLEAD=-0.120_Vdd=1.200V/27C: 0.000687189
+    mos_tt/VLEAD=-0.110_Vdd=1.200V/27C: 0.000686679
+    mos_tt/VLEAD=-0.100_Vdd=1.200V/27C: 0.000687196
+    mos_tt/VLEAD=-0.090_Vdd=1.200V/27C: 0.000687844
+    mos_tt/VLEAD=-0.080_Vdd=1.200V/27C: 0.00069126
+    mos_tt/VLEAD=-0.070_Vdd=1.200V/27C: 0.000690847
+    mos_tt/VLEAD=-0.060_Vdd=1.200V/27C: 0.000691331
+    mos_tt/VLEAD=-0.050_Vdd=1.200V/27C: 0.000691127
+    mos_tt/VLEAD=-0.040_Vdd=1.200V/27C: 0.000689498
+    mos_tt/VLEAD=-0.030_Vdd=1.200V/27C: 0.000688759
+    mos_tt/VLEAD=-0.020_Vdd=1.200V/27C: 0.000689232
+    mos_tt/VLEAD=-0.010_Vdd=1.200V/27C: 0.000689241
+    mos_tt/VLEAD=0.000_Vdd=1.200V/27C: 0.000689317
+    mos_tt/VLEAD=0.010_Vdd=1.200V/27C: 0.000689406
+    mos_tt/VLEAD=0.020_Vdd=1.200V/27C: 0.000689453
+
+mos_tt/VLEAD=-0.280_Vdd=1.200V/27C  [pass]  runtime=4.13s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.270_Vdd=1.200V/27C  [pass]  runtime=4.124s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.260_Vdd=1.200V/27C  [pass]  runtime=4.127s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.250_Vdd=1.200V/27C  [pass]  runtime=4.073s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.240_Vdd=1.200V/27C  [pass]  runtime=4.274s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.230_Vdd=1.200V/27C  [pass]  runtime=4.124s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.220_Vdd=1.200V/27C  [pass]  runtime=4.124s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.210_Vdd=1.200V/27C  [pass]  runtime=4.073s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.200_Vdd=1.200V/27C  [pass]  runtime=4.026s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.190_Vdd=1.200V/27C  [pass]  runtime=4.024s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.180_Vdd=1.200V/27C  [pass]  runtime=4.026s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.170_Vdd=1.200V/27C  [pass]  runtime=4.025s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.160_Vdd=1.200V/27C  [pass]  runtime=4.029s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.150_Vdd=1.200V/27C  [pass]  runtime=4.073s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.140_Vdd=1.200V/27C  [pass]  runtime=4.022s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.130_Vdd=1.200V/27C  [pass]  runtime=4.123s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.120_Vdd=1.200V/27C  [pass]  runtime=4.074s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.110_Vdd=1.200V/27C  [pass]  runtime=4.024s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.100_Vdd=1.200V/27C  [pass]  runtime=4.074s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.090_Vdd=1.200V/27C  [pass]  runtime=4.024s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.080_Vdd=1.200V/27C  [pass]  runtime=4.073s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.070_Vdd=1.200V/27C  [pass]  runtime=4.023s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.060_Vdd=1.200V/27C  [pass]  runtime=4.073s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.050_Vdd=1.200V/27C  [pass]  runtime=4.075s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.040_Vdd=1.200V/27C  [pass]  runtime=4.074s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.030_Vdd=1.200V/27C  [pass]  runtime=4.026s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.020_Vdd=1.200V/27C  [pass]  runtime=4.024s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=-0.010_Vdd=1.200V/27C  [pass]  runtime=4.024s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.000_Vdd=1.200V/27C  [pass]  runtime=4.074s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.010_Vdd=1.200V/27C  [pass]  runtime=4.127s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping
+mos_tt/VLEAD=0.020_Vdd=1.200V/27C  [pass]  runtime=4.074s
+    diagnostic: dc_homotopy_recovery - DC operating point recovered via dynamic gmin stepping

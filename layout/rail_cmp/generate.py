@@ -43,7 +43,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import klayout.db as kdb  # noqa: E402
 
 from common import (Cell, Leaf, Part, U, inv, mos_part, nand2, write_flat_reference,  # noqa: E402
-                    M1, M2, VIA1, W1, ACTIV)
+                    W1)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "rail_cmp.gds")

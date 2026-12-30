@@ -44,9 +44,11 @@ It runs a minimum-size `sg13_lv_*` (1.2 V) inverter transient at
 the batch fleet; there is no local fallback). It writes
 `sim/pdk-smoke/results/<UTC stamp>/` (requests, envelopes, `record.md`) and
 exits non-zero if the OSDI models are missing (exit 3, before any simulation),
-if the batch submit fails, or if any corner reports a diagnostic or does not
-pass. Set `SMOKE_CAPACITY_WAIT_S` to bound the wait for fleet capacity. The
-limits in the requests are sanity gates, not spec numbers.
+if the batch submit fails, or if any corner reports an error-severity (or
+unlabelled) diagnostic or does not pass; warning and info diagnostics are
+recorded in `record.md` without failing. Set `SMOKE_CAPACITY_WAIT_S` to bound
+the wait for fleet capacity. The limits in the requests are sanity gates, not
+spec numbers.
 
 `klt sim` also writes a one-line `.spiceinit` (`set num_threads=1`) beside each
 per-unit deck. It is scratch, not part of the results contract above, and
@@ -108,10 +110,14 @@ error, never a local fallback.
     repeat identically.
 - `sim/harness/evidence.py` grades envelopes (diagnostics, recorded seed/`n`,
   start-state axis took effect, negative control, repeat identity) and writes
-  `record.md`. A Monte Carlo envelope is read against its own `corners` array,
-  graded one and control alike: `n` samples in every process corner, unique
-  sample IDs and one row per measurement name. A control and its repeat are
-  each checked this way on their own before the comparison.
+  `record.md`. Its shared envelope screen (`basic_problems` and
+  `diagnostic_notices`) enforces option (b) across the harness CLI and bench
+  graders: `error`-severity and unlabelled diagnostics fail grading, while
+  `warning` and `info` (`NOTICE_SEVERITY`) diagnostics are printed in
+  `record.md` without failing. A Monte Carlo envelope is read against its own
+  `corners` array, graded one and control alike: `n` samples in every process
+  corner, unique sample IDs and one row per measurement name. A control and
+  its repeat are each checked this way on their own before the comparison.
 - Unit tests (no simulator): `python3 -I -m unittest discover -s sim/harness/tests`
 
 ### Cold start: example bench (`sim/harness-example/`)
@@ -125,10 +131,12 @@ sim/harness-example/run.sh
 ```
 
 It writes `sim/harness-example/results/<UTC stamp>/` (requests, envelopes,
-`record.md`) and exits non-zero on any diagnostic, a missing seed/`n`, a
-start-state axis that did not take effect, or a negative control with nonzero
-sigma. `EXAMPLE_MC_SEED` / `EXAMPLE_MC_N` override the draw; the committed
-result uses the defaults. Results are simulated, never measured.
+`record.md`) and exits non-zero on an error-severity (or unlabelled)
+diagnostic, a missing seed/`n`, a start-state axis that did not take effect,
+or a negative control with nonzero sigma; warning and info diagnostics are
+recorded in `record.md` without failing. `EXAMPLE_MC_SEED` / `EXAMPLE_MC_N`
+override the draw; the committed result uses the defaults. Results are
+simulated, never measured.
 
 The committed run is `sim/harness-example/results/20261018T022831Z/`: seed
 `20261018`, `n=8` per process corner, negative control (`ctl.envelope.json`,
@@ -155,6 +163,45 @@ sim/harness/cold-start.sh
 The full grids are run per bench (`sim/<bench>/run.sh`, see each README). `BENCH_REDUCED_SET=1` runs the fast-iteration form instead: the three `reduced_set` corners of `sim/corners.json` at f0, from the bench's `reduced_states`, never a recorded spec result (decision 0001). `sim/inventory.json` is the `klt signoff --attest 9 --inventory` file (schema read from klt 0.8.1.dev55); it lists the item-1 benches and no stand-in file, and still does not satisfy item 9 while row 6 has no deck.
 
 Of the ngspice versions this README quotes, only `>= 44` is a requirement: what loading the OSDI v0.4 models takes ("PDK pin and OSDI device models" above). No later version is a requirement on record. The pin is `sim/inventory.json` `pins.tools`: ngspice 47, klt 0.10.0 and OpenVAF-Reloaded v24.0.1mob, the tool versions the row-bench inventory declares. That pin declares a version and does not enforce one: `klt signoff` checks a literal tool pin for shape only (since 0.10.0 it also compares `pins.tools.klt` with the running build), and nothing in this repository reads `pins.tools.ngspice`. The recorded-run version is the one a run's own envelope states in `environment.engine_version`: 47 for the four reduced-set runs dated 20261207T145221Z, with klt 0.10.0 on the fleet workers and the submitting client's version in `provenance.klt_version`. The benches invoke the `klt` on `PATH`; `scripts/klt.sh` pins the separate signoff grader (see `manifests/README.md`). For an older run, consult its own evidence. For example, `sim/pdk-smoke/results/20261017T220308Z/` records klt 0.7.1.dev1743, and the four delay-sizing submit runs record klt 0.9.2.dev247 in `tool-versions.txt`.
+
+### Lock and phase coverage report
+
+From a clean checkout, without a simulator or PDK install:
+
+```
+python3 -I sim/harness/coverage_report.py
+```
+
+Reads `sim/bench-rows.json` and derives the full 45-corner grid from `sim/corners.json`.
+It reuses `sim/harness/dllbench.py` to grade the committed manifests and envelopes
+in `sim/lock-time/results/` and `sim/phase/results/`. Pairing requires matching
+frequency, corner, start state, and complete as-run DUT source and staged netlist
+digests. Each attempt retains its source. For retries, only unique lock-time
+and phase records with a shared run stamp are paired. An archived stimulus deck
+or recorded input edges can expose a mislabeled frequency. The deck must match
+the requested period. Edge timing may differ by up to 2% of the requested
+period, independently of the provisional spacing tolerance. The report lists
+contradictions under input problems and excludes those records at that frequency.
+When an archived request is present, each sample must also match one of its
+requested PVT points and the supply settings for that point. The process entry
+must select its named MOS model section and the DUT's required model sections.
+
+The table shows which named start states share each recorded stimulus. Each
+physical attempt contributes one row. Post-layout row-4 coverage requires one
+as-run extracted design to pass the provisional limit across the declared grid
+at the intended frequency.
+At each corner, every qualifying spacing measurement on that design must pass.
+A row with a measured acquisition failure and a companion simulator fault
+contributes to both summary counts. A whole-request error is counted once as a
+request fault and contributes no corner records.
+
+The report gives worst adjacent-tap spacing error as a fraction of the measured
+input period from `te_*` for locked samples with all eight raw `sp0..sp7`
+intervals. It shows the provisional row-7 deadline result separately from
+acquisition and spacing. Missing measurements are named in the report, and
+as-run digests are shown alongside checkout freshness. Use `--format json` for
+structured output and `--out PATH` to write a file. Final T1 item 8 signoff waits
+on the ratified spec and full passing measurements.
 
 ## PFD fit gate (`sim/pfd-fit/`)
 

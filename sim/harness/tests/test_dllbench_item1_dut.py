@@ -20,6 +20,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HARNESS = os.path.dirname(HERE)
@@ -306,6 +307,86 @@ class ReducedSet(unittest.TestCase):
         self.assertIn("| f100 | s5b_enable_while_running | 1 | 0 | 0 | 0 | 1 | 0 | - | 0 |", text)
         self.assertIn("rows 10 on this DUT: NOT all corners pass (1 corner(s) not locked in the window, so no figure "
                       "there is the row's; a result, not a harness fault)", text)
+
+
+class ReducedSetReadOnce(unittest.TestCase):
+    """One validated reduced set per build (issue #499).
+
+    The builder read the reduced set for the manifest's `corners_per_state`
+    and reopened the corner file for every request group. Row 8 emits a second
+    group for the late-clock start, and sim/dll-top-smoke/near_lock_starts.py
+    passes its own corner file through the build API, so the reads could
+    disagree: with the set narrowing from three corners to one in between, the
+    manifest expected 18 and 3 units over two requests of 6 and 1, and the
+    structural checker rejected both. The count and every group now come from
+    the one read.
+    """
+
+    def all_starts(self, corner_file=None):
+        """Build the row-8 bench at 1 GHz from all nine start states on the
+        reduced set, the grid near_lock_starts.py builds, and return OUT."""
+        tmp = scratch(self)
+        cfg = evidence.load(os.path.join(SIM, "false-lock", "bench.json"))
+        cfg["freq_scales"] = [1.0]
+        cfg["reduced_states"] = list(dllbench.STATES)
+        with open(os.path.join(tmp, "bench.json"), "w", encoding="utf-8") as fh:
+            json.dump(cfg, fh)
+        out = os.path.join(tmp, "o")
+        dllbench.build(tmp, out, DUT, 1e9, 0.02, 5.0, "/osdi", corners=corner_file, reduced=True)
+        return out
+
+    def test_the_count_and_every_group_come_from_one_read_of_the_corner_file(self):
+        # A test hook: the reduced set answers with its three corners once,
+        # then with its first corner only, as a corner file rewritten between
+        # the count and the expansion would.
+        reads = []
+        real = gridspec.load_reduced_set
+
+        def narrowing(path):
+            reads.append(path)
+            got = real(path)
+            return got if len(reads) == 1 else {"units": got["units"][:1]}
+
+        with mock.patch.object(gridspec, "load_reduced_set", narrowing):
+            out = self.all_starts()
+        man = evidence.load(os.path.join(out, "manifest.json"))
+        self.assertEqual((man["corners_per_state"], man["reduced_set"]), (3, True))
+        # six presets run at clock start 0 (4a and 4b alias 1 and 3 on this DUT); 5d is its own group
+        self.assertEqual([(r["tag"], len(r["states"])) for r in man["requests"]], [("f100", 6), ("f100c200", 1)])
+        for r in man["requests"]:
+            req = evidence.load(os.path.join(out, "requests", f"{r['tag']}.request.json"))
+            self.assertEqual(len(req["corners"]["units"]), 3 * len(r["states"]), r["tag"])
+        self.assertEqual(dllbench.check(out), 0)
+        self.assertEqual(len(reads), 1)
+
+    def test_reduced_units_crosses_each_file_corner_with_every_state_in_the_file_s_order(self):
+        corners = gridspec.load_reduced_set(os.path.join(SIM, "corners.json"))["units"]
+        out = self.all_starts()
+        for r in evidence.load(os.path.join(out, "manifest.json"))["requests"]:
+            axes = [st["ic"] for st in r["states"]]
+            units = evidence.load(os.path.join(out, "requests", f"{r['tag']}.request.json"))["corners"]["units"]
+            self.assertEqual([(u["process"]["name"], u["temperature_c"], u["supply_v"]["Vdd"]) for u in units],
+                             [(c["process"], c["temperature_c"], c["supply_v"]["Vdd"]) for c in corners for _ in axes], r["tag"])
+            self.assertEqual([{a: u["supply_v"][a] for a in dllbench.AXES} for u in units],
+                             [ax for _ in corners for ax in axes], r["tag"])
+            for u in units:
+                self.assertEqual(u["process"]["sections"], [u["process"]["name"], *PASSIVES])
+
+    def test_a_full_grid_build_still_needs_no_reduced_set(self):
+        # The read stays behind `reduced`: a corner file without a reduced_set
+        # still builds the full grid, and is refused for the reduced form.
+        tmp = scratch(self)
+        spec = evidence.load(os.path.join(SIM, "corners.json"))
+        spec.pop("reduced_set")
+        corner_file = os.path.join(tmp, "corners.json")
+        with open(corner_file, "w", encoding="utf-8") as fh:
+            json.dump(spec, fh)
+        out = os.path.join(tmp, "full")
+        dllbench.build(os.path.join(SIM, "power"), out, DUT, 1e9, 0.02, 5.0, "/osdi", corners=corner_file)
+        self.assertEqual(dllbench.check(out), 0)
+        with self.assertRaises(gridspec.GridError):
+            dllbench.build(os.path.join(SIM, "power"), os.path.join(tmp, "reduced"), DUT, 1e9, 0.02, 5.0, "/osdi",
+                           corners=corner_file, reduced=True)
 
 
 class AbsentEdges(unittest.TestCase):

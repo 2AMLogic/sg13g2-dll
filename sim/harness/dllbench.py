@@ -368,13 +368,15 @@ def netlist_identities(files):
     return out
 
 
-def reduced_units(corner_path, axes, sections):
-    """`corners.units` of a reduced-set build: every corner of sim/corners.json
-    `reduced_set` crossed with the start states, each unit carrying the
-    passive model sections the DUT needs beside its MOS section (the units
-    form, because a start-state axis cannot cross `units` as supply rows)."""
+def reduced_units(reduced_corners, axes, sections):
+    """`corners.units` of a reduced-set build: every corner of the validated
+    reduced set (`gridspec.load_reduced_set(...)["units"]`, which build reads
+    once so the manifest's count and every request group share one grid)
+    crossed with the start states, each unit carrying the passive model
+    sections the DUT needs beside its MOS section (the units form, because a
+    start-state axis cannot cross `units` as supply rows)."""
     units = []
-    for corner in gridspec.load_reduced_set(corner_path)["units"]:
+    for corner in reduced_corners:
         for a in axes:
             units.append({
                 "process": gridspec.process_bundle(corner["process"], sections),
@@ -456,7 +458,11 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
         raise BenchError(f"{bench_dir}: unknown start states {unknown}")
     corner_set = gridspec.load_corners(corner_path)
     if reduced:
-        n_corners = len(gridspec.load_reduced_set(corner_path)["units"])
+        # Read once: the manifest's count and every request group below (row 8
+        # emits a second group for the late-clock start) come from this one
+        # validated list, so they cannot disagree (issue #499).
+        reduced_corners = gridspec.load_reduced_set(corner_path)["units"]
+        n_corners = len(reduced_corners)
     else:
         # load_corners has already refused supply axes of unequal length
         n_corners = (len(corner_set["process"]) * len(corner_set["temperature_c"])
@@ -536,7 +542,7 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
                     })
                 continue
             if reduced:
-                req = gridspec.build_request(base, {"units": reduced_units(corner_path, axes, sections)})
+                req = gridspec.build_request(base, {"units": reduced_units(reduced_corners, axes, sections)})
             else:
                 req = gridspec.build_request(base, corner_set, {a: [row[a] for row in axes] for a in AXES},
                                              sections=sections or None)
@@ -988,10 +994,25 @@ def process_sections(entry):
     """[(lib or None for models.lib, section)] a `corners.process` entry selects."""
     if isinstance(entry, str):
         return [(None, entry)]
+    sections = entry["sections"]
+    if not isinstance(sections, list):
+        raise TypeError("process sections must be an array")
     out = []
-    for sec in entry["sections"]:
+    for sec in sections:
         out.append((None, sec) if isinstance(sec, str) else (sec["lib"], sec["section"]))
     return out
+
+
+def process_section_problem(entry, extra):
+    """Check the named MOS section and the DUT's required model sections."""
+    name = entry.get("name") if isinstance(entry, dict) else entry
+    if isinstance(name, str) and name:
+        try:
+            if process_sections(entry) == [(None, name)] + extra:
+                return None
+        except (KeyError, TypeError):
+            pass
+    return f"process entry {name!r} does not select {name} plus the DUT's sections"
 
 
 def manifest_corners(manifest):
@@ -1042,9 +1063,8 @@ def check(out):
         if units != n_corners * len(req["states"]):
             problems.append(f"{req['tag']}: {units} units, expected {n_corners * len(req['states'])}")
         for p in processes:
-            name = p if isinstance(p, str) else p.get("name")
-            if process_sections(p) != [(None, name)] + extra:
-                problems.append(f"{req['tag']}: process entry {name!r} does not select {name} plus the DUT's sections")
+            if problem := process_section_problem(p, extra):
+                problems.append(f"{req['tag']}: {problem}")
         if not any("limits" in m for m in r["measurements"]):
             problems.append(f"{req['tag']}: no measurement carries a limit")
         if timeout_s is not None and (r["options"].get("timeout_s") != timeout_s or r.get("batch", {}).get("job_ceiling_check") != "split"):

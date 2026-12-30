@@ -25,6 +25,8 @@ import sys
 import tempfile
 import unittest
 
+from envelope_mutations import _both, _declare_n, _drop_first_id, _truncate
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(os.path.dirname(HERE))
 SUMMARIZE = os.path.join(SIM, "delay-sizing", "summarize.py")
@@ -76,13 +78,6 @@ def _shift_tap(env):
             m["value"] += 1e-12
 
 
-def _truncate(k):
-    """Keep the first `k` samples; the declared sample count stays at 32."""
-    def edit(env):
-        env["corners"] = env["corners"][:k]
-    return edit
-
-
 def _prepend_conflicting_duplicate(env):
     """A 33rd row repeating the first sample's ID with `dr3` 1 ps later."""
     dup = json.loads(json.dumps(env["corners"][0]))
@@ -92,10 +87,6 @@ def _prepend_conflicting_duplicate(env):
     env["corners"].insert(0, dup)
 
 
-def _drop_first_id(env):
-    del env["corners"][0]["corner_id"]
-
-
 def _duplicate_measurement(name, position, delta):
     def edit(env):
         measurements = env["corners"][-1]["measurements"]
@@ -103,19 +94,6 @@ def _duplicate_measurement(name, position, delta):
         duplicate = measurements[index].copy()
         duplicate["value"] += delta
         measurements.insert(index if position == "before" else index + 1, duplicate)
-    return edit
-
-
-def _declare_n(n):
-    def edit(env):
-        env["environment"]["monte_carlo"]["n"] = n
-    return edit
-
-
-def _both(*fns):
-    def edit(env):
-        for f in fns:
-            f(env)
     return edit
 
 
@@ -247,6 +225,44 @@ class DelaySizingMcControl(unittest.TestCase):
                 self.assertEqual(rc, 1)
                 self.assertEqual(_verdicts(record), dict(A=("True", "False"), B=("True", "True")))
                 self.assertEqual(_errors(record), ["a control repeat: missing/error"])
+
+    def test_control_notices_are_recorded_when_paired_inputs_are_unusable(self):
+        def warn(env):
+            env["corners"][0]["diagnostics"].append(
+                {"severity": "warning", "code": "nonconvergence", "message": "gmin stepping failed"}
+            )
+
+        cases = (
+            ("faulted candidate", {"a_mc_ss_1GHz": _to_error}, ("a control ", "a control repeat ")),
+            ("empty candidate", {"a_mc_ss_1GHz": _truncate(0)}, ("a control ", "a control repeat ")),
+            ("faulted control", {A_CTL: _to_error}, ("a control repeat ",)),
+        )
+        for case, edits, labels in cases:
+            with self.subTest(case=case):
+                rc, record = self._grade(**({A_CTL: warn, A_REP: warn} | edits))
+                self.assertEqual(rc, 1)
+                self.assertIn("## Simulator notices", record)
+                for label in labels:
+                    self.assertRegex(record, rf"(?m)^- {label}mos_ss[^\n]+gmin stepping failed")
+
+    def test_warning_diagnostics_are_notices_and_error_diagnostics_fail(self):
+        warn = {"severity": "warning", "code": "nonconvergence", "message": "Warning: Dynamic gmin stepping failed"}
+        err = {"severity": "error", "code": "model_load", "message": "model load failed"}
+        add_warn = lambda e: e["corners"][0]["diagnostics"].append(warn)
+        add_err = lambda e: e["corners"][0]["diagnostics"].append(err)
+        for tag in ("a_mc_ss_1GHz", A_CTL, A_REP):
+            with self.subTest(kind="warning", tag=tag):
+                rc, record = self._grade(**{tag: add_warn})
+                self.assertEqual(rc, 0)
+                self.assertEqual(_verdicts(record), PASS)
+                self.assertEqual(_errors(record), [])
+                self.assertIn("## Simulator notices", record)
+                self.assertIn("Warning: Dynamic gmin stepping failed", record)
+                self.assertEqual(record.split("## Run status")[1].strip(), "no errors")
+            with self.subTest(kind="error", tag=tag):
+                rc, record = self._grade(**{tag: add_err})
+                self.assertEqual(rc, 1)
+                self.assertTrue(any("model load failed" in line for line in _errors(record)), _errors(record))
 
 
 if __name__ == "__main__":

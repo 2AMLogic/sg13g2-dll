@@ -1,0 +1,1901 @@
+{
+  "schema_version": 4,
+  "netlist": {
+    "path": null,
+    "scope": "external"
+  },
+  "status": "pass",
+  "corner_count": 1,
+  "passed": 1,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {},
+    "by_severity": {},
+    "corners_with_diagnostics": 0
+  },
+  "metrics": {
+    "sim__corner__count": 1,
+    "sim__corner__passed_count": 1,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/home/ubuntu/.local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Fri Nov 13 23:19:32 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null,
+      "binary_kind": "launcher",
+      "launcher_target": "/home/ubuntu/.local/opt/ngspice-47p1/bin/ngspice",
+      "launcher_target_sha256": "e12148baf532d879d2e2053cecc5b498680bd4156a0dc3f69ce4f83e741e1314"
+    },
+    "ngspice_init": {
+      "source": "thread_pin",
+      "lines": [
+        "set num_threads=1"
+      ],
+      "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "7a97f638a1ba25680c47f2b340462027705f00b6099a3b6bfe903f22ed1d372d",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": null,
+        "scope": "external",
+        "sha256": "7a97f638a1ba25680c47f2b340462027705f00b6099a3b6bfe903f22ed1d372d"
+      }
+    ],
+    "threads_per_worker": 1,
+    "max_workers": 1,
+    "request_identity": "sha256:8cff63f9efa14527615a9796957f51d0481035d5eb65b10044f94951d0e6871d",
+    "netlist_identity": "sha256:9664c89352bee150a40e280cd8d914c075051fa745f64415b365e215d8e9c389",
+    "netlist_source": "schematic",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "corner_section_libs": [
+      {
+        "name": "cornerRES.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+      },
+      {
+        "name": "cornerCAP.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+      }
+    ],
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "flag",
+      "requested": "local"
+    },
+    "timeout_preflight_warning": "options.timeout_s (3000s) looks implausible for a tran analysis with ~4.23e+05 timepoints (1p step, 4.23001e-07 window) -- even 50 timepoints/s (a generous floor, not a real engine-rate estimate) would need 8.46e+03s per corner. This is only a coarse, advisory pre-grid heuristic -- it does not block the sweep, and a plausible-looking budget can still turn out to be too short in practice."
+  },
+  "coverage": {
+    "corners_simulated": 1,
+    "measurements_declared": 55,
+    "measurements_with_limits": 0,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_215_dump\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_215_vc\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_288_dump\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_288_vc\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_381_dump\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_381_vc\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_423_dump\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_423_vc\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_72_dump\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_72_vc\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_lower_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_lower_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_lower_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_observed_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_observed_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_observed_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_tracking_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_tracking_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_tracking_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_lower_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_lower_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_lower_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_observed_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_observed_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_observed_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_tracking_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_tracking_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_tracking_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_lower_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_lower_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_lower_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_observed_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_observed_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_observed_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_tracking_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_tracking_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_tracking_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_lower_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_lower_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_lower_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_observed_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_observed_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_observed_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_tracking_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_tracking_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_tracking_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_lower_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_lower_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_lower_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_observed_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_observed_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_observed_sum\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_tracking_n\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_tracking_p\"]/observation",
+      "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_tracking_sum\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_215_dump\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_215_vc\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_288_dump\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_288_vc\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_381_dump\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_381_vc\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_423_dump\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_423_vc\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_72_dump\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"avg_72_vc\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_lower_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_lower_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_lower_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_observed_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_observed_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_observed_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_tracking_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_tracking_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_215_tracking_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_lower_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_lower_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_lower_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_observed_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_observed_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_observed_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_tracking_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_tracking_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_288_tracking_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_lower_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_lower_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_lower_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_observed_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_observed_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_observed_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_tracking_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_tracking_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_381_tracking_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_lower_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_lower_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_lower_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_observed_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_observed_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_observed_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_tracking_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_tracking_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_423_tracking_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_lower_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_lower_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_lower_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_observed_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_observed_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_observed_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_tracking_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_tracking_p\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/1.080V/125C\",\"q_72_tracking_sum\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.16.dev562+g112e1aafc092",
+    "klt_git_commit": "112e1aafc09289fe52cac912198b8c917bb0d2de",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@112e1aafc09289fe52cac912198b8c917bb0d2de",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "search root: ~/share/pdk",
+      "version": "fetched:0.3.0",
+      "install": {
+        "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+        "version": "0.3.0",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T06:50:35Z"
+      },
+      "store_layout": "flat"
+    },
+    "deck": {
+      "name": "cornerMOSlv.lib",
+      "content_hash": "sha256:03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:7a97f638a1ba25680c47f2b340462027705f00b6099a3b6bfe903f22ed1d372d",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "avg_72_vc",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.535595,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.535595
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.535595
+      }
+    },
+    {
+      "name": "avg_72_dump",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.52486,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.52486
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.52486
+      }
+    },
+    {
+      "name": "q_72_observed_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.01825e-17,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.01825e-17
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.01825e-17
+      }
+    },
+    {
+      "name": "q_72_observed_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.61439e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.61439e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.61439e-15
+      }
+    },
+    {
+      "name": "q_72_observed_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.59679e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.59679e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.59679e-15
+      }
+    },
+    {
+      "name": "avg_215_vc",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.536115,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.536115
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.536115
+      }
+    },
+    {
+      "name": "avg_215_dump",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.525144,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.525144
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.525144
+      }
+    },
+    {
+      "name": "q_215_observed_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.55347e-16,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.55347e-16
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.55347e-16
+      }
+    },
+    {
+      "name": "q_215_observed_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.8676e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.8676e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.8676e-15
+      }
+    },
+    {
+      "name": "q_215_observed_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.58093e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.58093e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.58093e-15
+      }
+    },
+    {
+      "name": "avg_288_vc",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.935192,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.935192
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.935192
+      }
+    },
+    {
+      "name": "avg_288_dump",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.891698,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.891698
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.891698
+      }
+    },
+    {
+      "name": "q_288_observed_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -8.20353e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -8.20353e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -8.20353e-15
+      }
+    },
+    {
+      "name": "q_288_observed_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.30665e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.30665e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.30665e-15
+      }
+    },
+    {
+      "name": "q_288_observed_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.23293e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.23293e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.23293e-15
+      }
+    },
+    {
+      "name": "avg_381_vc",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.720646,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.720646
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.720646
+      }
+    },
+    {
+      "name": "avg_381_dump",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.697715,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.697715
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.697715
+      }
+    },
+    {
+      "name": "q_381_observed_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -2.05474e-18,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -2.05474e-18
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -2.05474e-18
+      }
+    },
+    {
+      "name": "q_381_observed_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.17344e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.17344e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.17344e-15
+      }
+    },
+    {
+      "name": "q_381_observed_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.1784e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.1784e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.1784e-15
+      }
+    },
+    {
+      "name": "avg_423_vc",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.704956,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.704956
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.704956
+      }
+    },
+    {
+      "name": "avg_423_dump",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.681328,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.681328
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 0.681328
+      }
+    },
+    {
+      "name": "q_423_observed_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 6.45548e-16,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 6.45548e-16
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 6.45548e-16
+      }
+    },
+    {
+      "name": "q_423_observed_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.85983e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.85983e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.85983e-15
+      }
+    },
+    {
+      "name": "q_423_observed_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.19281e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.19281e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.19281e-15
+      }
+    },
+    {
+      "name": "q_72_lower_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.94998e-16,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.94998e-16
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.94998e-16
+      }
+    },
+    {
+      "name": "q_72_lower_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 5.44098e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 5.44098e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 5.44098e-15
+      }
+    },
+    {
+      "name": "q_72_lower_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.9485e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.9485e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.9485e-15
+      }
+    },
+    {
+      "name": "q_215_lower_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.35221e-16,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.35221e-16
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.35221e-16
+      }
+    },
+    {
+      "name": "q_215_lower_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 5.71206e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 5.71206e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 5.71206e-15
+      }
+    },
+    {
+      "name": "q_215_lower_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.94453e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.94453e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.94453e-15
+      }
+    },
+    {
+      "name": "q_288_lower_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -1.844e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -1.844e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -1.844e-15
+      }
+    },
+    {
+      "name": "q_288_lower_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.03618e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.03618e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.03618e-15
+      }
+    },
+    {
+      "name": "q_288_lower_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.20104e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.20104e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.20104e-15
+      }
+    },
+    {
+      "name": "q_381_lower_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.26353e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.26353e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.26353e-15
+      }
+    },
+    {
+      "name": "q_381_lower_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 6.6121e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 6.6121e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 6.6121e-15
+      }
+    },
+    {
+      "name": "q_381_lower_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.35145e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.35145e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.35145e-15
+      }
+    },
+    {
+      "name": "q_423_lower_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.88485e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.88485e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 2.88485e-15
+      }
+    },
+    {
+      "name": "q_423_lower_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.33017e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.33017e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.33017e-15
+      }
+    },
+    {
+      "name": "q_423_lower_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.4262e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.4262e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.4262e-15
+      }
+    },
+    {
+      "name": "q_72_tracking_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.57233e-16,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.57233e-16
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.57233e-16
+      }
+    },
+    {
+      "name": "q_72_tracking_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.94242e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.94242e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.94242e-15
+      }
+    },
+    {
+      "name": "q_72_tracking_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.48548e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.48548e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.48548e-15
+      }
+    },
+    {
+      "name": "q_215_tracking_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.30974e-16,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.30974e-16
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.30974e-16
+      }
+    },
+    {
+      "name": "q_215_tracking_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 5.2104e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 5.2104e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 5.2104e-15
+      }
+    },
+    {
+      "name": "q_215_tracking_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.46621e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.46621e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.46621e-15
+      }
+    },
+    {
+      "name": "q_288_tracking_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 6.66155e-16,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 6.66155e-16
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 6.66155e-16
+      }
+    },
+    {
+      "name": "q_288_tracking_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.4577e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.4577e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 4.4577e-15
+      }
+    },
+    {
+      "name": "q_288_tracking_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.16779e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.16779e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.16779e-15
+      }
+    },
+    {
+      "name": "q_381_tracking_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 3.21053e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 3.21053e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 3.21053e-15
+      }
+    },
+    {
+      "name": "q_381_tracking_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.33522e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.33522e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.33522e-15
+      }
+    },
+    {
+      "name": "q_381_tracking_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.12715e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.12715e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.12715e-15
+      }
+    },
+    {
+      "name": "q_423_tracking_sum",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 3.78238e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 3.78238e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 3.78238e-15
+      }
+    },
+    {
+      "name": "q_423_tracking_p",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.9371e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.9371e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": 7.9371e-15
+      }
+    },
+    {
+      "name": "q_423_tracking_n",
+      "unit": "C",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.13413e-15,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.13413e-15
+      },
+      "max": {
+        "corner_id": "mos_ss/1.080V/125C",
+        "value": -4.13413e-15
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "mos_ss/1.080V/125C",
+      "process": "mos_ss",
+      "supply_v": {
+        "Vdd": 1.08
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 344.548,
+      "peak_rss_bytes": 1157988352,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "avg_72_vc",
+          "value": 0.535595,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "avg_72_dump",
+          "value": 0.52486,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_72_observed_sum",
+          "value": 2.01825e-17,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_72_observed_p",
+          "value": 4.61439e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_72_observed_n",
+          "value": -4.59679e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "avg_215_vc",
+          "value": 0.536115,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "avg_215_dump",
+          "value": 0.525144,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_215_observed_sum",
+          "value": 2.55347e-16,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_215_observed_p",
+          "value": 4.8676e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_215_observed_n",
+          "value": -4.58093e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "avg_288_vc",
+          "value": 0.935192,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "avg_288_dump",
+          "value": 0.891698,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_288_observed_sum",
+          "value": -8.20353e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_288_observed_p",
+          "value": -4.30665e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_288_observed_n",
+          "value": -4.23293e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "avg_381_vc",
+          "value": 0.720646,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "avg_381_dump",
+          "value": 0.697715,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_381_observed_sum",
+          "value": -2.05474e-18,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_381_observed_p",
+          "value": 4.17344e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_381_observed_n",
+          "value": -4.1784e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "avg_423_vc",
+          "value": 0.704956,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "avg_423_dump",
+          "value": 0.681328,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_423_observed_sum",
+          "value": 6.45548e-16,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_423_observed_p",
+          "value": 4.85983e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_423_observed_n",
+          "value": -4.19281e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_72_lower_sum",
+          "value": 4.94998e-16,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_72_lower_p",
+          "value": 5.44098e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_72_lower_n",
+          "value": -4.9485e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_215_lower_sum",
+          "value": 7.35221e-16,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_215_lower_p",
+          "value": 5.71206e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_215_lower_n",
+          "value": -4.94453e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_288_lower_sum",
+          "value": -1.844e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_288_lower_p",
+          "value": 2.03618e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_288_lower_n",
+          "value": -4.20104e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_381_lower_sum",
+          "value": 2.26353e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_381_lower_p",
+          "value": 6.6121e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_381_lower_n",
+          "value": -4.35145e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_423_lower_sum",
+          "value": 2.88485e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_423_lower_p",
+          "value": 7.33017e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_423_lower_n",
+          "value": -4.4262e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_72_tracking_sum",
+          "value": 4.57233e-16,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_72_tracking_p",
+          "value": 4.94242e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_72_tracking_n",
+          "value": -4.48548e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_215_tracking_sum",
+          "value": 7.30974e-16,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_215_tracking_p",
+          "value": 5.2104e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_215_tracking_n",
+          "value": -4.46621e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_288_tracking_sum",
+          "value": 6.66155e-16,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_288_tracking_p",
+          "value": 4.4577e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_288_tracking_n",
+          "value": -4.16779e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_381_tracking_sum",
+          "value": 3.21053e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_381_tracking_p",
+          "value": 7.33522e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_381_tracking_n",
+          "value": -4.12715e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_423_tracking_sum",
+          "value": 3.78238e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_423_tracking_p",
+          "value": 7.9371e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "q_423_tracking_n",
+          "value": -4.13413e-15,
+          "unit": "C",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [],
+      "fail_on_diagnostic": [],
+      "artifacts": {
+        "log": "/tmp/loom-st/41c0fe10f305f945/full/artifacts/mos_ss_1p080V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/tmp/loom-st/41c0fe10f305f945/full/artifacts/mos_ss_1p080V_125C/corner.cir",
+        "values": "/tmp/loom-st/41c0fe10f305f945/full/artifacts/mos_ss_1p080V_125C/values.json"
+      },
+      "log_sha256": "59c931788a66fd775fd9bbdfc10fb8a02a1523df077ddfc0db65a6c7c7ba047a",
+      "monte_carlo": null,
+      "process_sections": [
+        "mos_ss",
+        "res_typ",
+        "cap_typ"
+      ],
+      "process_section_lib_sha256": [
+        "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+        "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+        "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+      ]
+    }
+  ]
+}
