@@ -56,6 +56,18 @@ def measurements(**values):
     return [{"name": n, "value": v, "status": "pass"} for n, v in values.items()]
 
 
+# The deck's read-back of each start-state source.
+SEEN = {a: "ic_seen" if a == "vic" else f"{a}_seen" for a in rest_summary.dllbench.AXES}
+
+
+def axes(**over):
+    return {a: -1.0 for a in rest_summary.dllbench.AXES} | over
+
+
+def readback(ic):
+    return measurements(**{SEEN[a]: ic[a] for a in SEEN})
+
+
 class RestSummaryTests(unittest.TestCase):
     def setUp(self):
         stop = mock.patch.object(rest_summary, "STOP_NS", STOP_NS)
@@ -135,18 +147,19 @@ class RestSummaryTests(unittest.TestCase):
         (tmp / "tb.spice").write_bytes(DECK)
         write_waveform(tmp / "waveform.raw")
         (tmp / "requests").mkdir()
-        states = [{"name": n, "ic": {"vic": i}} for i, n in enumerate(("a", "b"))]
+        states = [{"name": n, "ic": axes(vic=i)} for i, n in enumerate(("a", "b"))]
         manifest = {
             "staged_dut_sha256": "aa",
             "tmax_s": STEP_S,
-            "requests": [{"tag": "f100", "states": states}],
+            "requests": [{"tag": "f100", "period_s": 1e-9, "states": states}],
         }
         (tmp / "manifest.json").write_text(json.dumps(manifest))
-        corner = {"temperature_c": 125, "supply_v": {"Vdd": 1.08, "vic": 0}}
-        staged = {"netlist": "../tb.spice", "measurements": [{"name": "perr"}]}
+        corner = {"temperature_c": 125, "supply_v": {"Vdd": 1.08, **axes(vic=0)}}
+        names = ["perr", *SEEN.values()]
+        staged = {"netlist": "../tb.spice", "measurements": [{"name": n} for n in names]}
         staged["corners"] = {"units": [
             {**corner, "process": {"name": "mos_ss"}},
-            {**corner, "process": {"name": "mos_ss"}, "supply_v": {"Vdd": 1.08, "vic": 1}},
+            {**corner, "process": {"name": "mos_ss"}, "supply_v": {"Vdd": 1.08, **axes(vic=1)}},
         ]}
         (tmp / "requests/f100.request.json").write_text(json.dumps(staged))
         unit = {
@@ -155,7 +168,7 @@ class RestSummaryTests(unittest.TestCase):
             "status": "fail",
             "corner_id": "c",
             "job_id": "j",
-            "measurements": [{"name": "perr", "value": 0.3, "status": "fail"}],
+            "measurements": [{"name": "perr", "value": 0.3, "status": "fail"}, *readback(axes(vic=0))],
             "artifacts": {"raw": str(tmp / "waveform.raw")},
         }
         job = {
@@ -195,7 +208,11 @@ class RestSummaryTests(unittest.TestCase):
                 tmp = Path(tmp)
                 good = self.stage(tmp)
                 other = json.loads(json.dumps(good))
-                other["corners"][0].update(change, status="pass")
+                for key, value in change.items():
+                    if key == "supply_v":
+                        value = other["corners"][0][key] | value
+                    other["corners"][0][key] = value
+                other["corners"][0]["status"] = "pass"
                 self.assertEqual(self.reduce(tmp, good, other)["a"]["status"], "fail", change)
 
     def test_worker_that_did_not_run_the_staged_dut_is_rejected(self):
@@ -249,9 +266,9 @@ class RestSummaryTests(unittest.TestCase):
                 good = self.stage(tmp)
                 # A complete waveform, but the run errored and measured nothing.
                 errored = copy.deepcopy(good)
-                errored["corners"][0].update(
-                    status="error", measurements=[{"name": "perr", "value": None}]
-                )
+                errored["corners"][0]["status"] = "error"
+                for measurement in errored["corners"][0]["measurements"]:
+                    measurement["value"] = None
                 entry = self.reduce(tmp, *([good, errored] if earlier else [errored]))["a"]
                 self.assertEqual(entry["graded"], earlier)
                 self.assertEqual(entry["status"], "fail" if earlier else "error")
@@ -294,12 +311,21 @@ class RestSummaryTests(unittest.TestCase):
                     good = self.stage(tmp)
                     path = tmp / "requests/f100.request.json"
                     staged = json.loads(path.read_text())
-                    staged["measurements"] = [{"name": "tclk_edge"}]
+                    staged["measurements"].append({"name": "tclk_edge"})
+                    for unit in staged["corners"]["units"]:
+                        unit["supply_v"]["vtclk"] = 5.0
                     path.write_text(json.dumps(staged))
-                    good["corners"][0]["measurements"] = measurements(tclk_edge=5.01e-9)
+                    manifest = json.loads((tmp / "manifest.json").read_text())
+                    for state in manifest["requests"][0]["states"]:
+                        state["ic"]["vtclk"] = 5.0
+                    (tmp / "manifest.json").write_text(json.dumps(manifest))
+                    unit = good["corners"][0]
+                    unit["supply_v"]["vtclk"] = 5.0
+                    start = measurements(perr=0.3) + readback(axes(vic=0, vtclk=5.0))
+                    unit["measurements"] = start + measurements(tclk_edge=5.01e-9)
                     write_waveform(tmp / "waveform.raw", clock_start=250)
                     retry = copy.deepcopy(good)
-                    retry["corners"][0]["measurements"] = measurements(tclk_edge=measured)
+                    retry["corners"][0]["measurements"] = start + measurements(tclk_edge=measured)
                     other = tmp / "early/waveform.raw"
                     other.parent.mkdir()
                     write_waveform(other)
@@ -310,6 +336,45 @@ class RestSummaryTests(unittest.TestCase):
                         self.assertAlmostEqual(entry["first_ref_ns"], 5.01)
                     else:
                         self.assertIn("disagrees with tclk_edge", entry["reduction_error"])
+                        self.assertFalse((tmp / "out/a.events.json").exists())
+
+    def test_retry_that_did_not_apply_the_staged_start_is_unusable(self):
+        # Each read-back in turn disagrees with the start, or is absent. The
+        # unit's metadata still names the staged corner.
+        cases = [(name, value) for name in SEEN.values() for value in (1.0, None)]
+        cases.append(("tclk_edge", 3e-9))
+        for name, value in cases:
+            for earlier in (True, False):
+                with (
+                    self.subTest(name=name, value=value, earlier=earlier),
+                    tempfile.TemporaryDirectory() as tmp,
+                ):
+                    tmp = Path(tmp)
+                    good = self.stage(tmp)
+                    path = tmp / "requests/f100.request.json"
+                    staged = json.loads(path.read_text())
+                    staged["measurements"].append({"name": "tclk_edge"})
+                    path.write_text(json.dumps(staged))
+                    # The capture agrees with tclk_edge in the 3 ns case.
+                    good["corners"][0]["measurements"] += measurements(tclk_edge=1e-11)
+                    retry = copy.deepcopy(good)
+                    for measurement in retry["corners"][0]["measurements"]:
+                        if measurement["name"] == name:
+                            measurement["value"] = value
+                    other = tmp / "retry/waveform.raw"
+                    other.parent.mkdir()
+                    write_waveform(other, clock_start=150 if name == "tclk_edge" else 0)
+                    retry["corners"][0]["artifacts"]["raw"] = str(other)
+                    entry = self.reduce(tmp, *([good, retry] if earlier else [retry]))["a"]
+                    self.assertEqual(entry["graded"], earlier)
+                    if earlier:
+                        self.assertAlmostEqual(entry["first_ref_ns"], 0.01)
+                    else:
+                        self.assertIn(
+                            "first input edge" if name == "tclk_edge" else name,
+                            entry["reduction_error"],
+                        )
+                        self.assertNotIn("row8", entry)
                         self.assertFalse((tmp / "out/a.events.json").exists())
 
     def test_undecodable_retry_report_is_named_and_skipped(self):
@@ -373,6 +438,7 @@ class RestSummaryTests(unittest.TestCase):
                 good = self.stage(tmp)
                 other = copy.deepcopy(good)
                 other["corners"][0]["supply_v"]["vic"] = 1
+                other["corners"][0]["measurements"][1]["value"] = 1
                 retry = copy.deepcopy(good)
                 path = tmp / "retry/waveform.raw"
                 path.parent.mkdir()
@@ -427,6 +493,7 @@ class RestSummaryTests(unittest.TestCase):
                 args = {}
                 for vic, name in enumerate(("a", "b")):
                     report["corners"][0]["supply_v"]["vic"] = vic
+                    report["corners"][0]["measurements"][1]["value"] = vic  # ic_seen
                     path = tmp / f"{name}.json"
                     path.write_text(json.dumps(report))
                     args[name] = [str(tmp), str(out), f"f100={path}"]
@@ -468,7 +535,7 @@ class RestSummaryTests(unittest.TestCase):
             tmp = Path(tmp)
             good = self.stage(tmp)
             other = copy.deepcopy(good)
-            other["corners"][0].update(supply_v={"Vdd": 1.08, "vic": 1}, measurements=[])
+            other["corners"][0].update(supply_v={"Vdd": 1.08, **axes(vic=1)}, measurements=[])
             out = tmp / "out"
             out.mkdir()
             with self.assertRaisesRegex(ValueError, "measurement set"):

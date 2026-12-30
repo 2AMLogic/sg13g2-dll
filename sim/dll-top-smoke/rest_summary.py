@@ -13,8 +13,9 @@ So neither another experiment nor the other variant can stand in.
 A tag may be repeated (a retry). A unit applies to a start only if its
 process, temperature and whole supply map equal the unit in
 STAGED_DIR/requests/TAG.request.json. The latest report whose waveform reduces
-wins. A usable attempt completed (status ``pass`` or ``fail``, not ``error``)
-and its waveform covers startup through 2 µs at the staged maximum time step,
+wins. A usable attempt completed (status ``pass`` or ``fail``, not ``error``),
+read back the start it was staged with (``dllbench.axis_problems``: every
+start-state source, and the first input edge when measured), and its waveform covers startup through 2 µs at the staged maximum time step,
 with the detector signal if the staged request saves it. If the staged request
 measures ``tclk_edge``, the waveform's first REF rise must agree with the value
 the unit reports. An errored, missing, unreadable, incomplete or disagreeing
@@ -216,7 +217,7 @@ def staged_experiment(staged, manifest, tag):
     }
 
 
-def attempt(path, report, unit, request, staged_sha256, max_step_s):
+def attempt(path, report, unit, request, start, staged_sha256, max_step_s):
     """Return the summary entry and any traces for this attempt at one start."""
     entry = {"graded": False, "status": unit["status"]}
     try:
@@ -230,6 +231,9 @@ def attempt(path, report, unit, request, staged_sha256, max_step_s):
         expected = sorted(m["name"] for m in request["measurements"])
         if sorted(m["name"] for m in unit.get("measurements", [])) != expected:
             raise ValueError(f"{path}: {unit['corner_id']} lacks the staged measurement set")
+        problems = dllbench.axis_problems(str(path), {"corners": [unit]}, start)
+        if problems:
+            return {**entry, "reduction_error": "; ".join(problems)}, None
         entry.update(corner_id=unit["corner_id"], runtime_s=unit.get("runtime_s"))
         data = raw.read_bytes()
     except OSError as error:
@@ -288,13 +292,21 @@ def select_units(manifest, experiments, envelopes, reports):
         ]
         for state in request["states"]:
             corner = staged_corner(staged_request, state["ic"])
+            # A retry may rerun one start, so it answers for that start alone.
+            start = {"period_s": request["period_s"], "states": [state]}
             chosen = None
             # Latest first; keep the latest unit unless an earlier one is usable.
             for path, unit in reversed(units):
                 if corner_of(unit.get("process"), unit) != corner:
                     continue
                 tried = attempt(
-                    path, reports[path], unit, staged_request, staged_sha256, manifest["tmax_s"]
+                    path,
+                    reports[path],
+                    unit,
+                    staged_request,
+                    start,
+                    staged_sha256,
+                    manifest["tmax_s"],
                 )
                 if tried[1] is not None:
                     chosen = tried
