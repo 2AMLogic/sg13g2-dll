@@ -29,13 +29,13 @@ OPEN-LOOP #357 CHECKS: PASS
 
 ## Decision 0004 slow endpoint (public T8, REF rise, edge 3)
 
-The slow endpoint requires more than 1.25 ns with VCTRL at least 100 mV from each rail. The bracket lists adjacent sampled biases without and with a third T8 rise, in that order.
+The slow endpoint requires more than 1.25 ns with VCTRL at least 100 mV from each rail. The bracket lists adjacent sampled biases without and with a third T8 rise, in that order. UNRESOLVED: no sample exceeds 1.25 ns, but the bias window inside that bracket was not sampled, so the endpoint is neither met nor shown to be missed.
 
-| corner | longest in-margin (ns) | at VCTRL (V) | lower VCTRL bracket (V) | > 1.25 ns on sampled grid |
+| corner | longest in-margin (ns) | at VCTRL (V) | lower VCTRL bracket (V) | > 1.25 ns in margin |
 |---|---:|---:|---:|---|
-| mos_ss | 1.2443 | 0.550 | 0.500 → 0.550 | FAIL |
-| mos_tt | 1.0031 | 0.550 | 0.500 → 0.550 | FAIL |
-| mos_ff | 1.1240 | 0.500 | 0.450 → 0.500 | FAIL |
+| mos_ss | 1.2443 | 0.550 | 0.500 → 0.550 | UNRESOLVED |
+| mos_tt | 1.0031 | 0.550 | 0.500 → 0.550 | UNRESOLVED |
+| mos_ff | 1.1240 | 0.500 | 0.450 → 0.500 | UNRESOLVED |
 
 ## PFD branch `t8_pfd` timed against input REF
 

@@ -46,8 +46,16 @@ class OneStageReport(unittest.TestCase):
         self.assertEqual(result["slowest_in_margin"], 1.25e-9)
         self.assertEqual(result["slowest_mv"], 500)
         self.assertEqual(result["lower_edge_bracket"], (450, 500))
+        self.assertEqual(result["slow_verdict"], "UNRESOLVED")  # 451-499 mV never sampled
         points[500] = point(1.2501e-9)
         self.assertTrue(grade(points, 1200)["slow_ok"])
+        self.assertEqual(grade(points, 1200)["slow_verdict"], "pass")
+
+    def test_slow_endpoint_fails_only_without_an_unsampled_pulse_loss_window(self):
+        resolved = {499: point(None), 500: point(1.2e-9), 1200: point(0.8e-9)}
+        self.assertEqual(grade(resolved, 1200)["slow_verdict"], "FAIL")
+        reaches_margin = {100: point(1.2e-9), 1100: point(0.8e-9)}
+        self.assertEqual(grade(reaches_margin, 1200)["slow_verdict"], "FAIL")
 
     def test_no_in_margin_rise_gives_no_slow_endpoint_or_bracket(self):
         points = {500: point(None), 1200: point(0.8e-9)}

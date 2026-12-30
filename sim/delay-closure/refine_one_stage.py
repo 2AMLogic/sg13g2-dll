@@ -34,14 +34,16 @@ def unit_key(process, unit):
     return process, unit["temperature_c"], supply
 
 
-def checked_report(out, envelope, request):
-    """(request, report), once the report names the staged deck and holds exactly the requested units.
+def checked_report(out, envelope, request, deck="open.spice"):
+    """(request, report), once both name the stage's candidate `deck` and the report holds exactly the requested units.
 
     A returned unit may still carry absent measurements; that is for the caller to read.
     """
     req = json.loads((out / f"{request}.request.json").read_text())
     report = json.loads((out / f"{envelope}.envelope.json").read_text())
-    digest = hashlib.sha256((out / req["netlist"]).read_bytes()).hexdigest()
+    if req["netlist"] != deck:
+        raise ValueError(f"{request}.request.json names {req['netlist']}, not the candidate deck {deck}")
+    digest = hashlib.sha256((out / deck).read_bytes()).hexdigest()
     if report.get("environment", {}).get("netlist_sha256") != digest:
         raise ValueError(f"{envelope} report does not identify this candidate deck")
     asked = Counter(unit_key(u["process"]["name"], u) for u in req["corners"]["units"])
@@ -102,6 +104,12 @@ def refine(out):
     with (out / "fine.request.json").open("x") as stream:
         json.dump(req, stream, indent=2)
         stream.write("\n")
+
+
+def missing_units(req, units):
+    """How many of `units` the request does not ask for."""
+    asked = Counter(unit_key(u["process"]["name"], u) for u in req["corners"]["units"])
+    return sum((Counter(unit_key(u["process"]["name"], u) for u in units) - asked).values())
 
 
 def verify_units(coarse, reports):

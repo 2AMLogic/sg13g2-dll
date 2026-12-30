@@ -42,6 +42,15 @@ def write_run(out, name, deck_name, corners, units=None):
 CORNERS = ("mos_ss", "mos_tt", "mos_ff")
 
 
+def fine_stage(out):
+    """Corners answering every unit refine() asks for, leaving the 1 ns bracket open."""
+    refine(out)
+    units = json.loads((out / "fine.request.json").read_text())["corners"]["units"]
+    (out / "fine.request.json").unlink()
+    return [corner(u["process"]["name"], u["supply_v"]["Vc"], 1.05 if u["supply_v"]["Vc"] < 0.525 else 0.95)
+            for u in units]
+
+
 def run_cli(script, out):
     path = Path(__file__).resolve().parents[2] / "delay-closure" / script
     subprocess.run([sys.executable, "-I", str(path), str(out)], check=True, capture_output=True, text=True)
@@ -82,7 +91,7 @@ class OneStageRefinement(unittest.TestCase):
                 refine(out)
 
     def test_grader_rejects_an_incomplete_grid_and_keeps_absent_measurements(self):
-        corners = [corner("mos_ss", 0.5, None), corner("mos_ss", 0.55, 1.0)]
+        corners = [corner("mos_ss", 0.5, None), corner("mos_ss", 0.55, 1.2)]
         units = [unit("mos_ss", 0.5), unit("mos_ss", 0.55)]
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
@@ -96,13 +105,13 @@ class OneStageRefinement(unittest.TestCase):
 
     def test_report_waits_for_a_requested_or_needed_refinement(self):
         coarse = [corner(c, v, ns) for c in CORNERS for v, ns in ((0.5, 1.1), (0.55, 0.9))]
-        fine = [corner(c, 0.525, 1.05) for c in CORNERS]
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             write_run(out, "open", "open", coarse)
             (out / "record.md").write_text("saved\n")
             with self.assertRaisesRegex(ValueError, "fine stage pending"):
                 main(out)  # never requested, but the coarse grid has a bracket
+            fine = fine_stage(out)
             write_run(out, "fine", "open", fine)
             with self.assertRaisesRegex(ValueError, "verify stage pending"):
                 main(out)  # no sample within 2 % of 1 ns
@@ -113,6 +122,33 @@ class OneStageRefinement(unittest.TestCase):
                     main(out)
                 write_run(out, "fine", "open", fine)
             self.assertEqual((out / "record.md").read_text(), "saved\n")
+
+    def test_grader_rejects_a_returned_stage_that_omits_needed_units(self):
+        coarse = [corner(c, v, ns) for c in CORNERS for v, ns in ((0.5, 1.1), (0.55, 0.9))]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            write_run(out, "open", "open", coarse)
+            (out / "record.md").write_text("saved\n")
+            fine = fine_stage(out)
+            write_run(out, "fine", "open", fine[:-1])
+            with self.assertRaisesRegex(ValueError, "fine stage incomplete"):
+                main(out)
+            write_run(out, "fine", "open", fine)
+            write_run(out, "verify", "open", fine)  # a copy of fine, not the 1 mV points
+            with self.assertRaisesRegex(ValueError, "verify stage incomplete"):
+                main(out)
+            self.assertEqual((out / "record.md").read_text(), "saved\n")
+
+    def test_grader_rejects_a_self_consistent_stage_for_another_deck(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            write_run(out, "open", "open", [corner("mos_ss", 0.55, 1.2)])
+            write_run(out, "dll", "production", [corner("mos_ss", 0.55, 1.2)])
+            (out / "dll.request.json").rename(out / "smoke.request.json")
+            (out / "smoke.spice").write_bytes(b"* candidate\n")
+            with self.assertRaisesRegex(ValueError, "not the candidate deck smoke.spice"):
+                main(out)
+            self.assertFalse((out / "record.md").exists())
 
     def test_report_records_a_missed_crossing_that_needs_no_refinement(self):
         corners = [corner(c, v, None, t4=0.3) for c in CORNERS for v in (0.5, 0.55, 1.2)]

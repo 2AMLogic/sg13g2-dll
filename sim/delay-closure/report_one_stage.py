@@ -11,7 +11,8 @@ Each envelope must name its staged deck and hold exactly its request's units.
 For issue #357, check for REF-to-T8 delay below 0.833 ns and, at each corner,
 an in-margin sample within 2 % of 1 ns plus samples on both sides of 1 ns at
 adjacent sampled biases (or one exactly at 1 ns). Grade decision 0004's slow endpoint
-separately using the longest sampled delay at least 100 mV from each rail.
+separately using the longest sampled delay at least 100 mV from each rail: a
+shortfall next to an unsampled window where T8 pulses are lost is UNRESOLVED.
 Simulated, never measured.
 """
 import hashlib
@@ -22,7 +23,7 @@ from pathlib import Path
 SIM = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(SIM / "harness"), str(SIM / "dll-top-smoke"), str(SIM / "delay-closure")]
 import evidence  # noqa: E402
-from refine_one_stage import checked_report, fine_units, verify_units  # noqa: E402
+from refine_one_stage import checked_report, fine_units, missing_units, verify_units  # noqa: E402
 from summarize import grade as grade_smoke  # noqa: E402
 
 T = 1e-9
@@ -39,20 +40,25 @@ CORNERS = ("mos_ss", "mos_tt", "mos_ff")
 def load(out):
     """{process: {VCTRL mV: measurements}}, {process: VDD mV}.
 
-    A refinement stage is read when it was requested. An unrequested one is
-    accepted only if the earlier samples leave nothing for it to submit.
+    The earlier samples fix the units each refinement stage must cover; a stage
+    that was not requested, has not returned or covers less is rejected.
     """
     coarse, open_report = checked_report(out, "open", "open")
     reports = [open_report]
     for name, needed in (("fine", fine_units), ("verify", verify_units)):
+        units = needed(coarse, reports)
         requested = (out / f"{name}.request.json").exists()
         returned = (out / f"{name}.envelope.json").exists()
         if requested and not returned:
             raise ValueError(f"{name} stage pending: {name}.request.json has no {name}.envelope.json")
-        if requested or returned:
-            reports.append(checked_report(out, name, name)[1])
-        elif units := needed(coarse, reports):
-            raise ValueError(f"{name} stage pending: {len(units)} units needed and no {name}.request.json")
+        if not requested and not returned:
+            if units:
+                raise ValueError(f"{name} stage pending: {len(units)} units needed and no {name}.request.json")
+            continue
+        req, report = checked_report(out, name, name)
+        if missing := missing_units(req, units):
+            raise ValueError(f"{name} stage incomplete: {missing} of {len(units)} needed units not requested")
+        reports.append(report)
     data, rail = {}, {}
     for report in reports:
         for c in report["corners"]:
@@ -133,6 +139,11 @@ def grade(points, rail):
         if first > 0:
             lower_edge_bracket = (inside[first - 1], inside[first])
 
+    slow_ok = slowest is not None and measured[slowest] > SLOW
+    # Delay grows as VCTRL falls, so a longer delay can hide between the last
+    # sample with a T8 rise and the next lower one without.
+    unsampled = lower_edge_bracket is not None and lower_edge_bracket[1] - lower_edge_bracket[0] > 1
+
     cross = crossing(points, rail, "rise_t8")
     bracket = one_ns_bracket(points, rail, "rise_t8")
     fast_ok = fastest is not None and measured[fastest] < FAST
@@ -145,7 +156,8 @@ def grade(points, rail):
         "issue_357_ok": fast_ok and cross is not None and bracket is not None,
         "slowest_in_margin": measured.get(slowest),
         "slowest_mv": slowest,
-        "slow_ok": slowest is not None and measured[slowest] > SLOW,
+        "slow_ok": slow_ok,
+        "slow_verdict": "pass" if slow_ok else "UNRESOLVED" if unsampled else "FAIL",
         "lower_edge_bracket": lower_edge_bracket,
         "pfd": crossing(points, rail, "rise_t8_pfd"),
     }
@@ -203,8 +215,10 @@ def lines(data, rail):
     out += ["", f"OPEN-LOOP #357 CHECKS: {verdict}", "",
             "## Decision 0004 slow endpoint (public T8, REF rise, edge 3)", "",
             "The slow endpoint requires more than 1.25 ns with VCTRL at least 100 mV from each rail. "
-            "The bracket lists adjacent sampled biases without and with a third T8 rise, in that order.", "",
-            "| corner | longest in-margin (ns) | at VCTRL (V) | lower VCTRL bracket (V) | > 1.25 ns on sampled grid |",
+            "The bracket lists adjacent sampled biases without and with a third T8 rise, in that order. "
+            "UNRESOLVED: no sample exceeds 1.25 ns, but the bias window inside that bracket was not sampled, "
+            "so the endpoint is neither met nor shown to be missed.", "",
+            "| corner | longest in-margin (ns) | at VCTRL (V) | lower VCTRL bracket (V) | > 1.25 ns in margin |",
             "|---|---:|---:|---:|---|"]
     for c in CORNERS:
         r = g[c]
@@ -214,7 +228,7 @@ def lines(data, rail):
         if r["lower_edge_bracket"] is not None:
             lo, hi = r["lower_edge_bracket"]
             bracket = f"{lo / 1000:.3f} → {hi / 1000:.3f}"
-        out.append(f"| {c} | {longest} | {bracket} | {'pass' if r['slow_ok'] else 'FAIL'} |")
+        out.append(f"| {c} | {longest} | {bracket} | {r['slow_verdict']} |")
 
     out += ["", "## PFD branch `t8_pfd` timed against input REF", "",
             "This is not the loop's lock point. The PFD compares `t8_pfd` with `refm` (REF through "
@@ -311,7 +325,7 @@ def closed_loop(out, env):
 def main(out):
     data, rail = load(out)
     if (out / "dll.envelope.json").exists():
-        checked_report(out, "dll", "smoke")
+        checked_report(out, "dll", "smoke", "smoke.spice")
     envs = [(str(p), json.loads(p.read_text())) for p in sorted(out.glob("*.envelope.json"))]
     jobs = [f"- {Path(p).name}: batch job `{e['environment']['remote']['job_id']}`" for p, e in envs]
     head = ["# Option d, one-stage candidate record", "",

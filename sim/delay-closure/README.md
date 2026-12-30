@@ -65,11 +65,12 @@ divide by 1 pF, then compare with 0.1. [K4 method](../cp-currents/summarize.py)
 If no fine sample is within 2 % of 1 ns at some corner, add 1 mV points
 across its bracket. Then grade; this also writes `record.md`, and appends the
 closed-loop gates once `dll.envelope.json` exists (run it again after the smoke).
-Both the grader and the refiner stop if an envelope does not name its staged
-deck or does not hold exactly the units its request asked for. The grader
-also stops, leaving `record.md` alone, while a fine or verify stage is
-pending: its request has no envelope, or the samples so far still call for
-one. If the coarse grid holds nothing to refine, the refiner says so and
+Both the grader and the refiner stop if a stage's request or envelope does not
+name the candidate deck (`open.spice`, or `smoke.spice` for the closed loop),
+or the envelope does not hold exactly the units its request asked for. The
+grader also stops, leaving `record.md` alone, while a fine or verify stage is
+pending or incomplete: the earlier samples call for units that its request
+does not cover, or its request has no envelope. If the coarse grid holds nothing to refine, the refiner says so and
 writes no `fine.request.json`; skip the fine run and grade.
 
 ```bash
@@ -84,7 +85,9 @@ for a minimum below 0.833 ns and an in-margin sample within 2 % of 1 ns. The
 1 ns crossing also needs adjacent sampled biases with delays on both sides of
 1 ns, or a sample exactly at 1 ns. The
 grader also reports whether any in-margin sample at each corner exceeds
-the 1.25 ns slow endpoint from decision 0004. Read `lock_max_all` for a
+the 1.25 ns slow endpoint from decision 0004. A shortfall beside an unsampled
+window where T8 pulses are lost is graded UNRESOLVED, not FAIL; neither
+refinement stage searches that window for the slow endpoint. Read `lock_max_all` for a
 LOCK rise at any time and `lock_min_late` for sustained LOCK in the final
 64 cycles. Both are normalized to VDD. The S1–S9 gates in
 `sim/dll-top-smoke/summarize.py` apply to the unchanged measurement set.
@@ -98,6 +101,6 @@ The initial baseline and single-point wiring check are in the
 [option-d record](results/20261211T002800Z/record.md). The fleet results are in
 [the candidate record](results/20261229T074744Z/record.md), read by
 [decision 0028](../../spec/decisions/0028-one-stage-candidate-not-selected.md):
-the candidate passes the two #357 open-loop checks and falls short of
-0004's slow endpoint on the sampled grid. LOCK stays low at tt and ff,
+the candidate passes the two #357 open-loop checks. No sample exceeds 0004's
+slow endpoint, but the grid leaves it unresolved. LOCK stays low at tt and ff,
 and the 300 ns run is inconclusive at ss.
