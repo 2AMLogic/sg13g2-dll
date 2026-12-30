@@ -3,8 +3,10 @@
 
     report_one_stage.py OUT
 
-Writes OUT/record.md from the open, fine and optional verify envelopes, and
-appends the closed-loop S1-S9 gates when OUT/dll.envelope.json exists.
+Writes OUT/record.md from the open envelope and the fine and verify envelopes
+where those stages were needed, and appends the closed-loop S1-S9 gates when
+OUT/dll.envelope.json exists. Stops without writing while a requested or still
+needed refinement stage has not returned.
 Each envelope must name its staged deck and hold exactly its request's units.
 For issue #357, check for REF-to-T8 delay below 0.833 ns and, at each corner,
 an in-margin sample within 2 % of 1 ns plus samples on both sides of 1 ns at
@@ -20,7 +22,7 @@ from pathlib import Path
 SIM = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(SIM / "harness"), str(SIM / "dll-top-smoke"), str(SIM / "delay-closure")]
 import evidence  # noqa: E402
-from refine_one_stage import checked_report  # noqa: E402
+from refine_one_stage import checked_report, fine_units, verify_units  # noqa: E402
 from summarize import grade as grade_smoke  # noqa: E402
 
 T = 1e-9
@@ -35,12 +37,24 @@ CORNERS = ("mos_ss", "mos_tt", "mos_ff")
 
 
 def load(out):
-    """{process: {VCTRL mV: measurements}}, {process: VDD mV}."""
+    """{process: {VCTRL mV: measurements}}, {process: VDD mV}.
+
+    A refinement stage is read when it was requested. An unrequested one is
+    accepted only if the earlier samples leave nothing for it to submit.
+    """
+    coarse, open_report = checked_report(out, "open", "open")
+    reports = [open_report]
+    for name, needed in (("fine", fine_units), ("verify", verify_units)):
+        requested = (out / f"{name}.request.json").exists()
+        returned = (out / f"{name}.envelope.json").exists()
+        if requested and not returned:
+            raise ValueError(f"{name} stage pending: {name}.request.json has no {name}.envelope.json")
+        if requested or returned:
+            reports.append(checked_report(out, name, name)[1])
+        elif units := needed(coarse, reports):
+            raise ValueError(f"{name} stage pending: {len(units)} units needed and no {name}.request.json")
     data, rail = {}, {}
-    for name in ("open", "fine", "verify"):
-        if name == "verify" and not (out / "verify.envelope.json").exists():
-            continue
-        _, report = checked_report(out, name, name)
+    for report in reports:
         for c in report["corners"]:
             if c["status"] != "pass":
                 raise ValueError(f"unusable simulation: {c['corner_id']} ({c['status']})")
@@ -141,6 +155,15 @@ def ps(x):
     return "none" if x is None else f"{x * 1e12:.1f}"
 
 
+def scaled(x, factor=1e9, digits=3):
+    return "none" if x is None else f"{x * factor:.{digits}f}"
+
+
+def t4_lead(fall):
+    """Lead of a T4 fall over the next REF rise; None if the node has no measured fall."""
+    return None if fall is None else HALF - fall
+
+
 def no_crossing_text(points, rail, signal):
     """Describe the sampled delays when `crossing` finds no qualifying point."""
     have = [points[v][signal] for v in in_margin(points, rail) if points[v][signal] is not None]
@@ -213,7 +236,7 @@ def lines(data, rail):
             "| corner | public T4 lead (ps) | `t4_sup` lead (ps) |", "|---|---:|---:|"]
     for c in CORNERS:
         m = data[c][rail[c]]
-        out.append(f"| {c} | {ps(HALF - m['fall_t4'])} | {ps(HALF - m['fall_t4_sup'])} |")
+        out.append(f"| {c} | {ps(t4_lead(m['fall_t4']))} | {ps(t4_lead(m['fall_t4_sup']))} |")
 
     out += ["", "## Tap steps at the public 1 ns bias (ps)", "",
             "Odd taps invert, so each step pairs a launch with the opposite edge there.", "",
@@ -272,9 +295,9 @@ def closed_loop(out, env):
         r = grade_smoke(m)
         failed = ", ".join(x["id"] for x in r["gates"] if not x["passed"]) or "none"
         verdict = closed_verdict(r)
-        text.append(f"| {c['process']} | {verdict} | {failed} | {m['lock_max_all']:.3f} | "
-                    f"{m['d8_c5'] * 1e9:.3f} / {m['d8_c297'] * 1e9:.3f} | "
-                    f"{m['vc_min_late']:.3f}-{m['vc_max_late']:.3f} |")
+        text.append(f"| {c['process']} | {verdict} | {failed} | {scaled(m.get('lock_max_all'), 1)} | "
+                    f"{scaled(m.get('d8_c5'))} / {scaled(m.get('d8_c297'))} | "
+                    f"{scaled(m.get('vc_min_late'), 1)}-{scaled(m.get('vc_max_late'), 1)} |")
         if verdict == "INCONCLUSIVE":
             details.append(f"- {c['process']}: RST stays low and VCTRL is still moving when the run ends "
                            f"({m['vc_min_late']:.3f} to {m['vc_max_late']:.3f} V in the last 64 cycles, REF to "

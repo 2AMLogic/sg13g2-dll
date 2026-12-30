@@ -52,8 +52,12 @@ def checked_report(out, envelope, request):
     return req, report
 
 
-def refine(out):
-    req, report = checked_report(out, "open", "open")
+def fine_units(req, reports):
+    """The units the fine request must ask for, given the coarse request and [coarse report].
+
+    Empty when no corner has an in-margin bracket or pulse-loss boundary.
+    """
+    report, = reports
     groups = {}
     for c in report["corners"]:
         if c["status"] != "pass":
@@ -84,21 +88,26 @@ def refine(out):
         template = units[in_margin[0]]
         for v in sorted(biases):
             fine.append({**template, "supply_v": {**template["supply_v"], "Vc": v / 1000}})
+    return fine
+
+
+def refine(out):
+    req, report = checked_report(out, "open", "open")
+    fine = fine_units(req, [report])
     if not fine:
-        raise ValueError("no in-margin bracket or adjacent pulse-loss boundary to refine")
+        print("no in-margin bracket or adjacent pulse-loss boundary to refine: "
+              "no fine.request.json written; grade the coarse grid")
+        return
     req["corners"]["units"] = fine
     with (out / "fine.request.json").open("x") as stream:
         json.dump(req, stream, indent=2)
         stream.write("\n")
 
 
-
-def verify(out):
-    """1 mV points across any public-T8 1 ns bracket that no fine sample resolved."""
-    coarse, open_report = checked_report(out, "open", "open")
-    req, fine_report = checked_report(out, "fine", "fine")
+def verify_units(coarse, reports):
+    """1 mV units across any public-T8 1 ns bracket that no sample in `reports` resolved."""
     groups = {}
-    for report in (open_report, fine_report):
+    for report in reports:
         for c in report["corners"]:
             m = {item["name"]: item["value"] for item in c["measurements"]}
             groups.setdefault(c["process"], {})[round(1000 * c["supply_v"]["Vc"])] = m["rise_t8"]
@@ -114,12 +123,21 @@ def verify(out):
             if min(a, b) < T < max(a, b):
                 units += [{**template, "supply_v": {**template["supply_v"], "Vc": v / 1000}}
                           for v in range(lo + 1, hi)]
+    return units
+
+
+def verify(out):
+    """Write verify.request.json for the brackets the coarse and fine runs left unresolved."""
+    coarse, open_report = checked_report(out, "open", "open")
+    req, fine_report = checked_report(out, "fine", "fine")
+    units = verify_units(coarse, [open_report, fine_report])
     if not units:
         raise ValueError("no unresolved bracket to verify")
     req["corners"]["units"] = units
     with (out / "verify.request.json").open("x") as stream:
         json.dump(req, stream, indent=2)
         stream.write("\n")
+
 
 if __name__ == "__main__":
     (verify if sys.argv[2:] == ["--verify"] else refine)(Path(sys.argv[1]))

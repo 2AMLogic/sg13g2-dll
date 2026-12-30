@@ -66,7 +66,11 @@ If no fine sample is within 2 % of 1 ns at some corner, add 1 mV points
 across its bracket. Then grade; this also writes `record.md`, and appends the
 closed-loop gates once `dll.envelope.json` exists (run it again after the smoke).
 Both the grader and the refiner stop if an envelope does not name its staged
-deck or does not hold exactly the units its request asked for.
+deck or does not hold exactly the units its request asked for. The grader
+also stops, leaving `record.md` alone, while a fine or verify stage is
+pending: its request has no envelope, or the samples so far still call for
+one. If the coarse grid holds nothing to refine, the refiner says so and
+writes no `fine.request.json`; skip the fine run and grade.
 
 ```bash
 python3 -I sim/delay-closure/refine_one_stage.py "$out" --verify

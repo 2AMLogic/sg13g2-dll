@@ -1,6 +1,7 @@
 """Regression for absent pulse edges and the distinct FF K4 timing reference."""
 import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -15,11 +16,15 @@ def unit(process, vc):
     return {"process": {"name": process}, "temperature_c": 27, "supply_v": {"Vdd": 1.2, "Vc": vc}}
 
 
-def corner(process, vc, ns):
+def corner(process, vc, ns, t4=None):
     delay = None if ns is None else ns * 1e-9
+    values = {"rise_t8": delay, "rise_t0": 0.2e-9, "rise_t8_pfd": delay}
+    if t4 is not None:  # the full measurement set, so the report CLI can render every section
+        fall = t4 * 1e-9
+        values.update({f"{edge}_t{k}": (0.2 + 0.1 * k) * 1e-9 for edge in ("rise", "fall") for k in range(9)})
+        values.update({"rise_t0": 0.2e-9, "rise_t8": delay, "fall_t4": fall, "fall_t4_sup": fall})
     return {"process": process, "temperature_c": 27, "supply_v": {"Vdd": 1.2, "Vc": vc}, "status": "pass",
-            "measurements": [{"name": "rise_t8", "value": delay}, {"name": "rise_t0", "value": 0.2e-9},
-                             {"name": "rise_t8_pfd", "value": delay}]}
+            "measurements": [{"name": k, "value": v} for k, v in values.items()]}
 
 
 def write_run(out, name, deck_name, corners, units=None):
@@ -30,7 +35,16 @@ def write_run(out, name, deck_name, corners, units=None):
     (out / f"{name}.request.json").write_text(json.dumps(
         {"netlist": f"{deck_name}.spice", "corners": {"units": units}}))
     (out / f"{name}.envelope.json").write_text(json.dumps(
-        {"environment": {"netlist_sha256": hashlib.sha256(deck).hexdigest()}, "corners": corners}))
+        {"environment": {"netlist_sha256": hashlib.sha256(deck).hexdigest(), "remote": {"job_id": f"test-{name}"}},
+         "corners": corners}))
+
+
+CORNERS = ("mos_ss", "mos_tt", "mos_ff")
+
+
+def run_cli(script, out):
+    path = Path(__file__).resolve().parents[2] / "delay-closure" / script
+    subprocess.run([sys.executable, "-I", str(path), str(out)], check=True, capture_output=True, text=True)
 
 
 class OneStageRefinement(unittest.TestCase):
@@ -79,6 +93,50 @@ class OneStageRefinement(unittest.TestCase):
                 write_run(out, "fine", "open", returned, units)
                 with self.assertRaisesRegex(ValueError, "requested units"):
                     load(out)
+
+    def test_report_waits_for_a_requested_or_needed_refinement(self):
+        coarse = [corner(c, v, ns) for c in CORNERS for v, ns in ((0.5, 1.1), (0.55, 0.9))]
+        fine = [corner(c, 0.525, 1.05) for c in CORNERS]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            write_run(out, "open", "open", coarse)
+            (out / "record.md").write_text("saved\n")
+            with self.assertRaisesRegex(ValueError, "fine stage pending"):
+                main(out)  # never requested, but the coarse grid has a bracket
+            write_run(out, "fine", "open", fine)
+            with self.assertRaisesRegex(ValueError, "verify stage pending"):
+                main(out)  # no sample within 2 % of 1 ns
+            for name in ("verify", "fine"):
+                write_run(out, name, "open", fine)
+                (out / f"{name}.envelope.json").unlink()
+                with self.assertRaisesRegex(ValueError, f"{name} stage pending"):
+                    main(out)
+                write_run(out, "fine", "open", fine)
+            self.assertEqual((out / "record.md").read_text(), "saved\n")
+
+    def test_report_records_a_missed_crossing_that_needs_no_refinement(self):
+        corners = [corner(c, v, None, t4=0.3) for c in CORNERS for v in (0.5, 0.55, 1.2)]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            write_run(out, "open", "open", corners)
+            run_cli("refine_one_stage.py", out)
+            self.assertFalse((out / "fine.request.json").exists())
+            run_cli("report_one_stage.py", out)
+            self.assertIn("OPEN-LOOP #357 CHECKS: FAIL", (out / "record.md").read_text())
+
+    def test_report_renders_an_absent_t4_edge_and_keeps_the_rest(self):
+        corners = [corner(c, v, ns, t4=0.3) for c in CORNERS for v, ns in ((0.5, 1.0), (0.55, 0.9), (1.2, 0.5))]
+        next(m for m in corners[5]["measurements"] if m["name"] == "fall_t4_sup")["value"] = None
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            write_run(out, "open", "open", corners)
+            run_cli("refine_one_stage.py", out)
+            fine = json.loads((out / "fine.request.json").read_text())["corners"]["units"]
+            write_run(out, "fine", "open", [corner(u["process"]["name"], u["supply_v"]["Vc"], 1.0, t4=0.3) for u in fine])
+            run_cli("report_one_stage.py", out)
+            record = (out / "record.md").read_text()
+        self.assertIn("| mos_tt | 200.0 | none |", record)
+        self.assertIn("| mos_ff | 200.0 | 200.0 |", record)
 
     def test_grader_rejects_another_deck_in_the_closed_loop_before_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
