@@ -1,0 +1,233 @@
+{
+  "_comment": "Single nominal tt replay of the #340 DC sensor deck for decision 0019. The five VCTRL biases are those of the #346 ladder. Local mismatch is disabled.",
+  "engine": "ngspice",
+  "netlist": "../decks/vmov_dc.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "dc",
+    "args": "Vctrl 0.590 1.010 0.001"
+  },
+  "measurements": [
+    {
+      "name": "vsa_0600",
+      "spice": ".meas dc vsa_0600 find v(xdut.vsa) at=0.600",
+      "unit": "V"
+    },
+    {
+      "name": "vsa_lo_0600",
+      "spice": ".meas dc vsa_lo_0600 find v(xdut.vsa) at=0.595",
+      "unit": "V"
+    },
+    {
+      "name": "vsa_hi_0600",
+      "spice": ".meas dc vsa_hi_0600 find v(xdut.vsa) at=0.605",
+      "unit": "V"
+    },
+    {
+      "name": "follower_gm_0600",
+      "spice": ".meas dc follower_gm_0600 find @n.xdut.xmfa.nsg13_lv_nmos[gm] at=0.600",
+      "unit": "S"
+    },
+    {
+      "name": "sink_gm_0600",
+      "spice": ".meas dc sink_gm_0600 find @n.xdut.xmsa.nsg13_lv_nmos[gm] at=0.600",
+      "unit": "S"
+    },
+    {
+      "name": "ota_gm_0600",
+      "spice": ".meas dc ota_gm_0600 find @n.xdut.xma1.nsg13_lv_pmos[gm] at=0.600",
+      "unit": "S"
+    },
+    {
+      "name": "mirror_gm_0600",
+      "spice": ".meas dc mirror_gm_0600 find @n.xdut.xmla1.nsg13_lv_nmos[gm] at=0.600",
+      "unit": "S"
+    },
+    {
+      "name": "vsa_0783",
+      "spice": ".meas dc vsa_0783 find v(xdut.vsa) at=0.783",
+      "unit": "V"
+    },
+    {
+      "name": "vsa_lo_0783",
+      "spice": ".meas dc vsa_lo_0783 find v(xdut.vsa) at=0.780",
+      "unit": "V"
+    },
+    {
+      "name": "vsa_hi_0783",
+      "spice": ".meas dc vsa_hi_0783 find v(xdut.vsa) at=0.785",
+      "unit": "V"
+    },
+    {
+      "name": "follower_gm_0783",
+      "spice": ".meas dc follower_gm_0783 find @n.xdut.xmfa.nsg13_lv_nmos[gm] at=0.783",
+      "unit": "S"
+    },
+    {
+      "name": "sink_gm_0783",
+      "spice": ".meas dc sink_gm_0783 find @n.xdut.xmsa.nsg13_lv_nmos[gm] at=0.783",
+      "unit": "S"
+    },
+    {
+      "name": "ota_gm_0783",
+      "spice": ".meas dc ota_gm_0783 find @n.xdut.xma1.nsg13_lv_pmos[gm] at=0.783",
+      "unit": "S"
+    },
+    {
+      "name": "mirror_gm_0783",
+      "spice": ".meas dc mirror_gm_0783 find @n.xdut.xmla1.nsg13_lv_nmos[gm] at=0.783",
+      "unit": "S"
+    },
+    {
+      "name": "vsa_0850",
+      "spice": ".meas dc vsa_0850 find v(xdut.vsa) at=0.850",
+      "unit": "V"
+    },
+    {
+      "name": "vsa_lo_0850",
+      "spice": ".meas dc vsa_lo_0850 find v(xdut.vsa) at=0.845",
+      "unit": "V"
+    },
+    {
+      "name": "vsa_hi_0850",
+      "spice": ".meas dc vsa_hi_0850 find v(xdut.vsa) at=0.855",
+      "unit": "V"
+    },
+    {
+      "name": "follower_gm_0850",
+      "spice": ".meas dc follower_gm_0850 find @n.xdut.xmfa.nsg13_lv_nmos[gm] at=0.850",
+      "unit": "S"
+    },
+    {
+      "name": "sink_gm_0850",
+      "spice": ".meas dc sink_gm_0850 find @n.xdut.xmsa.nsg13_lv_nmos[gm] at=0.850",
+      "unit": "S"
+    },
+    {
+      "name": "ota_gm_0850",
+      "spice": ".meas dc ota_gm_0850 find @n.xdut.xma1.nsg13_lv_pmos[gm] at=0.850",
+      "unit": "S"
+    },
+    {
+      "name": "mirror_gm_0850",
+      "spice": ".meas dc mirror_gm_0850 find @n.xdut.xmla1.nsg13_lv_nmos[gm] at=0.850",
+      "unit": "S"
+    },
+    {
+      "name": "vsa_0895",
+      "spice": ".meas dc vsa_0895 find v(xdut.vsa) at=0.895",
+      "unit": "V"
+    },
+    {
+      "name": "vsa_lo_0895",
+      "spice": ".meas dc vsa_lo_0895 find v(xdut.vsa) at=0.890",
+      "unit": "V"
+    },
+    {
+      "name": "vsa_hi_0895",
+      "spice": ".meas dc vsa_hi_0895 find v(xdut.vsa) at=0.900",
+      "unit": "V"
+    },
+    {
+      "name": "follower_gm_0895",
+      "spice": ".meas dc follower_gm_0895 find @n.xdut.xmfa.nsg13_lv_nmos[gm] at=0.895",
+      "unit": "S"
+    },
+    {
+      "name": "sink_gm_0895",
+      "spice": ".meas dc sink_gm_0895 find @n.xdut.xmsa.nsg13_lv_nmos[gm] at=0.895",
+      "unit": "S"
+    },
+    {
+      "name": "ota_gm_0895",
+      "spice": ".meas dc ota_gm_0895 find @n.xdut.xma1.nsg13_lv_pmos[gm] at=0.895",
+      "unit": "S"
+    },
+    {
+      "name": "mirror_gm_0895",
+      "spice": ".meas dc mirror_gm_0895 find @n.xdut.xmla1.nsg13_lv_nmos[gm] at=0.895",
+      "unit": "S"
+    },
+    {
+      "name": "vsa_1000",
+      "spice": ".meas dc vsa_1000 find v(xdut.vsa) at=1.000",
+      "unit": "V"
+    },
+    {
+      "name": "vsa_lo_1000",
+      "spice": ".meas dc vsa_lo_1000 find v(xdut.vsa) at=0.995",
+      "unit": "V"
+    },
+    {
+      "name": "vsa_hi_1000",
+      "spice": ".meas dc vsa_hi_1000 find v(xdut.vsa) at=1.005",
+      "unit": "V"
+    },
+    {
+      "name": "follower_gm_1000",
+      "spice": ".meas dc follower_gm_1000 find @n.xdut.xmfa.nsg13_lv_nmos[gm] at=1.000",
+      "unit": "S"
+    },
+    {
+      "name": "sink_gm_1000",
+      "spice": ".meas dc sink_gm_1000 find @n.xdut.xmsa.nsg13_lv_nmos[gm] at=1.000",
+      "unit": "S"
+    },
+    {
+      "name": "ota_gm_1000",
+      "spice": ".meas dc ota_gm_1000 find @n.xdut.xma1.nsg13_lv_pmos[gm] at=1.000",
+      "unit": "S"
+    },
+    {
+      "name": "mirror_gm_1000",
+      "spice": ".meas dc mirror_gm_1000 find @n.xdut.xmla1.nsg13_lv_nmos[gm] at=1.000",
+      "unit": "S"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "@OSDI_DIR@/psp103.osdi",
+      "@OSDI_DIR@/psp103_nqs.osdi",
+      "@OSDI_DIR@/r3_cmc.osdi",
+      "@OSDI_DIR@/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 1200,
+    "save_vectors": [
+      "@n.xdut.xmfa.nsg13_lv_nmos[gm]",
+      "@n.xdut.xmsa.nsg13_lv_nmos[gm]",
+      "@n.xdut.xma1.nsg13_lv_pmos[gm]",
+      "@n.xdut.xmla1.nsg13_lv_nmos[gm]",
+      "v(xdut.vsa)"
+    ]
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_tt",
+          "sections": [
+            "mos_tt",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2
+        }
+      }
+    ]
+  }
+}

@@ -54,20 +54,19 @@ and the two OTAs, and the sole consumer (`XMOV` in `lock_detector`). Change two 
    more current and pulls `sa` or `sb` down against the PMOS load. The existing
    `nand2_lv` and `inv_lv` read the flags as `STILL = sa AND sb`.
 
-At rest the reader's NMOS gates see nearly equal voltages. At equal drain voltages, a
-first-order estimate of sense current divided by replica current is their width ratio,
-1.6/2 = 0.8. In the actual tt DC solution at VCTRL = 0.600 V the drains sit at 0.7465 V
-(`sa`) and 0.2550 V (`ra`). Finite output conductance in both mirrors affects the branch
-currents. The DC probe recorded node voltages and total supply current only. Referencing
-both gates to the same OTA tracks its quiet bias to first order. The mirror also does
-more than copy the replica branch current: a 20 % imbalance between the sense and replica
-currents can only be absorbed by pulling `MQPxS` out of saturation, so `sa` rests at the mirror's
-triode edge, not at a copied level. The archived DC solution at VCTRL = 0.600 V measures
-this as 62.2 / 61.6 / 62.5 % of the rail at tt / ss / ff. That proportional tracking is the
-stronger argument for the quiet level, and it is the level #230 measures the downstream
-`nand2_lv` against. The VCTRL step needed to
+At rest the pre-#340 reader's NMOS gates see nearly equal voltages. Their 1.6/2 = 0.80
+width ratio estimates the sense-to-replica current ratio only at matched terminal biases.
+At tt and VCTRL = 0.600 V the simulated drain voltages were 0.7465 V (`sa`) and
+0.2550 V (`ra`), a 0.4915 V difference. The quiet flag settles where the PMOS mirror
+load supplies the sense NMOS current. The DC archive gives node voltages and total supply
+current. Establishing the branch-current ratio and the PMOS operating region would require
+the individual branch currents and the PMOS saturation margin at that bias.
+
+In the [pre-#340 DC sweep](../../sim/lock-detector-smoke/results/20261124T025009Z-dcprobe/record.md),
+quiet `sa` reached 62.2 / 61.6 / 62.5 % of the rail at 0.600 V (tt / ss / ff).
+#230 compares these levels with the downstream `nand2_lv` trip. The VCTRL step needed to
 switch `STILL` also depends on follower gain, OTA transconductance, output conductance
-and the trip of the following NAND (#230).
+and the NAND trip level.
 
 During a fast step the direct follower responds before the low-pass copy (τ ≈ 10 ns).
 One OTA's sense device pulls its flag low. At 0.600 V the archived step test with typical
@@ -97,7 +96,7 @@ The reduced set is a diagnostic set and is never a recorded spec grade (`sim/cor
 | `nand2_lv` switching-threshold transfer, 0–1.32 V at 0.5 mV, typical devices (job `klt-sim-2d869579b99a`) | `sim/lock-detector-smoke/results/20261205T150157Z-nand2trip/` | The pre-#340 gate that reads `sa`/`sb` trips at 49 % of the rail with one input at the rail (0.5880 / 0.5277 / 0.6510 V at tt / ss / ff): below VDD/2 and 34–37 mV below the `inv_lv` trip. **With both inputs at one level, as `sa` and `sb` rest, it trips at 54.6–55.5 %** (0.6564 / 0.5902 / 0.7324 V), and the restored `STILL` flips within 1.3 mV below that. Margin `sa_min_085 − V_trip` in that connection: **10.8 mV at ss**, 50.0 mV at tt, 60.2 mV at ff (1.0 / 4.2 / 4.6 % of the rail); at the 0.600 V bias 75.5 / 90.1 / 92.1 mV. At the flag minimum the gate output is 0.309 V at ss and `XSI` restores `STILL`. The revised #340 reader is compared below under Quiet VCTRL. |
 | VCTRL step test at candidate in-lock biases: 0.600 V control, 0.783, 0.850, 0.895 and 1.000 V; ladder 1, 2, 3, 4, 5, 8 mV, both polarities; a second sensor copy driving `XGN` with its other inputs high (jobs `klt-sim-651168bb8c88`, `klt-sim-a6e514392562`, `klt-sim-b12194754ca9`, `klt-sim-8104a4e521cb`, `klt-sim-5558a963192c`) | `sim/lock-detector-smoke/results/20261205T145942Z-biasstep/` | Against 0.600 V the smallest dropped step is 4 mV instead of 5 mV at tt and ff from 0.783 V to 1.000 V; at tt the largest held step is 2 mV from 0.850 V; at ss nothing changes to 1.000 V (held 3 mV, dropped 4 mV). At tt the 3 mV edges become partial swings from 0.850 V (92–96 % of the rail), reaching 53–86 % at 0.895 V and 5–56 % at 1.000 V. On 5 of the 22 partial swings, the XGN output (`badg`) stayed above half the rail for 0.9–3.3 ns and unloaded `good` reached its clear level. Three occurred on 3 mV edges at tt / 1.000 V. Quiet `STILL` is at the rail at every centre and corner, and every reading recovers by 95 ns. The 0.600 V control reproduces the archived cards within 4.1 µV. |
 | VCTRL step test at candidate in-lock biases on the #340 sensor: the row above repeated with the same five centres, ladder and `XGN` copy on the committed #340 netlist (jobs `klt-sim-1a5eb1ab0df8`, `klt-sim-ac557614ebe6`, `klt-sim-9b9b3838acac`, `klt-sim-70a8c8f293a3`, `klt-sim-441600b3980d`) | `sim/lock-detector-smoke/results/20261206T150748Z-biasstep-post340/` | At 0.600 V, 1–3 mV held and 4 mV dropped at tt and ss, and 4 mV held at ff. At 0.783 V, tt and ss hold 2 mV and drop at 3 mV; ff holds 2 mV, swings partial at 3 mV (93.5–95.5 % of the rail) and drops at 4 mV. At 0.850, 0.895 and 1.000 V all three reduced-set corners hold 2 mV and drop at 3 mV on all four edges of each amplitude. Against the pre-#340 row, 52 of the 360 position-matched edges change class and every change is a tightening (26 held to dropped, 22 partial to dropped, 4 held to partial); the partial swings fall from 22 to 4. 220 edges clear unloaded `good`, every dropped edge among them, with the XGN output at the rail; the four partial swings do not reach `XGN`. Every reading recovers by 95 ns. The 0.600 V control reproduces the #340 step probe within 2.8e-07 V. |
-| Two-unit smoke transient, #145 request (job `klt-sim-4e6f46403325`) | `sim/lock-detector-smoke/results/20261124T023824Z-probe/` | The archived `t_lock` crossings are rise/fall/rise at 356.952 / 521.422 / 711.953 ns at ss and 353.076 / 521.102 / 710.077 ns at tt. Both runs keep `LOCK` low through the 60–220 ns ripple. REF and both TAPN source pulses reach 1.20 V at both corners. The ss supply is 1.08 V, so its times describe an overdriven-input diagnostic: the bench source is `PULSE(0 1.2 ...)` while the corner deck applies `alter Vdd=1.08`, so ss clock inputs are overdriven by 120 mV and its timings are optimistic by construction. Archived runs are append-only and stay as they are. #336 has since landed on `main`, but its rerun (`20261205T080832Z-probe`) used the old inverter reader, so it does not establish the direction or size of the timing change for this replica sensor. #320 later timed the #340 replica sensor's quiet-baseline assertion with supply-scaled clocks. Timing on the original ripple stimulus at ss remains unverified for this reader. |
+| Two-unit smoke transient, #145 request (job `klt-sim-4e6f46403325`) | `sim/lock-detector-smoke/results/20261124T023824Z-probe/` | The archived `t_lock` crossings are rise/fall/rise at 356.952 / 521.422 / 711.953 ns at ss and 353.076 / 521.102 / 710.077 ns at tt. Both runs keep `LOCK` low through the 60–220 ns ripple. The ss crossings are diagnostic. REF and TAPN both swing to 1.20 V on a 1.08 V supply, overdriving both sampling and data paths by 120 mV. Determining the sign and size of any `LOCK` timing shift requires the same reader and ripple stimulus with 1.08 V clocks. #336 used the old inverter reader, and #320 timed the #340 reader's assertion on a quiet baseline. |
 | Existing tt smoke bench (job `klt-sim-2bc256fbc022`) | `sim/lock-detector-smoke/results/20261124T023824Z-smoke/` | All five existing smoke gates pass: `t_rise1` 353.1 ns (gate 284–412), `t_fall1` 521.1 ns (gate 520–648), `t_rise2` 710.1 ns (gate 644–772), `lock_max_before_220n` 41 µV, `t_edge_lock` 86 ps. |
 
 The probe envelope stores times in seconds and edge directions in each corner measurement's
@@ -168,8 +167,10 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   higher-bias points (38 % at tt / 0.900 V, 3.2 % at tt / 1.000 V, 60 % at ff / 1.000 V;
   [EE review, rows 5–7](https://github.com/2AMLogic/sg13g2-dll/pull/229#issuecomment-7320935555)) are pre-#340
   single edges: on that sensor they follow the same trend, the ff / 1.000 V point equalling one of these edges (60.1 %)
-  and the single tt edges lying somewhat deeper than the deepest edge at the nearest centre. On #340 the 3 mV
-  edges at those biases drop below 1 % of the rail. 1.100 V, above the 1.080 V ss
+  and the single tt edges lying somewhat deeper than the deepest edge at the nearest centre.
+  On #340 the four 3 mV edges dropped below 1 % of the rail at tt, ss and ff at each of
+  0.850, 0.895 and 1.000 V. Only the earlier single-edge probe sampled 0.900 V in this comparison.
+  1.100 V, above the 1.080 V ss
   rail, was not tested. The earlier 0.85 V cutoff inference is superseded. The PMOS gates see the
   follower outputs, and an equal-input DC sweep cannot locate a motion cutoff.
 - **Limits of the bias evidence.** A transient response bounds the sensor behaviour at a sampled point:
@@ -244,28 +245,37 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   of `STILL`, `XGN` and unloaded `good`. The peak of `vsa − vsb` for either step
   polarity remains unverified.
 
-  For one sensing polarity, refer all four mismatch terms to the OTA input pair
-  (`vsa − vsb`) using the local settled gain at each bias.
+  At tt and VCTRL = 0.600 V, follower sink `XMSA` has VGS = 1.200 V and VDS =
+  0.120 V. Its simulated transconductance is 14.64 µS, versus 143.74 µS for
+  follower `XMFA`. Across the five biases the ratio increases from 0.102 to 0.205.
+  The [single-corner DC replay](../../sim/lock-detector-smoke/results/20261230T014857Z-sink-gm-tt/record.md)
+  gives the individual device transconductances and the endpoints used to calculate G.
 
-  | Device pair | First-order rms contribution at the OTA inputs |
+  For one sensing polarity, the following estimates refer each pair's differential
+  threshold mismatch to the OTA inputs (`vsa − vsb`). They treat a small threshold shift
+  as an equivalent gate-voltage shift about the nominal operating point.
+
+  | Device pair (W × L per device) | First-order rms contribution at the OTA inputs |
   |---|---|
-  | 2 × 1 µm followers `XMFA/XMFB` | 2.76 mV threshold mismatch per device gives 3.90 mV for the pair. Treating a threshold shift as an equivalent gate shift gives G × 3.90 mV at the sources. |
-  | 0.5 × 1 µm follower sinks `XMSA/XMSB` | The pair gives 7.8 mV. A sink-to-follower transconductance ratio of about 0.5 gives 3.9 mV at the follower gates. Multiplying by G gives **1.85 mV** at the OTA inputs for the 0.600 V bias and **2.21–2.54 mV** at the four higher biases (tt). |
-  | 4 × 1 µm PMOS OTA inputs `XMA1/XMA2` or `XMB1/XMB2` | 1.10 mV per device gives 1.56 mV for the pair, already at the OTA inputs. |
-  | 1 × 0.5 µm NMOS mirror loads `XMLA1/XMLA2` or `XMLB1/XMLB2` | The pair gives 7.8 mV. For equal drain currents, load vs. input W/L of 2 vs. 4 and µn/µp ≈ 3 give a transconductance ratio of about 1.2, or about 9 mV referred to the OTA inputs. |
+  | 2 × 1 µm followers `XMFA/XMFB` | G × 3.90 mV, where 3.90 mV is the pair's threshold mismatch. |
+  | 0.5 × 1 µm follower sinks `XMSA/XMSB` | G × (gm_sink / gm_follower) × 7.80 mV. The transconductance ratio refers the sink current change to the follower gate, and G transfers that voltage to the source. |
+  | 4 × 1 µm PMOS OTA inputs `XMA1/XMA2` or `XMB1/XMB2` | 1.56 mV for the pair, directly at the OTA inputs. |
+  | 1 × 0.5 µm NMOS mirror loads `XMLA1/XMLA2` or `XMLB1/XMLB2` | (gm_load / gm_OTA) × 7.80 mV, a first-order current-balance estimate using the nominal `XMLA1` and `XMA1` operating points. |
 
-  Assuming independent terms, their root-sum-square is
-  √[(G × 3.90)² + (G × 3.9)² + 1.56² + 9²] mV, roughly **10 mV rms**
-  at the five sampled biases. Both this offset and the step estimates in the
-  last column above are referred to the OTA inputs.
-  The offset estimate uses sizing-based transconductance ratios. The branch currents
-  and the distribution of the complete reader's trip point remain uncharacterized.
+  | VCTRL (V) | Follower (mV rms) | Sink (mV rms) | OTA input (mV rms) | Mirror load (mV rms) | Four-term RSS (mV rms) |
+  |---:|---:|---:|---:|---:|---:|
+  | 0.600 | 1.85 | 0.38 | 1.56 | 10.86 | 11.14 |
+  | 0.783 | 2.21 | 0.64 | 1.56 | 10.47 | 10.83 |
+  | 0.850 | 2.32 | 0.75 | 1.56 | 10.37 | 10.76 |
+  | 0.895 | 2.39 | 0.83 | 1.56 | 10.30 | 10.72 |
+  | 1.000 | 2.54 | 1.04 | 1.56 | 10.15 | 10.63 |
 
-  All 360 step observations used typical devices with local mismatch disabled.
-  The estimated offset makes a false trip at quiet VCTRL plausible. The fraction
-  of parts that rest tripped and the need for compensation are open. #323 will
-  check the quiet state and both polarity thresholds across PVT and seeded local
-  mismatch before a trim or offset-cancellation decision.
+  The root-sum-square assumes independent threshold shifts in these four pairs.
+  It estimates their input-referred offset to first order and excludes mismatch in
+  the replica reader itself. All 360 step observations used typical devices with
+  local mismatch disabled. #323 will check the quiet state and both polarity
+  thresholds across PVT and seeded local mismatch before a trim or
+  offset-cancellation decision.
 
   A threshold below 3 mV can falsely flag movement while the predicate holds.
   Repeated flags can reset the counter often enough to keep `LOCK` low past
@@ -298,7 +308,8 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   first persistent **Locked predicate**, from the worst row-8 start state. A late `LOCK` can conceal a timely acquisition at the pin. The probe
   drives VCTRL ideally and times neither closed-loop acquisition nor the loaded pin. The loop
   bench must time the predicate and `LOCK` separately to grade rows 7 and 12. #346 repeats the
-  five-bias observations on the revised sensor; the loaded pin is still untimed.
+  five-bias observations on the revised sensor. Loaded-pin assertion under repeated
+  in-span steps and worst-start acquisition of the persistent predicate remain unverified.
 
 - **Slow ramps and row-12 release (#320).** The revised #340 detector acquired `LOCK` at a quiet
   0.600 V with TAPN one period behind REF at 1 GHz. For both ±6 mV per 64-cycle ramps, the VCTRL
@@ -352,21 +363,16 @@ required before an operating-range claim. [SG13G2 PLL DR-006](https://github.com
 - **Per-part trim code set at test.** The gf180-pll lock detector compensates process spread by
   selecting a static code for each part. Applying that approach here would require a way to
   measure the movement threshold during test and supply the selected code to `vmov_cmp`.
-  The four-pin cell has no trim input. The replica stage fits that interface and restores the
-  typical-device quiet state at the three diagnostic corners. It tracks common bias shifts.
-  The roughly 10 mV rms offset estimate is large relative to the first-order step
-  signal at the OTA inputs (see Local mismatch). Per-part trim could compensate static
-  offset if #323 finds a need and a trim range and resolution cover the spread in both polarities.
+  The four-pin cell has no trim input. The replica stage fits that interface. Per-part
+  trim could compensate static offset if its range and resolution cover the spread in both
+  polarities.
 
-  This diverges from gf180-pll, whose DR-014 rejected a bias-referenced lock-window fix
-  because its spread was unmeasured and chose a trim whose spread was already evidenced.
-  The replica reader is also chosen with its spread unmeasured. The reason it still comes
-  first is that the failure being repaired is a mechanism failure at **typical** devices:
-  the committed sensor held `STILL` low at rest at ss with no mismatch at all, so no
-  trim range could be sized for a topology whose nominal point lies outside the quiet
-  window. The reader addresses that nominal failure. Following DR-014, the decision
-  on a production threshold and any trim depends on the quiet-state and threshold
-  distributions from #323. [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-014-lock-detector-window-trim-mechanism.md) and [DR-022](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-022-lock-detector-trim-execution-on-silicon.md)
+  The gf180-pll DR-014 based its trim choice on characterized spread. Here the ss
+  failure at 0.600 V establishes the outcome for the single archived 3.59/4.00 µm
+  setting. Sizing a trim range would require sweeping trim settings and recording quiet
+  state and both polarity thresholds across PVT and local mismatch. That sweep is
+  missing. The replica reader was chosen for its simulated nominal recovery at the three
+  diagnostic corners. The production trim decision depends on the distributions from #323. [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-014-lock-detector-window-trim-mechanism.md) and [DR-022](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-022-lock-detector-trim-execution-on-silicon.md)
 - **Skew the inverter**: still reads the OTA output against a trip that does not track the OTA's own rest point.
 - **Clocked or switched-capacitor offset cancellation**: changes the four-pin interface and adds a clock to
   a block that has none. If #323 finds that quiet-state failures or threshold spread
