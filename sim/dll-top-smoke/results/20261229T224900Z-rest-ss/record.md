@@ -7,8 +7,10 @@ launch earlier, as decision 0008 expects. In both cases the signed pump charge
 depends on VCTRL and on the dump buffer. Near the supply even the PMOS steering
 leg takes net charge *out* of VCTRL.
 
-A bench detector resets an already-running 2.13 T state at 201.437 ns.
-LOCK stays low. The independent 2 µs start comparison remains open.
+The sign of the replayed pump charge just above the upper rest point is
+unresolved, as are the replays of the high-rail intervention. A bench
+detector resets an already-running 2.13 T state at 201.437 ns. LOCK stays
+low. The independent 2 µs start comparison remains open.
 
 All numbers below are schematic simulations. The loaded DLL uses nominal
 MOS ss, 1.080 V, 125 °C, typical passives, the 20 fF tap loads and a maximum
@@ -58,34 +60,46 @@ retain the original vector names, sample times and voltages.
 The exported pump is driven with the **same seven captured voltages** in three
 copies. The first uses the observed VCTRL. The second shifts only VOUT down by
 120 mV. The third keeps VOUT and holds the steering dump node at that voltage
-with an ideal follower. Each window includes 12 ns of actual pin history before
-its four scored cycles, with linear interpolation at the two window endpoints.
-Positive charge flows into VCTRL. P and N are measured
-at the steering-leg outputs. The total also sees the dump buffer's input
-current. Qfilter above is a different physical branch on the loaded DLL.
+with an ideal follower. All five windows come from one replay of the continuous
+pin record from the start of the loaded transient to 423 ns, so each window has
+the actual preceding trajectory, including the presets. Positive charge flows
+into VCTRL. P and N are measured at the steering-leg outputs. The total also
+sees the dump buffer's input current. Qfilter above is a different physical
+branch on the loaded DLL.
 
 | Window (ns) | Mean VOUT / dump (V) | P (fC) | N (fC) | Total (fC) | Lower VOUT (fC) | Tracking dump (fC) |
 |---|---:|---:|---:|---:|---:|---:|
 | 68–72 | 0.5356 / 0.5249 | +4.614 | −4.597 | +0.020 | +0.495 | +0.457 |
-| 211–215 | 0.5361 / 0.5252 | +4.868 | −4.581 | +0.256 | +0.736 | +0.732 |
-| 284–288 | 0.9352 / 0.8836 | −5.858 | −4.246 | −9.620 | −2.953 | +1.259 |
-| 377–381 | 0.7206 / 0.6971 | +4.092 | −4.180 | −0.117 | +2.167 | +3.108 |
-| 419–423 | 0.7050 / 0.6813 | +4.854 | −4.193 | +0.637 | +2.879 | +3.778 |
+| 211–215 | 0.5361 / 0.5251 | +4.868 | −4.581 | +0.255 | +0.735 | +0.731 |
+| 284–288 | 0.9352 / 0.8917 | −4.307 | −4.233 | −8.204 | −1.844 | +0.666 |
+| 377–381 | 0.7206 / 0.6977 | +4.173 | −4.178 | unresolved (−0.002) | +2.264 | +3.211 |
+| 419–423 | 0.7050 / 0.6813 | +4.860 | −4.193 | +0.646 | +2.885 | +3.782 |
 
-At 0.935 V, forcing dump tracking changes the **P-leg** integral from −5.858
-to +4.457 fC while the N-leg changes from −4.246 to −4.168 fC.
+At 0.935 V, forcing dump tracking changes the **P-leg** integral from −4.307
+to +4.458 fC while the N-leg changes from −4.233 to −4.168 fC.
 This sign reversal at identical lane pulses and bias voltages isolates the
 dump-dependent steering contribution. At 0.536 V the two actual steering
-charges nearly cancel. On the upper branch the net charge reverses on
-opposite sides of the recorded 0.7176 V rest point, driving the loop back
-toward it. These comparisons do not require assigning a DC current to an
-entire half-rail pulse. Repeating these pin waveforms with a 0.5 ps
-maximum step changes the 45 leg and total integrals by at most 0.0027 fC.
-This tests integration in the pump replay with fixed pin voltages. The
-loaded DLL remains at its original 20 ps maximum step.
-[1 ps pump integrals](reports/pump-disturbance.json) ·
-[0.5 ps pump integrals](reports/pump-disturbance-half-ps.json) ·
-[Disturbance pin voltages](captures/disturbance.csv.gz)
+charges nearly cancel.
+
+The replay does **not** show the net pump charge reversing across the recorded
+0.7176 V rest point. Below it, at 419–423 ns, the charge is positive. Above it,
+at 377–381 ns, the legs cancel to within the integration error and no sign is
+claimed. The loaded filter displacement changes sign between these two windows
+(−0.042 and +0.474 fC). That comes from one 20 ps run.
+
+The pump's internal state depends on history well beyond a scored window.
+An earlier version joined separate 16 ns captures into one replay. It gave
+−9.620 fC at 284–288 and −0.117 fC at 377–381, and both values changed when the
+captures were reordered. Those results are withdrawn. The generator now
+refuses to join captures, and a unit test covers this. The DLL was re-simulated
+locally to obtain the continuous record. Its pin samples in the five earlier
+capture windows are identical to the previous ones. That run and this replay
+used klt `0.10.16.dev562+g112e1aafc092` and the worker's ngspice 47p1, which
+differ from the versions listed under Reproduction. The replay uses a 1 ps
+maximum step. A half-step comparison has not been run on the continuous record,
+so the integration error is not bounded for it.
+[1 ps pump integrals](reports/pump-disturbance-history.json) ·
+[Disturbance pin voltages](captures/disturbance-history.csv.gz)
 
 ### Switching dump tracking on and off in the loaded loop
 
@@ -104,32 +118,29 @@ shortened to 1.3036 ns. By the 1,500 ns launch VCTRL has fallen back to
 during the return. The UP pulse stays longer than the DN pulse throughout
 these windows.
 
-| Window (ns) | Dump servo | Mean VCTRL / dump (V) | UP / DN (ps) | Qfilter (fC) | Pump, time-sample trapezoids (fC) | Pump, native INTEG card (fC) | Pump, captured pins at 1 ps (fC) |
-|---|---|---:|---:|---:|---:|---:|---:|
-| 100–104 | off | 0.87549 / 0.84729 | 317.6 / 189.6 | −4.106 | −4.915 | −5.646 | −4.977 |
-| 1380–1384 | off | 0.71863 / 0.69583 | 424.5 / 187.6 | <0.001 in magnitude | +0.019 | +16.003 | −0.012 |
-| 1402–1406 | on | 0.72050 / 0.72049 | 423.5 / 187.8 | +1.839 | +2.169 | +18.563 | — |
-| 1414–1418 | on | 0.72581 / 0.72581 | 417.2 / 188.5 | +1.755 | +2.069 | +18.516 | — |
-| 1422–1426 | off | 0.72823 / 0.71044 | 413.6 / 187.9 | +0.099 | +0.123 | +16.419 | — |
-| 1500–1504 | off | 0.72471 / 0.70191 | 416.9 / 188.5 | −0.150 | −0.167 | +16.056 | −0.142 |
+| Window (ns) | Dump servo | Mean VCTRL / dump (V) | UP / DN (ps) | Qfilter (fC) | Pump, time-sample trapezoids (fC) | Pump, native INTEG card (fC) |
+|---|---|---:|---:|---:|---:|---:|
+| 100–104 | off | 0.87549 / 0.84729 | 317.6 / 189.6 | −4.106 | −4.915 | −5.646 |
+| 1380–1384 | off | 0.71863 / 0.69583 | 424.5 / 187.6 | <0.001 in magnitude | +0.019 | +16.003 |
+| 1402–1406 | on | 0.72050 / 0.72049 | 423.5 / 187.8 | +1.839 | +2.169 | +18.563 |
+| 1414–1418 | on | 0.72581 / 0.72581 | 417.2 / 188.5 | +1.755 | +2.069 | +18.516 |
+| 1422–1426 | off | 0.72823 / 0.71044 | 413.6 / 187.9 | +0.099 | +0.123 | +16.419 |
+| 1500–1504 | off | 0.72471 / 0.70191 | 416.9 / 188.5 | −0.150 | −0.167 | +16.056 |
 
 The coarse current-sense waveform alternates between roughly −1.47 and
 +1.48 mA on adjacent 20 ps samples near the rest point. Its absolute
 INTEG card differs from the trapezoidal integral on the saved samples
-by 16 fC over four cycles. At the same pins the finer exported-pump
-replay measures +4.189 fC at the P leg and −4.181 fC at the N leg.
-Forcing dump tracking at those same pins changes the total from −0.012
-to +3.194 fC. Halving the replay step to 0.5 ps gives −0.010 and
-+3.195 fC. The largest change among all 27 individual leg and total
-integrals for these three pin captures is 0.0023 fC.
-The filter displacement, two integration methods and fine pin replay are
-reported separately because the apparent sign of the small residual at
-rest is sensitive to numerical integration. The change in VCTRL and delay
-when the servo is switched is visible directly in the loaded circuit.
+by 16 fC over four cycles. The loaded loop therefore has no resolved
+pump-current integral near rest. A captured-pin replay of these windows
+has only 12 ns of history before each window. The disturbance replay shows
+that this is too little to fix the pump's internal state, so no replayed
+charge or sign is quoted for this experiment. Its full trace would need
+another 45-minute local run. The filter displacement is measured on the
+loaded circuit and does not depend on a replay. The change in VCTRL and
+delay when the servo is switched is also visible directly in that circuit.
 
 [Current-sense measurements](reports/intervention.json) · [Pulse and charge by cycle](traces/intervention.cycles.csv.gz) ·
 [Current and voltage samples](traces/intervention.excerpt.csv.gz) · [Reset events](traces/intervention.events.json) ·
-[1 ps pump replay](reports/pump-intervention.json) · [0.5 ps pump replay](reports/pump-intervention-half-ps.json) ·
 [Pin captures](captures/intervention.csv.gz)
 
 ## Supervisor observations
@@ -223,7 +234,9 @@ the actual timeout reset. A rejected connection put the new gates in the
 timeout path. It passed all six smoke gates with a 0.611 V peak and a
 6.5 ps width. Moving the qualification to EN produces a 0.930 V peak
 and 61.6 ps width, against 1.112 V and 72.7 ps in the baseline. These
-are diagnostic pulse measurements. [Rejected timeout-path waveform](traces/timeout-series-rejected.csv.gz)
+are diagnostic pulse measurements. In both circuits VCTRL stays below 23 mV
+while the timeout pulse holds RST above 0.3 V, so this stimulus does not check
+recovery from the high rail. [Rejected timeout-path waveform](traces/timeout-series-rejected.csv.gz)
 
 Counting actual REF rises exposes a limitation of the elapsed-time mask
 checks. In both circuits, the first rising REF **after** initial RST release
@@ -279,20 +292,21 @@ source sim/harness/env.sh
 bench=sim/dll-top-smoke
 record=$bench/results/20261229T224900Z-rest-ss
 out=$(mktemp -d)
-for name in disturbance intervention; do
-  run="$out/$name"
-  python3 -I "$bench/rest_charge.py" build "$record/captures/$name.csv.gz" "$run" "$SG13G2_OSDI_DIR"
-  klt sim "$run/request.json" --backend local -o "$run/artifacts" --report-out "$run/envelope.json"
-done
+run="$out/disturbance"
+python3 -I "$bench/rest_charge.py" build "$record/captures/disturbance-history.csv.gz" \
+  "$run" "$SG13G2_OSDI_DIR" --score-ns 72 215 288 381 423
+klt sim "$run/request.json" --backend local -o "$run/artifacts" --report-out "$run/envelope.json"
 ```
 
 The disturbance capture is regenerated with `rest_charge.py capture RAW
-OUT.csv.gz 72 215 288 381 423`. Its full event and cycle reductions use
+OUT.csv.gz 423 --warm-ns 419`, one continuous record from the start of the
+transient. Its full event and cycle reductions use
 `rest_trace.py` with `--stop-ns 435`. The excerpt windows in ns are
 49–75, 136–151, 209–215, 283–288, 376–381 and 418–423.
 For the high-rail intervention use capture ends 104, 1384 and 1504 ns,
-and a 1510 ns trace. The half-step comparison uses the same capture file
-with `rest_charge.py build ... --step-ps 0.5`. The CSV excerpts retain
+and a 1510 ns trace. Those three segments have 12 ns of history each and are
+replayed one at a time with `rest_charge.py build ... --segment-ns END`, for
+sensitivity studies only. The CSV excerpts retain
 every saved sample in their windows. To produce one, add `--excerpt
 FILE.csv.gz` and one or more `--window-ns START END` pairs to the trace
 command.

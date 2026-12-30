@@ -266,7 +266,9 @@ python3 -I "$bench/rest_trace.py" "${raw[0]}" "$run/cycles.csv" "$run/events.jso
 The archived pin captures can be used to replay the charge-pump comparisons
 without running the DLL again. Each capture contains the actual UP, DN, four
 bias voltages and VCTRL on the solver's time grid. The probe drives identical
-pin waveforms into each copy of the exported pump. Follow the commands and
+pin waveforms into each copy of the exported pump. The pump holds internal
+state for longer than a scored window, so the generator replays one continuous
+record and never joins captures from different times. Follow the commands and
 integration windows in the [record](results/20261229T224900Z-rest-ss/record.md).
 
 For the **2 µs independent row-8 starts**, stage the baseline and candidate

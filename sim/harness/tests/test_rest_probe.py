@@ -143,24 +143,43 @@ class RestProbeTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ends at"):
             rest_trace.analyse({"time": [0, 1e-9]}, 2)
 
-    def test_pump_replay_scores_the_last_four_cycles_of_each_capture(self):
+    def _pins(self, path, segments):
+        with gzip.open(path, "wt", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["end_ns", "time_s", *rest_probe.PUMP_PINS, "vc"])
+            for end, times, vc in segments:
+                for t in times:
+                    writer.writerow([end, t * 1e-9, 1, 0, 0.8, 0.7, 0.3, 0.4, vc])
+
+    def test_pump_replay_scores_windows_of_one_continuous_record(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             pins = root / "pins.csv.gz"
-            with gzip.open(pins, "wt", newline="") as f:
-                writer = csv.writer(f)
-                writer.writerow(["end_ns", "time_s", *rest_probe.PUMP_PINS, "vc"])
-                for end in (40, 90):
-                    for t in (end - 16, end - 4, end):
-                        writer.writerow([end, t * 1e-9, 1, 0, 0.8, 0.7, 0.3, 0.4, 0.54])
+            self._pins(pins, [(90, (0, 36, 40, 86, 90), 0.54)])
             out = root / "replay"
-            rest_charge.build(pins, out, root)
+            rest_charge.build(pins, out, root, score_ends=[40, 90])
             req = json.loads((out / "request.json").read_text())
             measures = {m["name"]: m["spice"] for m in req["measurements"]}
             self.assertEqual(len(measures), 22)
-            self.assertIn("from=1.2e-08 to=1.6e-08", measures["q_40_observed_sum"])
-            self.assertIn("from=2.9e-08 to=3.3e-08", measures["q_90_tracking_p"])
+            self.assertIn("from=3.6e-08 to=4e-08", measures["q_40_observed_sum"])
+            self.assertIn("from=8.6e-08 to=9e-08", measures["q_90_tracking_p"])
             deck = (out / "pump.spice").read_text()
             self.assertIn("Vsum_lower out_lower vc -0.12", deck)
             self.assertIn("Etrack VDUMP VSS VOUT VSS 1", deck)
             self.assertEqual(req["corners"]["units"][0]["supply_v"], {"Vdd": 1.08})
+
+    def test_pump_replay_never_carries_state_between_captures(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            kept = (90, (74, 86, 90), 0.54)
+            decks = []
+            for name, preceding in (("high", 0.94), ("low", 0.54)):
+                pins = root / f"{name}.csv.gz"
+                self._pins(pins, [(40, (24, 36, 40), preceding), kept])
+                with self.assertRaisesRegex(ValueError, "separate segments"):
+                    rest_charge.build(pins, root / name, root)
+                rest_charge.build(pins, root / name, root, segment_end=90)
+                decks.append((root / name / "pump.spice").read_text())
+            self.assertEqual(*decks)
+            with self.assertRaisesRegex(ValueError, "warm-up or capture"):
+                rest_charge.build(pins, root / "other", root, segment_end=90, score_ends=[40])

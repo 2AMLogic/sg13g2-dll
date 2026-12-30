@@ -34,8 +34,14 @@ def extract_pins(raw, ends_ns, warm_ns, path):
             writer.writerows((end, *row) for row in zip(tr, *values))
 
 
-def build(pins, out, osdi, step_ps=1.0):
-    """Each segment ends with four scored periods. Slew for 1 ns between segments."""
+def build(pins, out, osdi, step_ps=1.0, segment_end=None, score_ends=None):
+    """Replay one continuous capture and score four periods before each score end.
+
+    The pump carries charge on its internal nodes for longer than a window, so
+    captures from different times are never joined into one transient. A file
+    holding several segments needs ``segment_end`` to pick one. To score several
+    windows with their real history, capture one record that spans all of them.
+    """
     if out.exists():
         raise FileExistsError(out)
     if not math.isfinite(step_ps) or step_ps <= 0:
@@ -44,32 +50,41 @@ def build(pins, out, osdi, step_ps=1.0):
         records = list(csv.DictReader(f))
     if not records:
         raise ValueError("empty pump pin capture")
+    segments = {
+        end: list(group) for end, group in groupby(records, key=lambda row: int(row["end_ns"]))
+    }
+    if segment_end is None:
+        if len(segments) != 1:
+            raise ValueError(
+                f"capture holds separate segments ending at {sorted(segments)} ns; "
+                "replay one with segment_end"
+            )
+        (segment_end,) = segments
+    if segment_end not in segments:
+        raise ValueError(f"no captured segment ends at {segment_end} ns")
+    rows = segments[segment_end]
+    times = [float(row["time_s"]) for row in rows]
+    if any(b <= a for a, b in pairwise(times)):
+        raise ValueError("non-increasing pump waveform time")
+    if not math.isclose(times[-1], segment_end * 1e-9, abs_tol=1e-15):
+        raise ValueError("incomplete pump window")
+    ends = [segment_end] if score_ends is None else list(score_ends)
+    if not ends or len(set(ends)) != len(ends):
+        raise ValueError("expected distinct score ends")
+    for end in ends:
+        if end > segment_end or (end - 4) * 1e-9 <= times[0] + 1e-15:
+            raise ValueError(f"missing pump warm-up or capture for the window ending at {end} ns")
     vertices = {pin: [] for pin in (*PUMP_PINS, "vc")}
-    intervals = []
-    seen = set()
-    offset = 0.0
-    for end, group in groupby(records, key=lambda row: int(row["end_ns"])):
-        if end in seen:
-            raise ValueError("noncontiguous pump window")
-        seen.add(end)
-        rows = list(group)
-        times = [float(row["time_s"]) for row in rows]
-        if any(b <= a for a, b in pairwise(times)):
-            raise ValueError("non-increasing pump waveform time")
-        if not math.isclose(times[-1], end * 1e-9, abs_tol=1e-15):
-            raise ValueError("incomplete pump window")
-        if times[-1] - times[0] <= 4e-9:
-            raise ValueError("missing pump warm-up")
-        for row, t in zip(rows, times):
-            at = offset + (t - times[0])
-            for pin, points in vertices.items():
-                voltage = float(row[pin])
-                if not math.isfinite(voltage) or not math.isfinite(at):
-                    raise ValueError("nonfinite pump pin capture")
-                points.append(f"+ {at:.15g} {voltage:.15g}")
-        stop = offset + (times[-1] - times[0])
-        intervals.append((end, stop))
-        offset = stop + 1e-9
+    for row, t in zip(rows, times):
+        at = t - times[0]
+        for pin, points in vertices.items():
+            voltage = float(row[pin])
+            if not math.isfinite(voltage) or not math.isfinite(at):
+                raise ValueError("nonfinite pump pin capture")
+            points.append(f"+ {at:.15g} {voltage:.15g}")
+    # (end_ns, replay time at which that scored window closes)
+    intervals = [(end, end * 1e-9 - times[0]) for end in ends]
+    duration = times[-1] - times[0]
 
     # Expose both steering legs at their common output. The sum also includes
     # the dump buffer's input current, which is sensed by Vsum.
@@ -150,7 +165,7 @@ def build(pins, out, osdi, step_ps=1.0):
         _comment=["Pump-pin replay with output-bias and ideal dump-tracking controls."],
     )
     req["corners"]["units"] = [unit]
-    req["analysis"]["args"] = f"{step_ps:g}p {intervals[-1][1] + 1e-12:.15g} 0 {step_ps:g}p"
+    req["analysis"]["args"] = f"{step_ps:g}p {duration + 1e-12:.15g} 0 {step_ps:g}p"
     req["options"].pop("save_vectors")
     req["options"].update(
         waveforms=False,
@@ -174,9 +189,22 @@ if __name__ == "__main__":
     generate.add_argument("pins_csv_gz", type=Path)
     generate.add_argument("out", type=Path)
     generate.add_argument("osdi", type=Path)
+    generate.add_argument(
+        "--segment-ns", type=int, help="which segment to replay, by its capture end"
+    )
+    generate.add_argument(
+        "--score-ns", type=int, nargs="+", help="ends of the four-cycle integrals (default: segment end)"
+    )
     generate.add_argument("--step-ps", type=float, default=1.0, help="maximum pump replay step")
     args = parser.parse_args()
     if args.command == "capture":
         extract_pins(args.waveform, args.end_ns, args.warm_ns, args.pins_csv_gz)
     else:
-        build(args.pins_csv_gz, args.out, args.osdi, args.step_ps)
+        build(
+            args.pins_csv_gz,
+            args.out,
+            args.osdi,
+            args.step_ps,
+            args.segment_ns,
+            args.score_ns,
+        )
