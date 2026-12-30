@@ -202,6 +202,12 @@
     ],
     "resets": [],
     "reset_releases": [],
+    "power_up": {
+      "first_ref_ns": 0.049999999999999996,
+      "first_refm_ns": null,
+      "raw_rises_skipped": null,
+      "pair": "no unique masked REF"
+    },
     "timeout_request_pulses": [],
     "timeout_rst_pulses": [],
     "over_rises_ns": [],
@@ -493,6 +499,7 @@
         }
       }
     ],
+    "power_up": null,
     "timeout_request_pulses": [],
     "timeout_rst_pulses": [],
     "over_rises_ns": [],
@@ -731,6 +738,7 @@
         }
       }
     ],
+    "power_up": null,
     "timeout_request_pulses": [],
     "timeout_rst_pulses": [],
     "over_rises_ns": [
@@ -969,6 +977,7 @@
         }
       }
     ],
+    "power_up": null,
     "timeout_request_pulses": [],
     "timeout_rst_pulses": [],
     "over_rises_ns": [],
@@ -1195,6 +1204,7 @@
         }
       }
     ],
+    "power_up": null,
     "timeout_request_pulses": [],
     "timeout_rst_pulses": [],
     "over_rises_ns": [],
@@ -1456,6 +1466,7 @@
         }
       }
     ],
+    "power_up": null,
     "timeout_request_pulses": [],
     "timeout_rst_pulses": [],
     "over_rises_ns": [],
@@ -1692,6 +1703,7 @@
         }
       }
     ],
+    "power_up": null,
     "timeout_request_pulses": [],
     "timeout_rst_pulses": [],
     "over_rises_ns": [],

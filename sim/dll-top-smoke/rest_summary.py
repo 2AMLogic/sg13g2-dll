@@ -5,9 +5,12 @@ Usage:
 
 STAGED_DIR is one ``rest_probe.py replay`` directory (it holds manifest.json).
 Each envelope is a collected ``klt sim`` report for that request tag. A tag
-may be repeated: a later report's unit replaces an earlier one (a retry). Every
-report's netlist closure must contain the manifest's ``staged_dut_sha256``,
-so that one variant's report cannot stand in for the other's. For
+may be repeated: a later report's unit replaces an earlier one (a retry), but
+only if its process, temperature and whole supply map equal the unit in
+STAGED_DIR/requests/TAG.request.json. Every report's netlist closure, and the
+worker-verified closure of every unit that is reduced, must contain the
+manifest's ``staged_dut_sha256``, so that one variant's report cannot stand in
+for the other's. For
 every unit with a waveform this writes ``<start>.cycles.csv.gz`` and
 ``<start>.events.json`` through ``rest_trace.analyse`` and one summary.json
 entry. A unit without a usable waveform is recorded as ungraded.
@@ -143,6 +146,75 @@ def check_closure(path, report, dut_sha256):
     return report
 
 
+def check_worker(path, report, unit, dut_sha256):
+    """Reject a unit whose own job did not verify that it ran the staged DUT."""
+    remote = report.get("environment", {}).get("remote") or {}
+    job = unit.get("job_id")
+    for entry in remote.get("fleet", [remote]):
+        if (
+            job
+            and entry.get("job_id") == job
+            and entry.get("netlist_closure_verified_by") == "worker"
+            and unit["corner_id"] in entry.get("corner_ids", [])
+            and dut_sha256 in [x.get("sha256") for x in entry.get("runner_netlist_closure", [])]
+        ):
+            return
+    raise ValueError(f"{path}: job {job} has no worker evidence for the staged DUT {dut_sha256}")
+
+
+def corner_of(process, unit):
+    return process, unit.get("temperature_c"), unit.get("supply_v")
+
+
+def staged_corner(request, ic):
+    """The one staged corner that carries this start's preset."""
+    (unit,) = [
+        u
+        for u in request["corners"]["units"]
+        if all(u["supply_v"].get(k) == v for k, v in ic.items())
+    ]
+    return corner_of(unit["process"]["name"], unit)
+
+
+def select_units(staged, manifest, envelopes, reports):
+    """One (tag, start, unit or None, raw path or None) per staged start."""
+    out = []
+    for request in manifest["requests"]:
+        tag = request["tag"]
+        staged_request = json.loads((staged / "requests" / f"{tag}.request.json").read_text())
+        units = [
+            (path, c)
+            for path in envelopes.get(tag, [])
+            if path in reports
+            for c in reports[path].get("corners", [])
+        ]
+        for state in request["states"]:
+            corner = staged_corner(staged_request, state["ic"])
+            matching = [(p, c) for p, c in units if corner_of(c.get("process"), c) == corner]
+            path, unit = matching[-1] if matching else (None, None)
+            listed = [Path(a) for a in _strings(unit.get("artifacts") if unit else None)]
+            raw = next((p for p in listed if p.name == "waveform.raw" and p.is_file()), None)
+            if raw is not None:
+                check_worker(path, reports[path], unit, manifest["staged_dut_sha256"])
+            out.append((tag, state["name"], unit, raw))
+    return out
+
+
+def power_up(rows, events):
+    """Masking of the first REF when RST starts low, so that no release records it."""
+    if events["events"][TOP + "rst"]["initial_v"] >= HALF:
+        return None
+    first = rows[0]
+    return {
+        "first_ref_ns": first["ref_ns"],
+        "first_refm_ns": first["refm_ns"],
+        # Without a unique REFM for the first REF the trace cannot tell
+        # a masked edge from an unattributed one.
+        "raw_rises_skipped": None if first["refm_ns"] is None else 0,
+        "pair": first["pair"],
+    }
+
+
 def grade(measurements):
     """Row-8 quantities exactly as the envelope reports them."""
     m = {x["name"]: x for x in measurements}
@@ -190,6 +262,7 @@ def reduce_unit(w):
         "windows": [x for x in (window(rows, first_ref, a) for a in AGES) if x],
         "resets": reset_causes(w, rows, events),
         "reset_releases": immediate_pairs(events["reset_releases"], rows),
+        "power_up": power_up(rows, events),
         "timeout_request_pulses": requests,
         "timeout_rst_pulses": timeout_rst_pulses(requests, pulses(t, w[f"v({TOP}rst)"])),
         "over_rises_ns": events["events"][SUP + "over"]["rises_ns"],
@@ -223,52 +296,36 @@ def main(argv):
         for path in paths
         if path.exists()
     }
+    selected = select_units(staged, manifest, envelopes, reports)
     out.mkdir(parents=True, exist_ok=True)
     result = {}
-    for request in manifest["requests"]:
-        tag = request["tag"]
-        units = [
-            c
-            for path in envelopes.get(tag, [])
-            if path in reports
-            for c in reports[path].get("corners", [])
-        ]
-        for state in request["states"]:
-            name = state["name"]
-            matching = [
-                c
-                for c in units
-                if all(c["supply_v"].get(k) == v for k, v in state["ic"].items())
-            ]
-            unit = matching[-1] if matching else None
-            listed = [Path(a) for a in _strings(unit.get("artifacts") if unit else None)]
-            raw = next((p for p in listed if p.name == "waveform.raw" and p.is_file()), None)
-            if raw is None:
-                result[name] = {
-                    "tag": tag,
-                    "graded": False,
-                    "status": unit["status"] if unit else "not collected",
-                }
-                continue
-            entry = {
+    for tag, name, unit, raw in selected:
+        if raw is None:
+            result[name] = {
                 "tag": tag,
-                "graded": True,
-                "status": unit["status"],
-                "corner_id": unit["corner_id"],
-                "runtime_s": unit.get("runtime_s"),
-                "waveform_sha256": hashlib.sha256(raw.read_bytes()).hexdigest(),
-                "row8": grade(unit["measurements"]),
+                "graded": False,
+                "status": unit["status"] if unit else "not collected",
             }
-            try:
-                rows, events, summary = reduce_unit(rest_trace.load(raw))
-            except (ValueError, KeyError) as error:
-                entry.update(graded=False, reduction_error=repr(error))
-            else:
-                entry.update(summary)
-                write_cycles(out / f"{name}.cycles.csv.gz", rows)
-                (out / f"{name}.events.json").write_text(json.dumps(events, indent=2) + "\n")
-            result[name] = entry
-            print(name, "graded" if entry["graded"] else entry, flush=True)
+            continue
+        entry = {
+            "tag": tag,
+            "graded": True,
+            "status": unit["status"],
+            "corner_id": unit["corner_id"],
+            "runtime_s": unit.get("runtime_s"),
+            "waveform_sha256": hashlib.sha256(raw.read_bytes()).hexdigest(),
+            "row8": grade(unit["measurements"]),
+        }
+        try:
+            rows, events, summary = reduce_unit(rest_trace.load(raw))
+        except (ValueError, KeyError) as error:
+            entry.update(graded=False, reduction_error=repr(error))
+        else:
+            entry.update(summary)
+            write_cycles(out / f"{name}.cycles.csv.gz", rows)
+            (out / f"{name}.events.json").write_text(json.dumps(events, indent=2) + "\n")
+        result[name] = entry
+        print(name, "graded" if entry["graded"] else entry, flush=True)
     (out / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
 
 

@@ -74,38 +74,93 @@ class RestSummaryTests(unittest.TestCase):
                 rest_summary.main(args)
             self.assertFalse((tmp / "out").exists())
 
+    def test_power_up_mask_is_reported_only_when_rst_starts_low(self):
+        def observe(initial_v, refm_ns):
+            rows = [{"ref_ns": 0.05, "refm_ns": refm_ns, "pair": "x"}]
+            events = {"events": {"xdut.xdut.rst": {"initial_v": initial_v}}}
+            return rest_summary.power_up(rows, events)
+
+        self.assertEqual(observe(0.0, 0.16)["raw_rises_skipped"], 0)
+        self.assertIsNone(observe(0.0, None)["raw_rises_skipped"])
+        self.assertIsNone(observe(1.08, 0.16))
+
+    def stage(self, tmp):
+        """Two staged starts with one good ss report for both."""
+        (tmp / "waveform.raw").write_bytes(b"raw")
+        (tmp / "requests").mkdir()
+        states = [{"name": n, "ic": {"vic": i}} for i, n in enumerate(("a", "b"))]
+        manifest = {"staged_dut_sha256": "aa", "requests": [{"tag": "f100", "states": states}]}
+        (tmp / "manifest.json").write_text(json.dumps(manifest))
+        corner = {"temperature_c": 125, "supply_v": {"Vdd": 1.08, "vic": 0}}
+        staged = {"corners": {"units": [
+            {**corner, "process": {"name": "mos_ss"}},
+            {**corner, "process": {"name": "mos_ss"}, "supply_v": {"Vdd": 1.08, "vic": 1}},
+        ]}}
+        (tmp / "requests/f100.request.json").write_text(json.dumps(staged))
+        unit = {
+            **corner,
+            "process": "mos_ss",
+            "status": "fail",
+            "corner_id": "c",
+            "job_id": "j",
+            "measurements": [],
+            "artifacts": {"raw": str(tmp / "waveform.raw")},
+        }
+        job = {
+            "job_id": "j",
+            "corner_ids": ["c"],
+            "netlist_closure_verified_by": "worker",
+            "runner_netlist_closure": [{"sha256": "aa"}],
+        }
+        environment = {"netlist_closure": [{"sha256": "aa"}], "remote": {"fleet": [job]}}
+        return {"environment": environment, "corners": [unit]}
+
+    def reduce(self, tmp, *reports):
+        args = [str(tmp), str(tmp / "out")]
+        for i, report in enumerate(reports):
+            (tmp / f"{i}.json").write_text(json.dumps(report))
+            args.append(f"f100={tmp / f'{i}.json'}")
+        with (
+            mock.patch.object(rest_summary.rest_trace, "load", return_value={}),
+            mock.patch.object(rest_summary.rest_trace, "analyse", return_value=([], {})),
+        ):
+            rest_summary.main(args)
+        return json.loads((tmp / "out" / "summary.json").read_text())
+
     def test_unit_without_a_complete_cycle_does_not_abort_the_batch(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            (tmp / "waveform.raw").write_bytes(b"raw")
-            states = [{"name": n, "ic": {"vic": i}} for i, n in enumerate(("a", "b"))]
-            manifest = {
-                "staged_dut_sha256": "aa",
-                "requests": [{"tag": "f100", "states": states}],
-            }
-            (tmp / "manifest.json").write_text(json.dumps(manifest))
-            unit = {
-                "supply_v": {"vic": 0},
-                "status": "fail",
-                "corner_id": "c",
-                "measurements": [],
-                "artifacts": {"raw": str(tmp / "waveform.raw")},
-            }
-            report = {
-                "environment": {"netlist_closure": [{"sha256": "aa"}]},
-                "corners": [unit],
-            }
-            (tmp / "report.json").write_text(json.dumps(report))
-            with (
-                mock.patch.object(rest_summary.rest_trace, "load", return_value={}),
-                mock.patch.object(rest_summary.rest_trace, "analyse", return_value=([], {})),
-            ):
-                rest_summary.main([str(tmp), str(tmp / "out"), f"f100={tmp / 'report.json'}"])
-            summary = json.loads((tmp / "out" / "summary.json").read_text())
+            summary = self.reduce(tmp, self.stage(tmp))
             self.assertFalse(summary["a"]["graded"])
             self.assertIn("no complete REF cycle", summary["a"]["reduction_error"])
             self.assertEqual(summary["b"]["status"], "not collected")
 
+    def test_report_of_another_corner_does_not_replace_the_staged_unit(self):
+        for change in (
+            {"process": "mos_ff"},
+            {"temperature_c": -40},
+            {"supply_v": {"Vdd": 1.32, "vic": 0}},
+        ):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                good = self.stage(tmp)
+                other = json.loads(json.dumps(good))
+                other["corners"][0].update(change, status="pass")
+                self.assertEqual(self.reduce(tmp, good, other)["a"]["status"], "fail", change)
+
+    def test_worker_that_did_not_run_the_staged_dut_is_rejected(self):
+        for change in (
+            {"runner_netlist_closure": [{"sha256": "bb"}]},
+            {"netlist_closure_verified_by": "client"},
+            {"job_id": "other"},
+        ):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                report = self.stage(tmp)
+                report["environment"]["remote"]["fleet"][0].update(change)
+                with self.assertRaisesRegex(ValueError, "no worker evidence"):
+                    self.reduce(tmp, report)
+                self.assertFalse((tmp / "out").exists())
 
 if __name__ == "__main__":
     unittest.main()

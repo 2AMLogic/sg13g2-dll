@@ -201,6 +201,12 @@
     ],
     "resets": [],
     "reset_releases": [],
+    "power_up": {
+      "first_ref_ns": 0.0500000000002,
+      "first_refm_ns": 0.16477193471202042,
+      "raw_rises_skipped": 0,
+      "pair": "unresolved lane at reset"
+    },
     "timeout_request_pulses": [],
     "timeout_rst_pulses": [],
     "over_rises_ns": [],
@@ -492,6 +498,7 @@
         }
       }
     ],
+    "power_up": null,
     "timeout_request_pulses": [
       {
         "at_ns": 23.406569312817524,
@@ -714,6 +721,12 @@
     ],
     "resets": [],
     "reset_releases": [],
+    "power_up": {
+      "first_ref_ns": 0.0500000000002,
+      "first_refm_ns": null,
+      "raw_rises_skipped": null,
+      "pair": "no unique masked REF"
+    },
     "timeout_request_pulses": [],
     "timeout_rst_pulses": [],
     "over_rises_ns": [],
@@ -950,6 +963,7 @@
         }
       }
     ],
+    "power_up": null,
     "timeout_request_pulses": [],
     "timeout_rst_pulses": [],
     "over_rises_ns": [],
@@ -1176,6 +1190,7 @@
         }
       }
     ],
+    "power_up": null,
     "timeout_request_pulses": [],
     "timeout_rst_pulses": [],
     "over_rises_ns": [],
@@ -1437,6 +1452,7 @@
         }
       }
     ],
+    "power_up": null,
     "timeout_request_pulses": [],
     "timeout_rst_pulses": [],
     "over_rises_ns": [],
@@ -1673,6 +1689,7 @@
         }
       }
     ],
+    "power_up": null,
     "timeout_request_pulses": [],
     "timeout_rst_pulses": [],
     "over_rises_ns": [],

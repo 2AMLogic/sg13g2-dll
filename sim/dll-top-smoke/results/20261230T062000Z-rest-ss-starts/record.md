@@ -57,8 +57,9 @@ Cycle tables name the reason for every ambiguous pairing in `pair`, and the
 event files list untraced launches. s2 has the most: 21 untraced launches and
 resets during the first 24 ns. The long "no unique masked REF" counts in s5b
 (202) and s5c (103) are cycles with the loop disabled. s5c has one cycle whose
-UP/DN attribution spans the disable: DN rises at 801.77 ns, after RST rose at
-800.275 ns, and stays high for 100.98 ns until re-enable. VCTRL is held near the
+UP/DN attribution spans the disable: DN rises at 801.77 ns, during disable
+(RST rose at 800.275 ns), and stays high through re-enable at 900.79 ns,
+100.98 ns in all. VCTRL is held near the
 supply by the reset device meanwhile. The candidate shows the same s5c pattern.
 
 ## Internal histories, aligned by clock age
@@ -131,29 +132,43 @@ or timeout path; "new" is the candidate's `fault_n`.
 
 "Immediate pair" is what the PFD does with the first REFM after that release:
 k−n from the cycle tables, or why it has no launch number. "Unresolved" means
-the tracer found a lane it could not attribute at the PFD reset.
+the tracer found a lane it could not attribute at the PFD reset. "Delay at
+assertion" is the last REF-to-T8 path that had completed when RST rose; a launch
+still in flight then is labelled "later arrival".
 
 | Run | RST at (ns) | Cause | Delay at assertion | Release (ns) | First raw REF after release / admitted | Skipped | Immediate pair |
 |---|---|---|---|---:|---|---:|---|
 | baseline s2 | 0 | legacy OVER (initial state) | no launch yet | 6.396 | 7.05 / 7.05 | **0** | unresolved |
-| baseline s2 | 23.693 | legacy timeout | 1.180 ns | 23.814 | 24.05 / 24.05 | **0** | k−1 |
+| baseline s2 | 23.693 | legacy timeout | 1.194 ns (22.050 ns launch); later arrival 1.180 ns (23.050 ns launch, at 24.230 ns) | 23.814 | 24.05 / 24.05 | **0** | k−1 |
 | baseline s5a | 0 | legacy OVER (initial state) | no launch yet | 1.247 | 2.05 / 2.05 | **0** | unresolved |
 | candidate s2 | 0 | legacy OVER (initial state) | no launch yet | 6.417 | 7.05 / 7.05 | **0** | unresolved |
-| candidate s2 | 18.423 | **new** (`fault_n` falls at 18.032; OVER and timeout low) | not traceable | 19.908 | 20.05 / 21.05 | 1 | FB launch untraced; FB (20.373) precedes REFM (21.165) |
+| candidate s2 | 18.423 | **new** (`fault_n` falls at 18.032; OVER and timeout low) | no completed traced path | 19.908 | 20.05 / 21.05 | 1 | FB launch untraced; FB (20.373) precedes REFM (21.165) |
 | candidate s5a | 0 | legacy OVER (initial state) | no launch yet | 1.267 | 2.05 / 2.05 | **0** | unresolved |
 | baseline, candidate s5b | 0 | enable low (the candidate also starts with OVER set) | no launch yet | 200.8–200.9 | 201.05 / 202.05 | 1 | unresolved |
 | baseline, candidate s5c | 0 | legacy OVER (initial state) | no launch yet | 1.25–1.27 | 2.05 / 2.05 | **0** | unresolved |
-| baseline, candidate s5c | 800.3–800.4 | disable | 1.30 ns | 900.8–900.9 | 901.05 / 902.05 | 1 | **k−102** (FB from the 800.050 ns launch, across disable) |
+| baseline, candidate s5c | 800.3–800.4 | disable | 1.312 ns (798.050 ns launch baseline, 799.050 candidate); later arrival 1.299 / 1.306 ns (800.050 ns launch) | 900.8–900.9 | 901.05 / 902.05 | 1 | **k−102** (FB from the 800.050 ns launch, across disable) |
 | baseline, candidate s5d | 0 | legacy OVER (initial state) | no launch yet | 201.25–201.27 | 202.05 / 202.05 | **0** | unresolved |
 | candidate s3 | 0 | legacy OVER (initial state) | no launch yet | 8.003 | 8.05 / 9.05 | 1 | unresolved |
 
-s1 (both variants) and baseline s3 have no reset. REFM follows the admitted raw
+s1 (both variants) and baseline s3 have no reset: RST is low from the start, so
+they have no release row. Their first launch after power-up reads as follows
+(`power_up` in `summary.json`; the first raw REF is at 0.050 ns).
+
+| Run | First REFM paired with that REF | Raw edges skipped | Immediate pair |
+|---|---|---|---|
+| baseline s1 | 0.165 ns | **0** | unresolved |
+| candidate s1 | none unique | indeterminate (0 or 1) | no unique masked REF |
+| baseline s3 | none unique | indeterminate (0 or 1) | no unique masked REF |
+
+In both indeterminate runs the second REF (1.050 ns) reaches REFM at 1.165 ns,
+so at most one edge was masked. REFM follows the admitted raw
 edge by about 115 ps. The pairing tabulated per start is the settled one and
 does not describe these first comparisons: at s5c re-enable DN is still high
-from before the disable, and candidate s2 sees FB before its first REFM.
+from its rise during the disable, and candidate s2 sees FB before its first REFM.
 
 - **First-edge mask.** Decision 0008 requires the first REF edge after release
-  to be masked. Releases marked 0 violate that literally, in both variants.
+  to be masked. Releases marked 0 violate that literally, in both variants. So
+  does the power-up of baseline s1, which starts with RST low and masks nothing.
   The candidate does not change it.
 - **Candidate s3 does not test the detector.** It starts with RST high because
   the DC solution set the legacy OVER latch; `fault_n` never falls. Its escape
@@ -199,7 +214,8 @@ Waveforms (84–91 MB each) are not committed; see [waveform.sha256](waveform.sh
 `summary.json` and `traces/` come from `rest_summary.py`. After review, the
 `immediate_pair`, `timeout_request_pulses` (renamed) and `timeout_rst_pulses`
 fields in `summary.json` were derived with the same functions from the committed
-`traces/`, without the waveforms, so the RST `peak_v` is null.
+`traces/`, without the waveforms, so the RST `peak_v` is null. `power_up` was
+derived the same way.
 
 The pump replay used `rest_charge.py build` on the earlier record's
 `disturbance-history.csv.gz` with `--score-ns 72 215 288 381 423 --step-ps
