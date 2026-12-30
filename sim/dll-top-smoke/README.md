@@ -216,3 +216,95 @@ five units in the manifest have a trace; the block stops at the first error.
 any other. The table reports the sampled and new launch delays
 in separate columns. Simulated, never measured; a
 reduced-set diagnostic that grades no row.
+
+## Slow-corner rest points and supervisor recovery
+
+The [rest-state experiment](results/20261229T224900Z-rest-ss/record.md)
+uses the nominal ss row-8 DUT at 1 GHz. The disturbance bench starts at
+midrange, briefly stops REF, and uses the row bench's preset switch to
+exercise both rest points on the same device. The optional detector connects
+to T2, T5 and T7 in the staged netlist. The six original supervisor smoke
+checks use their original typical-corner stimuli and limits. Two additional
+measurements report the timeout reset's peak and width.
+
+Run the single-unit experiments from the repository root with the pinned
+PDK and compiled OSDI models. Use a fresh output directory for each run.
+
+```bash
+set -e
+source sim/harness/env.sh
+out=$(mktemp -d)
+bench=sim/dll-top-smoke
+for variant in baseline candidate; do
+  options=()
+  if [[ $variant == candidate ]]; then options+=(--detector); fi
+  for mode in disturbance release; do
+    run="$out/$variant-$mode"
+    python3 -I "$bench/rest_probe.py" "$mode" "$run" "$SG13G2_OSDI_DIR" "${options[@]}"
+    for request in "$run"/requests/*.json; do
+      klt sim "$request" --backend local -o "$run/artifacts" --report-out "$run/envelope.json"
+    done
+  done
+  run="$out/$variant-disturbance"
+  raw=("$run"/artifacts/*/waveform.raw)
+  python3 -I "$bench/rest_trace.py" "${raw[0]}" "$run/cycles.csv" "$run/events.json" --stop-ns 435
+done
+
+run="$out/recovery"
+python3 -I "$bench/rest_probe.py" recovery "$run" "$SG13G2_OSDI_DIR"
+klt sim "$run/requests/f100.request.json" --backend local -o "$run/artifacts" --report-out "$run/envelope.json"
+raw=("$run"/artifacts/*/waveform.raw)
+python3 -I "$bench/rest_trace.py" "${raw[0]}" "$run/cycles.csv" "$run/events.json" --stop-ns 224
+
+run="$out/intervention"
+python3 -I "$bench/rest_probe.py" intervention "$run" "$SG13G2_OSDI_DIR"
+klt sim "$run/requests/f100.request.json" --backend local -o "$run/artifacts" --report-out "$run/envelope.json"
+raw=("$run"/artifacts/*/waveform.raw)
+python3 -I "$bench/rest_trace.py" "${raw[0]}" "$run/cycles.csv" "$run/events.json" --stop-ns 1510
+```
+
+The archived pin captures can be used to replay the charge-pump comparisons
+without running the DLL again. Each capture contains the actual UP, DN, four
+bias voltages and VCTRL on the solver's time grid. The probe drives identical
+pin waveforms into each copy of the exported pump. Follow the commands and
+integration windows in the [record](results/20261229T224900Z-rest-ss/record.md).
+
+For the **2 µs independent row-8 starts**, stage the baseline and candidate
+on a batch-capable host. Each set has six ordinary-clock units and one
+late-clock unit, including the two clipped preset aliases in the manifest.
+The generator retains the row bench's start states, limits, transient step
+and 141 measurements. Use a new directory for each set.
+
+```bash
+set -e
+source sim/harness/env.sh
+out=$(mktemp -d)
+submit_status=0
+for variant in baseline candidate; do
+  options=()
+  if [[ $variant == candidate ]]; then options+=(--detector); fi
+  run="$out/$variant"
+  python3 -I sim/dll-top-smoke/rest_probe.py replay "$run" "$SG13G2_OSDI_DIR" "${options[@]}"
+  python3 -I sim/harness/dllbench.py check "$run"
+  for tag in f100 f100c200; do
+    klt sim "$run/requests/$tag.request.json" --backend batch --submit-only \
+      --max-units-per-job 1 --wait-for-capacity 600 -o "$run/artifacts/$tag" || {
+      submit_status=$?
+      printf 'Submission incomplete for %s/%s. Retain the receipt and retry this request.\n' "$variant" "$tag" >&2
+    }
+  done
+done
+(exit "$submit_status")
+```
+
+For each completed unit, call `rest_trace.py` with its waveform and
+`--stop-ns 2000`. The cycle CSV ties a physical FB launch to masked REF
+only when both lane pulses share one observed PFD reset assertion. Empty
+cells carry the reason in the `pair` column. Positive filter charge flows
+from VCTRL into the loop capacitor. The event JSON counts raw REF rises
+skipped between each RST release and the next uniquely attributed REFM
+rise. The current-sense bench also reports trapezoidal pump charge by cycle.
+Its 20 ps INTEG cards and the finer captured-pin comparisons are discussed
+in the record. Evaluate RST recovery and the full
+row predicate separately. The [row-8 collection instructions](#near-lock-acquisition-at-the-reduced-corners)
+cover retries and incomplete units.
