@@ -1,0 +1,47 @@
+# 0027 — Slow-corner rest states at 1 GHz: cause, and the front-detector candidate needs further work
+
+- **Status**: proposed — issue #481. Relaxes no `spec/` row, changes no `design/` cell and accepts no coverage limit.
+- **Date**: 2026-12-30
+- **Decided by**: Builder agent, issue #481
+- **Consumes**: [0005](0005-false-lock-exclusion.md) part 3; [0008](0008-false-lock-argument.md); [0018](0018-win-det-taph-sampler-dffr-fast.md); [0022](0022-no-delay-cell-candidate-closes-the-ss-range.md)
+- **Evidence**: the [rest-state experiment](../../sim/dll-top-smoke/results/20261229T224900Z-rest-ss/record.md) and the [independent 2 µs starts with pump step refinement](../../sim/dll-top-smoke/results/20261230T062000Z-rest-ss-starts/record.md). Schematic simulations, MOS ss / 1.080 V / 125 °C, 1 GHz, nominal devices. Simulated, never measured; no row is graded.
+
+## Findings
+
+1. From the rail, power-up, enable, re-enable and late-clock starts the loaded
+   loop descends to 1.3137 ns, VCTRL 0.7187 V, pairing k−1. From midrange it
+   holds 2.1767 ns, 0.5360 V, pairing k−2, and the supervisor never fires.
+2. Both are points of zero net pump charge with UP wider than DN. At high
+   VCTRL the dump-dependent steering charge reverses the sign that 0008 takes
+   from the pulse widths. The sign of replayed charge just above the upper rest
+   stays below integration sensitivity.
+3. The first REF edge after release is admitted at several releases
+   (power-up, rail start, timeout, late clock), against 0008's mask
+   requirement. The candidate does not change this.
+
+## Disposition
+
+**The front detector (T2 sampling T5 and T7) needs further work. It does not
+advance to `design/`.** What it has shown is one above-2 T reset at this corner,
+on a 2.127 ns path, followed by a return to the 1.31 ns rest and not to lock.
+It caused no reset in the usable 2 µs runs, but none of those runs tests
+recovery: its midrange start happened to begin with the legacy OVER latch set.
+
+Before it can advance it needs:
+
+- the range of delays over which the T5/T7 pattern asserts, and its behaviour
+  at the other corners, including no assertion below 1.5 T;
+- a midrange start that begins with RST low, so that recovery is the detector's;
+- the candidate s2 and s5a runs, including the timeout pulse at ss;
+- the first-edge mask resolved, since every added reset path releases through it.
+
+## Consequence for row 8
+
+Row 8 stays open at this corner. No start reaches one period. The line cannot
+reach it here (0022, #357), and independently of that the midrange start stays
+two periods late with no reset in the production circuit. The above-2 T gap is
+**not** accepted as a limit; that would need an operator decision. Uncertainty
+remains on detector coverage, the mask, the ss timeout pulse with the candidate
+and the pump's charge sign near the upper rest. The pump's VCTRL-dependent net
+charge means the sign argument of 0008 cannot be relied on for a corrected
+design without a charge measurement at the operating voltage (see 0025).

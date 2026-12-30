@@ -299,8 +299,23 @@ done
 (exit "$submit_status")
 ```
 
-For each completed unit, call `rest_trace.py` with its waveform and
-`--stop-ns 2000`. The cycle CSV ties a physical FB launch to masked REF
+Collect each set with the same request and
+`--max-units-per-job 1 --attach` (the shard map for `f100`, the job ID for
+`f100c200`), writing each report to `$run/<tag>.envelope.json` with
+`-o $run/artifacts/<tag>`. Exit 3 means measurements out of limit. Then reduce
+every collected unit, which calls `rest_trace.py` with a 2000 ns stop and adds
+age-aligned windows, reset causes, release counts, timeout pulses and the
+row-8 quantities:
+
+```bash
+python3 -I sim/dll-top-smoke/rest_summary.py "$run" "$run/summary" \
+  f100="$run/f100.envelope.json" f100c200="$run/f100c200.envelope.json"
+```
+
+A unit can exceed the 3000 s engine limit (two candidate units did); the
+fleet's job ceiling allows `options.timeout_s` up to 3480. The
+[2 µs results](results/20261230T062000Z-rest-ss-starts/record.md) are archived.
+The cycle CSV ties a physical FB launch to masked REF
 only when both lane pulses share one observed PFD reset assertion. Empty
 cells carry the reason in the `pair` column. Positive filter charge flows
 from VCTRL into the loop capacitor. The event JSON counts raw REF rises

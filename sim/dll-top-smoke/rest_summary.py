@@ -1,0 +1,246 @@
+"""Reduce the collected 2 us independent-start rest replays (issue #481).
+
+Usage:
+    python3 -I rest_summary.py STAGED_DIR OUT_DIR TAG=ENVELOPE.json ...
+
+STAGED_DIR is one ``rest_probe.py replay`` directory (it holds manifest.json).
+Each envelope is the collected ``klt sim`` report for that request tag. For
+every unit with a waveform this writes ``<start>.cycles.csv.gz`` and
+``<start>.events.json`` through ``rest_trace.analyse`` and one summary.json
+entry. A unit without a usable waveform is recorded as ungraded.
+"""
+
+import csv
+import gzip
+import hashlib
+import io
+import json
+import statistics
+import sys
+from bisect import bisect_left, bisect_right
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "harness"))
+import dllbench
+import rest_trace
+
+TOP, SUP, HALF, T = rest_trace.TOP, rest_trace.SUP, rest_trace.HALF, rest_trace.T
+STOP_NS = 2000
+# Clock ages (ns after the unit's first REF rise) at which four-cycle means are
+# taken, so late-clock and ordinary-clock histories line up.
+AGES = (10, 30, 50, 75, 100, 200, 500, 1000, 1600, 1790)
+FIELDS = ("vc_v", "delay_ns", "periods_back", "fb_minus_refm_ps", "up_ps", "dn_ps", "filter_fC")
+
+
+def mean(values):
+    values = [v for v in values if v is not None]
+    return statistics.fmean(values) if values else None
+
+
+def window(rows, origin_ns, age):
+    """Four complete REF cycles starting ``age`` ns after the clock starts."""
+    picked = [r for r in rows if age - 0.5 <= r["ref_ns"] - origin_ns < age + 3.5]
+    if len(picked) != 4:
+        return None
+    out = {"age_ns": age, "unique_pairs": sum(r["pair"] == "unique" for r in picked)}
+    for name in FIELDS:
+        out[name] = mean(r[name] for r in picked)
+    # A charge integral is a total over the window, not a per-cycle mean.
+    charges = [r["filter_fC"] for r in picked]
+    out["filter_fC"] = None if None in charges else sum(charges)
+    out["periods_back"] = sorted({r["periods_back"] for r in picked if r["periods_back"] is not None})
+    return out
+
+
+def pulses(t, wave, level=HALF):
+    """Every excursion above ``level``: start, half-rail width and peak."""
+    out, start, peak = [], None, 0.0
+    for i, v in enumerate(wave):
+        if v >= level:
+            if start is None:
+                start = i
+                if i:
+                    a = wave[i - 1]
+                    at = t[i - 1] + (level - a) / (v - a) * (t[i] - t[i - 1])
+                else:
+                    at = t[0]
+                began, peak = at, v
+            peak = max(peak, v)
+        elif start is not None:
+            a = wave[i - 1]
+            end = t[i - 1] + (a - level) / (a - v) * (t[i] - t[i - 1])
+            out.append({"at_ns": began * 1e9, "width_ps": (end - began) * 1e12, "peak_v": peak})
+            start = None
+    if start is not None:
+        out.append({"at_ns": began * 1e9, "width_ps": None, "peak_v": peak})
+    return out
+
+
+def reset_causes(w, rows, events):
+    """State of each reset input in the 1 ns before every RST assertion."""
+    t = w["time"]
+    rst = events["events"][TOP + "rst"]
+    rises = ([0.0] if rst["initial_v"] >= HALF else []) + rst["rises_ns"]
+    refs = [r["ref_ns"] for r in rows]
+    out = []
+    for at in rises:
+        a, b = bisect_left(t, (at - 1) * 1e-9), bisect_right(t, at * 1e-9)
+        i = bisect_right(refs, at) - 1
+        item = {
+            "rst_ns": at,
+            "vc_v": rest_trace.sample(t, w["v(vc)"], max(at * 1e-9, t[0])),
+            "over_max_v": max(w[f"v({SUP}over)"][a : max(b, a + 1)]),
+            "timeout_max_v": max(w[f"v({SUP}pt)"][a : max(b, a + 1)]),
+            "fault_n_min_v": None,
+            "launch_ref_ns": refs[i] if i >= 0 else None,
+            "launch_delay_ns": rows[i]["delay_ns"] if i >= 0 else None,
+        }
+        fault = w.get(f"v({TOP}fault_n)")
+        if fault is not None:
+            item["fault_n_min_v"] = min(fault[a : max(b, a + 1)])
+        # The most recent launch can still be in flight at the assertion.
+        done = [r for r in rows if r["delay_ns"] is not None and r["ref_ns"] + r["delay_ns"] <= at]
+        item["last_arrived_delay_ns"] = done[-1]["delay_ns"] if done else None
+        out.append(item)
+    return out
+
+
+def grade(measurements):
+    """Row-8 quantities exactly as the envelope reports them."""
+    m = {x["name"]: x for x in measurements}
+    names = ("perr", "vcpp", "vcmax", "vcmin", "rail_hi", "rail_lo", "lock_end")
+    out = {n: {k: m.get(n, {}).get(k) for k in ("value", "status")} for n in names}
+    delays = [x["value"] for n, x in m.items() if n.startswith("d8_") and x.get("value") is not None]
+    out["final_window_delays"] = len(delays)
+    out["final_delay_mean_ns"] = None if not delays else statistics.fmean(delays) * 1e9
+    perr, vcpp, hi, lo = (out[n]["value"] for n in ("perr", "vcpp", "rail_hi", "rail_lo"))
+    # The row-8 Locked predicate and rail-park test, as dllbench applies them.
+    out["locked"] = None not in (perr, vcpp) and perr <= 0.02 and vcpp <= dllbench.VC_PP_MAX
+    out["on_rail"] = None in (hi, lo) or min(hi, lo) < dllbench.RAIL_MARGIN
+    out["failed_measurements"] = sorted(n for n, x in m.items() if x.get("status") == "fail")
+    out["absent_measurements"] = sorted(n for n, x in m.items() if x.get("value") is None)
+    out["measurement_count"] = len(m)
+    return out
+
+
+def reduce_unit(w):
+    rows, events = rest_trace.analyse(w, STOP_NS)
+    first_ref = rows[0]["ref_ns"]
+    delays = [r["delay_ns"] for r in rows if r["delay_ns"] is not None]
+    periods = {}
+    for r in rows:
+        if r["periods_back"] is not None:
+            periods[r["periods_back"]] = periods.get(r["periods_back"], 0) + 1
+    tail = [r for r in rows if r["ref_ns"] >= STOP_NS - 200]
+    t = w["time"]
+    summary = {
+        "first_ref_ns": first_ref,
+        "launches_traced": len(delays),
+        "launches_untraced": len(events["untraced_ref_ns"]),
+        "delay_min_ns": min(delays, default=None),
+        "delay_max_ns": max(delays, default=None),
+        "vc_min_v": min(w["v(vc)"]),
+        "vc_max_v": max(w["v(vc)"]),
+        "pair_counts": events["pair_counts"],
+        "periods_back_counts": periods,
+        "last_200ns": {
+            name: mean(r[name] for r in tail) for name in FIELDS if name != "periods_back"
+        },
+        "windows": [x for x in (window(rows, first_ref, a) for a in AGES) if x],
+        "resets": reset_causes(w, rows, events),
+        "reset_releases": events["reset_releases"],
+        "timeout_pulses": pulses(t, w[f"v({SUP}pt)"]),
+        "over_rises_ns": events["events"][SUP + "over"]["rises_ns"],
+        "over_initial_v": events["events"][SUP + "over"]["initial_v"],
+        "fault_n_falls_ns": events["events"].get(TOP + "fault_n", {}).get("falls_ns"),
+        "lock_max_fraction": events["events"]["lockn"]["max_v"],
+    }
+    return rows, events, summary
+
+
+def write_cycles(path, rows):
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=rows[0], lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    # Fixed mtime so a rerun over the same waveform reproduces the bytes.
+    path.write_bytes(gzip.compress(buffer.getvalue().encode(), mtime=0))
+
+
+def main(argv):
+    staged, out = Path(argv[0]), Path(argv[1])
+    manifest = json.loads((staged / "manifest.json").read_text())
+    envelopes = dict(arg.split("=", 1) for arg in argv[2:])
+    out.mkdir(parents=True, exist_ok=True)
+    result = {}
+    for request in manifest["requests"]:
+        tag = request["tag"]
+        path = Path(envelopes[tag]) if tag in envelopes else None
+        report = json.loads(path.read_text()) if path and path.exists() else {}
+        for state in request["states"]:
+            name = state["name"]
+            unit = next(
+                (
+                    c
+                    for c in report.get("corners", [])
+                    if all(c["supply_v"].get(k) == v for k, v in state["ic"].items())
+                ),
+                None,
+            )
+            raws = sorted(
+                (path.parent / "artifacts" / tag).rglob("waveform.raw") if path else []
+            )
+            raw = None
+            if unit is not None:
+                matches = [p for p in raws if p.parent.name == unit["corner_id"].replace("/", "_")]
+                listed = [
+                    Path(a) for a in _strings(unit.get("artifacts")) if a.endswith("waveform.raw")
+                ]
+                raw = next((p for p in [*listed, *matches] if p.is_file()), None)
+            if raw is None:
+                result[name] = {
+                    "tag": tag,
+                    "graded": False,
+                    "status": unit["status"] if unit else "not collected",
+                }
+                continue
+            entry = {
+                "tag": tag,
+                "graded": True,
+                "status": unit["status"],
+                "corner_id": unit["corner_id"],
+                "runtime_s": unit.get("runtime_s"),
+                "waveform_sha256": hashlib.sha256(raw.read_bytes()).hexdigest(),
+                "row8": grade(unit["measurements"]),
+            }
+            try:
+                rows, events, summary = reduce_unit(rest_trace.load(raw))
+            except (ValueError, KeyError) as error:
+                entry.update(graded=False, reduction_error=repr(error))
+            else:
+                entry.update(summary)
+                write_cycles(out / f"{name}.cycles.csv.gz", rows)
+                (out / f"{name}.events.json").write_text(json.dumps(events, indent=2) + "\n")
+            result[name] = entry
+            print(name, "graded" if entry["graded"] else entry, flush=True)
+    (out / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
+
+
+def _strings(value):
+    """Every string inside an envelope's artifacts block."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _strings(item)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 4:
+        sys.exit(__doc__)
+    main(sys.argv[1:])

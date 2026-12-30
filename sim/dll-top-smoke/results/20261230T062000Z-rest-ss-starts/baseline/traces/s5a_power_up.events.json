@@ -1,0 +1,65 @@
+{
+  "stop_ns": 2000.0,
+  "ref_rises": 2000,
+  "untraced_ref_ns": [
+    1999.0500000019995
+  ],
+  "pair_counts": {
+    "no unique masked REF": 2,
+    "unresolved lane at reset": 1,
+    "unique": 1996
+  },
+  "events": {
+    "xdut.xdut.rst": {
+      "initial_v": 1.079999924814704,
+      "min_v": -0.000674558074290503,
+      "max_v": 1.123906406347466,
+      "rises_ns": [],
+      "falls_ns": [
+        1.2467705140306806
+      ]
+    },
+    "xdut.xdut.xsup.over": {
+      "initial_v": 1.079999794226015,
+      "min_v": -0.001315765012562361,
+      "max_v": 1.12873278004411,
+      "rises_ns": [],
+      "falls_ns": [
+        0.462822925707809
+      ]
+    },
+    "xdut.xdut.xsup.near": {
+      "initial_v": 1.079999500444706,
+      "min_v": -3.484078288393125e-05,
+      "max_v": 1.106530034754522,
+      "rises_ns": [],
+      "falls_ns": [
+        17.718765519281355
+      ]
+    },
+    "xdut.xdut.xsup.pt": {
+      "initial_v": 9.136932572312131e-07,
+      "min_v": -0.001956151763032756,
+      "max_v": 0.0007381979419257777,
+      "rises_ns": [],
+      "falls_ns": []
+    },
+    "lockn": {
+      "initial_v": 7.600471519691262e-07,
+      "min_v": -7.440795483617779e-08,
+      "max_v": 1.504621877193682e-06,
+      "rises_ns": [],
+      "falls_ns": []
+    }
+  },
+  "reset_releases": [
+    {
+      "release_ns": 1.2467705140306806,
+      "first_ref_ns": 2.0500000000022007,
+      "first_refm_ns": 2.1647990713046292,
+      "first_refm_launch_ns": 2.0500000000022007,
+      "raw_rises_skipped": 0,
+      "first_fb_ns": 2.2249158439299612
+    }
+  ]
+}
