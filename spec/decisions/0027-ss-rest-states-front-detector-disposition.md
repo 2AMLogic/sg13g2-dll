@@ -55,6 +55,7 @@ reach it here (0022, #357). Independently, the production midrange start holds
 a launch-to-T8 delay of 2.1767 T with k−2 pairing and no supervisor reset. The above-2 T gap is
 **not** accepted as a limit; that would need an operator decision. Uncertainty
 remains on detector coverage, the mask, the ss timeout pulse with the candidate,
-its start-up reset and the pump's charge sign near the upper rest. The pump's VCTRL-dependent net
-charge means the sign argument of 0008 cannot be relied on for a corrected
-design without a charge measurement at the operating voltage (see 0025).
+and its start-up reset. The pump's VCTRL-dependent net charge requires a separate
+check of 0008's corrective sign using converged pump-terminal integrals at the
+observed rest voltages, 0.5360 V and 0.7187 V. [Decision 0025](0025-charge-pump-pulse-charge.md)
+holds VOUT at 0.6 V for its pulse-width tests.

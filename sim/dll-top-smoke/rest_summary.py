@@ -16,13 +16,14 @@ STAGED_DIR/requests/TAG.request.json. The latest report whose waveform reduces
 wins. A usable attempt completed (status ``pass`` or ``fail``, not ``error``),
 read back the start it was staged with (``dllbench.axis_problems``: every
 start-state source and the first input edge when measured). Its waveform covers
-startup through 2 µs at the staged maximum time step and includes the detector
-signal if the staged request saves it. The waveform must agree with the unit's
-preset readback, EN schedule and first REF rise when measured. An errored,
-missing, unreadable, incomplete or disagreeing retry leaves an earlier usable
-attempt in place. A report that cannot be read or decoded is named on stderr
-and skipped. Each usable attempt produces ``<start>.cycles.csv.gz`` and
-``<start>.events.json`` through ``rest_trace.analyse`` and a summary.json entry.
+startup through 2 µs at the staged maximum time step. The detector signal must
+be present for the candidate and absent for the baseline. The waveform must
+agree with the unit's preset readback, EN schedule and first REF rise when
+measured. Every raw REF rise must also match the staged clock through the stop
+time. An errored, missing, unreadable, incomplete or disagreeing retry leaves
+an earlier usable attempt in place. A report that cannot be read or decoded is
+named on stderr and skipped. Each usable attempt produces a summary.json entry
+and ``<start>.cycles.csv.gz`` and ``<start>.events.json`` through ``rest_trace.analyse``.
 A start without a usable waveform is recorded as ungraded.
 
 OUT_DIR must be empty or absent. The summary and traces are published together
@@ -54,12 +55,11 @@ TOP, SUP, HALF, T = rest_trace.TOP, rest_trace.SUP, rest_trace.HALF, rest_trace.
 STOP_NS = 2000
 # Unit outcomes of a run that finished; a missed limit is still a result.
 COMPLETED = ("pass", "fail")
-# The one signal the reduction can do without, so its absence has to be checked
-# against what the staged request saves.
+# This signal exists only in the candidate circuit.
 DETECTOR = f"v({TOP}fault_n)"
-# The deck's measurement of the first REF rise, and how closely the waveform
-# must reproduce it: reports print six digits (0.5 ps at 200 ns).
-FIRST_REF, FIRST_REF_TOL_S = "tclk_edge", 1e-12
+# Half of the row-bench REF source's 100 ps rise time. The tolerance also
+# covers the precision of the tclk_edge report (0.5 ps at 200 ns).
+REF_RISE_OFFSET_S, REF_TOL_S = 50e-12, 1e-12
 # Match the row-bench ic_seen card at 50 ps. Allow for measurement print
 # precision and interpolation of the saved VCTRL samples.
 PRESET_SAMPLE_S, PRESET_FRACTION_TOL = 50e-12, 1e-5
@@ -248,10 +248,12 @@ def attempt(path, report, unit, request, start, staged_sha256, max_step_s):
 
     try:
         wave = rest_trace.read_waveform(io.BytesIO(data))
-        if DETECTOR in request.get("options", {}).get("save_vectors", []) and DETECTOR not in wave:
-            raise ValueError(f"waveform lacks the staged detector signal {DETECTOR}")
+        staged_detector = DETECTOR in request.get("options", {}).get("save_vectors", [])
+        if (DETECTOR in wave) != staged_detector:
+            expected = "present" if staged_detector else "absent"
+            raise ValueError(f"waveform detector signal {DETECTOR} must be {expected} for the staged variant")
         rows, events, summary = reduce_unit(wave, max_step_s)
-        check_first_ref(request, unit["measurements"], summary["first_ref_ns"])
+        check_ref_train(wave, unit, start["period_s"])
         check_waveform_start(wave, unit, max_step_s)
     except (ValueError, KeyError, IndexError) as error:
         return {**entry, "reduction_error": repr(error)}, None
@@ -260,15 +262,33 @@ def attempt(path, report, unit, request, start, staged_sha256, max_step_s):
     return {**entry, **summary, "graded": True}, (rows, events)
 
 
-def check_first_ref(request, measurements, first_ref_ns):
-    """Reject a waveform whose clock is not the one its unit measured."""
-    if FIRST_REF not in (m["name"] for m in request["measurements"]):
-        return
-    value = next(m.get("value") for m in measurements if m["name"] == FIRST_REF)
-    if value is None or not math.isclose(first_ref_ns * 1e-9, value, rel_tol=0, abs_tol=FIRST_REF_TOL_S):
+def check_ref_train(wave, unit, period_s):
+    """Check the external clock independently of reset, pairing and tap edges."""
+    ref = wave["v(inn)"]
+    rises = rest_trace.crossings(wave["time"], ref, 0.5)
+    measured = next((m for m in unit["measurements"] if m["name"] == "tclk_edge"), None)
+    if measured is not None:
+        value = measured.get("value")
+        if value is None or not math.isclose(rises[0], value, rel_tol=0, abs_tol=REF_TOL_S):
+            raise ValueError(
+                f"waveform first REF rise at {rises[0] * 1e9:g} ns disagrees with tclk_edge = {value} s"
+            )
+
+    first = dllbench.clock_start_s(unit["supply_v"]) + REF_RISE_OFFSET_S
+    expected_count = math.ceil((STOP_NS * 1e-9 - first) / period_s)
+    if ref[0] >= 0.5:
+        raise ValueError("waveform starts high before the staged REF train")
+    if len(rises) != expected_count:
         raise ValueError(
-            f"waveform first REF rise at {first_ref_ns:g} ns disagrees with {FIRST_REF} = {value} s"
+            f"waveform has {len(rises)} REF rises, expected {expected_count} in the staged REF train"
         )
+    for i, actual in enumerate(rises):
+        expected = first + i * period_s
+        if not math.isclose(actual, expected, rel_tol=0, abs_tol=REF_TOL_S):
+            raise ValueError(
+                f"waveform REF rise {i + 1} at {actual * 1e9:g} ns disagrees with the "
+                f"staged REF train ({expected * 1e9:g} ns)"
+            )
 
 
 def check_waveform_start(wave, unit, max_step_s):

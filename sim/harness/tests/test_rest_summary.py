@@ -27,7 +27,10 @@ STOP_NS = 10
 TICKS = range(501)
 
 
-def write_waveform(path, ticks=TICKS, clock_start=None, detector=False, ic=None):
+def write_waveform(
+    path, ticks=TICKS, clock_start=None, detector=False, ic=None, *,
+    clock_period_ticks=50, clock_stop=TICKS.stop, taps=True,
+):
     """An ASCII ngspice capture with a clock, nine taps and two startup resets."""
     top, sup = rest_summary.TOP, rest_summary.SUP
     ic = axes(vic=0) if ic is None else ic
@@ -57,10 +60,12 @@ def write_waveform(path, ticks=TICKS, clock_start=None, detector=False, ic=None)
             turn_on = max(0, (time_ns - ic["vton"]) / 0.05)
             enabled = turn_on * (1 - ramp(time_ns, "vtdis"))
             sample["v(enn)"] = min(1, enabled + ramp(time_ns, "vtre"))
-            phase = (tick - clock_start) % 50 if tick >= clock_start else -1
-            sample["v(inn)"] = int(1 <= phase < 26)
+            clocking = clock_start <= tick < clock_stop
+            phase = (tick - clock_start) % clock_period_ticks if clocking else -1
+            # The first half-rail crossing is 50 ps after the clock starts.
+            sample["v(inn)"] = int(3 <= phase < 3 + clock_period_ticks / 2)
             for tap in range(9):
-                sample[f"v(tn{tap})"] = int(2 + tap <= phase < 27 + tap)
+                sample[f"v(tn{tap})"] = int(taps and 4 + tap <= phase < 29 + tap)
             sample[f"v({top}rst)"] = int(tick < 10 or 65 <= tick < 75)
             print(i, *sample.values(), file=f)
 
@@ -156,12 +161,12 @@ class RestSummaryTests(unittest.TestCase):
         self.assertIsNone(observe(0.0, None)["raw_rises_skipped"])
         self.assertIsNone(observe(1.08, 0.16))
 
-    def stage(self, tmp, first=None):
+    def stage(self, tmp, first=None, *, detector=False):
         """Two staged starts with one ss report for the first start."""
         first = axes(vic=0) if first is None else first
         second = axes(vic=1)
         (tmp / "tb.spice").write_bytes(DECK)
-        write_waveform(tmp / "waveform.raw", ic=first)
+        write_waveform(tmp / "waveform.raw", ic=first, detector=detector)
         (tmp / "requests").mkdir()
         states = [{"name": "a", "ic": first}, {"name": "b", "ic": second}]
         manifest = {
@@ -171,9 +176,10 @@ class RestSummaryTests(unittest.TestCase):
         }
         (tmp / "manifest.json").write_text(json.dumps(manifest))
         corner = {"temperature_c": 125, "supply_v": {"Vdd": 1.08, **first}}
-        tclk_edge = max(first["vtclk"], 0) * 1e-9 + STEP_S / 2
+        tclk_edge = max(first["vtclk"], 0) * 1e-9 + 50e-12
         names = ["perr", *SEEN.values(), "tclk_edge"]
         staged = {"netlist": "../tb.spice", "measurements": [{"name": n} for n in names]}
+        staged["options"] = {"save_vectors": [rest_summary.DETECTOR] if detector else []}
         staged["corners"] = {"units": [
             {**corner, "process": {"name": "mos_ss"}},
             {**corner, "process": {"name": "mos_ss"}, "supply_v": {"Vdd": 1.08, **second}},
@@ -295,34 +301,65 @@ class RestSummaryTests(unittest.TestCase):
                 self.assertEqual("row8" in entry, earlier)
                 self.assertEqual((tmp / "out/a.events.json").exists(), earlier)
 
-    def test_waveform_without_the_staged_detector_signal_is_unusable(self):
-        for earlier in (True, False):
-            with self.subTest(earlier=earlier), tempfile.TemporaryDirectory() as tmp:
-                tmp = Path(tmp)
-                good = self.stage(tmp)
-                path = tmp / "requests/f100.request.json"
-                staged = json.loads(path.read_text())
-                staged["options"] = {"save_vectors": [rest_summary.DETECTOR]}
-                path.write_text(json.dumps(staged))
-                write_waveform(tmp / "waveform.raw", detector=True)
-                retry = copy.deepcopy(good)
-                bare = tmp / "bare/waveform.raw"
-                bare.parent.mkdir()
-                write_waveform(bare)
-                retry["corners"][0]["artifacts"]["raw"] = str(bare)
-                entry = self.reduce(tmp, *([good, retry] if earlier else [retry]))["a"]
-                self.assertEqual(entry["graded"], earlier)
-                if earlier:
-                    self.assertEqual(entry["fault_n_falls_ns"], [])
-                    self.assertIsNotNone(entry["resets"][0]["fault_n_min_v"])
-                else:
-                    self.assertIn("detector signal", entry["reduction_error"])
-                    self.assertFalse((tmp / "out/a.events.json").exists())
+    def assert_retry_rejected(self, tmp, good, retry, earlier, problem):
+        entry = self.reduce(tmp, *([good, retry] if earlier else [retry]))["a"]
+        self.assertEqual(entry["graded"], earlier)
+        self.assertEqual("row8" in entry, earlier)
+        self.assertEqual((tmp / "out/a.events.json").exists(), earlier)
+        self.assertEqual((tmp / "out/a.cycles.csv.gz").exists(), earlier)
+        if earlier:
+            digest = hashlib.sha256((tmp / "waveform.raw").read_bytes()).hexdigest()
+            self.assertEqual(entry["waveform_sha256"], digest)
+        else:
+            self.assertIn(problem, entry["reduction_error"])
+            self.assertNotIn("waveform_sha256", entry)
+        return entry
+
+    def test_retry_waveform_must_match_the_staged_detector_variant(self):
+        for detector in (True, False):
+            for earlier in (True, False):
+                with (
+                    self.subTest(detector=detector, earlier=earlier),
+                    tempfile.TemporaryDirectory() as tmp,
+                ):
+                    tmp = Path(tmp)
+                    good = self.stage(tmp, detector=detector)
+                    retry = copy.deepcopy(good)
+                    swapped = tmp / "swapped/waveform.raw"
+                    swapped.parent.mkdir()
+                    write_waveform(swapped, detector=not detector)
+                    retry["corners"][0]["artifacts"]["raw"] = str(swapped)
+                    entry = self.assert_retry_rejected(tmp, good, retry, earlier, "detector signal")
+                    if earlier:
+                        self.assertEqual(entry["fault_n_falls_ns"], [] if detector else None)
+
+    def test_retry_waveform_must_match_the_staged_ref_train(self):
+        cases = (
+            {"clock_period_ticks": 60},  # Wrong frequency and fewer rises.
+            {"clock_period_ticks": 51},  # Same rise count but the timestamps drift.
+            {"clock_period_ticks": 45},  # Extra rises.
+            {"clock_stop": 450},  # Complete capture with the final rise missing.
+            {"clock_start": 1},  # Every rise is late, including the reported first rise.
+        )
+        for clock in cases:
+            for earlier in (True, False):
+                with self.subTest(clock=clock, earlier=earlier), tempfile.TemporaryDirectory() as tmp:
+                    tmp = Path(tmp)
+                    good = self.stage(tmp)
+                    retry = copy.deepcopy(good)
+                    other = tmp / "clock/waveform.raw"
+                    other.parent.mkdir()
+                    write_waveform(other, **clock)
+                    unit = retry["corners"][0]
+                    unit["artifacts"]["raw"] = str(other)
+                    if "clock_start" in clock:
+                        unit["measurements"][-1]["value"] = 70e-12
+                    self.assert_retry_rejected(tmp, good, retry, earlier, "staged REF train")
 
     def test_retry_with_another_clock_than_it_measured_is_unusable(self):
         # The unit reports a late first REF; the retry's capture starts at once.
         for earlier in (True, False):
-            for measured in (5.01e-9, None):
+            for measured in (5.05e-9, None):
                 with (
                     self.subTest(earlier=earlier, measured=measured),
                     tempfile.TemporaryDirectory() as tmp,
@@ -338,7 +375,7 @@ class RestSummaryTests(unittest.TestCase):
                     entry = self.reduce(tmp, *([good, retry] if earlier else [retry]))["a"]
                     self.assertEqual(entry["graded"], earlier)
                     if earlier:
-                        self.assertAlmostEqual(entry["first_ref_ns"], 5.01)
+                        self.assertAlmostEqual(entry["first_ref_ns"], 5.05)
                     else:
                         self.assertIn("disagrees with tclk_edge", entry["reduction_error"])
                         self.assertFalse((tmp / "out/a.events.json").exists())
@@ -347,7 +384,7 @@ class RestSummaryTests(unittest.TestCase):
         # Each read-back in turn disagrees with the start, or is absent. The
         # unit's metadata still names the staged corner.
         cases = [(name, value) for name in SEEN.values() for value in (1.0, None)]
-        cases.append(("tclk_edge", 3.01e-9))
+        cases.append(("tclk_edge", 3.05e-9))
         for name, value in cases:
             for earlier in (True, False):
                 with (
@@ -368,7 +405,7 @@ class RestSummaryTests(unittest.TestCase):
                     entry = self.reduce(tmp, *([good, retry] if earlier else [retry]))["a"]
                     self.assertEqual(entry["graded"], earlier)
                     if earlier:
-                        self.assertAlmostEqual(entry["first_ref_ns"], 0.01)
+                        self.assertAlmostEqual(entry["first_ref_ns"], 0.05)
                     else:
                         self.assertIn(
                             "first input edge" if name == "tclk_edge" else name,
@@ -437,7 +474,7 @@ class RestSummaryTests(unittest.TestCase):
             retry["corners"][0]["artifacts"]["raw"] = str(partial)
             entry = self.reduce(tmp, good, retry)["a"]
             self.assertTrue(entry["graded"])
-            self.assertAlmostEqual(entry["first_ref_ns"], 0.01)
+            self.assertAlmostEqual(entry["first_ref_ns"], 0.05)
             self.assertEqual(entry["launches_traced"], 9)
             self.assertEqual(len(entry["resets"]), 2)
             with gzip.open(tmp / "out/a.cycles.csv.gz", "rt") as f:
@@ -454,9 +491,19 @@ class RestSummaryTests(unittest.TestCase):
             retry["corners"][0]["runtime_s"] = 42
             entry = self.reduce(tmp, original, retry)["a"]
             self.assertTrue(entry["graded"])
-            self.assertAlmostEqual(entry["first_ref_ns"], 5.01)
+            self.assertAlmostEqual(entry["first_ref_ns"], 5.05)
             self.assertEqual(len(entry["resets"]), 2)
             self.assertEqual(entry["runtime_s"], 42)
+
+    def test_correct_ref_train_can_grade_without_traced_tap_launches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            report = self.stage(tmp)
+            write_waveform(tmp / "waveform.raw", taps=False)
+            entry = self.reduce(tmp, report)["a"]
+            self.assertTrue(entry["graded"])
+            self.assertEqual(entry["launches_traced"], 0)
+            self.assertEqual(entry["launches_untraced"], 10)
 
     def test_waveform_missing_the_middle_or_end_is_unusable(self):
         for times, reason in (([0.0, STEP_S], "ends at"), ([0.0, STOP_NS * 1e-9], "gap")):

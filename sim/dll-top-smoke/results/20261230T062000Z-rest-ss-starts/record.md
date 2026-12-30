@@ -125,6 +125,15 @@ near-cancellation in the pump then holds it. The replayed pins come from the ear
 disturbance capture, not from these independent runs, and the charge exactly at
 either rest is not resolved by it.
 
+The sibling PLL's [RECORD-006](https://github.com/2AMLogic/sg13g2-pll/blob/f61c67c6f7814e79c0985609d28b9740d2c42253/sim/sg13cmos5l-closed-loop-lock/records/RECORD-006-cp-dynamic-charge-term-diagnostic.md#open-loop-charge-per-pulse-bench-up-only-dn-only-overlap-and-off-state-checks)
+isolated the same shared-`sw` steering mechanism with a width sweep of ideal
+pulse pairs. At 3.3 V supply and fixed VOUT of 2.387 V, its fitted charge
+intercept moved from −41.30 fC to −8.10 fC when VDUMP tracked VOUT. The DLL
+retains the steering topology with a redrawn thin-oxide pump and unity-gain
+dump buffer. The tracking control here measures total charge over four cycles
+of captured pin signals at the replayed VOUT. The PLL intercept and DLL totals
+describe different stimuli and bias points.
+
 ## Supervisor, mask and recovery
 
 Reset assertions, with the state in the preceding 1 ns. "Legacy" is the OVER

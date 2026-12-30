@@ -317,11 +317,15 @@ it alone with `options.timeout_s` raised, at most 3480 for the fleet's job
 ceiling, and pass the retry report as a second `f100=` argument. The latest
 report with a usable waveform wins. The unit must read back the start it was
 staged with, including every start-state source and its first input edge. The
-capture must span startup through 2000 ns at the staged maximum time step. Its
-first REF rise must agree with `tclk_edge`, and its 50 ps `v(icseen)` sample
-must agree with `ic_seen`. For a clamped start, VCTRL/VDD at 50 ps must also
-agree with `ic_seen`. EN must start at the staged level and its half-rail
-crossings must match the enable, disable and re-enable schedule. A retry with
+capture must span startup through 2000 ns at the staged maximum time step.
+The candidate capture requires `fault_n`. The baseline capture omits it.
+The first REF rise must agree with `tclk_edge`. The staged clock determines
+how many raw REF rises occur before the stop time and when each should occur,
+with 1 ps tolerance on rise times.
+The 50 ps `v(icseen)` sample must agree with `ic_seen`. For a clamped start,
+VCTRL/VDD at 50 ps must also agree with `ic_seen`. EN must start at the staged
+level and its half-rail crossings must match the enable, disable and re-enable
+schedule. A retry with
 unusable evidence leaves an earlier usable capture in place, or leaves the
 start ungraded if none is available. The reducer names unreadable reports on
 stderr and skips them. Every decoded report must match the staged deck, DUT
