@@ -17,13 +17,13 @@ Simulated, never measured. Reduced corner set: ss 1.08 V 125 C, tt 1.20 V 27 C, 
 
 ## Open-loop #357 checks (public T8, REF rise, edge 3)
 
-The 1 ns check requires a simulated sample within 2 % of 1 ns at least 100 mV from each rail.
+The 1 ns check requires a simulated sample within 2 % of 1 ns at least 100 mV from each rail, and adjacent sampled biases there with delays on both sides of 1 ns (or a sample exactly at 1 ns).
 
-| corner | shortest (ns) | at VCTRL (V) | < 0.833 ns | 1 ns sample: VCTRL (V), delay (ns) | #357 verdict |
-|---|---:|---:|---|---|---|
-| mos_ss | 0.7346 | 1.080 | yes | 0.602, 0.9980 | pass |
-| mos_tt | 0.4686 | 1.200 | yes | 0.550, 1.0031 | pass |
-| mos_ff | 0.3210 | 1.320 | yes | 0.512, 1.0016 | pass |
+| corner | shortest (ns) | at VCTRL (V) | < 0.833 ns | 1 ns sample: VCTRL (V), delay (ns) | 1 ns bracket (V) | #357 verdict |
+|---|---:|---:|---|---|---|---|
+| mos_ss | 0.7346 | 1.080 | yes | 0.602, 0.9980 | 0.600, 0.602 | pass |
+| mos_tt | 0.4686 | 1.200 | yes | 0.550, 1.0031 | 0.550, 0.551 | pass |
+| mos_ff | 0.3210 | 1.320 | yes | 0.512, 1.0016 | 0.512, 0.513 | pass |
 
 OPEN-LOOP #357 CHECKS: PASS
 

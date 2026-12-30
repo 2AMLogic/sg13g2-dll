@@ -26,6 +26,17 @@ class OneStageReport(unittest.TestCase):
         points[500] = point(1.05e-9)
         self.assertFalse(grade(points, 1200)["issue_357_ok"])
 
+    def test_crossing_is_credited_only_with_adjacent_samples_on_both_sides(self):
+        one_sided = {450: point(None), 500: point(0.991e-9), 1200: point(0.47e-9)}
+        result = grade(one_sided, 1200)
+        self.assertEqual(result["cross"], (500, 0.991e-9))  # still the tap-spacing bias
+        self.assertFalse(result["issue_357_ok"])
+        gap = {**one_sided, 400: point(1.2e-9)}  # 400 and 500 are not adjacent samples
+        self.assertFalse(grade(gap, 1200)["issue_357_ok"])
+        bracketed = {**one_sided, 450: point(1.2e-9)}
+        self.assertEqual(grade(bracketed, 1200)["cross_bracket"], (450, 500))
+        self.assertTrue(grade(bracketed, 1200)["issue_357_ok"])
+
     def test_slow_endpoint_is_separate_and_requires_an_in_margin_sample_above_1_25_ns(self):
         points = {50: point(1.5e-9), 450: point(None), 500: point(1.25e-9),
                   550: point(1.0e-9), 1200: point(0.8e-9)}

@@ -7,7 +7,30 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "delay-closure"))
-from refine_one_stage import refine, refinement_points
+from refine_one_stage import refine, refinement_points, verify
+from report_one_stage import load, main
+
+
+def unit(process, vc):
+    return {"process": {"name": process}, "temperature_c": 27, "supply_v": {"Vdd": 1.2, "Vc": vc}}
+
+
+def corner(process, vc, ns):
+    delay = None if ns is None else ns * 1e-9
+    return {"process": process, "temperature_c": 27, "supply_v": {"Vdd": 1.2, "Vc": vc}, "status": "pass",
+            "measurements": [{"name": "rise_t8", "value": delay}, {"name": "rise_t0", "value": 0.2e-9},
+                             {"name": "rise_t8_pfd", "value": delay}]}
+
+
+def write_run(out, name, deck_name, corners, units=None):
+    deck = f"* {deck_name}\n".encode()
+    (out / f"{deck_name}.spice").write_bytes(deck)
+    if units is None:
+        units = [unit(c["process"], c["supply_v"]["Vc"]) for c in corners]
+    (out / f"{name}.request.json").write_text(json.dumps(
+        {"netlist": f"{deck_name}.spice", "corners": {"units": units}}))
+    (out / f"{name}.envelope.json").write_text(json.dumps(
+        {"environment": {"netlist_sha256": hashlib.sha256(deck).hexdigest()}, "corners": corners}))
 
 
 class OneStageRefinement(unittest.TestCase):
@@ -43,3 +66,42 @@ class OneStageRefinement(unittest.TestCase):
             (out / "open.spice").write_bytes(deck + b"* another candidate\n")
             with self.assertRaisesRegex(ValueError, "candidate deck"):
                 refine(out)
+
+    def test_grader_rejects_an_incomplete_grid_and_keeps_absent_measurements(self):
+        corners = [corner("mos_ss", 0.5, None), corner("mos_ss", 0.55, 1.0)]
+        units = [unit("mos_ss", 0.5), unit("mos_ss", 0.55)]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            for name in ("open", "fine"):
+                write_run(out, name, "open", corners, units)
+            self.assertIsNone(load(out)[0]["mos_ss"][500]["rise_t8"])
+            for returned in (corners[:1], corners + corners[:1]):
+                write_run(out, "fine", "open", returned, units)
+                with self.assertRaisesRegex(ValueError, "requested units"):
+                    load(out)
+
+    def test_grader_rejects_another_deck_in_the_closed_loop_before_writing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            for name in ("open", "fine"):
+                write_run(out, name, "open", [corner("mos_ss", 0.55, 1.0)])
+            write_run(out, "dll", "smoke", [corner("mos_ss", 0.55, 1.0)])
+            (out / "dll.request.json").rename(out / "smoke.request.json")
+            (out / "smoke.spice").write_bytes(b"* another candidate\n")
+            with self.assertRaisesRegex(ValueError, "candidate deck"):
+                main(out)
+            self.assertFalse((out / "record.md").exists())
+
+    def test_verify_fills_a_bracket_when_another_corner_never_rose(self):
+        coarse = [corner("mos_ss", 0.5, None), corner("mos_ss", 0.55, None),
+                  corner("mos_ff", 0.5, 1.1), corner("mos_ff", 0.55, 0.9)]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            write_run(out, "open", "open", coarse)
+            write_run(out, "fine", "open", [corner("mos_ff", 0.505, 1.05), corner("mos_ff", 0.510, 0.95)])
+            verify(out)
+            units = json.loads((out / "verify.request.json").read_text())["corners"]["units"]
+        self.assertEqual({u["process"]["name"] for u in units}, {"mos_ff"})
+        self.assertEqual([round(1000 * u["supply_v"]["Vc"]) for u in units], [506, 507, 508, 509])
+
+

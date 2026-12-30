@@ -3,6 +3,7 @@
 import hashlib
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 T = 1e-9
@@ -27,14 +28,34 @@ def refinement_points(points):
     return chosen
 
 
-def refine(out):
-    req = json.loads((out / "open.request.json").read_text())
-    report = json.loads((out / "open.envelope.json").read_text())
+def unit_key(process, unit):
+    """(process, temperature, supplies in mV) of a requested unit or a returned corner."""
+    supply = tuple(sorted((k, round(1000 * v)) for k, v in unit["supply_v"].items()))
+    return process, unit["temperature_c"], supply
+
+
+def checked_report(out, envelope, request):
+    """(request, report), once the report names the staged deck and holds exactly the requested units.
+
+    A returned unit may still carry absent measurements; that is for the caller to read.
+    """
+    req = json.loads((out / f"{request}.request.json").read_text())
+    report = json.loads((out / f"{envelope}.envelope.json").read_text())
     digest = hashlib.sha256((out / req["netlist"]).read_bytes()).hexdigest()
     if report.get("environment", {}).get("netlist_sha256") != digest:
-        raise ValueError("coarse report does not identify this candidate deck")
+        raise ValueError(f"{envelope} report does not identify this candidate deck")
+    asked = Counter(unit_key(u["process"]["name"], u) for u in req["corners"]["units"])
+    got = Counter(unit_key(c["process"], c) for c in report.get("corners", []))
+    if got != asked:
+        raise ValueError(f"{envelope} report does not match the requested units: "
+                         f"{sum((asked - got).values())} missing, {sum((got - asked).values())} unexpected")
+    return req, report
+
+
+def refine(out):
+    req, report = checked_report(out, "open", "open")
     groups = {}
-    for c in report.get("corners", []):
+    for c in report["corners"]:
         if c["status"] != "pass":
             raise ValueError(f"unusable simulation: {c['corner_id']} ({c['status']})")
         key = (c["process"], c["temperature_c"], c["supply_v"]["Vdd"])
@@ -43,23 +64,16 @@ def refine(out):
         d8, d0 = m["rise_t8"], m["rise_t0"]
         if d0 is None or d0 <= 0 or (d8 is not None and d8 <= d0):
             raise ValueError(f"check edge pairing at {c['corner_id']}")
-        if vc in groups.setdefault(key, {}):
-            raise ValueError(f"duplicate result: {key}, {vc} mV")
         # Column 2 is the PFD feedback branch timed from input REF. The PFD
         # itself compares this branch with refm.
-        groups[key][vc] = (d8, None if d8 is None else d8 - d0, m.get("rise_t8_pfd"))
+        groups.setdefault(key, {})[vc] = (d8, None if d8 is None else d8 - d0, m.get("rise_t8_pfd"))
 
     expected = {}
     for u in req["corners"]["units"]:
         key = (u["process"]["name"], u["temperature_c"], u["supply_v"]["Vdd"])
         expected.setdefault(key, {})[round(1000 * u["supply_v"]["Vc"])] = u
-    if groups.keys() != expected.keys():
-        raise ValueError("missing or unexpected PVT corners")
-
     fine = []
     for key, units in expected.items():
-        if groups[key].keys() != units.keys():
-            raise ValueError(f"incomplete VCTRL grid: {key}")
         in_margin = sorted(v for v in units if 100 <= v <= round(key[2] * 1000) - 100)
         # Column 0 is the public REF-to-T8 crossing. For ff, also refine
         # column 1, the T0-to-T8 crossing for the 0020 K4 secant. Column 2
@@ -81,15 +95,17 @@ def refine(out):
 
 def verify(out):
     """1 mV points across any public-T8 1 ns bracket that no fine sample resolved."""
-    req = json.loads((out / "fine.request.json").read_text())
+    coarse, open_report = checked_report(out, "open", "open")
+    req, fine_report = checked_report(out, "fine", "fine")
     groups = {}
-    for name in ("open", "fine"):
-        for c in json.loads((out / (name + ".envelope.json")).read_text())["corners"]:
+    for report in (open_report, fine_report):
+        for c in report["corners"]:
             m = {item["name"]: item["value"] for item in c["measurements"]}
             groups.setdefault(c["process"], {})[round(1000 * c["supply_v"]["Vc"])] = m["rise_t8"]
     units = []
     for process, points in groups.items():
-        template = next(u for u in req["corners"]["units"] if u["process"]["name"] == process)
+        # The coarse grid holds every corner; the fine one omits a corner with nothing to refine.
+        template = next(u for u in coarse["corners"]["units"] if u["process"]["name"] == process)
         rail = round(1000 * template["supply_v"]["Vdd"])
         inside = [(v, d) for v, d in sorted(points.items()) if 100 <= v <= rail - 100 and d is not None]
         if any(abs(d - T) <= 0.02 * T for _, d in inside):

@@ -15,7 +15,7 @@ One 0020 inverter per tap, starving widths and inverter unchanged; eight cells p
 | Criterion | ss | tt | ff | Result |
 |---|---|---|---|---|
 | #357 fast check (shortest REF→T8 < 0.833 ns) | 0.735 ns | 0.469 ns | 0.321 ns | **pass** |
-| #357 one-period check (REF→T8 within 2 % of 1 ns with VCTRL ≥ 100 mV from each rail) | 0.602 V | 0.550 V | 0.512 V | **pass** |
+| #357 one-period check (REF→T8 within 2 % of 1 ns, and adjacent samples on both sides of 1 ns, with VCTRL ≥ 100 mV from each rail) | 0.602 V | 0.550 V | 0.512 V | **pass** |
 | 0004 slow endpoint (longest in-margin REF→T8 > 1.25 ns) | 1.2443 ns at 0.550 V | 1.0031 ns at 0.550 V | 1.1240 ns at 0.500 V | **FAIL** at all three corners on the sampled grid |
 | Next lower sampled VCTRL, without a third T8 rise | 0.500 V | 0.500 V | 0.450 V | No third T8 rise at these or lower sampled biases |
 | Step max−min at the #357 1 ns sample, rise / fall (ps) | 20 / 22 | 72 / 63 | 104 / 105 | **alternation present** at tt and ff |

@@ -5,8 +5,10 @@
 
 Writes OUT/record.md from the open, fine and optional verify envelopes, and
 appends the closed-loop S1-S9 gates when OUT/dll.envelope.json exists.
-For issue #357, check for REF-to-T8 delay below 0.833 ns and an in-margin
-sample within 2 % of 1 ns at each corner. Grade decision 0004's slow endpoint
+Each envelope must name its staged deck and hold exactly its request's units.
+For issue #357, check for REF-to-T8 delay below 0.833 ns and, at each corner,
+an in-margin sample within 2 % of 1 ns plus samples on both sides of 1 ns at
+adjacent sampled biases (or one exactly at 1 ns). Grade decision 0004's slow endpoint
 separately using the longest sampled delay at least 100 mV from each rail.
 Simulated, never measured.
 """
@@ -16,8 +18,9 @@ import sys
 from pathlib import Path
 
 SIM = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(SIM / "harness"), str(SIM / "dll-top-smoke")]
+sys.path[:0] = [str(SIM / "harness"), str(SIM / "dll-top-smoke"), str(SIM / "delay-closure")]
 import evidence  # noqa: E402
+from refine_one_stage import checked_report  # noqa: E402
 from summarize import grade as grade_smoke  # noqa: E402
 
 T = 1e-9
@@ -37,7 +40,7 @@ def load(out):
     for name in ("open", "fine", "verify"):
         if name == "verify" and not (out / "verify.envelope.json").exists():
             continue
-        report = json.loads((out / f"{name}.envelope.json").read_text())
+        _, report = checked_report(out, name, name)
         for c in report["corners"]:
             if c["status"] != "pass":
                 raise ValueError(f"unusable simulation: {c['corner_id']} ({c['status']})")
@@ -59,6 +62,23 @@ def crossing(points, rail, signal):
         return None
     v = min(have)[1]
     return v, points[v][signal]
+
+
+def one_ns_bracket(points, rail, signal):
+    """(VCTRL mV, VCTRL mV) proving an in-margin 1 ns crossing, else None.
+
+    An exact sample gives (v, v). Otherwise both ends must be adjacent sampled
+    biases with a delay, one on each side of 1 ns; a lost pulse is not a side.
+    """
+    inside = in_margin(points, rail)
+    for v in inside:
+        if points[v][signal] == T:
+            return v, v
+    for lo, hi in zip(inside, inside[1:]):
+        a, b = points[lo][signal], points[hi][signal]
+        if a is not None and b is not None and min(a, b) < T < max(a, b):
+            return lo, hi
+    return None
 
 
 def steps(m, launch):
@@ -100,13 +120,15 @@ def grade(points, rail):
             lower_edge_bracket = (inside[first - 1], inside[first])
 
     cross = crossing(points, rail, "rise_t8")
+    bracket = one_ns_bracket(points, rail, "rise_t8")
     fast_ok = fastest is not None and measured[fastest] < FAST
     return {
         "fastest": measured.get(fastest),
         "fastest_mv": fastest,
         "fast_ok": fast_ok,
         "cross": cross,
-        "issue_357_ok": fast_ok and cross is not None,
+        "cross_bracket": bracket,
+        "issue_357_ok": fast_ok and cross is not None and bracket is not None,
         "slowest_in_margin": measured.get(slowest),
         "slowest_mv": slowest,
         "slow_ok": slowest is not None and measured[slowest] > SLOW,
@@ -142,14 +164,17 @@ def closed_verdict(result):
 def lines(data, rail):
     g = {c: grade(data[c], rail[c]) for c in CORNERS}
     out = ["## Open-loop #357 checks (public T8, REF rise, edge 3)", "",
-           "The 1 ns check requires a simulated sample within 2 % of 1 ns at least 100 mV from each rail.", "",
+           "The 1 ns check requires a simulated sample within 2 % of 1 ns at least 100 mV from each rail, and "
+           "adjacent sampled biases there with delays on both sides of 1 ns (or a sample exactly at 1 ns).", "",
            "| corner | shortest (ns) | at VCTRL (V) | < 0.833 ns | 1 ns sample: VCTRL (V), delay (ns) | "
-           "#357 verdict |", "|---|---:|---:|---|---|---|"]
+           "1 ns bracket (V) | #357 verdict |", "|---|---:|---:|---|---|---|---|"]
     for c in CORNERS:
         r = g[c]
         fastest = "– | –" if r["fastest"] is None else f"{r['fastest'] * 1e9:.4f} | {r['fastest_mv'] / 1000:.3f}"
         x = "none within 2 %" if r["cross"] is None else f"{r['cross'][0] / 1000:.3f}, {r['cross'][1] * 1e9:.4f}"
-        out.append(f"| {c} | {fastest} | {'yes' if r['fast_ok'] else 'NO'} | {x} | "
+        ends = r["cross_bracket"]
+        ends = "none" if ends is None else f"{ends[0] / 1000:.3f}, {ends[1] / 1000:.3f}"
+        out.append(f"| {c} | {fastest} | {'yes' if r['fast_ok'] else 'NO'} | {x} | {ends} | "
                    f"{'pass' if r['issue_357_ok'] else 'FAIL'} |")
     verdict = "PASS" if all(r["issue_357_ok"] for r in g.values()) else "FAIL"
     out += ["", f"OPEN-LOOP #357 CHECKS: {verdict}", "",
@@ -262,6 +287,8 @@ def closed_loop(out, env):
 
 def main(out):
     data, rail = load(out)
+    if (out / "dll.envelope.json").exists():
+        checked_report(out, "dll", "smoke")
     envs = [(str(p), json.loads(p.read_text())) for p in sorted(out.glob("*.envelope.json"))]
     jobs = [f"- {Path(p).name}: batch job `{e['environment']['remote']['job_id']}`" for p, e in envs]
     head = ["# Option d, one-stage candidate record", "",
