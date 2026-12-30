@@ -4,7 +4,8 @@
 stays low in every usable run.** In the baseline, six starts (and the alias of
 one of them) end at 1.3137 ns and VCTRL 0.7187 V with the expected k−1
 pairing. The midrange start stays at 2.1767 ns and 0.5360 V with k−2 pairing
-for 2 µs, and the supervisor never fires. Candidate s2 and s5a are ungraded.
+for 2 µs, and the supervisor never fires. The candidate adds one reset, during
+the start-up of its max-rail run.
 
 Schematic simulations, never measured: 1 GHz, MOS ss, typical resistors and
 capacitors, 1.080 V, 125 °C, 20 fF tap loads, real taps, 2 µs, 20 ps maximum
@@ -28,20 +29,20 @@ largest |delay − T| / T over the final 64 cycles (limit 0.02).
 | baseline s5c | 1999 / 1 | 1.1637–1.3134 | 0.7191, 1.3131, 423.9 / 187.7 (still settling) | k−1, one disable artefact | 0.313 | 2e-6 |
 | baseline s5d | 1799 / 1 | 1.1749–1.3137 | 0.7187, 1.3137, 424.5 / 187.6 | k−1 | 0.314 | 2e-6 |
 | candidate s1 (s4a) | 1999 / 1 | 1.1750–1.3136 | 0.7186, 1.3136, 424.4 / 187.6 | k−1 | 0.314 | 8e-7 |
-| candidate s2 | — | — | ungraded: 3000 s engine timeout | — | — | — |
+| candidate s2 (retry) | 1979 / 21 | 1.1578–1.3136 | 0.7186, 1.3136, 424.4 / 187.6 | k−1 | absent | 2e-6 |
 | candidate s3 (s4b) | 1999 / 1 | 1.1616–1.6692 | 0.7186, 1.3136, 424.4 / 187.6 | k−1 | 0.314 | 7e-6 |
-| candidate s5a | — | — | ungraded: 3000 s engine timeout | — | — | — |
+| candidate s5a (retry) | 1999 / 1 | 1.1748–1.3136 | 0.7186, 1.3136, 424.4 / 187.6 | k−1 | 0.314 | 2e-6 |
 | candidate s5b | 1999 / 1 | 1.1750–1.3136 | 0.7186, 1.3136, 424.4 / 187.6 | k−1 | 0.314 | 2e-6 |
 | candidate s5c | 1999 / 1 | 1.1636–1.3133 | 0.7191, 1.3130, 423.8 / 187.7 (still settling) | k−1, one disable artefact | 0.313 | 2e-6 |
 | candidate s5d | 1799 / 1 | 1.1748–1.3136 | 0.7186, 1.3136, 424.4 / 187.6 | k−1 | 0.314 | 2e-6 |
 
-**Grades against the proposed row-8 predicate.** Every usable run misses it on
-delay. Control ripple is within 5 mV (1.4–1.6 mV) and no run parks within 50 mV
+**Grades against the proposed row-8 predicate.** All 14 units completed and
+every one misses it. Control ripple is within 5 mV (1.4–1.6 mV) and no run parks within 50 mV
 of a rail in the final window. There is no lock time, so row 7 is not met. LOCK
 never asserts, which is consistent with row 12 for a run that fails row 8.
-Baseline s2 is reported `pass` by klt because its final-window delay cards are
-absent (the ordinal REF and T8 edges differ by the 21 launches lost at
-start-up); that is not a lock. The other usable units are `fail`, and klt's
+Both s2 runs are reported `pass` by klt because their final-window delay cards
+are absent (the ordinal REF and T8 edges differ by the 21 launches lost at
+start-up); that is not a lock. The other units are `fail`, and klt's
 exit 3 makes the fleet job state read `failed`.
 
 Cycle tables name the reason for every ambiguous pairing in `pair`, and the
@@ -118,6 +119,9 @@ or timeout path; "new" is the candidate's `fault_n`.
 | baseline s2 | 0 | legacy OVER (initial state) | no launch yet | 6.396 | 7.05 / 7.05 | **0** |
 | baseline s2 | 23.693 | legacy timeout | 1.180 ns | 23.814 | 24.05 / 24.05 | **0** |
 | baseline s5a | 0 | legacy OVER (initial state) | no launch yet | 1.247 | 2.05 / 2.05 | **0** |
+| candidate s2 | 0 | legacy OVER (initial state) | no launch yet | 6.417 | 7.05 / 7.05 | **0** |
+| candidate s2 | 18.423 | **new** (`fault_n` falls at 18.032; OVER and timeout low) | not traceable | 19.908 | 20.05 / 21.05 | 1 |
+| candidate s5a | 0 | legacy OVER (initial state) | no launch yet | 1.267 | 2.05 / 2.05 | **0** |
 | baseline, candidate s5b | 0 | enable low (the candidate also starts with OVER set) | no launch yet | 200.8–200.9 | 201.05 / 202.05 | 1 |
 | baseline, candidate s5c | 0 | legacy OVER (initial state) | no launch yet | 1.25–1.27 | 2.05 / 2.05 | **0** |
 | baseline, candidate s5c | 800.3–800.4 | disable | 1.30 ns | 900.8–900.9 | 901.05 / 902.05 | 1 |
@@ -137,14 +141,20 @@ pairing tabulated above.
   recovery remains the 224 ns and 435 ns controls in the
   [earlier record](../20261229T224900Z-rest-ss/record.md#resetting-a-running-line-above-two-periods)
   (reset at 201.437 ns on a 2.127 ns path with legacy OVER and timeout low).
-- **Spurious resets.** None attributable to `fault_n` in the usable candidate
-  runs: it never falls.
+- **The added reset (candidate s2).** `fault_n` falls at 18.03 ns while the
+  line is still flushing its max-rail preset: the first fronts reach T2 at
+  16.84, T5 at 17.55 and T8 at 18.80 ns, and no launch before 20.05 ns can be
+  traced. The delay at assertion is therefore **indeterminate**, and the reset is
+  classed neither as correct nor as spurious. The first traced launch, 20.05 ns,
+  is 1.251 ns, below 1.5 T. The baseline has no reset here. Instead its rail
+  timeout resets it at 23.69 ns, which does not happen in the candidate run.
+- **Other resets.** `fault_n` never falls in the other six candidate units.
 - **Recovery is not acquisition.** After any reset the loop returns to the
   1.3137 ns rest. The one-period limit at this corner is
   [decision 0022](../../../../spec/decisions/0022-no-delay-cell-candidate-closes-the-ss-range.md), #357.
 - **Timeout pulse.** The one timeout in these runs, baseline s2 at ss, peaks at
   1.143 V with 189.6 ps half-rail width. The candidate value at this corner is
-  unmeasured (s2 ungraded). The typical-corner smoke values remain 1.112 V /
+  unmeasured: the added reset preempts the timeout in candidate s2. The typical-corner smoke values remain 1.112 V /
   72.7 ps baseline and 0.930 V / 61.6 ps candidate, and the six release
   controls there are unchanged from the earlier record (not rerun).
 
@@ -154,7 +164,11 @@ Staged from `main` at `e2545aa` with `rest_probe.py replay`, IHP-Open-PDK
 v0.3.0. Submitted 2026-12-30 with `klt sim --backend batch --submit-only
 --max-units-per-job 1 --wait-for-capacity 600`, klt
 `0.10.17.dev266+gc979811b4f12` (runner 0.10.9, ngspice 47), profile
-`batch-runner-submit`, one Spot job per unit. Job IDs are in each variant's
+`batch-runner-submit`, one Spot job per unit. Candidate s2 and s5a first hit
+the 3000 s engine limit; those attempts are the `error` units in
+`candidate/f100.envelope.json`. They were resubmitted as single units with only
+`options.timeout_s` raised to 3480 (the fleet ceiling) and completed in 2488 and
+2071 s (`candidate/retry-*.envelope.json`). Job IDs are in each variant's
 `artifacts/` receipts and shard maps; envelopes, requests, manifests and decks
 sit beside them. The receipts are the submission-time copies. The envelopes
 were collected with `--attach` (envelope paths are the collection host's).

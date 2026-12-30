@@ -24,15 +24,18 @@
 **The front detector (T2 sampling T5 and T7) needs further work. It does not
 advance to `design/`.** What it has shown is one above-2 T reset at this corner,
 on a 2.127 ns path, followed by a return to the 1.31 ns rest and not to lock.
-It caused no reset in the usable 2 µs runs, but none of those runs tests
-recovery: its midrange start happened to begin with the legacy OVER latch set.
+In the 2 µs runs it caused one reset, at 18.4 ns of the max-rail start while the
+line was still flushing, at a delay that cannot be traced. That reset preempts
+the baseline's timeout reset. None of those runs tests recovery: the midrange
+start happened to begin with the legacy OVER latch set.
 
 Before it can advance it needs:
 
 - the range of delays over which the T5/T7 pattern asserts, and its behaviour
   at the other corners, including no assertion below 1.5 T;
 - a midrange start that begins with RST low, so that recovery is the detector's;
-- the candidate s2 and s5a runs, including the timeout pulse at ss;
+- a determination of whether the start-up reset in the max-rail run is
+  wanted, and a measurement of the timeout pulse at ss with the candidate;
 - the first-edge mask resolved, since every added reset path releases through it.
 
 ## Consequence for row 8
@@ -41,7 +44,7 @@ Row 8 stays open at this corner. No start reaches one period. The line cannot
 reach it here (0022, #357), and independently of that the midrange start stays
 two periods late with no reset in the production circuit. The above-2 T gap is
 **not** accepted as a limit; that would need an operator decision. Uncertainty
-remains on detector coverage, the mask, the ss timeout pulse with the candidate
-and the pump's charge sign near the upper rest. The pump's VCTRL-dependent net
+remains on detector coverage, the mask, the ss timeout pulse with the candidate,
+its start-up reset and the pump's charge sign near the upper rest. The pump's VCTRL-dependent net
 charge means the sign argument of 0008 cannot be relied on for a corrected
 design without a charge measurement at the operating voltage (see 0025).

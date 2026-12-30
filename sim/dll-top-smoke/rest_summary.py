@@ -4,7 +4,8 @@ Usage:
     python3 -I rest_summary.py STAGED_DIR OUT_DIR TAG=ENVELOPE.json ...
 
 STAGED_DIR is one ``rest_probe.py replay`` directory (it holds manifest.json).
-Each envelope is the collected ``klt sim`` report for that request tag. For
+Each envelope is a collected ``klt sim`` report for that request tag. A tag
+may be repeated: a later report's unit replaces an earlier one (a retry). For
 every unit with a waveform this writes ``<start>.cycles.csv.gz`` and
 ``<start>.events.json`` through ``rest_trace.analyse`` and one summary.json
 entry. A unit without a usable waveform is recorded as ungraded.
@@ -172,33 +173,30 @@ def write_cycles(path, rows):
 def main(argv):
     staged, out = Path(argv[0]), Path(argv[1])
     manifest = json.loads((staged / "manifest.json").read_text())
-    envelopes = dict(arg.split("=", 1) for arg in argv[2:])
+    envelopes = {}
+    for arg in argv[2:]:
+        tag, path = arg.split("=", 1)
+        envelopes.setdefault(tag, []).append(Path(path))
     out.mkdir(parents=True, exist_ok=True)
     result = {}
     for request in manifest["requests"]:
         tag = request["tag"]
-        path = Path(envelopes[tag]) if tag in envelopes else None
-        report = json.loads(path.read_text()) if path and path.exists() else {}
+        units = [
+            c
+            for path in envelopes.get(tag, [])
+            if path.exists()
+            for c in json.loads(path.read_text()).get("corners", [])
+        ]
         for state in request["states"]:
             name = state["name"]
-            unit = next(
-                (
-                    c
-                    for c in report.get("corners", [])
-                    if all(c["supply_v"].get(k) == v for k, v in state["ic"].items())
-                ),
-                None,
-            )
-            raws = sorted(
-                (path.parent / "artifacts" / tag).rglob("waveform.raw") if path else []
-            )
-            raw = None
-            if unit is not None:
-                matches = [p for p in raws if p.parent.name == unit["corner_id"].replace("/", "_")]
-                listed = [
-                    Path(a) for a in _strings(unit.get("artifacts")) if a.endswith("waveform.raw")
-                ]
-                raw = next((p for p in [*listed, *matches] if p.is_file()), None)
+            matching = [
+                c
+                for c in units
+                if all(c["supply_v"].get(k) == v for k, v in state["ic"].items())
+            ]
+            unit = matching[-1] if matching else None
+            listed = [Path(a) for a in _strings(unit.get("artifacts") if unit else None)]
+            raw = next((p for p in listed if p.name == "waveform.raw" and p.is_file()), None)
             if raw is None:
                 result[name] = {
                     "tag": tag,

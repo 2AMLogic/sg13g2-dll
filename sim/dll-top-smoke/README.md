@@ -312,8 +312,9 @@ python3 -I sim/dll-top-smoke/rest_summary.py "$run" "$run/summary" \
   f100="$run/f100.envelope.json" f100c200="$run/f100c200.envelope.json"
 ```
 
-A unit can exceed the 3000 s engine limit (two candidate units did); the
-fleet's job ceiling allows `options.timeout_s` up to 3480. The
+A unit can exceed the 3000 s engine limit (two candidate units did); resubmit
+it alone with `options.timeout_s` raised, at most 3480 for the fleet's job
+ceiling, and pass the retry report as a second `f100=` argument. The
 [2 µs results](results/20261230T062000Z-rest-ss-starts/record.md) are archived.
 The cycle CSV ties a physical FB launch to masked REF
 only when both lane pulses share one observed PFD reset assertion. Empty
