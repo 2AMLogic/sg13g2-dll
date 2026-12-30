@@ -314,7 +314,9 @@ python3 -I sim/dll-top-smoke/rest_summary.py "$run" "$run/summary" \
 
 A unit can exceed the 3000 s engine limit (two candidate units did); resubmit
 it alone with `options.timeout_s` raised, at most 3480 for the fleet's job
-ceiling, and pass the retry report as a second `f100=` argument. The
+ceiling, and pass the retry report as a second `f100=` argument. The latest
+report with a usable waveform wins. Every report must be of the staged deck,
+DUT and measurement set, and the output directory must be empty or absent. The
 [2 µs results](results/20261230T062000Z-rest-ss-starts/record.md) are archived.
 The cycle CSV ties a physical FB launch to masked REF
 only when both lane pulses share one observed PFD reset assertion. Empty

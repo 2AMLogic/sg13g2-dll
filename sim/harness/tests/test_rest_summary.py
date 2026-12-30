@@ -1,3 +1,4 @@
+import hashlib
 import json
 import sys
 import tempfile
@@ -8,6 +9,9 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "dll-top-smoke"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rest_summary
+
+DECK = b"deck"
+DECK_SHA = hashlib.sha256(DECK).hexdigest()
 
 
 def measurements(**values):
@@ -65,9 +69,8 @@ class RestSummaryTests(unittest.TestCase):
     def test_report_of_another_dut_is_rejected_before_anything_is_written(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            manifest = {"staged_dut_sha256": "aa", "requests": []}
-            (tmp / "manifest.json").write_text(json.dumps(manifest))
-            report = {"environment": {"netlist_closure": [{"sha256": "bb"}]}}
+            self.stage(tmp)
+            report = {"environment": {"netlist_closure": [{"sha256": DECK_SHA}]}}
             (tmp / "retry.json").write_text(json.dumps(report))
             args = [str(tmp), str(tmp / "out"), f"f100={tmp / 'retry.json'}"]
             with self.assertRaisesRegex(ValueError, "lacks the staged DUT"):
@@ -86,16 +89,18 @@ class RestSummaryTests(unittest.TestCase):
 
     def stage(self, tmp):
         """Two staged starts with one good ss report for both."""
+        (tmp / "tb.spice").write_bytes(DECK)
         (tmp / "waveform.raw").write_bytes(b"raw")
         (tmp / "requests").mkdir()
         states = [{"name": n, "ic": {"vic": i}} for i, n in enumerate(("a", "b"))]
         manifest = {"staged_dut_sha256": "aa", "requests": [{"tag": "f100", "states": states}]}
         (tmp / "manifest.json").write_text(json.dumps(manifest))
         corner = {"temperature_c": 125, "supply_v": {"Vdd": 1.08, "vic": 0}}
-        staged = {"corners": {"units": [
+        staged = {"netlist": "../tb.spice", "measurements": [{"name": "perr"}]}
+        staged["corners"] = {"units": [
             {**corner, "process": {"name": "mos_ss"}},
             {**corner, "process": {"name": "mos_ss"}, "supply_v": {"Vdd": 1.08, "vic": 1}},
-        ]}}
+        ]}
         (tmp / "requests/f100.request.json").write_text(json.dumps(staged))
         unit = {
             **corner,
@@ -103,7 +108,7 @@ class RestSummaryTests(unittest.TestCase):
             "status": "fail",
             "corner_id": "c",
             "job_id": "j",
-            "measurements": [],
+            "measurements": [{"name": "perr", "value": 0.3, "status": "fail"}],
             "artifacts": {"raw": str(tmp / "waveform.raw")},
         }
         job = {
@@ -112,7 +117,7 @@ class RestSummaryTests(unittest.TestCase):
             "netlist_closure_verified_by": "worker",
             "runner_netlist_closure": [{"sha256": "aa"}],
         }
-        environment = {"netlist_closure": [{"sha256": "aa"}], "remote": {"fleet": [job]}}
+        environment = {"netlist_closure": [{"sha256": "aa"}, {"sha256": DECK_SHA}], "remote": {"fleet": [job]}}
         return {"environment": environment, "corners": [unit]}
 
     def reduce(self, tmp, *reports):
@@ -121,7 +126,7 @@ class RestSummaryTests(unittest.TestCase):
             (tmp / f"{i}.json").write_text(json.dumps(report))
             args.append(f"f100={tmp / f'{i}.json'}")
         with (
-            mock.patch.object(rest_summary.rest_trace, "load", return_value={}),
+            mock.patch.object(rest_summary.rest_trace, "load", return_value={"time": [2e-6]}),
             mock.patch.object(rest_summary.rest_trace, "analyse", return_value=([], {})),
         ):
             rest_summary.main(args)
@@ -161,6 +166,65 @@ class RestSummaryTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "no worker evidence"):
                     self.reduce(tmp, report)
                 self.assertFalse((tmp / "out").exists())
+
+    def test_report_of_another_experiment_is_rejected(self):
+        for change, message in (("deck", "lacks the staged deck"), ("set", "measurement set")):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                good = self.stage(tmp)
+                other = json.loads(json.dumps(good))
+                if change == "deck":
+                    other["environment"]["netlist_closure"][1]["sha256"] = "disturbance"
+                else:
+                    other["corners"][0]["measurements"] = [{"name": "end_vc", "value": 0.7}]
+                with self.assertRaisesRegex(ValueError, message):
+                    self.reduce(tmp, good, other)
+                self.assertFalse((tmp / "out").exists())
+
+    def test_retry_without_a_usable_waveform_keeps_the_earlier_one(self):
+        def reduce_unit(body):
+            if body != b"raw":
+                raise ValueError("truncated")
+            return [{"ref_ns": 0.05}], {}, {}
+
+        for cut in (False, True):
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                good = self.stage(tmp)
+                retry = json.loads(json.dumps(good))
+                retry["corners"][0].update(status="error", artifacts={})
+                if cut:
+                    (tmp / "partial").mkdir()
+                    (tmp / "partial/waveform.raw").write_bytes(b"cut")
+                    retry["corners"][0]["artifacts"] = {"raw": str(tmp / "partial/waveform.raw")}
+                with (
+                    mock.patch.object(rest_summary.rest_trace, "load", Path.read_bytes),
+                    mock.patch.object(rest_summary, "reduce_unit", reduce_unit),
+                ):
+                    for name, report in (("0", good), ("1", retry)):
+                        (tmp / f"{name}.json").write_text(json.dumps(report))
+                    rest_summary.main(
+                        [str(tmp), str(tmp / "out"), f"f100={tmp}/0.json", f"f100={tmp}/1.json"]
+                    )
+                entry = json.loads((tmp / "out/summary.json").read_text())["a"]
+                self.assertEqual((entry["graded"], entry["status"]), (True, "fail"))
+                self.assertTrue((tmp / "out/a.cycles.csv.gz").is_file())
+
+    def test_waveform_that_stops_early_is_unusable(self):
+        with self.assertRaisesRegex(ValueError, "ends before"):
+            rest_summary.reduce_unit({"time": [0.0, 1e-6]})
+
+    def test_populated_output_directory_is_refused_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            report = self.stage(tmp)
+            (tmp / "out").mkdir()
+            (tmp / "out/a.events.json").write_text("old")
+            with self.assertRaisesRegex(ValueError, "not empty"):
+                self.reduce(tmp, report)
+            self.assertEqual([p.name for p in (tmp / "out").iterdir()], ["a.events.json"])
+            self.assertEqual((tmp / "out/a.events.json").read_text(), "old")
+
 
 if __name__ == "__main__":
     unittest.main()

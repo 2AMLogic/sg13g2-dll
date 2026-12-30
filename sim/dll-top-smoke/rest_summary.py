@@ -4,16 +4,22 @@ Usage:
     python3 -I rest_summary.py STAGED_DIR OUT_DIR TAG=ENVELOPE.json ...
 
 STAGED_DIR is one ``rest_probe.py replay`` directory (it holds manifest.json).
-Each envelope is a collected ``klt sim`` report for that request tag. A tag
-may be repeated: a later report's unit replaces an earlier one (a retry), but
-only if its process, temperature and whole supply map equal the unit in
-STAGED_DIR/requests/TAG.request.json. Every report's netlist closure, and the
-worker-verified closure of every unit that is reduced, must contain the
-manifest's ``staged_dut_sha256``, so that one variant's report cannot stand in
-for the other's. For
-every unit with a waveform this writes ``<start>.cycles.csv.gz`` and
+Each envelope is a collected ``klt sim`` report for that request tag. Every
+report's netlist closure must contain both the staged deck of that tag and the
+manifest's ``staged_dut_sha256``. Every unit with a waveform must also have
+that DUT in its worker-verified closure and carry the staged measurement set.
+So neither another experiment nor the other variant can stand in.
+
+A tag may be repeated (a retry). A unit applies to a start only if its
+process, temperature and whole supply map equal the unit in
+STAGED_DIR/requests/TAG.request.json. The latest report whose waveform reduces
+wins, so a retry without a usable waveform leaves an earlier usable one in
+place. For every such unit this writes ``<start>.cycles.csv.gz`` and
 ``<start>.events.json`` through ``rest_trace.analyse`` and one summary.json
-entry. A unit without a usable waveform is recorded as ungraded.
+entry. A start without a usable waveform is recorded as ungraded.
+
+OUT_DIR must be empty or absent, so that the summary and the traces in it
+always come from the same run.
 """
 
 import csv
@@ -138,16 +144,22 @@ def immediate_pairs(releases, rows):
     return out
 
 
-def check_closure(path, report, dut_sha256):
-    """Reject a report that did not simulate the staged DUT."""
+def check_closure(path, report, staged_sha256):
+    """Reject a report that did not simulate the staged deck and DUT."""
     closure = report.get("environment", {}).get("netlist_closure") or []
-    if dut_sha256 not in [item.get("sha256") for item in closure]:
-        raise ValueError(f"{path}: netlist closure lacks the staged DUT {dut_sha256}")
+    found = [item.get("sha256") for item in closure]
+    for kind, sha256 in staged_sha256.items():
+        if sha256 not in found:
+            raise ValueError(f"{path}: netlist closure lacks the staged {kind} {sha256}")
     return report
 
 
 def check_worker(path, report, unit, dut_sha256):
-    """Reject a unit whose own job did not verify that it ran the staged DUT."""
+    """Reject a unit whose own job did not verify that it ran the staged DUT.
+
+    Only the DUT is compared: the worker rewrites the deck it runs, so the
+    deck is identified from the report's own netlist closure instead.
+    """
     remote = report.get("environment", {}).get("remote") or {}
     job = unit.get("job_id")
     for entry in remote.get("fleet", [remote]):
@@ -176,12 +188,39 @@ def staged_corner(request, ic):
     return corner_of(unit["process"]["name"], unit)
 
 
-def select_units(staged, manifest, envelopes, reports):
-    """One (tag, start, unit or None, raw path or None) per staged start."""
+def staged_experiment(staged, manifest, tag):
+    """The staged request of one tag, and the hashes a report of it must carry."""
+    path = staged / "requests" / f"{tag}.request.json"
+    request = json.loads(path.read_text())
+    deck = path.parent / request["netlist"]
+    return request, {
+        "deck": hashlib.sha256(deck.read_bytes()).hexdigest(),
+        "DUT": manifest["staged_dut_sha256"],
+    }
+
+
+def attempt(path, report, unit, request, staged_sha256):
+    """Reduce one collected unit: (raw path or None, traces or None, error or None)."""
+    listed = [Path(a) for a in _strings(unit.get("artifacts"))]
+    raw = next((p for p in listed if p.name == "waveform.raw" and p.is_file()), None)
+    if raw is None:
+        return None, None, None
+    check_worker(path, report, unit, staged_sha256["DUT"])
+    expected = sorted(m["name"] for m in request["measurements"])
+    if sorted(m["name"] for m in unit.get("measurements", [])) != expected:
+        raise ValueError(f"{path}: {unit['corner_id']} lacks the staged measurement set")
+    try:
+        return raw, reduce_unit(rest_trace.load(raw)), None
+    except (ValueError, KeyError, IndexError) as error:
+        return raw, None, repr(error)
+
+
+def select_units(manifest, experiments, envelopes, reports):
+    """One (tag, start, unit or None, attempt result) per staged start."""
     out = []
     for request in manifest["requests"]:
         tag = request["tag"]
-        staged_request = json.loads((staged / "requests" / f"{tag}.request.json").read_text())
+        staged_request, staged_sha256 = experiments[tag]
         units = [
             (path, c)
             for path in envelopes.get(tag, [])
@@ -190,13 +229,18 @@ def select_units(staged, manifest, envelopes, reports):
         ]
         for state in request["states"]:
             corner = staged_corner(staged_request, state["ic"])
-            matching = [(p, c) for p, c in units if corner_of(c.get("process"), c) == corner]
-            path, unit = matching[-1] if matching else (None, None)
-            listed = [Path(a) for a in _strings(unit.get("artifacts") if unit else None)]
-            raw = next((p for p in listed if p.name == "waveform.raw" and p.is_file()), None)
-            if raw is not None:
-                check_worker(path, reports[path], unit, manifest["staged_dut_sha256"])
-            out.append((tag, state["name"], unit, raw))
+            chosen, result = None, (None, None, None)
+            # Latest first; keep the latest unit unless an earlier one is usable.
+            for path, unit in reversed(units):
+                if corner_of(unit.get("process"), unit) != corner:
+                    continue
+                tried = attempt(path, reports[path], unit, staged_request, staged_sha256)
+                if tried[1] is not None:
+                    chosen, result = unit, tried
+                    break
+                if chosen is None:
+                    chosen, result = unit, tried
+            out.append((tag, state["name"], chosen, result))
     return out
 
 
@@ -234,6 +278,8 @@ def grade(measurements):
 
 
 def reduce_unit(w):
+    if w["time"][-1] < STOP_NS * 1e-9 * (1 - 1e-6):
+        raise ValueError(f"waveform ends before {STOP_NS} ns")
     rows, events = rest_trace.analyse(w, STOP_NS)
     if not rows:
         raise ValueError("no complete REF cycle")
@@ -289,17 +335,22 @@ def main(argv):
     for arg in argv[2:]:
         tag, path = arg.split("=", 1)
         envelopes.setdefault(tag, []).append(Path(path))
+    if out.exists() and any(out.iterdir()):
+        raise ValueError(f"{out}: output directory is not empty")
+    experiments = {
+        r["tag"]: staged_experiment(staged, manifest, r["tag"]) for r in manifest["requests"]
+    }
     # Check every report before writing anything.
     reports = {
-        path: check_closure(path, json.loads(path.read_text()), manifest["staged_dut_sha256"])
-        for paths in envelopes.values()
+        path: check_closure(path, json.loads(path.read_text()), experiments[tag][1])
+        for tag, paths in envelopes.items()
         for path in paths
         if path.exists()
     }
-    selected = select_units(staged, manifest, envelopes, reports)
+    selected = select_units(manifest, experiments, envelopes, reports)
     out.mkdir(parents=True, exist_ok=True)
     result = {}
-    for tag, name, unit, raw in selected:
+    for tag, name, unit, (raw, traces, error) in selected:
         if raw is None:
             result[name] = {
                 "tag": tag,
@@ -316,11 +367,10 @@ def main(argv):
             "waveform_sha256": hashlib.sha256(raw.read_bytes()).hexdigest(),
             "row8": grade(unit["measurements"]),
         }
-        try:
-            rows, events, summary = reduce_unit(rest_trace.load(raw))
-        except (ValueError, KeyError) as error:
-            entry.update(graded=False, reduction_error=repr(error))
+        if traces is None:
+            entry.update(graded=False, reduction_error=error)
         else:
+            rows, events, summary = traces
             entry.update(summary)
             write_cycles(out / f"{name}.cycles.csv.gz", rows)
             (out / f"{name}.events.json").write_text(json.dumps(events, indent=2) + "\n")
