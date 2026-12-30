@@ -29,6 +29,7 @@
 | [`decisions/0025-charge-pump-pulse-charge.md`](decisions/0025-charge-pump-pulse-charge.md) | Criteria for pulse-width gain, extrapolated charge intercept, periodic charge balance, late charge and late current at the charge pump (proposed). |
 | [`decisions/0026-real-tap-reset-region-ttff.md`](decisions/0026-real-tap-reset-region-ttff.md) | With the real line, OVER resets delays below one period at tt and ff because T4 carries half the line's input offset (69 ps at tt) and the `b_up` sampler needs more lead than that leaves at the tt minimum delay. Accepted limit of the current supervisor; rows 2 and 8 cannot pass at tt or ff at 1 GHz until the predicate or its sampling point changes (proposed). |
 | [`decisions/0027-ss-rest-states-front-detector-disposition.md`](decisions/0027-ss-rest-states-front-detector-disposition.md) | At ss the two rest states are zero-net-charge points of the pump; the midrange start stays two periods late with no reset. The T2/T5/T7 detector candidate needs further work, and no coverage limit is accepted (proposed). |
+| [`decisions/0028-one-stage-candidate-not-selected.md`](decisions/0028-one-stage-candidate-not-selected.md) | The one-stage candidate passes the #357 fast and in-margin 1 ns checks at ss, tt and ff. No sample exceeds the 1.25 ns slow endpoint, which the grid leaves unresolved at all three corners, and tap steps alternate at tt and ff. The choice returns to the operator (proposed). |
 
 Machine-readable corner set: [`../sim/corners.json`](../sim/corners.json)
 (schema 1, consumed by `../sim/harness/gridspec.py`).
