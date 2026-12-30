@@ -316,12 +316,16 @@ A unit can exceed the 3000 s engine limit (two candidate units did); resubmit
 it alone with `options.timeout_s` raised, at most 3480 for the fleet's job
 ceiling, and pass the retry report as a second `f100=` argument. The latest
 report with a usable waveform wins. The unit must read back the start it was
-staged with: every start-state source, and its first input edge. The capture must span startup through
-2000 ns at the staged maximum time step, and its first REF rise must agree with
-the unit's `tclk_edge`. An unreadable, incomplete or disagreeing retry, or one
-that did not apply its start, leaves an earlier usable capture in place. A report that cannot be read or decoded is
-named on stderr and skipped. Every decoded report must match the staged deck,
-DUT and measurement set. The reducer publishes the summary and traces
+staged with, including every start-state source and its first input edge. The
+capture must span startup through 2000 ns at the staged maximum time step. Its
+first REF rise must agree with `tclk_edge`, and its 50 ps `v(icseen)` sample
+must agree with `ic_seen`. For a clamped start, VCTRL/VDD at 50 ps must also
+agree with `ic_seen`. EN must start at the staged level and its half-rail
+crossings must match the enable, disable and re-enable schedule. A retry with
+unusable evidence leaves an earlier usable capture in place, or leaves the
+start ungraded if none is available. The reducer names unreadable reports on
+stderr and skips them. Every decoded report must match the staged deck, DUT
+and measurement set. The reducer publishes the summary and traces
 together into an empty or absent directory. If two collectors target the same
 directory, only the first to publish succeeds. The
 [2 µs results](results/20261230T062000Z-rest-ss-starts/record.md) are archived.

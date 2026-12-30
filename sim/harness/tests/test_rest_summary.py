@@ -27,16 +27,25 @@ STOP_NS = 10
 TICKS = range(501)
 
 
-def write_waveform(path, ticks=TICKS, clock_start=0, detector=False):
+def write_waveform(path, ticks=TICKS, clock_start=None, detector=False, ic=None):
     """An ASCII ngspice capture with a clock, nine taps and two startup resets."""
     top, sup = rest_summary.TOP, rest_summary.SUP
+    ic = axes(vic=0) if ic is None else ic
+    if clock_start is None:
+        clock_start = round(max(ic["vtclk"], 0) * 1e-9 / STEP_S)
     nodes = [
-        "inn", *(f"tn{i}" for i in range(9)), "vc", "lockn",
+        "inn", "enn", "icseen", *(f"tn{i}" for i in range(9)), "vc", "lockn",
         *(top + n for n in ("rst", "refm", "up", "dn", "xpfd.reset")),
         *([top + "fault_n"] if detector else []),
         *(sup + n for n in ("over", "near", "pt", "xwin.a_up", "xwin.b_up", "xwin.a_dn_n")),
     ]
     sample = {"time": 0.0, **{f"v({n})": 0 for n in nodes}, rest_summary.rest_trace.CURRENT: 0}
+    sample["v(vc)"] = max(ic["vic"], 0) * 1.08
+    sample["v(icseen)"] = ic["vic"]
+
+    def ramp(time_ns, axis):
+        return min(1, max(0, (time_ns - ic[axis]) / 0.05))
+
     with path.open("w") as f:
         print("Variables:", file=f)
         for i, name in enumerate(sample):
@@ -44,6 +53,10 @@ def write_waveform(path, ticks=TICKS, clock_start=0, detector=False):
         print("Values:", file=f)
         for i, tick in enumerate(ticks):
             sample["time"] = tick * STEP_S
+            time_ns = sample["time"] * 1e9
+            turn_on = max(0, (time_ns - ic["vton"]) / 0.05)
+            enabled = turn_on * (1 - ramp(time_ns, "vtdis"))
+            sample["v(enn)"] = min(1, enabled + ramp(time_ns, "vtre"))
             phase = (tick - clock_start) % 50 if tick >= clock_start else -1
             sample["v(inn)"] = int(1 <= phase < 26)
             for tap in range(9):
@@ -61,7 +74,8 @@ SEEN = {a: "ic_seen" if a == "vic" else f"{a}_seen" for a in rest_summary.dllben
 
 
 def axes(**over):
-    return {a: -1.0 for a in rest_summary.dllbench.AXES} | over
+    never = rest_summary.dllbench.NEVER
+    return {"vic": -1.0, "vton": -1.0, "vtdis": never, "vtre": never, "vtclk": -1.0} | over
 
 
 def readback(ic):
@@ -142,24 +156,27 @@ class RestSummaryTests(unittest.TestCase):
         self.assertIsNone(observe(0.0, None)["raw_rises_skipped"])
         self.assertIsNone(observe(1.08, 0.16))
 
-    def stage(self, tmp):
+    def stage(self, tmp, first=None):
         """Two staged starts with one ss report for the first start."""
+        first = axes(vic=0) if first is None else first
+        second = axes(vic=1)
         (tmp / "tb.spice").write_bytes(DECK)
-        write_waveform(tmp / "waveform.raw")
+        write_waveform(tmp / "waveform.raw", ic=first)
         (tmp / "requests").mkdir()
-        states = [{"name": n, "ic": axes(vic=i)} for i, n in enumerate(("a", "b"))]
+        states = [{"name": "a", "ic": first}, {"name": "b", "ic": second}]
         manifest = {
             "staged_dut_sha256": "aa",
             "tmax_s": STEP_S,
             "requests": [{"tag": "f100", "period_s": 1e-9, "states": states}],
         }
         (tmp / "manifest.json").write_text(json.dumps(manifest))
-        corner = {"temperature_c": 125, "supply_v": {"Vdd": 1.08, **axes(vic=0)}}
-        names = ["perr", *SEEN.values()]
+        corner = {"temperature_c": 125, "supply_v": {"Vdd": 1.08, **first}}
+        tclk_edge = max(first["vtclk"], 0) * 1e-9 + STEP_S / 2
+        names = ["perr", *SEEN.values(), "tclk_edge"]
         staged = {"netlist": "../tb.spice", "measurements": [{"name": n} for n in names]}
         staged["corners"] = {"units": [
             {**corner, "process": {"name": "mos_ss"}},
-            {**corner, "process": {"name": "mos_ss"}, "supply_v": {"Vdd": 1.08, **axes(vic=1)}},
+            {**corner, "process": {"name": "mos_ss"}, "supply_v": {"Vdd": 1.08, **second}},
         ]}
         (tmp / "requests/f100.request.json").write_text(json.dumps(staged))
         unit = {
@@ -168,7 +185,10 @@ class RestSummaryTests(unittest.TestCase):
             "status": "fail",
             "corner_id": "c",
             "job_id": "j",
-            "measurements": [{"name": "perr", "value": 0.3, "status": "fail"}, *readback(axes(vic=0))],
+            "measurements": [
+                {"name": "perr", "value": 0.3, "status": "fail"},
+                *readback(first), *measurements(tclk_edge=tclk_edge),
+            ],
             "artifacts": {"raw": str(tmp / "waveform.raw")},
         }
         job = {
@@ -308,24 +328,9 @@ class RestSummaryTests(unittest.TestCase):
                     tempfile.TemporaryDirectory() as tmp,
                 ):
                     tmp = Path(tmp)
-                    good = self.stage(tmp)
-                    path = tmp / "requests/f100.request.json"
-                    staged = json.loads(path.read_text())
-                    staged["measurements"].append({"name": "tclk_edge"})
-                    for unit in staged["corners"]["units"]:
-                        unit["supply_v"]["vtclk"] = 5.0
-                    path.write_text(json.dumps(staged))
-                    manifest = json.loads((tmp / "manifest.json").read_text())
-                    for state in manifest["requests"][0]["states"]:
-                        state["ic"]["vtclk"] = 5.0
-                    (tmp / "manifest.json").write_text(json.dumps(manifest))
-                    unit = good["corners"][0]
-                    unit["supply_v"]["vtclk"] = 5.0
-                    start = measurements(perr=0.3) + readback(axes(vic=0, vtclk=5.0))
-                    unit["measurements"] = start + measurements(tclk_edge=5.01e-9)
-                    write_waveform(tmp / "waveform.raw", clock_start=250)
+                    good = self.stage(tmp, first=axes(vic=0, vtclk=5.0))
                     retry = copy.deepcopy(good)
-                    retry["corners"][0]["measurements"] = start + measurements(tclk_edge=measured)
+                    retry["corners"][0]["measurements"][-1]["value"] = measured
                     other = tmp / "early/waveform.raw"
                     other.parent.mkdir()
                     write_waveform(other)
@@ -342,7 +347,7 @@ class RestSummaryTests(unittest.TestCase):
         # Each read-back in turn disagrees with the start, or is absent. The
         # unit's metadata still names the staged corner.
         cases = [(name, value) for name in SEEN.values() for value in (1.0, None)]
-        cases.append(("tclk_edge", 3e-9))
+        cases.append(("tclk_edge", 3.01e-9))
         for name, value in cases:
             for earlier in (True, False):
                 with (
@@ -351,12 +356,7 @@ class RestSummaryTests(unittest.TestCase):
                 ):
                     tmp = Path(tmp)
                     good = self.stage(tmp)
-                    path = tmp / "requests/f100.request.json"
-                    staged = json.loads(path.read_text())
-                    staged["measurements"].append({"name": "tclk_edge"})
-                    path.write_text(json.dumps(staged))
-                    # The capture agrees with tclk_edge in the 3 ns case.
-                    good["corners"][0]["measurements"] += measurements(tclk_edge=1e-11)
+                    # The capture agrees with tclk_edge in the delayed-clock case.
                     retry = copy.deepcopy(good)
                     for measurement in retry["corners"][0]["measurements"]:
                         if measurement["name"] == name:
@@ -376,6 +376,40 @@ class RestSummaryTests(unittest.TestCase):
                         )
                         self.assertNotIn("row8", entry)
                         self.assertFalse((tmp / "out/a.events.json").exists())
+
+    def test_retry_capture_must_apply_the_start_its_report_names(self):
+        cases = (
+            (axes(vic=0.5), axes(vic=1), "VCTRL/VDD at 50 ps"),
+            (axes(vic=0), axes(), "v(icseen) at 50 ps"),
+            (axes(), axes(vic=1), "v(icseen) at 50 ps"),
+            (axes(vton=2), axes(), "EN at time zero"),
+            (axes(vton=2), axes(vton=3), "EN rises"),
+            (axes(vtdis=3, vtre=6), axes(), "EN rises"),
+            (axes(vtdis=3, vtre=6), axes(vtdis=4, vtre=6), "EN falls"),
+        )
+        for expected, captured, problem in cases:
+            for earlier in (True, False):
+                with (
+                    self.subTest(expected=expected, captured=captured, earlier=earlier),
+                    tempfile.TemporaryDirectory() as tmp,
+                ):
+                    tmp = Path(tmp)
+                    good = self.stage(tmp, first=expected)
+                    retry = copy.deepcopy(good)
+                    other = tmp / "retry/waveform.raw"
+                    other.parent.mkdir()
+                    # Same clock edge and valid envelope, different captured stimulus.
+                    write_waveform(other, ic=captured)
+                    retry["corners"][0]["artifacts"]["raw"] = str(other)
+                    entry = self.reduce(tmp, *([good, retry] if earlier else [retry]))["a"]
+                    self.assertEqual(entry["graded"], earlier)
+                    self.assertEqual((tmp / "out/a.events.json").exists(), earlier)
+                    self.assertEqual("row8" in entry, earlier)
+                    if earlier:
+                        digest = hashlib.sha256((tmp / "waveform.raw").read_bytes()).hexdigest()
+                        self.assertEqual(entry["waveform_sha256"], digest)
+                    else:
+                        self.assertIn(problem, entry["reduction_error"])
 
     def test_undecodable_retry_report_is_named_and_skipped(self):
         for content in (b'{"environment": {', b"\xff\xfe\x00"):
@@ -415,9 +449,7 @@ class RestSummaryTests(unittest.TestCase):
     def test_complete_late_clock_retry_can_win(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            original = self.stage(tmp)
-            path = tmp / "waveform.raw"
-            write_waveform(path, clock_start=250)  # First REF at 5.01 ns.
+            original = self.stage(tmp, first=axes(vic=0, vtclk=5.0))
             retry = copy.deepcopy(original)
             retry["corners"][0]["runtime_s"] = 42
             entry = self.reduce(tmp, original, retry)["a"]
@@ -439,6 +471,10 @@ class RestSummaryTests(unittest.TestCase):
                 other = copy.deepcopy(good)
                 other["corners"][0]["supply_v"]["vic"] = 1
                 other["corners"][0]["measurements"][1]["value"] = 1
+                other_raw = tmp / "other/waveform.raw"
+                other_raw.parent.mkdir()
+                write_waveform(other_raw, ic=axes(vic=1))
+                other["corners"][0]["artifacts"]["raw"] = str(other_raw)
                 retry = copy.deepcopy(good)
                 path = tmp / "retry/waveform.raw"
                 path.parent.mkdir()
@@ -458,7 +494,8 @@ class RestSummaryTests(unittest.TestCase):
                 self.assertEqual(summary["a"]["graded"], earlier)
                 self.assertEqual((tmp / "out/a.events.json").exists(), earlier)
                 if earlier:
-                    self.assertEqual(summary["a"]["waveform_sha256"], summary["b"]["waveform_sha256"])
+                    digest = hashlib.sha256((tmp / "waveform.raw").read_bytes()).hexdigest()
+                    self.assertEqual(summary["a"]["waveform_sha256"], digest)
                 else:
                     self.assertIn("unreadable retry", summary["a"]["reduction_error"])
                     self.assertNotIn("waveform_sha256", summary["a"])
@@ -494,6 +531,10 @@ class RestSummaryTests(unittest.TestCase):
                 for vic, name in enumerate(("a", "b")):
                     report["corners"][0]["supply_v"]["vic"] = vic
                     report["corners"][0]["measurements"][1]["value"] = vic  # ic_seen
+                    raw = tmp / name / "waveform.raw"
+                    raw.parent.mkdir()
+                    write_waveform(raw, ic=axes(vic=vic))
+                    report["corners"][0]["artifacts"]["raw"] = str(raw)
                     path = tmp / f"{name}.json"
                     path.write_text(json.dumps(report))
                     args[name] = [str(tmp), str(out), f"f100={path}"]

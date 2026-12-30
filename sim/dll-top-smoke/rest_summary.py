@@ -15,14 +15,15 @@ process, temperature and whole supply map equal the unit in
 STAGED_DIR/requests/TAG.request.json. The latest report whose waveform reduces
 wins. A usable attempt completed (status ``pass`` or ``fail``, not ``error``),
 read back the start it was staged with (``dllbench.axis_problems``: every
-start-state source, and the first input edge when measured), and its waveform covers startup through 2 µs at the staged maximum time step,
-with the detector signal if the staged request saves it. If the staged request
-measures ``tclk_edge``, the waveform's first REF rise must agree with the value
-the unit reports. An errored, missing, unreadable, incomplete or disagreeing
-retry leaves an earlier usable attempt in place. A report that cannot be read
-or decoded is named on stderr and skipped. For every such unit this writes ``<start>.cycles.csv.gz`` and
-``<start>.events.json`` through ``rest_trace.analyse`` and one summary.json
-entry. A start without a usable waveform is recorded as ungraded.
+start-state source and the first input edge when measured). Its waveform covers
+startup through 2 µs at the staged maximum time step and includes the detector
+signal if the staged request saves it. The waveform must agree with the unit's
+preset readback, EN schedule and first REF rise when measured. An errored,
+missing, unreadable, incomplete or disagreeing retry leaves an earlier usable
+attempt in place. A report that cannot be read or decoded is named on stderr
+and skipped. Each usable attempt produces ``<start>.cycles.csv.gz`` and
+``<start>.events.json`` through ``rest_trace.analyse`` and a summary.json entry.
+A start without a usable waveform is recorded as ungraded.
 
 OUT_DIR must be empty or absent. The summary and traces are published together
 once reduction completes.
@@ -34,6 +35,7 @@ import gzip
 import hashlib
 import io
 import json
+import math
 import shutil
 import statistics
 import sys
@@ -58,6 +60,11 @@ DETECTOR = f"v({TOP}fault_n)"
 # The deck's measurement of the first REF rise, and how closely the waveform
 # must reproduce it: reports print six digits (0.5 ps at 200 ns).
 FIRST_REF, FIRST_REF_TOL_S = "tclk_edge", 1e-12
+# Match the row-bench ic_seen card at 50 ps. Allow for measurement print
+# precision and interpolation of the saved VCTRL samples.
+PRESET_SAMPLE_S, PRESET_FRACTION_TOL = 50e-12, 1e-5
+# The row bench allows 50 ps for each EN transition.
+EN_RAMP_S = 50e-12
 # Clock ages (ns after the unit's first REF rise) at which four-cycle means are
 # taken, so late-clock and ordinary-clock histories line up.
 AGES = (10, 30, 50, 75, 100, 200, 500, 1000, 1600, 1790)
@@ -239,16 +246,17 @@ def attempt(path, report, unit, request, start, staged_sha256, max_step_s):
     except OSError as error:
         return {**entry, "reduction_error": repr(error)}, None
 
-    entry["waveform_sha256"] = hashlib.sha256(data).hexdigest()
-    entry["row8"] = grade(unit["measurements"])
     try:
         wave = rest_trace.read_waveform(io.BytesIO(data))
         if DETECTOR in request.get("options", {}).get("save_vectors", []) and DETECTOR not in wave:
             raise ValueError(f"waveform lacks the staged detector signal {DETECTOR}")
         rows, events, summary = reduce_unit(wave, max_step_s)
         check_first_ref(request, unit["measurements"], summary["first_ref_ns"])
+        check_waveform_start(wave, unit, max_step_s)
     except (ValueError, KeyError, IndexError) as error:
         return {**entry, "reduction_error": repr(error)}, None
+    entry["waveform_sha256"] = hashlib.sha256(data).hexdigest()
+    entry["row8"] = grade(unit["measurements"])
     return {**entry, **summary, "graded": True}, (rows, events)
 
 
@@ -257,10 +265,41 @@ def check_first_ref(request, measurements, first_ref_ns):
     if FIRST_REF not in (m["name"] for m in request["measurements"]):
         return
     value = next(m.get("value") for m in measurements if m["name"] == FIRST_REF)
-    if value is None or abs(first_ref_ns * 1e-9 - value) > FIRST_REF_TOL_S:
+    if value is None or not math.isclose(first_ref_ns * 1e-9, value, rel_tol=0, abs_tol=FIRST_REF_TOL_S):
         raise ValueError(
             f"waveform first REF rise at {first_ref_ns:g} ns disagrees with {FIRST_REF} = {value} s"
         )
+
+
+def check_waveform_start(wave, unit, max_step_s):
+    """Check the applied preset and enable stimulus in the capture itself."""
+    t = wave["time"]
+    supply = unit["supply_v"]
+    measured = next(m["value"] for m in unit["measurements"] if m["name"] == "ic_seen")
+    if supply["vic"] >= 0:
+        preset = rest_trace.sample(t, wave["v(vc)"], PRESET_SAMPLE_S) / supply["Vdd"]
+        if not math.isclose(preset, measured, rel_tol=0, abs_tol=PRESET_FRACTION_TOL):
+            raise ValueError(f"waveform VCTRL/VDD at 50 ps ({preset:g}) disagrees with ic_seen ({measured:g})")
+    # klt saves the vector used by the ic_seen card. Its disabled preset
+    # sentinel distinguishes an unclamped start even if VCTRL lands on a rail.
+    readback = rest_trace.sample(t, wave["v(icseen)"], PRESET_SAMPLE_S)
+    if not math.isclose(readback, measured, rel_tol=0, abs_tol=PRESET_FRACTION_TOL):
+        raise ValueError(f"waveform v(icseen) at 50 ps ({readback:g}) disagrees with ic_seen ({measured:g})")
+
+    en = wave["v(enn)"]
+    if (en[0] >= 0.5) != (supply["vton"] < 0):
+        raise ValueError("waveform EN at time zero disagrees with the staged enable schedule")
+    for rising, axes in ((True, ("vton", "vtre")), (False, ("vtdis",))):
+        starts = [supply[axis] * 1e-9 for axis in axes if 0 <= supply[axis] * 1e-9 < t[-1]]
+        observed = rest_trace.crossings(t, en, 0.5, rising=rising)
+        # The disable edge can be abrupt near the end of the ramp window.
+        # Crossing interpolation can shift it by a saved time step.
+        if len(observed) != len(starts) or any(
+            not start - max_step_s <= edge <= start + EN_RAMP_S + max_step_s
+            for edge, start in zip(observed, starts)
+        ):
+            direction = "rises" if rising else "falls"
+            raise ValueError(f"waveform EN {direction} disagree with the staged enable schedule")
 
 
 def load_reports(envelopes, experiments):
