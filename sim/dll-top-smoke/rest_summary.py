@@ -15,8 +15,11 @@ process, temperature and whole supply map equal the unit in
 STAGED_DIR/requests/TAG.request.json. The latest report whose waveform reduces
 wins. A usable attempt completed (status ``pass`` or ``fail``, not ``error``)
 and its waveform covers startup through 2 µs at the staged maximum time step,
-with the detector signal if the staged request saves it. An errored, missing,
-unreadable or incomplete retry leaves an earlier usable attempt in place. For every such unit this writes ``<start>.cycles.csv.gz`` and
+with the detector signal if the staged request saves it. If the staged request
+measures ``tclk_edge``, the waveform's first REF rise must agree with the value
+the unit reports. An errored, missing, unreadable, incomplete or disagreeing
+retry leaves an earlier usable attempt in place. A report that cannot be read
+or decoded is named on stderr and skipped. For every such unit this writes ``<start>.cycles.csv.gz`` and
 ``<start>.events.json`` through ``rest_trace.analyse`` and one summary.json
 entry. A start without a usable waveform is recorded as ungraded.
 
@@ -51,6 +54,9 @@ COMPLETED = ("pass", "fail")
 # The one signal the reduction can do without, so its absence has to be checked
 # against what the staged request saves.
 DETECTOR = f"v({TOP}fault_n)"
+# The deck's measurement of the first REF rise, and how closely the waveform
+# must reproduce it: reports print six digits (0.5 ps at 200 ns).
+FIRST_REF, FIRST_REF_TOL_S = "tclk_edge", 1e-12
 # Clock ages (ns after the unit's first REF rise) at which four-cycle means are
 # taken, so late-clock and ordinary-clock histories line up.
 AGES = (10, 30, 50, 75, 100, 200, 500, 1000, 1600, 1790)
@@ -236,9 +242,37 @@ def attempt(path, report, unit, request, staged_sha256, max_step_s):
         if DETECTOR in request.get("options", {}).get("save_vectors", []) and DETECTOR not in wave:
             raise ValueError(f"waveform lacks the staged detector signal {DETECTOR}")
         rows, events, summary = reduce_unit(wave, max_step_s)
+        check_first_ref(request, unit["measurements"], summary["first_ref_ns"])
     except (ValueError, KeyError, IndexError) as error:
         return {**entry, "reduction_error": repr(error)}, None
     return {**entry, **summary, "graded": True}, (rows, events)
+
+
+def check_first_ref(request, measurements, first_ref_ns):
+    """Reject a waveform whose clock is not the one its unit measured."""
+    if FIRST_REF not in (m["name"] for m in request["measurements"]):
+        return
+    value = next(m.get("value") for m in measurements if m["name"] == FIRST_REF)
+    if value is None or abs(first_ref_ns * 1e-9 - value) > FIRST_REF_TOL_S:
+        raise ValueError(
+            f"waveform first REF rise at {first_ref_ns:g} ns disagrees with {FIRST_REF} = {value} s"
+        )
+
+
+def load_reports(envelopes, experiments):
+    """Decode every present report and check that it is of this experiment."""
+    reports = {}
+    for tag, paths in envelopes.items():
+        for path in paths:
+            if not path.exists():
+                continue
+            try:
+                report = json.loads(path.read_text())
+            except (OSError, ValueError) as error:
+                print(f"{path}: skipping unreadable report: {error!r}", file=sys.stderr, flush=True)
+                continue
+            reports[path] = check_closure(path, report, experiments[tag][1])
+    return reports
 
 
 def select_units(manifest, experiments, envelopes, reports):
@@ -371,12 +405,7 @@ def main(argv):
         r["tag"]: staged_experiment(staged, manifest, r["tag"]) for r in manifest["requests"]
     }
     # Check every report before writing anything.
-    reports = {
-        path: check_closure(path, json.loads(path.read_text()), experiments[tag][1])
-        for tag, paths in envelopes.items()
-        for path in paths
-        if path.exists()
-    }
+    reports = load_reports(envelopes, experiments)
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         bundle = Path(tmp) / "results"

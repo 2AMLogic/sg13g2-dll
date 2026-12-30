@@ -2,6 +2,7 @@ import copy
 import csv
 import gzip
 import hashlib
+import io
 import json
 import stat
 import sys
@@ -280,6 +281,51 @@ class RestSummaryTests(unittest.TestCase):
                 else:
                     self.assertIn("detector signal", entry["reduction_error"])
                     self.assertFalse((tmp / "out/a.events.json").exists())
+
+    def test_retry_with_another_clock_than_it_measured_is_unusable(self):
+        # The unit reports a late first REF; the retry's capture starts at once.
+        for earlier in (True, False):
+            for measured in (5.01e-9, None):
+                with (
+                    self.subTest(earlier=earlier, measured=measured),
+                    tempfile.TemporaryDirectory() as tmp,
+                ):
+                    tmp = Path(tmp)
+                    good = self.stage(tmp)
+                    path = tmp / "requests/f100.request.json"
+                    staged = json.loads(path.read_text())
+                    staged["measurements"] = [{"name": "tclk_edge"}]
+                    path.write_text(json.dumps(staged))
+                    good["corners"][0]["measurements"] = measurements(tclk_edge=5.01e-9)
+                    write_waveform(tmp / "waveform.raw", clock_start=250)
+                    retry = copy.deepcopy(good)
+                    retry["corners"][0]["measurements"] = measurements(tclk_edge=measured)
+                    other = tmp / "early/waveform.raw"
+                    other.parent.mkdir()
+                    write_waveform(other)
+                    retry["corners"][0]["artifacts"]["raw"] = str(other)
+                    entry = self.reduce(tmp, *([good, retry] if earlier else [retry]))["a"]
+                    self.assertEqual(entry["graded"], earlier)
+                    if earlier:
+                        self.assertAlmostEqual(entry["first_ref_ns"], 5.01)
+                    else:
+                        self.assertIn("disagrees with tclk_edge", entry["reduction_error"])
+                        self.assertFalse((tmp / "out/a.events.json").exists())
+
+    def test_undecodable_retry_report_is_named_and_skipped(self):
+        for content in (b'{"environment": {', b"\xff\xfe\x00"):
+            with self.subTest(content=content), tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                report = self.stage(tmp)
+                (tmp / "0.json").write_text(json.dumps(report))
+                (tmp / "cut.json").write_bytes(content)
+                args = [str(tmp), str(tmp / "out")]
+                args += [f"f100={tmp / name}" for name in ("0.json", "cut.json")]
+                with mock.patch("sys.stderr", new_callable=io.StringIO) as stderr:
+                    rest_summary.main(args)
+                self.assertIn("cut.json: skipping unreadable report", stderr.getvalue())
+                summary = json.loads((tmp / "out/summary.json").read_text())
+                self.assertTrue(summary["a"]["graded"])
 
     def test_retry_keeps_the_full_trace_and_both_startup_resets(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -316,9 +316,11 @@ A unit can exceed the 3000 s engine limit (two candidate units did); resubmit
 it alone with `options.timeout_s` raised, at most 3480 for the fleet's job
 ceiling, and pass the retry report as a second `f100=` argument. The latest
 report with a usable waveform wins. The capture must span startup through
-2000 ns at the staged maximum time step. An unreadable or incomplete retry
-leaves an earlier usable capture in place. Every report must match the staged
-deck, DUT and measurement set. The reducer publishes the summary and traces
+2000 ns at the staged maximum time step, and its first REF rise must agree with
+the unit's `tclk_edge`. An unreadable, incomplete or disagreeing retry leaves
+an earlier usable capture in place. A report that cannot be read or decoded is
+named on stderr and skipped. Every decoded report must match the staged deck,
+DUT and measurement set. The reducer publishes the summary and traces
 together into an empty or absent directory. If two collectors target the same
 directory, only the first to publish succeeds. The
 [2 µs results](results/20261230T062000Z-rest-ss-starts/record.md) are archived.
