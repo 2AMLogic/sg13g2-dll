@@ -13,9 +13,10 @@ So neither another experiment nor the other variant can stand in.
 A tag may be repeated (a retry). A unit applies to a start only if its
 process, temperature and whole supply map equal the unit in
 STAGED_DIR/requests/TAG.request.json. The latest report whose waveform reduces
-wins. A usable waveform covers startup through 2 µs at the staged maximum
-time step. A missing, unreadable or incomplete retry leaves an earlier usable
-waveform in place. For every such unit this writes ``<start>.cycles.csv.gz`` and
+wins. A usable attempt completed (status ``pass`` or ``fail``, not ``error``)
+and its waveform covers startup through 2 µs at the staged maximum time step,
+with the detector signal if the staged request saves it. An errored, missing,
+unreadable or incomplete retry leaves an earlier usable attempt in place. For every such unit this writes ``<start>.cycles.csv.gz`` and
 ``<start>.events.json`` through ``rest_trace.analyse`` and one summary.json
 entry. A start without a usable waveform is recorded as ungraded.
 
@@ -45,6 +46,11 @@ import rest_trace
 
 TOP, SUP, HALF, T = rest_trace.TOP, rest_trace.SUP, rest_trace.HALF, rest_trace.T
 STOP_NS = 2000
+# Unit outcomes of a run that finished; a missed limit is still a result.
+COMPLETED = ("pass", "fail")
+# The one signal the reduction can do without, so its absence has to be checked
+# against what the staged request saves.
+DETECTOR = f"v({TOP}fault_n)"
 # Clock ages (ns after the unit's first REF rise) at which four-cycle means are
 # taken, so late-clock and ordinary-clock histories line up.
 AGES = (10, 30, 50, 75, 100, 200, 500, 1000, 1600, 1790)
@@ -212,6 +218,8 @@ def attempt(path, report, unit, request, staged_sha256, max_step_s):
         raw = next((p for p in listed if p.name == "waveform.raw" and p.is_file()), None)
         if raw is None:
             return entry, None
+        if unit["status"] not in COMPLETED:
+            return {**entry, "reduction_error": "attempt did not complete"}, None
         check_worker(path, report, unit, staged_sha256["DUT"])
         expected = sorted(m["name"] for m in request["measurements"])
         if sorted(m["name"] for m in unit.get("measurements", [])) != expected:
@@ -225,6 +233,8 @@ def attempt(path, report, unit, request, staged_sha256, max_step_s):
     entry["row8"] = grade(unit["measurements"])
     try:
         wave = rest_trace.read_waveform(io.BytesIO(data))
+        if DETECTOR in request.get("options", {}).get("save_vectors", []) and DETECTOR not in wave:
+            raise ValueError(f"waveform lacks the staged detector signal {DETECTOR}")
         rows, events, summary = reduce_unit(wave, max_step_s)
     except (ValueError, KeyError, IndexError) as error:
         return {**entry, "reduction_error": repr(error)}, None

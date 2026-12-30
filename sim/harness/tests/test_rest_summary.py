@@ -26,12 +26,13 @@ STOP_NS = 10
 TICKS = range(501)
 
 
-def write_waveform(path, ticks=TICKS, clock_start=0):
+def write_waveform(path, ticks=TICKS, clock_start=0, detector=False):
     """An ASCII ngspice capture with a clock, nine taps and two startup resets."""
     top, sup = rest_summary.TOP, rest_summary.SUP
     nodes = [
         "inn", *(f"tn{i}" for i in range(9)), "vc", "lockn",
         *(top + n for n in ("rst", "refm", "up", "dn", "xpfd.reset")),
+        *([top + "fault_n"] if detector else []),
         *(sup + n for n in ("over", "near", "pt", "xwin.a_up", "xwin.b_up", "xwin.a_dn_n")),
     ]
     sample = {"time": 0.0, **{f"v({n})": 0 for n in nodes}, rest_summary.rest_trace.CURRENT: 0}
@@ -239,6 +240,46 @@ class RestSummaryTests(unittest.TestCase):
             self.assertTrue(entry["graded"])
             digest = hashlib.sha256((tmp / "waveform.raw").read_bytes()).hexdigest()
             self.assertEqual(entry["waveform_sha256"], digest)
+
+    def test_errored_attempt_is_never_graded(self):
+        for earlier in (True, False):
+            with self.subTest(earlier=earlier), tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                good = self.stage(tmp)
+                # A complete waveform, but the run errored and measured nothing.
+                errored = copy.deepcopy(good)
+                errored["corners"][0].update(
+                    status="error", measurements=[{"name": "perr", "value": None}]
+                )
+                entry = self.reduce(tmp, *([good, errored] if earlier else [errored]))["a"]
+                self.assertEqual(entry["graded"], earlier)
+                self.assertEqual(entry["status"], "fail" if earlier else "error")
+                self.assertEqual("row8" in entry, earlier)
+                self.assertEqual((tmp / "out/a.events.json").exists(), earlier)
+
+    def test_waveform_without_the_staged_detector_signal_is_unusable(self):
+        for earlier in (True, False):
+            with self.subTest(earlier=earlier), tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                good = self.stage(tmp)
+                path = tmp / "requests/f100.request.json"
+                staged = json.loads(path.read_text())
+                staged["options"] = {"save_vectors": [rest_summary.DETECTOR]}
+                path.write_text(json.dumps(staged))
+                write_waveform(tmp / "waveform.raw", detector=True)
+                retry = copy.deepcopy(good)
+                bare = tmp / "bare/waveform.raw"
+                bare.parent.mkdir()
+                write_waveform(bare)
+                retry["corners"][0]["artifacts"]["raw"] = str(bare)
+                entry = self.reduce(tmp, *([good, retry] if earlier else [retry]))["a"]
+                self.assertEqual(entry["graded"], earlier)
+                if earlier:
+                    self.assertEqual(entry["fault_n_falls_ns"], [])
+                    self.assertIsNotNone(entry["resets"][0]["fault_n_min_v"])
+                else:
+                    self.assertIn("detector signal", entry["reduction_error"])
+                    self.assertFalse((tmp / "out/a.events.json").exists())
 
     def test_retry_keeps_the_full_trace_and_both_startup_resets(self):
         with tempfile.TemporaryDirectory() as tmp:
