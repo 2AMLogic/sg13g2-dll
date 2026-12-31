@@ -96,4 +96,4 @@ python3 -I sim/supervisor-smoke/near_lock_report.py "$out" --json > "$out/bands.
 python3 -I sim/supervisor-smoke/checks.py facts "$out" > "$out/checks.json"
 ```
 
-These are discrete tests with nominal devices and ideal tap drive. They bound nothing between samples, on a decreasing sweep, with mismatch, at other PVT, or on the loaded line, where OVER already asserts below 0.8 T at tt and ff at 1 GHz. Real-tap acquisition at 0.8 and 1.2 f0 is #496.
+These are discrete tests with nominal devices and ideal tap drive. They bound nothing between samples, on a decreasing sweep, with mismatch, at other PVT, or on the loaded line. There, at 1 GHz, decision 0026 finds a stale sample at a sampled delay of about 0.752 T at tt. At ff, decision 0023 reports last passing samples at 0.786–0.790 T and first assertions at 0.807–0.809 T, which leaves 0.800 T itself unresolved. Real-tap acquisition at 0.8 and 1.2 f0 is #496.

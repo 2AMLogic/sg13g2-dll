@@ -126,7 +126,7 @@ class Grid(unittest.TestCase):
             request = json.loads(request_path.read_text())
             expected = json.loads((archive / "requests/sweep.json").read_text())
             expected["options"]["osdi_preload"] = [
-                str(osdi / Path(path).name) for path in expected["options"]["osdi_preload"]
+                str(osdi.resolve() / Path(path).name) for path in expected["options"]["osdi_preload"]
             ]
             self.assertEqual(request, expected)
             deck = (request_path.parent / request["netlist"]).read_text()

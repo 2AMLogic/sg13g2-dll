@@ -26,13 +26,13 @@ The two ss sweeps at 1 GHz are consistent at their grid resolutions. Their brack
 | 1.0 | [0.044, 0.048) | [0.028, 0.032) | [0.016, 0.020) | 1.59 | 2.25 |
 | 1.2 | [0.052, 0.056) | [0.032, 0.036) | [0.020, 0.024) | 1.38 | 2.07 |
 
-On the loaded line at 1 GHz, 0023 found that OVER already asserts below 0.800 T at tt and ff. Real-tap acquisition at the endpoints still requires the runs in #496.
+On the loaded line at 1 GHz, the 0.800 T point is not clear of reset at tt: [0026](0026-real-tap-reset-region-ttff.md) finds a stale sample at a sampled delay of about 0.752 T. At ff, [0023](0023-supervisor-near-lock-bound.md#real-tap-bound) reports last passing samples at 0.786–0.790 T and first assertions at 0.807–0.809 T, so whether 0.800 T itself resets is unresolved. Real-tap acquisition at the endpoints still requires the runs in #496.
 
 ## The #195 checks off 1 GHz
 
 At 0.8 and 1.2 GHz, five of the six smoke checks pass at every reduced-set corner. They cover the 0.8 T release, the intended 1.8 T fault, the return to 0.8 T, the rail time-out and the power-up release-to-REFM latency. The sixth, `d_mask_timeout`, measures the delay from time-out RST release to the next REFM rise at half rail. Three cases fall below the 0.3 T lower limit. At tt and 0.8 GHz the delay is 0.200 ns against a gate of 0.375–2.5 ns. At 1.2 GHz the ss and ff delays are 0.020 and 0.140 ns against a gate of 0.25–1.667 ns.
 
-**The first REF edge passed after the time-out reset.** Decision 0008 requires the supervisor to suppress that edge after every reset. In the simulated tt trace at 0.8 GHz, RST fell at 95.50028 ns. The first subsequent REF half-rail rise was at 95.640 ns, REFM rose at 95.70008 ns, and the second REF rise was at 96.890 ns. The output therefore passed the first edge, violating 0008. All nine time-out traces show a REFM rise between the first and second REF rises, including the six that passed the latency gate. The internal cause remains open. [Mask requirement in 0008](0008-false-lock-argument.md#start-up-requirement-on-the-not-yet-drawn-supervisor) · [Simulated crossing times](../../sim/supervisor-smoke/results/20261227T161521Z-near-lock-f0/record.md#first-ref-edge-after-the-time-out-reset)
+**The first REF edge passed after the time-out reset.** Decision 0008 requires the supervisor to suppress that edge after every reset. In the simulated tt trace at 0.8 GHz, RST fell at 95.50028 ns. The first subsequent REF half-rail rise was at 95.640 ns, REFM rose at 95.70008 ns, and the second REF rise was at 96.890 ns. The output therefore passed the first edge, violating 0008. All nine time-out traces show a REFM rise between the first and second REF rises, including the six that passed the latency gate. The internal cause remains open; the mask defect is tracked in #516. [Mask requirement in 0008](0008-false-lock-argument.md#start-up-requirement-on-the-not-yet-drawn-supervisor) · [Simulated crossing times](../../sim/supervisor-smoke/results/20261227T161521Z-near-lock-f0/record.md#first-ref-edge-after-the-time-out-reset)
 
 ## Ownership
 
