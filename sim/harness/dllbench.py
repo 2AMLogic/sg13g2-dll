@@ -431,7 +431,8 @@ def mc_config(mc, override):
     return mc
 
 
-def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, reduced=False, mc=None):
+def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, reduced=False, mc=None, *,
+          save_vectors=None):
     run = run_length(f0)
     cfg = evidence.load(os.path.join(bench_dir, "bench.json"))
     mc = mc_config(cfg.get("mc"), mc)
@@ -522,6 +523,8 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
                                 timeout_s, tmax, tclk_s, netlist_source=dut.get("netlist_source", "schematic"))
             base_path = os.path.join(out, "base", f"{rtag}.base.request.json")
             gridspec.write_request(base, base_path)
+            if save_vectors is not None:
+                base["options"].update(waveforms=True, save_vectors=save_vectors)
             if mc:
                 # Monte Carlo bench (issue #173): one request per named corner, each
                 # drawing the mismatch section of that corner's process, plus its
