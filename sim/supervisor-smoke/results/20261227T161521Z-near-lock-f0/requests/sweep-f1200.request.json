@@ -1,0 +1,4018 @@
+{
+  "_comment": [
+    "#478 ordered phase sweep, 1.2 GHz, one transient per reduced-set corner (ss / 1.080 V / 125 C, tt / 1.200 V / 27 C, ff / 1.320 V / -40 C). No spec grades.",
+    "Ideal sources are unit-amplitude PWLs scaled by v(vdd): the supply corner sets every amplitude through one source."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/sweep-f1200.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "2p 536.667n"
+  },
+  "measurements": [
+    {
+      "name": "bup_752_min",
+      "spice": ".meas tran bup_752_min min v(xdut.xwin.b_up) from=9.1667n to=10.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_752_max",
+      "spice": ".meas tran bup_752_max max v(xdut.xwin.b_up) from=9.1667n to=10.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_752_min",
+      "spice": ".meas tran aup_752_min min v(xdut.xwin.a_up) from=9.1667n to=10.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_752_max",
+      "spice": ".meas tran aup_752_max max v(xdut.xwin.a_up) from=9.1667n to=10.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_752_min",
+      "spice": ".meas tran adnn_752_min min v(xdut.xwin.a_dn_n) from=9.1667n to=10.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_752_max",
+      "spice": ".meas tran adnn_752_max max v(xdut.xwin.a_dn_n) from=9.1667n to=10.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_752_min",
+      "spice": ".meas tran over_752_min min v(xdut.over) from=9.1667n to=10.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_752_max",
+      "spice": ".meas tran over_752_max max v(xdut.over) from=9.1667n to=10.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_752_min",
+      "spice": ".meas tran set_752_min min v(xdut.set) from=9.1667n to=10.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_752_max",
+      "spice": ".meas tran set_752_max max v(xdut.set) from=9.1667n to=10.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_752_min",
+      "spice": ".meas tran rst_752_min min v(rst) from=9.1667n to=10.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_752_max",
+      "spice": ".meas tran rst_752_max max v(rst) from=9.1667n to=10.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_756_min",
+      "spice": ".meas tran bup_756_min min v(xdut.xwin.b_up) from=17.5000n to=19.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_756_max",
+      "spice": ".meas tran bup_756_max max v(xdut.xwin.b_up) from=17.5000n to=19.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_756_min",
+      "spice": ".meas tran aup_756_min min v(xdut.xwin.a_up) from=17.5000n to=19.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_756_max",
+      "spice": ".meas tran aup_756_max max v(xdut.xwin.a_up) from=17.5000n to=19.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_756_min",
+      "spice": ".meas tran adnn_756_min min v(xdut.xwin.a_dn_n) from=17.5000n to=19.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_756_max",
+      "spice": ".meas tran adnn_756_max max v(xdut.xwin.a_dn_n) from=17.5000n to=19.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_756_min",
+      "spice": ".meas tran over_756_min min v(xdut.over) from=17.5000n to=19.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_756_max",
+      "spice": ".meas tran over_756_max max v(xdut.over) from=17.5000n to=19.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_756_min",
+      "spice": ".meas tran set_756_min min v(xdut.set) from=17.5000n to=19.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_756_max",
+      "spice": ".meas tran set_756_max max v(xdut.set) from=17.5000n to=19.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_756_min",
+      "spice": ".meas tran rst_756_min min v(rst) from=17.5000n to=19.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_756_max",
+      "spice": ".meas tran rst_756_max max v(rst) from=17.5000n to=19.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_760_min",
+      "spice": ".meas tran bup_760_min min v(xdut.xwin.b_up) from=25.8333n to=27.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_760_max",
+      "spice": ".meas tran bup_760_max max v(xdut.xwin.b_up) from=25.8333n to=27.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_760_min",
+      "spice": ".meas tran aup_760_min min v(xdut.xwin.a_up) from=25.8333n to=27.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_760_max",
+      "spice": ".meas tran aup_760_max max v(xdut.xwin.a_up) from=25.8333n to=27.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_760_min",
+      "spice": ".meas tran adnn_760_min min v(xdut.xwin.a_dn_n) from=25.8333n to=27.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_760_max",
+      "spice": ".meas tran adnn_760_max max v(xdut.xwin.a_dn_n) from=25.8333n to=27.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_760_min",
+      "spice": ".meas tran over_760_min min v(xdut.over) from=25.8333n to=27.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_760_max",
+      "spice": ".meas tran over_760_max max v(xdut.over) from=25.8333n to=27.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_760_min",
+      "spice": ".meas tran set_760_min min v(xdut.set) from=25.8333n to=27.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_760_max",
+      "spice": ".meas tran set_760_max max v(xdut.set) from=25.8333n to=27.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_760_min",
+      "spice": ".meas tran rst_760_min min v(rst) from=25.8333n to=27.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_760_max",
+      "spice": ".meas tran rst_760_max max v(rst) from=25.8333n to=27.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_764_min",
+      "spice": ".meas tran bup_764_min min v(xdut.xwin.b_up) from=34.1667n to=35.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_764_max",
+      "spice": ".meas tran bup_764_max max v(xdut.xwin.b_up) from=34.1667n to=35.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_764_min",
+      "spice": ".meas tran aup_764_min min v(xdut.xwin.a_up) from=34.1667n to=35.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_764_max",
+      "spice": ".meas tran aup_764_max max v(xdut.xwin.a_up) from=34.1667n to=35.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_764_min",
+      "spice": ".meas tran adnn_764_min min v(xdut.xwin.a_dn_n) from=34.1667n to=35.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_764_max",
+      "spice": ".meas tran adnn_764_max max v(xdut.xwin.a_dn_n) from=34.1667n to=35.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_764_min",
+      "spice": ".meas tran over_764_min min v(xdut.over) from=34.1667n to=35.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_764_max",
+      "spice": ".meas tran over_764_max max v(xdut.over) from=34.1667n to=35.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_764_min",
+      "spice": ".meas tran set_764_min min v(xdut.set) from=34.1667n to=35.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_764_max",
+      "spice": ".meas tran set_764_max max v(xdut.set) from=34.1667n to=35.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_764_min",
+      "spice": ".meas tran rst_764_min min v(rst) from=34.1667n to=35.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_764_max",
+      "spice": ".meas tran rst_764_max max v(rst) from=34.1667n to=35.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_768_min",
+      "spice": ".meas tran bup_768_min min v(xdut.xwin.b_up) from=42.5000n to=44.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_768_max",
+      "spice": ".meas tran bup_768_max max v(xdut.xwin.b_up) from=42.5000n to=44.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_768_min",
+      "spice": ".meas tran aup_768_min min v(xdut.xwin.a_up) from=42.5000n to=44.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_768_max",
+      "spice": ".meas tran aup_768_max max v(xdut.xwin.a_up) from=42.5000n to=44.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_768_min",
+      "spice": ".meas tran adnn_768_min min v(xdut.xwin.a_dn_n) from=42.5000n to=44.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_768_max",
+      "spice": ".meas tran adnn_768_max max v(xdut.xwin.a_dn_n) from=42.5000n to=44.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_768_min",
+      "spice": ".meas tran over_768_min min v(xdut.over) from=42.5000n to=44.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_768_max",
+      "spice": ".meas tran over_768_max max v(xdut.over) from=42.5000n to=44.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_768_min",
+      "spice": ".meas tran set_768_min min v(xdut.set) from=42.5000n to=44.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_768_max",
+      "spice": ".meas tran set_768_max max v(xdut.set) from=42.5000n to=44.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_768_min",
+      "spice": ".meas tran rst_768_min min v(rst) from=42.5000n to=44.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_768_max",
+      "spice": ".meas tran rst_768_max max v(rst) from=42.5000n to=44.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_772_min",
+      "spice": ".meas tran bup_772_min min v(xdut.xwin.b_up) from=50.8333n to=52.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_772_max",
+      "spice": ".meas tran bup_772_max max v(xdut.xwin.b_up) from=50.8333n to=52.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_772_min",
+      "spice": ".meas tran aup_772_min min v(xdut.xwin.a_up) from=50.8333n to=52.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_772_max",
+      "spice": ".meas tran aup_772_max max v(xdut.xwin.a_up) from=50.8333n to=52.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_772_min",
+      "spice": ".meas tran adnn_772_min min v(xdut.xwin.a_dn_n) from=50.8333n to=52.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_772_max",
+      "spice": ".meas tran adnn_772_max max v(xdut.xwin.a_dn_n) from=50.8333n to=52.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_772_min",
+      "spice": ".meas tran over_772_min min v(xdut.over) from=50.8333n to=52.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_772_max",
+      "spice": ".meas tran over_772_max max v(xdut.over) from=50.8333n to=52.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_772_min",
+      "spice": ".meas tran set_772_min min v(xdut.set) from=50.8333n to=52.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_772_max",
+      "spice": ".meas tran set_772_max max v(xdut.set) from=50.8333n to=52.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_772_min",
+      "spice": ".meas tran rst_772_min min v(rst) from=50.8333n to=52.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_772_max",
+      "spice": ".meas tran rst_772_max max v(rst) from=50.8333n to=52.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_776_min",
+      "spice": ".meas tran bup_776_min min v(xdut.xwin.b_up) from=59.1667n to=60.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_776_max",
+      "spice": ".meas tran bup_776_max max v(xdut.xwin.b_up) from=59.1667n to=60.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_776_min",
+      "spice": ".meas tran aup_776_min min v(xdut.xwin.a_up) from=59.1667n to=60.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_776_max",
+      "spice": ".meas tran aup_776_max max v(xdut.xwin.a_up) from=59.1667n to=60.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_776_min",
+      "spice": ".meas tran adnn_776_min min v(xdut.xwin.a_dn_n) from=59.1667n to=60.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_776_max",
+      "spice": ".meas tran adnn_776_max max v(xdut.xwin.a_dn_n) from=59.1667n to=60.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_776_min",
+      "spice": ".meas tran over_776_min min v(xdut.over) from=59.1667n to=60.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_776_max",
+      "spice": ".meas tran over_776_max max v(xdut.over) from=59.1667n to=60.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_776_min",
+      "spice": ".meas tran set_776_min min v(xdut.set) from=59.1667n to=60.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_776_max",
+      "spice": ".meas tran set_776_max max v(xdut.set) from=59.1667n to=60.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_776_min",
+      "spice": ".meas tran rst_776_min min v(rst) from=59.1667n to=60.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_776_max",
+      "spice": ".meas tran rst_776_max max v(rst) from=59.1667n to=60.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_780_min",
+      "spice": ".meas tran bup_780_min min v(xdut.xwin.b_up) from=67.5000n to=69.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_780_max",
+      "spice": ".meas tran bup_780_max max v(xdut.xwin.b_up) from=67.5000n to=69.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_780_min",
+      "spice": ".meas tran aup_780_min min v(xdut.xwin.a_up) from=67.5000n to=69.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_780_max",
+      "spice": ".meas tran aup_780_max max v(xdut.xwin.a_up) from=67.5000n to=69.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_780_min",
+      "spice": ".meas tran adnn_780_min min v(xdut.xwin.a_dn_n) from=67.5000n to=69.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_780_max",
+      "spice": ".meas tran adnn_780_max max v(xdut.xwin.a_dn_n) from=67.5000n to=69.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_780_min",
+      "spice": ".meas tran over_780_min min v(xdut.over) from=67.5000n to=69.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_780_max",
+      "spice": ".meas tran over_780_max max v(xdut.over) from=67.5000n to=69.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_780_min",
+      "spice": ".meas tran set_780_min min v(xdut.set) from=67.5000n to=69.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_780_max",
+      "spice": ".meas tran set_780_max max v(xdut.set) from=67.5000n to=69.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_780_min",
+      "spice": ".meas tran rst_780_min min v(rst) from=67.5000n to=69.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_780_max",
+      "spice": ".meas tran rst_780_max max v(rst) from=67.5000n to=69.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_784_min",
+      "spice": ".meas tran bup_784_min min v(xdut.xwin.b_up) from=75.8333n to=77.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_784_max",
+      "spice": ".meas tran bup_784_max max v(xdut.xwin.b_up) from=75.8333n to=77.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_784_min",
+      "spice": ".meas tran aup_784_min min v(xdut.xwin.a_up) from=75.8333n to=77.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_784_max",
+      "spice": ".meas tran aup_784_max max v(xdut.xwin.a_up) from=75.8333n to=77.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_784_min",
+      "spice": ".meas tran adnn_784_min min v(xdut.xwin.a_dn_n) from=75.8333n to=77.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_784_max",
+      "spice": ".meas tran adnn_784_max max v(xdut.xwin.a_dn_n) from=75.8333n to=77.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_784_min",
+      "spice": ".meas tran over_784_min min v(xdut.over) from=75.8333n to=77.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_784_max",
+      "spice": ".meas tran over_784_max max v(xdut.over) from=75.8333n to=77.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_784_min",
+      "spice": ".meas tran set_784_min min v(xdut.set) from=75.8333n to=77.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_784_max",
+      "spice": ".meas tran set_784_max max v(xdut.set) from=75.8333n to=77.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_784_min",
+      "spice": ".meas tran rst_784_min min v(rst) from=75.8333n to=77.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_784_max",
+      "spice": ".meas tran rst_784_max max v(rst) from=75.8333n to=77.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_788_min",
+      "spice": ".meas tran bup_788_min min v(xdut.xwin.b_up) from=84.1667n to=85.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_788_max",
+      "spice": ".meas tran bup_788_max max v(xdut.xwin.b_up) from=84.1667n to=85.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_788_min",
+      "spice": ".meas tran aup_788_min min v(xdut.xwin.a_up) from=84.1667n to=85.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_788_max",
+      "spice": ".meas tran aup_788_max max v(xdut.xwin.a_up) from=84.1667n to=85.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_788_min",
+      "spice": ".meas tran adnn_788_min min v(xdut.xwin.a_dn_n) from=84.1667n to=85.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_788_max",
+      "spice": ".meas tran adnn_788_max max v(xdut.xwin.a_dn_n) from=84.1667n to=85.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_788_min",
+      "spice": ".meas tran over_788_min min v(xdut.over) from=84.1667n to=85.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_788_max",
+      "spice": ".meas tran over_788_max max v(xdut.over) from=84.1667n to=85.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_788_min",
+      "spice": ".meas tran set_788_min min v(xdut.set) from=84.1667n to=85.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_788_max",
+      "spice": ".meas tran set_788_max max v(xdut.set) from=84.1667n to=85.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_788_min",
+      "spice": ".meas tran rst_788_min min v(rst) from=84.1667n to=85.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_788_max",
+      "spice": ".meas tran rst_788_max max v(rst) from=84.1667n to=85.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_792_min",
+      "spice": ".meas tran bup_792_min min v(xdut.xwin.b_up) from=92.5000n to=94.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_792_max",
+      "spice": ".meas tran bup_792_max max v(xdut.xwin.b_up) from=92.5000n to=94.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_792_min",
+      "spice": ".meas tran aup_792_min min v(xdut.xwin.a_up) from=92.5000n to=94.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_792_max",
+      "spice": ".meas tran aup_792_max max v(xdut.xwin.a_up) from=92.5000n to=94.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_792_min",
+      "spice": ".meas tran adnn_792_min min v(xdut.xwin.a_dn_n) from=92.5000n to=94.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_792_max",
+      "spice": ".meas tran adnn_792_max max v(xdut.xwin.a_dn_n) from=92.5000n to=94.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_792_min",
+      "spice": ".meas tran over_792_min min v(xdut.over) from=92.5000n to=94.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_792_max",
+      "spice": ".meas tran over_792_max max v(xdut.over) from=92.5000n to=94.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_792_min",
+      "spice": ".meas tran set_792_min min v(xdut.set) from=92.5000n to=94.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_792_max",
+      "spice": ".meas tran set_792_max max v(xdut.set) from=92.5000n to=94.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_792_min",
+      "spice": ".meas tran rst_792_min min v(rst) from=92.5000n to=94.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_792_max",
+      "spice": ".meas tran rst_792_max max v(rst) from=92.5000n to=94.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_796_min",
+      "spice": ".meas tran bup_796_min min v(xdut.xwin.b_up) from=100.8333n to=102.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_796_max",
+      "spice": ".meas tran bup_796_max max v(xdut.xwin.b_up) from=100.8333n to=102.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_796_min",
+      "spice": ".meas tran aup_796_min min v(xdut.xwin.a_up) from=100.8333n to=102.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_796_max",
+      "spice": ".meas tran aup_796_max max v(xdut.xwin.a_up) from=100.8333n to=102.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_796_min",
+      "spice": ".meas tran adnn_796_min min v(xdut.xwin.a_dn_n) from=100.8333n to=102.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_796_max",
+      "spice": ".meas tran adnn_796_max max v(xdut.xwin.a_dn_n) from=100.8333n to=102.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_796_min",
+      "spice": ".meas tran over_796_min min v(xdut.over) from=100.8333n to=102.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_796_max",
+      "spice": ".meas tran over_796_max max v(xdut.over) from=100.8333n to=102.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_796_min",
+      "spice": ".meas tran set_796_min min v(xdut.set) from=100.8333n to=102.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_796_max",
+      "spice": ".meas tran set_796_max max v(xdut.set) from=100.8333n to=102.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_796_min",
+      "spice": ".meas tran rst_796_min min v(rst) from=100.8333n to=102.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_796_max",
+      "spice": ".meas tran rst_796_max max v(rst) from=100.8333n to=102.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_800_min",
+      "spice": ".meas tran bup_800_min min v(xdut.xwin.b_up) from=109.1667n to=110.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_800_max",
+      "spice": ".meas tran bup_800_max max v(xdut.xwin.b_up) from=109.1667n to=110.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_800_min",
+      "spice": ".meas tran aup_800_min min v(xdut.xwin.a_up) from=109.1667n to=110.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_800_max",
+      "spice": ".meas tran aup_800_max max v(xdut.xwin.a_up) from=109.1667n to=110.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_800_min",
+      "spice": ".meas tran adnn_800_min min v(xdut.xwin.a_dn_n) from=109.1667n to=110.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_800_max",
+      "spice": ".meas tran adnn_800_max max v(xdut.xwin.a_dn_n) from=109.1667n to=110.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_800_min",
+      "spice": ".meas tran over_800_min min v(xdut.over) from=109.1667n to=110.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_800_max",
+      "spice": ".meas tran over_800_max max v(xdut.over) from=109.1667n to=110.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_800_min",
+      "spice": ".meas tran set_800_min min v(xdut.set) from=109.1667n to=110.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_800_max",
+      "spice": ".meas tran set_800_max max v(xdut.set) from=109.1667n to=110.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_800_min",
+      "spice": ".meas tran rst_800_min min v(rst) from=109.1667n to=110.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_800_max",
+      "spice": ".meas tran rst_800_max max v(rst) from=109.1667n to=110.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_804_min",
+      "spice": ".meas tran bup_804_min min v(xdut.xwin.b_up) from=117.5000n to=119.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_804_max",
+      "spice": ".meas tran bup_804_max max v(xdut.xwin.b_up) from=117.5000n to=119.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_804_min",
+      "spice": ".meas tran aup_804_min min v(xdut.xwin.a_up) from=117.5000n to=119.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_804_max",
+      "spice": ".meas tran aup_804_max max v(xdut.xwin.a_up) from=117.5000n to=119.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_804_min",
+      "spice": ".meas tran adnn_804_min min v(xdut.xwin.a_dn_n) from=117.5000n to=119.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_804_max",
+      "spice": ".meas tran adnn_804_max max v(xdut.xwin.a_dn_n) from=117.5000n to=119.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_804_min",
+      "spice": ".meas tran over_804_min min v(xdut.over) from=117.5000n to=119.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_804_max",
+      "spice": ".meas tran over_804_max max v(xdut.over) from=117.5000n to=119.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_804_min",
+      "spice": ".meas tran set_804_min min v(xdut.set) from=117.5000n to=119.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_804_max",
+      "spice": ".meas tran set_804_max max v(xdut.set) from=117.5000n to=119.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_804_min",
+      "spice": ".meas tran rst_804_min min v(rst) from=117.5000n to=119.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_804_max",
+      "spice": ".meas tran rst_804_max max v(rst) from=117.5000n to=119.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_808_min",
+      "spice": ".meas tran bup_808_min min v(xdut.xwin.b_up) from=125.8333n to=127.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_808_max",
+      "spice": ".meas tran bup_808_max max v(xdut.xwin.b_up) from=125.8333n to=127.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_808_min",
+      "spice": ".meas tran aup_808_min min v(xdut.xwin.a_up) from=125.8333n to=127.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_808_max",
+      "spice": ".meas tran aup_808_max max v(xdut.xwin.a_up) from=125.8333n to=127.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_808_min",
+      "spice": ".meas tran adnn_808_min min v(xdut.xwin.a_dn_n) from=125.8333n to=127.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_808_max",
+      "spice": ".meas tran adnn_808_max max v(xdut.xwin.a_dn_n) from=125.8333n to=127.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_808_min",
+      "spice": ".meas tran over_808_min min v(xdut.over) from=125.8333n to=127.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_808_max",
+      "spice": ".meas tran over_808_max max v(xdut.over) from=125.8333n to=127.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_808_min",
+      "spice": ".meas tran set_808_min min v(xdut.set) from=125.8333n to=127.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_808_max",
+      "spice": ".meas tran set_808_max max v(xdut.set) from=125.8333n to=127.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_808_min",
+      "spice": ".meas tran rst_808_min min v(rst) from=125.8333n to=127.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_808_max",
+      "spice": ".meas tran rst_808_max max v(rst) from=125.8333n to=127.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_812_min",
+      "spice": ".meas tran bup_812_min min v(xdut.xwin.b_up) from=134.1667n to=135.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_812_max",
+      "spice": ".meas tran bup_812_max max v(xdut.xwin.b_up) from=134.1667n to=135.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_812_min",
+      "spice": ".meas tran aup_812_min min v(xdut.xwin.a_up) from=134.1667n to=135.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_812_max",
+      "spice": ".meas tran aup_812_max max v(xdut.xwin.a_up) from=134.1667n to=135.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_812_min",
+      "spice": ".meas tran adnn_812_min min v(xdut.xwin.a_dn_n) from=134.1667n to=135.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_812_max",
+      "spice": ".meas tran adnn_812_max max v(xdut.xwin.a_dn_n) from=134.1667n to=135.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_812_min",
+      "spice": ".meas tran over_812_min min v(xdut.over) from=134.1667n to=135.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_812_max",
+      "spice": ".meas tran over_812_max max v(xdut.over) from=134.1667n to=135.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_812_min",
+      "spice": ".meas tran set_812_min min v(xdut.set) from=134.1667n to=135.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_812_max",
+      "spice": ".meas tran set_812_max max v(xdut.set) from=134.1667n to=135.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_812_min",
+      "spice": ".meas tran rst_812_min min v(rst) from=134.1667n to=135.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_812_max",
+      "spice": ".meas tran rst_812_max max v(rst) from=134.1667n to=135.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_816_min",
+      "spice": ".meas tran bup_816_min min v(xdut.xwin.b_up) from=142.5000n to=144.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_816_max",
+      "spice": ".meas tran bup_816_max max v(xdut.xwin.b_up) from=142.5000n to=144.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_816_min",
+      "spice": ".meas tran aup_816_min min v(xdut.xwin.a_up) from=142.5000n to=144.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_816_max",
+      "spice": ".meas tran aup_816_max max v(xdut.xwin.a_up) from=142.5000n to=144.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_816_min",
+      "spice": ".meas tran adnn_816_min min v(xdut.xwin.a_dn_n) from=142.5000n to=144.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_816_max",
+      "spice": ".meas tran adnn_816_max max v(xdut.xwin.a_dn_n) from=142.5000n to=144.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_816_min",
+      "spice": ".meas tran over_816_min min v(xdut.over) from=142.5000n to=144.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_816_max",
+      "spice": ".meas tran over_816_max max v(xdut.over) from=142.5000n to=144.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_816_min",
+      "spice": ".meas tran set_816_min min v(xdut.set) from=142.5000n to=144.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_816_max",
+      "spice": ".meas tran set_816_max max v(xdut.set) from=142.5000n to=144.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_816_min",
+      "spice": ".meas tran rst_816_min min v(rst) from=142.5000n to=144.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_816_max",
+      "spice": ".meas tran rst_816_max max v(rst) from=142.5000n to=144.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_820_min",
+      "spice": ".meas tran bup_820_min min v(xdut.xwin.b_up) from=150.8333n to=152.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_820_max",
+      "spice": ".meas tran bup_820_max max v(xdut.xwin.b_up) from=150.8333n to=152.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_820_min",
+      "spice": ".meas tran aup_820_min min v(xdut.xwin.a_up) from=150.8333n to=152.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_820_max",
+      "spice": ".meas tran aup_820_max max v(xdut.xwin.a_up) from=150.8333n to=152.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_820_min",
+      "spice": ".meas tran adnn_820_min min v(xdut.xwin.a_dn_n) from=150.8333n to=152.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_820_max",
+      "spice": ".meas tran adnn_820_max max v(xdut.xwin.a_dn_n) from=150.8333n to=152.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_820_min",
+      "spice": ".meas tran over_820_min min v(xdut.over) from=150.8333n to=152.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_820_max",
+      "spice": ".meas tran over_820_max max v(xdut.over) from=150.8333n to=152.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_820_min",
+      "spice": ".meas tran set_820_min min v(xdut.set) from=150.8333n to=152.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_820_max",
+      "spice": ".meas tran set_820_max max v(xdut.set) from=150.8333n to=152.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_820_min",
+      "spice": ".meas tran rst_820_min min v(rst) from=150.8333n to=152.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_820_max",
+      "spice": ".meas tran rst_820_max max v(rst) from=150.8333n to=152.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_824_min",
+      "spice": ".meas tran bup_824_min min v(xdut.xwin.b_up) from=159.1667n to=160.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_824_max",
+      "spice": ".meas tran bup_824_max max v(xdut.xwin.b_up) from=159.1667n to=160.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_824_min",
+      "spice": ".meas tran aup_824_min min v(xdut.xwin.a_up) from=159.1667n to=160.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_824_max",
+      "spice": ".meas tran aup_824_max max v(xdut.xwin.a_up) from=159.1667n to=160.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_824_min",
+      "spice": ".meas tran adnn_824_min min v(xdut.xwin.a_dn_n) from=159.1667n to=160.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_824_max",
+      "spice": ".meas tran adnn_824_max max v(xdut.xwin.a_dn_n) from=159.1667n to=160.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_824_min",
+      "spice": ".meas tran over_824_min min v(xdut.over) from=159.1667n to=160.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_824_max",
+      "spice": ".meas tran over_824_max max v(xdut.over) from=159.1667n to=160.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_824_min",
+      "spice": ".meas tran set_824_min min v(xdut.set) from=159.1667n to=160.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_824_max",
+      "spice": ".meas tran set_824_max max v(xdut.set) from=159.1667n to=160.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_824_min",
+      "spice": ".meas tran rst_824_min min v(rst) from=159.1667n to=160.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_824_max",
+      "spice": ".meas tran rst_824_max max v(rst) from=159.1667n to=160.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_828_min",
+      "spice": ".meas tran bup_828_min min v(xdut.xwin.b_up) from=167.5000n to=169.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_828_max",
+      "spice": ".meas tran bup_828_max max v(xdut.xwin.b_up) from=167.5000n to=169.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_828_min",
+      "spice": ".meas tran aup_828_min min v(xdut.xwin.a_up) from=167.5000n to=169.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_828_max",
+      "spice": ".meas tran aup_828_max max v(xdut.xwin.a_up) from=167.5000n to=169.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_828_min",
+      "spice": ".meas tran adnn_828_min min v(xdut.xwin.a_dn_n) from=167.5000n to=169.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_828_max",
+      "spice": ".meas tran adnn_828_max max v(xdut.xwin.a_dn_n) from=167.5000n to=169.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_828_min",
+      "spice": ".meas tran over_828_min min v(xdut.over) from=167.5000n to=169.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_828_max",
+      "spice": ".meas tran over_828_max max v(xdut.over) from=167.5000n to=169.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_828_min",
+      "spice": ".meas tran set_828_min min v(xdut.set) from=167.5000n to=169.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_828_max",
+      "spice": ".meas tran set_828_max max v(xdut.set) from=167.5000n to=169.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_828_min",
+      "spice": ".meas tran rst_828_min min v(rst) from=167.5000n to=169.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_828_max",
+      "spice": ".meas tran rst_828_max max v(rst) from=167.5000n to=169.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_832_min",
+      "spice": ".meas tran bup_832_min min v(xdut.xwin.b_up) from=175.8333n to=177.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_832_max",
+      "spice": ".meas tran bup_832_max max v(xdut.xwin.b_up) from=175.8333n to=177.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_832_min",
+      "spice": ".meas tran aup_832_min min v(xdut.xwin.a_up) from=175.8333n to=177.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_832_max",
+      "spice": ".meas tran aup_832_max max v(xdut.xwin.a_up) from=175.8333n to=177.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_832_min",
+      "spice": ".meas tran adnn_832_min min v(xdut.xwin.a_dn_n) from=175.8333n to=177.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_832_max",
+      "spice": ".meas tran adnn_832_max max v(xdut.xwin.a_dn_n) from=175.8333n to=177.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_832_min",
+      "spice": ".meas tran over_832_min min v(xdut.over) from=175.8333n to=177.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_832_max",
+      "spice": ".meas tran over_832_max max v(xdut.over) from=175.8333n to=177.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_832_min",
+      "spice": ".meas tran set_832_min min v(xdut.set) from=175.8333n to=177.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_832_max",
+      "spice": ".meas tran set_832_max max v(xdut.set) from=175.8333n to=177.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_832_min",
+      "spice": ".meas tran rst_832_min min v(rst) from=175.8333n to=177.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_832_max",
+      "spice": ".meas tran rst_832_max max v(rst) from=175.8333n to=177.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_836_min",
+      "spice": ".meas tran bup_836_min min v(xdut.xwin.b_up) from=184.1667n to=185.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_836_max",
+      "spice": ".meas tran bup_836_max max v(xdut.xwin.b_up) from=184.1667n to=185.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_836_min",
+      "spice": ".meas tran aup_836_min min v(xdut.xwin.a_up) from=184.1667n to=185.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_836_max",
+      "spice": ".meas tran aup_836_max max v(xdut.xwin.a_up) from=184.1667n to=185.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_836_min",
+      "spice": ".meas tran adnn_836_min min v(xdut.xwin.a_dn_n) from=184.1667n to=185.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_836_max",
+      "spice": ".meas tran adnn_836_max max v(xdut.xwin.a_dn_n) from=184.1667n to=185.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_836_min",
+      "spice": ".meas tran over_836_min min v(xdut.over) from=184.1667n to=185.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_836_max",
+      "spice": ".meas tran over_836_max max v(xdut.over) from=184.1667n to=185.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_836_min",
+      "spice": ".meas tran set_836_min min v(xdut.set) from=184.1667n to=185.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_836_max",
+      "spice": ".meas tran set_836_max max v(xdut.set) from=184.1667n to=185.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_836_min",
+      "spice": ".meas tran rst_836_min min v(rst) from=184.1667n to=185.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_836_max",
+      "spice": ".meas tran rst_836_max max v(rst) from=184.1667n to=185.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_840_min",
+      "spice": ".meas tran bup_840_min min v(xdut.xwin.b_up) from=192.5000n to=194.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_840_max",
+      "spice": ".meas tran bup_840_max max v(xdut.xwin.b_up) from=192.5000n to=194.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_840_min",
+      "spice": ".meas tran aup_840_min min v(xdut.xwin.a_up) from=192.5000n to=194.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_840_max",
+      "spice": ".meas tran aup_840_max max v(xdut.xwin.a_up) from=192.5000n to=194.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_840_min",
+      "spice": ".meas tran adnn_840_min min v(xdut.xwin.a_dn_n) from=192.5000n to=194.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_840_max",
+      "spice": ".meas tran adnn_840_max max v(xdut.xwin.a_dn_n) from=192.5000n to=194.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_840_min",
+      "spice": ".meas tran over_840_min min v(xdut.over) from=192.5000n to=194.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_840_max",
+      "spice": ".meas tran over_840_max max v(xdut.over) from=192.5000n to=194.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_840_min",
+      "spice": ".meas tran set_840_min min v(xdut.set) from=192.5000n to=194.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_840_max",
+      "spice": ".meas tran set_840_max max v(xdut.set) from=192.5000n to=194.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_840_min",
+      "spice": ".meas tran rst_840_min min v(rst) from=192.5000n to=194.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_840_max",
+      "spice": ".meas tran rst_840_max max v(rst) from=192.5000n to=194.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_844_min",
+      "spice": ".meas tran bup_844_min min v(xdut.xwin.b_up) from=200.8333n to=202.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_844_max",
+      "spice": ".meas tran bup_844_max max v(xdut.xwin.b_up) from=200.8333n to=202.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_844_min",
+      "spice": ".meas tran aup_844_min min v(xdut.xwin.a_up) from=200.8333n to=202.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_844_max",
+      "spice": ".meas tran aup_844_max max v(xdut.xwin.a_up) from=200.8333n to=202.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_844_min",
+      "spice": ".meas tran adnn_844_min min v(xdut.xwin.a_dn_n) from=200.8333n to=202.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_844_max",
+      "spice": ".meas tran adnn_844_max max v(xdut.xwin.a_dn_n) from=200.8333n to=202.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_844_min",
+      "spice": ".meas tran over_844_min min v(xdut.over) from=200.8333n to=202.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_844_max",
+      "spice": ".meas tran over_844_max max v(xdut.over) from=200.8333n to=202.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_844_min",
+      "spice": ".meas tran set_844_min min v(xdut.set) from=200.8333n to=202.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_844_max",
+      "spice": ".meas tran set_844_max max v(xdut.set) from=200.8333n to=202.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_844_min",
+      "spice": ".meas tran rst_844_min min v(rst) from=200.8333n to=202.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_844_max",
+      "spice": ".meas tran rst_844_max max v(rst) from=200.8333n to=202.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_848_min",
+      "spice": ".meas tran bup_848_min min v(xdut.xwin.b_up) from=209.1667n to=210.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_848_max",
+      "spice": ".meas tran bup_848_max max v(xdut.xwin.b_up) from=209.1667n to=210.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_848_min",
+      "spice": ".meas tran aup_848_min min v(xdut.xwin.a_up) from=209.1667n to=210.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_848_max",
+      "spice": ".meas tran aup_848_max max v(xdut.xwin.a_up) from=209.1667n to=210.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_848_min",
+      "spice": ".meas tran adnn_848_min min v(xdut.xwin.a_dn_n) from=209.1667n to=210.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_848_max",
+      "spice": ".meas tran adnn_848_max max v(xdut.xwin.a_dn_n) from=209.1667n to=210.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_848_min",
+      "spice": ".meas tran over_848_min min v(xdut.over) from=209.1667n to=210.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_848_max",
+      "spice": ".meas tran over_848_max max v(xdut.over) from=209.1667n to=210.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_848_min",
+      "spice": ".meas tran set_848_min min v(xdut.set) from=209.1667n to=210.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_848_max",
+      "spice": ".meas tran set_848_max max v(xdut.set) from=209.1667n to=210.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_848_min",
+      "spice": ".meas tran rst_848_min min v(rst) from=209.1667n to=210.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_848_max",
+      "spice": ".meas tran rst_848_max max v(rst) from=209.1667n to=210.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_852_min",
+      "spice": ".meas tran bup_852_min min v(xdut.xwin.b_up) from=217.5000n to=219.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_852_max",
+      "spice": ".meas tran bup_852_max max v(xdut.xwin.b_up) from=217.5000n to=219.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_852_min",
+      "spice": ".meas tran aup_852_min min v(xdut.xwin.a_up) from=217.5000n to=219.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_852_max",
+      "spice": ".meas tran aup_852_max max v(xdut.xwin.a_up) from=217.5000n to=219.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_852_min",
+      "spice": ".meas tran adnn_852_min min v(xdut.xwin.a_dn_n) from=217.5000n to=219.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_852_max",
+      "spice": ".meas tran adnn_852_max max v(xdut.xwin.a_dn_n) from=217.5000n to=219.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_852_min",
+      "spice": ".meas tran over_852_min min v(xdut.over) from=217.5000n to=219.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_852_max",
+      "spice": ".meas tran over_852_max max v(xdut.over) from=217.5000n to=219.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_852_min",
+      "spice": ".meas tran set_852_min min v(xdut.set) from=217.5000n to=219.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_852_max",
+      "spice": ".meas tran set_852_max max v(xdut.set) from=217.5000n to=219.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_852_min",
+      "spice": ".meas tran rst_852_min min v(rst) from=217.5000n to=219.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_852_max",
+      "spice": ".meas tran rst_852_max max v(rst) from=217.5000n to=219.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_856_min",
+      "spice": ".meas tran bup_856_min min v(xdut.xwin.b_up) from=225.8333n to=227.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_856_max",
+      "spice": ".meas tran bup_856_max max v(xdut.xwin.b_up) from=225.8333n to=227.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_856_min",
+      "spice": ".meas tran aup_856_min min v(xdut.xwin.a_up) from=225.8333n to=227.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_856_max",
+      "spice": ".meas tran aup_856_max max v(xdut.xwin.a_up) from=225.8333n to=227.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_856_min",
+      "spice": ".meas tran adnn_856_min min v(xdut.xwin.a_dn_n) from=225.8333n to=227.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_856_max",
+      "spice": ".meas tran adnn_856_max max v(xdut.xwin.a_dn_n) from=225.8333n to=227.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_856_min",
+      "spice": ".meas tran over_856_min min v(xdut.over) from=225.8333n to=227.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_856_max",
+      "spice": ".meas tran over_856_max max v(xdut.over) from=225.8333n to=227.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_856_min",
+      "spice": ".meas tran set_856_min min v(xdut.set) from=225.8333n to=227.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_856_max",
+      "spice": ".meas tran set_856_max max v(xdut.set) from=225.8333n to=227.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_856_min",
+      "spice": ".meas tran rst_856_min min v(rst) from=225.8333n to=227.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_856_max",
+      "spice": ".meas tran rst_856_max max v(rst) from=225.8333n to=227.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_860_min",
+      "spice": ".meas tran bup_860_min min v(xdut.xwin.b_up) from=234.1667n to=235.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_860_max",
+      "spice": ".meas tran bup_860_max max v(xdut.xwin.b_up) from=234.1667n to=235.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_860_min",
+      "spice": ".meas tran aup_860_min min v(xdut.xwin.a_up) from=234.1667n to=235.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_860_max",
+      "spice": ".meas tran aup_860_max max v(xdut.xwin.a_up) from=234.1667n to=235.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_860_min",
+      "spice": ".meas tran adnn_860_min min v(xdut.xwin.a_dn_n) from=234.1667n to=235.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_860_max",
+      "spice": ".meas tran adnn_860_max max v(xdut.xwin.a_dn_n) from=234.1667n to=235.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_860_min",
+      "spice": ".meas tran over_860_min min v(xdut.over) from=234.1667n to=235.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_860_max",
+      "spice": ".meas tran over_860_max max v(xdut.over) from=234.1667n to=235.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_860_min",
+      "spice": ".meas tran set_860_min min v(xdut.set) from=234.1667n to=235.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_860_max",
+      "spice": ".meas tran set_860_max max v(xdut.set) from=234.1667n to=235.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_860_min",
+      "spice": ".meas tran rst_860_min min v(rst) from=234.1667n to=235.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_860_max",
+      "spice": ".meas tran rst_860_max max v(rst) from=234.1667n to=235.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_864_min",
+      "spice": ".meas tran bup_864_min min v(xdut.xwin.b_up) from=242.5000n to=244.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_864_max",
+      "spice": ".meas tran bup_864_max max v(xdut.xwin.b_up) from=242.5000n to=244.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_864_min",
+      "spice": ".meas tran aup_864_min min v(xdut.xwin.a_up) from=242.5000n to=244.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_864_max",
+      "spice": ".meas tran aup_864_max max v(xdut.xwin.a_up) from=242.5000n to=244.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_864_min",
+      "spice": ".meas tran adnn_864_min min v(xdut.xwin.a_dn_n) from=242.5000n to=244.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_864_max",
+      "spice": ".meas tran adnn_864_max max v(xdut.xwin.a_dn_n) from=242.5000n to=244.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_864_min",
+      "spice": ".meas tran over_864_min min v(xdut.over) from=242.5000n to=244.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_864_max",
+      "spice": ".meas tran over_864_max max v(xdut.over) from=242.5000n to=244.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_864_min",
+      "spice": ".meas tran set_864_min min v(xdut.set) from=242.5000n to=244.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_864_max",
+      "spice": ".meas tran set_864_max max v(xdut.set) from=242.5000n to=244.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_864_min",
+      "spice": ".meas tran rst_864_min min v(rst) from=242.5000n to=244.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_864_max",
+      "spice": ".meas tran rst_864_max max v(rst) from=242.5000n to=244.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_868_min",
+      "spice": ".meas tran bup_868_min min v(xdut.xwin.b_up) from=250.8333n to=252.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_868_max",
+      "spice": ".meas tran bup_868_max max v(xdut.xwin.b_up) from=250.8333n to=252.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_868_min",
+      "spice": ".meas tran aup_868_min min v(xdut.xwin.a_up) from=250.8333n to=252.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_868_max",
+      "spice": ".meas tran aup_868_max max v(xdut.xwin.a_up) from=250.8333n to=252.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_868_min",
+      "spice": ".meas tran adnn_868_min min v(xdut.xwin.a_dn_n) from=250.8333n to=252.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_868_max",
+      "spice": ".meas tran adnn_868_max max v(xdut.xwin.a_dn_n) from=250.8333n to=252.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_868_min",
+      "spice": ".meas tran over_868_min min v(xdut.over) from=250.8333n to=252.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_868_max",
+      "spice": ".meas tran over_868_max max v(xdut.over) from=250.8333n to=252.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_868_min",
+      "spice": ".meas tran set_868_min min v(xdut.set) from=250.8333n to=252.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_868_max",
+      "spice": ".meas tran set_868_max max v(xdut.set) from=250.8333n to=252.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_868_min",
+      "spice": ".meas tran rst_868_min min v(rst) from=250.8333n to=252.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_868_max",
+      "spice": ".meas tran rst_868_max max v(rst) from=250.8333n to=252.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_872_min",
+      "spice": ".meas tran bup_872_min min v(xdut.xwin.b_up) from=259.1667n to=260.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_872_max",
+      "spice": ".meas tran bup_872_max max v(xdut.xwin.b_up) from=259.1667n to=260.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_872_min",
+      "spice": ".meas tran aup_872_min min v(xdut.xwin.a_up) from=259.1667n to=260.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_872_max",
+      "spice": ".meas tran aup_872_max max v(xdut.xwin.a_up) from=259.1667n to=260.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_872_min",
+      "spice": ".meas tran adnn_872_min min v(xdut.xwin.a_dn_n) from=259.1667n to=260.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_872_max",
+      "spice": ".meas tran adnn_872_max max v(xdut.xwin.a_dn_n) from=259.1667n to=260.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_872_min",
+      "spice": ".meas tran over_872_min min v(xdut.over) from=259.1667n to=260.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_872_max",
+      "spice": ".meas tran over_872_max max v(xdut.over) from=259.1667n to=260.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_872_min",
+      "spice": ".meas tran set_872_min min v(xdut.set) from=259.1667n to=260.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_872_max",
+      "spice": ".meas tran set_872_max max v(xdut.set) from=259.1667n to=260.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_872_min",
+      "spice": ".meas tran rst_872_min min v(rst) from=259.1667n to=260.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_872_max",
+      "spice": ".meas tran rst_872_max max v(rst) from=259.1667n to=260.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_876_min",
+      "spice": ".meas tran bup_876_min min v(xdut.xwin.b_up) from=267.5000n to=269.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_876_max",
+      "spice": ".meas tran bup_876_max max v(xdut.xwin.b_up) from=267.5000n to=269.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_876_min",
+      "spice": ".meas tran aup_876_min min v(xdut.xwin.a_up) from=267.5000n to=269.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_876_max",
+      "spice": ".meas tran aup_876_max max v(xdut.xwin.a_up) from=267.5000n to=269.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_876_min",
+      "spice": ".meas tran adnn_876_min min v(xdut.xwin.a_dn_n) from=267.5000n to=269.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_876_max",
+      "spice": ".meas tran adnn_876_max max v(xdut.xwin.a_dn_n) from=267.5000n to=269.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_876_min",
+      "spice": ".meas tran over_876_min min v(xdut.over) from=267.5000n to=269.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_876_max",
+      "spice": ".meas tran over_876_max max v(xdut.over) from=267.5000n to=269.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_876_min",
+      "spice": ".meas tran set_876_min min v(xdut.set) from=267.5000n to=269.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_876_max",
+      "spice": ".meas tran set_876_max max v(xdut.set) from=267.5000n to=269.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_876_min",
+      "spice": ".meas tran rst_876_min min v(rst) from=267.5000n to=269.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_876_max",
+      "spice": ".meas tran rst_876_max max v(rst) from=267.5000n to=269.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_880_min",
+      "spice": ".meas tran bup_880_min min v(xdut.xwin.b_up) from=275.8333n to=277.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_880_max",
+      "spice": ".meas tran bup_880_max max v(xdut.xwin.b_up) from=275.8333n to=277.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_880_min",
+      "spice": ".meas tran aup_880_min min v(xdut.xwin.a_up) from=275.8333n to=277.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_880_max",
+      "spice": ".meas tran aup_880_max max v(xdut.xwin.a_up) from=275.8333n to=277.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_880_min",
+      "spice": ".meas tran adnn_880_min min v(xdut.xwin.a_dn_n) from=275.8333n to=277.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_880_max",
+      "spice": ".meas tran adnn_880_max max v(xdut.xwin.a_dn_n) from=275.8333n to=277.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_880_min",
+      "spice": ".meas tran over_880_min min v(xdut.over) from=275.8333n to=277.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_880_max",
+      "spice": ".meas tran over_880_max max v(xdut.over) from=275.8333n to=277.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_880_min",
+      "spice": ".meas tran set_880_min min v(xdut.set) from=275.8333n to=277.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_880_max",
+      "spice": ".meas tran set_880_max max v(xdut.set) from=275.8333n to=277.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_880_min",
+      "spice": ".meas tran rst_880_min min v(rst) from=275.8333n to=277.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_880_max",
+      "spice": ".meas tran rst_880_max max v(rst) from=275.8333n to=277.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_884_min",
+      "spice": ".meas tran bup_884_min min v(xdut.xwin.b_up) from=284.1667n to=285.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_884_max",
+      "spice": ".meas tran bup_884_max max v(xdut.xwin.b_up) from=284.1667n to=285.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_884_min",
+      "spice": ".meas tran aup_884_min min v(xdut.xwin.a_up) from=284.1667n to=285.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_884_max",
+      "spice": ".meas tran aup_884_max max v(xdut.xwin.a_up) from=284.1667n to=285.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_884_min",
+      "spice": ".meas tran adnn_884_min min v(xdut.xwin.a_dn_n) from=284.1667n to=285.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_884_max",
+      "spice": ".meas tran adnn_884_max max v(xdut.xwin.a_dn_n) from=284.1667n to=285.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_884_min",
+      "spice": ".meas tran over_884_min min v(xdut.over) from=284.1667n to=285.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_884_max",
+      "spice": ".meas tran over_884_max max v(xdut.over) from=284.1667n to=285.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_884_min",
+      "spice": ".meas tran set_884_min min v(xdut.set) from=284.1667n to=285.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_884_max",
+      "spice": ".meas tran set_884_max max v(xdut.set) from=284.1667n to=285.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_884_min",
+      "spice": ".meas tran rst_884_min min v(rst) from=284.1667n to=285.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_884_max",
+      "spice": ".meas tran rst_884_max max v(rst) from=284.1667n to=285.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_888_min",
+      "spice": ".meas tran bup_888_min min v(xdut.xwin.b_up) from=292.5000n to=294.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_888_max",
+      "spice": ".meas tran bup_888_max max v(xdut.xwin.b_up) from=292.5000n to=294.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_888_min",
+      "spice": ".meas tran aup_888_min min v(xdut.xwin.a_up) from=292.5000n to=294.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_888_max",
+      "spice": ".meas tran aup_888_max max v(xdut.xwin.a_up) from=292.5000n to=294.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_888_min",
+      "spice": ".meas tran adnn_888_min min v(xdut.xwin.a_dn_n) from=292.5000n to=294.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_888_max",
+      "spice": ".meas tran adnn_888_max max v(xdut.xwin.a_dn_n) from=292.5000n to=294.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_888_min",
+      "spice": ".meas tran over_888_min min v(xdut.over) from=292.5000n to=294.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_888_max",
+      "spice": ".meas tran over_888_max max v(xdut.over) from=292.5000n to=294.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_888_min",
+      "spice": ".meas tran set_888_min min v(xdut.set) from=292.5000n to=294.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_888_max",
+      "spice": ".meas tran set_888_max max v(xdut.set) from=292.5000n to=294.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_888_min",
+      "spice": ".meas tran rst_888_min min v(rst) from=292.5000n to=294.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_888_max",
+      "spice": ".meas tran rst_888_max max v(rst) from=292.5000n to=294.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_892_min",
+      "spice": ".meas tran bup_892_min min v(xdut.xwin.b_up) from=300.8333n to=302.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_892_max",
+      "spice": ".meas tran bup_892_max max v(xdut.xwin.b_up) from=300.8333n to=302.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_892_min",
+      "spice": ".meas tran aup_892_min min v(xdut.xwin.a_up) from=300.8333n to=302.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_892_max",
+      "spice": ".meas tran aup_892_max max v(xdut.xwin.a_up) from=300.8333n to=302.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_892_min",
+      "spice": ".meas tran adnn_892_min min v(xdut.xwin.a_dn_n) from=300.8333n to=302.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_892_max",
+      "spice": ".meas tran adnn_892_max max v(xdut.xwin.a_dn_n) from=300.8333n to=302.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_892_min",
+      "spice": ".meas tran over_892_min min v(xdut.over) from=300.8333n to=302.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_892_max",
+      "spice": ".meas tran over_892_max max v(xdut.over) from=300.8333n to=302.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_892_min",
+      "spice": ".meas tran set_892_min min v(xdut.set) from=300.8333n to=302.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_892_max",
+      "spice": ".meas tran set_892_max max v(xdut.set) from=300.8333n to=302.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_892_min",
+      "spice": ".meas tran rst_892_min min v(rst) from=300.8333n to=302.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_892_max",
+      "spice": ".meas tran rst_892_max max v(rst) from=300.8333n to=302.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_896_min",
+      "spice": ".meas tran bup_896_min min v(xdut.xwin.b_up) from=309.1667n to=310.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_896_max",
+      "spice": ".meas tran bup_896_max max v(xdut.xwin.b_up) from=309.1667n to=310.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_896_min",
+      "spice": ".meas tran aup_896_min min v(xdut.xwin.a_up) from=309.1667n to=310.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_896_max",
+      "spice": ".meas tran aup_896_max max v(xdut.xwin.a_up) from=309.1667n to=310.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_896_min",
+      "spice": ".meas tran adnn_896_min min v(xdut.xwin.a_dn_n) from=309.1667n to=310.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_896_max",
+      "spice": ".meas tran adnn_896_max max v(xdut.xwin.a_dn_n) from=309.1667n to=310.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_896_min",
+      "spice": ".meas tran over_896_min min v(xdut.over) from=309.1667n to=310.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_896_max",
+      "spice": ".meas tran over_896_max max v(xdut.over) from=309.1667n to=310.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_896_min",
+      "spice": ".meas tran set_896_min min v(xdut.set) from=309.1667n to=310.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_896_max",
+      "spice": ".meas tran set_896_max max v(xdut.set) from=309.1667n to=310.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_896_min",
+      "spice": ".meas tran rst_896_min min v(rst) from=309.1667n to=310.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_896_max",
+      "spice": ".meas tran rst_896_max max v(rst) from=309.1667n to=310.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_900_min",
+      "spice": ".meas tran bup_900_min min v(xdut.xwin.b_up) from=317.5000n to=319.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_900_max",
+      "spice": ".meas tran bup_900_max max v(xdut.xwin.b_up) from=317.5000n to=319.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_900_min",
+      "spice": ".meas tran aup_900_min min v(xdut.xwin.a_up) from=317.5000n to=319.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_900_max",
+      "spice": ".meas tran aup_900_max max v(xdut.xwin.a_up) from=317.5000n to=319.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_900_min",
+      "spice": ".meas tran adnn_900_min min v(xdut.xwin.a_dn_n) from=317.5000n to=319.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_900_max",
+      "spice": ".meas tran adnn_900_max max v(xdut.xwin.a_dn_n) from=317.5000n to=319.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_900_min",
+      "spice": ".meas tran over_900_min min v(xdut.over) from=317.5000n to=319.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_900_max",
+      "spice": ".meas tran over_900_max max v(xdut.over) from=317.5000n to=319.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_900_min",
+      "spice": ".meas tran set_900_min min v(xdut.set) from=317.5000n to=319.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_900_max",
+      "spice": ".meas tran set_900_max max v(xdut.set) from=317.5000n to=319.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_900_min",
+      "spice": ".meas tran rst_900_min min v(rst) from=317.5000n to=319.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_900_max",
+      "spice": ".meas tran rst_900_max max v(rst) from=317.5000n to=319.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_904_min",
+      "spice": ".meas tran bup_904_min min v(xdut.xwin.b_up) from=325.8333n to=327.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_904_max",
+      "spice": ".meas tran bup_904_max max v(xdut.xwin.b_up) from=325.8333n to=327.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_904_min",
+      "spice": ".meas tran aup_904_min min v(xdut.xwin.a_up) from=325.8333n to=327.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_904_max",
+      "spice": ".meas tran aup_904_max max v(xdut.xwin.a_up) from=325.8333n to=327.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_904_min",
+      "spice": ".meas tran adnn_904_min min v(xdut.xwin.a_dn_n) from=325.8333n to=327.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_904_max",
+      "spice": ".meas tran adnn_904_max max v(xdut.xwin.a_dn_n) from=325.8333n to=327.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_904_min",
+      "spice": ".meas tran over_904_min min v(xdut.over) from=325.8333n to=327.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_904_max",
+      "spice": ".meas tran over_904_max max v(xdut.over) from=325.8333n to=327.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_904_min",
+      "spice": ".meas tran set_904_min min v(xdut.set) from=325.8333n to=327.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_904_max",
+      "spice": ".meas tran set_904_max max v(xdut.set) from=325.8333n to=327.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_904_min",
+      "spice": ".meas tran rst_904_min min v(rst) from=325.8333n to=327.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_904_max",
+      "spice": ".meas tran rst_904_max max v(rst) from=325.8333n to=327.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_908_min",
+      "spice": ".meas tran bup_908_min min v(xdut.xwin.b_up) from=334.1667n to=335.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_908_max",
+      "spice": ".meas tran bup_908_max max v(xdut.xwin.b_up) from=334.1667n to=335.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_908_min",
+      "spice": ".meas tran aup_908_min min v(xdut.xwin.a_up) from=334.1667n to=335.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_908_max",
+      "spice": ".meas tran aup_908_max max v(xdut.xwin.a_up) from=334.1667n to=335.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_908_min",
+      "spice": ".meas tran adnn_908_min min v(xdut.xwin.a_dn_n) from=334.1667n to=335.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_908_max",
+      "spice": ".meas tran adnn_908_max max v(xdut.xwin.a_dn_n) from=334.1667n to=335.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_908_min",
+      "spice": ".meas tran over_908_min min v(xdut.over) from=334.1667n to=335.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_908_max",
+      "spice": ".meas tran over_908_max max v(xdut.over) from=334.1667n to=335.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_908_min",
+      "spice": ".meas tran set_908_min min v(xdut.set) from=334.1667n to=335.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_908_max",
+      "spice": ".meas tran set_908_max max v(xdut.set) from=334.1667n to=335.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_908_min",
+      "spice": ".meas tran rst_908_min min v(rst) from=334.1667n to=335.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_908_max",
+      "spice": ".meas tran rst_908_max max v(rst) from=334.1667n to=335.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_912_min",
+      "spice": ".meas tran bup_912_min min v(xdut.xwin.b_up) from=342.5000n to=344.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_912_max",
+      "spice": ".meas tran bup_912_max max v(xdut.xwin.b_up) from=342.5000n to=344.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_912_min",
+      "spice": ".meas tran aup_912_min min v(xdut.xwin.a_up) from=342.5000n to=344.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_912_max",
+      "spice": ".meas tran aup_912_max max v(xdut.xwin.a_up) from=342.5000n to=344.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_912_min",
+      "spice": ".meas tran adnn_912_min min v(xdut.xwin.a_dn_n) from=342.5000n to=344.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_912_max",
+      "spice": ".meas tran adnn_912_max max v(xdut.xwin.a_dn_n) from=342.5000n to=344.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_912_min",
+      "spice": ".meas tran over_912_min min v(xdut.over) from=342.5000n to=344.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_912_max",
+      "spice": ".meas tran over_912_max max v(xdut.over) from=342.5000n to=344.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_912_min",
+      "spice": ".meas tran set_912_min min v(xdut.set) from=342.5000n to=344.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_912_max",
+      "spice": ".meas tran set_912_max max v(xdut.set) from=342.5000n to=344.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_912_min",
+      "spice": ".meas tran rst_912_min min v(rst) from=342.5000n to=344.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_912_max",
+      "spice": ".meas tran rst_912_max max v(rst) from=342.5000n to=344.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_916_min",
+      "spice": ".meas tran bup_916_min min v(xdut.xwin.b_up) from=350.8333n to=352.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_916_max",
+      "spice": ".meas tran bup_916_max max v(xdut.xwin.b_up) from=350.8333n to=352.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_916_min",
+      "spice": ".meas tran aup_916_min min v(xdut.xwin.a_up) from=350.8333n to=352.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_916_max",
+      "spice": ".meas tran aup_916_max max v(xdut.xwin.a_up) from=350.8333n to=352.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_916_min",
+      "spice": ".meas tran adnn_916_min min v(xdut.xwin.a_dn_n) from=350.8333n to=352.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_916_max",
+      "spice": ".meas tran adnn_916_max max v(xdut.xwin.a_dn_n) from=350.8333n to=352.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_916_min",
+      "spice": ".meas tran over_916_min min v(xdut.over) from=350.8333n to=352.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_916_max",
+      "spice": ".meas tran over_916_max max v(xdut.over) from=350.8333n to=352.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_916_min",
+      "spice": ".meas tran set_916_min min v(xdut.set) from=350.8333n to=352.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_916_max",
+      "spice": ".meas tran set_916_max max v(xdut.set) from=350.8333n to=352.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_916_min",
+      "spice": ".meas tran rst_916_min min v(rst) from=350.8333n to=352.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_916_max",
+      "spice": ".meas tran rst_916_max max v(rst) from=350.8333n to=352.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_920_min",
+      "spice": ".meas tran bup_920_min min v(xdut.xwin.b_up) from=359.1667n to=360.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_920_max",
+      "spice": ".meas tran bup_920_max max v(xdut.xwin.b_up) from=359.1667n to=360.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_920_min",
+      "spice": ".meas tran aup_920_min min v(xdut.xwin.a_up) from=359.1667n to=360.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_920_max",
+      "spice": ".meas tran aup_920_max max v(xdut.xwin.a_up) from=359.1667n to=360.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_920_min",
+      "spice": ".meas tran adnn_920_min min v(xdut.xwin.a_dn_n) from=359.1667n to=360.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_920_max",
+      "spice": ".meas tran adnn_920_max max v(xdut.xwin.a_dn_n) from=359.1667n to=360.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_920_min",
+      "spice": ".meas tran over_920_min min v(xdut.over) from=359.1667n to=360.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_920_max",
+      "spice": ".meas tran over_920_max max v(xdut.over) from=359.1667n to=360.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_920_min",
+      "spice": ".meas tran set_920_min min v(xdut.set) from=359.1667n to=360.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_920_max",
+      "spice": ".meas tran set_920_max max v(xdut.set) from=359.1667n to=360.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_920_min",
+      "spice": ".meas tran rst_920_min min v(rst) from=359.1667n to=360.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_920_max",
+      "spice": ".meas tran rst_920_max max v(rst) from=359.1667n to=360.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_924_min",
+      "spice": ".meas tran bup_924_min min v(xdut.xwin.b_up) from=367.5000n to=369.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_924_max",
+      "spice": ".meas tran bup_924_max max v(xdut.xwin.b_up) from=367.5000n to=369.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_924_min",
+      "spice": ".meas tran aup_924_min min v(xdut.xwin.a_up) from=367.5000n to=369.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_924_max",
+      "spice": ".meas tran aup_924_max max v(xdut.xwin.a_up) from=367.5000n to=369.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_924_min",
+      "spice": ".meas tran adnn_924_min min v(xdut.xwin.a_dn_n) from=367.5000n to=369.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_924_max",
+      "spice": ".meas tran adnn_924_max max v(xdut.xwin.a_dn_n) from=367.5000n to=369.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_924_min",
+      "spice": ".meas tran over_924_min min v(xdut.over) from=367.5000n to=369.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_924_max",
+      "spice": ".meas tran over_924_max max v(xdut.over) from=367.5000n to=369.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_924_min",
+      "spice": ".meas tran set_924_min min v(xdut.set) from=367.5000n to=369.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_924_max",
+      "spice": ".meas tran set_924_max max v(xdut.set) from=367.5000n to=369.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_924_min",
+      "spice": ".meas tran rst_924_min min v(rst) from=367.5000n to=369.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_924_max",
+      "spice": ".meas tran rst_924_max max v(rst) from=367.5000n to=369.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_928_min",
+      "spice": ".meas tran bup_928_min min v(xdut.xwin.b_up) from=375.8333n to=377.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_928_max",
+      "spice": ".meas tran bup_928_max max v(xdut.xwin.b_up) from=375.8333n to=377.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_928_min",
+      "spice": ".meas tran aup_928_min min v(xdut.xwin.a_up) from=375.8333n to=377.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_928_max",
+      "spice": ".meas tran aup_928_max max v(xdut.xwin.a_up) from=375.8333n to=377.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_928_min",
+      "spice": ".meas tran adnn_928_min min v(xdut.xwin.a_dn_n) from=375.8333n to=377.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_928_max",
+      "spice": ".meas tran adnn_928_max max v(xdut.xwin.a_dn_n) from=375.8333n to=377.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_928_min",
+      "spice": ".meas tran over_928_min min v(xdut.over) from=375.8333n to=377.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_928_max",
+      "spice": ".meas tran over_928_max max v(xdut.over) from=375.8333n to=377.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_928_min",
+      "spice": ".meas tran set_928_min min v(xdut.set) from=375.8333n to=377.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_928_max",
+      "spice": ".meas tran set_928_max max v(xdut.set) from=375.8333n to=377.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_928_min",
+      "spice": ".meas tran rst_928_min min v(rst) from=375.8333n to=377.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_928_max",
+      "spice": ".meas tran rst_928_max max v(rst) from=375.8333n to=377.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_932_min",
+      "spice": ".meas tran bup_932_min min v(xdut.xwin.b_up) from=384.1667n to=385.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_932_max",
+      "spice": ".meas tran bup_932_max max v(xdut.xwin.b_up) from=384.1667n to=385.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_932_min",
+      "spice": ".meas tran aup_932_min min v(xdut.xwin.a_up) from=384.1667n to=385.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_932_max",
+      "spice": ".meas tran aup_932_max max v(xdut.xwin.a_up) from=384.1667n to=385.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_932_min",
+      "spice": ".meas tran adnn_932_min min v(xdut.xwin.a_dn_n) from=384.1667n to=385.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_932_max",
+      "spice": ".meas tran adnn_932_max max v(xdut.xwin.a_dn_n) from=384.1667n to=385.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_932_min",
+      "spice": ".meas tran over_932_min min v(xdut.over) from=384.1667n to=385.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_932_max",
+      "spice": ".meas tran over_932_max max v(xdut.over) from=384.1667n to=385.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_932_min",
+      "spice": ".meas tran set_932_min min v(xdut.set) from=384.1667n to=385.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_932_max",
+      "spice": ".meas tran set_932_max max v(xdut.set) from=384.1667n to=385.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_932_min",
+      "spice": ".meas tran rst_932_min min v(rst) from=384.1667n to=385.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_932_max",
+      "spice": ".meas tran rst_932_max max v(rst) from=384.1667n to=385.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_936_min",
+      "spice": ".meas tran bup_936_min min v(xdut.xwin.b_up) from=392.5000n to=394.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_936_max",
+      "spice": ".meas tran bup_936_max max v(xdut.xwin.b_up) from=392.5000n to=394.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_936_min",
+      "spice": ".meas tran aup_936_min min v(xdut.xwin.a_up) from=392.5000n to=394.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_936_max",
+      "spice": ".meas tran aup_936_max max v(xdut.xwin.a_up) from=392.5000n to=394.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_936_min",
+      "spice": ".meas tran adnn_936_min min v(xdut.xwin.a_dn_n) from=392.5000n to=394.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_936_max",
+      "spice": ".meas tran adnn_936_max max v(xdut.xwin.a_dn_n) from=392.5000n to=394.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_936_min",
+      "spice": ".meas tran over_936_min min v(xdut.over) from=392.5000n to=394.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_936_max",
+      "spice": ".meas tran over_936_max max v(xdut.over) from=392.5000n to=394.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_936_min",
+      "spice": ".meas tran set_936_min min v(xdut.set) from=392.5000n to=394.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_936_max",
+      "spice": ".meas tran set_936_max max v(xdut.set) from=392.5000n to=394.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_936_min",
+      "spice": ".meas tran rst_936_min min v(rst) from=392.5000n to=394.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_936_max",
+      "spice": ".meas tran rst_936_max max v(rst) from=392.5000n to=394.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_940_min",
+      "spice": ".meas tran bup_940_min min v(xdut.xwin.b_up) from=400.8333n to=402.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_940_max",
+      "spice": ".meas tran bup_940_max max v(xdut.xwin.b_up) from=400.8333n to=402.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_940_min",
+      "spice": ".meas tran aup_940_min min v(xdut.xwin.a_up) from=400.8333n to=402.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_940_max",
+      "spice": ".meas tran aup_940_max max v(xdut.xwin.a_up) from=400.8333n to=402.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_940_min",
+      "spice": ".meas tran adnn_940_min min v(xdut.xwin.a_dn_n) from=400.8333n to=402.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_940_max",
+      "spice": ".meas tran adnn_940_max max v(xdut.xwin.a_dn_n) from=400.8333n to=402.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_940_min",
+      "spice": ".meas tran over_940_min min v(xdut.over) from=400.8333n to=402.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_940_max",
+      "spice": ".meas tran over_940_max max v(xdut.over) from=400.8333n to=402.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_940_min",
+      "spice": ".meas tran set_940_min min v(xdut.set) from=400.8333n to=402.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_940_max",
+      "spice": ".meas tran set_940_max max v(xdut.set) from=400.8333n to=402.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_940_min",
+      "spice": ".meas tran rst_940_min min v(rst) from=400.8333n to=402.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_940_max",
+      "spice": ".meas tran rst_940_max max v(rst) from=400.8333n to=402.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_944_min",
+      "spice": ".meas tran bup_944_min min v(xdut.xwin.b_up) from=409.1667n to=410.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_944_max",
+      "spice": ".meas tran bup_944_max max v(xdut.xwin.b_up) from=409.1667n to=410.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_944_min",
+      "spice": ".meas tran aup_944_min min v(xdut.xwin.a_up) from=409.1667n to=410.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_944_max",
+      "spice": ".meas tran aup_944_max max v(xdut.xwin.a_up) from=409.1667n to=410.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_944_min",
+      "spice": ".meas tran adnn_944_min min v(xdut.xwin.a_dn_n) from=409.1667n to=410.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_944_max",
+      "spice": ".meas tran adnn_944_max max v(xdut.xwin.a_dn_n) from=409.1667n to=410.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_944_min",
+      "spice": ".meas tran over_944_min min v(xdut.over) from=409.1667n to=410.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_944_max",
+      "spice": ".meas tran over_944_max max v(xdut.over) from=409.1667n to=410.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_944_min",
+      "spice": ".meas tran set_944_min min v(xdut.set) from=409.1667n to=410.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_944_max",
+      "spice": ".meas tran set_944_max max v(xdut.set) from=409.1667n to=410.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_944_min",
+      "spice": ".meas tran rst_944_min min v(rst) from=409.1667n to=410.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_944_max",
+      "spice": ".meas tran rst_944_max max v(rst) from=409.1667n to=410.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_948_min",
+      "spice": ".meas tran bup_948_min min v(xdut.xwin.b_up) from=417.5000n to=419.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_948_max",
+      "spice": ".meas tran bup_948_max max v(xdut.xwin.b_up) from=417.5000n to=419.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_948_min",
+      "spice": ".meas tran aup_948_min min v(xdut.xwin.a_up) from=417.5000n to=419.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_948_max",
+      "spice": ".meas tran aup_948_max max v(xdut.xwin.a_up) from=417.5000n to=419.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_948_min",
+      "spice": ".meas tran adnn_948_min min v(xdut.xwin.a_dn_n) from=417.5000n to=419.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_948_max",
+      "spice": ".meas tran adnn_948_max max v(xdut.xwin.a_dn_n) from=417.5000n to=419.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_948_min",
+      "spice": ".meas tran over_948_min min v(xdut.over) from=417.5000n to=419.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_948_max",
+      "spice": ".meas tran over_948_max max v(xdut.over) from=417.5000n to=419.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_948_min",
+      "spice": ".meas tran set_948_min min v(xdut.set) from=417.5000n to=419.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_948_max",
+      "spice": ".meas tran set_948_max max v(xdut.set) from=417.5000n to=419.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_948_min",
+      "spice": ".meas tran rst_948_min min v(rst) from=417.5000n to=419.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_948_max",
+      "spice": ".meas tran rst_948_max max v(rst) from=417.5000n to=419.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_952_min",
+      "spice": ".meas tran bup_952_min min v(xdut.xwin.b_up) from=425.8333n to=427.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_952_max",
+      "spice": ".meas tran bup_952_max max v(xdut.xwin.b_up) from=425.8333n to=427.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_952_min",
+      "spice": ".meas tran aup_952_min min v(xdut.xwin.a_up) from=425.8333n to=427.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_952_max",
+      "spice": ".meas tran aup_952_max max v(xdut.xwin.a_up) from=425.8333n to=427.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_952_min",
+      "spice": ".meas tran adnn_952_min min v(xdut.xwin.a_dn_n) from=425.8333n to=427.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_952_max",
+      "spice": ".meas tran adnn_952_max max v(xdut.xwin.a_dn_n) from=425.8333n to=427.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_952_min",
+      "spice": ".meas tran over_952_min min v(xdut.over) from=425.8333n to=427.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_952_max",
+      "spice": ".meas tran over_952_max max v(xdut.over) from=425.8333n to=427.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_952_min",
+      "spice": ".meas tran set_952_min min v(xdut.set) from=425.8333n to=427.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_952_max",
+      "spice": ".meas tran set_952_max max v(xdut.set) from=425.8333n to=427.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_952_min",
+      "spice": ".meas tran rst_952_min min v(rst) from=425.8333n to=427.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_952_max",
+      "spice": ".meas tran rst_952_max max v(rst) from=425.8333n to=427.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_956_min",
+      "spice": ".meas tran bup_956_min min v(xdut.xwin.b_up) from=434.1667n to=435.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_956_max",
+      "spice": ".meas tran bup_956_max max v(xdut.xwin.b_up) from=434.1667n to=435.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_956_min",
+      "spice": ".meas tran aup_956_min min v(xdut.xwin.a_up) from=434.1667n to=435.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_956_max",
+      "spice": ".meas tran aup_956_max max v(xdut.xwin.a_up) from=434.1667n to=435.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_956_min",
+      "spice": ".meas tran adnn_956_min min v(xdut.xwin.a_dn_n) from=434.1667n to=435.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_956_max",
+      "spice": ".meas tran adnn_956_max max v(xdut.xwin.a_dn_n) from=434.1667n to=435.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_956_min",
+      "spice": ".meas tran over_956_min min v(xdut.over) from=434.1667n to=435.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_956_max",
+      "spice": ".meas tran over_956_max max v(xdut.over) from=434.1667n to=435.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_956_min",
+      "spice": ".meas tran set_956_min min v(xdut.set) from=434.1667n to=435.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_956_max",
+      "spice": ".meas tran set_956_max max v(xdut.set) from=434.1667n to=435.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_956_min",
+      "spice": ".meas tran rst_956_min min v(rst) from=434.1667n to=435.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_956_max",
+      "spice": ".meas tran rst_956_max max v(rst) from=434.1667n to=435.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_960_min",
+      "spice": ".meas tran bup_960_min min v(xdut.xwin.b_up) from=442.5000n to=444.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_960_max",
+      "spice": ".meas tran bup_960_max max v(xdut.xwin.b_up) from=442.5000n to=444.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_960_min",
+      "spice": ".meas tran aup_960_min min v(xdut.xwin.a_up) from=442.5000n to=444.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_960_max",
+      "spice": ".meas tran aup_960_max max v(xdut.xwin.a_up) from=442.5000n to=444.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_960_min",
+      "spice": ".meas tran adnn_960_min min v(xdut.xwin.a_dn_n) from=442.5000n to=444.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_960_max",
+      "spice": ".meas tran adnn_960_max max v(xdut.xwin.a_dn_n) from=442.5000n to=444.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_960_min",
+      "spice": ".meas tran over_960_min min v(xdut.over) from=442.5000n to=444.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_960_max",
+      "spice": ".meas tran over_960_max max v(xdut.over) from=442.5000n to=444.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_960_min",
+      "spice": ".meas tran set_960_min min v(xdut.set) from=442.5000n to=444.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_960_max",
+      "spice": ".meas tran set_960_max max v(xdut.set) from=442.5000n to=444.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_960_min",
+      "spice": ".meas tran rst_960_min min v(rst) from=442.5000n to=444.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_960_max",
+      "spice": ".meas tran rst_960_max max v(rst) from=442.5000n to=444.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_964_min",
+      "spice": ".meas tran bup_964_min min v(xdut.xwin.b_up) from=450.8333n to=452.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_964_max",
+      "spice": ".meas tran bup_964_max max v(xdut.xwin.b_up) from=450.8333n to=452.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_964_min",
+      "spice": ".meas tran aup_964_min min v(xdut.xwin.a_up) from=450.8333n to=452.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_964_max",
+      "spice": ".meas tran aup_964_max max v(xdut.xwin.a_up) from=450.8333n to=452.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_964_min",
+      "spice": ".meas tran adnn_964_min min v(xdut.xwin.a_dn_n) from=450.8333n to=452.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_964_max",
+      "spice": ".meas tran adnn_964_max max v(xdut.xwin.a_dn_n) from=450.8333n to=452.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_964_min",
+      "spice": ".meas tran over_964_min min v(xdut.over) from=450.8333n to=452.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_964_max",
+      "spice": ".meas tran over_964_max max v(xdut.over) from=450.8333n to=452.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_964_min",
+      "spice": ".meas tran set_964_min min v(xdut.set) from=450.8333n to=452.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_964_max",
+      "spice": ".meas tran set_964_max max v(xdut.set) from=450.8333n to=452.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_964_min",
+      "spice": ".meas tran rst_964_min min v(rst) from=450.8333n to=452.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_964_max",
+      "spice": ".meas tran rst_964_max max v(rst) from=450.8333n to=452.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_968_min",
+      "spice": ".meas tran bup_968_min min v(xdut.xwin.b_up) from=459.1667n to=460.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_968_max",
+      "spice": ".meas tran bup_968_max max v(xdut.xwin.b_up) from=459.1667n to=460.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_968_min",
+      "spice": ".meas tran aup_968_min min v(xdut.xwin.a_up) from=459.1667n to=460.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_968_max",
+      "spice": ".meas tran aup_968_max max v(xdut.xwin.a_up) from=459.1667n to=460.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_968_min",
+      "spice": ".meas tran adnn_968_min min v(xdut.xwin.a_dn_n) from=459.1667n to=460.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_968_max",
+      "spice": ".meas tran adnn_968_max max v(xdut.xwin.a_dn_n) from=459.1667n to=460.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_968_min",
+      "spice": ".meas tran over_968_min min v(xdut.over) from=459.1667n to=460.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_968_max",
+      "spice": ".meas tran over_968_max max v(xdut.over) from=459.1667n to=460.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_968_min",
+      "spice": ".meas tran set_968_min min v(xdut.set) from=459.1667n to=460.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_968_max",
+      "spice": ".meas tran set_968_max max v(xdut.set) from=459.1667n to=460.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_968_min",
+      "spice": ".meas tran rst_968_min min v(rst) from=459.1667n to=460.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_968_max",
+      "spice": ".meas tran rst_968_max max v(rst) from=459.1667n to=460.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_972_min",
+      "spice": ".meas tran bup_972_min min v(xdut.xwin.b_up) from=467.5000n to=469.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_972_max",
+      "spice": ".meas tran bup_972_max max v(xdut.xwin.b_up) from=467.5000n to=469.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_972_min",
+      "spice": ".meas tran aup_972_min min v(xdut.xwin.a_up) from=467.5000n to=469.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_972_max",
+      "spice": ".meas tran aup_972_max max v(xdut.xwin.a_up) from=467.5000n to=469.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_972_min",
+      "spice": ".meas tran adnn_972_min min v(xdut.xwin.a_dn_n) from=467.5000n to=469.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_972_max",
+      "spice": ".meas tran adnn_972_max max v(xdut.xwin.a_dn_n) from=467.5000n to=469.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_972_min",
+      "spice": ".meas tran over_972_min min v(xdut.over) from=467.5000n to=469.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_972_max",
+      "spice": ".meas tran over_972_max max v(xdut.over) from=467.5000n to=469.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_972_min",
+      "spice": ".meas tran set_972_min min v(xdut.set) from=467.5000n to=469.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_972_max",
+      "spice": ".meas tran set_972_max max v(xdut.set) from=467.5000n to=469.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_972_min",
+      "spice": ".meas tran rst_972_min min v(rst) from=467.5000n to=469.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_972_max",
+      "spice": ".meas tran rst_972_max max v(rst) from=467.5000n to=469.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_976_min",
+      "spice": ".meas tran bup_976_min min v(xdut.xwin.b_up) from=475.8333n to=477.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_976_max",
+      "spice": ".meas tran bup_976_max max v(xdut.xwin.b_up) from=475.8333n to=477.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_976_min",
+      "spice": ".meas tran aup_976_min min v(xdut.xwin.a_up) from=475.8333n to=477.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_976_max",
+      "spice": ".meas tran aup_976_max max v(xdut.xwin.a_up) from=475.8333n to=477.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_976_min",
+      "spice": ".meas tran adnn_976_min min v(xdut.xwin.a_dn_n) from=475.8333n to=477.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_976_max",
+      "spice": ".meas tran adnn_976_max max v(xdut.xwin.a_dn_n) from=475.8333n to=477.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_976_min",
+      "spice": ".meas tran over_976_min min v(xdut.over) from=475.8333n to=477.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_976_max",
+      "spice": ".meas tran over_976_max max v(xdut.over) from=475.8333n to=477.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_976_min",
+      "spice": ".meas tran set_976_min min v(xdut.set) from=475.8333n to=477.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_976_max",
+      "spice": ".meas tran set_976_max max v(xdut.set) from=475.8333n to=477.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_976_min",
+      "spice": ".meas tran rst_976_min min v(rst) from=475.8333n to=477.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_976_max",
+      "spice": ".meas tran rst_976_max max v(rst) from=475.8333n to=477.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_980_min",
+      "spice": ".meas tran bup_980_min min v(xdut.xwin.b_up) from=484.1667n to=485.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_980_max",
+      "spice": ".meas tran bup_980_max max v(xdut.xwin.b_up) from=484.1667n to=485.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_980_min",
+      "spice": ".meas tran aup_980_min min v(xdut.xwin.a_up) from=484.1667n to=485.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_980_max",
+      "spice": ".meas tran aup_980_max max v(xdut.xwin.a_up) from=484.1667n to=485.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_980_min",
+      "spice": ".meas tran adnn_980_min min v(xdut.xwin.a_dn_n) from=484.1667n to=485.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_980_max",
+      "spice": ".meas tran adnn_980_max max v(xdut.xwin.a_dn_n) from=484.1667n to=485.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_980_min",
+      "spice": ".meas tran over_980_min min v(xdut.over) from=484.1667n to=485.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_980_max",
+      "spice": ".meas tran over_980_max max v(xdut.over) from=484.1667n to=485.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_980_min",
+      "spice": ".meas tran set_980_min min v(xdut.set) from=484.1667n to=485.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_980_max",
+      "spice": ".meas tran set_980_max max v(xdut.set) from=484.1667n to=485.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_980_min",
+      "spice": ".meas tran rst_980_min min v(rst) from=484.1667n to=485.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_980_max",
+      "spice": ".meas tran rst_980_max max v(rst) from=484.1667n to=485.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_984_min",
+      "spice": ".meas tran bup_984_min min v(xdut.xwin.b_up) from=492.5000n to=494.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_984_max",
+      "spice": ".meas tran bup_984_max max v(xdut.xwin.b_up) from=492.5000n to=494.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_984_min",
+      "spice": ".meas tran aup_984_min min v(xdut.xwin.a_up) from=492.5000n to=494.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_984_max",
+      "spice": ".meas tran aup_984_max max v(xdut.xwin.a_up) from=492.5000n to=494.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_984_min",
+      "spice": ".meas tran adnn_984_min min v(xdut.xwin.a_dn_n) from=492.5000n to=494.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_984_max",
+      "spice": ".meas tran adnn_984_max max v(xdut.xwin.a_dn_n) from=492.5000n to=494.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_984_min",
+      "spice": ".meas tran over_984_min min v(xdut.over) from=492.5000n to=494.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_984_max",
+      "spice": ".meas tran over_984_max max v(xdut.over) from=492.5000n to=494.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_984_min",
+      "spice": ".meas tran set_984_min min v(xdut.set) from=492.5000n to=494.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_984_max",
+      "spice": ".meas tran set_984_max max v(xdut.set) from=492.5000n to=494.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_984_min",
+      "spice": ".meas tran rst_984_min min v(rst) from=492.5000n to=494.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_984_max",
+      "spice": ".meas tran rst_984_max max v(rst) from=492.5000n to=494.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_988_min",
+      "spice": ".meas tran bup_988_min min v(xdut.xwin.b_up) from=500.8333n to=502.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_988_max",
+      "spice": ".meas tran bup_988_max max v(xdut.xwin.b_up) from=500.8333n to=502.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_988_min",
+      "spice": ".meas tran aup_988_min min v(xdut.xwin.a_up) from=500.8333n to=502.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_988_max",
+      "spice": ".meas tran aup_988_max max v(xdut.xwin.a_up) from=500.8333n to=502.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_988_min",
+      "spice": ".meas tran adnn_988_min min v(xdut.xwin.a_dn_n) from=500.8333n to=502.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_988_max",
+      "spice": ".meas tran adnn_988_max max v(xdut.xwin.a_dn_n) from=500.8333n to=502.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_988_min",
+      "spice": ".meas tran over_988_min min v(xdut.over) from=500.8333n to=502.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_988_max",
+      "spice": ".meas tran over_988_max max v(xdut.over) from=500.8333n to=502.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_988_min",
+      "spice": ".meas tran set_988_min min v(xdut.set) from=500.8333n to=502.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_988_max",
+      "spice": ".meas tran set_988_max max v(xdut.set) from=500.8333n to=502.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_988_min",
+      "spice": ".meas tran rst_988_min min v(rst) from=500.8333n to=502.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_988_max",
+      "spice": ".meas tran rst_988_max max v(rst) from=500.8333n to=502.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_992_min",
+      "spice": ".meas tran bup_992_min min v(xdut.xwin.b_up) from=509.1667n to=510.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_992_max",
+      "spice": ".meas tran bup_992_max max v(xdut.xwin.b_up) from=509.1667n to=510.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_992_min",
+      "spice": ".meas tran aup_992_min min v(xdut.xwin.a_up) from=509.1667n to=510.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_992_max",
+      "spice": ".meas tran aup_992_max max v(xdut.xwin.a_up) from=509.1667n to=510.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_992_min",
+      "spice": ".meas tran adnn_992_min min v(xdut.xwin.a_dn_n) from=509.1667n to=510.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_992_max",
+      "spice": ".meas tran adnn_992_max max v(xdut.xwin.a_dn_n) from=509.1667n to=510.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_992_min",
+      "spice": ".meas tran over_992_min min v(xdut.over) from=509.1667n to=510.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_992_max",
+      "spice": ".meas tran over_992_max max v(xdut.over) from=509.1667n to=510.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_992_min",
+      "spice": ".meas tran set_992_min min v(xdut.set) from=509.1667n to=510.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_992_max",
+      "spice": ".meas tran set_992_max max v(xdut.set) from=509.1667n to=510.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_992_min",
+      "spice": ".meas tran rst_992_min min v(rst) from=509.1667n to=510.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_992_max",
+      "spice": ".meas tran rst_992_max max v(rst) from=509.1667n to=510.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_996_min",
+      "spice": ".meas tran bup_996_min min v(xdut.xwin.b_up) from=517.5000n to=519.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_996_max",
+      "spice": ".meas tran bup_996_max max v(xdut.xwin.b_up) from=517.5000n to=519.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_996_min",
+      "spice": ".meas tran aup_996_min min v(xdut.xwin.a_up) from=517.5000n to=519.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_996_max",
+      "spice": ".meas tran aup_996_max max v(xdut.xwin.a_up) from=517.5000n to=519.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_996_min",
+      "spice": ".meas tran adnn_996_min min v(xdut.xwin.a_dn_n) from=517.5000n to=519.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_996_max",
+      "spice": ".meas tran adnn_996_max max v(xdut.xwin.a_dn_n) from=517.5000n to=519.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_996_min",
+      "spice": ".meas tran over_996_min min v(xdut.over) from=517.5000n to=519.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "over_996_max",
+      "spice": ".meas tran over_996_max max v(xdut.over) from=517.5000n to=519.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_996_min",
+      "spice": ".meas tran set_996_min min v(xdut.set) from=517.5000n to=519.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "set_996_max",
+      "spice": ".meas tran set_996_max max v(xdut.set) from=517.5000n to=519.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_996_min",
+      "spice": ".meas tran rst_996_min min v(rst) from=517.5000n to=519.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_996_max",
+      "spice": ".meas tran rst_996_max max v(rst) from=517.5000n to=519.1667n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_1000_min",
+      "spice": ".meas tran bup_1000_min min v(xdut.xwin.b_up) from=525.8333n to=527.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_1000_max",
+      "spice": ".meas tran bup_1000_max max v(xdut.xwin.b_up) from=525.8333n to=527.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_1000_min",
+      "spice": ".meas tran aup_1000_min min v(xdut.xwin.a_up) from=525.8333n to=527.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_1000_max",
+      "spice": ".meas tran aup_1000_max max v(xdut.xwin.a_up) from=525.8333n to=527.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_1000_min",
+      "spice": ".meas tran adnn_1000_min min v(xdut.xwin.a_dn_n) from=525.8333n to=527.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_1000_max",
+      "spice": ".meas tran adnn_1000_max max v(xdut.xwin.a_dn_n) from=525.8333n to=527.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_1000_min",
+      "spice": ".meas tran over_1000_min min v(xdut.over) from=525.8333n to=527.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "over_1000_max",
+      "spice": ".meas tran over_1000_max max v(xdut.over) from=525.8333n to=527.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_1000_min",
+      "spice": ".meas tran set_1000_min min v(xdut.set) from=525.8333n to=527.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "set_1000_max",
+      "spice": ".meas tran set_1000_max max v(xdut.set) from=525.8333n to=527.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_1000_min",
+      "spice": ".meas tran rst_1000_min min v(rst) from=525.8333n to=527.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_1000_max",
+      "spice": ".meas tran rst_1000_max max v(rst) from=525.8333n to=527.5000n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_1800_min",
+      "spice": ".meas tran bup_1800_min min v(xdut.xwin.b_up) from=534.1667n to=535.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_1800_max",
+      "spice": ".meas tran bup_1800_max max v(xdut.xwin.b_up) from=534.1667n to=535.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_1800_min",
+      "spice": ".meas tran aup_1800_min min v(xdut.xwin.a_up) from=534.1667n to=535.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "aup_1800_max",
+      "spice": ".meas tran aup_1800_max max v(xdut.xwin.a_up) from=534.1667n to=535.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_1800_min",
+      "spice": ".meas tran adnn_1800_min min v(xdut.xwin.a_dn_n) from=534.1667n to=535.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "adnn_1800_max",
+      "spice": ".meas tran adnn_1800_max max v(xdut.xwin.a_dn_n) from=534.1667n to=535.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_1800_min",
+      "spice": ".meas tran over_1800_min min v(xdut.over) from=534.1667n to=535.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "over_1800_max",
+      "spice": ".meas tran over_1800_max max v(xdut.over) from=534.1667n to=535.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_1800_min",
+      "spice": ".meas tran set_1800_min min v(xdut.set) from=534.1667n to=535.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "set_1800_max",
+      "spice": ".meas tran set_1800_max max v(xdut.set) from=534.1667n to=535.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_1800_min",
+      "spice": ".meas tran rst_1800_min min v(rst) from=534.1667n to=535.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "rst_1800_max",
+      "spice": ".meas tran rst_1800_max max v(rst) from=534.1667n to=535.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "pt_peak",
+      "spice": ".meas tran pt_peak max v(xdut.pt) from=9.1667n to=535.8333n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_cross",
+      "unit": "s",
+      "crossings": {
+        "signal": "v(xdut.xwin.b_up)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "9.1667n",
+        "max": 400
+      }
+    },
+    {
+      "name": "aup_cross",
+      "unit": "s",
+      "crossings": {
+        "signal": "v(xdut.xwin.a_up)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "9.1667n",
+        "max": 400
+      }
+    },
+    {
+      "name": "adnn_cross",
+      "unit": "s",
+      "crossings": {
+        "signal": "v(xdut.xwin.a_dn_n)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "9.1667n",
+        "max": 400
+      }
+    },
+    {
+      "name": "over_cross",
+      "unit": "s",
+      "crossings": {
+        "signal": "v(xdut.over)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "9.1667n",
+        "max": 400
+      }
+    },
+    {
+      "name": "set_cross",
+      "unit": "s",
+      "crossings": {
+        "signal": "v(xdut.set)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "9.1667n",
+        "max": 400
+      }
+    },
+    {
+      "name": "rst_cross",
+      "unit": "s",
+      "crossings": {
+        "signal": "v(rst)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "from": "9.1667n",
+        "max": 400
+      }
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 3400,
+    "ngspice_init": [
+      "set num_threads=1"
+    ]
+  },
+  "batch": {
+    "image_profile": "simlong",
+    "job_timeout_s": 4200
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08
+        }
+      },
+      {
+        "process": {
+          "name": "tt",
+          "sections": [
+            "mos_tt",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2
+        }
+      },
+      {
+        "process": {
+          "name": "ff",
+          "sections": [
+            "mos_ff",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            }
+          ]
+        },
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 1.32
+        }
+      }
+    ]
+  }
+}

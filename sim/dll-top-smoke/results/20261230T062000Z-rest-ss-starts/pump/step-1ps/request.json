@@ -1,0 +1,333 @@
+{
+  "_comment": [
+    "Pump-pin replay with output-bias and ideal dump-tracking controls."
+  ],
+  "engine": "ngspice",
+  "netlist": "pump.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "1p 4.23001e-07 0 1p"
+  },
+  "measurements": [
+    {
+      "name": "avg_72_vc",
+      "unit": "V",
+      "spice": ".meas tran avg_72_vc avg v(vc) from=6.8e-08 to=7.2e-08"
+    },
+    {
+      "name": "avg_72_dump",
+      "unit": "V",
+      "spice": ".meas tran avg_72_dump avg v(xobserved.vdump) from=6.8e-08 to=7.2e-08"
+    },
+    {
+      "name": "q_72_observed_sum",
+      "unit": "C",
+      "spice": ".meas tran q_72_observed_sum integ i(vsum_observed) from=6.8e-08 to=7.2e-08"
+    },
+    {
+      "name": "q_72_observed_p",
+      "unit": "C",
+      "spice": ".meas tran q_72_observed_p integ i(v.xobserved.vsensep) from=6.8e-08 to=7.2e-08"
+    },
+    {
+      "name": "q_72_observed_n",
+      "unit": "C",
+      "spice": ".meas tran q_72_observed_n integ i(v.xobserved.vsensen) from=6.8e-08 to=7.2e-08"
+    },
+    {
+      "name": "avg_215_vc",
+      "unit": "V",
+      "spice": ".meas tran avg_215_vc avg v(vc) from=2.11e-07 to=2.15e-07"
+    },
+    {
+      "name": "avg_215_dump",
+      "unit": "V",
+      "spice": ".meas tran avg_215_dump avg v(xobserved.vdump) from=2.11e-07 to=2.15e-07"
+    },
+    {
+      "name": "q_215_observed_sum",
+      "unit": "C",
+      "spice": ".meas tran q_215_observed_sum integ i(vsum_observed) from=2.11e-07 to=2.15e-07"
+    },
+    {
+      "name": "q_215_observed_p",
+      "unit": "C",
+      "spice": ".meas tran q_215_observed_p integ i(v.xobserved.vsensep) from=2.11e-07 to=2.15e-07"
+    },
+    {
+      "name": "q_215_observed_n",
+      "unit": "C",
+      "spice": ".meas tran q_215_observed_n integ i(v.xobserved.vsensen) from=2.11e-07 to=2.15e-07"
+    },
+    {
+      "name": "avg_288_vc",
+      "unit": "V",
+      "spice": ".meas tran avg_288_vc avg v(vc) from=2.84e-07 to=2.88e-07"
+    },
+    {
+      "name": "avg_288_dump",
+      "unit": "V",
+      "spice": ".meas tran avg_288_dump avg v(xobserved.vdump) from=2.84e-07 to=2.88e-07"
+    },
+    {
+      "name": "q_288_observed_sum",
+      "unit": "C",
+      "spice": ".meas tran q_288_observed_sum integ i(vsum_observed) from=2.84e-07 to=2.88e-07"
+    },
+    {
+      "name": "q_288_observed_p",
+      "unit": "C",
+      "spice": ".meas tran q_288_observed_p integ i(v.xobserved.vsensep) from=2.84e-07 to=2.88e-07"
+    },
+    {
+      "name": "q_288_observed_n",
+      "unit": "C",
+      "spice": ".meas tran q_288_observed_n integ i(v.xobserved.vsensen) from=2.84e-07 to=2.88e-07"
+    },
+    {
+      "name": "avg_381_vc",
+      "unit": "V",
+      "spice": ".meas tran avg_381_vc avg v(vc) from=3.77e-07 to=3.81e-07"
+    },
+    {
+      "name": "avg_381_dump",
+      "unit": "V",
+      "spice": ".meas tran avg_381_dump avg v(xobserved.vdump) from=3.77e-07 to=3.81e-07"
+    },
+    {
+      "name": "q_381_observed_sum",
+      "unit": "C",
+      "spice": ".meas tran q_381_observed_sum integ i(vsum_observed) from=3.77e-07 to=3.81e-07"
+    },
+    {
+      "name": "q_381_observed_p",
+      "unit": "C",
+      "spice": ".meas tran q_381_observed_p integ i(v.xobserved.vsensep) from=3.77e-07 to=3.81e-07"
+    },
+    {
+      "name": "q_381_observed_n",
+      "unit": "C",
+      "spice": ".meas tran q_381_observed_n integ i(v.xobserved.vsensen) from=3.77e-07 to=3.81e-07"
+    },
+    {
+      "name": "avg_423_vc",
+      "unit": "V",
+      "spice": ".meas tran avg_423_vc avg v(vc) from=4.19e-07 to=4.23e-07"
+    },
+    {
+      "name": "avg_423_dump",
+      "unit": "V",
+      "spice": ".meas tran avg_423_dump avg v(xobserved.vdump) from=4.19e-07 to=4.23e-07"
+    },
+    {
+      "name": "q_423_observed_sum",
+      "unit": "C",
+      "spice": ".meas tran q_423_observed_sum integ i(vsum_observed) from=4.19e-07 to=4.23e-07"
+    },
+    {
+      "name": "q_423_observed_p",
+      "unit": "C",
+      "spice": ".meas tran q_423_observed_p integ i(v.xobserved.vsensep) from=4.19e-07 to=4.23e-07"
+    },
+    {
+      "name": "q_423_observed_n",
+      "unit": "C",
+      "spice": ".meas tran q_423_observed_n integ i(v.xobserved.vsensen) from=4.19e-07 to=4.23e-07"
+    },
+    {
+      "name": "q_72_lower_sum",
+      "unit": "C",
+      "spice": ".meas tran q_72_lower_sum integ i(vsum_lower) from=6.8e-08 to=7.2e-08"
+    },
+    {
+      "name": "q_72_lower_p",
+      "unit": "C",
+      "spice": ".meas tran q_72_lower_p integ i(v.xlower.vsensep) from=6.8e-08 to=7.2e-08"
+    },
+    {
+      "name": "q_72_lower_n",
+      "unit": "C",
+      "spice": ".meas tran q_72_lower_n integ i(v.xlower.vsensen) from=6.8e-08 to=7.2e-08"
+    },
+    {
+      "name": "q_215_lower_sum",
+      "unit": "C",
+      "spice": ".meas tran q_215_lower_sum integ i(vsum_lower) from=2.11e-07 to=2.15e-07"
+    },
+    {
+      "name": "q_215_lower_p",
+      "unit": "C",
+      "spice": ".meas tran q_215_lower_p integ i(v.xlower.vsensep) from=2.11e-07 to=2.15e-07"
+    },
+    {
+      "name": "q_215_lower_n",
+      "unit": "C",
+      "spice": ".meas tran q_215_lower_n integ i(v.xlower.vsensen) from=2.11e-07 to=2.15e-07"
+    },
+    {
+      "name": "q_288_lower_sum",
+      "unit": "C",
+      "spice": ".meas tran q_288_lower_sum integ i(vsum_lower) from=2.84e-07 to=2.88e-07"
+    },
+    {
+      "name": "q_288_lower_p",
+      "unit": "C",
+      "spice": ".meas tran q_288_lower_p integ i(v.xlower.vsensep) from=2.84e-07 to=2.88e-07"
+    },
+    {
+      "name": "q_288_lower_n",
+      "unit": "C",
+      "spice": ".meas tran q_288_lower_n integ i(v.xlower.vsensen) from=2.84e-07 to=2.88e-07"
+    },
+    {
+      "name": "q_381_lower_sum",
+      "unit": "C",
+      "spice": ".meas tran q_381_lower_sum integ i(vsum_lower) from=3.77e-07 to=3.81e-07"
+    },
+    {
+      "name": "q_381_lower_p",
+      "unit": "C",
+      "spice": ".meas tran q_381_lower_p integ i(v.xlower.vsensep) from=3.77e-07 to=3.81e-07"
+    },
+    {
+      "name": "q_381_lower_n",
+      "unit": "C",
+      "spice": ".meas tran q_381_lower_n integ i(v.xlower.vsensen) from=3.77e-07 to=3.81e-07"
+    },
+    {
+      "name": "q_423_lower_sum",
+      "unit": "C",
+      "spice": ".meas tran q_423_lower_sum integ i(vsum_lower) from=4.19e-07 to=4.23e-07"
+    },
+    {
+      "name": "q_423_lower_p",
+      "unit": "C",
+      "spice": ".meas tran q_423_lower_p integ i(v.xlower.vsensep) from=4.19e-07 to=4.23e-07"
+    },
+    {
+      "name": "q_423_lower_n",
+      "unit": "C",
+      "spice": ".meas tran q_423_lower_n integ i(v.xlower.vsensen) from=4.19e-07 to=4.23e-07"
+    },
+    {
+      "name": "q_72_tracking_sum",
+      "unit": "C",
+      "spice": ".meas tran q_72_tracking_sum integ i(vsum_tracking) from=6.8e-08 to=7.2e-08"
+    },
+    {
+      "name": "q_72_tracking_p",
+      "unit": "C",
+      "spice": ".meas tran q_72_tracking_p integ i(v.xtracking.vsensep) from=6.8e-08 to=7.2e-08"
+    },
+    {
+      "name": "q_72_tracking_n",
+      "unit": "C",
+      "spice": ".meas tran q_72_tracking_n integ i(v.xtracking.vsensen) from=6.8e-08 to=7.2e-08"
+    },
+    {
+      "name": "q_215_tracking_sum",
+      "unit": "C",
+      "spice": ".meas tran q_215_tracking_sum integ i(vsum_tracking) from=2.11e-07 to=2.15e-07"
+    },
+    {
+      "name": "q_215_tracking_p",
+      "unit": "C",
+      "spice": ".meas tran q_215_tracking_p integ i(v.xtracking.vsensep) from=2.11e-07 to=2.15e-07"
+    },
+    {
+      "name": "q_215_tracking_n",
+      "unit": "C",
+      "spice": ".meas tran q_215_tracking_n integ i(v.xtracking.vsensen) from=2.11e-07 to=2.15e-07"
+    },
+    {
+      "name": "q_288_tracking_sum",
+      "unit": "C",
+      "spice": ".meas tran q_288_tracking_sum integ i(vsum_tracking) from=2.84e-07 to=2.88e-07"
+    },
+    {
+      "name": "q_288_tracking_p",
+      "unit": "C",
+      "spice": ".meas tran q_288_tracking_p integ i(v.xtracking.vsensep) from=2.84e-07 to=2.88e-07"
+    },
+    {
+      "name": "q_288_tracking_n",
+      "unit": "C",
+      "spice": ".meas tran q_288_tracking_n integ i(v.xtracking.vsensen) from=2.84e-07 to=2.88e-07"
+    },
+    {
+      "name": "q_381_tracking_sum",
+      "unit": "C",
+      "spice": ".meas tran q_381_tracking_sum integ i(vsum_tracking) from=3.77e-07 to=3.81e-07"
+    },
+    {
+      "name": "q_381_tracking_p",
+      "unit": "C",
+      "spice": ".meas tran q_381_tracking_p integ i(v.xtracking.vsensep) from=3.77e-07 to=3.81e-07"
+    },
+    {
+      "name": "q_381_tracking_n",
+      "unit": "C",
+      "spice": ".meas tran q_381_tracking_n integ i(v.xtracking.vsensen) from=3.77e-07 to=3.81e-07"
+    },
+    {
+      "name": "q_423_tracking_sum",
+      "unit": "C",
+      "spice": ".meas tran q_423_tracking_sum integ i(vsum_tracking) from=4.19e-07 to=4.23e-07"
+    },
+    {
+      "name": "q_423_tracking_p",
+      "unit": "C",
+      "spice": ".meas tran q_423_tracking_p integ i(v.xtracking.vsensep) from=4.19e-07 to=4.23e-07"
+    },
+    {
+      "name": "q_423_tracking_n",
+      "unit": "C",
+      "spice": ".meas tran q_423_tracking_n integ i(v.xtracking.vsensen) from=4.19e-07 to=4.23e-07"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 3000.0,
+    "waveforms": false,
+    "threads_per_worker": 1
+  },
+  "batch": {
+    "job_ceiling_check": "split"
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08
+        }
+      }
+    ]
+  }
+}

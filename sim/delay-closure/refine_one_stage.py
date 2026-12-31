@@ -3,6 +3,7 @@
 import hashlib
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 T = 1e-9
@@ -27,14 +28,40 @@ def refinement_points(points):
     return chosen
 
 
-def refine(out):
-    req = json.loads((out / "open.request.json").read_text())
-    report = json.loads((out / "open.envelope.json").read_text())
-    digest = hashlib.sha256((out / req["netlist"]).read_bytes()).hexdigest()
+def unit_key(process, unit):
+    """(process, temperature, supplies in mV) of a requested unit or a returned corner."""
+    supply = tuple(sorted((k, round(1000 * v)) for k, v in unit["supply_v"].items()))
+    return process, unit["temperature_c"], supply
+
+
+def checked_report(out, envelope, request, deck="open.spice"):
+    """(request, report), once both name the stage's candidate `deck` and the report holds exactly the requested units.
+
+    A returned unit may still carry absent measurements; that is for the caller to read.
+    """
+    req = json.loads((out / f"{request}.request.json").read_text())
+    report = json.loads((out / f"{envelope}.envelope.json").read_text())
+    if req["netlist"] != deck:
+        raise ValueError(f"{request}.request.json names {req['netlist']}, not the candidate deck {deck}")
+    digest = hashlib.sha256((out / deck).read_bytes()).hexdigest()
     if report.get("environment", {}).get("netlist_sha256") != digest:
-        raise ValueError("coarse report does not identify this candidate deck")
+        raise ValueError(f"{envelope} report does not identify this candidate deck")
+    asked = Counter(unit_key(u["process"]["name"], u) for u in req["corners"]["units"])
+    got = Counter(unit_key(c["process"], c) for c in report.get("corners", []))
+    if got != asked:
+        raise ValueError(f"{envelope} report does not match the requested units: "
+                         f"{sum((asked - got).values())} missing, {sum((got - asked).values())} unexpected")
+    return req, report
+
+
+def fine_units(req, reports):
+    """The units the fine request must ask for, given the coarse request and [coarse report].
+
+    Empty when no corner has an in-margin bracket or pulse-loss boundary.
+    """
+    report, = reports
     groups = {}
-    for c in report.get("corners", []):
+    for c in report["corners"]:
         if c["status"] != "pass":
             raise ValueError(f"unusable simulation: {c['corner_id']} ({c['status']})")
         key = (c["process"], c["temperature_c"], c["supply_v"]["Vdd"])
@@ -43,37 +70,82 @@ def refine(out):
         d8, d0 = m["rise_t8"], m["rise_t0"]
         if d0 is None or d0 <= 0 or (d8 is not None and d8 <= d0):
             raise ValueError(f"check edge pairing at {c['corner_id']}")
-        if vc in groups.setdefault(key, {}):
-            raise ValueError(f"duplicate result: {key}, {vc} mV")
-        groups[key][vc] = (d8, None if d8 is None else d8 - d0)
+        # Column 2 is the PFD feedback branch timed from input REF. The PFD
+        # itself compares this branch with refm.
+        groups.setdefault(key, {})[vc] = (d8, None if d8 is None else d8 - d0, m.get("rise_t8_pfd"))
 
     expected = {}
     for u in req["corners"]["units"]:
         key = (u["process"]["name"], u["temperature_c"], u["supply_v"]["Vdd"])
         expected.setdefault(key, {})[round(1000 * u["supply_v"]["Vc"])] = u
-    if groups.keys() != expected.keys():
-        raise ValueError("missing or unexpected PVT corners")
-
     fine = []
     for key, units in expected.items():
-        if groups[key].keys() != units.keys():
-            raise ValueError(f"incomplete VCTRL grid: {key}")
         in_margin = sorted(v for v in units if 100 <= v <= round(key[2] * 1000) - 100)
         # Column 0 is the public REF-to-T8 crossing. For ff, also refine
-        # column 1, the T0-to-T8 crossing for the 0020 K4 secant.
+        # column 1, the T0-to-T8 crossing for the 0020 K4 secant. Column 2
+        # brackets one period from input REF to the PFD feedback branch.
         biases = set()
-        for column in ([0, 1] if key[0] == "mos_ff" else [0]):
+        for column in ([0, 1, 2] if key[0] == "mos_ff" else [0, 2]):
             biases.update(refinement_points([(v, groups[key][v][column]) for v in in_margin]))
         template = units[in_margin[0]]
         for v in sorted(biases):
             fine.append({**template, "supply_v": {**template["supply_v"], "Vc": v / 1000}})
+    return fine
+
+
+def refine(out):
+    req, report = checked_report(out, "open", "open")
+    fine = fine_units(req, [report])
     if not fine:
-        raise ValueError("no in-margin bracket or adjacent pulse-loss boundary to refine")
+        print("no in-margin bracket or adjacent pulse-loss boundary to refine: "
+              "no fine.request.json written; grade the coarse grid")
+        return
     req["corners"]["units"] = fine
     with (out / "fine.request.json").open("x") as stream:
         json.dump(req, stream, indent=2)
         stream.write("\n")
 
 
+def missing_units(req, units):
+    """How many of `units` the request does not ask for."""
+    asked = Counter(unit_key(u["process"]["name"], u) for u in req["corners"]["units"])
+    return sum((Counter(unit_key(u["process"]["name"], u) for u in units) - asked).values())
+
+
+def verify_units(coarse, reports):
+    """1 mV units across any public-T8 1 ns bracket that no sample in `reports` resolved."""
+    groups = {}
+    for report in reports:
+        for c in report["corners"]:
+            m = {item["name"]: item["value"] for item in c["measurements"]}
+            groups.setdefault(c["process"], {})[round(1000 * c["supply_v"]["Vc"])] = m["rise_t8"]
+    units = []
+    for process, points in groups.items():
+        # The coarse grid holds every corner; the fine one omits a corner with nothing to refine.
+        template = next(u for u in coarse["corners"]["units"] if u["process"]["name"] == process)
+        rail = round(1000 * template["supply_v"]["Vdd"])
+        inside = [(v, d) for v, d in sorted(points.items()) if 100 <= v <= rail - 100 and d is not None]
+        if any(abs(d - T) <= 0.02 * T for _, d in inside):
+            continue
+        for (lo, a), (hi, b) in zip(inside, inside[1:]):
+            if min(a, b) < T < max(a, b):
+                units += [{**template, "supply_v": {**template["supply_v"], "Vc": v / 1000}}
+                          for v in range(lo + 1, hi)]
+    return units
+
+
+def verify(out):
+    """Write verify.request.json for the brackets the coarse and fine runs left unresolved."""
+    coarse, open_report = checked_report(out, "open", "open")
+    req, fine_report = checked_report(out, "fine", "fine")
+    units = verify_units(coarse, [open_report, fine_report])
+    if not units:
+        raise ValueError("no unresolved bracket to verify")
+    req["corners"]["units"] = units
+    with (out / "verify.request.json").open("x") as stream:
+        json.dump(req, stream, indent=2)
+        stream.write("\n")
+
+
 if __name__ == "__main__":
-    refine(Path(sys.argv[1]))
+    (verify if sys.argv[2:] == ["--verify"] else refine)(Path(sys.argv[1]))

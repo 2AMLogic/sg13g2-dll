@@ -14,7 +14,8 @@ the loop (`decks/sup_body.spice`):
 2. `RST` asserts for a delay of 1.8 T (inside (1.5 T, 2 T)) and releases when the
    delay is back to 0.8 T;
 3. with the loop model pulling VCTRL to the low rail, the 16-cycle time-out asserts
-   `RST`; and after the power-up and time-out releases the first REF edge is masked (`d_mask0`, `d_mask_timeout`).
+   `RST`. The two mask timing gates (`d_mask0`, `d_mask_timeout`) check the delay
+   from each release to the next REFM rise.
 
 ```
 design/netlist.sh && sim/supervisor-smoke/run.sh
@@ -94,3 +95,44 @@ used the earlier one. Stage each replay in a new result directory.
 edges only: the sweep separates the offset from the sampler load and edge
 rate, which the closed-loop probe carries. Simulated, never measured; a
 reduced-set diagnostic that grades no row.
+
+## Near lock across row 2's lock range (issues #478, #496)
+
+Two arguments, `near_lock.py OUT OSDI`, stage the 1 GHz ss sweep of 0023
+at `OUT/requests/sweep.json` for a single-corner run.
+
+`near_lock.py OUT OSDI --f0-ghz F` stages the same ordered sweep at one
+frequency over the three reduced-set corners, one `klt sim` request with three
+units, for the batch fleet; `near_lock_report.py OUT` reads the collected
+`OUT/sweep-f<MHz>.envelope.json` into [bands](results/20261227T161521Z-near-lock-f0/bands.json)
+and per-phase tables. A bounded band requires a passing corner, a high 1.8 T
+control, and a single interval of settled high RST samples with settled low
+samples on both sides. A missing or mixed RST sample makes the band
+indeterminate. An errored corner is ungraded.
+The reader uses the Vdd recorded in each envelope for the half-rail threshold
+and table heading.
+
+`checks.py stage OUT --f0-ghz F OSDI` restates the #195
+bench with every time in units of T over the same three corners, and
+`checks.py report OUT --f0-ghz F` derives its six gates from the half-rail
+crossing series; the 1 GHz tt bench above (`run.sh`, `decks/sup_body.spice`,
+`requests/sup.request.json`) is unchanged. Both refuse to overwrite a deck or
+request with other content.
+
+Both frequency-specific commands read the reduced set from `sim/corners.json`.
+The six checks require a passing corner and valid, complete crossing series.
+A missing required edge on a completed trace fails its gate. An errored
+corner or an unusable series leaves all six gates ungraded. In either case
+`checks.py facts` includes `gate_status` to explain the missing times.
+The time-out gates read the RST pulse that answers the one TO rise after 50 T,
+and the REFM rise that follows its release. A missing edge in that sequence
+fails; an ambiguous one (several TO rises or RST rises, or RST not low at TO)
+is reported `ambiguous` and not graded.
+
+The row-2 sweep ran at 0.8, 1.0 and 1.2 GHz at ss, tt and ff. The false
+reset is present in all nine cases, and its share of T widens with frequency
+at every corner. The #195 time-out latency falls below its gate in three
+cases (0.8 GHz tt, 1.2 GHz ss and 1.2 GHz ff).
+In all nine traces the first REF edge after time-out release passed through
+to REFM, violating the masking requirement of decision 0008.
+[Simulation record](results/20261227T161521Z-near-lock-f0/record.md) · [Bound across row 2](../../spec/decisions/0027-supervisor-near-lock-across-row-2.md)

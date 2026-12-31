@@ -1,6 +1,7 @@
-"""Build 1 GHz reduced-corner row-8 start-state requests with acquisition traces."""
+"""Build reduced-corner row-8 start-state requests with acquisition traces."""
 
 import argparse
+import hashlib
 import json
 import sys
 import tempfile
@@ -10,14 +11,29 @@ SIM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM / "harness"))
 import dllbench
 
+# Retain the launch and every tap so a lost edge at start-up can be
+# identified before interpreting tap-N phase modulo a period.
+# klt also saves the vectors referenced by the row's measurements.
+SAVE_VECTORS = [
+    "v(inn)",
+    "v(enn)",
+    "v(vc)",
+    "v(lockn)",
+    "v(xdut.xdut.rst)",
+    "v(xdut.xdut.xsup.over)",
+    "v(xdut.xdut.xsup.pt)",
+    *(f"v(tn{i})" for i in range(9)),
+]
 
-def build(out, osdi, processes=("mos_ss",)):
+
+def build(out, osdi, processes=("mos_ss",), *, endpoints=False):
     # Keep the row bench's preset values, aliases, late-clock window, limits,
     # and per-unit runtime budget. Build through the harness's reduced-set path
     # so the manifest says `reduced_set` and the checker counts the selected
-    # corners per named start. Keep all nine named starts at 1 GHz.
+    # corners per named start. Both endpoints use the 1 GHz target column.
     config = json.loads((SIM / "false-lock/bench.json").read_text())
-    config["freq_scales"] = [1.0]
+    if endpoints:
+        config["reduced_freq_scales"] = [0.8, 1.2]
     config["reduced_states"] = list(dllbench.STATES)
     spec = json.loads((SIM / "corners.json").read_text())
     corners = spec["reduced_set"]["corners"]
@@ -43,27 +59,15 @@ def build(out, osdi, processes=("mos_ss",)):
             str(osdi.resolve()),
             corners=str(corner_file),
             reduced=True,
+            save_vectors=SAVE_VECTORS,
         )
-
-    # Retain the launch and every tap so a lost edge at start-up can be
-    # identified before interpreting tap-N phase modulo a period.
-    for path in sorted((out / "requests").glob("*.json")):
-        request = json.loads(path.read_text())
-        # klt adds the vectors referenced by the row's measurements.
-        nodes = [
-            "inn",
-            "enn",
-            "vc",
-            "lockn",
-            "xdut.xdut.rst",
-            "xdut.xdut.xsup.over",
-            "xdut.xdut.xsup.pt",
-            *(f"tn{i}" for i in range(9)),
-        ]
-        request["options"].update(
-            waveforms=True, save_vectors=[f"v({n})" for n in nodes]
-        )
-        path.write_text(json.dumps(request, indent=2) + "\n")
+    if endpoints:
+        # The endpoint reducer holds the staged DUT and every report to this.
+        path = Path(out) / "manifest.json"
+        manifest = json.loads(path.read_text())
+        dut = Path(out) / "decks/dut/dll_top.spice"
+        manifest["staged_dut_sha256"] = hashlib.sha256(dut.read_bytes()).hexdigest()
+        path.write_text(json.dumps(manifest, indent=2) + "\n")
 
 
 if __name__ == "__main__":
@@ -79,5 +83,8 @@ if __name__ == "__main__":
         default=["mos_ss"],
         help="reduced-set MOS sections to run (default: mos_ss)",
     )
+    parser.add_argument(
+        "--endpoints", action="store_true", help="run the 0.8 and 1.2 GHz endpoints of the target column"
+    )
     args = parser.parse_args()
-    build(args.out, args.osdi, args.process)
+    build(args.out, args.osdi, args.process, endpoints=args.endpoints)

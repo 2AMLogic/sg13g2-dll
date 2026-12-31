@@ -8,8 +8,41 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
+### 2026-12-31
+
+- **PR #517**: test: independent ss rest-state starts and front-detector disposition (#481)
+- **PR #498**: test(sim): bound the supervisor near-lock false reset across row 2's lock range
+- **PR #524**: layout: build sub-cells and dll_top through one loop and reuse each verified GDS hash
+- **PR #531**: Group coverage attempts by frequency and PVT corner
+- **PR #530**: Share duplicate measurement detection with the delay-sizing grader
+- **PR #529**: sim: build the one-stage delay record from the validated envelopes
+- **PR #527**: sim: drop placeholder draw index from mc-spacing corner keys
+- **PR #526**: Remove redundant mirror check and unused layout generator code
+- **PR #525**: Stage row-8 acquisition requests with waveform capture in one pass
+- **PR #523**: sim: build open-loop delay requests without generating closed-loop measurements
+- **Issue #481** (closed): ss rest states uncorrected: supervisor silent above 2 T, and the loop holds VCTRL against the 0008 sign argument
+- **Issue #478** (closed): Supervisor near-lock exposure at 0.8 f0 and 1.2 f0: bound the false-reset interval across row 2's lock range
+- **Issue #515** (closed): Build sub-cells and dll_top through one loop and reuse each verified GDS hash
+- **Issue #520** (closed): Remove repeated attempt scans from the characterization report
+- **Issue #518** (closed): Share duplicate-measurement checks with the delay-sizing MC grader
+- **Issue #522** (closed): Reuse validated simulation envelopes in the one-stage delay grader
+- **Issue #519** (closed): Remove placeholder draw indices from mc-spacing corner keys
+- **Issue #513** (closed): Remove dead helper, redundant mirror pre-check and unused layer constant from the vmov_cmp and vbp_gen generators
+- **Issue #503** (closed): Write row-8 acquisition requests with waveform capture in one pass
+- **Issue #502** (closed): Build open-loop delay requests without generating closed-loop measurements
+
+### 2026-12-30
+
+- **PR #508**: sim: one-stage buffered-tap candidate; slow delay endpoint unresolved (#357)
+- **PR #514**: test: trace slow-corner DLL rest states and reset recovery
+
 ### 2026-12-29
 
+- **PR #480**: test(sim): run the ss row-8 starts and retry the tt/ff solver failures (#321)
+- **PR #510**: chore(loom): resync installed Loom to v0.20.203
+- **PR #442**: sim: win_det dffr_fast review findings (tap_buffer setup, MC, tt/ff near-lock, rising TAPH)
+- **Issue #321** (closed): Bound and remedy the supervisor's false reset at 0.9 T at the slow corner
+- **Issue #389** (closed): win_det dffr_fast: slave-clock reorder, real-drive setup re-bracket, tt/ff periodic probes, MC (PR #211 EE findings F1,F2,F4,F5,F6)
 - **PR #506**: chore(loom): resync installed Loom to v0.20.200
 - **PR #505**: chore(loom): resync installed Loom to v0.20.199
 
@@ -482,7 +515,3 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #42**: docs: install two-key ratification trees and propose spec ratification (0009)
 - **PR #51**: Bump Repo Skills 0.24.7 -> 0.25.1
 
-### 2026-10-28
-
-- **PR #47**: docs: add README Reproduce section and cite item-10 hygiene envelope
-- **Issue #45** (closed): T1 item 10 (repo hygiene): cite the existing item-10 envelope in the manifest and give the README a true status and reproduce section

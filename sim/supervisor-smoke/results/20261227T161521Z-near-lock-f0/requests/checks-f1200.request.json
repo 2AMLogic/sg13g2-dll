@@ -1,0 +1,139 @@
+{
+  "_comment": [
+    "supervisor #195 checks (issue #478) at 1.2 GHz over ss, tt and ff, one unit each. The stimulus is decks/sup_body.spice with every time in units of T. No .meas card: checks.py report derives the six gates from the half-rail crossing series, against the committed 1 GHz tt limits restated in units of T. Smoke gates, not spec numbers. Simulated, never measured."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/checks-f1200.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "10p 83.333333n"
+  },
+  "measurements": [
+    {
+      "name": "rst_rise",
+      "unit": "s",
+      "crossings": {
+        "signal": "v(rst)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "rise",
+        "max": 400
+      }
+    },
+    {
+      "name": "rst_fall",
+      "unit": "s",
+      "crossings": {
+        "signal": "v(rst)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "fall",
+        "max": 400
+      }
+    },
+    {
+      "name": "refm_rise",
+      "unit": "s",
+      "crossings": {
+        "signal": "v(refm)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "rise",
+        "max": 400
+      }
+    },
+    {
+      "name": "to_rise",
+      "unit": "s",
+      "crossings": {
+        "signal": "v(xdut.to)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "rise",
+        "max": 400
+      }
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 1200,
+    "ngspice_init": [
+      "set num_threads=1"
+    ]
+  },
+  "batch": {
+    "job_timeout_s": 2400
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08
+        }
+      },
+      {
+        "process": {
+          "name": "tt",
+          "sections": [
+            "mos_tt",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2
+        }
+      },
+      {
+        "process": {
+          "name": "ff",
+          "sections": [
+            "mos_ff",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            }
+          ]
+        },
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 1.32
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "fingerprint": "78c3e1511ebd768bc228f0403e077d93ae9093e9197319d1bbf26968d31930b4",
+  "hosts": 3,
+  "jobs_prefix": "jobs",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sections": {
+    "_comment": "c76f5a2f9132",
+    "analysis": "334011e38187",
+    "batch.job_ceiling_check": "cc987419aec2",
+    "batch.max_units_per_job": "6b86b273ff34",
+    "corners": "81face308b0d",
+    "engine": "82d75290f9eb",
+    "measurements": "816999978b57",
+    "models": "b9134e9c4475",
+    "netlist": "872ac254b3bb",
+    "netlist_source": "f349e0d8cbee",
+    "options": "a6c261246dc2"
+  },
+  "request_sha256": "e39df80944e2930ee1486c39c799e7c8868fc854633f2b8781d80589b3a775ff",
+  "schema_version": 1,
+  "shards": [
+    {
+      "collected_at": null,
+      "index": 0,
+      "job_id": "klt-sim-cdd4d1a5ee77",
+      "launch_started_at": null,
+      "launched_at": null,
+      "state": "pending",
+      "submitted_at": null,
+      "units_sha256": "63b1205b02283cf0f61357fdacdca4a63cd63d3d9f965051b4f261649ff176d3"
+    },
+    {
+      "collected_at": null,
+      "index": 1,
+      "job_id": "klt-sim-e1568cbfe499",
+      "launch_started_at": null,
+      "launched_at": null,
+      "state": "pending",
+      "submitted_at": null,
+      "units_sha256": "38f313c76accfd6b1c50c0b903cf0152d47ac4c331d6a52650e2727be6b03f02"
+    },
+    {
+      "collected_at": null,
+      "index": 2,
+      "job_id": "klt-sim-4905008dbf90",
+      "launch_started_at": null,
+      "launched_at": null,
+      "state": "pending",
+      "submitted_at": null,
+      "units_sha256": "11f88b82c1f0ebf15506469a9142ca1aa22fd82704f98a59135a694451ac1d77"
+    }
+  ]
+}
