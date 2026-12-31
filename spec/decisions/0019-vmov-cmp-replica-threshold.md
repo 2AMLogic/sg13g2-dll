@@ -47,12 +47,14 @@ and the two OTAs, and the sole consumer (`XMOV` in `lock_detector`). Change two 
 1. **Balance the PMOS input pairs.** Widen `XMA1` and `XMB1` to match their 4 µm / 1 µm
    partners. At equal inputs each OTA output (`oa` or `ob`) rests near its NMOS mirror's
    diode node (`da` or `db`).
-2. **The inverter that read the OTA output is replaced by a replica-referenced stage** per OTA:
-   a PMOS diode `MQPxR` loaded by a replica NMOS `MQNxR` (2 µm / 0.5 µm, gate = the OTA's own
-   diode node `da`/`db`), a PMOS mirror `MQPxS`, and a sense NMOS `MQNxS` (1.6 µm / 0.5 µm,
-   gate = the OTA output `oa`/`ob`). As an OTA output rises, its sense device draws
+2. **Replace the inverter that read each OTA output with a replica-referenced stage.** The
+   original pre-#340 stage uses a PMOS diode `MQPxR` loaded by a replica NMOS `MQNxR`
+   (2 µm / 0.5 µm, gate = the OTA's diode node `da`/`db`), a PMOS mirror `MQPxS`, and a
+   sense NMOS `MQNxS` (1.6 µm / 0.5 µm, gate = the OTA output `oa`/`ob`). As that output rises, its sense device draws
    more current and pulls `sa` or `sb` down against the PMOS load. The existing
-   `nand2_lv` and `inv_lv` read the flags as `STILL = sa AND sb`.
+   `nand2_lv` and `inv_lv` read the flags as `STILL = sa AND sb`. The #340 revision uses 1.73 µm
+   sense NMOS devices and two flag inverters feeding a NOR, as described in the
+   [operating-range section](#operating-range-this-evidence-supports).
 
 At rest the pre-#340 reader's NMOS gates see nearly equal voltages. Their 1.6/2 = 0.80
 width ratio estimates the sense-to-replica current ratio only at matched terminal biases.
@@ -186,17 +188,22 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   the eight `CLRB` pins of the counter. The probe records the minimum at unloaded `good`.
   Clearing the loaded counter still needs verification.
 - **Candidate lock voltages.** The detector bench drives VCTRL with an ideal source.
-  No closed-loop VCTRL evidence is committed (`sim/false-lock/` and `sim/lock-time/` have no `results/`); the
-  per-cell VCTRL-vs-delay sweeps are the nearest evidence, all with ideal control sources and a reduced 3-corner
-  set. The older `sim/delay-sanity/results/20261105T080322Z/` (`design/NOTES.md:88`) is the two-stage-per-tap
-  line that 1 GHz / ss falsified and decision 0010 proposes replacing; reading its 1 GHz tables for
-  `d8 total = T = 1 ns`, VCTRL lands near 0.9 V at tt and near 0.78 V at ff, and at ss `d8` never reaches 1 ns
-  (minimum 1205.9 ps at 1.08 V; no output edge at or below about 0.6 V). The candidate cells are in
-  `sim/delay-sizing/results/20261114T071858Z-full/` (`record.md`, 1 GHz / ss): variant a brackets `d8 = 1 ns`
-  between 1359.2 ps at 0.70 V and 959.9 ps at 0.80 V (about 0.79 V), and variant b between
-  1042.4 ps at 0.80 V and 976.6 ps at 0.90 V (about 0.86 V). These linear interpolations on
-  100 mV grids suggest biases for the #276 step probe. Locating the closed-loop VCTRL requires
-  a loop-level bench.
+  In the [older two-stage-per-tap sweep](../../sim/delay-sanity/results/20261105T080322Z/record.md), the
+  1 GHz open-loop delay `d8` crosses 1 ns near 0.9 V at tt and near 0.78 V at ff. At ss the minimum is
+  1205.9 ps at 1.08 V, with no output edge at or below 0.60 V. In the
+  [candidate sizing sweeps](../../sim/delay-sizing/results/20261114T071858Z-full/record.md) at 1 GHz and ss,
+  variant a brackets `d8 = 1 ns` between 1359.2 ps at 0.70 V and 959.9 ps at 0.80 V (about 0.79 V),
+  and variant b between 1042.4 ps at 0.80 V and 976.6 ps at 0.90 V (about 0.86 V). These linear
+  interpolations on 100 mV grids informed the #276 bias ladder repeated in #346.
+
+  The [false-lock](../../sim/false-lock/results/20261207T145221Z/record.md) and
+  [lock-time](../../sim/lock-time/results/20261207T145221Z/record.md) closed-loop simulations at 1 GHz
+  used ideal `VBP = VDD − VCTRL` and started from `s5b_enable_while_running`. Both report zero
+  locked corners out of tt, ss and ff. The lock-time bench records no acquisition in any corner.
+  At ss, VCTRL ranged from 0.7171 to 0.7185 V in the final 64-cycle
+  evaluation window. The [closed-loop smoke with on-chip `vbp_gen`](../../sim/dll-top-smoke/results/20261209T234213Z/record.md)
+  also missed lock at ss, with VCTRL spanning 0.762–0.787 V in the last 64 cycles.
+  VCTRL during sustained 1 GHz lock remains to be established.
 - The reduced set samples tt, ss and ff. The 45-point PVT sweep in #323 includes `mos_sf` and `mos_fs`,
   where NMOS and PMOS strengths skew in opposite directions. These corners stress the
   sense-NMOS/PMOS-mirror current balance and may limit the threshold or the quiet margin.
@@ -286,7 +293,7 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   devices with local mismatch disabled, so this rests on a first-order estimate. The
   fraction of parts that fail is unknown. #323 will check the quiet state and both
   polarity thresholds across PVT and seeded local mismatch, to size the remedy. It
-  withdraws this expectation only if the measured spread is small enough for both bounds
+  withdraws this expectation only if the simulated spread is small enough for both bounds
   without compensation.
 
   A threshold below 3 mV can falsely flag movement while the predicate holds.
@@ -389,7 +396,7 @@ required before an operating-range claim. [SG13G2 PLL DR-006](https://github.com
   replica reader is accepted only as the repair of the nominal quiet state at the three
   diagnostic corners, **not** as a production threshold (see Local mismatch). For that
   second step this record follows DR-014: choose and size the compensation against the
-  spread measured in #323. [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-014-lock-detector-window-trim-mechanism.md) and [DR-022](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-022-lock-detector-trim-execution-on-silicon.md)
+  spread characterized in #323. [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-014-lock-detector-window-trim-mechanism.md) and [DR-022](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-022-lock-detector-trim-execution-on-silicon.md)
 - **Skew the inverter**: still reads the OTA output against a trip that does not track the OTA's own rest point.
 - **Clocked or switched-capacitor offset cancellation**: changes the four-pin interface and adds a clock to
   a block that has none. When #323 sizes the offset remedy, compare this approach with
@@ -415,7 +422,7 @@ required before an operating-range claim. [SG13G2 PLL DR-006](https://github.com
   (`sim/lock-detector-smoke/results/20261206T150748Z-biasstep-post340/`). The sensor holds 2 mV and drops at 3 mV
   at tt and ss at 0.783 V and at all three reduced-set corners at 0.850, 0.895 and 1.000 V.
   Every dropped edge clears unloaded `good`.
-  The closed-loop VCTRL, biases above 1.000 V and `good` under the counter's real load remain open.
+  VCTRL during sustained lock, biases above 1.000 V and `good` under the counter's real load remain open.
 - #320 documented the row-12 release failure on #340 (see Slow ramps). A detector change and
   verification against the same ramp and controls remain open.
 - #230, measured before #340 (`sim/lock-detector-smoke/results/20261205T150157Z-nand2trip/`): the `sa`/`sb` outputs are analog

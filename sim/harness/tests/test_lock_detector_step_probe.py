@@ -11,9 +11,63 @@ from copy import deepcopy
 from pathlib import Path
 
 BENCH = Path(__file__).resolve().parents[2] / "lock-detector-smoke"
+SIM = BENCH.parent
+ADR = SIM.parent / "spec/decisions/0019-vmov-cmp-replica-threshold.md"
 SPEC = importlib.util.spec_from_file_location("step_probe", BENCH / "step_probe.py")
 probe = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(probe)
+
+
+class BiasEvidenceTests(unittest.TestCase):
+    @staticmethod
+    def ss_delays_ps(archive, measurement):
+        envelope = json.loads((SIM / archive).read_bytes())
+        return {
+            corner["supply_v"]["VC"]: reading["value"] * 1e12
+            for corner in envelope["corners"]
+            if corner["status"] == "pass"
+            for reading in corner["measurements"]
+            if reading["name"] == measurement
+        }
+
+    def test_ss_bias_rationale_distinguishes_the_older_line_from_the_candidates(self):
+        record = (BENCH / "results/20261206T150748Z-biasstep-post340/record.md").read_text()
+        corners = record.split("**Corners.**", 1)[1].split("**Control.**", 1)[0]
+        older = "delay-sanity/results/20261105T080322Z"
+        sizing = "delay-sizing/results/20261114T071858Z-full"
+        self.assertIn(f"{older}/record.md", corners)
+        self.assertIn(f"{sizing}/record.md", corners)
+
+        fastest = min(self.ss_delays_ps(f"{older}/1GHz_ss.envelope.json", "d8").values())
+        self.assertGreater(fastest, 1000)
+        self.assertIn(f"{fastest:.1f} ps", corners)
+
+        for variant, start_v, end_v in (("a", 0.70, 0.80), ("b", 0.80, 0.90)):
+            with self.subTest(variant=variant):
+                sweep = self.ss_delays_ps(f"{sizing}/{variant}_1GHz_ss.envelope.json", "dr8")
+                start_ps, end_ps = sweep[start_v], sweep[end_v]
+                self.assertGreater(start_ps, 1000)
+                self.assertLess(end_ps, 1000)
+                crossing_v = start_v + (end_v - start_v) * (start_ps - 1000) / (start_ps - end_ps)
+                self.assertIn(f"{crossing_v:.2f} V ({variant})", corners)
+
+    def test_candidate_voltages_cite_unlocked_loop_runs(self):
+        candidate = ADR.read_text().split("**Candidate lock voltages.**", 1)[1].split("\n- ", 1)[0]
+        for bench in ("false-lock", "lock-time"):
+            with self.subTest(bench=bench):
+                archive = f"{bench}/results/20261207T145221Z"
+                self.assertIn(f"{archive}/record.md", candidate)
+                envelope = json.loads((SIM / archive / "f100.envelope.json").read_bytes())
+                values = {
+                    corner["process"]: {reading["name"]: reading.get("value") for reading in corner["measurements"]}
+                    for corner in envelope["corners"]
+                }
+                self.assertEqual(set(values), {"mos_tt", "mos_ss", "mos_ff"})
+                for corner in values.values():
+                    self.assertGreater(corner["perr"], 0.02)
+                ss = values["mos_ss"]
+                self.assertIn(f"{ss['vcmin']:.4f}", candidate)
+                self.assertIn(f"{ss['vcmax']:.4f} V", candidate)
 
 
 class StepProbeTests(unittest.TestCase):

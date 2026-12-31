@@ -35,9 +35,14 @@ sensor, and what does the consuming gate `XGN` do with the swings that were part
   corner's rail from 1 to 95 ns (`crossings`, supply-relative level). `.tran 20p 2600n`; `options.timeout_s`
   is 600 s, so the job bound (600 s × 3 units + 120 s = 1920 s) stays under the fleet's 3600 s ceiling.
 - **Corners.** The archived three of the reduced set: tt 1.20 V 27 °C, ss 1.08 V 125 °C, ff 1.32 V −40 °C with
-  `res_typ` and `cap_typ`; typical devices, local mismatch disabled. At ss the centres describe the sensor at
-  high bias only: the delay-line sweeps cited in decision 0019 never reach 1 ns at ss. The step deck has no
-  clocked inputs, so the #336 overdrive does not apply; its only supply is `Vdd`, set per corner by `alter Vdd=`.
+  `res_typ` and `cap_typ`; typical devices, local mismatch disabled. At ss and 1 GHz, the
+  [older two-stage-per-tap line](../../../delay-sanity/results/20261105T080322Z/record.md) has a minimum
+  simulated delay of 1205.9 ps. Both [delay-sizing variants](../../../delay-sizing/results/20261114T071858Z-full/record.md)
+  bracket 1 ns in open loop. Their interpolated crossings near 0.79 V (a) and 0.86 V (b) motivate sampling
+  0.783 V and 0.850 V. These are diagnostic sensor biases. VCTRL during sustained lock remains open in
+  [decision 0019](../../../../spec/decisions/0019-vmov-cmp-replica-threshold.md#operating-range-this-evidence-supports).
+  The step deck has no clocked inputs, so the #336 overdrive does not apply. Its only supply is `Vdd`,
+  set per corner by `alter Vdd=`.
 - **Control.** The 0.600 V deck's first twelve edges reproduce the [#340 step probe](../20261205T155120Z-stepprobe/record.md)
   (`klt-sim-a1bde95a1698`): the largest difference over its 25 archived cards is tt 1.1e-07 V, ss 1.0e-09 V and
   ff 2.8e-07 V. Every centre is also compared edge by edge with the #276 envelope of the same centre.
