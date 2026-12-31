@@ -26,14 +26,18 @@ KLT="${KLT:-scripts/klt.sh}"
 GEN="${GEN:-uv run --with klayout==0.30.13 python3}"
 # Dependency order: a Block (pfd, delay_line) reads the committed streams of
 # the leaves it instantiates, so every leaf is rebuilt first. The #190 cells
-# stay first so their streams are unchanged witnesses of the shared flow.
+# stay first so their streams are unchanged witnesses of the shared flow. The
+# top-level assembly dll_top (issue #367) is placed from the committed netlist
+# and the streams built before it, so it comes last; its DRC envelope (issue
+# #26) must be 'clean' and its LVS envelope (issue #27) 'match' like any cell's.
 CELLS="loop_filter cp_bias cp
        inv_lv vmov_cmp inv2x_lv inv4x_lv nand2_lv nand2x_lv nand3_lv
        edgedet srlatch srlatch_buf dffr_lv timeout_cnt refmask win_det
        pfd rail_cmp supervisor
        lock_detector
        tap_buffer delay_cell delay_line
-       vbp_gen"
+       vbp_gen
+       dll_top"
 
 record=0
 [ "${1:-}" = "--record" ] && record=1
@@ -87,12 +91,11 @@ print(status)
     REPORT_STATUS=$status
 }
 
-# verify_reproduces <file> <label>: a committed file must rebuild byte-for-
-# byte (LAYOUT_REGEN=1 accepts a deliberate change); an uncommitted one just
-# reports its hash.
+# verify_reproduces <file> <label> <sha256>: a committed file must rebuild
+# byte-for-byte (LAYOUT_REGEN=1 accepts a deliberate change); an uncommitted
+# one just reports its hash. <sha256> is the rebuilt file's digest.
 verify_reproduces() {
-    local file=$1 label=$2 built committed
-    built=$(sha256sum "$file" | cut -d' ' -f1)
+    local file=$1 label=$2 built=$3 committed
     if git ls-files --error-unmatch "$file" >/dev/null 2>&1; then
         committed=$(git show "HEAD:$file" | sha256sum | cut -d' ' -f1)
         if [ "$built" != "$committed" ] && [ "${LAYOUT_REGEN:-0}" = 1 ]; then
@@ -118,35 +121,23 @@ for cell in $CELLS; do
     # against HEAD when the stream is committed; record the fresh hash either
     # way so a first run doubles as the provenance record. A composite leaf
     # also writes its flat LVS reference (layout/flatref.py); it is checked
-    # the same way.
-    verify_reproduces "layout/$cell/$cell.gds" gds
-    if [ -f "layout/$cell/lvs_reference.spice" ]; then
-        verify_reproduces "layout/$cell/lvs_reference.spice" "flat lvs reference"
+    # the same way. dll_top has no flat reference and no pSD check.
+    built=$(sha256sum "layout/$cell/$cell.gds" | cut -d' ' -f1)
+    verify_reproduces "layout/$cell/$cell.gds" gds "$built"
+    if [ "$cell" != dll_top ]; then
+        flat="layout/$cell/lvs_reference.spice"
+        if [ -f "$flat" ]; then
+            flat_sha=$(sha256sum "$flat" | cut -d' ' -f1)
+            verify_reproduces "$flat" "flat lvs reference" "$flat_sha"
+        fi
+        $GEN layout/check_psd.py "layout/$cell/$cell.gds"
     fi
-
-    $GEN layout/check_psd.py "layout/$cell/$cell.gds"
 
     publish_report "$cell" drc clean "$KLT" drc --deck sg13g2 --format json "layout/$cell/$cell.gds"
     drc_status=$REPORT_STATUS
     publish_report "$cell" lvs match "$KLT" lvs "layout/$cell/lvs_request.json" --format json
-    lvs_status=$REPORT_STATUS
-
-    built=$(sha256sum "layout/$cell/$cell.gds" | cut -d' ' -f1)
-    SUMMARY+=("$cell gds=$built drc=$drc_status lvs=$lvs_status")
+    SUMMARY+=("$cell gds=$built drc=$drc_status lvs=$REPORT_STATUS")
 done
-
-# The top-level assembly (issue #367): placed from the committed netlist and
-# the streams built above, so it comes last. Its stream must reproduce like
-# every cell's; its DRC envelope (issue #26) must be 'clean' and its LVS
-# envelope (issue #27) must be 'match'.
-echo "== dll_top"
-$GEN layout/dll_top/generate.py >/dev/null
-verify_reproduces layout/dll_top/dll_top.gds gds
-built=$(sha256sum layout/dll_top/dll_top.gds | cut -d' ' -f1)
-publish_report dll_top drc clean "$KLT" drc --deck sg13g2 --format json layout/dll_top/dll_top.gds
-drc_status=$REPORT_STATUS
-publish_report dll_top lvs match "$KLT" lvs layout/dll_top/lvs_request.json --format json
-SUMMARY+=("dll_top gds=$built drc=$drc_status lvs=$REPORT_STATUS")
 
 if [ "$record" = 1 ]; then
     stamp=$(date -u +%Y%m%dT%H%M%SZ)
