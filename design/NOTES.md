@@ -355,8 +355,10 @@ Status: **first pass, drawn against the draft (`proposed`) spec and simulated at
 one corner** (`sim/lock-detector-smoke/`, tt / 1.2 V / 27 °C, 1 GHz, ideal
 stimulus), **plus a single-corner ss probe that the block fails** (issue #145,
 below). It is re-graded at ratification (#41). **Two row-12 clauses are not
-met, and the release clause fails on slow VCTRL ramps (issue #320)**; see
-"Not met / not established" before relying on the block.
+met**; see "Not met / not established" before relying on the block. Issue #539
+([decision 0031](../spec/decisions/0031-lock-detector-slow-ramp-release.md)) replaced the
+movement threshold, filter and count; the evidence dated before it, including the #320 ramp
+miss and the #346 step ladders, describes the previous circuit.
 
 `lock_detector REF TAPN VCTRL LOCK VDD VSS`. `REF` is the input clock and `TAPN` the
 last tap, as for the PFD. It reuses `dffr_lv`, `nand3_lv`, `edgedet` and `srlatch`
@@ -366,11 +368,11 @@ from the PFD and supervisor work and adds `vmov_cmp`. No second PFD or charge pu
 
 | Row 12 clause | Circuit element |
 |---|---|
-| LOCK = 1 ⇒ the predicate held within the preceding 128 cycles | The counter counts REF rising edges while `good` stays high (`s1`, `s2_n` and `STILL` all high). The 128th edge sets the latch. Whenever `LOCK` is high, at least one 64-cycle window ending within the preceding 128 cycles must meet both the actual tap-delay tolerance and the VCTRL span limit. A missed excursion can leave the count running. |
-| LOCK rises within 128 cycles after the predicate first holds | If valid delay and quiet VCTRL begin together and the sensors report them from the first cycle, the predicate first holds on cycle 64 and the counter reaches its set count on cycle 128. Repeated false `bad` indications can restart the count and delay assertion past the deadline. |
+| LOCK = 1 ⇒ the predicate held within the preceding 128 cycles | The counter counts REF rising edges while `good` stays high (`s1`, `s2_n` and `STILL` all high). The 64th edge sets the latch. Whenever `LOCK` is high, at least one 64-cycle window ending within the preceding 128 cycles must meet both the actual tap-delay tolerance and the VCTRL span limit. A missed excursion can leave the count running. |
+| LOCK rises within 128 cycles after the predicate first holds | If valid delay and quiet VCTRL begin together and the sensors report them from the first cycle, the predicate first holds on cycle 64 and the counter reaches its set count on cycle 64. Repeated false `bad` indications can restart the count and delay assertion past the deadline. |
 | LOCK falls within 128 cycles after the predicate stops holding | When either sensor detects a loss, `bad` resets the latch and asynchronously clears the counter. Release meets the deadline only if the detector recognizes the loss and the pin falls within 128 cycles of the actual predicate loss. |
 | senses the delay error | `s1`, `s2`: TAPN and a copy delayed by 4 inverters sampled by REF delayed by 2 inverters (`dffr_lv`). `s1 & ~s2` is true when the TAPN edge is inside a window set by gate delays, not by the PFD output. |
-| senses the 5 mV control-voltage criterion | `vmov_cmp`: two matched source followers copy VCTRL, one through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 20 × 20 µm, τ ≈ 10 ns); two balanced OTAs, each read by a replica-referenced threshold stage (decision 0019), compare the direct and filtered follower outputs. At VCTRL = 0.600 V with typical devices at tt/ss/ff, `STILL` stayed high at ±3 mV and dropped at ±5 mV in the 1–60 ns interval after edge onset. A sustained ramp of ±6 mV per 64 cycles never releases `LOCK` (#320). On the pre-#340 1 mV ladder a 4 mV step at 0.600 V, inside the 5 mV span, already cleared `good` to ground on one of four edges at tt and on all four at ss; from 0.783 V, 4 mV dropped at tt and ff in the same ladder position and, at tt from 0.895 V, a 3 mV step also produced a clear excursion at unloaded `good` (issue #276). In the #340 simulations (issue #346, typical devices with local mismatch disabled), a 4 mV step clears unloaded `good` at tt and ss at 0.600 V. A 3 mV step, within row 12's 5 mV span, clears unloaded `good` at tt and ss at 0.783 V and at all three reduced-set corners at 0.850, 0.895 and 1.000 V. Local mismatch could trip the detector at quiet VCTRL and falsely clear `LOCK`. |
+| senses the 5 mV control-voltage criterion | `vmov_cmp` (decision 0031): two matched source followers with resistor taps copy VCTRL, one middle tap through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 34 × 34 µm); two balanced OTAs with ratio-1 replica readers hold `STILL` high while the filtered copy lies between the taps above and below the other copy. The threshold is a resistor drop, with the sink current referenced to an NMOS Vgs. Verified for ±4 / ±6 mV per 64-cycle ramps at 0.600 V and ±3 mV steps at 0.850, 0.895 and 1.000 V (#539 records); ramps at higher VCTRL are only partly detected. |
 | digital output at the rail, 20 fF load | `LOCK` is driven by `inv_lv` then `inv2x_lv`; smoke rise time 86 ps into 20 fF. |
 
 In the 1 GHz tt smoke run, the VCTRL ripple ended at 220 ns and `LOCK` rose at
@@ -379,13 +381,11 @@ In the 1 GHz tt smoke run, the VCTRL ripple ended at 220 ns and `LOCK` rose at
 stimulus changes. The bench did not extract the rolling predicate transition
 times. [Archived tt smoke result](../sim/lock-detector-smoke/results/20261124T023824Z-smoke/record.md)
 
-Design choices that row 12 does not fix: the count is 128 (8-bit ripple counter of
-REF rises, bit 8, cleared while not good); window delays are 2 and 4 inverters; the
-low-pass τ is ≈ 10 ns (10 cycles at 1 GHz, 5 at 500 MHz); the movement sensor
-is a replica-referenced stage (1.73 µm sense against 2 µm replica, 4 µm / 1 µm PMOS mirrors, and per-flag `inv_lv` buffers into a 2-input NOR; decision 0019 and issue #340); its
-millivolt threshold is bracketed by simulation, not set by the ratio. The counter and the
-low-pass are not scaled with frequency; at 2 GHz the window and low-pass are the
-same absolute times.
+Design choices that row 12 does not fix: the count is 64 (7-bit ripple counter of
+REF rises, bit 7, cleared while not good); window delays are 2 and 4 inverters; the
+low-pass τ is of the order of the 64-cycle window at 1 GHz; the movement threshold is a resistor
+drop (decision 0031). The counter and the low-pass are not scaled with frequency. The 353.1 /
+521.1 ns smoke times above belong to the 128-count circuit.
 
 ## Not met / not established
 
@@ -403,7 +403,9 @@ same absolute times.
   delay of T from 2 T. The false-lock exclusion is the supervisor's (0005 / #53),
   and the "never 1 in a run that fails row 8" clause is therefore **not shown**;
   it is for the false-lock bench (#28).
-- **Movement threshold by VCTRL bias.** Before #196 the diode-side PMOS input devices were
+- **Movement sensor after #539.** See decision 0031 "Costs and limits": narrow margins, a
+  threshold that still rises with VCTRL, and no mismatch or passive-corner coverage.
+- **Movement threshold by VCTRL bias (previous circuit).** Before #196 the diode-side PMOS input devices were
   3.59 µm wide against 4.00 µm for their partners (0.41 µm difference). A sizing experiment
   reported a change from never flagging to always flagging over about 0.1 µm.
   Decision 0019 balances the pair. Its 1.73/2 sense/replica width ratio (1.6/2 before #340) gives a first-order
@@ -438,7 +440,7 @@ same absolute times.
   The `sa`/`sb` margin into `nand2_lv` (#230) is measured below (`20261205T150157Z-nand2trip`).
   Local mismatch can shift either polarity's threshold, potentially clearing `LOCK` during quiet operation
   or leaving it asserted during excess movement (#323).
-- **Slow VCTRL ramps are not detected (issue #320,
+- **Previous circuit: slow VCTRL ramps were not detected (issue #320,
   `sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/`).** With TAPN held one period
   behind REF at 1 GHz and `LOCK` acquired on a quiet 0.600 V baseline (rise at
   131.079 / 132.961 / 130.552 ns at tt / ss / ff), a sustained ramp of ±6 mV per 64 cycles takes

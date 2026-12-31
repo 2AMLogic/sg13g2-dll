@@ -6,8 +6,9 @@
     ramp_probe.py evaluate OUT_DIR
 
 Row 12's lock predicate needs less than 5 mV peak to peak on VCTRL over 64
-consecutive input cycles. The ``vmov_cmp`` sensor compares VCTRL through a
-low-pass of about 10 ns, so it sees only slope x tau of a slow ramp. This tool
+consecutive input cycles. The ``vmov_cmp`` sensor compares VCTRL with a
+low-passed copy, so it sees at most slope x tau of a slow ramp (about 10 ns at
+issue #320; lengthened by issue #539, decision 0031). This tool
 builds the diagnostic that measures what the sensor does with one, and grades
 the result against the predicate itself.
 

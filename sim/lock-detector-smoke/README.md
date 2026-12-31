@@ -265,3 +265,15 @@ the old reader, so it does not establish the direction or size of the timing cha
 corrected-clock ss timing for the replica sensor is **unverified**. The archived comparison stays relevant because
 #196 asks for the original #145 stimulus. The issue #320 probe above observes its ss assertion (132.961 ns on a quiet
 baseline); ss release and re-acquisition remain unverified.
+
+## Slow-ramp repair (issue #539, decision 0031)
+
+The movement sensor, its filter and the count (now 64) changed. Three records, all
+full-detector `klt sim` batch runs at the reduced set, diagnostic only:
+
+- `results/*-rampfix/`: the five #320 ramp stimuli (`ramp_probe.py`) and the isolated
+  ±3 mV steps (`hold_probe.py`).
+- `results/*-ramp0895/`: the ±6 mV ramps repeated at 0.895 V, which records the
+  remaining bias dependence.
+
+Earlier records, and the timings quoted from them above, belong to the previous circuit.

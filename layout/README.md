@@ -1,5 +1,10 @@
 # layout — cell GDS with per-cell klt drc / klt lvs
 
+**Stale against the schematic (issue #539, decision 0031).** `vmov_cmp`, `lock_detector` and
+`dll_top` draw the previous movement sensor and 8-stage counter. Their committed LVS envelopes
+record matches against that earlier netlist, not the current one; `layout/build.sh` is expected to
+fail LVS on these cells until they are redrawn.
+
 Three landings share this directory and one flow. Issue #190's deliverable,
 the repo's first physical layouts: `cp`, `cp_bias` and `loop_filter`, the
 three cells whose schematics the pending delay-tap ruling (#58) cannot
