@@ -204,12 +204,12 @@ def control_verdict(env, draws):
     return f"negative control: {len(draws)} draws, spread up to {top:.4g} over {len(sig)} measurements"
 
 
-def unit_key(unit, index):
+def unit_key(unit):
     process = unit.get("process")
     if isinstance(process, dict):
         process = process["name"]
     supply = tuple(sorted((unit.get("supply_v") or {}).items()))
-    return process, unit.get("temperature_c"), supply, index
+    return process, unit.get("temperature_c"), supply
 
 
 def describe_unit(key):
@@ -219,16 +219,17 @@ def describe_unit(key):
     return f"{process}, {temp} C, {volts}{draw}"
 
 
-def request_corners(request):
-    """Expand a saved request's corner grid into one key per corner (no draw index)."""
-    return [unit_key(unit, None) for unit in gridspec.iter_request_corners(request)]
+def request_corner_keys(request):
+    """Yield one key per corner of a saved request's corner grid."""
+    for unit in gridspec.iter_request_corners(request):
+        yield unit_key(unit)
 
 
 def request_units(request):
     """Expand a saved request into one key per scheduled simulation unit."""
     mc = request.get("monte_carlo")
     indices = range(mc["n"]) if mc else (None,)
-    return [corner[:3] + (index,) for corner in request_corners(request) for index in indices]
+    return [(*corner, index) for corner in request_corner_keys(request) for index in indices]
 
 
 def scheduled_units(out):
@@ -244,7 +245,7 @@ def scheduled_units(out):
     for path in paths:
         request = evidence.load(str(path))
         mc = request.get("monte_carlo")
-        total += len(request_corners(request)) * (mc["n"] if mc else 1)
+        total += sum(1 for _ in request_corner_keys(request)) * (mc["n"] if mc else 1)
     return total
 
 
@@ -263,7 +264,7 @@ def request_coverage(out, tag, env):
         if mc and type(index) is not int:
             problems.append(f"{tag}: {unit.get('corner_id')} has no integer sample_index")
             continue
-        actual[unit_key(unit, index)] += 1
+        actual[(*unit_key(unit), index)] += 1
     for key in sorted(expected - actual.keys(), key=describe_unit):
         problems.append(f"{tag}: missing requested unit ({describe_unit(key)})")
     for key, count in actual.items():
