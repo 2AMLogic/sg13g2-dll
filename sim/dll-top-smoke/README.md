@@ -228,10 +228,13 @@ For each interval with EN high and RST low, the reducer compares completed
 paths with the frequency- and corner-specific ideal-tap entry and release
 brackets. `inside` means a launch landed between the two known asserted
 bounds. `straddled` means two consecutive launches spanned those bounds.
-A bracket-only sample or a missing path can leave the visit indeterminate.
-Only arrivals observed by the end of the interval count. A launch with no such
-arrival, late or untraced, leaves the visit indeterminate only if it was
-launched long enough before that end to have reached the lower entry bound.
+Only T8 rises observed by the end of the interval count. A sample inside a
+bracket leaves the visit indeterminate. An untraced launch may have arrived at
+any unattributed T8 rise between its launch and that end: the visit is
+indeterminate if one of those lands in the band or its brackets, or could put
+this launch and a neighbor on opposite sides of the band. A launch with no
+arrival by that end does the same only if it had already waited past the band
+and its neighbor was below it, since a long delay and a lost edge look alike.
 The interval
 output gives the observed range in T, whether adjacent launches straddled T,
 and whether any were within 2% of T.

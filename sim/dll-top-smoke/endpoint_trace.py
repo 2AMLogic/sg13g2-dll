@@ -20,14 +20,17 @@ import rest_trace
 BANDS = HERE.parent / "supervisor-smoke/results/20261227T161521Z-near-lock-f0/bands.json"
 
 
-def band_visit(ratios, band, available):
+def band_visit(ratios, band, available, candidates):
     """Compare consecutive launch delays to the two discrete #478 brackets.
 
-    ``ratios`` holds only what was observed by the interval's stop: None for a
-    path that is unresolved or had not reached T8. ``available`` is the time
-    from each launch to the stop, in periods. A None launch leaves the visit
-    open only if it had time to enter the band, so nothing after the stop can
-    change the result.
+    ``ratios`` holds each delay observed by the interval's stop: None for a
+    path that is unresolved or had not reached T8. ``candidates`` holds, for
+    each None launch, the delays it would have had to each unattributed T8 rise
+    before the stop. ``available`` is the time from each launch to the stop.
+    All are in periods, and nothing after the stop enters any of them.
+
+    A visit or crossing that depends on a candidate, or on an arrival that was
+    still missing after the band had passed, is indeterminate.
     """
     outside_low, inside_low = band["entry"]
     inside_high, outside_high = band["release"]
@@ -39,9 +42,19 @@ def band_visit(ratios, band, available):
         for a, b in pairwise(ratios)
     ):
         return "straddled"
-    if not ratios or any(
-        room > outside_low if x is None else outside_low < x < outside_high
-        for x, room in zip(ratios, available, strict=True)
+    possible = [c if x is None else [x] for x, c in zip(ratios, candidates, strict=True)]
+    # (could be below the band, could be above it) for each launch.
+    sides = [
+        (
+            any(v < inside_low for v in values),
+            any(v > inside_high for v in values) or (x is None and room > inside_high),
+        )
+        for x, values, room in zip(ratios, possible, available, strict=True)
+    ]
+    if (
+        not ratios
+        or any(outside_low < v < outside_high for values in possible for v in values)
+        or any((a[0] and b[1]) or (a[1] and b[0]) for a, b in pairwise(sides))
     ):
         return "indeterminate"
     return "outside"
@@ -219,12 +232,23 @@ def trajectory(wave, period, supply, band, run_s, tol, max_step):
         }
     )
     reset_rises = set(pin_levels["RST"][1])
+    unassigned = [x for x in taps[-1] if x not in origins]
     acquisition = []
     for start, stop in pairwise(cuts):
         if not high("EN", start) or high("RST", start):
             continue
         launches = ref[bisect_left(ref, start) : bisect_left(ref, stop)]
         ratios = [delays[r] / period if r in arrivals and arrivals[r] <= stop else None for r in launches]
+        candidates = [
+            []
+            if r in arrivals
+            else [
+                (x - r) / period
+                for x in unassigned[bisect_right(unassigned, r) : bisect_right(unassigned, stop)]
+            ]
+            for r in launches
+        ]
+        available = [(stop - r) / period for r in launches]
         at_reset = stop in reset_rises
         below = None
         if at_reset and launches and launches[-1] in delays:
@@ -236,7 +260,7 @@ def trajectory(wave, period, supply, band, run_s, tol, max_step):
                 "ends_at_reset": at_reset,
                 "launches": len(ratios),
                 **delay_range(ratios, tol),
-                "band_visit": band_visit(ratios, band, [(stop - r) / period for r in launches]),
+                "band_visit": band_visit(ratios, band, available, candidates),
                 "reset_launch_below_T": below,
                 "interrupted_below_T": below
                 if below is not None and arrivals[launches[-1]] <= stop
@@ -315,7 +339,8 @@ def reduce_request(staged, tag, envelope):
         fleet = report["environment"].get("remote") or {}
         jobs = [
             j["job_id"]
-            for j in fleet.get("fleet", [fleet])
+            # A lost or unfinished shard leaves a null entry in the fleet.
+            for j in filter(None, fleet.get("fleet", [fleet]))
             if unit["corner_id"] in j.get("corner_ids", [])
         ]
         record.update(

@@ -39,21 +39,132 @@ class EndpointTraceTests(unittest.TestCase):
             ([], "indeterminate"),
         ]:
             with self.subTest(values=values):
-                self.assertEqual(trace.band_visit(values, band, [50] * len(values)), expected)
+                unseen = [[]] * len(values)
+                self.assertEqual(trace.band_visit(values, band, [50] * len(values), unseen), expected)
 
-    def test_an_unobserved_launch_leaves_a_visit_open_only_if_it_had_time(self):
+    def test_an_unobserved_launch_counts_only_what_was_seen_before_the_stop(self):
         band = {"entry": [0.872, 0.876], "release": [0.960, 0.964]}
         for values, room, expected in [
             ([0.75, None], 0.2, "outside"),
             ([0.99, None], 0.872, "outside"),
-            ([0.75, None], 0.9, "indeterminate"),
-            ([0.99, None], 2.0, "indeterminate"),
+            ([0.75, None], 0.9, "outside"),
+            ([0.75, None], 0.99, "indeterminate"),
+            ([0.99, None], 2.0, "outside"),
             ([0.9, None], 0.2, "inside"),
             ([None], 0.2, "outside"),
         ]:
             with self.subTest(values=values, room=room):
                 available = [50] * (len(values) - 1) + [room]
-                self.assertEqual(trace.band_visit(values, band, available), expected)
+                unseen = [[]] * len(values)
+                self.assertEqual(trace.band_visit(values, band, available, unseen), expected)
+
+    def test_unattributed_rises_decide_whether_a_crossing_was_possible(self):
+        band = {"entry": [0.872, 0.876], "release": [0.960, 0.964]}
+        for neighbor, seen, expected in [
+            (0.99, [0.81, 0.85], "indeterminate"),
+            (0.81, [0.98, 0.99], "indeterminate"),
+            (0.81, [0.82, 0.85], "outside"),
+            (0.81, [0.90], "indeterminate"),
+        ]:
+            with self.subTest(neighbor=neighbor, seen=seen):
+                visit = trace.band_visit([neighbor, None], band, [50, 0.9], [[], seen])
+                self.assertEqual(visit, expected)
+
+    def test_an_unresolved_launch_before_reset_is_judged_on_its_t8_rises(self):
+        # Ten launches at 0.99 T, above the band, then one more before RST.
+        band = {"entry": [0.920, 0.924], "release": [0.960, 0.964]}
+        indices = range(100 * 80 + 1)
+        last = 4 + 100 * 10
+        for frequency in (0.8e9, 1.2e9):
+            period = 1 / frequency
+            step = period / 100
+            t = [i * step for i in indices]
+
+            def clock(offset, width=50):
+                return [int(i >= offset and (i - offset) % 100 < width) for i in indices]
+
+            def capture(t, clock, last_rises, reset_after):
+                t8 = clock(4 + 99)
+                t8[last + 50 :] = [0] * len(t8[last + 50 :])
+                for after in last_rises:
+                    t8[last + after : last + after + 2] = [1, 1]
+                return {
+                    "time": t,
+                    "v(inn)": clock(4),
+                    **{f"v(tn{n})": clock(4 + 80 * (n + 1) // 9) for n in range(8)},
+                    "v(tn8)": t8,
+                    "v(enn)": [1] * len(t),
+                    "v(vc)": [0.6] * len(t),
+                    "v(lockn)": [0] * len(t),
+                    "v(xdut.xdut.rst)": [1.2 * (i >= last + reset_after) for i in indices],
+                    "v(xdut.xdut.xsup.pt)": [0] * len(t),
+                    "v(xdut.xdut.xsup.over)": [0] * len(t),
+                }
+
+            for rises, reset_after, expected in [
+                ([81], 86, "straddled"),
+                ([81, 85], 86, "indeterminate"),
+                ([99], 95, "outside"),
+            ]:
+                with self.subTest(frequency=frequency, rises=rises):
+                    w = capture(t, clock, rises, reset_after)
+                    result = trace.trajectory(w, period, 1.2, band, t[-1], 0.02, step)
+                    first = result["acquisition"][0]
+                    self.assertTrue(first["ends_at_reset"])
+                    self.assertEqual(first["launches"], 11)
+                    self.assertEqual(first["band_visit"], expected)
+
+    def test_a_lost_shard_keeps_the_completed_units(self):
+        staged = SMOKE / "results/20261231T141258Z-endpoints-staged"
+        request = json.loads((staged / "requests/f080c200.request.json").read_text())
+        closure = [
+            {"sha256": hashlib.sha256((staged / "decks" / name).read_bytes()).hexdigest()}
+            for name in (Path(request["netlist"]).name, "dut/dll_top.spice")
+        ]
+        lost = [{"code": "lost_shard"}]
+        corners = [
+            {
+                **unit,
+                "process": unit["process"]["name"],
+                "corner_id": unit["process"]["name"],
+                "status": "error",
+                "diagnostics": lost,
+                "measurements": [{"name": m["name"]} for m in request["measurements"]],
+                "artifacts": {"raw": __file__},
+            }
+            for unit in request["corners"]["units"]
+        ]
+        (done,) = (u for u in corners if u["process"] == "mos_tt")
+        done.update(status="pass", diagnostics=[])
+        worker = {
+            "job_id": "fixture",
+            "corner_ids": ["mos_tt"],
+            "netlist_closure_verified_by": "worker",
+            "runner_netlist_closure": closure[1:],
+        }
+        report = {
+            "environment": {"netlist_closure": closure, "remote": {"fleet": [None, worker, None]}},
+            "corners": corners,
+        }
+        supply = done["supply_v"]["Vdd"]
+        wave = {"v(vc)": [0.4], "v(vrh)": [supply - 0.4]}
+        with tempfile.TemporaryDirectory() as tmp:
+            envelope = Path(tmp) / "mixed.json"
+            envelope.write_text(json.dumps(report))
+            with (
+                patch.object(trace.rest_summary, "check_ref_train"),
+                patch.object(trace.rest_summary, "check_waveform_start"),
+                patch.object(trace.dllbench, "axis_problems", return_value=[]),
+                patch.object(trace.rest_trace, "read_waveform", return_value=wave),
+                patch.object(trace, "trajectory", return_value={}),
+            ):
+                units = trace.reduce_request(staged, "f080c200", envelope)["units"]
+        by_process = {u["process"]: u for u in units}
+        self.assertTrue(by_process["mos_tt"]["graded"])
+        self.assertEqual(by_process["mos_tt"]["job_id"], "fixture")
+        for process in ("mos_ss", "mos_ff"):
+            self.assertFalse(by_process[process]["graded"])
+            self.assertEqual(by_process[process]["diagnostics"], lost)
 
     def test_a_launch_in_flight_at_an_early_reset_keeps_the_interval_outside(self):
         # Every delay is 0.75 T. RST rises 0.2 T after the eleventh launch.
