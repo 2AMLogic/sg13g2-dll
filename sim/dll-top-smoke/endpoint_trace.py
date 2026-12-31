@@ -34,8 +34,12 @@ def band_visit(ratios, band):
     return "outside"
 
 
-def final_predicate(ref, delays, t, vc, period, tol):
-    """The 64 latest launches whose one-period tolerance window has closed."""
+def final_predicate(ref, delays, t8, t, vc, period, tol):
+    """The 64 latest launches whose one-period tolerance window has closed.
+
+    ``t8`` is every physical T8 rise, attributed or not. VCTRL is graded over
+    the same 64 input cycles as the delays.
+    """
     due = bisect_right(ref, t[-1] - (1 + tol) * period)
     if due < dllbench.WINDOW:
         raise ValueError("fewer than 64 complete launch windows at end of capture")
@@ -44,20 +48,29 @@ def final_predicate(ref, delays, t, vc, period, tol):
     # Check later known arrivals too. A final launch whose arrival is still
     # in flight at the observation boundary cannot prove loss of lock.
     later = [delays[r] for r in ref[due:] if r in delays]
-    vc_start = t[-1] - dllbench.WINDOW * period
-    _, voltages = rest_trace.segment(t, vc, vc_start, t[-1])
+    vc_start, vc_end = ref[first], ref[due - 1] + period
+    _, voltages = rest_trace.segment(t, vc, vc_start, vc_end)
     vpp = max(voltages) - min(voltages)
     outside = any(d is not None and abs(d - period) > tol * period for d in tail + later)
+    # An untraced launch is only indeterminate if some T8 rise could be its
+    # on-time arrival. With none in its window, it missed regardless of origin.
+    absent = 0
+    for r in ref[first:due]:
+        if r not in delays:
+            i = bisect_left(t8, r + (1 - tol) * period)
+            absent += i == len(t8) or t8[i] > r + (1 + tol) * period
     holds = None if None in tail else True
-    if outside or vpp >= dllbench.VC_PP_MAX:
+    if outside or absent or vpp >= dllbench.VC_PP_MAX:
         holds = False
     return {
         "holds": holds,
         "first_ref_ns": ref[first] * 1e9,
         "last_due_ref_ns": ref[due - 1] * 1e9,
         "missing_due": tail.count(None),
+        "absent_t8_due": absent,
         "later_launches": len(ref) - due,
         "vctrl_window_start_ns": vc_start * 1e9,
+        "vctrl_window_end_ns": vc_end * 1e9,
         "vctrl_pp_v": vpp,
     }
 
@@ -232,7 +245,7 @@ def trajectory(wave, period, supply, band, run_s, tol, max_step):
         "assertions": assertions,
         "transitions": transitions,
         "acquisition": acquisition,
-        "locked_at_end": final_predicate(ref, delays, t, vc, period, tol),
+        "locked_at_end": final_predicate(ref, delays, taps[-1], t, vc, period, tol),
     }
 
 
@@ -305,8 +318,11 @@ def reduce_request(staged, tag, envelope):
             rest_summary.check_ref_train(wave, unit, req["period_s"])
             rest_summary.check_waveform_start(wave, unit, manifest["tmax_s"])
             # The rail_hi measurement saves VRH = VDD - VCTRL. It distinguishes
-            # waveforms of the same preset at the three different supplies.
-            if "v(vrh)" in wave and not math.isclose(
+            # waveforms of the same preset at the three different supplies, so
+            # a capture without it cannot be matched to a corner.
+            if "v(vrh)" not in wave:
+                raise ValueError("waveform lacks the v(vrh) supply readback")
+            if not math.isclose(
                 wave["v(vrh)"][0] + wave["v(vc)"][0], supply["Vdd"], rel_tol=0, abs_tol=1e-5
             ):
                 raise ValueError("waveform supply disagrees with the staged corner")

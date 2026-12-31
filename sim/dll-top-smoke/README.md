@@ -238,8 +238,11 @@ delay limit separately.
 
 The end-of-run Locked check uses the latest 64 launches whose full arrival
 tolerance window has elapsed, any later observed arrivals, and VCTRL
-peak-to-peak over the final 64 periods. A missing mature launch leaves the
-predicate indeterminate unless an observed violation already decides it.
+peak-to-peak over those same 64 input cycles. A mature launch with no T8 rise
+at all in its tolerance window fails the predicate. One whose origin cannot
+be traced, with a T8 rise in the window, leaves it indeterminate unless
+another violation already decides it. A waveform without the `v(vrh)` supply
+readback is not graded.
 The loaded LOCK pin is reported independently. These reduced-corner
 diagnostics contribute to the acquisition study. Full row 2 requires the
 five target frequencies at all 45 corners.

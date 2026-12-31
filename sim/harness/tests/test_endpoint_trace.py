@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SMOKE = Path(__file__).resolve().parents[2] / "dll-top-smoke"
 sys.path.insert(0, str(SMOKE))
@@ -101,18 +102,74 @@ class EndpointTraceTests(unittest.TestCase):
         ref = list(range(70))
         delays = {r: 1 for r in ref[:-1]}
 
-        def holds(vc=(0.0, 0.0)):
-            return trace.final_predicate(ref, delays, t, vc, 1, 0.02)["holds"]
+        def holds(vc=(0.0, 0.0), t8=None):
+            # By default an unattributed T8 rise sits at each launch's due time.
+            t8 = [r + 1 for r in ref[:-1]] if t8 is None else t8
+            return trace.final_predicate(ref, delays, t8, t, vc, 1, 0.02)["holds"]
 
         self.assertTrue(holds())
         delays.pop(67)
         self.assertIsNone(holds())
+        # No physical T8 rise in the mature launch's window is a miss.
+        self.assertFalse(holds(t8=[]))
+        self.assertFalse(holds(t8=[r + 1 for r in ref if r != 67]))
         delays[68] = 0.96
         self.assertFalse(holds())
         delays[67] = delays[68] = 1
         self.assertFalse(holds(vc=(0.0, 0.01)))
         delays[69] = 0.8
         self.assertFalse(holds())
+
+    def test_control_voltage_is_graded_over_the_same_cycles_as_the_delays(self):
+        ref = list(range(70))
+        delays = {r: 1 for r in ref}
+        # Launches 5..68 are graded: their cycles span 5..69.
+        for start, expected in [(5.1, False), (68.4, False), (3.1, True), (69.2, True)]:
+            with self.subTest(excursion_at=start):
+                t = [0, start, start + 0.1, start + 0.4, start + 0.5, 69.9]
+                result = trace.final_predicate(ref, delays, [], t, [0, 0, 0.01, 0.01, 0, 0], 1, 0.02)
+                self.assertEqual(result["holds"], expected)
+                self.assertEqual(
+                    (result["vctrl_window_start_ns"], result["vctrl_window_end_ns"]), (5e9, 69e9)
+                )
+
+    def test_a_unit_without_matching_supply_evidence_is_not_graded(self):
+        staged = SMOKE / "results/20261231T141258Z-endpoints-staged"
+        request = json.loads((staged / "requests/f120.request.json").read_text())
+        unit = request["corners"]["units"][0]
+        report = {
+            "environment": {},
+            "corners": [
+                {
+                    **unit,
+                    "process": unit["process"]["name"],
+                    "status": "pass",
+                    "corner_id": "test",
+                    "job_id": "fixture",
+                    "measurements": [{"name": m["name"]} for m in request["measurements"]],
+                    "artifacts": {"raw": __file__},
+                }
+            ],
+        }
+        supply = unit["supply_v"]["Vdd"]
+        for wave, reason in [
+            ({"v(vc)": [0.5]}, "lacks the v(vrh)"),
+            ({"v(vc)": [0.5], "v(vrh)": [supply - 0.4]}, "supply disagrees"),
+        ]:
+            with self.subTest(reason=reason), tempfile.TemporaryDirectory() as tmp:
+                envelope = Path(tmp) / "report.json"
+                envelope.write_text(json.dumps(report))
+                with (
+                    patch.object(trace.rest_summary, "check_closure"),
+                    patch.object(trace.rest_summary, "check_worker"),
+                    patch.object(trace.rest_summary, "check_ref_train"),
+                    patch.object(trace.rest_summary, "check_waveform_start"),
+                    patch.object(trace.dllbench, "axis_problems", return_value=[]),
+                    patch.object(trace.rest_trace, "read_waveform", return_value=wave),
+                ):
+                    first = trace.reduce_request(staged, "f120", envelope)["units"][0]
+                self.assertFalse(first["graded"])
+                self.assertIn(reason, first["reason"])
 
     def test_partial_capture_reports_ungraded_starts_and_preserves_the_solver_reason(self):
         staged = SMOKE / "results/20261231T141258Z-endpoints-staged"
