@@ -30,3 +30,12 @@ leave that phase unprotected.
 - `dffr_fast` remains in place as the disclosed margin step of 0018; it does not meet the
   100 ps criterion at ss.
 - The replacement needs margin below 100 ps across mismatch, not only a nominal pass.
+
+## Addendum, 2026-12-31: mismatch count settled
+
+The nine open draws are now decided. At 100 ps the 32 shared draws (seed 20261211) give
+**16 fail, 16 pass, 0 unresolved**: a simulated sample result at ss / 1.080 V / 125 C, not a
+yield. This replaces the 14–23 bound under "Basis". The decision, the 100 ps lead and all
+spec and gate limits are unchanged.
+
+Evidence: [sim/supervisor-smoke/results/20261231T214338Z-taph-100ps-settle](../../sim/supervisor-smoke/results/20261231T214338Z-taph-100ps-settle/record.md).
