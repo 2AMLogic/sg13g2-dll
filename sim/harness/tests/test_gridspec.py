@@ -544,6 +544,17 @@ class Evidence(unittest.TestCase):
         anon = {"corners": [{"measurements": [{"name": "m", "value": 1.0}, {"name": "m", "value": 1.0}]}]}
         self.assertEqual(evidence.check_measurement_names("c", anon), ["c: sample 0 duplicate measurement 'm'"])
 
+    def test_duplicate_measurements_follow_sample_and_first_name_order(self):
+        env = {"corners": [
+            {"corner_id": "x", "measurements": [{"name": n} for n in ("n", "m", "m", "n", "n")]},
+            {"measurements": [{"name": "m"}, {"name": "m"}]},
+        ]}
+        self.assertEqual(evidence.check_measurement_names("c", env), [
+            "c: x duplicate measurement 'n'",
+            "c: x duplicate measurement 'm'",
+            "c: sample 1 duplicate measurement 'm'",
+        ])
+
     def test_sample_coverage(self):
         """`n` samples in every PVT group, and the groups together are the rolled-up
         `corner_count` (issue #382). `n` is per group: the harness example's control

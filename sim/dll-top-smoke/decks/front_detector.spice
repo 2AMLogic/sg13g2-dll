@@ -1,0 +1,8 @@
+* At T2 rise, sample the two actual tap levels before combining them.
+* The preceding rising front is between T5 (high) and T7 (low).
+.subckt front_detector T2 T5 T7 RST FAULT_N VDD VSS
+XCLR RST clrb VDD VSS inv_lv
+XS5 T5 T2 clrb q5 q5b VDD VSS dffr_lv
+XS7 T7 T2 clrb q7 q7b VDD VSS dffr_lv
+XFAULT q5 q7b FAULT_N VDD VSS nand2_lv
+.ends front_detector
