@@ -37,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "vbp_gen.gds")
 
 VIA2, M3, VIA3, M4, VIA4, M5 = (29, 0), (30, 0), (49, 0), (50, 0), (66, 0), (67, 0)
-TOPVIA1, TM1 = (125, 0), (126, 0)
+TOPVIA1 = (125, 0)
 
 # --- Metal2 track bands ----------------------------------------------------
 BOTTOM = ["VSS", "VDD", "tl1", "vbuf", "a1", "b1", "tl2", "VBP", "a2", "b2"]
