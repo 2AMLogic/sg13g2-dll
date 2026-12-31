@@ -10,6 +10,20 @@ SIM = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SIM / "harness"))
 import dllbench
 
+# Retain the launch and every tap so a lost edge at start-up can be
+# identified before interpreting tap-N phase modulo a period.
+# klt also saves the vectors referenced by the row's measurements.
+SAVE_VECTORS = [
+    "v(inn)",
+    "v(enn)",
+    "v(vc)",
+    "v(lockn)",
+    "v(xdut.xdut.rst)",
+    "v(xdut.xdut.xsup.over)",
+    "v(xdut.xdut.xsup.pt)",
+    *(f"v(tn{i})" for i in range(9)),
+]
+
 
 def build(out, osdi, processes=("mos_ss",)):
     # Keep the row bench's preset values, aliases, late-clock window, limits,
@@ -43,27 +57,8 @@ def build(out, osdi, processes=("mos_ss",)):
             str(osdi.resolve()),
             corners=str(corner_file),
             reduced=True,
+            save_vectors=SAVE_VECTORS,
         )
-
-    # Retain the launch and every tap so a lost edge at start-up can be
-    # identified before interpreting tap-N phase modulo a period.
-    for path in sorted((out / "requests").glob("*.json")):
-        request = json.loads(path.read_text())
-        # klt adds the vectors referenced by the row's measurements.
-        nodes = [
-            "inn",
-            "enn",
-            "vc",
-            "lockn",
-            "xdut.xdut.rst",
-            "xdut.xdut.xsup.over",
-            "xdut.xdut.xsup.pt",
-            *(f"tn{i}" for i in range(9)),
-        ]
-        request["options"].update(
-            waveforms=True, save_vectors=[f"v({n})" for n in nodes]
-        )
-        path.write_text(json.dumps(request, indent=2) + "\n")
 
 
 if __name__ == "__main__":
