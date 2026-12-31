@@ -299,19 +299,25 @@ def render_deck(template, period, dut, include_rel):
     return text
 
 
-def base_request(deck_rel, profile, period, tol, pmax_mw, run, supply_current, osdi_dir="@OSDI_DIR@", timeout_s=None,
-                 tmax=TMAX_S, tclk_s=0.0, *, netlist_source="schematic"):
+BENCH_COMMENT = (
+    "DLL row bench base request (issue #28), written by sim/harness/dllbench.py.",
+    "Limits are the spec's target-column pass windows; a stand-in DUT result is a result about the stand-in only. Simulated, never measured.",
+)
+
+
+def base_request(deck_rel, cards, comment, run, osdi_dir="@OSDI_DIR@", timeout_s=None, tmax=TMAX_S, *,
+                 netlist_source="schematic"):
+    """A DLL transient base request. The caller supplies the final measurement
+    cards and request comments; the transient options, model preload, timeout
+    and batch split are set here."""
     req = {
-        "_comment": [
-            "DLL row bench base request (issue #28), written by sim/harness/dllbench.py.",
-            "Limits are the spec's target-column pass windows; a stand-in DUT result is a result about the stand-in only. Simulated, never measured.",
-        ],
+        "_comment": comment,
         "engine": "ngspice",
         "netlist": deck_rel,
         "netlist_source": netlist_source,
         "models": {"pdk": "ihp-sg13g2", "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"},
         "analysis": {"kind": "tran", "args": f"{fnum(TSTEP_S)} {fnum(run)} 0 {fnum(tmax)}"},
-        "measurements": measurements(profile, period, tol, pmax_mw, run, supply_current, tclk_s),
+        "measurements": cards,
         "options": {
             "osdi_preload": [f"{osdi_dir}/{m}" for m in ("psp103.osdi", "psp103_nqs.osdi", "r3_cmc.osdi", "mosvar.osdi")],
             "stage_model_inputs": True,
@@ -518,8 +524,9 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
         for tclk_s, members in groups.items():
             rtag = tag if tclk_s == 0 else f"{tag}c{int(round(tclk_s * 1e9))}"
             axes = [a for _, a in members]
-            base = base_request(f"../{deck_rel}", cfg["profile"], period, tol, pmax_mw, run, supply_current, osdi_dir,
-                                timeout_s, tmax, tclk_s, netlist_source=dut.get("netlist_source", "schematic"))
+            cards = measurements(cfg["profile"], period, tol, pmax_mw, run, supply_current, tclk_s)
+            base = base_request(f"../{deck_rel}", cards, list(BENCH_COMMENT), run, osdi_dir, timeout_s, tmax,
+                                netlist_source=dut.get("netlist_source", "schematic"))
             base_path = os.path.join(out, "base", f"{rtag}.base.request.json")
             gridspec.write_request(base, base_path)
             if mc:
