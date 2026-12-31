@@ -161,7 +161,10 @@ All are probes at the reduced-set corner points, not graded results (#323). Simu
 
 Run the bench tool from the commit containing the archive. From the repository root,
 these commands regenerate the decks, requests and every line in the record’s Tables section
-in memory. They also check the simulated deck hash in each envelope.
+in memory. They also check the simulated deck hashes and require successful envelopes,
+corners and measurements. Each crossing card can record zero crossings or one complete
+pulse (fall then rise for `STILL`, rise then fall for `badg`). Clipped, multiple or
+truncated crossings fail replay with a diagnostic for the affected card.
 
 ```bash
 bench=sim/lock-detector-smoke

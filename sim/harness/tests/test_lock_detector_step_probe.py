@@ -16,6 +16,10 @@ ADR = SIM.parent / "spec/decisions/0019-vmov-cmp-replica-threshold.md"
 SPEC = importlib.util.spec_from_file_location("step_probe", BENCH / "step_probe.py")
 probe = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(probe)
+RESULTS = BENCH / "results"
+BASELINE = RESULTS / "20261205T145942Z-biasstep"
+REPEAT = RESULTS / "20261206T150748Z-biasstep-post340"
+REPEAT_CONTROL = RESULTS / "20261205T155120Z-stepprobe"
 
 
 class BiasEvidenceTests(unittest.TestCase):
@@ -102,7 +106,12 @@ class StepProbeTests(unittest.TestCase):
         def envelope(first_min):
             corners = []
             for process, supply, temp in (("mos_tt", 1.20, 27), ("mos_ss", 1.08, 125), ("mos_ff", 1.32, -40)):
-                values = {"still_quiet_95n": supply, "badg_quiet_95n": 0.0}
+                values = {
+                    "still_quiet_95n": supply,
+                    "stillg_quiet_95n": supply,
+                    "badg_quiet_95n": 0.0,
+                    "goodg_quiet_95n": supply,
+                }
                 crossings = []
                 for index, size in probe.EDGES:
                     edge = probe.step_tag(index, size)
@@ -119,13 +128,18 @@ class StepProbeTests(unittest.TestCase):
                         }
                     )
                     for node in ("still", "badg"):
+                        directions = ["fall", "rise"] if node == "still" else ["rise", "fall"]
                         crossings.append(
                             {
                                 "name": f"{node}_x50_{edge}",
+                                "status": "pass",
+                                "value": 2 if dropped else 0,
                                 "crossings": {
                                     "times": [303e-9, (308 if node == "still" else 307) * 1e-9]
                                     if dropped
                                     else [],
+                                    "edges": directions if dropped else [],
+                                    "truncated": False,
                                 },
                             }
                         )
@@ -134,10 +148,14 @@ class StepProbeTests(unittest.TestCase):
                         "process": process,
                         "supply_v": {"Vdd": supply},
                         "temperature_c": temp,
-                        "measurements": [{"name": k, "value": v} for k, v in values.items()] + crossings,
+                        "status": "pass",
+                        "measurements": [
+                            {"name": k, "value": v, "status": "pass"} for k, v in values.items()
+                        ] + crossings,
                     }
                 )
             return {
+                "status": "pass",
                 "environment": {
                     "remote": {"job_id": "example", "client_launched_at": "2026-12-01T12:00:00Z"},
                     "netlist_sha256": "digest",
@@ -165,11 +183,41 @@ class StepProbeTests(unittest.TestCase):
         self.assertIn("| 0.783 V | ss | 3 mV | 1 / 4 | 3.0 | 5.0 | 1.00 |", lines)
         self.assertTrue(any("15 of 360 edges (pre-#340 15)" in line and "P→H 15" in line for line in lines))
 
+    def test_crossing_cards_require_a_complete_pulse_of_the_expected_polarity(self):
+        env = json.loads((REPEAT / "vmov_step_0600.envelope.json").read_bytes())
+        tt = env["corners"][0]
+        cards = {m["name"]: m for m in tt["measurements"]}
+        for node, times_ns, directions, diagnostic in (
+            ("still", [102, 111, 114], ["rise", "fall", "rise"], "unsupported pulse sequence"),
+            ("still", [102, 111], ["rise", "fall"], "unsupported pulse sequence"),
+            ("badg", [102, 111], ["fall", "rise"], "unsupported pulse sequence"),
+            ("badg", [102], ["rise"], "unsupported pulse sequence"),
+            ("badg", [102, 105, 111, 114], ["rise", "fall", "rise", "fall"], "unsupported pulse sequence"),
+            ("still", [114, 111], ["fall", "rise"], "unordered crossing times"),
+            ("still", [100.5, 111], ["fall", "rise"], "outside the capture window"),
+            ("still", [102, 111], ["fall"], "invalid crossing times, directions or count"),
+        ):
+            with self.subTest(node=node, times_ns=times_ns, directions=directions):
+                name = f"{node}_x50_s01_up3mV"
+                card = cards[name]
+                original = deepcopy(card)
+                card["value"] = len(times_ns)
+                card["crossings"].update(times=[t / 1e9 for t in times_ns], edges=directions)
+                with self.assertRaisesRegex(ValueError, f"mos_tt: {name} .*{diagnostic}"):
+                    probe.envelope_data(env)
+                card.update(original)
+
+    def test_envelope_and_unit_status_are_required_even_with_complete_measurements(self):
+        env = json.loads((REPEAT / "vmov_step_0600.envelope.json").read_bytes())
+        for record, diagnostic in ((env, "envelope status"), (env["corners"][0], "mos_tt: corner status")):
+            with self.subTest(diagnostic=diagnostic):
+                record["status"] = "error"
+                with self.assertRaisesRegex(ValueError, diagnostic):
+                    probe.envelope_data(env)
+                record["status"] = "pass"
+
     def test_archive_checks_and_stale_evidence(self):
-        results = BENCH / "results"
-        control = results / "20261124T024845Z-stepprobe"
-        baseline = results / "20261205T145942Z-biasstep"
-        repeat = results / "20261206T150748Z-biasstep-post340"
+        control = RESULTS / "20261124T024845Z-stepprobe"
         digest = "5bb219ec885d7159f3b736f7d31b9fd43408bd1713161f5583974dbaebf9f627"
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -188,27 +236,27 @@ class StepProbeTests(unittest.TestCase):
                 "276",
             ]
             with redirect_stdout(io.StringIO()):
-                self.assertEqual(probe.main([str(baseline), *args, "--check"]), 0)
+                self.assertEqual(probe.main([str(BASELINE), *args, "--check"]), 0)
                 scratch = root / "generated"
                 self.assertEqual(probe.main([str(scratch), *args]), 0)
             for path in scratch.glob("*/*"):
-                self.assertEqual(path.read_bytes(), (baseline / path.relative_to(scratch)).read_bytes())
+                self.assertEqual(path.read_bytes(), (BASELINE / path.relative_to(scratch)).read_bytes())
 
             # Exercise the repeat on *only* its data, independent of the working design netlist.
             netlist.write_bytes(
-                (repeat / "decks/vmov_step_0600.spice")
+                (REPEAT / "decks/vmov_step_0600.spice")
                 .read_bytes()
                 .split(b"\n* vmov_cmp VCTRL step probe body ", 1)[0]
             )
             shutil.copytree(
-                repeat, root / "repeat", ignore=shutil.ignore_patterns("artifacts", "*.py", "__pycache__")
+                REPEAT, root / "repeat", ignore=shutil.ignore_patterns("artifacts", "*.py", "__pycache__")
             )
             args = [
                 str(root / "repeat"),
                 "--reference",
-                str(results / "20261205T155120Z-stepprobe"),
+                str(REPEAT_CONTROL),
                 "--compare",
-                str(baseline),
+                str(BASELINE),
                 "--netlist",
                 str(netlist),
                 "--archive-format",
@@ -235,6 +283,39 @@ class StepProbeTests(unittest.TestCase):
                         self.assertEqual(probe.main(args), 3)
                     self.assertEqual(path.read_bytes(), altered)
                     path.write_bytes(data)
+
+            for option, archive, filename, card_name in (
+                (None, REPEAT, "vmov_step_0600.envelope.json", "still_x50_s01_up3mV"),
+                ("--compare", BASELINE, "vmov_step_0600.envelope.json", "still_x50_s01_up3mV"),
+                ("--reference", REPEAT_CONTROL, "vmov_step.envelope.json", "still_min_s01_up3mV"),
+            ):
+                with self.subTest(input=option or "repeat"):
+                    bad_args = args.copy()
+                    directory = root / "repeat"
+                    if option:
+                        directory = root / option[2:]
+                        shutil.copytree(archive, directory, ignore=shutil.ignore_patterns("artifacts"))
+                        bad_args[bad_args.index(option) + 1] = str(directory)
+                    path = directory / filename
+                    original = path.read_bytes()
+                    env = json.loads(original)
+                    corner = env["corners"][0]
+                    card = next(m for m in corner["measurements"] if m["name"] == card_name)
+                    self.assertEqual(card["status"], "pass")
+                    if "x50" in card_name:
+                        self.assertEqual(card.pop("crossings")["times"], [])
+                        path.write_text(json.dumps(env))
+                        with redirect_stderr(io.StringIO()) as err:
+                            self.assertEqual(probe.main(bad_args), 3)
+                        self.assertIn(f"mos_tt: {card_name} is missing crossing data", err.getvalue())
+                    env.update(status="error", passed=2, errored=1)
+                    corner["status"] = "error"
+                    card.update(status="error", value=None)
+                    path.write_text(json.dumps(env))
+                    with redirect_stderr(io.StringIO()) as err:
+                        self.assertEqual(probe.main(bad_args), 3)
+                    self.assertIn(f"mos_tt: {card_name} has measurement status 'error'", err.getvalue())
+                    path.write_bytes(original)
 
             netlist.write_bytes(b"unverified design\n")
             with redirect_stderr(io.StringIO()):

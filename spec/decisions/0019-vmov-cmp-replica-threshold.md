@@ -189,12 +189,14 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
   Clearing the loaded counter still needs verification.
 - **Candidate lock voltages.** The detector bench drives VCTRL with an ideal source.
   In the [older two-stage-per-tap sweep](../../sim/delay-sanity/results/20261105T080322Z/record.md), the
-  1 GHz open-loop delay `d8` crosses 1 ns near 0.9 V at tt and near 0.78 V at ff. At ss the minimum is
-  1205.9 ps at 1.08 V, with no output edge at or below 0.60 V. In the
+  1 GHz open-loop delay `d8` crosses 1 ns near 0.783 V at ff and 0.895 V at tt. [#276](https://github.com/2AMLogic/sg13g2-dll/issues/276)
+  chose those interpolated crossings, 0.850 V as an intermediate point and 1.000 V as a higher bias.
+  #346 repeats that ladder. At ss the older line reaches a minimum of 1205.9 ps at 1.08 V, with no
+  output edge at or below 0.60 V. In the
   [candidate sizing sweeps](../../sim/delay-sizing/results/20261114T071858Z-full/record.md) at 1 GHz and ss,
   variant a brackets `d8 = 1 ns` between 1359.2 ps at 0.70 V and 959.9 ps at 0.80 V (about 0.79 V),
-  and variant b between 1042.4 ps at 0.80 V and 976.6 ps at 0.90 V (about 0.86 V). These linear
-  interpolations on 100 mV grids informed the #276 bias ladder repeated in #346.
+  and variant b between 1042.4 ps at 0.80 V and 976.6 ps at 0.90 V (about 0.86 V). These ss
+  interpolations on 100 mV grids give additional support for sampling this bias range.
 
   The [false-lock](../../sim/false-lock/results/20261207T145221Z/record.md) and
   [lock-time](../../sim/lock-time/results/20261207T145221Z/record.md) closed-loop simulations at 1 GHz

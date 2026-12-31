@@ -18,6 +18,8 @@ from tempfile import TemporaryDirectory
 
 ARCHIVED_STEPS = 12
 TRAN_END_NS = 2600
+CROSSING_START_NS = 1
+CROSSING_END_NS = 95
 # Four edges per rung in acquisition order (up, down, down, up).
 EDGES = tuple(enumerate((s for a in (3, 5, 8, 1, 2, 4) for s in (a, -a, -a, a)), start=1))
 
@@ -128,8 +130,8 @@ def crossings(name, signal, onset_ns):
             "signal": signal,
             "level": {"frac_of": "Vdd", "fraction": 0.5},
             "edge": "either",
-            "from": f"{onset_ns + 1}n",
-            "to": f"{onset_ns + 95}n",
+            "from": f"{onset_ns + CROSSING_START_NS}n",
+            "to": f"{onset_ns + CROSSING_END_NS}n",
             "max": 16,
         },
     }
@@ -157,6 +159,14 @@ def measurements():
             crossings("badg_x50_" + tag, "v(badg)", onset),
         ]
     return out
+
+
+def control_measurements(cards):
+    by_name = {card["name"]: card for card in cards}
+    names = ["still_quiet_95n"]
+    for index, size in EDGES[:ARCHIVED_STEPS]:
+        names.extend((f"still_min_{step_tag(index, size)}", f"still_end_s{index:02d}"))
+    return [by_name[name] for name in names]
 
 
 def request(tag, reference, archive_format):
@@ -188,14 +198,10 @@ def request(tag, reference, archive_format):
     ]
     req["netlist"] = f"../decks/vmov_step_{tag}.spice"
     req["analysis"]["args"] = f"20p {TRAN_END_NS}n"
-    archived = req["measurements"]
-    req["measurements"] = measurements()
-    by_name = {card["name"]: card for card in req["measurements"]}
-    original_names = ["still_quiet_95n"]
-    for index, size in EDGES[:ARCHIVED_STEPS]:
-        original_names.extend((f"still_min_{step_tag(index, size)}", f"still_end_s{index:02d}"))
-    if archived != [by_name[name] for name in original_names]:
+    cards = measurements()
+    if req["measurements"] != control_measurements(cards):
         raise ValueError("the reference request must carry the 25 original step-probe cards")
+    req["measurements"] = cards
     req["options"]["timeout_s"] = 600
     if archive_format != "276":
         models = [Path(path).name for path in req["options"]["osdi_preload"]]
@@ -215,21 +221,85 @@ def reduced_corners(env):
     return corners
 
 
-def corner_data(corner):
-    meas = {m["name"]: m for m in corner["measurements"]}
-    vdd = corner["supply_v"]["Vdd"]
+def finite_number(value):
+    return type(value) in (int, float) and -sys.float_info.max <= value <= sys.float_info.max
 
+
+def envelope_measurements(env, cards):
+    """Require each requested card exactly once in each successful reduced-set unit."""
+    names = [card["name"] for card in cards]
+    results = {}
+    for corner in reduced_corners(env):
+        process = corner["process"]
+        observations = corner.get("measurements")
+        if not isinstance(observations, list):
+            raise ValueError(f"{process}: missing or invalid measurement list")
+        readings = {}
+        for result in observations:
+            if not isinstance(result, dict) or not isinstance(name := result.get("name"), str):
+                raise ValueError(f"{process}: invalid measurement entry")
+            if name in readings:
+                raise ValueError(f"{process}: duplicate measurement {name}")
+            readings[name] = result
+        for name in names:
+            if name not in readings:
+                raise ValueError(f"{process}: missing measurement {name}")
+            reading = readings[name]
+            if reading.get("status") != "pass":
+                raise ValueError(f"{process}: {name} has measurement status {reading.get('status')!r}")
+            if not finite_number(reading.get("value")):
+                raise ValueError(f"{process}: {name} has no finite measurement value")
+        if extra := readings.keys() - names:
+            raise ValueError(f"{process}: unexpected measurements {', '.join(sorted(extra))}")
+        if corner.get("status") != "pass":
+            raise ValueError(f"{process}: corner status is {corner.get('status')!r}")
+        results[process] = readings
+    if env.get("status") != "pass":
+        raise ValueError(f"envelope status is {env.get('status')!r}")
+    return results
+
+
+def pulse(reading, process, onset_ns, expected_edges):
+    label = f"{process}: {reading['name']}"
+    crossings = reading.get("crossings")
+    if not isinstance(crossings, dict):
+        raise ValueError(f"{label} is missing crossing data")
+    if crossings.get("truncated") is not False:
+        raise ValueError(f"{label} has truncated crossing data or no truncation flag")
+    times, edges = crossings.get("times"), crossings.get("edges")
+    if (
+        not isinstance(times, list)
+        or not isinstance(edges, list)
+        or len(times) != len(edges)
+        or len(times) != reading["value"]
+        or not all(finite_number(t) for t in times)
+    ):
+        raise ValueError(f"{label} has invalid crossing times, directions or count")
+    if not times:
+        return None, None
+    # A single width represents one complete excursion at the signal's active polarity.
+    if edges != expected_edges:
+        raise ValueError(
+            f"{label} has an unsupported pulse sequence {edges!r} (expected one complete {expected_edges!r} pulse)"
+        )
+    start, end = times
+    capture_start = (onset_ns + CROSSING_START_NS) / 1e9
+    capture_end = (onset_ns + CROSSING_END_NS) / 1e9
+    if not capture_start <= start < end <= capture_end:
+        raise ValueError(f"{label} has unordered crossing times or times outside the capture window")
+    return (start - onset_ns * 1e-9) * 1e9, (end - start) * 1e9
+
+
+def corner_data(meas, process, vdd):
     def pct(name):
         return 100.0 * meas[name]["value"] / vdd
-
-    def times(node, name):
-        return (meas[f"{node}_x50_{name}"].get("crossings") or {}).get("times") or []
 
     edges = {}
     for index, size in EDGES:
         name = step_tag(index, size)
-        sx, bx = times("still", name), times("badg", name)
-        onset = step_onset_ns(index) * 1e-9
+        onset_ns = step_onset_ns(index)
+        still_t0, still_w = pulse(meas[f"still_x50_{name}"], process, onset_ns, ["fall", "rise"])
+        _, bad_w = pulse(meas[f"badg_x50_{name}"], process, onset_ns, ["rise", "fall"])
         rec = {
             "size": size,
             "still": pct("still_min_" + name),
@@ -238,9 +308,9 @@ def corner_data(corner):
             "bad": pct("badg_max_" + name),
             "bad_end": pct(f"badg_end_s{index:02d}"),
             "good": pct("goodg_min_" + name),
-            "still_w": (sx[1] - sx[0]) * 1e9 if len(sx) >= 2 else None,
-            "bad_w": (bx[1] - bx[0]) * 1e9 if len(bx) >= 2 else None,
-            "still_t0": (sx[0] - onset) * 1e9 if sx else None,
+            "still_w": still_w,
+            "bad_w": bad_w,
+            "still_t0": still_t0,
         }
         rec["cls"] = "H" if rec["still"] >= 99.0 else ("D" if rec["still"] < 1.0 else "P")
         rec["clear"] = rec["good"] <= 10.0
@@ -255,6 +325,7 @@ def corner_data(corner):
 
 
 def envelope_data(env):
+    readings = envelope_measurements(env, measurements())
     remote = env["environment"]["remote"]
     out = {
         "job": remote["job_id"],
@@ -262,7 +333,7 @@ def envelope_data(env):
         "deck_sha256": env["environment"]["netlist_sha256"],
         "identity": env["environment"]["netlist_identity"],
     }
-    out["corners"] = {corner["process"]: corner_data(corner) for corner in reduced_corners(env)}
+    out["corners"] = {process: corner_data(readings[process], process, vdd) for process, _, vdd in CORNERS}
     return out
 
 
@@ -270,7 +341,11 @@ def load_run(root):
     run = {}
     for tag, _, _ in CENTRES:
         stem = f"vmov_step_{tag}"
-        row = envelope_data(json.loads((root / f"{stem}.envelope.json").read_bytes()))
+        path = root / f"{stem}.envelope.json"
+        try:
+            row = envelope_data(json.loads(path.read_bytes()))
+        except (KeyError, ValueError) as err:
+            raise ValueError(f"{path}: {err}") from err
         deck_path = root / "decks" / f"{stem}.spice"
         if row["deck_sha256"] != hashlib.sha256(deck_path.read_bytes()).hexdigest():
             raise ValueError(f"{stem}.envelope.json does not match {deck_path}")
@@ -361,6 +436,10 @@ def span(values, digits=1):
 
 
 def identity_lines(run, reference, control_label):
+    try:
+        control = envelope_measurements(reference, control_measurements(measurements()))
+    except (KeyError, ValueError) as err:
+        raise ValueError(f"reference envelope: {err}") from err
     out = [
         "### Deck identity, jobs and the 0.600 V control",
         "",
@@ -371,13 +450,10 @@ def identity_lines(run, reference, control_label):
         this = run[tag]
         if tag == "0600":
             worst = []
-            for corner in reduced_corners(reference):
-                mine = this["corners"][corner["process"]]["meas"]
-                cards = corner["measurements"]
-                if len(cards) != 1 + 2 * ARCHIVED_STEPS:
-                    raise ValueError("expected 25 control measurements per corner")
-                deltas = [abs(mine[m["name"]]["value"] - m["value"]) for m in cards]
-                worst.append("{} {:.1e} V".format(corner["process"][4:], max(deltas)))
+            for process, readings in control.items():
+                mine = this["corners"][process]["meas"]
+                deltas = [abs(mine[name]["value"] - reading["value"]) for name, reading in readings.items()]
+                worst.append("{} {:.1e} V".format(process[4:], max(deltas)))
             control = "control: largest difference over the 25 archived cards is " + ", ".join(worst)
         else:
             control = "candidate bias"
