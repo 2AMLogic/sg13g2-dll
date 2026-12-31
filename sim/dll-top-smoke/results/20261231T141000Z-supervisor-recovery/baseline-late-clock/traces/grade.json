@@ -1,0 +1,68 @@
+{
+  "process": "mos_ss",
+  "supply_v": 1.08,
+  "temperature_c": 125,
+  "deck_sha256": "44b20e850bc2489ed990f0c1c3de46350830d5222ef9294f379f99a7a11a1bc9",
+  "staged_dut_sha256": "68239540fbd9658fe6308ae306169c4dc1b5fe3d2cb5b2377208ea873daeabc3",
+  "raw_sha256": "398e1ed16ab7d4495c0a5966225de4bf8b1c47d803307dd7c9dba9b64de2d95d",
+  "initial_rst_v": 1.07999992481466,
+  "rst_pulses": [
+    {
+      "at_ns": 0.0,
+      "width_ps": 201246.77162196097,
+      "peak_v": 1.123906873924693
+    }
+  ],
+  "releases": [
+    {
+      "release_ns": 201.24677162196096,
+      "first_ref_ns": 202.0499999998021,
+      "first_refm_ns": 202.16479916656178,
+      "first_refm_launch_ns": 202.0499999998021,
+      "raw_rises_skipped": 0,
+      "first_fb_ns": 202.22491704609828,
+      "second_ref_ns": 203.04999999980316,
+      "ref_level_at_release": 0.9999999999979998,
+      "vc_at_release_v": 1.0845788592182433,
+      "mask_grade": "fail",
+      "immediate_pair": {
+        "pair": "unresolved lane at reset",
+        "fb_ns": null,
+        "fb_launch_ns": null,
+        "periods_back": null
+      },
+      "first_complete_launch_ns": 202.0499999998021,
+      "first_complete_delay_ns": 1.1752442145184465
+    }
+  ],
+  "diagnostics": [
+    {
+      "severity": "warning",
+      "code": "nonconvergence",
+      "message": "Warning: Dynamic gmin stepping failed"
+    }
+  ],
+  "physical_launches": {
+    "ref_rises": 50,
+    "traced": 49,
+    "untraced_ref_ns": [
+      249.04999999984915
+    ],
+    "min_ns": 1.1749170462970993,
+    "max_ns": 1.1884814088350848,
+    "last_complete_ns": 1.1884814088350848
+  },
+  "reset_causes": [
+    {
+      "rst_ns": 0.0,
+      "vc_v": 1.078880098499747,
+      "over_max_v": 1.07999979422603,
+      "timeout_max_v": 9.136932571518581e-07,
+      "fault_n_min_v": null,
+      "launch_ref_ns": null,
+      "launch_delay_ns": null,
+      "last_arrived_delay_ns": null
+    }
+  ],
+  "observed_lock_max_fraction": 1.505061665837713e-06
+}

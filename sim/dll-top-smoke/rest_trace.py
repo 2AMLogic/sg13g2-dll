@@ -112,6 +112,32 @@ def first_between(edges, start, stop):
     return edges[i] if i < len(edges) and edges[i] < stop else None
 
 
+def release_edges(refs, refm, feedback, rst_rises, rst_falls):
+    """Count uniquely attributable raw rises after each half-rail reset release."""
+    # A release-to-REFM time limit alone does not count skipped raw edges.
+    # Stop each observation at the next reset, even if the clock is quiet.
+    refm_origin = {end: start for start, end in matched(refs, [refm]).items()}
+    ordinal = {edge: i for i, edge in enumerate(refs)}
+    resets = [*rst_rises, math.inf]
+    releases = []
+    for at in rst_falls:
+        stop = resets[bisect_right(resets, at)]
+        r, m, fb = (first_between(seq, at, stop) for seq in (refs, refm, feedback))
+        source = refm_origin.get(m)
+        skipped = ordinal[source] - ordinal[r] if r is not None and source is not None else None
+        releases.append(
+            {
+                "release_ns": at * 1e9,
+                "first_ref_ns": r * 1e9 if r is not None else None,
+                "first_refm_ns": m * 1e9 if m is not None else None,
+                "first_refm_launch_ns": source * 1e9 if source is not None else None,
+                "raw_rises_skipped": skipped if skipped is not None and skipped >= 0 else None,
+                "first_fb_ns": fb * 1e9 if fb is not None else None,
+            }
+        )
+    return releases
+
+
 def analyse(w, stop_ns):
     t = w["time"]
     if not t or any(b <= a for a, b in pairwise(t)):
@@ -226,33 +252,15 @@ def analyse(w, stop_ns):
     counts = {}
     for row in rows:
         counts[row["pair"]] = counts.get(row["pair"], 0) + 1
-    # A release-to-REFM time limit alone does not count skipped raw edges.
-    # Stop each observation at the next reset, even if the clock is quiet.
-    refm_origin = {end: start for start, end in masked.items()}
-    resets = [*edges(TOP + "rst"), math.inf]
-    releases = []
-    for at in edges(TOP + "rst", rising=False):
-        stop = resets[bisect_right(resets, at)]
-        r, m, fb = (first_between(seq, at, stop) for seq in (refs, refm, taps[-1]))
-        source = refm_origin.get(m)
-        skipped = ordinal[source] - ordinal[r] if r is not None and source is not None else None
-        releases.append(
-            {
-                "release_ns": at * 1e9,
-                "first_ref_ns": r * 1e9 if r is not None else None,
-                "first_refm_ns": m * 1e9 if m is not None else None,
-                "first_refm_launch_ns": source * 1e9 if source is not None else None,
-                "raw_rises_skipped": skipped if skipped is not None and skipped >= 0 else None,
-                "first_fb_ns": fb * 1e9 if fb is not None else None,
-            }
-        )
     return rows, {
         "stop_ns": t[-1] * 1e9,
         "ref_rises": len(refs),
         "untraced_ref_ns": [r * 1e9 for r in refs if r not in arrivals],
         "pair_counts": counts,
         "events": events,
-        "reset_releases": releases,
+        "reset_releases": release_edges(
+            refs, refm, taps[-1], edges(TOP + "rst"), edges(TOP + "rst", rising=False)
+        ),
     }
 
 

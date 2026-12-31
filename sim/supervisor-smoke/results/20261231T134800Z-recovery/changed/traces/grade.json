@@ -1,0 +1,65 @@
+{
+  "process": "tt",
+  "supply_v": 1.2,
+  "temperature_c": 27,
+  "deck_sha256": "fe08e4ba53b351b39ef796f8bfb4374f2994a20b499f9e132f48f7b56e2f0fcc",
+  "staged_dut_sha256": null,
+  "raw_sha256": "8677170752a533a27ac878baed688ccea15ebadd2eab796d5df13a048f275ccc",
+  "initial_rst_v": 1.199999939450054,
+  "rst_pulses": [
+    {
+      "at_ns": 0.0,
+      "width_ps": 3636.196657129843,
+      "peak_v": 1.210392324674476
+    },
+    {
+      "at_ns": 26.191318043493183,
+      "width_ps": 25156.74214588561,
+      "peak_v": 1.210392001267351
+    },
+    {
+      "at_ns": 78.75187464956763,
+      "width_ps": 3315.5094891601575,
+      "peak_v": 1.210518894047574
+    }
+  ],
+  "releases": [
+    {
+      "release_ns": 3.636196657129843,
+      "first_ref_ns": 4.515000000000001,
+      "first_refm_ns": 5.529652241546731,
+      "first_refm_launch_ns": 5.515,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 4.315,
+      "second_ref_ns": 5.515,
+      "ref_level_at_release": 1.2,
+      "vc_at_release_v": 1.2015254663704438,
+      "mask_grade": "pass"
+    },
+    {
+      "release_ns": 51.3480601893788,
+      "first_ref_ns": 51.51499999999999,
+      "first_refm_ns": 52.5296548222324,
+      "first_refm_launch_ns": 52.51499999999999,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 52.315,
+      "second_ref_ns": 52.51499999999999,
+      "ref_level_at_release": 0.0,
+      "vc_at_release_v": 1.1623608163343648,
+      "mask_grade": "pass"
+    },
+    {
+      "release_ns": 82.06738413872777,
+      "first_ref_ns": 82.51500000000001,
+      "first_refm_ns": 83.52965652462129,
+      "first_refm_launch_ns": 83.515,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 82.31500000000003,
+      "second_ref_ns": 83.515,
+      "ref_level_at_release": 0.0,
+      "vc_at_release_v": 1.1651068880941378,
+      "mask_grade": "pass"
+    }
+  ],
+  "diagnostics": []
+}

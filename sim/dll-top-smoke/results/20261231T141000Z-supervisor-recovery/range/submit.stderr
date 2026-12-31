@@ -1,0 +1,9 @@
+klt sim: notice: splitting 3 units into 3 batch jobs of at most 1 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-f29ab5b945a2 submitting to s3://<bucket>/jobs/klt-sim-f29ab5b945a2
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: aws s3 cp (netlist input) failed (exit 255): The config profile (batch-runner-submit) could not be found"
+  }
+}

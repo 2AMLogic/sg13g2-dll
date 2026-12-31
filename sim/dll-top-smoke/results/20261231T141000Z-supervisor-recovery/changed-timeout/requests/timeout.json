@@ -1,0 +1,107 @@
+{
+  "_comment": [
+    "DLL row bench base request (issue #28), written by sim/harness/dllbench.py.",
+    "Limits are the spec's target-column pass windows; a stand-in DUT result is a result about the stand-in only. Simulated, never measured."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/tb_f100.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "5p 50n 0 20p"
+  },
+  "measurements": [
+    {
+      "name": "end_vc",
+      "spice": ".meas tran end_vc find v(vc) at=49n",
+      "unit": "V"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/workspace/cache/builder-516.493451dd/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/workspace/cache/builder-516.493451dd/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/workspace/cache/builder-516.493451dd/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/workspace/cache/builder-516.493451dd/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 3000.0,
+    "waveforms": true,
+    "save_vectors": [
+      "v(inn)",
+      "v(enn)",
+      "v(vc)",
+      "v(lockn)",
+      "v(xdut.xdut.rst)",
+      "v(xdut.xdut.xsup.over)",
+      "v(xdut.xdut.xsup.pt)",
+      "v(tn0)",
+      "v(tn1)",
+      "v(tn2)",
+      "v(tn3)",
+      "v(tn4)",
+      "v(tn5)",
+      "v(tn6)",
+      "v(tn7)",
+      "v(tn8)",
+      "v(xdut.xdut.up)",
+      "v(xdut.xdut.dn)",
+      "v(xdut.xdut.ibp)",
+      "v(xdut.xdut.icp)",
+      "v(xdut.xdut.ibn)",
+      "v(xdut.xdut.icn)",
+      "v(xdut.xdut.refm)",
+      "v(xdut.xdut.xpfd.reset)",
+      "v(xdut.xdut.xsup.near)",
+      "v(xdut.xdut.xsup.xwin.a_up)",
+      "v(xdut.xdut.xsup.xwin.a_dn_n)",
+      "v(xdut.xdut.xsup.xwin.b_up)",
+      "@r.xdut.xdut.xlf.xc1.r1[i]",
+      "v(xdut.xdut.xsup.rstb)",
+      "v(xdut.xdut.xsup.xmsk.arm)",
+      "v(xdut.xdut.xsup.xmsk.seen)",
+      "v(xdut.xdut.xsup.xmsk.en)",
+      "v(xdut.xdut.fault_n)",
+      "v(xdut.xdut.xfront.prev)",
+      "v(xdut.xdut.xfront.pattern)"
+    ],
+    "threads_per_worker": 1
+  },
+  "batch": {
+    "job_ceiling_check": "split"
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08,
+          "vic": 1.0,
+          "vton": -1.0,
+          "vtdis": 100000,
+          "vtre": 100000,
+          "vtclk": -1.0
+        }
+      }
+    ]
+  }
+}

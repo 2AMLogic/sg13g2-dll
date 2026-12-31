@@ -1,0 +1,33 @@
+{
+  "process": "mos_ss",
+  "supply_v": 1.08,
+  "temperature_c": 125,
+  "deck_sha256": "87adf186c1676c97db9c9519eb71d3380d6724129a75402c972ff24518866c52",
+  "staged_dut_sha256": "68239540fbd9658fe6308ae306169c4dc1b5fe3d2cb5b2377208ea873daeabc3",
+  "raw_sha256": "81f81113eba6177a858df41ef1a62976bb2ea489bbe1d172ec3f237afb20b409",
+  "initial_rst_v": 0.0,
+  "rst_pulses": [],
+  "releases": [],
+  "diagnostics": [],
+  "physical_launches": {
+    "ref_rises": 2000,
+    "traced": 1998,
+    "untraced_ref_ns": [
+      1998.0500000000002,
+      1999.05
+    ],
+    "min_ns": 2.020611277778571,
+    "max_ns": 2.1774014212632924,
+    "last_complete_ns": 2.1766924883004135
+  },
+  "reset_causes": [],
+  "observed_lock_max_fraction": 2.888735208734701e-05,
+  "acquisition": {
+    "locked": false,
+    "delay_periods": 2,
+    "on_rail": false,
+    "one_period": false,
+    "row8_pass": false,
+    "lock_ok": true
+  }
+}

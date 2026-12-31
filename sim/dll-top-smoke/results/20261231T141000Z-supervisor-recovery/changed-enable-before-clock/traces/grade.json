@@ -1,0 +1,68 @@
+{
+  "process": "mos_ss",
+  "supply_v": 1.08,
+  "temperature_c": 125,
+  "deck_sha256": "44b20e850bc2489ed990f0c1c3de46350830d5222ef9294f379f99a7a11a1bc9",
+  "staged_dut_sha256": "f79258540648c7964eaf702e8323219a0929b1f3d929890595efa7bb86cb3b89",
+  "raw_sha256": "cb1bfb0b67395f06d1b65297c188732c11b9255bfa818cfa0983e3d19782aeb4",
+  "initial_rst_v": 1.079999794227871,
+  "rst_pulses": [
+    {
+      "at_ns": 0.0,
+      "width_ps": 201272.01568208289,
+      "peak_v": 1.089960194821263
+    }
+  ],
+  "releases": [
+    {
+      "release_ns": 201.2720156820829,
+      "first_ref_ns": 202.0499999998021,
+      "first_refm_ns": 203.08715186813373,
+      "first_refm_launch_ns": 203.04999999980316,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 202.22484423097092,
+      "second_ref_ns": 203.04999999980316,
+      "ref_level_at_release": 0.9999999999979999,
+      "vc_at_release_v": 1.0841570890855365,
+      "mask_grade": "pass",
+      "immediate_pair": {
+        "pair": "unresolved lane at reset",
+        "fb_ns": null,
+        "fb_launch_ns": null,
+        "periods_back": null
+      },
+      "first_complete_launch_ns": 202.0499999998021,
+      "first_complete_delay_ns": 1.1750722571857573
+    }
+  ],
+  "diagnostics": [
+    {
+      "severity": "warning",
+      "code": "nonconvergence",
+      "message": "Warning: Dynamic gmin stepping failed"
+    }
+  ],
+  "physical_launches": {
+    "ref_rises": 50,
+    "traced": 49,
+    "untraced_ref_ns": [
+      249.04999999984915
+    ],
+    "min_ns": 1.1748442311697427,
+    "max_ns": 1.1879613202724628,
+    "last_complete_ns": 1.1879613202724628
+  },
+  "reset_causes": [
+    {
+      "rst_ns": 0.0,
+      "vc_v": 1.078880098442527,
+      "over_max_v": 1.079999794226035,
+      "timeout_max_v": 1.701882768858275e-06,
+      "fault_n_min_v": 1.079999884533297,
+      "launch_ref_ns": null,
+      "launch_delay_ns": null,
+      "last_arrived_delay_ns": null
+    }
+  ],
+  "observed_lock_max_fraction": 1.505061669384259e-06
+}

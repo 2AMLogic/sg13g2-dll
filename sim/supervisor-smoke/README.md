@@ -136,3 +136,12 @@ cases (0.8 GHz tt, 1.2 GHz ss and 1.2 GHz ff).
 In all nine traces the first REF edge after time-out release passed through
 to REFM, violating the masking requirement of decision 0008.
 [Simulation record](results/20261227T161521Z-near-lock-f0/record.md) · [Bound across row 2](../../spec/decisions/0027-supervisor-near-lock-across-row-2.md)
+
+## First raw REF after reset release (#516)
+
+The [release controls](results/20261231T134800Z-recovery/record.md) include the
+six historical timing gates and a separate rising-edge count. The latter
+follows each release up to the next reset, identifies the raw edge that
+produced the first REFM rise, and retains the FB crossing and raw samples.
+The [loaded DLL control](../dll-top-smoke/results/20261231T141000Z-supervisor-recovery/record.md)
+uses the same release grader on the row-8 pins.

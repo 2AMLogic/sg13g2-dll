@@ -1,0 +1,72 @@
+{
+  "_comment": [
+    "supervisor smoke bench (issue #53): typical corner, ONE unit (single corner, so `klt sim --backend local` is permitted). Three behaviours: over-delay reset, rail time-out reset, first-REF-edge mask. Limits are smoke gates, not spec numbers. Simulated, never measured.",
+    "Stimulus timeline is in decks/sup_body.spice (d changes at 25 ns and 50 ns). The td= values below are derived from the first committed run at this corner; if the design changes, re-derive them (a file-scope .meas cannot read another .meas).",
+    "@OSDI_DIR@ is substituted by run.sh. The corner adds cornerRES (res_typ) for the rppd reference ladder."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/releases.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "5p 65n 0 5p"
+  },
+  "measurements": [
+    {
+      "name": "end_vc",
+      "spice": ".meas tran end_vc find v(vctrl) at=64n",
+      "unit": "V"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/workspace/cache/builder-516.493451dd/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/workspace/cache/builder-516.493451dd/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/workspace/cache/builder-516.493451dd/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/workspace/cache/builder-516.493451dd/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 900,
+    "threads_per_worker": 1,
+    "waveforms": true,
+    "save_vectors": [
+      "v(ref)",
+      "v(rst)",
+      "v(refm)",
+      "v(vctrl)",
+      "v(tapn)",
+      "v(xdut.pt)",
+      "v(xdut.over)",
+      "v(xdut.rstb)",
+      "v(xdut.xmsk.en)",
+      "v(en)"
+    ]
+  },
+  "corners": {
+    "process": [
+      {
+        "name": "tt",
+        "sections": [
+          "mos_tt",
+          {
+            "lib": "libs.tech/ngspice/models/cornerRES.lib",
+            "section": "res_typ"
+          }
+        ]
+      }
+    ],
+    "temperature_c": [
+      27
+    ],
+    "supply_v": {
+      "Vdd": [
+        1.2
+      ]
+    }
+  }
+}

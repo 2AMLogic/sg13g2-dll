@@ -1,0 +1,71 @@
+{
+  "process": "tt",
+  "supply_v": 1.2,
+  "temperature_c": 27,
+  "deck_sha256": "a90447074560613510428ca2d47a7012899289c89c65e7fa91e9f487943a8bb7",
+  "staged_dut_sha256": null,
+  "raw_sha256": "93fb990c55e808eddc20d62067585b729cdc736c4d7a9d25d74d6a7179ccbcb4",
+  "initial_rst_v": 1.199999949736306,
+  "rst_pulses": [
+    {
+      "at_ns": 0.0,
+      "width_ps": 3235.8841437646506,
+      "peak_v": 1.253432840399842
+    },
+    {
+      "at_ns": 14.211831494281267,
+      "width_ps": 4330.954396813061,
+      "peak_v": 1.242272728175781
+    },
+    {
+      "at_ns": 24.211833985724084,
+      "width_ps": 4829.98178067875,
+      "peak_v": 1.242383485654019
+    }
+  ],
+  "releases": [
+    {
+      "release_ns": 3.235884143764651,
+      "first_ref_ns": 6.515000000000016,
+      "first_refm_ns": 7.574982295544244,
+      "first_refm_launch_ns": 7.515000000000015,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 7.3150000000000155,
+      "second_ref_ns": 7.515000000000015,
+      "ref_level_at_release": 0.0,
+      "vc_at_release_v": 1.205728051800987,
+      "mask_grade": "pass"
+    },
+    {
+      "release_ns": 18.54278589109433,
+      "first_ref_ns": 19.51500000000001,
+      "first_refm_ns": 19.57498228002154,
+      "first_refm_launch_ns": 19.51500000000001,
+      "raw_rises_skipped": 0,
+      "first_fb_ns": 19.315000000000015,
+      "second_ref_ns": 20.515000000000015,
+      "ref_level_at_release": 1.1999999999988,
+      "vc_at_release_v": 1.2043905079357937,
+      "mask_grade": "fail"
+    },
+    {
+      "release_ns": 29.041815766402834,
+      "first_ref_ns": 29.515000000000015,
+      "first_refm_ns": 29.574982372481177,
+      "first_refm_launch_ns": 29.515000000000015,
+      "raw_rises_skipped": 0,
+      "first_fb_ns": 29.315000000000015,
+      "second_ref_ns": 30.51500000000002,
+      "ref_level_at_release": 0.0,
+      "vc_at_release_v": 1.2047867998474602,
+      "mask_grade": "fail"
+    }
+  ],
+  "diagnostics": [
+    {
+      "severity": "warning",
+      "code": "nonconvergence",
+      "message": "Warning: Dynamic gmin stepping failed"
+    }
+  ]
+}

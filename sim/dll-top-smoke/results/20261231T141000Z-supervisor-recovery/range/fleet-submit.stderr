@@ -1,0 +1,10 @@
+klt sim: notice: splitting 3 units into 3 batch jobs of at most 1 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-98b4599eb9ae220b96883d9fda3d submitting to s3://<bucket>/jobs/klt-sim-98b4599eb9ae220b96883d9fda3d
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: AWS credential resolution failed during aws s3 cp (21 input(s)) (exit 255): configured AWS profile was not found. Check your profile selection and AWS config.",
+    "code": "batch_launch_credentials"
+  }
+}

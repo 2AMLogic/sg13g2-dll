@@ -1,0 +1,24 @@
+* Physical delay sweep, 100 ps REF edges, 20 fF public outputs.
+.include dll_top.spice
+Vdd vdd 0 1.2
+Vclock ck 0 PULSE(0 1 0.5n 100p 100p 400p 1n)
+Bref ref 0 V=v(ck)*v(vdd)
+Vbias bias 0 PWL(0 0 0.1n 0)
+Bvc vc 0 V=v(bias)*v(vdd)
+Xdut vdd ref vdd t0 t1 t2 t3 t4 t5 t6 t7 t8 lock vc 0 dll_top
+Ct0 t0 0 20f
+Ct1 t1 0 20f
+Ct2 t2 0 20f
+Ct3 t3 0 20f
+Ct4 t4 0 20f
+Ct5 t5 0 20f
+Ct6 t6 0 20f
+Ct7 t7 0 20f
+Ct8 t8 0 20f
+Clock lock 0 20f
+Es2 sense2 0 t2 0 1
+Es5 sense5 0 t5 0 1
+Es7 sense7 0 t7 0 1
+Vclear cl 0 PWL(0 1 5n 1 5.1n 0)
+Bclear clear 0 V=v(cl)*v(vdd)
+Xshadow sense2 sense5 sense7 clear raw_n vdd 0 front_detector

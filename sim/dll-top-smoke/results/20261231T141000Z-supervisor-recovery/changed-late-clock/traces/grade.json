@@ -1,0 +1,24 @@
+{
+  "process": "mos_ss",
+  "supply_v": 1.08,
+  "temperature_c": 125,
+  "deck_sha256": "44b20e850bc2489ed990f0c1c3de46350830d5222ef9294f379f99a7a11a1bc9",
+  "staged_dut_sha256": "f79258540648c7964eaf702e8323219a0929b1f3d929890595efa7bb86cb3b89",
+  "raw_sha256": "a275e4e57db5688545cd4b87fce5b54ae342d2e6b7fb0de835c86a98560b82c6",
+  "initial_rst_v": 9.136876579802598e-07,
+  "rst_pulses": [],
+  "releases": [],
+  "diagnostics": [],
+  "physical_launches": {
+    "ref_rises": 50,
+    "traced": 49,
+    "untraced_ref_ns": [
+      249.04999999999998
+    ],
+    "min_ns": 1.1774909153736717,
+    "max_ns": 1.1909945111455578,
+    "last_complete_ns": 1.1909945111455578
+  },
+  "reset_causes": [],
+  "observed_lock_max_fraction": 8.01497597734227e-07
+}

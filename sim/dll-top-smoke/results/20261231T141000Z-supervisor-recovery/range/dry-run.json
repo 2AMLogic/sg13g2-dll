@@ -1,0 +1,143 @@
+{
+  "client": "0.10.17.dev266+gc979811b4f12",
+  "published_runner": {
+    "status": "unknown",
+    "client_klt_version": "0.10.17.dev266+gc979811b4f12",
+    "images": [],
+    "status_reason": "read_failed"
+  },
+  "requests": [
+    {
+      "request": "bias-0000-0000.json",
+      "request_sha256": "bee34148a932bc6a1567cca4f7eb1b0372ffa11c7a0566338a1946f5e9331e99",
+      "status": "valid",
+      "backend": "batch",
+      "corner_ids": [
+        "ss/1.080V/125C",
+        "tt/1.200V/27C",
+        "ff/1.320V/-40C"
+      ],
+      "warnings": []
+    },
+    {
+      "request": "bias-0300-0025.json",
+      "request_sha256": "61af668357fcd1da5fa3144bdca6eafa9a8714d87951bfe6b2e74701938a6a60",
+      "status": "valid",
+      "backend": "batch",
+      "corner_ids": [
+        "ss/1.080V/125C",
+        "tt/1.200V/27C",
+        "ff/1.320V/-40C"
+      ],
+      "warnings": []
+    },
+    {
+      "request": "bias-0400-0325.json",
+      "request_sha256": "e43e6d47acbc14ac79570bb0fd80e5d0c58e281e5ffeb936a7e4598a38af5692",
+      "status": "valid",
+      "backend": "batch",
+      "corner_ids": [
+        "ss/1.080V/125C",
+        "tt/1.200V/27C",
+        "ff/1.320V/-40C"
+      ],
+      "warnings": []
+    },
+    {
+      "request": "bias-0460-0405.json",
+      "request_sha256": "8c366a91f8c7c36b1de0d28f2339fe26d461ee433d1288130aae9d37a1b9f48c",
+      "status": "valid",
+      "backend": "batch",
+      "corner_ids": [
+        "ss/1.080V/125C",
+        "tt/1.200V/27C",
+        "ff/1.320V/-40C"
+      ],
+      "warnings": []
+    },
+    {
+      "request": "bias-0488-0465.json",
+      "request_sha256": "b2414c5e5b39cd92898bb45a3ab7ed665a7331b85002e2743061632a2eedd331",
+      "status": "valid",
+      "backend": "batch",
+      "corner_ids": [
+        "ss/1.080V/125C",
+        "tt/1.200V/27C",
+        "ff/1.320V/-40C"
+      ],
+      "warnings": []
+    },
+    {
+      "request": "bias-0500-0489.json",
+      "request_sha256": "8e0b3c2629f880cea3166bfbb4b12e5ec05bd5add44d1a3716b59a8b8872cf1f",
+      "status": "valid",
+      "backend": "batch",
+      "corner_ids": [
+        "ss/1.080V/125C",
+        "tt/1.200V/27C",
+        "ff/1.320V/-40C"
+      ],
+      "warnings": []
+    },
+    {
+      "request": "bias-0520-0501.json",
+      "request_sha256": "448e8aa5f9076eca450ba76166050919fef64e8c5a3ec4351bf89f4fa4412188",
+      "status": "valid",
+      "backend": "batch",
+      "corner_ids": [
+        "ss/1.080V/125C",
+        "tt/1.200V/27C",
+        "ff/1.320V/-40C"
+      ],
+      "warnings": []
+    },
+    {
+      "request": "bias-0580-0525.json",
+      "request_sha256": "2fb99ea2c862e43ebbdf966051f01c8fd0171ec26d88ffd0b99652d1de9d38c4",
+      "status": "valid",
+      "backend": "batch",
+      "corner_ids": [
+        "ss/1.080V/125C",
+        "tt/1.200V/27C",
+        "ff/1.320V/-40C"
+      ],
+      "warnings": []
+    },
+    {
+      "request": "bias-0640-0585.json",
+      "request_sha256": "0a08be90a70dc46fd1634f5171df5fce4794482248a96d06af0603df7c363247",
+      "status": "valid",
+      "backend": "batch",
+      "corner_ids": [
+        "ss/1.080V/125C",
+        "tt/1.200V/27C",
+        "ff/1.320V/-40C"
+      ],
+      "warnings": []
+    },
+    {
+      "request": "bias-0700-0645.json",
+      "request_sha256": "63ae9df90179f903a185addc59414ae191340a868d0e9cb09f61e9aa81fe5eb5",
+      "status": "valid",
+      "backend": "batch",
+      "corner_ids": [
+        "ss/1.080V/125C",
+        "tt/1.200V/27C",
+        "ff/1.320V/-40C"
+      ],
+      "warnings": []
+    },
+    {
+      "request": "bias-1000-0725.json",
+      "request_sha256": "cc0d5b89621f603cba07ea223d6fc013cba3145c3ffe384992c387e042bd4607",
+      "status": "valid",
+      "backend": "batch",
+      "corner_ids": [
+        "ss/1.080V/125C",
+        "tt/1.200V/27C",
+        "ff/1.320V/-40C"
+      ],
+      "warnings": []
+    }
+  ]
+}

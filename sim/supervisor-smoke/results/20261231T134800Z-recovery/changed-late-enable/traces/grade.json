@@ -1,0 +1,116 @@
+{
+  "process": "tt",
+  "supply_v": 1.2,
+  "temperature_c": 27,
+  "deck_sha256": "a297d0d8211b8f8e96b3cb558c27be86fc1e0014bb38686241eabfa9742238b6",
+  "staged_dut_sha256": null,
+  "raw_sha256": "e6609a0e2f6be28461009c6772d5e1f239500163e9f02e093627cd29c63a3f11",
+  "initial_rst_v": 1.199999939450136,
+  "rst_pulses": [
+    {
+      "at_ns": 0.0,
+      "width_ps": 3257.2985755190207,
+      "peak_v": 1.210442583069356
+    },
+    {
+      "at_ns": 14.553706664828658,
+      "width_ps": 4077.013575896008,
+      "peak_v": 1.210414059384415
+    },
+    {
+      "at_ns": 24.55331536475846,
+      "width_ps": 4578.253000886719,
+      "peak_v": 1.210540353190593
+    },
+    {
+      "at_ns": 38.72304854156759,
+      "width_ps": 3044.605404294869,
+      "peak_v": 1.212245829871778
+    },
+    {
+      "at_ns": 43.72087648728072,
+      "width_ps": 2969.731901527867,
+      "peak_v": 1.211169943415979
+    },
+    {
+      "at_ns": 48.72023686569377,
+      "width_ps": 2965.0115453634476,
+      "peak_v": 1.211179526569142
+    }
+  ],
+  "releases": [
+    {
+      "release_ns": 3.2572985755190205,
+      "first_ref_ns": 6.515,
+      "first_refm_ns": 7.529908705006291,
+      "first_refm_launch_ns": 7.515,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 7.3149999999999995,
+      "second_ref_ns": 7.515,
+      "ref_level_at_release": 0.0,
+      "vc_at_release_v": 1.1998699164462843,
+      "mask_grade": "pass"
+    },
+    {
+      "release_ns": 18.630720240724667,
+      "first_ref_ns": 19.514999999999997,
+      "first_refm_ns": 20.529907741832677,
+      "first_refm_launch_ns": 20.514999999999997,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 19.314999999999998,
+      "second_ref_ns": 20.514999999999997,
+      "ref_level_at_release": 1.2,
+      "vc_at_release_v": 1.2009101333157757,
+      "mask_grade": "pass"
+    },
+    {
+      "release_ns": 29.13156836564518,
+      "first_ref_ns": 29.515,
+      "first_refm_ns": 30.529908107820656,
+      "first_refm_launch_ns": 30.515,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 29.314999999999998,
+      "second_ref_ns": 30.515,
+      "ref_level_at_release": 0.0,
+      "vc_at_release_v": 1.199667960102842,
+      "mask_grade": "pass"
+    },
+    {
+      "release_ns": 41.76765394586246,
+      "first_ref_ns": 42.51499999999999,
+      "first_refm_ns": 43.52989019752242,
+      "first_refm_launch_ns": 43.51499999999999,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 42.715,
+      "second_ref_ns": 43.51499999999999,
+      "ref_level_at_release": 1.2,
+      "vc_at_release_v": 1.2011281933113147,
+      "mask_grade": "pass"
+    },
+    {
+      "release_ns": 46.69060838880859,
+      "first_ref_ns": 47.515,
+      "first_refm_ns": 48.52989194697018,
+      "first_refm_launch_ns": 48.51499999999999,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 46.714999999999996,
+      "second_ref_ns": 48.51499999999999,
+      "ref_level_at_release": 1.2,
+      "vc_at_release_v": 1.2011059538750193,
+      "mask_grade": "pass"
+    },
+    {
+      "release_ns": 51.685248411057216,
+      "first_ref_ns": 52.515,
+      "first_refm_ns": 53.52990853230659,
+      "first_refm_launch_ns": 53.51499999999999,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 51.715,
+      "second_ref_ns": 53.51499999999999,
+      "ref_level_at_release": 1.2,
+      "vc_at_release_v": 1.2010996533689586,
+      "mask_grade": "pass"
+    }
+  ],
+  "diagnostics": []
+}

@@ -1,0 +1,24 @@
+* Physical delay sweep, 100 ps REF edges, 20 fF public outputs.
+.include dll_top.spice
+Vdd vdd 0 1.2
+Vclock ck 0 PULSE(0 1 0.5n 100p 100p 400p 1n)
+Bref ref 0 V=v(ck)*v(vdd)
+Vbias bias 0 PWL(0 0 0.1n 0.4 20n 0.4 20.1n 0.395 40n 0.395 40.1n 0.39 60n 0.39 60.1n 0.385 80n 0.385 80.1n 0.38 100n 0.38 100.1n 0.375 120n 0.375 120.1n 0.37 140n 0.37 140.1n 0.365 160n 0.365 160.1n 0.36 180n 0.36 180.1n 0.355 200n 0.355 200.1n 0.35 220n 0.35 220.1n 0.325)
+Bvc vc 0 V=v(bias)*v(vdd)
+Xdut vdd ref vdd t0 t1 t2 t3 t4 t5 t6 t7 t8 lock vc 0 dll_top
+Ct0 t0 0 20f
+Ct1 t1 0 20f
+Ct2 t2 0 20f
+Ct3 t3 0 20f
+Ct4 t4 0 20f
+Ct5 t5 0 20f
+Ct6 t6 0 20f
+Ct7 t7 0 20f
+Ct8 t8 0 20f
+Clock lock 0 20f
+Es2 sense2 0 t2 0 1
+Es5 sense5 0 t5 0 1
+Es7 sense7 0 t7 0 1
+Vclear cl 0 PWL(0 1 5n 1 5.1n 0 19.9n 0 20n 1 25n 1 25.1n 0 39.9n 0 40n 1 45n 1 45.1n 0 59.9n 0 60n 1 65n 1 65.1n 0 79.9n 0 80n 1 85n 1 85.1n 0 99.9n 0 100n 1 105n 1 105.1n 0 119.9n 0 120n 1 125n 1 125.1n 0 139.9n 0 140n 1 145n 1 145.1n 0 159.9n 0 160n 1 165n 1 165.1n 0 179.9n 0 180n 1 185n 1 185.1n 0 199.9n 0 200n 1 205n 1 205.1n 0 219.9n 0 220n 1 225n 1 225.1n 0)
+Bclear clear 0 V=v(cl)*v(vdd)
+Xshadow sense2 sense5 sense7 clear raw_n vdd 0 front_detector

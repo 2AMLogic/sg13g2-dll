@@ -1,0 +1,97 @@
+{
+  "process": "mos_ss",
+  "supply_v": 1.08,
+  "temperature_c": 125,
+  "deck_sha256": "f3ddcb97a5ada7031067dd4d1adca1bee8df0ad8f6491bbe0d3553c70eb76b64",
+  "staged_dut_sha256": "f79258540648c7964eaf702e8323219a0929b1f3d929890595efa7bb86cb3b89",
+  "raw_sha256": "8ae9aa07c5f1a90d63a4b7ed21568136f58c0ca977630522af7449b89355cb0e",
+  "initial_rst_v": 9.136876551796332e-07,
+  "rst_pulses": [
+    {
+      "at_ns": 17.08201589868225,
+      "width_ps": 1914.80652647518,
+      "peak_v": 1.089890131953433
+    },
+    {
+      "at_ns": 37.08196463572902,
+      "width_ps": 1914.8093760365741,
+      "peak_v": 1.089888902304031
+    }
+  ],
+  "releases": [
+    {
+      "release_ns": 18.99682242515743,
+      "first_ref_ns": 19.050000000000004,
+      "first_refm_ns": 20.08716131913299,
+      "first_refm_launch_ns": 20.049999999999997,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 19.225118965501107,
+      "second_ref_ns": 20.049999999999997,
+      "ref_level_at_release": 0.031422790440166486,
+      "vc_at_release_v": 1.0800603659084578,
+      "mask_grade": "pass",
+      "immediate_pair": {
+        "pair": "unique",
+        "fb_ns": 17.225115942210948,
+        "fb_launch_ns": 16.049999999999997,
+        "periods_back": 4
+      },
+      "first_complete_launch_ns": 19.050000000000004,
+      "first_complete_delay_ns": 1.1751197018876913
+    },
+    {
+      "release_ns": 38.996774011765595,
+      "first_ref_ns": 39.050000000000004,
+      "first_refm_ns": 40.087168710358476,
+      "first_refm_launch_ns": 40.04999999999999,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 39.225143904620275,
+      "second_ref_ns": 40.04999999999999,
+      "ref_level_at_release": 0.031287232945959115,
+      "vc_at_release_v": 1.0800604019782059,
+      "mask_grade": "pass",
+      "immediate_pair": {
+        "pair": "unique",
+        "fb_ns": 37.2251365716907,
+        "fb_launch_ns": 36.050000000000004,
+        "periods_back": 4
+      },
+      "first_complete_launch_ns": 39.050000000000004,
+      "first_complete_delay_ns": 1.1751443087506381
+    }
+  ],
+  "diagnostics": [],
+  "physical_launches": {
+    "ref_rises": 50,
+    "traced": 49,
+    "untraced_ref_ns": [
+      49.050000000000004
+    ],
+    "min_ns": 1.1750363206439964,
+    "max_ns": 1.177305186566348,
+    "last_complete_ns": 1.175130816855907
+  },
+  "reset_causes": [
+    {
+      "rst_ns": 17.08201589868225,
+      "vc_v": 1.079837394995068,
+      "over_max_v": 0.003606269001200705,
+      "timeout_max_v": 1.079988597682514,
+      "fault_n_min_v": 1.079540771099953,
+      "launch_ref_ns": 17.05,
+      "launch_delay_ns": 1.1751145101878582,
+      "last_arrived_delay_ns": 1.1751192045994225
+    },
+    {
+      "rst_ns": 37.08196463572902,
+      "vc_v": 1.0798377032056994,
+      "over_max_v": 0.00360649731379257,
+      "timeout_max_v": 1.07998849090259,
+      "fault_n_min_v": 1.079540302404848,
+      "launch_ref_ns": 37.05,
+      "launch_delay_ns": 1.1751381759563577,
+      "last_arrived_delay_ns": 1.1751352173523026
+    }
+  ],
+  "observed_lock_max_fraction": 8.016320208138903e-07
+}

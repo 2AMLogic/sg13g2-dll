@@ -343,3 +343,42 @@ Its 20 ps INTEG cards and the finer captured-pin comparisons are discussed
 in the record. Evaluate RST recovery and the full
 row predicate separately. The [row-8 collection instructions](#near-lock-acquisition-at-the-reduced-corners)
 cover retries and incomplete units.
+
+## Supervisor recovery on the exported DLL (#516)
+
+The [matched s3 and rail controls](results/20261231T141000Z-supervisor-recovery/record.md)
+use the archived #481 export and the changed schematic. The s3 control
+initializes the supervisor released with VCTRL at half the rail. Its request
+retains the row-8 measurements. To regrade a completed single-unit capture,
+pass the raw waveform, its staged request, its report and a new output directory
+to `python3 -I sim/dll-top-smoke/recovery_report.py`. The grade includes the
+edge count and launch identity, the VCTRL at release and the row-8 predicate
+when its full measurements are available.
+
+For the physical delay sweep, use a batch-capable host with the installed PDK
+and its four compiled OSDI models. Use a fleet-compatible `klt` that records the
+per-job worker netlist closure. The #481 client
+`0.10.17.dev266+gc979811b4f12` produced that evidence. From the repository root run
+
+```bash
+set -e
+source sim/harness/env.sh
+run=$(mktemp -d)/range
+python3 -I sim/dll-top-smoke/recovery_range.py stage "$run" "$SG13G2_OSDI_DIR"
+for request in "$run"/requests/*.json; do
+  bank=$(basename "$request" .json)
+  klt sim "$request" --backend batch --max-units-per-job 1 \
+    --wait-for-capacity 600 -o "$run/artifacts/$bank" \
+    --report-out "$run/$bank.envelope.json" --format json > "$run/$bank.log"
+done
+python3 -I sim/dll-top-smoke/recovery_range.py grade "$run" "$run"/*.envelope.json > "$run/grade.json"
+```
+
+Each bank runs the three PVT units from `sim/corners.json`. VCTRL steps down
+across 20 ns plateaus at 1 GHz. The grader follows eight launches through
+T0…T8 per plateau. It keeps losses and ambiguous paths ungraded. An identical
+receiver on unity-gain tap probes is cleared independently on each plateau,
+so a held supervisor reset cannot hide its response. The trace also retains
+the wired request and both legacy requests. Report both sides of transitions,
+false assertions below 1.5 ns, the samples spanning the observed ss rest band,
+and the uncovered intervals before proposing a coverage disposition.

@@ -1,0 +1,118 @@
+{
+  "engine": "ngspice",
+  "netlist": "../decks/bias-0520-0501.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "5p 240n 0 5p"
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08
+        }
+      },
+      {
+        "process": {
+          "name": "tt",
+          "sections": [
+            "mos_tt",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2
+        }
+      },
+      {
+        "process": {
+          "name": "ff",
+          "sections": [
+            "mos_ff",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 1.32
+        }
+      }
+    ]
+  },
+  "measurements": [
+    {
+      "name": "end_vc",
+      "unit": "V",
+      "spice": ".meas tran end_vc find v(vc) at=239n"
+    }
+  ],
+  "options": {
+    "waveforms": true,
+    "save_vectors": [
+      "v(ref)",
+      "v(t0)",
+      "v(t1)",
+      "v(t2)",
+      "v(t3)",
+      "v(t4)",
+      "v(t5)",
+      "v(t6)",
+      "v(t7)",
+      "v(t8)",
+      "v(vc)",
+      "v(raw_n)",
+      "v(xdut.rst)",
+      "v(xdut.fault_n)",
+      "v(xdut.xsup.over)",
+      "v(xdut.xsup.pt)"
+    ],
+    "osdi_preload": [
+      "/workspace/cache/builder-516.493451dd/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/workspace/cache/builder-516.493451dd/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/workspace/cache/builder-516.493451dd/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/workspace/cache/builder-516.493451dd/ihp-open-pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "threads_per_worker": 1,
+    "timeout_s": 3000
+  },
+  "batch": {
+    "job_ceiling_check": "split"
+  }
+}
