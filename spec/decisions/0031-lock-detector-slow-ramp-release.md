@@ -42,8 +42,8 @@ detector in `sim/lock-detector-smoke/results/` (see the #539 records).
 ## Costs and limits
 
 - **Bias dependence remains.** The threshold rises with VCTRL by roughly a quarter from 0.6 to 1.0 V.
-  The ramp criteria are verified at 0.600 V only. At 0.895 V, the `…-ramp0895` record shows which ±6 mV
-  ramps are still missed. Row 12 applies at whatever voltage the loop locks at, so this is open (#346).
+  The ramp criteria are verified at 0.600 V only. At 0.895 V, ±6 mV
+  ramps release at ss and are still missed at tt and ff (the `…-ramp0895` record). Row 12 applies at whatever voltage the loop locks at, so this is open (#346).
 - **The margins are narrow.** The band between "holds a 4 mV ramp at ss" and "releases a 6 mV ramp at
   ff" is a few percent of τ or of the threshold. Local mismatch, resistor and capacitor corners and
   extraction are not covered here (#323) and can be expected to exceed it.

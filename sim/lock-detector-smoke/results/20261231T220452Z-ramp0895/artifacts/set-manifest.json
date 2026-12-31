@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "requests/dn6.request.json",
+      "dir": "artifacts/dn6",
+      "status": "fail",
+      "job_id": "klt-sim-489ed9f637a4ab0569fa1fec47f4",
+      "job_ids": [
+        "klt-sim-489ed9f637a4ab0569fa1fec47f4"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 1,
+      "request": "requests/up6.request.json",
+      "dir": "artifacts/up6",
+      "status": "fail",
+      "job_id": "klt-sim-ede35c9b2d7723b33913e19382c2",
+      "job_ids": [
+        "klt-sim-ede35c9b2d7723b33913e19382c2"
+      ],
+      "attempts": 1
+    }
+  ]
+}
