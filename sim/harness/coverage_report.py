@@ -541,7 +541,7 @@ def _extract_bench_records(
     thresholds_by_freq,
     declared_keys,
 ):
-    records = defaultdict(list)
+    records = defaultdict(lambda: defaultdict(list))
     discovered_runs = []
     input_problems = []
     skipped_runs = []
@@ -888,17 +888,9 @@ def _extract_bench_records(
 
                     rec = {
                         "run_stamp": run_stamp,
-                        "bench": manifest.get("bench"),
-                        "profile": profile,
                         "manifest_path": man_rel,
                         "envelope_path": env_rel,
-                        "request_tag": tag,
-                        "freq_hz": req_freq,
-                        "period_s": req_period,
-                        "manifest_tol": manifest.get("tol"),
-                        "graded_tol": eff_tol,
                         "reduced_set": bool(manifest.get("reduced_set")),
-                        "corner_id": cid,
                         "start_state": st["name"],
                         "aliases": [
                             alias
@@ -907,8 +899,6 @@ def _extract_bench_records(
                             ).items()
                             if canonical == st["name"] and alias in dllbench.STATES
                         ],
-                        "start_state_ic": dict(st["ic"]),
-                        "ref_ns": st.get("ref_ns"),
                         "identity_meta": id_meta,
                         "facts": facts,
                         "measured_period_s": t_meas,
@@ -931,7 +921,7 @@ def _extract_bench_records(
                         "acquisition_failures": failures,
                         "faults": c_faults,
                     }
-                    records[(freq_idx, ck, id_key, st_key)].append(rec)
+                    records[(freq_idx, ck)][(id_key, st_key)].append(rec)
 
                 if measurement_problems and not c_faults:
                     input_problems.append(
@@ -1231,18 +1221,12 @@ def build_coverage(
 
         for corner in declared_corners:
             ck = corner_key(corner["process"], corner["Vdd"], corner["temperature_c"])
-            l_keys = {
-                (id_key, st_key)
-                for (fi, ckey, id_key, st_key) in lock_recs
-                if fi == freq_idx and ckey == ck
-            }
-            p_keys = {
-                (id_key, st_key)
-                for (fi, ckey, id_key, st_key) in phase_recs
-                if fi == freq_idx and ckey == ck
-            }
+            corner_locks = lock_recs.get((freq_idx, ck), {})
+            corner_phases = phase_recs.get((freq_idx, ck), {})
+            lock_keys = set(corner_locks)
+            phase_keys = set(corner_phases)
             all_keys = sorted(
-                l_keys | p_keys, key=lambda pair: (str(pair[1][0]), str(pair[0]))
+                lock_keys | phase_keys, key=lambda pair: (str(pair[1][0]), str(pair[0]))
             )
 
             if not all_keys:
@@ -1287,17 +1271,17 @@ def build_coverage(
                 continue
 
             covered_corners.add(ck)
-            if l_keys and p_keys and (l_keys - p_keys or p_keys - l_keys):
+            if lock_keys and phase_keys and lock_keys != phase_keys:
                 l_only_desc = sorted(
                     {
-                        f"{st[0]}@{_format_revision_short(lock_recs[(freq_idx, ck, idk, st)][0]['identity_meta'])}"
-                        for idk, st in (l_keys - p_keys)
+                        f"{st[0]}@{_format_revision_short(corner_locks[idk, st][0]['identity_meta'])}"
+                        for idk, st in (lock_keys - phase_keys)
                     }
                 )
                 p_only_desc = sorted(
                     {
-                        f"{st[0]}@{_format_revision_short(phase_recs[(freq_idx, ck, idk, st)][0]['identity_meta'])}"
-                        for idk, st in (p_keys - l_keys)
+                        f"{st[0]}@{_format_revision_short(corner_phases[idk, st][0]['identity_meta'])}"
+                        for idk, st in (phase_keys - lock_keys)
                     }
                 )
                 mismatches.append(
@@ -1306,11 +1290,10 @@ def build_coverage(
                 )
 
             attempts = (
-                (id_key, lock, phase)
-                for id_key, st_key in all_keys
+                (key[0], lock, phase)
+                for key in all_keys
                 for lock, phase in _pair_attempts(
-                    lock_recs.get((freq_idx, ck, id_key, st_key), ()),
-                    phase_recs.get((freq_idx, ck, id_key, st_key), ()),
+                    corner_locks.get(key, ()), corner_phases.get(key, ())
                 )
             )
             for id_key, lrec, prec in attempts:

@@ -10,8 +10,8 @@ with replica readers, two `inv_lv` and a NOR that makes STILL.
                      input pair M1/M2, mirror load ML1/ML2, replica reader
                      QPR/QNR and QPS/QNS.  It is drawn ONCE (a child cell)
                      and placed twice: as drawn (A) and as its mirror image
-                     about a vertical axis (B).  `matched.check_mirror_pair`
-                     asserts the two placements.  The halves differ only in
+                     about a vertical axis (B).  `Cell.check_mirror_pair`
+                     checks placements and drawn shapes.  The halves differ only in
                      what the top level ties to their pins: the input pair
                      is cross-wired (A: M1 gate = vsb, M2 gate = vsa; B: M1
                      gate = vsa, M2 gate = vsb), MF.S of B is vsb0.
@@ -45,7 +45,6 @@ import klayout.db as kdb  # noqa: E402
 
 from common import (Cell, Leaf, Part, U, inv, mos_part, write_flat_reference,  # noqa: E402
                     M1, W1, VIA)
-from matched import check_mirror_pair  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "vmov_cmp.gds")
@@ -174,26 +173,16 @@ stop.flatten(-1, True)
 hcell = c.ly.create_cell("vm_half")
 for li in src.layer_indexes():
     hcell.shapes(c.ly.layer(src.get_info(li))).insert(stop.shapes(li))
-TA = (False, 0, 0)
-TB = (True, U(2 * AXIS), 0)
 INST_A = kdb.CellInstArray(hcell.cell_index(), kdb.Trans(kdb.Trans.R0, 0, 0))
 INST_B = kdb.CellInstArray(hcell.cell_index(),
-                           kdb.Trans(kdb.Trans.M90, TB[1], TB[2]))
+                           kdb.Trans(kdb.Trans.M90, U(2 * AXIS), 0))
 c.top.insert(INST_A)
 c.top.insert(INST_B)
-check_mirror_pair(("vm_half", TA), ("vm_half", TB), AXIS)
 
 # --- left/right extents ------------------------------------------------------------
 X_VL = G["left"] - 3.6            # vs link column of A; B's is the mirror image
 X_VLB = mx(X_VL)
 PX0 = X_VL - 3.0                  # cell left edge: a Metal1-free margin
-
-
-def both(fn):
-    """fn(x_of) once per half; x_of maps A's frame x to the half's x."""
-    fn(lambda x: x)
-    fn(mx)
-
 
 # --- gate/source links to the top-level tracks -----------------------------------
 xs_sa = AXIS - 2.0

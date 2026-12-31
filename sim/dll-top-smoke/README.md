@@ -118,9 +118,50 @@ relationship to VCTRL, timeout and LOCK. A trajectory interrupted before
 reaching the band also needs to be recorded. The final locked predicate alone
 cannot identify earlier resets. A reduced-set run is diagnostic only.
 
-The five failed tt/ff units and seven independent ss
-simulations remain owed. Record actual simulator results in new result
-directories.
+The slow-corner replay and the retry of the five tt/ff units that failed in the
+solver are recorded in
+[results/20261225T192024Z-near-lock-ss](results/20261225T192024Z-near-lock-ss/record.md)
+and
+[results/20261225T195129Z-near-lock-ttff-retry](results/20261225T195129Z-near-lock-ttff-retry/record.md).
+A unit that aborts before its first time point with `Transient op failed,
+timestep too small` has no operating point on the solver's default path. The
+retry record explains the failure and the one setting it adds,
+`options.ngspice_options: {"noopiter": true}`, and why that setting is not a
+general remedy.
+
+The fleet can stay over its shared vCPU budget for hours, as it did for both of
+these submissions. `--wait-for-capacity` retries each launch only for its own
+budget. To survive a busy hour, add `--submit-only` to the `klt sim` line and
+re-run the same command until it reports every shard launched: it reuses the
+shard map under `-o` and submits only the shards that have yet to launch.
+
+For a sharded request, copy the submission directory to `$collect` and attach
+to its map. Use the original request and the same shard size. This merges
+finished shards and reports unfinished units as `lost_shard`.
+
+```bash
+klt sim "$request" --backend batch --max-units-per-job 1 \
+  --attach "$collect/batch-shards.json" --collect-partial \
+  -o "$collect" --report-out "$tag.envelope.json"
+```
+
+For a single job, take the ID from the receipt and attach with
+`--attach <job_id>`. For the recorded ss late-clock job, run from the
+[ss result directory](results/20261225T192024Z-near-lock-ss/record.md) with
+a fresh output directory.
+
+```bash
+collect=$(mktemp -d)
+job_id=$(jq -er '.job_id' artifacts/f100c200.batch-receipt.json)
+klt sim requests/f100c200.request.json --backend batch --attach "$job_id" \
+  -o "$collect/f100c200" --report-out "$collect/f100c200.envelope.json"
+```
+
+Keep the submit log with the map. A capacity error belongs to a launch
+attempt. A pending shard with null `submitted_at` and `launch_started_at`
+has no recorded submission, even when the map already assigns it a job ID.
+A klt `pass` with `perr` absent needs the LOCK signal and the edge trace to
+grade acquisition.
 
 ## Sampler probe at the asserting edge (issue #477)
 
@@ -175,3 +216,97 @@ five units in the manifest have a trace; the block stops at the first error.
 any other. The table reports the sampled and new launch delays
 in separate columns. Simulated, never measured; a
 reduced-set diagnostic that grades no row.
+
+## Slow-corner rest points and supervisor recovery
+
+The [rest-state experiment](results/20261229T224900Z-rest-ss/record.md)
+uses the nominal ss row-8 DUT at 1 GHz. The disturbance bench starts at
+midrange, briefly stops REF, and uses the row bench's preset switch to
+exercise both rest points on the same device. The optional detector connects
+to T2, T5 and T7 in the staged netlist. The six original supervisor smoke
+checks use their original typical-corner stimuli and limits. Two additional
+measurements report the timeout reset's peak and width.
+
+Run the single-unit experiments from the repository root with the pinned
+PDK and compiled OSDI models. Use a fresh output directory for each run.
+
+```bash
+set -e
+source sim/harness/env.sh
+out=$(mktemp -d)
+bench=sim/dll-top-smoke
+for variant in baseline candidate; do
+  options=()
+  if [[ $variant == candidate ]]; then options+=(--detector); fi
+  for mode in disturbance release; do
+    run="$out/$variant-$mode"
+    python3 -I "$bench/rest_probe.py" "$mode" "$run" "$SG13G2_OSDI_DIR" "${options[@]}"
+    for request in "$run"/requests/*.json; do
+      klt sim "$request" --backend local -o "$run/artifacts" --report-out "$run/envelope.json"
+    done
+  done
+  run="$out/$variant-disturbance"
+  raw=("$run"/artifacts/*/waveform.raw)
+  python3 -I "$bench/rest_trace.py" "${raw[0]}" "$run/cycles.csv" "$run/events.json" --stop-ns 435
+done
+
+run="$out/recovery"
+python3 -I "$bench/rest_probe.py" recovery "$run" "$SG13G2_OSDI_DIR"
+klt sim "$run/requests/f100.request.json" --backend local -o "$run/artifacts" --report-out "$run/envelope.json"
+raw=("$run"/artifacts/*/waveform.raw)
+python3 -I "$bench/rest_trace.py" "${raw[0]}" "$run/cycles.csv" "$run/events.json" --stop-ns 224
+
+run="$out/intervention"
+python3 -I "$bench/rest_probe.py" intervention "$run" "$SG13G2_OSDI_DIR"
+klt sim "$run/requests/f100.request.json" --backend local -o "$run/artifacts" --report-out "$run/envelope.json"
+raw=("$run"/artifacts/*/waveform.raw)
+python3 -I "$bench/rest_trace.py" "${raw[0]}" "$run/cycles.csv" "$run/events.json" --stop-ns 1510
+```
+
+The archived pin captures can be used to replay the charge-pump comparisons
+without running the DLL again. Each capture contains the actual UP, DN, four
+bias voltages and VCTRL on the solver's time grid. The probe drives identical
+pin waveforms into each copy of the exported pump. The pump holds internal
+state for longer than a scored window, so the generator replays one continuous
+record and never joins captures from different times. Follow the commands and
+integration windows in the [record](results/20261229T224900Z-rest-ss/record.md).
+
+For the **2 µs independent row-8 starts**, stage the baseline and candidate
+on a batch-capable host. Each set has six ordinary-clock units and one
+late-clock unit, including the two clipped preset aliases in the manifest.
+The generator retains the row bench's start states, limits, transient step
+and 141 measurements. Use a new directory for each set.
+
+```bash
+set -e
+source sim/harness/env.sh
+out=$(mktemp -d)
+submit_status=0
+for variant in baseline candidate; do
+  options=()
+  if [[ $variant == candidate ]]; then options+=(--detector); fi
+  run="$out/$variant"
+  python3 -I sim/dll-top-smoke/rest_probe.py replay "$run" "$SG13G2_OSDI_DIR" "${options[@]}"
+  python3 -I sim/harness/dllbench.py check "$run"
+  for tag in f100 f100c200; do
+    klt sim "$run/requests/$tag.request.json" --backend batch --submit-only \
+      --max-units-per-job 1 --wait-for-capacity 600 -o "$run/artifacts/$tag" || {
+      submit_status=$?
+      printf 'Submission incomplete for %s/%s. Retain the receipt and retry this request.\n' "$variant" "$tag" >&2
+    }
+  done
+done
+(exit "$submit_status")
+```
+
+For each completed unit, call `rest_trace.py` with its waveform and
+`--stop-ns 2000`. The cycle CSV ties a physical FB launch to masked REF
+only when both lane pulses share one observed PFD reset assertion. Empty
+cells carry the reason in the `pair` column. Positive filter charge flows
+from VCTRL into the loop capacitor. The event JSON counts raw REF rises
+skipped between each RST release and the next uniquely attributed REFM
+rise. The current-sense bench also reports trapezoidal pump charge by cycle.
+Its 20 ps INTEG cards and the finer captured-pin comparisons are discussed
+in the record. Evaluate RST recovery and the full
+row predicate separately. The [row-8 collection instructions](#near-lock-acquisition-at-the-reduced-corners)
+cover retries and incomplete units.

@@ -113,11 +113,10 @@ def build(bench_dir, out, dut_path, control_path, osdi_dir, processes=None, cont
         deck_rel = f"decks/{tag}.spice"
         with open(os.path.join(out, deck_rel), "w", encoding="utf-8") as fh:
             fh.write(deck_text(d, staged))
-        base = dllbench.base_request(f"../{deck_rel}", "phase", 1 / F0, 0.02, 5, RUN_S, bool(d.get("supply_current")), osdi_dir,
-                                     TIMEOUT_S, d.get("tmax_s", dllbench.TMAX_S), netlist_source=d.get("netlist_source", "schematic"))
-        base["_comment"] = ["sim/mc-spacing open-loop delay-range probe (written by delay_range.py). Reports delay; grades nothing. "
-                            "Simulated, never measured."]
-        base["measurements"] = measurements()
+        comment = ["sim/mc-spacing open-loop delay-range probe (written by delay_range.py). Reports delay; grades nothing. "
+                   "Simulated, never measured."]
+        base = dllbench.base_request(f"../{deck_rel}", measurements(), comment, RUN_S, osdi_dir, TIMEOUT_S,
+                                     d.get("tmax_s", dllbench.TMAX_S), netlist_source=d.get("netlist_source", "schematic"))
         grid = gridspec.build_request(base, units(corner_path, list(d.get("sections") or []), processes))
         base_path = os.path.join(out, "base", f"{tag}.base.request.json")
         gridspec.write_request(base, base_path)

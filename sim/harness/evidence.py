@@ -236,18 +236,23 @@ def check_sample_ids(name, env):
     return problems
 
 
+def duplicate_measurement_names(name, env):
+    """Yield (measurement name, diagnostic) once per repeated name in each sample."""
+    for i, corner in enumerate(env.get("corners", [])):
+        counts = Counter(m["name"] for m in corner.get("measurements", []))
+        sample = corner.get("corner_id") or f"sample {i}"
+        for measurement, count in counts.items():
+            if count > 1:
+                yield measurement, f"{name}: {sample} duplicate measurement {measurement!r}"
+
+
 def check_measurement_names(name, env):
     """Each sample names each measurement once.
 
     `mvals` keys a sample's measurements by name, so a repeated name collapses
     to the last row and the value it hides is never compared (#382).
     """
-    problems = []
-    for i, c in enumerate(env.get("corners", [])):
-        counts = Counter(m["name"] for m in c.get("measurements", []))
-        sample = c.get("corner_id") or f"sample {i}"
-        problems += [f"{name}: {sample} duplicate measurement {mname!r}" for mname, k in counts.items() if k > 1]
-    return problems
+    return [diagnostic for _, diagnostic in duplicate_measurement_names(name, env)]
 
 
 def check_sample_count(name, env, n):
