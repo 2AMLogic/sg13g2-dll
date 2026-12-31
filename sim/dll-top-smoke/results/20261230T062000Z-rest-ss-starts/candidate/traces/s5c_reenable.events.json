@@ -1,0 +1,86 @@
+{
+  "stop_ns": 2000.0,
+  "ref_rises": 2000,
+  "untraced_ref_ns": [
+    1999.0500000019995
+  ],
+  "pair_counts": {
+    "no unique masked REF": 103,
+    "unresolved lane at reset": 1,
+    "unique": 1895
+  },
+  "events": {
+    "xdut.xdut.rst": {
+      "initial_v": 1.079999921115553,
+      "min_v": -0.04985166700163195,
+      "max_v": 1.121214832370278,
+      "rises_ns": [
+        800.4050867292292
+      ],
+      "falls_ns": [
+        1.26717612067386,
+        900.9119508006969
+      ]
+    },
+    "xdut.xdut.xsup.over": {
+      "initial_v": 1.079999794225963,
+      "min_v": -0.005607498979205833,
+      "max_v": 1.128732756511878,
+      "rises_ns": [],
+      "falls_ns": [
+        0.46282298553451595
+      ]
+    },
+    "xdut.xdut.xsup.near": {
+      "initial_v": 1.079999500444694,
+      "min_v": -0.0454507825549898,
+      "max_v": 1.106604940350609,
+      "rises_ns": [
+        805.6630401937459
+      ],
+      "falls_ns": [
+        17.719276044177935,
+        917.348718628928
+      ]
+    },
+    "xdut.xdut.xsup.pt": {
+      "initial_v": 9.136932572503544e-07,
+      "min_v": -0.007734432708128798,
+      "max_v": 0.005644327685264874,
+      "rises_ns": [],
+      "falls_ns": []
+    },
+    "lockn": {
+      "initial_v": 7.600471519877389e-07,
+      "min_v": -7.440795896096475e-08,
+      "max_v": 1.504621878832032e-06,
+      "rises_ns": [],
+      "falls_ns": []
+    },
+    "xdut.xdut.fault_n": {
+      "initial_v": 1.079999483813723,
+      "min_v": 1.056207793986167,
+      "max_v": 1.103396560485336,
+      "rises_ns": [],
+      "falls_ns": []
+    }
+  },
+  "reset_releases": [
+    {
+      "release_ns": 1.26717612067386,
+      "first_ref_ns": 2.0500000000022007,
+      "first_refm_ns": 2.164799075558568,
+      "first_refm_launch_ns": 2.0500000000022007,
+      "raw_rises_skipped": 0,
+      "first_fb_ns": 2.2248269842636175
+    },
+    {
+      "release_ns": 900.9119508006969,
+      "first_ref_ns": 901.0500000009013,
+      "first_refm_ns": 902.1648024235122,
+      "first_refm_launch_ns": 902.0500000009023,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 901.2252627999203
+    }
+  ]
+}

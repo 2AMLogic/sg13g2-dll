@@ -1,0 +1,196 @@
+{
+  "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+  "fingerprint": "36414f76f2b24384c584b5983bff58e388f3289c8010a6aa06fb296cfbdb8354",
+  "fingerprint_keys_ngspice_init": true,
+  "fingerprint_scheme": 1,
+  "hosts": 6,
+  "jobs_prefix": "jobs",
+  "owner_record": "7e67820043d94baa9f9cbf8702d5cbbe",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sections": {
+    "_comment": "c76f5a2f9132",
+    "analysis": "334011e38187",
+    "batch.job_ceiling_check": "cc987419aec2",
+    "batch.max_units_per_job": "6b86b273ff34",
+    "corners": "190095806fc2",
+    "engine": "82d75290f9eb",
+    "measurements": "0f4724bc7266",
+    "models": "b9134e9c4475",
+    "netlist": "52124b59307b",
+    "netlist_source": "f349e0d8cbee",
+    "options.keep_artifacts": "b5bea41b6c62",
+    "options.osdi_preload": "a9ec86c50b12",
+    "options.save_vectors": "41ace7f49dfd",
+    "options.stage_model_inputs": "b5bea41b6c62",
+    "options.threads_per_worker": "6b86b273ff34",
+    "options.timeout_s": "fcc9071baa27",
+    "options.waveforms": "b5bea41b6c62"
+  },
+  "request_sha256": "f3d074cdb439014660189d3483d782813086f0a182fa0b172dde803ac9648405",
+  "schema_version": 1,
+  "shards": [
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-30T07:22:45.022008+00:00",
+      "corner_recovery": {
+        "identity": "37afb60647ef3cf392544f49fc0c739b1c77c3366b28f145a2834881df75d38b",
+        "inputs_sha256": "a371c60e8caff3d3edea9951c7d92285acb2b624873560d16820cf7aeffcfd2a",
+        "request_sha256": "c3462851acbfeb2b29c731645e4dc20f46670cb1e330c277977b4fe9c5a35b19"
+      },
+      "index": 0,
+      "inputs_sha256": "1a38ae830afa00978208f263ee22fba7e7168307523aec8521294b92c82f8b13",
+      "interrupted_at": null,
+      "job_id": "klt-sim-70146c6cc82458a580c1e71aeab7",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2026-12-30T06:21:03.855198+00:00",
+      "launched_at": "2026-12-30T06:34:04.696837+00:00",
+      "receipt_request": {
+        "attach_request_sha256": "8ddf33a161cb36dd712c672e3283fe8b95d49c9320e3aa182a8aabd2df385ee6",
+        "request_sha256": "f3d074cdb439014660189d3483d782813086f0a182fa0b172dde803ac9648405",
+        "units_request_sha256": "c3462851acbfeb2b29c731645e4dc20f46670cb1e330c277977b4fe9c5a35b19"
+      },
+      "state": "collected",
+      "submitted_at": "2026-12-30T06:21:03.815480+00:00",
+      "units": [
+        "mos_ss/Vdd=1.080_vic=1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C"
+      ],
+      "units_sha256": "01edefe41a2c2e687aefcc8a1c5b0afae31eae70f510c5dea9d72d81de4a52ab"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-30T07:22:45.562950+00:00",
+      "corner_recovery": {
+        "identity": "0914d06317eb12f73cca20e62da1ec6817c4694cc90d1d150db5d95cf5f19305",
+        "inputs_sha256": "a371c60e8caff3d3edea9951c7d92285acb2b624873560d16820cf7aeffcfd2a",
+        "request_sha256": "c3462851acbfeb2b29c731645e4dc20f46670cb1e330c277977b4fe9c5a35b19"
+      },
+      "index": 1,
+      "inputs_sha256": "0759f534033798c7f6531d975505e64c502c501cc69e5f8c65b6d1ee20d9aace",
+      "interrupted_at": null,
+      "job_id": "klt-sim-70146c6cc82458a599cda5fd53be",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2026-12-30T06:34:16.861135+00:00",
+      "launched_at": "2026-12-30T06:45:30.595995+00:00",
+      "receipt_request": {
+        "attach_request_sha256": "8ddf33a161cb36dd712c672e3283fe8b95d49c9320e3aa182a8aabd2df385ee6",
+        "request_sha256": "f3d074cdb439014660189d3483d782813086f0a182fa0b172dde803ac9648405",
+        "units_request_sha256": "c3462851acbfeb2b29c731645e4dc20f46670cb1e330c277977b4fe9c5a35b19"
+      },
+      "state": "collected",
+      "submitted_at": "2026-12-30T06:34:16.835547+00:00",
+      "units": [
+        "mos_ss/Vdd=1.080_vic=0.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C"
+      ],
+      "units_sha256": "29499b9c7db5ce0cdfc058bf422344fa4cf5801a731d9140fd6c2a6b6fd44899"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-30T07:51:22.595364+00:00",
+      "corner_recovery": {
+        "identity": "39c3fc43db739384fefffcceb724b322a85ff5f17c29802f0b0598c65311e61e",
+        "inputs_sha256": "a371c60e8caff3d3edea9951c7d92285acb2b624873560d16820cf7aeffcfd2a",
+        "request_sha256": "c3462851acbfeb2b29c731645e4dc20f46670cb1e330c277977b4fe9c5a35b19"
+      },
+      "index": 2,
+      "inputs_sha256": "82440ea7ab9a6f88d0f45bcb5f83242dcedde6b9e17444f0f4e7fb6bc6c30fbc",
+      "interrupted_at": null,
+      "job_id": "klt-sim-70146c6cc82458a5c55bcb051542",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2026-12-30T06:48:49.729001+00:00",
+      "launched_at": "2026-12-30T06:54:12.299310+00:00",
+      "receipt_request": {
+        "attach_request_sha256": "8ddf33a161cb36dd712c672e3283fe8b95d49c9320e3aa182a8aabd2df385ee6",
+        "request_sha256": "f3d074cdb439014660189d3483d782813086f0a182fa0b172dde803ac9648405",
+        "units_request_sha256": "c3462851acbfeb2b29c731645e4dc20f46670cb1e330c277977b4fe9c5a35b19"
+      },
+      "state": "collected",
+      "submitted_at": "2026-12-30T06:45:34.836197+00:00",
+      "units": [
+        "mos_ss/Vdd=1.080_vic=0.500_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C"
+      ],
+      "units_sha256": "5af0219919b984099374152d115fc9a8cf24d9ddfd378d2033d3b4915efc4883"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-30T07:51:27.270194+00:00",
+      "corner_recovery": {
+        "identity": "58e2a78ce12d2b27cd7faeda1bee0209ee7541f2f5b9888741a6ab80bb897688",
+        "inputs_sha256": "a371c60e8caff3d3edea9951c7d92285acb2b624873560d16820cf7aeffcfd2a",
+        "request_sha256": "c3462851acbfeb2b29c731645e4dc20f46670cb1e330c277977b4fe9c5a35b19"
+      },
+      "index": 3,
+      "inputs_sha256": "a319c4c8169ee5a86189492ab11d46a233ebb74408dad4b0000ebfccb4f2b971",
+      "interrupted_at": null,
+      "job_id": "klt-sim-70146c6cc82458a517062cf9e0d0",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2026-12-30T06:54:17.512954+00:00",
+      "launched_at": "2026-12-30T06:59:23.494850+00:00",
+      "receipt_request": {
+        "attach_request_sha256": "8ddf33a161cb36dd712c672e3283fe8b95d49c9320e3aa182a8aabd2df385ee6",
+        "request_sha256": "f3d074cdb439014660189d3483d782813086f0a182fa0b172dde803ac9648405",
+        "units_request_sha256": "c3462851acbfeb2b29c731645e4dc20f46670cb1e330c277977b4fe9c5a35b19"
+      },
+      "state": "collected",
+      "submitted_at": "2026-12-30T06:54:17.512407+00:00",
+      "units": [
+        "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C"
+      ],
+      "units_sha256": "f9619ad635336d4a8af5dd3334e6cc79a2646ec3c7624540792b2fd1af9cfdb2"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-30T07:51:26.869194+00:00",
+      "corner_recovery": {
+        "identity": "ed2e0fe4de6fa01d073f5d31299ecdac7c8b110ad44b56dbeee0de5bc35608da",
+        "inputs_sha256": "a371c60e8caff3d3edea9951c7d92285acb2b624873560d16820cf7aeffcfd2a",
+        "request_sha256": "c3462851acbfeb2b29c731645e4dc20f46670cb1e330c277977b4fe9c5a35b19"
+      },
+      "index": 4,
+      "inputs_sha256": "3be4f5459950a7c1dc847eb6f7067ca168e641df5a25a24d6ff772fe4b67e24c",
+      "interrupted_at": null,
+      "job_id": "klt-sim-70146c6cc82458a5794c3fbc726d",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2026-12-30T06:59:29.129175+00:00",
+      "launched_at": "2026-12-30T07:03:46.599829+00:00",
+      "receipt_request": {
+        "attach_request_sha256": "8ddf33a161cb36dd712c672e3283fe8b95d49c9320e3aa182a8aabd2df385ee6",
+        "request_sha256": "f3d074cdb439014660189d3483d782813086f0a182fa0b172dde803ac9648405",
+        "units_request_sha256": "c3462851acbfeb2b29c731645e4dc20f46670cb1e330c277977b4fe9c5a35b19"
+      },
+      "state": "collected",
+      "submitted_at": "2026-12-30T06:59:29.128578+00:00",
+      "units": [
+        "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/125C"
+      ],
+      "units_sha256": "3200f41227a41aaab75ee688fa96a600b71d13c07aba570ba0d5c99ea9de3a04"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2026-12-30T07:51:29.663397+00:00",
+      "corner_recovery": {
+        "identity": "78511b7dfdb6c618ee98a284e1575f50f9cda14fcd7adfec14ff15225e4b2aef",
+        "inputs_sha256": "a371c60e8caff3d3edea9951c7d92285acb2b624873560d16820cf7aeffcfd2a",
+        "request_sha256": "c3462851acbfeb2b29c731645e4dc20f46670cb1e330c277977b4fe9c5a35b19"
+      },
+      "index": 5,
+      "inputs_sha256": "868984559f0482e694d9fa6af16a367d02b7f95051b8484a0e75490f31dc11f4",
+      "interrupted_at": null,
+      "job_id": "klt-sim-70146c6cc82458a5ebdd021b46d8",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2026-12-30T07:03:53.821863+00:00",
+      "launched_at": "2026-12-30T07:07:21.894680+00:00",
+      "receipt_request": {
+        "attach_request_sha256": "8ddf33a161cb36dd712c672e3283fe8b95d49c9320e3aa182a8aabd2df385ee6",
+        "request_sha256": "f3d074cdb439014660189d3483d782813086f0a182fa0b172dde803ac9648405",
+        "units_request_sha256": "c3462851acbfeb2b29c731645e4dc20f46670cb1e330c277977b4fe9c5a35b19"
+      },
+      "state": "collected",
+      "submitted_at": "2026-12-30T07:03:53.821257+00:00",
+      "units": [
+        "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/125C"
+      ],
+      "units_sha256": "1ae69f94f57d09dedbdb1c96c765b3352cdaea9e3dbcf9a4e5664603a6342351"
+    }
+  ]
+}
