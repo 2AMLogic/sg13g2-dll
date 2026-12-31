@@ -163,6 +163,99 @@ has no recorded submission, even when the map already assigns it a job ID.
 A klt `pass` with `perr` absent needs the LOCK signal and the edge trace to
 grade acquisition.
 
+## Loaded-line acquisition at the frequency endpoints
+
+The [staging record](results/20261231T141258Z-endpoints-staged/record.md)
+accounts for all nine row-8 starts at 0.8 and 1.2 GHz. It contains the
+replay inputs and the failed submission attempt. The target-column 2 µs
+endpoint simulations remain outstanding on #496.
+
+Run from the repository root in a batch-capable host session with the
+`batch-runner-submit` profile. The fleet routes submission to a Claude or
+OpenCode host runtime. Use a fresh output directory for the experiment and
+retain it across capacity retries. [Fleet submit route](https://github.com/2AMLogic/2am/issues/9410)
+
+```bash
+set -eu
+set -o pipefail
+source sim/harness/env.sh
+sim/check-pins.sh
+out="$(mktemp -d)/endpoints"
+bench=sim/dll-top-smoke
+python3 -I "$bench/near_lock_starts.py" "$out" "$SG13G2_OSDI_DIR" \
+  --endpoints --process mos_ss mos_tt mos_ff
+python3 -I sim/harness/dllbench.py check "$out"
+for tag in f080 f080c200 f120 f120c200; do
+  klt sim "$out/requests/$tag.request.json" --backend batch --submit-only \
+    --max-units-per-job 1 --wait-for-capacity 600 -o "$out/artifacts/$tag" \
+    2>&1 | tee -a "$out/$tag.submit.log"
+done
+```
+
+Each tag is a multi-unit request with one shard per unit. Attach to its map
+after submission. Keep the submission log, map, envelope and trace for each
+tag. A limit failure (exit 3) or an errored corner (exit 4) can still
+produce a report. The reducer accounts for each unit independently. For an
+interim collection, use `--collect-partial` and a separate report path so the
+next collection can preserve the earlier attempt.
+
+```bash
+for tag in f080 f080c200 f120 f120c200; do
+  klt sim "$out/requests/$tag.request.json" --backend batch --max-units-per-job 1 \
+    --attach "$out/artifacts/$tag/batch-shards.json" -o "$out/artifacts/$tag" \
+    --report-out "$out/$tag.envelope.json" || {
+      rc=$?
+      case "$rc" in 3|4) test -s "$out/$tag.envelope.json" ;; *) exit "$rc" ;; esac
+    }
+  python3 -I "$bench/endpoint_trace.py" "$out" "$tag" "$out/$tag.envelope.json" \
+    | gzip -c > "$out/$tag.trace.json.gz"
+done
+```
+
+The trace lists every staged unit, its start aliases and job ID. A missing,
+failed or unusable waveform carries `graded: false` and a reason. For retries
+of individual shards, pass each retry envelope separately and identify the
+usable attempt in the study record. Run the reducer where the collected
+envelope's raw artifact paths resolve.
+
+Each cycle gives the absolute REF-to-T8 rising-edge delay in ns. An
+untraceable launch names the first missing or ambiguous tap. Each OVER and
+RST assertion identifies the latest launch, whether its T8 had arrived, and
+the last physical T8 rise at or before that REF. The EN, PT (timeout), OVER,
+RST and LOCK transitions include their initial and final levels.
+
+For each interval with EN high and RST low, the reducer compares completed
+paths with the frequency- and corner-specific ideal-tap entry and release
+brackets. `inside` means a launch landed between the two known asserted
+bounds. `straddled` means two consecutive launches spanned those bounds.
+Only T8 rises observed by the end of the interval count. A sample inside a
+bracket leaves the visit indeterminate. An untraced launch may have arrived at
+any unattributed T8 rise between its launch and that end: the visit is
+indeterminate if one of those lands in the band or its brackets, or could put
+this launch and a neighbor on opposite sides of the band. A launch with no
+arrival by that end does the same only if it had already waited past the band
+and its neighbor was below it, since a long delay and a lost edge look alike.
+The interval
+output gives the observed range in T, whether adjacent launches straddled T,
+and whether any were within 2% of T.
+At a reset, `reset_launch_below_T` refers to the last launch of the enabled
+interval. `interrupted_below_T` is conclusive only if that launch had
+already reached T8 at reset. Use the range and VCTRL trace to assess a
+delay limit separately.
+
+The end-of-run Locked check uses the latest 64 launches whose full arrival
+tolerance window has elapsed, any later observed arrivals, and VCTRL
+peak-to-peak over those same 64 input cycles and again over the last 64 periods
+before the capture stop. An untraced mature launch with
+no T8 rise in its tolerance window, other than rises traced to other launches,
+fails the predicate. With such a rise in the window it is indeterminate unless
+another violation already decides it. The reducer refuses a staged DUT or a
+report that differs from the manifest's `staged_dut_sha256`. A waveform without the `v(vrh)` supply
+readback is not graded.
+The loaded LOCK pin is reported independently. These reduced-corner
+diagnostics contribute to the acquisition study. Full row 2 requires the
+five target frequencies at all 45 corners.
+
 ## Sampler probe at the asserting edge (issue #477)
 
 The replay above saves REF, the taps, VCTRL, LOCK, RST, OVER and the timeout

@@ -5,21 +5,60 @@ import csv
 import gzip
 import json
 import math
-import runpy
 from bisect import bisect_left, bisect_right
 from itertools import pairwise
 from pathlib import Path
 
-# Use the same one-to-one path criterion as the archived ss row-8 result.
-HERE = Path(__file__).resolve().parent
-trace = runpy.run_path(str(HERE / "results/20261225T192024Z-near-lock-ss/trace.py"))
-crossings = trace["crossings"]
-follow = trace["follow"]
 T = 1e-9
 HALF = 0.54
 TOP = "xdut.xdut."
 SUP = TOP + "xsup."
 CURRENT = "i(@r.xdut.xdut.xlf.xc1.r1[i])"
+
+
+def crossings(t, v, level, rising=True):
+    out = []
+    for i in range(1, len(v)):
+        a, b = v[i - 1], v[i]
+        if (a < level <= b) if rising else (a >= level > b):
+            out.append(t[i - 1] + (level - a) / (b - a) * (t[i] - t[i - 1]))
+    return out
+
+
+def trace_arrivals(ref, taps, period):
+    """Carry a REF launch through uniquely matched crossings at each tap."""
+    upstream = origins = ref
+    untraced = []
+    for tap, downstream in enumerate(taps):
+        # Include every physical upstream rise, even one with no REF origin:
+        # it can still be the source of a downstream rise.
+        next_origins = [None] * len(downstream)
+        for launch, at in zip(origins, upstream):
+            if launch is None:
+                continue
+            first = bisect_right(downstream, at)
+            later = [k for k in range(first, min(first + 2, len(downstream)))
+                     if downstream[k] - at < period]
+            if not later:
+                untraced.append((launch, tap, "missing"))
+                continue
+            k = later[0]
+            end = downstream[k]
+            predecessors = bisect_left(upstream, end) - bisect_right(upstream, end - period)
+            if len(later) > 1 or predecessors > 1:
+                untraced.append((launch, tap, "ambiguous"))
+            else:
+                next_origins[k] = launch
+        upstream, origins = downstream, next_origins
+
+    arrivals = {r: end for r, end in zip(origins, upstream) if r is not None}
+    return arrivals, sorted(untraced)
+
+
+def follow(ref, taps, period=T):
+    """Launch/delay pairs, in the form used by the archived 1 GHz tracer."""
+    arrivals, losses = trace_arrivals(ref, taps, period)
+    return [(r, end - r) for r, end in arrivals.items()], losses
 
 
 def read_waveform(stream):
@@ -84,15 +123,7 @@ def write_excerpt(path, wave, intervals):
 
 def matched(origins, stages):
     """Index unique physical endpoints by launch, with original timestamps."""
-    paths, _ = follow(origins, stages)
-    ends = stages[-1]
-    pairs = {}
-    for start, delay in paths:
-        at = start + delay
-        i = bisect_left(ends, at)
-        # Addition can round one ULP away from the original crossing.
-        actual = min(ends[max(i - 1, 0) : i + 1], key=lambda x: abs(x - at))
-        pairs[start] = actual
+    pairs, _ = trace_arrivals(origins, stages, T)
     return pairs
 
 
