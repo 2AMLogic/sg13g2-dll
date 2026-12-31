@@ -187,7 +187,7 @@ def check_worker(path, report, unit, dut_sha256):
     """
     remote = report.get("environment", {}).get("remote") or {}
     job = unit.get("job_id")
-    for entry in remote.get("fleet", [remote]):
+    for entry in filter(None, remote.get("fleet", [remote])):
         if (
             job
             and entry.get("job_id") == job

@@ -1,0 +1,950 @@
+[
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_tt",
+  "start": "s1_min_rail",
+  "aliases": [
+   "s4a_half_T"
+  ],
+  "preset": {
+   "vic": 1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f077505d46509ac1a0a"
+  ],
+  "graded": true,
+  "waveform_sha256": "b1b3684b0a9b04e8250f27d279840b47b87e7ef38600c3b88279b110c34cee22",
+  "outcome": "graded",
+  "reason": null
+ },
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=0.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_tt",
+  "start": "s2_max_rail",
+  "aliases": [],
+  "preset": {
+   "vic": 0.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f0775054c0e6d21d8aa"
+  ],
+  "graded": false,
+  "waveform_sha256": null,
+  "outcome": "solver failure",
+  "reason": "unit did not complete"
+ },
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=0.500_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_tt",
+  "start": "s3_mid",
+  "aliases": [
+   "s4b_one_and_half_T"
+  ],
+  "preset": {
+   "vic": 0.5,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f077505cbb2e05dbdf3"
+  ],
+  "graded": false,
+  "waveform_sha256": "6fdbb8ad8191da8d181b4b3a58b6b5a1940c5be79286fbae2e3a508c792bca5b",
+  "outcome": "waveform rejected",
+  "reason": "/home/ubuntu/.cache/issue496-run/endpoints/f080.envelope.json mos_tt/Vdd=1.200_vic=0.500_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C: ic_seen=0.52191 but vic=0.5"
+ },
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_tt",
+  "start": "s5a_power_up",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f077505fd91576162d7",
+   "klt-sim-f306f3720f0775055591e50badde"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/27C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_tt",
+  "start": "s5b_enable_while_running",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": 200.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f077505d29315f50fac",
+   "klt-sim-f306f3720f077505c4158e67ac20"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/27C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_tt",
+  "start": "s5c_reenable",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 800.0,
+   "vtre": 900.0,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f077505efdc0a901d5e",
+   "klt-sim-f306f3720f0775052ccc9254545d"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_ss",
+  "start": "s1_min_rail",
+  "aliases": [
+   "s4a_half_T"
+  ],
+  "preset": {
+   "vic": 1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f07750547a3d54ed6a6",
+   "klt-sim-f306f3720f07750541a7883a3b75"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=0.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_ss",
+  "start": "s2_max_rail",
+  "aliases": [],
+  "preset": {
+   "vic": 0.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f077505990c52a9f0d5",
+   "klt-sim-f306f3720f07750531bb024e0e36"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=0.500_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_ss",
+  "start": "s3_mid",
+  "aliases": [
+   "s4b_one_and_half_T"
+  ],
+  "preset": {
+   "vic": 0.5,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f07750562a7794873bc",
+   "klt-sim-f306f3720f0775052b31f212372d"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_ss",
+  "start": "s5a_power_up",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f077505ce9e9d7f99a2",
+   "klt-sim-f306f3720f07750527418cb81e6a"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/125C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_ss",
+  "start": "s5b_enable_while_running",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": 200.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f077505f2a1944e6b44",
+   "klt-sim-f306f3720f077505a56286aef491"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/125C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_ss",
+  "start": "s5c_reenable",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 800.0,
+   "vtre": 900.0,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f07750576ce50983811",
+   "klt-sim-f306f3720f077505f7c173d5f180"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_ff",
+  "start": "s1_min_rail",
+  "aliases": [
+   "s4a_half_T"
+  ],
+  "preset": {
+   "vic": 1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f077505fba397d02420",
+   "klt-sim-f306f3720f077505f360f48d4181"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=0.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_ff",
+  "start": "s2_max_rail",
+  "aliases": [],
+  "preset": {
+   "vic": 0.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f077505cb0055eacb06",
+   "klt-sim-f306f3720f077505b35967900991"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=0.500_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_ff",
+  "start": "s3_mid",
+  "aliases": [
+   "s4b_one_and_half_T"
+  ],
+  "preset": {
+   "vic": 0.5,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f07750538559114a990",
+   "klt-sim-f306f3720f077505b1fbdb455193"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_ff",
+  "start": "s5a_power_up",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f077505b5713b5b531e",
+   "klt-sim-f306f3720f077505b2e5dd14c140"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/-40C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_ff",
+  "start": "s5b_enable_while_running",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": 200.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f0775058ab7d54c5a9d",
+   "klt-sim-f306f3720f077505ba1f2a098bc4"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/-40C",
+  "tag": "f080",
+  "freq_ghz": 0.8,
+  "process": "mos_ff",
+  "start": "s5c_reenable",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 800.0,
+   "vtre": 900.0,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-f306f3720f07750564c13714b96c",
+   "klt-sim-f306f3720f077505181451b2c863"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=-1.000_vtclk=200.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C",
+  "tag": "f080c200",
+  "freq_ghz": 0.8,
+  "process": "mos_tt",
+  "start": "s5d_clock_late",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": 200.0
+  },
+  "job_ids": [
+   "klt-sim-349c929eefd842f667d00204cf51",
+   "klt-sim-349c929eefd842f60505fd8ad027"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=-1.000_vtclk=200.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C",
+  "tag": "f080c200",
+  "freq_ghz": 0.8,
+  "process": "mos_ss",
+  "start": "s5d_clock_late",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": 200.0
+  },
+  "job_ids": [
+   "klt-sim-349c929eefd842f6a917de048ac6",
+   "klt-sim-349c929eefd842f6e362aaf06f91"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=-1.000_vtclk=200.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C",
+  "tag": "f080c200",
+  "freq_ghz": 0.8,
+  "process": "mos_ff",
+  "start": "s5d_clock_late",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": 200.0
+  },
+  "job_ids": [
+   "klt-sim-349c929eefd842f6597c5698ed25",
+   "klt-sim-349c929eefd842f6683ff42c0162"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_tt",
+  "start": "s1_min_rail",
+  "aliases": [
+   "s4a_half_T"
+  ],
+  "preset": {
+   "vic": 1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7db3c12c2d6a25",
+   "klt-sim-12d946de7747bb7d32266619ec40"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=0.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_tt",
+  "start": "s2_max_rail",
+  "aliases": [],
+  "preset": {
+   "vic": 0.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7dee75a93470b0",
+   "klt-sim-12d946de7747bb7dbca273f83361"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=0.500_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_tt",
+  "start": "s3_mid",
+  "aliases": [
+   "s4b_one_and_half_T"
+  ],
+  "preset": {
+   "vic": 0.5,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7da73a42e996d6",
+   "klt-sim-12d946de7747bb7d2295ce678879"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_tt",
+  "start": "s5a_power_up",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7de7fe3b1416e4",
+   "klt-sim-12d946de7747bb7d5aeb5483b1ec"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/27C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_tt",
+  "start": "s5b_enable_while_running",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": 200.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7da7ef292ec6be",
+   "klt-sim-12d946de7747bb7d07b231a2b089"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/27C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_tt",
+  "start": "s5c_reenable",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 800.0,
+   "vtre": 900.0,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7d54d41207dba4",
+   "klt-sim-12d946de7747bb7d66c825033b55"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_ss",
+  "start": "s1_min_rail",
+  "aliases": [
+   "s4a_half_T"
+  ],
+  "preset": {
+   "vic": 1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7dc23f5e4f4b12",
+   "klt-sim-12d946de7747bb7d1d0dd76cc52b"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=0.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_ss",
+  "start": "s2_max_rail",
+  "aliases": [],
+  "preset": {
+   "vic": 0.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7d2c3b50198a79",
+   "klt-sim-12d946de7747bb7d8e4424cef83a"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=0.500_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_ss",
+  "start": "s3_mid",
+  "aliases": [
+   "s4b_one_and_half_T"
+  ],
+  "preset": {
+   "vic": 0.5,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7d241aad83fe6a",
+   "klt-sim-12d946de7747bb7db9b6a85ff277"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_ss",
+  "start": "s5a_power_up",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7d9e07186c7c3a",
+   "klt-sim-12d946de7747bb7da6a41820662c"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/125C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_ss",
+  "start": "s5b_enable_while_running",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": 200.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7dd2139f853a48",
+   "klt-sim-12d946de7747bb7df704a06eb721"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/125C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_ss",
+  "start": "s5c_reenable",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 800.0,
+   "vtre": 900.0,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7d04e08462eee7",
+   "klt-sim-12d946de7747bb7d85e64fcc75b8"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_ff",
+  "start": "s1_min_rail",
+  "aliases": [
+   "s4a_half_T"
+  ],
+  "preset": {
+   "vic": 1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7d3a2a7d8a8e21",
+   "klt-sim-12d946de7747bb7dbe7baf81e5bb"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=0.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_ff",
+  "start": "s2_max_rail",
+  "aliases": [],
+  "preset": {
+   "vic": 0.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7d80e0f8971ba2",
+   "klt-sim-12d946de7747bb7d124608bf2a2f"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=0.500_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_ff",
+  "start": "s3_mid",
+  "aliases": [
+   "s4b_one_and_half_T"
+  ],
+  "preset": {
+   "vic": 0.5,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7d03be474b56ec",
+   "klt-sim-12d946de7747bb7de10387131ff6"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_ff",
+  "start": "s5a_power_up",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7d59cecc25647f",
+   "klt-sim-12d946de7747bb7d51d9191fa285"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=100000.000_vton=200.000_vtre=100000.000V/-40C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_ff",
+  "start": "s5b_enable_while_running",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": 200.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7d1481470c6858",
+   "klt-sim-12d946de7747bb7d7ae13f58ec5b"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/-40C",
+  "tag": "f120",
+  "freq_ghz": 1.2,
+  "process": "mos_ff",
+  "start": "s5c_reenable",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 800.0,
+   "vtre": 900.0,
+   "vtclk": -1.0
+  },
+  "job_ids": [
+   "klt-sim-12d946de7747bb7dbd1ccce89938",
+   "klt-sim-12d946de7747bb7d4d612053e419"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_tt/Vdd=1.200_vic=-1.000_vtclk=200.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/27C",
+  "tag": "f120c200",
+  "freq_ghz": 1.2,
+  "process": "mos_tt",
+  "start": "s5d_clock_late",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": 200.0
+  },
+  "job_ids": [
+   "klt-sim-b6bd4da01521f699ced14fa6b98b",
+   "klt-sim-b6bd4da01521f69981c369539acd"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ss/Vdd=1.080_vic=-1.000_vtclk=200.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/125C",
+  "tag": "f120c200",
+  "freq_ghz": 1.2,
+  "process": "mos_ss",
+  "start": "s5d_clock_late",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": 200.0
+  },
+  "job_ids": [
+   "klt-sim-b6bd4da01521f699c5b3220122c6",
+   "klt-sim-b6bd4da01521f699f186e4a05ac8"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ },
+ {
+  "corner_id": "mos_ff/Vdd=1.320_vic=-1.000_vtclk=200.000_vtdis=100000.000_vton=-1.000_vtre=100000.000V/-40C",
+  "tag": "f120c200",
+  "freq_ghz": 1.2,
+  "process": "mos_ff",
+  "start": "s5d_clock_late",
+  "aliases": [],
+  "preset": {
+   "vic": -1.0,
+   "vton": -1.0,
+   "vtdis": 100000,
+   "vtre": 100000,
+   "vtclk": 200.0
+  },
+  "job_ids": [
+   "klt-sim-b6bd4da01521f69946d91673d050",
+   "klt-sim-b6bd4da01521f6998ee0cc342b21"
+  ],
+  "graded": false,
+  "outcome": "no terminal simulation outcome",
+  "reason": "not collected: fleet capacity; job cancelled"
+ }
+]
