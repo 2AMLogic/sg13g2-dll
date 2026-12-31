@@ -14,7 +14,8 @@ the loop (`decks/sup_body.spice`):
 2. `RST` asserts for a delay of 1.8 T (inside (1.5 T, 2 T)) and releases when the
    delay is back to 0.8 T;
 3. with the loop model pulling VCTRL to the low rail, the 16-cycle time-out asserts
-   `RST`; and after the power-up and time-out releases the first REF edge is masked (`d_mask0`, `d_mask_timeout`).
+   `RST`. The two mask timing gates (`d_mask0`, `d_mask_timeout`) check the delay
+   from each release to the next REFM rise.
 
 ```
 design/netlist.sh && sim/supervisor-smoke/run.sh
@@ -128,9 +129,10 @@ and the REFM rise that follows its release. A missing edge in that sequence
 fails; an ambiguous one (several TO rises or RST rises, or RST not low at TO)
 is reported `ambiguous` and not graded.
 
-The [row-2 sweep](results/20261227T161521Z-near-lock-f0/record.md) ran 0.8, 1.0
-and 1.2 GHz at ss, tt and ff: the false reset is present at all nine, and its
-share of T widens with frequency at every corner. Five of the six #195 checks
-pass at every corner off 1 GHz; the time-out first-edge mask fails its gate at
-tt 0.8 GHz and at ss and ff 1.2 GHz and is reported, not relaxed.
-[Bound across row 2](../../spec/decisions/0027-supervisor-near-lock-across-row-2.md)
+The row-2 sweep ran at 0.8, 1.0 and 1.2 GHz at ss, tt and ff. The false
+reset is present in all nine cases, and its share of T widens with frequency
+at every corner. The #195 time-out latency falls below its gate in three
+cases (0.8 GHz tt, 1.2 GHz ss and 1.2 GHz ff).
+In all nine traces the first REF edge after time-out release passed through
+to REFM, violating the masking requirement of decision 0008.
+[Simulation record](results/20261227T161521Z-near-lock-f0/record.md) · [Bound across row 2](../../spec/decisions/0027-supervisor-near-lock-across-row-2.md)

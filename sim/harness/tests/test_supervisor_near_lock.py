@@ -2,6 +2,7 @@
 band reader. Nothing here simulates."""
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -26,6 +27,44 @@ report = load("near_lock_report")
 
 
 class DecisionRecord(unittest.TestCase):
+    def test_timeout_edge_table_follows_the_simulated_clock_and_output(self):
+        record = (RESULTS / "record.md").read_text().splitlines()
+        for mhz in (800, 1000, 1200):
+            stem = f"checks-f{mhz:04d}"
+            deck = (RESULTS / "decks" / f"{stem}.spice").read_text()
+            clock = re.search(
+                r"^Vck ck 0 PULSE\(0 1 ([\d.]+)n ([\d.]+)p \S+ \S+ ([\d.]+)n\)$", deck, re.M
+            )
+            self.assertIsNotNone(clock)
+            delay_ns, rise_ps, period_ns = map(float, clock.groups())
+            # Half rail is halfway up the linear ramp. Use the period as printed
+            # in the simulated deck, including its rounding at 1.2 GHz.
+            ref_ns = [delay_ns + rise_ps / 2000 + k * period_ns for k in range(100)]
+            env = json.loads((RESULTS / f"{stem}.envelope.json").read_text())
+            self.assertCountEqual([c["process"] for c in env["corners"]], ["ss", "tt", "ff"])
+            for corner in env["corners"]:
+                with self.subTest(mhz=mhz, corner=corner["corner_id"]):
+                    self.assertEqual(corner["status"], "pass")
+                    rises = checks.series(corner, "rst_rise")
+                    falls = checks.series(corner, "rst_fall")
+                    to = checks.series(corner, "to_rise")
+                    _, release, flags = checks.timeout_sequence(period_ns, rises, falls, to)
+                    self.assertEqual(flags, {})
+                    release_ns = release * 1e9
+                    first, second = [t for t in ref_ns if t > release_ns][:2]
+                    refm_ns = [t * 1e9 for t in checks.series(corner, "refm_rise")]
+                    output = [t for t in refm_ns if release_ns < t < second]
+                    self.assertTrue(any(t > first for t in output))
+                    cells = [
+                        f"{mhz / 1000:.1f}",
+                        corner["process"],
+                        f"{release_ns:.5f}",
+                        f"{first:.5f}",
+                        ", ".join(f"{t:.5f}" for t in output),
+                        f"{second:.5f}",
+                    ]
+                    self.assertIn("| " + " | ".join(cells) + " |", record)
+
     def test_decision_0027_identifies_the_supervisor_bound(self):
         spec = BENCH.parents[1] / "spec"
         record = spec / "decisions/0027-supervisor-near-lock-across-row-2.md"

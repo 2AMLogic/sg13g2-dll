@@ -10,8 +10,8 @@ reduced-set corners (#478):
   0-25 T    d = 0.8 T, no fault, EN rises at 3 T: RST must release
   25-50 T   d = 1.8 T, inside (1.5 T, 2 T): over-delay must assert RST
   50 T-     d = 0.8 T and the loop model pulls VCTRL to the low rail: the
-            16-cycle time-out must assert RST; after each release the first
-            REF edge is masked (d_mask0, d_mask_timeout)
+            16-cycle time-out must assert RST. d_mask0 and d_mask_timeout
+            time the next REFM rise after power-up and time-out release.
 
 The request carries no `.meas` card: a file-scope `when v(rst)=<val>` card
 cannot follow `corners.supply_v`, so the half-rail crossings of RST, REFM and

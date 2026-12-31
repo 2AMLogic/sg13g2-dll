@@ -12,9 +12,9 @@ Entry is the bracket of the first phase at which RST settled high; release the b
 
 ## Method
 
-The ordered sweep of [0023](../../../../spec/decisions/0023-supervisor-near-lock-bound.md): TAPN at d and TAPH at d/2 move together, both copies of a REF with 50 % duty and 30 ps linear edges, high time 0.5 T. d/T runs 0.752, 0.756, …, 1.000 (63 phases; 0.800 T is a grid point) and then 1.8 T. The step is 0.004 T (5, 4 and 3.33 ps at 0.8, 1.0 and 1.2 GHz), finer than the 0.005 T of the archived 1 GHz ss sweep. Fourteen cycles share the first plateau and ten every other; each window is two cycles, beginning eleven cycles into the first plateau and seven into every other, after the ss power-up release. The sources are unit-amplitude PWLs scaled by `v(vdd)` through B-sources, the form of `decks/sup_body.spice`, where the archived 1 GHz ss deck wrote the amplitude into the PWL; vdd is DC, so the two stimuli are the same waveform. The 0.6 V source drives VCTRL through 20 kΩ with 0.05 pF at the node and EN rises at 3 ns, as in #211.
+The ordered sweep of [0023](../../../../spec/decisions/0023-supervisor-near-lock-bound.md): TAPN at d and TAPH at d/2 move together, both copies of a REF with 50 % duty and 30 ps linear edges, high time 0.5 T. d/T runs 0.752, 0.756, …, 1.000 (63 phases; 0.800 T is a grid point) and then 1.8 T. The step is 0.004 T (5, 4 and 3.33 ps at 0.8, 1.0 and 1.2 GHz), finer than the 0.005 T of the archived 1 GHz ss sweep. Fourteen cycles share the first plateau and ten every other; each window is two cycles, beginning eleven cycles into the first plateau and seven into every other, after the ss power-up release. The unit-amplitude PWLs are scaled by `v(vdd)` through B-sources as in `decks/sup_body.spice`. At ss this gives the 1.080 V amplitude used in the archived PWL. The 0.6 V source drives VCTRL through 20 kΩ with 0.05 pF at the node and EN rises at 3 ns, as in #211.
 
-**Bridge to the archived ss 1 GHz sweep.** The new 1 GHz ss unit reads entry (0.844, 0.848] T and release (0.952, 0.956] T against the archived (0.840, 0.845] and (0.950, 0.955] on the merged sampler ([archived record](../20261210T201000Z-near-lock/record.md)). Both pairs contain the same edges, (0.844, 0.845] and (0.952, 0.955], to the resolution of the two grids, so the scaled stimulus reproduces the archived brackets. Its 0.900 T plateau is high with `a_up`, `b_up` and `a_dn_n` high, as in the archived 147–149 ns window.
+**Bridge to the archived ss 1 GHz sweep.** The new sweep brackets entry at (0.844, 0.848] T and release at (0.952, 0.956] T. The archived sweep brackets them at (0.840, 0.845] T and (0.950, 0.955] T. The brackets overlap at both transitions, so the runs are consistent at their respective 0.004 T and 0.005 T grid resolutions. The archived 0.955 T release sample used 478 ps of TAPH delay against the specified 477.5 ps. Its release bracket applies to that deck as simulated. At 0.900 T both sweeps show RST, `a_up`, `b_up` and `a_dn_n` high. [Archived stimulus timing qualification](../20261210T201000Z-near-lock/record.md#reproduction-and-limits)
 
 ## Apertures behind the brackets
 
@@ -46,12 +46,30 @@ The bench of `decks/sup_body.spice` with every time restated in units of T, one 
 | intended 1.8 T fault `t_over` | 25–28.5 | 32.534 / 32.302 / 32.168 pass | 21.912 / 21.676 / 21.542 pass |
 | return to 0.8 T `t_release_over` | 50–55 | 64.416 / 63.951 / 63.680 pass | 43.467 / 42.911 / 42.638 pass |
 | rail time-out `t_timeout` | 66–90 | 99.764 / 95.427 / 92.578 pass | 72.052 / 67.301 / 65.285 pass |
-| first-edge mask `d_mask0` | 0.3–2 | 1.146 / 1.384 / 1.533 pass | 0.553 / 0.787 / 0.934 pass |
-| time-out first-edge mask `d_mask_timeout` | 0.3–2 | 0.850 pass / 0.200 **fail** / 0.554 pass | 0.020 **fail** / 0.618 pass / 0.140 **fail** |
+| power-up release-to-REFM delay `d_mask0` | 0.3–2 | 1.146 / 1.384 / 1.533 pass | 0.553 / 0.787 / 0.934 pass |
+| time-out release-to-REFM delay `d_mask_timeout` | 0.3–2 | 0.850 pass / 0.200 **fail** / 0.554 pass | 0.020 **fail** / 0.618 pass / 0.140 **fail** |
 
-The 1 GHz tt control reproduces the six committed values to four digits (3.5492, 25.926, 51.3264, 78.5515, 1.0259 and 0.9508 ns). For `d_mask_timeout` the committed card triggers on the third RST fall. Its `td=78.6n` starts the search for the REFM target at that corner. The crossing reader takes the one TO rise after 50 T, the one RST pulse that follows it (`t_timeout` is its rise) and the first REFM rise after its fall, using half rail for every signal; a missing edge fails and an ambiguous sequence is flagged. In all nine traces that fall is the third. At tt and 1 GHz these crossings are at 78.62424 and 79.57508 ns, a delay of 0.95084 ns. The 1 GHz mask also passes at ss (0.351 ns) and ff (0.305 ns). [Committed tt control](../20261210T201400Z-smoke/record.md)
+The 1 GHz tt control reproduces the six committed values to four digits (3.5492, 25.926, 51.3264, 78.5515, 1.0259 and 0.9508 ns). For `d_mask_timeout` the committed card triggers on the third RST fall. Its `td=78.6n` starts the search for the REFM target at that corner. The crossing reader takes the one TO rise after 50 T, the one RST pulse that follows it (`t_timeout` is its rise) and the first REFM rise after its fall, using half rail for every signal; a missing edge fails and an ambiguous sequence is flagged. In all nine traces that fall is the third. At tt and 1 GHz these crossings are at 78.62424 and 79.57508 ns, a delay of 0.95084 ns. The 1 GHz latency gate also passes at ss (0.351 ns) and ff (0.305 ns). [Committed tt control](../20261210T201400Z-smoke/record.md)
 
-**The three failures are reported, not relaxed.** At each corner the time-out RST pulse is 119 (ss), 73 (tt) or 50 ps (ff) wide at every frequency, and REFM resumes at the first REF rise after it or, at ss 1.2 GHz, 20 ps after the release while REF is already high. Where that rise comes within 0.3 T of the release the gate fails: at tt 0.8 GHz the release at 95.500 ns precedes the 95.625 ns REF rise by 125 ps, at ss 1.2 GHz the release at 72.171 ns falls inside REF high, and at ff 1.2 GHz the release at 65.335 ns precedes the 65.417 ns rise by 82 ps. The committed gate passes only where the release happens to fall early in the REF cycle (ss and ff at 0.8 GHz, tt at 1.2 GHz and all three at 1 GHz). So the gate does not establish that the first REF edge after a time-out release is masked; it bounds when REFM resumes. Whether the refmask's clear holds through a 50–120 ps RST pulse is not isolated here and belongs to the time-out mask's owner.
+### First REF edge after the time-out reset
+
+Decision 0008 requires the first REF rising edge after every supervisor reset to be masked. In each of the nine simulated traces, REFM rose between the first and second REF rises after the time-out release. The first edge therefore passed in all nine cases, including the six that passed the separate `d_mask_timeout` latency gate. [Mask requirement in 0008](../../../../spec/decisions/0008-false-lock-argument.md#start-up-requirement-on-the-not-yet-drawn-supervisor)
+
+All times below are half-rail crossings in ns. RST and REFM come from the check envelopes. The REF times follow from each deck's ideal clock source, halfway up its 30 ps ramp, 15 ps after each rise starts. The REFM column lists every rise after RST release and before the second REF rise. [0.8 GHz envelope](checks-f0800.envelope.json) · [1.0 GHz envelope](checks-f1000.envelope.json) · [1.2 GHz envelope](checks-f1200.envelope.json) · [Clock sources](decks)
+
+| GHz | Corner | RST release | First REF rise | REFM rises | Second REF rise |
+|---:|---|---:|---:|---:|---:|
+| 0.8 | ss | 99.88288 | 100.64000 | 100.73285 | 101.89000 |
+| 0.8 | tt | 95.50028 | 95.64000 | 95.70008 | 96.89000 |
+| 0.8 | ff | 92.62814 | 93.14000 | 93.18258 | 94.39000 |
+| 1.0 | ss | 83.25699 | 83.51500 | 83.60786 | 84.51500 |
+| 1.0 | tt | 78.62424 | 79.51500 | 79.57508 | 80.51500 |
+| 1.0 | ff | 76.25269 | 76.51500 | 76.55758 | 77.51500 |
+| 1.2 | ss | 72.17116 | 72.93164 | 72.19118, 73.02449 | 73.76497 |
+| 1.2 | tt | 67.37391 | 67.93164 | 67.99172 | 68.76497 |
+| 1.2 | ff | 65.33454 | 65.43164 | 65.47422 | 66.26497 |
+
+At ss and 1.2 GHz, REFM also rose 20 ps after release while REF was already high. Its *next* rise, at 73.02449 ns, followed the first post-release REF rise. The time-out RST pulses were about 119 ps at ss, 73 ps at tt and 50 ps at ff. The internal cause of the masking failure remains open.
 
 **What the checks do not say.** They are nine single transients at three corners with ideal taps. The VCTRL decay is one 1 ns time constant at every frequency, so the time-out's analog settling (about 12 ns at tt, 15 ns at ss) is a smaller share of T at 0.8 GHz and a larger one at 1.2 GHz; `t_timeout` stayed inside [66, 90] T at all nine with 2.5 ns to spare at ss 1.2 GHz. No negative control (mask removed) was run. The transient ends at 100 T, long enough for one time-out pulse.
 
