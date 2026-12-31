@@ -1,0 +1,151 @@
+{
+  "engine": "ngspice",
+  "netlist": "../decks/setup_tapbuf.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "1p 3n"
+  },
+  "measurements": [
+    {
+      "name": "t_ref_r2",
+      "spice": ".meas tran t_ref_r2 when v(ref)=v(half) rise=2",
+      "unit": "s"
+    },
+    {
+      "name": "t_taph_f",
+      "spice": ".meas tran t_taph_f when v(taph)=v(half) fall=1",
+      "unit": "s"
+    },
+    {
+      "name": "bup_end",
+      "spice": ".meas tran bup_end find v(xwin.b_up) at=2.4n",
+      "unit": "V"
+    },
+    {
+      "name": "bup_max",
+      "spice": ".meas tran bup_max max v(xwin.b_up) from=1.3n to=2.4n",
+      "unit": "V"
+    },
+    {
+      "name": "over_pk",
+      "spice": ".meas tran over_pk max v(over) from=1.3n to=2.4n",
+      "unit": "V"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 30
+  },
+  "corners": {
+    "process": [
+      "mos_ss_mismatch"
+    ],
+    "temperature_c": [
+      125
+    ],
+    "supply_v": {
+      "Vdd": [
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08
+      ],
+      "VLEAD": [
+        0.25409,
+        0.254157,
+        0.254214,
+        0.254281,
+        0.25783,
+        0.257896,
+        0.257952,
+        0.258018,
+        0.258103,
+        0.25817,
+        0.258227,
+        0.258294,
+        0.260265,
+        0.260327,
+        0.26038,
+        0.260441,
+        0.26376,
+        0.263825,
+        0.263881,
+        0.263946,
+        0.265,
+        0.265356,
+        0.265423,
+        0.265478,
+        0.265545,
+        0.265554,
+        0.265621,
+        0.265678,
+        0.265745,
+        0.266415,
+        0.266487,
+        0.266545,
+        0.266612,
+        0.267832,
+        0.267896,
+        0.267952,
+        0.268017
+      ]
+    }
+  },
+  "monte_carlo": {
+    "n": 32,
+    "seed": 20261211,
+    "vary": "mismatch",
+    "seed_scope": "shared"
+  },
+  "backend": "batch",
+  "batch": {
+    "max_units_per_job": 96,
+    "max_concurrent_jobs": 6,
+    "capacity_wait_s": 600
+  }
+}
