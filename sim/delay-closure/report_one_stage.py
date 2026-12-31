@@ -38,15 +38,15 @@ CORNERS = ("mos_ss", "mos_tt", "mos_ff")
 
 
 def load(out):
-    """{process: {VCTRL mV: measurements}}, {process: VDD mV}.
+    """{process: {VCTRL mV: measurements}}, {process: VDD mV}, {stage: validated envelope}.
 
     The earlier samples fix the units each refinement stage must cover; a stage
     that was not requested, has not returned or covers less is rejected.
     """
     coarse, open_report = checked_report(out, "open", "open")
-    reports = [open_report]
+    envelopes = {"open": open_report}
     for name, needed in (("fine", fine_units), ("verify", verify_units)):
-        units = needed(coarse, reports)
+        units = needed(coarse, list(envelopes.values()))
         requested = (out / f"{name}.request.json").exists()
         returned = (out / f"{name}.envelope.json").exists()
         if requested and not returned:
@@ -58,9 +58,9 @@ def load(out):
         req, report = checked_report(out, name, name)
         if missing := missing_units(req, units):
             raise ValueError(f"{name} stage incomplete: {missing} of {len(units)} needed units not requested")
-        reports.append(report)
+        envelopes[name] = report
     data, rail = {}, {}
-    for report in reports:
+    for report in envelopes.values():
         for c in report["corners"]:
             if c["status"] != "pass":
                 raise ValueError(f"unusable simulation: {c['corner_id']} ({c['status']})")
@@ -68,7 +68,7 @@ def load(out):
             rail[key] = round(1000 * c["supply_v"]["Vdd"])
             vc = round(1000 * c["supply_v"]["Vc"])
             data.setdefault(key, {})[vc] = {m["name"]: m["value"] for m in c["measurements"]}
-    return data, rail
+    return data, rail, envelopes
 
 
 def in_margin(points, rail):
@@ -323,10 +323,11 @@ def closed_loop(out, env):
 
 
 def main(out):
-    data, rail = load(out)
+    data, rail, envelopes = load(out)
     if (out / "dll.envelope.json").exists():
-        checked_report(out, "dll", "smoke", "smoke.spice")
-    envs = [(str(p), json.loads(p.read_text())) for p in sorted(out.glob("*.envelope.json"))]
+        envelopes["dll"] = checked_report(out, "dll", "smoke", "smoke.spice")[1]
+    # Sorted by stage name, the order of the record's provenance and job lines.
+    envs = [(str(out / f"{name}.envelope.json"), e) for name, e in sorted(envelopes.items())]
     jobs = [f"- {Path(p).name}: batch job `{e['environment']['remote']['job_id']}`" for p, e in envs]
     head = ["# Option d, one-stage candidate record", "",
             "Simulated, never measured. Reduced corner set: ss 1.08 V 125 C, tt 1.20 V 27 C, ff 1.32 V -40 C, "
@@ -334,9 +335,8 @@ def main(out):
             "`spec/decisions/0028-one-stage-candidate-not-selected.md`.", ""]
     head += evidence.provenance_lines(str(SIM.parent), envs) + jobs + [""]
     text = head + lines(data, rail)
-    smoke = [e for p, e in envs if Path(p).name == "dll.envelope.json"]
-    if smoke:
-        text += [""] + closed_loop(out, smoke[0])
+    if "dll" in envelopes:
+        text += [""] + closed_loop(out, envelopes["dll"])
     text = "\n".join(text) + "\n"
     (out / "record.md").write_text(text)
     print(text)

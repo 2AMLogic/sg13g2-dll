@@ -174,6 +174,17 @@ class OneStageRefinement(unittest.TestCase):
         self.assertIn("| mos_tt | 200.0 | none |", record)
         self.assertIn("| mos_ff | 200.0 | 200.0 |", record)
 
+    def test_record_ignores_an_envelope_that_is_not_a_report_stage(self):
+        corners = [corner(c, v, None, t4=0.3) for c in CORNERS for v in (0.5, 0.55, 1.2)]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            write_run(out, "open", "open", corners)
+            run_cli("report_one_stage.py", out)
+            record = (out / "record.md").read_text()
+            write_run(out, "probe", "open", corners)  # carried over from a different run
+            run_cli("report_one_stage.py", out)
+            self.assertEqual((out / "record.md").read_text(), record)
+
     def test_grader_rejects_another_deck_in_the_closed_loop_before_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
