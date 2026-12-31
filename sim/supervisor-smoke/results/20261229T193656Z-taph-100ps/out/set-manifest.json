@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "requests/setup_tapbuf_ss_nom.request.json",
+      "dir": "out/setup_tapbuf_ss_nom",
+      "status": "pass",
+      "job_id": "klt-sim-cec6ee7f97fe",
+      "job_ids": [
+        "klt-sim-cec6ee7f97fe"
+      ],
+      "attempts": 2
+    },
+    {
+      "index": 1,
+      "request": "requests/setup_tapbuf_mm_a.request.json",
+      "dir": "out/setup_tapbuf_mm_a",
+      "status": "error",
+      "job_id": null,
+      "job_ids": [
+        "klt-sim-56af3929742b",
+        "klt-sim-4dc40d42a8bf",
+        "klt-sim-a0b83e25ecc7"
+      ],
+      "attempts": 1,
+      "error_code": "set_interrupted"
+    },
+    {
+      "index": 2,
+      "request": "requests/setup_tapbuf_mm_b.request.json",
+      "dir": "out/setup_tapbuf_mm_b",
+      "status": "pass",
+      "job_id": "klt-sim-4b6a3455f8d6",
+      "job_ids": [
+        "klt-sim-4b6a3455f8d6"
+      ],
+      "attempts": 2
+    }
+  ]
+}

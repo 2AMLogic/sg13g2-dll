@@ -1,0 +1,37 @@
+setup_tapbuf_mm_a: dropped incomplete source lead(s) (ns) [0.26247000000000004, 0.263098, 0.263854]
+draw  last fail (ps)  first pass (ps)  at 100 ps
+   0           96.90           102.19  unresolved
+   1           96.66           101.87  unresolved
+   2          102.46           107.72  fail
+   3           90.82            96.02  pass
+   4          100.42           105.78  fail
+   5          102.20           107.49  fail
+   6          101.61           102.25  fail
+   7           97.43            98.23  pass
+   8          103.10           104.60  fail
+   9           95.63           100.84  unresolved
+  10          100.65           101.44  fail
+  11           97.36            99.55  pass
+  12          100.80           101.34  fail
+  13          101.77           103.97  fail
+  14          100.00           100.56  unresolved
+  15           99.53           100.01  unresolved
+  16           98.01            98.66  pass
+  17           88.69            93.90  pass
+  18           98.49           100.00  unresolved
+  19          101.86           104.05  fail
+  20          102.51           103.41  fail
+  21           99.80           100.00  unresolved
+  22          100.00           102.41  unresolved
+  23          100.68           106.04  fail
+  24          100.26           101.77  fail
+  25          104.04           106.26  fail
+  26           89.59            94.75  pass
+  27           96.89            99.10  pass
+  28           94.65            96.92  pass
+  29           91.55            96.85  pass
+  30          100.93           102.42  fail
+  31           99.10           100.01  unresolved
+At 100 ps (32 draws): 14 fail, 9 pass, 9 unresolved
+Per-draw bracket width: 0.20 to 5.36 ps
+Smallest passing pin lead (ps): min 93.9, median 101.4, max 107.7, mean 101.3, sample sigma 3.5
