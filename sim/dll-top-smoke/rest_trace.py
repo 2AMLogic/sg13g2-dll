@@ -13,7 +13,6 @@ from pathlib import Path
 # Use the same one-to-one path criterion as the archived ss row-8 result.
 HERE = Path(__file__).resolve().parent
 trace = runpy.run_path(str(HERE / "results/20261225T192024Z-near-lock-ss/trace.py"))
-load = trace["load"]
 crossings = trace["crossings"]
 follow = trace["follow"]
 T = 1e-9
@@ -21,6 +20,30 @@ HALF = 0.54
 TOP = "xdut.xdut."
 SUP = TOP + "xsup."
 CURRENT = "i(@r.xdut.xdut.xlf.xc1.r1[i])"
+
+
+def read_waveform(stream):
+    """Read the vectors of an ASCII ngspice raw file from a binary stream."""
+    names = []
+    for line in stream:
+        if line.startswith(b"Values:"):
+            break
+        fields = line.split()
+        if len(fields) == 3 and fields[0].isdigit():
+            names.append(fields[1].decode())
+    else:
+        raise ValueError("missing waveform values")
+
+    tokens = stream.read().split()
+    width = 1 + len(names)  # Each time point begins with its ordinal.
+    if not names or len(tokens) % width:
+        raise ValueError("incomplete waveform vectors")
+    return {name: list(map(float, tokens[i + 1 :: width])) for i, name in enumerate(names)}
+
+
+def load(path):
+    with open(path, "rb") as stream:
+        return read_waveform(stream)
 
 
 def sample(t, wave, when):

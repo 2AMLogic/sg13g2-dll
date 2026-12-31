@@ -1,0 +1,2 @@
+klt: batch job klt-sim-0d4b87ce78c0ec842f5e7694d602 submitting to s3://<bucket>/jobs/klt-sim-0d4b87ce78c0ec842f5e7694d602
+exit=0

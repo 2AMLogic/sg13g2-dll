@@ -299,8 +299,41 @@ done
 (exit "$submit_status")
 ```
 
-For each completed unit, call `rest_trace.py` with its waveform and
-`--stop-ns 2000`. The cycle CSV ties a physical FB launch to masked REF
+Collect each set with the same request and
+`--max-units-per-job 1 --attach` (the shard map for `f100`, the job ID for
+`f100c200`), writing each report to `$run/<tag>.envelope.json` with
+`-o $run/artifacts/<tag>`. Exit 3 means measurements out of limit. Then reduce
+every collected unit, which calls `rest_trace.py` with a 2000 ns stop and adds
+age-aligned windows, reset causes, release counts, timeout pulses and the
+row-8 quantities:
+
+```bash
+python3 -I sim/dll-top-smoke/rest_summary.py "$run" "$run/summary" \
+  f100="$run/f100.envelope.json" f100c200="$run/f100c200.envelope.json"
+```
+
+A unit can exceed the 3000 s engine limit (two candidate units did); resubmit
+it alone with `options.timeout_s` raised, at most 3480 for the fleet's job
+ceiling, and pass the retry report as a second `f100=` argument. The latest
+report with a usable waveform wins. The unit must read back the start it was
+staged with, including every start-state source and its first input edge. The
+capture must span startup through 2000 ns at the staged maximum time step.
+The candidate capture requires `fault_n`. The baseline capture omits it.
+The first REF rise must agree with `tclk_edge`. The staged clock determines
+how many raw REF rises occur before the stop time and when each should occur,
+with 1 ps tolerance on rise times.
+The 50 ps `v(icseen)` sample must agree with `ic_seen`. For a clamped start,
+VCTRL/VDD at 50 ps must also agree with `ic_seen`. EN must start at the staged
+level and its half-rail crossings must match the enable, disable and re-enable
+schedule. A retry with
+unusable evidence leaves an earlier usable capture in place, or leaves the
+start ungraded if none is available. The reducer names unreadable reports on
+stderr and skips them. Every decoded report must match the staged deck, DUT
+and measurement set. The reducer publishes the summary and traces
+together into an empty or absent directory. If two collectors target the same
+directory, only the first to publish succeeds. The
+[2 µs results](results/20261230T062000Z-rest-ss-starts/record.md) are archived.
+The cycle CSV ties a physical FB launch to masked REF
 only when both lane pulses share one observed PFD reset assertion. Empty
 cells carry the reason in the `pair` column. Positive filter charge flows
 from VCTRL into the loop capacitor. The event JSON counts raw REF rises
