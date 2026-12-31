@@ -1,0 +1,52 @@
+* klt sim -- generated corner deck, do not edit
+.lib /workspace/cache/sg13g2-doctor354.yi649RGx/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib mos_tt
+.lib /workspace/cache/sg13g2-doctor354.yi649RGx/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.lib /workspace/cache/sg13g2-doctor354.yi649RGx/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib cap_typ
+.include /workspace/cache/sg13g2-doctor354.yi649RGx/gm-final/requests/../decks/vmov_dc.spice
+.temp 27
+.meas dc vsa_0600 find v(xdut.vsa) at=0.600
+.meas dc vsa_lo_0600 find v(xdut.vsa) at=0.595
+.meas dc vsa_hi_0600 find v(xdut.vsa) at=0.605
+.meas dc follower_gm_0600 find @n.xdut.xmfa.nsg13_lv_nmos[gm] at=0.600
+.meas dc sink_gm_0600 find @n.xdut.xmsa.nsg13_lv_nmos[gm] at=0.600
+.meas dc ota_gm_0600 find @n.xdut.xma1.nsg13_lv_pmos[gm] at=0.600
+.meas dc mirror_gm_0600 find @n.xdut.xmla1.nsg13_lv_nmos[gm] at=0.600
+.meas dc vsa_0783 find v(xdut.vsa) at=0.783
+.meas dc vsa_lo_0783 find v(xdut.vsa) at=0.780
+.meas dc vsa_hi_0783 find v(xdut.vsa) at=0.785
+.meas dc follower_gm_0783 find @n.xdut.xmfa.nsg13_lv_nmos[gm] at=0.783
+.meas dc sink_gm_0783 find @n.xdut.xmsa.nsg13_lv_nmos[gm] at=0.783
+.meas dc ota_gm_0783 find @n.xdut.xma1.nsg13_lv_pmos[gm] at=0.783
+.meas dc mirror_gm_0783 find @n.xdut.xmla1.nsg13_lv_nmos[gm] at=0.783
+.meas dc vsa_0850 find v(xdut.vsa) at=0.850
+.meas dc vsa_lo_0850 find v(xdut.vsa) at=0.845
+.meas dc vsa_hi_0850 find v(xdut.vsa) at=0.855
+.meas dc follower_gm_0850 find @n.xdut.xmfa.nsg13_lv_nmos[gm] at=0.850
+.meas dc sink_gm_0850 find @n.xdut.xmsa.nsg13_lv_nmos[gm] at=0.850
+.meas dc ota_gm_0850 find @n.xdut.xma1.nsg13_lv_pmos[gm] at=0.850
+.meas dc mirror_gm_0850 find @n.xdut.xmla1.nsg13_lv_nmos[gm] at=0.850
+.meas dc vsa_0895 find v(xdut.vsa) at=0.895
+.meas dc vsa_lo_0895 find v(xdut.vsa) at=0.890
+.meas dc vsa_hi_0895 find v(xdut.vsa) at=0.900
+.meas dc follower_gm_0895 find @n.xdut.xmfa.nsg13_lv_nmos[gm] at=0.895
+.meas dc sink_gm_0895 find @n.xdut.xmsa.nsg13_lv_nmos[gm] at=0.895
+.meas dc ota_gm_0895 find @n.xdut.xma1.nsg13_lv_pmos[gm] at=0.895
+.meas dc mirror_gm_0895 find @n.xdut.xmla1.nsg13_lv_nmos[gm] at=0.895
+.meas dc vsa_1000 find v(xdut.vsa) at=1.000
+.meas dc vsa_lo_1000 find v(xdut.vsa) at=0.995
+.meas dc vsa_hi_1000 find v(xdut.vsa) at=1.005
+.meas dc follower_gm_1000 find @n.xdut.xmfa.nsg13_lv_nmos[gm] at=1.000
+.meas dc sink_gm_1000 find @n.xdut.xmsa.nsg13_lv_nmos[gm] at=1.000
+.meas dc ota_gm_1000 find @n.xdut.xma1.nsg13_lv_pmos[gm] at=1.000
+.meas dc mirror_gm_1000 find @n.xdut.xmla1.nsg13_lv_nmos[gm] at=1.000
+.control
+pre_osdi /workspace/cache/sg13g2-doctor354.yi649RGx/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi
+pre_osdi /workspace/cache/sg13g2-doctor354.yi649RGx/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi
+pre_osdi /workspace/cache/sg13g2-doctor354.yi649RGx/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+pre_osdi /workspace/cache/sg13g2-doctor354.yi649RGx/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi
+save @n.xdut.xmfa.nsg13_lv_nmos[gm] @n.xdut.xmsa.nsg13_lv_nmos[gm] @n.xdut.xma1.nsg13_lv_pmos[gm] @n.xdut.xmla1.nsg13_lv_nmos[gm] v(xdut.vsa)
+alter Vdd=1.2
+dc Vctrl 0.590 1.010 0.001
+quit
+.endc
+.end
