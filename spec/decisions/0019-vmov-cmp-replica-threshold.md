@@ -272,10 +272,22 @@ when `STILL` settles. At ss `to` first rises at 356.53 ns, `pt` at 356.65 ns and
 
   The root-sum-square assumes independent threshold shifts in these four pairs.
   It estimates their input-referred offset to first order and excludes mismatch in
-  the replica reader itself. All 360 step observations used typical devices with
-  local mismatch disabled. #323 will check the quiet state and both polarity
-  thresholds across PVT and seeded local mismatch before a trim or
-  offset-cancellation decision.
+  the replica reader itself. By the same PDK rule, `XMQNAS/XMQNAR` (1.73 × 0.5 µm and
+  2 × 0.5 µm) have about 5.7 mV rms differential threshold mismatch at the replica-stage
+  gates. That term is divided by the OTA voltage gain when referred to the inputs. An
+  independent term can only raise the total.
+
+  **Consequence: the reader as sized is not a production threshold, and offset reduction
+  is expected to be required.** At the same bias, the rms offset is 5.4–9.6 times the
+  estimated trip differential in the gain table above. An offset of that size can hold a
+  reader tripped with VCTRL quiet, or, with the opposite sign, let movement beyond row
+  12's 5 mV span pass. The candidate remedies are per-part trim, offset cancellation and
+  larger devices. None is chosen or sized here. All 360 step observations used typical
+  devices with local mismatch disabled, so this rests on a first-order estimate. The
+  fraction of parts that fail is unknown. #323 will check the quiet state and both
+  polarity thresholds across PVT and seeded local mismatch, to size the remedy. It
+  withdraws this expectation only if the measured spread is small enough for both bounds
+  without compensation.
 
   A threshold below 3 mV can falsely flag movement while the predicate holds.
   Repeated flags can reset the counter often enough to keep `LOCK` low past
@@ -367,16 +379,21 @@ required before an operating-range claim. [SG13G2 PLL DR-006](https://github.com
   trim could compensate static offset if its range and resolution cover the spread in both
   polarities.
 
-  The gf180-pll DR-014 based its trim choice on characterized spread. Here the ss
-  failure at 0.600 V establishes the outcome for the single archived 3.59/4.00 µm
-  setting. Sizing a trim range would require sweeping trim settings and recording quiet
-  state and both polarity thresholds across PVT and local mismatch. That sweep is
-  missing. The replica reader was chosen for its simulated nominal recovery at the three
-  diagnostic corners. The production trim decision depends on the distributions from #323. [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-014-lock-detector-window-trim-mechanism.md) and [DR-022](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-022-lock-detector-trim-execution-on-silicon.md)
+  Choosing the replica reader diverges from gf180-pll, whose DR-014 rejected a
+  bias-referenced lock-window fix with unmeasured spread in favor of a trim whose spread
+  was already characterized. No trim sweep exists for `vmov_cmp`, so this record has no
+  characterized trim spread to choose. The failure being repaired also appears at typical
+  devices: the single archived 3.59/4.00 µm setting held `STILL` low at rest at ss. Sizing
+  a trim range would require sweeping trim settings and recording quiet state and both
+  polarity thresholds across PVT and local mismatch. The divergence is bounded. The
+  replica reader is accepted only as the repair of the nominal quiet state at the three
+  diagnostic corners, **not** as a production threshold (see Local mismatch). For that
+  second step this record follows DR-014: choose and size the compensation against the
+  spread measured in #323. [gf180-pll DR-014](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-014-lock-detector-window-trim-mechanism.md) and [DR-022](https://github.com/2AMLogic/gf180-pll/blob/main/spec/decision-records/DR-022-lock-detector-trim-execution-on-silicon.md)
 - **Skew the inverter**: still reads the OTA output against a trip that does not track the OTA's own rest point.
 - **Clocked or switched-capacitor offset cancellation**: changes the four-pin interface and adds a clock to
-  a block that has none. If #323 finds that quiet-state failures or threshold spread
-  require compensation, compare this approach with per-part trim.
+  a block that has none. When #323 sizes the offset remedy, compare this approach with
+  per-part trim and larger devices.
 - **Track VCTRL extrema over 64 cycles.** Comparing the maximum and minimum in each
   sliding window would test row 12's span directly, including a slow ramp. It requires
   a REF timebase and storage for the window history. The present four-pin sensor has
@@ -388,7 +405,7 @@ required before an operating-range claim. [SG13G2 PLL DR-006](https://github.com
 
 - #323: characterize threshold and quiet-state spread over the full PVT grid, including `mos_sf`
   and `mos_fs`, and run local-mismatch Monte Carlo. Record the sensor's supply current in the
-  same pass.
+  same pass. Use the spread to size the offset remedy (see Local mismatch).
 - #276 is recorded (2026-12-05, on the pre-#340 `vmov_cmp` (`main` @ `b0f5060`)): how the positive and negative step thresholds vary with VCTRL
   across candidate in-lock biases, with the intermediate `STILL` levels and how `nand3_lv` (`XGN`)
   reads them, is in the operating-range section above
