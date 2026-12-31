@@ -1,0 +1,25 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-d3d316e54bba/inputs/cornerMOSlv.lib mos_ff
+.lib /var/tmp/eda-job-klt-sim-d3d316e54bba/inputs/cornerRES.lib res_typ
+.include /home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-478/sim/supervisor-smoke/results/20261227T161521Z-near-lock-f0/decks/checks-f0800.spice
+.temp -40
+.control
+pre_osdi /var/tmp/eda-job-klt-sim-d3d316e54bba/inputs/psp103.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-d3d316e54bba/inputs/psp103_nqs.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-d3d316e54bba/inputs/r3_cmc.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-d3d316e54bba/inputs/mosvar.osdi
+save all
+alter Vdd=1.32
+set filetype=ascii
+tran 10p 125n
+let __klt_xing_0 = v(rst)
+write /var/tmp/eda-job-klt-sim-d3d316e54bba/outputs/artifacts/ff_1p320V_n40C/crossings_0.raw __klt_xing_0
+let __klt_xing_1 = v(rst)
+write /var/tmp/eda-job-klt-sim-d3d316e54bba/outputs/artifacts/ff_1p320V_n40C/crossings_1.raw __klt_xing_1
+let __klt_xing_2 = v(refm)
+write /var/tmp/eda-job-klt-sim-d3d316e54bba/outputs/artifacts/ff_1p320V_n40C/crossings_2.raw __klt_xing_2
+let __klt_xing_3 = v(xdut.to)
+write /var/tmp/eda-job-klt-sim-d3d316e54bba/outputs/artifacts/ff_1p320V_n40C/crossings_3.raw __klt_xing_3
+quit
+.endc
+.end
