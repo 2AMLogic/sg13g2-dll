@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import shutil
 import sys
 import tempfile
 import unittest
@@ -38,21 +39,21 @@ class EndpointTraceTests(unittest.TestCase):
             ([], "indeterminate"),
         ]:
             with self.subTest(values=values):
-                self.assertEqual(trace.band_visit(values, band, [True] * len(values)), expected)
+                self.assertEqual(trace.band_visit(values, band, [50] * len(values)), expected)
 
-    def test_an_arrival_after_the_interval_cannot_show_a_visit(self):
+    def test_an_unobserved_launch_leaves_a_visit_open_only_if_it_had_time(self):
         band = {"entry": [0.872, 0.876], "release": [0.960, 0.964]}
-        for values, expected in [
-            ([0.75, 0.75], "outside"),
-            ([0.99, 0.99], "outside"),
-            ([0.75, 0.874], "indeterminate"),
-            ([0.75, 0.9], "indeterminate"),
-            ([0.82, 0.98], "indeterminate"),
-            ([0.9, 0.75], "inside"),
-            ([None, 0.75], "indeterminate"),
+        for values, room, expected in [
+            ([0.75, None], 0.2, "outside"),
+            ([0.99, None], 0.872, "outside"),
+            ([0.75, None], 0.9, "indeterminate"),
+            ([0.99, None], 2.0, "indeterminate"),
+            ([0.9, None], 0.2, "inside"),
+            ([None], 0.2, "outside"),
         ]:
-            with self.subTest(values=values):
-                self.assertEqual(trace.band_visit(values, band, [True, False]), expected)
+            with self.subTest(values=values, room=room):
+                available = [50] * (len(values) - 1) + [room]
+                self.assertEqual(trace.band_visit(values, band, available), expected)
 
     def test_a_launch_in_flight_at_an_early_reset_keeps_the_interval_outside(self):
         # Every delay is 0.75 T. RST rises 0.2 T after the eleventh launch.
@@ -63,6 +64,14 @@ class EndpointTraceTests(unittest.TestCase):
 
         def clock(offset):
             return [int(i >= offset and (i - offset) % 80 < 40) for i in indices]
+
+        def last_t8(samples):
+            # Move only the last launch's T8 rise, which follows the reset.
+            old, new = 4 + 80 * 10 + 60, 4 + 80 * 10 + samples
+            v = clock(4 + 60)
+            v[old : old + 40] = [0] * 40
+            v[new : new + 40] = [1] * 40
+            return v
 
         reset_at = 4 + 80 * 10 + 16
         w = {
@@ -77,12 +86,15 @@ class EndpointTraceTests(unittest.TestCase):
             "v(xdut.xdut.xsup.over)": [0] * len(t),
         }
         band = {"entry": [0.920, 0.924], "release": [0.960, 0.964]}
-        result = trace.trajectory(w, period, 1.2, band, t[-1], 0.02, step)
-        (acquisition,) = result["acquisition"]
-        self.assertTrue(acquisition["ends_at_reset"])
-        self.assertEqual(acquisition["launches"], 11)
-        self.assertEqual(acquisition["completed_traces"], 10)
-        self.assertEqual(acquisition["band_visit"], "outside")
+        for samples in (60, 76):  # 0.75 T and 0.95 T
+            with self.subTest(last_delay_samples=samples):
+                w["v(tn8)"] = last_t8(samples)
+                result = trace.trajectory(w, period, 1.2, band, t[-1], 0.02, step)
+                (acquisition,) = result["acquisition"]
+                self.assertTrue(acquisition["ends_at_reset"])
+                self.assertEqual(acquisition["launches"], 11)
+                self.assertEqual(acquisition["completed_traces"], 10)
+                self.assertEqual(acquisition["band_visit"], "outside")
 
     def test_enabled_intervals_and_all_assertions_keep_their_launch(self):
         # Linear ramps cross half-rail midway between samples. Each tap
@@ -180,7 +192,7 @@ class EndpointTraceTests(unittest.TestCase):
         ref = list(range(70))
         arrivals = {r: r + 1 for r in ref}
         # Launches 5..68 are graded: their cycles span 5..69.
-        for start, expected in [(5.1, False), (68.4, False), (3.1, True), (69.2, True)]:
+        for start, expected in [(5.1, False), (68.4, False), (3.1, True), (69.2, False)]:
             with self.subTest(excursion_at=start):
                 t = [0, start, start + 0.1, start + 0.4, start + 0.5, 69.9]
                 result = trace.final_predicate(ref, arrivals, [], t, [0, 0, 0.01, 0.01, 0, 0], 1, 0.02)
@@ -188,6 +200,41 @@ class EndpointTraceTests(unittest.TestCase):
                 self.assertEqual(
                     (result["vctrl_window_start_ns"], result["vctrl_window_end_ns"]), (5e9, 69e9)
                 )
+
+    def test_a_late_step_in_control_voltage_loses_lock_before_the_stop(self):
+        for frequency in (0.8e9, 1.2e9):
+            period = 1 / frequency
+            stop = 2e-6
+            ref = [i * period for i in range(int(stop / period) + 1) if i * period < stop]
+            arrivals = {r: r + period for r in ref if r + period <= stop}
+            t = [0, stop - 0.4e-9, stop - 0.39e-9, stop]
+            for step_v, expected in [(0.0, True), (0.01, False)]:
+                with self.subTest(frequency=frequency, step_v=step_v):
+                    vc = [0.6, 0.6, 0.6 + step_v, 0.6 + step_v]
+                    result = trace.final_predicate(
+                        ref, arrivals, list(arrivals.values()), t, vc, period, 0.02
+                    )
+                    self.assertEqual(result["holds"], expected)
+                    self.assertAlmostEqual(result["vctrl_last_window_pp_v"], step_v)
+
+    def test_a_substituted_dut_is_refused_even_when_the_report_names_it(self):
+        staged = SMOKE / "results/20261231T141258Z-endpoints-staged"
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "staged"
+            shutil.copytree(staged, copy)
+            dut = copy / "decks/dut/dll_top.spice"
+            dut.write_text(dut.read_text() + "* another circuit\n")
+            closure = [
+                {"sha256": hashlib.sha256((copy / "decks" / name).read_bytes()).hexdigest()}
+                for name in ("tb_f120.spice", "dut/dll_top.spice")
+            ]
+            envelope = Path(tmp) / "report.json"
+            envelope.write_text(json.dumps({"environment": {"netlist_closure": closure}, "corners": []}))
+            with self.assertRaisesRegex(ValueError, "staged DUT differs"):
+                trace.reduce_request(copy, "f120", envelope)
+            # The original inputs refuse that report as well.
+            with self.assertRaisesRegex(ValueError, "netlist closure"):
+                trace.reduce_request(staged, "f120", envelope)
 
     def test_a_unit_without_matching_supply_evidence_is_not_graded(self):
         staged = SMOKE / "results/20261231T141258Z-endpoints-staged"

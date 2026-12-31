@@ -1,5 +1,6 @@
 """Acquisition requests must be ready to replay as soon as dllbench stages them."""
 
+import hashlib
 import json
 import sys
 import tempfile
@@ -45,6 +46,8 @@ class NearLockStartsTest(unittest.TestCase):
             manifest = json.loads((out / "manifest.json").read_text())
             self.assertEqual(manifest["f0_hz"], 1e9)
             self.assertEqual(manifest["run_s"], 2e-6)
+            dut = (out / "decks/dut/dll_top.spice").read_bytes()
+            self.assertEqual(manifest["staged_dut_sha256"], hashlib.sha256(dut).hexdigest())
             self.assertTrue(manifest["reduced_set"])
             groups = {r["tag"]: r for r in manifest["requests"]}
             self.assertEqual(set(groups), {"f080", "f080c200", "f120", "f120c200"})

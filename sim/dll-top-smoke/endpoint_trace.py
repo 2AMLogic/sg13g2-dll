@@ -20,31 +20,28 @@ import rest_trace
 BANDS = HERE.parent / "supervisor-smoke/results/20261227T161521Z-near-lock-f0/bands.json"
 
 
-def band_visit(ratios, band, arrived):
+def band_visit(ratios, band, available):
     """Compare consecutive launch delays to the two discrete #478 brackets.
 
-    ``ratios`` is None for an unresolved path. A known delay with ``arrived``
-    false reached T8 after the interval: it cannot show a visit, and leaves one
-    open only if it is not clearly outside on the same side as its neighbors.
+    ``ratios`` holds only what was observed by the interval's stop: None for a
+    path that is unresolved or had not reached T8. ``available`` is the time
+    from each launch to the stop, in periods. A None launch leaves the visit
+    open only if it had time to enter the band, so nothing after the stop can
+    change the result.
     """
     outside_low, inside_low = band["entry"]
     inside_high, outside_high = band["release"]
 
-    def crosses(values):
-        return any(
-            a is not None and b is not None and min(a, b) < inside_low and max(a, b) > inside_high
-            for a, b in pairwise(values)
-        )
-
-    seen = [x if ok else None for x, ok in zip(ratios, arrived, strict=True)]
-    if any(x is not None and inside_low <= x <= inside_high for x in seen):
+    if any(x is not None and inside_low <= x <= inside_high for x in ratios):
         return "inside"
-    if crosses(seen):
+    if any(
+        a is not None and b is not None and min(a, b) < inside_low and max(a, b) > inside_high
+        for a, b in pairwise(ratios)
+    ):
         return "straddled"
-    if (
-        not ratios
-        or any(x is None or outside_low < x < outside_high for x in ratios)
-        or crosses(ratios)
+    if not ratios or any(
+        room > outside_low if x is None else outside_low < x < outside_high
+        for x, room in zip(ratios, available, strict=True)
     ):
         return "indeterminate"
     return "outside"
@@ -55,7 +52,8 @@ def final_predicate(ref, arrivals, t8, t, vc, period, tol):
 
     ``arrivals`` maps each traced REF launch to its T8 rise, and ``t8`` is
     every physical T8 rise. VCTRL is graded over the same 64 input cycles as
-    the delays.
+    the delays, and again over the last 64 periods before the capture stop, so
+    that a late excursion shows loss of lock.
     """
     delays = {r: end - r for r, end in arrivals.items()}
     due = bisect_right(ref, t[-1] - (1 + tol) * period)
@@ -69,6 +67,9 @@ def final_predicate(ref, arrivals, t8, t, vc, period, tol):
     vc_start, vc_end = ref[first], ref[due - 1] + period
     _, voltages = rest_trace.segment(t, vc, vc_start, vc_end)
     vpp = max(voltages) - min(voltages)
+    last_start = t[-1] - dllbench.WINDOW * period
+    _, last_voltages = rest_trace.segment(t, vc, last_start, t[-1])
+    last_vpp = max(last_voltages) - min(last_voltages)
     outside = any(d is not None and abs(d - period) > tol * period for d in tail + later)
     # An untraced launch is only indeterminate if some T8 rise could be its
     # on-time arrival. A rise traced to another launch cannot be. With no other
@@ -81,7 +82,7 @@ def final_predicate(ref, arrivals, t8, t, vc, period, tol):
             i = bisect_left(unassigned, r + (1 - tol) * period)
             absent += i == len(unassigned) or unassigned[i] > r + (1 + tol) * period
     holds = None if None in tail else True
-    if outside or absent or vpp >= dllbench.VC_PP_MAX:
+    if outside or absent or max(vpp, last_vpp) >= dllbench.VC_PP_MAX:
         holds = False
     return {
         "holds": holds,
@@ -93,6 +94,8 @@ def final_predicate(ref, arrivals, t8, t, vc, period, tol):
         "vctrl_window_start_ns": vc_start * 1e9,
         "vctrl_window_end_ns": vc_end * 1e9,
         "vctrl_pp_v": vpp,
+        "vctrl_last_window_start_ns": last_start * 1e9,
+        "vctrl_last_window_pp_v": last_vpp,
     }
 
 
@@ -221,9 +224,7 @@ def trajectory(wave, period, supply, band, run_s, tol, max_step):
         if not high("EN", start) or high("RST", start):
             continue
         launches = ref[bisect_left(ref, start) : bisect_left(ref, stop)]
-        known = [delays[r] / period if r in delays else None for r in launches]
-        arrived = [r in arrivals and arrivals[r] <= stop for r in launches]
-        ratios = [x if ok else None for x, ok in zip(known, arrived)]
+        ratios = [delays[r] / period if r in arrivals and arrivals[r] <= stop else None for r in launches]
         at_reset = stop in reset_rises
         below = None
         if at_reset and launches and launches[-1] in delays:
@@ -235,7 +236,7 @@ def trajectory(wave, period, supply, band, run_s, tol, max_step):
                 "ends_at_reset": at_reset,
                 "launches": len(ratios),
                 **delay_range(ratios, tol),
-                "band_visit": band_visit(known, band, arrived),
+                "band_visit": band_visit(ratios, band, [(stop - r) / period for r in launches]),
                 "reset_launch_below_T": below,
                 "interrupted_below_T": below
                 if below is not None and arrivals[launches[-1]] <= stop
@@ -276,10 +277,12 @@ def reduce_request(staged, tag, envelope):
     path = staged / "requests" / f"{tag}.request.json"
     request = json.loads(path.read_text())
     deck = path.parent / request["netlist"]
-    hashes = {
-        k: hashlib.sha256(p.read_bytes()).hexdigest()
-        for k, p in (("deck", deck), ("DUT", deck.parent / "dut/dll_top.spice"))
-    }
+    # The DUT identity is the one pinned at staging, not that of the local copy:
+    # the report publishes the manifest's source netlists for it.
+    dut_hash = manifest["staged_dut_sha256"]
+    if hashlib.sha256((deck.parent / "dut/dll_top.spice").read_bytes()).hexdigest() != dut_hash:
+        raise ValueError("staged DUT differs from the manifest's staged_dut_sha256")
+    hashes = {"deck": hashlib.sha256(deck.read_bytes()).hexdigest(), "DUT": dut_hash}
     report = json.loads(envelope.read_text())
     rest_summary.check_closure(envelope, report, hashes)
     bands = json.loads(BANDS.read_text())
@@ -367,6 +370,7 @@ def reduce_request(staged, tag, envelope):
         "period_s": req["period_s"],
         "run_s": manifest["run_s"],
         "dut_netlists": manifest["dut_netlists"],
+        "staged_dut_sha256": dut_hash,
         "units": result,
     }
 

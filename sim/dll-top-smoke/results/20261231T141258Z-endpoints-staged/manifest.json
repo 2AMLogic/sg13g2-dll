@@ -258,5 +258,6 @@
         "s4b_one_and_half_T": "s3_mid"
       }
     }
-  ]
+  ],
+  "staged_dut_sha256": "68239540fbd9658fe6308ae306169c4dc1b5fe3d2cb5b2377208ea873daeabc3"
 }

@@ -1,6 +1,7 @@
 """Build reduced-corner row-8 start-state requests with acquisition traces."""
 
 import argparse
+import hashlib
 import json
 import sys
 import tempfile
@@ -60,6 +61,13 @@ def build(out, osdi, processes=("mos_ss",), *, endpoints=False):
             reduced=True,
             save_vectors=SAVE_VECTORS,
         )
+    if endpoints:
+        # The endpoint reducer holds the staged DUT and every report to this.
+        path = Path(out) / "manifest.json"
+        manifest = json.loads(path.read_text())
+        dut = Path(out) / "decks/dut/dll_top.spice"
+        manifest["staged_dut_sha256"] = hashlib.sha256(dut.read_bytes()).hexdigest()
+        path.write_text(json.dumps(manifest, indent=2) + "\n")
 
 
 if __name__ == "__main__":
