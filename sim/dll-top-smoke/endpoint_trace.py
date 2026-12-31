@@ -20,26 +20,44 @@ import rest_trace
 BANDS = HERE.parent / "supervisor-smoke/results/20261227T161521Z-near-lock-f0/bands.json"
 
 
-def band_visit(ratios, band):
-    """Compare consecutive launch delays to the two discrete #478 brackets."""
+def band_visit(ratios, band, arrived):
+    """Compare consecutive launch delays to the two discrete #478 brackets.
+
+    ``ratios`` is None for an unresolved path. A known delay with ``arrived``
+    false reached T8 after the interval: it cannot show a visit, and leaves one
+    open only if it is not clearly outside on the same side as its neighbors.
+    """
     outside_low, inside_low = band["entry"]
     inside_high, outside_high = band["release"]
-    if any(x is not None and inside_low <= x <= inside_high for x in ratios):
+
+    def crosses(values):
+        return any(
+            a is not None and b is not None and min(a, b) < inside_low and max(a, b) > inside_high
+            for a, b in pairwise(values)
+        )
+
+    seen = [x if ok else None for x, ok in zip(ratios, arrived, strict=True)]
+    if any(x is not None and inside_low <= x <= inside_high for x in seen):
         return "inside"
-    for a, b in pairwise(ratios):
-        if a is not None and b is not None and min(a, b) < inside_low and max(a, b) > inside_high:
-            return "straddled"
-    if not ratios or any(x is None or outside_low < x < outside_high for x in ratios):
+    if crosses(seen):
+        return "straddled"
+    if (
+        not ratios
+        or any(x is None or outside_low < x < outside_high for x in ratios)
+        or crosses(ratios)
+    ):
         return "indeterminate"
     return "outside"
 
 
-def final_predicate(ref, delays, t8, t, vc, period, tol):
+def final_predicate(ref, arrivals, t8, t, vc, period, tol):
     """The 64 latest launches whose one-period tolerance window has closed.
 
-    ``t8`` is every physical T8 rise, attributed or not. VCTRL is graded over
-    the same 64 input cycles as the delays.
+    ``arrivals`` maps each traced REF launch to its T8 rise, and ``t8`` is
+    every physical T8 rise. VCTRL is graded over the same 64 input cycles as
+    the delays.
     """
+    delays = {r: end - r for r, end in arrivals.items()}
     due = bisect_right(ref, t[-1] - (1 + tol) * period)
     if due < dllbench.WINDOW:
         raise ValueError("fewer than 64 complete launch windows at end of capture")
@@ -53,12 +71,15 @@ def final_predicate(ref, delays, t8, t, vc, period, tol):
     vpp = max(voltages) - min(voltages)
     outside = any(d is not None and abs(d - period) > tol * period for d in tail + later)
     # An untraced launch is only indeterminate if some T8 rise could be its
-    # on-time arrival. With none in its window, it missed regardless of origin.
+    # on-time arrival. A rise traced to another launch cannot be. With no other
+    # in its window, it missed regardless of origin.
+    attributed = set(arrivals.values())
+    unassigned = [x for x in t8 if x not in attributed]
     absent = 0
     for r in ref[first:due]:
         if r not in delays:
-            i = bisect_left(t8, r + (1 - tol) * period)
-            absent += i == len(t8) or t8[i] > r + (1 + tol) * period
+            i = bisect_left(unassigned, r + (1 - tol) * period)
+            absent += i == len(unassigned) or unassigned[i] > r + (1 + tol) * period
     holds = None if None in tail else True
     if outside or absent or vpp >= dllbench.VC_PP_MAX:
         holds = False
@@ -200,9 +221,9 @@ def trajectory(wave, period, supply, band, run_s, tol, max_step):
         if not high("EN", start) or high("RST", start):
             continue
         launches = ref[bisect_left(ref, start) : bisect_left(ref, stop)]
-        ratios = [
-            delays[r] / period if r in arrivals and arrivals[r] <= stop else None for r in launches
-        ]
+        known = [delays[r] / period if r in delays else None for r in launches]
+        arrived = [r in arrivals and arrivals[r] <= stop for r in launches]
+        ratios = [x if ok else None for x, ok in zip(known, arrived)]
         at_reset = stop in reset_rises
         below = None
         if at_reset and launches and launches[-1] in delays:
@@ -214,7 +235,7 @@ def trajectory(wave, period, supply, band, run_s, tol, max_step):
                 "ends_at_reset": at_reset,
                 "launches": len(ratios),
                 **delay_range(ratios, tol),
-                "band_visit": band_visit(ratios, band),
+                "band_visit": band_visit(known, band, arrived),
                 "reset_launch_below_T": below,
                 "interrupted_below_T": below
                 if below is not None and arrivals[launches[-1]] <= stop
@@ -245,7 +266,7 @@ def trajectory(wave, period, supply, band, run_s, tol, max_step):
         "assertions": assertions,
         "transitions": transitions,
         "acquisition": acquisition,
-        "locked_at_end": final_predicate(ref, delays, taps[-1], t, vc, period, tol),
+        "locked_at_end": final_predicate(ref, arrivals, taps[-1], t, vc, period, tol),
     }
 
 

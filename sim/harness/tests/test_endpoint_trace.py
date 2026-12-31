@@ -38,7 +38,51 @@ class EndpointTraceTests(unittest.TestCase):
             ([], "indeterminate"),
         ]:
             with self.subTest(values=values):
-                self.assertEqual(trace.band_visit(values, band), expected)
+                self.assertEqual(trace.band_visit(values, band, [True] * len(values)), expected)
+
+    def test_an_arrival_after_the_interval_cannot_show_a_visit(self):
+        band = {"entry": [0.872, 0.876], "release": [0.960, 0.964]}
+        for values, expected in [
+            ([0.75, 0.75], "outside"),
+            ([0.99, 0.99], "outside"),
+            ([0.75, 0.874], "indeterminate"),
+            ([0.75, 0.9], "indeterminate"),
+            ([0.82, 0.98], "indeterminate"),
+            ([0.9, 0.75], "inside"),
+            ([None, 0.75], "indeterminate"),
+        ]:
+            with self.subTest(values=values):
+                self.assertEqual(trace.band_visit(values, band, [True, False]), expected)
+
+    def test_a_launch_in_flight_at_an_early_reset_keeps_the_interval_outside(self):
+        # Every delay is 0.75 T. RST rises 0.2 T after the eleventh launch.
+        period = 1 / 0.8e9
+        step = period / 80
+        indices = range(80 * 90 + 1)
+        t = [i * step for i in indices]
+
+        def clock(offset):
+            return [int(i >= offset and (i - offset) % 80 < 40) for i in indices]
+
+        reset_at = 4 + 80 * 10 + 16
+        w = {
+            "time": t,
+            "v(inn)": clock(4),
+            **{f"v(tn{n})": clock(4 + 60 * (n + 1) // 9) for n in range(9)},
+            "v(enn)": [1] * len(t),
+            "v(vc)": [0.6] * len(t),
+            "v(lockn)": [0] * len(t),
+            "v(xdut.xdut.rst)": [1.2 * (i >= reset_at) for i in indices],
+            "v(xdut.xdut.xsup.pt)": [0] * len(t),
+            "v(xdut.xdut.xsup.over)": [0] * len(t),
+        }
+        band = {"entry": [0.920, 0.924], "release": [0.960, 0.964]}
+        result = trace.trajectory(w, period, 1.2, band, t[-1], 0.02, step)
+        (acquisition,) = result["acquisition"]
+        self.assertTrue(acquisition["ends_at_reset"])
+        self.assertEqual(acquisition["launches"], 11)
+        self.assertEqual(acquisition["completed_traces"], 10)
+        self.assertEqual(acquisition["band_visit"], "outside")
 
     def test_enabled_intervals_and_all_assertions_keep_their_launch(self):
         # Linear ramps cross half-rail midway between samples. Each tap
@@ -100,34 +144,46 @@ class EndpointTraceTests(unittest.TestCase):
         # has insufficient observation time for an on-time arrival.
         t = [0, 69.9]
         ref = list(range(70))
-        delays = {r: 1 for r in ref[:-1]}
+        arrivals = {r: r + 1 for r in ref[:-1]}
 
         def holds(vc=(0.0, 0.0), t8=None):
-            # By default an unattributed T8 rise sits at each launch's due time.
+            # By default a T8 rise sits at each launch's due time.
             t8 = [r + 1 for r in ref[:-1]] if t8 is None else t8
-            return trace.final_predicate(ref, delays, t8, t, vc, 1, 0.02)["holds"]
+            return trace.final_predicate(ref, arrivals, t8, t, vc, 1, 0.02)["holds"]
 
         self.assertTrue(holds())
-        delays.pop(67)
+        arrivals.pop(67)
+        # The rise in launch 67's window is unassigned: it could be its arrival.
         self.assertIsNone(holds())
         # No physical T8 rise in the mature launch's window is a miss.
         self.assertFalse(holds(t8=[]))
         self.assertFalse(holds(t8=[r + 1 for r in ref if r != 67]))
-        delays[68] = 0.96
+        arrivals[68] = 68.96
         self.assertFalse(holds())
-        delays[67] = delays[68] = 1
+        arrivals[67], arrivals[68] = 68, 69
         self.assertFalse(holds(vc=(0.0, 0.01)))
-        delays[69] = 0.8
+        arrivals[69] = 69.8
         self.assertFalse(holds())
+
+    def test_a_t8_rise_traced_to_another_launch_cannot_cover_a_miss(self):
+        ref = list(range(70))
+        arrivals = {r: r + 1 for r in ref if r != 5}
+        # Launch 4 precedes the graded window and owns the rise at 6, which is
+        # the only one in launch 5's tolerance window.
+        arrivals[4] = 6
+        t8 = sorted(arrivals.values())
+        result = trace.final_predicate(ref, arrivals, t8, [0, 69.9], [0, 0], 1, 0.02)
+        self.assertEqual((result["missing_due"], result["absent_t8_due"]), (1, 1))
+        self.assertFalse(result["holds"])
 
     def test_control_voltage_is_graded_over_the_same_cycles_as_the_delays(self):
         ref = list(range(70))
-        delays = {r: 1 for r in ref}
+        arrivals = {r: r + 1 for r in ref}
         # Launches 5..68 are graded: their cycles span 5..69.
         for start, expected in [(5.1, False), (68.4, False), (3.1, True), (69.2, True)]:
             with self.subTest(excursion_at=start):
                 t = [0, start, start + 0.1, start + 0.4, start + 0.5, 69.9]
-                result = trace.final_predicate(ref, delays, [], t, [0, 0, 0.01, 0.01, 0, 0], 1, 0.02)
+                result = trace.final_predicate(ref, arrivals, [], t, [0, 0, 0.01, 0.01, 0, 0], 1, 0.02)
                 self.assertEqual(result["holds"], expected)
                 self.assertEqual(
                     (result["vctrl_window_start_ns"], result["vctrl_window_end_ns"]), (5e9, 69e9)

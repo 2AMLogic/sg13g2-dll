@@ -228,9 +228,11 @@ For each interval with EN high and RST low, the reducer compares completed
 paths with the frequency- and corner-specific ideal-tap entry and release
 brackets. `inside` means a launch landed between the two known asserted
 bounds. `straddled` means two consecutive launches spanned those bounds.
-A bracket-only sample, a missing path or an arrival still in flight can leave
-the visit indeterminate. The interval output gives the observed range in T,
-whether adjacent launches straddled T, and whether any were within 2% of T.
+A bracket-only sample or a missing path can leave the visit indeterminate.
+A traced arrival after the interval never counts as a visit; it leaves the
+visit indeterminate only if its delay is in or across the band. The interval
+output gives the observed range in T, whether adjacent launches straddled T,
+and whether any were within 2% of T.
 At a reset, `reset_launch_below_T` refers to the last launch of the enabled
 interval. `interrupted_below_T` is conclusive only if that launch had
 already reached T8 at reset. Use the range and VCTRL trace to assess a
@@ -238,9 +240,9 @@ delay limit separately.
 
 The end-of-run Locked check uses the latest 64 launches whose full arrival
 tolerance window has elapsed, any later observed arrivals, and VCTRL
-peak-to-peak over those same 64 input cycles. A mature launch with no T8 rise
-at all in its tolerance window fails the predicate. One whose origin cannot
-be traced, with a T8 rise in the window, leaves it indeterminate unless
+peak-to-peak over those same 64 input cycles. An untraced mature launch with
+no T8 rise in its tolerance window, other than rises traced to other launches,
+fails the predicate. With such a rise in the window it is indeterminate unless
 another violation already decides it. A waveform without the `v(vrh)` supply
 readback is not graded.
 The loaded LOCK pin is reported independently. These reduced-corner
