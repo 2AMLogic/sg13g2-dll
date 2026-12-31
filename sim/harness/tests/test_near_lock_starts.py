@@ -37,3 +37,29 @@ class NearLockStartsTest(unittest.TestCase):
                     base = json.loads((out / "base" / f"{tag}.base.request.json").read_text())
                     self.assertNotIn("waveforms", base["options"])
                     self.assertNotIn("save_vectors", base["options"])
+
+    def test_endpoint_clock_groups_cover_the_nine_named_starts_at_each_corner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "starts"
+            near_lock_starts.build(out, Path(tmp), ("mos_ss", "mos_tt", "mos_ff"), endpoints=True)
+            manifest = json.loads((out / "manifest.json").read_text())
+            self.assertEqual(manifest["f0_hz"], 1e9)
+            self.assertEqual(manifest["run_s"], 2e-6)
+            self.assertTrue(manifest["reduced_set"])
+            groups = {r["tag"]: r for r in manifest["requests"]}
+            self.assertEqual(set(groups), {"f080", "f080c200", "f120", "f120c200"})
+            for tag, frequency in (("f080", 0.8e9), ("f120", 1.2e9)):
+                states = []
+                for group, count in ((tag, 18), (tag + "c200", 3)):
+                    info = groups[group]
+                    self.assertEqual(info["period_s"], 1 / frequency)
+                    self.assertEqual(info["freq_hz"], frequency)
+                    request = json.loads((out / "requests" / f"{group}.request.json").read_text())
+                    self.assertEqual(len(request["corners"]["units"]), count)
+                    self.assertEqual(len(request["measurements"]), 141)
+                    self.assertEqual(request["options"]["save_vectors"], near_lock_starts.SAVE_VECTORS)
+                    states.extend(s["name"] for s in info["states"])
+                aliases = groups[tag]["state_aliases"]
+                self.assertEqual(aliases, {"s4a_half_T": "s1_min_rail", "s4b_one_and_half_T": "s3_mid"})
+                self.assertCountEqual(states + list(aliases), near_lock_starts.dllbench.STATES)
+            self.assertEqual(near_lock_starts.dllbench.check(out), 0)

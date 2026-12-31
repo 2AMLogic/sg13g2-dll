@@ -1,4 +1,4 @@
-"""Build 1 GHz reduced-corner row-8 start-state requests with acquisition traces."""
+"""Build reduced-corner row-8 start-state requests with acquisition traces."""
 
 import argparse
 import json
@@ -25,13 +25,14 @@ SAVE_VECTORS = [
 ]
 
 
-def build(out, osdi, processes=("mos_ss",)):
+def build(out, osdi, processes=("mos_ss",), *, endpoints=False):
     # Keep the row bench's preset values, aliases, late-clock window, limits,
     # and per-unit runtime budget. Build through the harness's reduced-set path
     # so the manifest says `reduced_set` and the checker counts the selected
-    # corners per named start. Keep all nine named starts at 1 GHz.
+    # corners per named start. Both endpoints use the 1 GHz target column.
     config = json.loads((SIM / "false-lock/bench.json").read_text())
-    config["freq_scales"] = [1.0]
+    if endpoints:
+        config["reduced_freq_scales"] = [0.8, 1.2]
     config["reduced_states"] = list(dllbench.STATES)
     spec = json.loads((SIM / "corners.json").read_text())
     corners = spec["reduced_set"]["corners"]
@@ -74,5 +75,8 @@ if __name__ == "__main__":
         default=["mos_ss"],
         help="reduced-set MOS sections to run (default: mos_ss)",
     )
+    parser.add_argument(
+        "--endpoints", action="store_true", help="run the 0.8 and 1.2 GHz endpoints of the target column"
+    )
     args = parser.parse_args()
-    build(args.out, args.osdi, args.process)
+    build(args.out, args.osdi, args.process, endpoints=args.endpoints)
