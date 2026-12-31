@@ -31,6 +31,54 @@ RST, OVER and timeout never cross half rail. The final measured delay is
 [Baseline grade](baseline-s3/traces/grade.json) ·
 [Baseline row-8 measurements](baseline-s3/envelope.json)
 
+In the changed DLL, the first two physical launch delays are 2.17145 ns
+and 2.11883 ns. The active-low added request crosses half rail at
+3.07855 ns, followed by RST at 3.88303 ns. The last launch to arrive
+before that reset took 2.11883 ns. In the 1 ns preceding the reset,
+legacy OVER peaks at 3.27 mV and timeout at 2.37 mV. VCTRL is 0.55448 V
+at assertion, reaches 1.06407 V by 5.050 ns and is 1.08445 V at release.
+
+| Reset cause | RST rises (ns) | RST releases (ns) | First raw rise skipped (ns) | Second raw rise → first REFM (ns) |
+| --- | ---: | ---: | ---: | --- |
+| Added request | 3.88303 | 9.65539 | 10.050 | 11.050 → 11.08922 |
+| Legacy OVER | 11.23518 | 12.92438 | 13.050 | 14.050 → 14.08716 |
+
+The 10.050 ns launch following the first release took 1.43478 ns and
+arrived during the legacy reset. After the second release the 13.050 ns
+launch took 1.24308 ns. Of 2,000 raw rises, 1,997 have a unique physical
+flight time. The 3.050 ns and 4.050 ns launches lose their one-to-one
+path during recovery, and the last launch is still in flight at stop.
+[Changed grade](changed-s3/traces/grade.json) ·
+[Changed launch table](changed-s3/traces/cycles.csv.gz)
+
+![Matched physical delays, VCTRL and reset inputs during the first 16 ns](midrange.png)
+
+Points are indexed by the time of launch. A gap marks an untraced path.
+The lower panel shows the changed requests and RST while active at the
+0.540 V threshold.
+
+| 2 µs end-window observation | Baseline | Changed |
+| --- | ---: | ---: |
+| Last complete physical REF-to-T8 flight | 2.17669 ns | 1.27434 ns |
+| Existing row measurement `d8_64` | 2.17669 ns | 2.27434 ns |
+| Existing row phase error `perr` (limit 2%) | 117.669% | 127.434% |
+| VCTRL peak-to-peak (limit 5 mV) | 1.605 mV | 1.523 mV |
+| One period and row-8 predicate | Fail | Fail |
+| LOCK pin at end | Low | Low |
+| LOCK agrees with predicate | Yes | Yes |
+
+In the changed trace the existing `d8_64` measure pairs the 1,997th
+raw REF (1996.050 ns) with the 1,997th T8 rise (1998.32434 ns). Following
+the intervening tap edges identifies that T8 rise with the 1997.050 ns
+launch. That accounts for the one-period difference between the measured
+ordinal delay and physical flight time. The last 64 cycle rows give unique
+PFD feedback pairings one launch back in the changed case, two back in the
+baseline. Both circuits miss the one-period requirement. The changed
+run reports a dynamic-gmin warning during initialization. Source stepping
+then completed and ngspice reached the full 2 µs stop with engine exit 0.
+[Changed row-8 measurements](changed-s3/envelope.json) ·
+[Baseline launch table](baseline-s3/traces/cycles.csv.gz)
+
 ## Loaded release controls
 
 | Control | Baseline raw rises skipped | Changed raw rises skipped | Changed RST release(s), ns |
@@ -64,6 +112,10 @@ In the natural low-rail start the timeout RST peak is 1.08992 V and its
 half-rail width is 1.91524 ns. The new latch feedback also clears the mask
 on these resets. [Baseline timeout](baseline-timeout/traces/grade.json) ·
 [Changed timeout](changed-timeout/traces/grade.json)
+
+Across these controls, matched s3 and the tt controls, 16 changed releases
+have a uniquely identified first REFM. Every one comes from the second raw
+rise. The quiet-clock run that starts released has no reset episode to score.
 
 The [tt release controls](../../../supervisor-smoke/results/20261231T134800Z-recovery/record.md)
 cover both REF levels at release, power-up, legacy OVER, enable/re-enable,

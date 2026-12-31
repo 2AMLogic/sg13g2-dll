@@ -1,0 +1,113 @@
+{
+  "process": "mos_ss",
+  "supply_v": 1.08,
+  "temperature_c": 125,
+  "deck_sha256": "6e9ce1baf63c2304ad52b49a49a15aa9e093b967b6c3c09f0e92584364660722",
+  "staged_dut_sha256": "f79258540648c7964eaf702e8323219a0929b1f3d929890595efa7bb86cb3b89",
+  "raw_sha256": "311e3e0cf55b194730c5bed1e4f4d338378bc76ee8c3c296a8f6b1363e5029ab",
+  "initial_rst_v": 0.0,
+  "rst_pulses": [
+    {
+      "at_ns": 3.8830282448254683,
+      "width_ps": 5772.360790209791,
+      "peak_v": 1.089825641417254
+    },
+    {
+      "at_ns": 11.235177148830237,
+      "width_ps": 1689.207719816026,
+      "peak_v": 1.089307574437927
+    }
+  ],
+  "releases": [
+    {
+      "release_ns": 9.65538903503526,
+      "first_ref_ns": 10.050000000010199,
+      "first_refm_ns": 11.08921726642022,
+      "first_refm_launch_ns": 11.050000000011202,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 9.68857266332821,
+      "second_ref_ns": 11.050000000011202,
+      "ref_level_at_release": 0.0,
+      "vc_at_release_v": 1.0844488954905183,
+      "mask_grade": "pass",
+      "immediate_pair": {
+        "pair": "unique",
+        "fb_ns": 4.169056755359878,
+        "fb_launch_ns": 2.0500000000022007,
+        "periods_back": 9
+      },
+      "first_complete_launch_ns": null,
+      "first_complete_delay_ns": null
+    },
+    {
+      "release_ns": 12.924384868646264,
+      "first_ref_ns": 13.0500000000132,
+      "first_refm_ns": 14.087157433398035,
+      "first_refm_launch_ns": 14.050000000014206,
+      "raw_rises_skipped": 1,
+      "first_fb_ns": 13.335001993328703,
+      "second_ref_ns": 14.050000000014206,
+      "ref_level_at_release": 0.0,
+      "vc_at_release_v": 1.084108100678312,
+      "mask_grade": "pass",
+      "immediate_pair": {
+        "pair": "unique",
+        "fb_ns": 11.484782723973009,
+        "fb_launch_ns": 10.050000000010199,
+        "periods_back": 4
+      },
+      "first_complete_launch_ns": 13.0500000000132,
+      "first_complete_delay_ns": 1.2430836592317684
+    }
+  ],
+  "diagnostics": [
+    {
+      "severity": "warning",
+      "code": "nonconvergence",
+      "message": "Warning: Dynamic gmin stepping failed"
+    }
+  ],
+  "physical_launches": {
+    "ref_rises": 2000,
+    "traced": 1997,
+    "untraced_ref_ns": [
+      3.0500000000032,
+      4.0500000000042,
+      1999.0500000019995
+    ],
+    "min_ns": 1.1610827372005004,
+    "max_ns": 2.1714494921001832,
+    "last_complete_ns": 1.27433647909281
+  },
+  "reset_causes": [
+    {
+      "rst_ns": 3.8830282448254683,
+      "vc_v": 0.5544804457772831,
+      "over_max_v": 0.003270784874682589,
+      "timeout_max_v": 0.002366170450836846,
+      "fault_n_min_v": -0.002500468940167737,
+      "launch_ref_ns": 3.0500000000032,
+      "launch_delay_ns": null,
+      "last_arrived_delay_ns": 2.1188315537038913
+    },
+    {
+      "rst_ns": 11.235177148830237,
+      "vc_v": 1.0749428756875952,
+      "over_max_v": 1.080338560468769,
+      "timeout_max_v": 0.0007782454898864893,
+      "fault_n_min_v": 1.061966847935446,
+      "launch_ref_ns": 11.050000000011202,
+      "launch_delay_ns": 1.3474794899154303,
+      "last_arrived_delay_ns": 1.539510662524027
+    }
+  ],
+  "observed_lock_max_fraction": 2.578257694983401e-05,
+  "acquisition": {
+    "locked": false,
+    "delay_periods": 2,
+    "on_rail": false,
+    "one_period": false,
+    "row8_pass": false,
+    "lock_ok": true
+  }
+}
