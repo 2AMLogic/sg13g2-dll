@@ -33,7 +33,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:2550977af67894e4329771c7ff490336fd9173d20324b5ad51c50f08d038319c",
+        "content_hash": "sha256:2ad8f2a7908d59b8f355cf49d7c78cd7d4a6498a3ae71fd2b9ba6c540baf268f",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -42,15 +42,15 @@
             "path": "manifests/item-1-design-sources.json",
             "scope": "repo"
           },
-          "content_hash": "sha256:2550977af67894e4329771c7ff490336fd9173d20324b5ad51c50f08d038319c",
+          "content_hash": "sha256:2ad8f2a7908d59b8f355cf49d7c78cd7d4a6498a3ae71fd2b9ba6c540baf268f",
           "input_verified": true,
-          "summary": "T1 item 1 (Design sources): 88/88 attestation checks passed (klt signoff --attest)",
+          "summary": "T1 item 1 (Design sources): 90/90 attestation checks passed (klt signoff --attest)",
           "source": "manifests/item-1-design-sources.json",
           "attestation": {
             "producer": "klt signoff --attest",
             "inventory_schema_version": 1,
-            "check_count": 88,
-            "passed_count": 88
+            "check_count": 90,
+            "passed_count": 90
           }
         }
       }
@@ -70,7 +70,7 @@
         "command": null,
         "kind": "generic",
         "check_status": "pass",
-        "content_hash": "sha256:f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155",
+        "content_hash": "sha256:347268a43118358599776e41a7787222756935509dffcb390f7aa288c09228eb",
         "input_verified": true,
         "exit_status": 0,
         "artifact_binding": {
@@ -79,7 +79,7 @@
             "path": "layout/dll_top/dll_top.gds",
             "scope": "repo"
           },
-          "content_hash": "sha256:f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155",
+          "content_hash": "sha256:347268a43118358599776e41a7787222756935509dffcb390f7aa288c09228eb",
           "input_verified": true,
           "summary": "T1 item 2 (Layout): 3/3 attestation checks passed (klt signoff --attest)",
           "source": "layout/dll_top/dll_top.gds",
@@ -91,7 +91,7 @@
           },
           "regeneration": {
             "generator": "layout/build.sh",
-            "regenerated_hash": "sha256:f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155",
+            "regenerated_hash": "sha256:347268a43118358599776e41a7787222756935509dffcb390f7aa288c09228eb",
             "executed_by_klt": false
           }
         }
@@ -112,7 +112,7 @@
         "command": null,
         "kind": "drc",
         "check_status": "clean",
-        "content_hash": "sha256:f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155",
+        "content_hash": "sha256:347268a43118358599776e41a7787222756935509dffcb390f7aa288c09228eb",
         "input_verified": true,
         "exit_status": 0,
         "coverage": {
@@ -171,7 +171,7 @@
         "command": null,
         "kind": "lvs",
         "check_status": "match",
-        "content_hash": "sha256:f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155",
+        "content_hash": "sha256:347268a43118358599776e41a7787222756935509dffcb390f7aa288c09228eb",
         "input_verified": true,
         "exit_status": 0
       }
@@ -295,7 +295,7 @@
         "command": null,
         "kind": "erc",
         "check_status": "not_checked",
-        "content_hash": "sha256:f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155",
+        "content_hash": "sha256:347268a43118358599776e41a7787222756935509dffcb390f7aa288c09228eb",
         "input_verified": true,
         "exit_status": 0,
         "parts": [
@@ -304,7 +304,7 @@
             "command": null,
             "kind": "erc",
             "check_status": "not_checked",
-            "content_hash": "sha256:f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155",
+            "content_hash": "sha256:347268a43118358599776e41a7787222756935509dffcb390f7aa288c09228eb",
             "input_verified": true,
             "exit_status": 0
           },
@@ -313,7 +313,7 @@
             "command": null,
             "kind": "lvs",
             "check_status": "match",
-            "content_hash": "sha256:f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155",
+            "content_hash": "sha256:347268a43118358599776e41a7787222756935509dffcb390f7aa288c09228eb",
             "input_verified": true,
             "exit_status": 0
           }

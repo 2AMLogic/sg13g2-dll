@@ -52,7 +52,7 @@ layout/
   tests/                    stdlib unit tests (build.sh, flatref, matched,
                             the committed rail_cmp, supervisor and delay_line
                             streams)
-  dll_top/                  the top-level assembly (issue #367): the eight committed
+  dll_top/                  the top-level assembly (issue #367): the eleven committed
                             streams placed in a row and wired from the netlist;
                             generate.py, dll_top.gds, lvs_request.json; see below
   runs/<timestamp>/record.md  append-only run records from build.sh
@@ -230,8 +230,8 @@ rather than committing drift silently.
 `design/netlist/supervisor.spice` `supervisor`, assembled by
 `supervisor/generate.py` with `common.Block` from the committed streams of
 its leaves, as the PFD is: `rail_cmp`, `win_det`, `timeout_cnt`, `refmask`,
-`edgedet`, `srlatch`, `nand3_lv`, two `nand2_lv` and five `inv_lv`, in one
-VDD-aligned row about 774 x 102 um (the leaves hang from the VDD line to
+`srlatch`, `nand3_lv`, two `nand2_lv` and six `inv_lv`, in one
+VDD-aligned row about 756 x 101 um (the leaves hang from the VDD line to
 their own depths; the counter is the deepest at 86 um). The 21 signal nets
 are Metal2 tracks above the row. The block has no matched pairs, so the
 PFD's mirror and equal-wiring rules do not apply to it.
@@ -254,15 +254,16 @@ PFD's mirror and equal-wiring rules do not apply to it.
   pfet's. `layout/tests/test_supervisor.py` checks the committed stream
   labels exactly the subckt's pins and that the tie's Metal1 pad carries a
   Via1 onto the VDD rail.
-- **LVS after decision 0018.** The supervisor matches the flattened
-  `supervisor.spice` with 525 devices, 281 nets and nine pins. Its report
-  and the `nand3_lv` report both pin that export (`567be887…`).
+- **LVS on the recovery candidate (#516).** The supervisor matches the flattened
+  export on 508 devices, 272 nets and nine pins. The counter directly drives
+  the reset latch and the inverter on RSTB drives RST. The top also places
+  the T2/T5/T7 receiver and its enable qualifier. [Supervisor LVS report](supervisor/lvs_report.json)
 - **Disclosures**: DRC `coverage.layers_in_stream_without_rules` is
   `10/25` (pin labels), `28/0`, `111/0`, `128/0` (the ladder resistor's
   SalBlock / EXTBlock / PolyRes, as in `rail_cmp`'s stream) and `99/50`
   (dummy columns); `rules_skipped` is the `cp` list above, same deck hash. LVS
-  warnings, none affecting the verdict: `topology.flattened` (15 circuits
-  collapsed into 1) and `rail_cmp`'s two `rppd` notes
+  warnings include `topology.flattened` (14 circuits collapsed into one),
+  anchored top-level pins and `rail_cmp`'s two `rppd` notes
   (`device.geometry_not_compared`, `device.placeholder_value`).
 
 ## Delay line (issue #365)
@@ -346,8 +347,8 @@ array's regularity is asserted, not described.
 
 ## dll_top assembly (issue #367)
 
-`layout/dll_top/generate.py` places the eight instances of
-`design/netlist/dll_top.spice` (`XDL XPFD XCP XBIAS XLF XVBP XSUP XLOCK`) as the
+`layout/dll_top/generate.py` places the eleven instances of
+`design/netlist/dll_top.spice` (`XDL XPFD XCP XBIAS XLF XVBP XFRONT XENF XENFB XSUP XLOCK`) as the
 committed `<cell>/<cell>.gds` streams (pin labels stripped; the top labels only
 its own ports) in one row, 20 um apart, and reads instances, pin order and nets
 from that netlist. Each connected pin takes a Via2 on its own Metal2 track (the
@@ -368,11 +369,11 @@ DRC/LVS). It was generated with released klt 0.10.0 (`uvx --from
 klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
 (0.8.0) grades it but cannot generate it.
 
-**LVS (T1 item 4, #27).** The decision 0018 `dll_top.gds` matches
-`design/netlist/dll_top.spice` on 673/673 nets, 1282/1282 devices and 15/15
+**LVS (T1 item 4, #27).** The recovery candidate `dll_top.gds` matches
+`design/netlist/dll_top.spice` on 740/740 nets, 1417/1417 devices and 15/15
 pins. The request uses the `sg13g2` deck with `flatten_reference` and
 `anchor_top_level_pins` enabled (klt 0.8.0, KLayout 0.30.14). The report
-pins the GDS (`f1eab597…`) and schematic (`e6f56cf7…`). From
+pins the GDS (`347268a4…`) and schematic (`5a7d01fe…`). From
 `layout/dll_top/`, run `../../scripts/klt.sh lvs --check lvs_report.json` to
 verify both hashes and the deck. Items 4 and 11 cite this report.
 
@@ -398,13 +399,13 @@ This is an LVS verdict only, not DRC (#26, next section), extraction or phase gr
 `klt drc --deck sg13g2` envelope of `dll_top.gds` (default `curated` engine;
 klt 0.8.0 via `scripts/klt.sh`): **`status: clean`**, 0 violations,
 `provenance.input.content_hash`
-`sha256:f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155`
+`sha256:347268a43118358599776e41a7787222756935509dffcb390f7aa288c09228eb`
 (the committed GDS), deck content hash
 `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`.
 `klt drc --check` accepts it (run from the repo root or `layout/dll_top/`),
 and `layout/build.sh` refreshes it and requires `clean`. It is a checked
 verdict of a curated rule subset, not a foundry signoff and not measured. No
-waivers were used and the deck was not edited. The 25 per-cell envelopes
+waivers were used and the deck was not edited. The 26 sub-cell envelopes
 (`layout/<cell>/drc_report.json`, all `clean`) are the sub-cell evidence;
 `build.sh` regenerates each against its committed GDS. Quoted verbatim from
 the envelope's `coverage` block (T1 item 3 disclosure):
@@ -550,10 +551,11 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `srlatch_buf` | 14 | **clean** | `lvs_reference.spice` — **match**, 11/11, 14/14, 7/7 |
 | `dffr_lv` | 44 | **clean** | `lvs_reference.spice` — **match**, 27/27, 44/44, 7/7 |
 | `timeout_cnt` | 220 | **clean** | `lvs_reference.spice` — **match**, 114/114, 220/220, 5/5 |
-| `refmask` | 52 | **clean** | `lvs_reference.spice` — **match**, 30/30, 52/52, 5/5 |
+| `refmask` | 45 | **clean** | `lvs_reference.spice` — **match**, 26/26, 45/45, 5/5 |
+| `front_detector` | 146 | **clean** | `lvs_reference.spice` — **match**, 79/79, 146/146, 7/7 |
 | `win_det` | 146 | **clean** | `lvs_reference.spice` **match**, 78/78 nets, 146/146 devices, 6/6 pins, with `dffr_fast` at `XBUP`. [Decision 0018](../spec/decisions/0018-win-det-taph-sampler-dffr-fast.md) |
 | `pfd` | 58 (2 × `edgedet`, 2 × `srlatch_buf`, `nand2x_lv`, `inv4x_lv`) | **clean** | `pfd.spice` (flattened) — **match**, 33/33, 58/58, 6/6 |
-| `supervisor` | 525 (`rail_cmp` with 24 `rppd`, `win_det` 146, `timeout_cnt` 220, `refmask` 52, `edgedet`, `srlatch`, `nand3_lv`, 2 × `nand2_lv`, 5 × `inv_lv`, `XMRST`) | **clean** | Flattened `supervisor.spice` **match**, 281/281 nets, 525/525 devices, 9/9 pins |
+| `supervisor` | 508 (`rail_cmp`, `win_det`, `timeout_cnt`, `refmask`, `srlatch`, `nand3_lv`, 2 × `nand2_lv`, 6 × `inv_lv`, `XMRST`) | **clean** | Flattened `supervisor.spice` **match**, 272/272 nets, 508/508 devices, 9/9 pins |
 | `lock_detector` | 524 (`vmov_cmp` 36, 10 × `dffr_lv` 44, 8 × `inv_lv` 2, `nand3_lv` 6, `edgedet` 12, `srlatch` 12, `inv2x_lv` 2) | **clean** | `lock_detector.spice` (flattened) — **match**, 270/270, 524/524, 6/6 |
 | `tap_buffer` | 4 (2 nfet, 2 pfet; one nfet the hand-drawn 0.25 um unit) | **clean** | `delay_line.spice` `TAP_BUFFER` — **match**, 5/5, 4/4, 4/4 |
 | `delay_cell` | 8 (4 nfet, 4 pfet) | **clean** | `delay_line.spice` `DELAY_CELL` — **match**, 11/11, 8/8, 6/6 |

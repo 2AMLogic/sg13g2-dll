@@ -34,52 +34,52 @@ C {lab_pin.sym} 900 40 0 0 {name=l21 lab=VSS}
 C {timeout_cnt.sym} 1200 0 0 0 {name=XCNT}
 C {lab_pin.sym} 1140 -10 0 0 {name=l22 lab=REF}
 C {lab_pin.sym} 1140 10 0 0 {name=l23 lab=cnt_en}
-C {lab_pin.sym} 1260 0 0 0 {name=l24 lab=to}
+C {lab_pin.sym} 1260 0 0 0 {name=l24 lab=pt}
 C {lab_pin.sym} 1200 -40 0 0 {name=l25 lab=VDD}
 C {lab_pin.sym} 1200 40 0 0 {name=l26 lab=VSS}
-C {edgedet.sym} 0 220 0 0 {name=XET}
-C {lab_pin.sym} -60 220 0 0 {name=l27 lab=to}
-C {lab_pin.sym} 60 220 0 0 {name=l28 lab=pt}
+C {inv_lv.sym} 0 220 0 0 {name=XIPO}
+C {lab_pin.sym} -60 220 0 0 {name=l27 lab=over}
+C {lab_pin.sym} 60 220 0 0 {name=l28 lab=over_n}
 C {lab_pin.sym} 0 180 0 0 {name=l29 lab=VDD}
 C {lab_pin.sym} 0 260 0 0 {name=l30 lab=VSS}
-C {inv_lv.sym} 300 220 0 0 {name=XIPO}
-C {lab_pin.sym} 240 220 0 0 {name=l31 lab=over}
-C {lab_pin.sym} 360 220 0 0 {name=l32 lab=over_n}
+C {inv_lv.sym} 300 220 0 0 {name=XIPT}
+C {lab_pin.sym} 240 220 0 0 {name=l31 lab=pt}
+C {lab_pin.sym} 360 220 0 0 {name=l32 lab=pt_n}
 C {lab_pin.sym} 300 180 0 0 {name=l33 lab=VDD}
 C {lab_pin.sym} 300 260 0 0 {name=l34 lab=VSS}
-C {inv_lv.sym} 600 220 0 0 {name=XIPT}
-C {lab_pin.sym} 540 220 0 0 {name=l35 lab=pt}
-C {lab_pin.sym} 660 220 0 0 {name=l36 lab=pt_n}
-C {lab_pin.sym} 600 180 0 0 {name=l37 lab=VDD}
-C {lab_pin.sym} 600 260 0 0 {name=l38 lab=VSS}
-C {nand3_lv.sym} 900 220 0 0 {name=XSET}
-C {lab_pin.sym} 840 200 0 0 {name=l39 lab=over_n}
-C {lab_pin.sym} 840 220 0 0 {name=l40 lab=pt_n}
-C {lab_pin.sym} 840 240 0 0 {name=l41 lab=EN}
-C {lab_pin.sym} 960 220 0 0 {name=l42 lab=set}
-C {lab_pin.sym} 900 170 0 0 {name=l43 lab=VDD}
-C {lab_pin.sym} 900 270 0 0 {name=l44 lab=VSS}
-C {inv_lv.sym} 1200 220 0 0 {name=XISB}
-C {lab_pin.sym} 1140 220 0 0 {name=l45 lab=set}
-C {lab_pin.sym} 1260 220 0 0 {name=l46 lab=set_n}
-C {lab_pin.sym} 1200 180 0 0 {name=l47 lab=VDD}
-C {lab_pin.sym} 1200 260 0 0 {name=l48 lab=VSS}
-C {nand2_lv.sym} 0 440 0 0 {name=XRN}
-C {lab_pin.sym} -60 430 0 0 {name=l49 lab=nhi}
-C {lab_pin.sym} -60 450 0 0 {name=l50 lab=set_n}
-C {lab_pin.sym} 60 440 0 0 {name=l51 lab=clr_n}
+C {nand3_lv.sym} 600 220 0 0 {name=XSET}
+C {lab_pin.sym} 540 200 0 0 {name=l35 lab=over_n}
+C {lab_pin.sym} 540 220 0 0 {name=l36 lab=pt_n}
+C {lab_pin.sym} 540 240 0 0 {name=l37 lab=EN}
+C {lab_pin.sym} 660 220 0 0 {name=l38 lab=set}
+C {lab_pin.sym} 600 170 0 0 {name=l39 lab=VDD}
+C {lab_pin.sym} 600 270 0 0 {name=l40 lab=VSS}
+C {inv_lv.sym} 900 220 0 0 {name=XISB}
+C {lab_pin.sym} 840 220 0 0 {name=l41 lab=set}
+C {lab_pin.sym} 960 220 0 0 {name=l42 lab=set_n}
+C {lab_pin.sym} 900 180 0 0 {name=l43 lab=VDD}
+C {lab_pin.sym} 900 260 0 0 {name=l44 lab=VSS}
+C {nand2_lv.sym} 1200 220 0 0 {name=XRN}
+C {lab_pin.sym} 1140 210 0 0 {name=l45 lab=nhi}
+C {lab_pin.sym} 1140 230 0 0 {name=l46 lab=set_n}
+C {lab_pin.sym} 1260 220 0 0 {name=l47 lab=clr_n}
+C {lab_pin.sym} 1200 180 0 0 {name=l48 lab=VDD}
+C {lab_pin.sym} 1200 260 0 0 {name=l49 lab=VSS}
+C {inv_lv.sym} 0 440 0 0 {name=XRI}
+C {lab_pin.sym} -60 440 0 0 {name=l50 lab=clr_n}
+C {lab_pin.sym} 60 440 0 0 {name=l51 lab=clr}
 C {lab_pin.sym} 0 400 0 0 {name=l52 lab=VDD}
 C {lab_pin.sym} 0 480 0 0 {name=l53 lab=VSS}
-C {inv_lv.sym} 300 440 0 0 {name=XRI}
-C {lab_pin.sym} 240 440 0 0 {name=l54 lab=clr_n}
-C {lab_pin.sym} 360 440 0 0 {name=l55 lab=clr}
-C {lab_pin.sym} 300 400 0 0 {name=l56 lab=VDD}
-C {lab_pin.sym} 300 480 0 0 {name=l57 lab=VSS}
-C {srlatch.sym} 600 440 0 0 {name=XLAT}
-C {lab_pin.sym} 540 430 0 0 {name=l58 lab=set}
-C {lab_pin.sym} 540 450 0 0 {name=l59 lab=clr}
-C {lab_pin.sym} 660 430 0 0 {name=l60 lab=RST}
-C {lab_pin.sym} 660 450 0 0 {name=l61 lab=RSTB}
+C {srlatch.sym} 300 440 0 0 {name=XLAT}
+C {lab_pin.sym} 240 430 0 0 {name=l54 lab=set}
+C {lab_pin.sym} 240 450 0 0 {name=l55 lab=clr}
+C {lab_pin.sym} 360 430 0 0 {name=l56 lab=latched}
+C {lab_pin.sym} 360 450 0 0 {name=l57 lab=RSTB}
+C {lab_pin.sym} 300 400 0 0 {name=l58 lab=VDD}
+C {lab_pin.sym} 300 480 0 0 {name=l59 lab=VSS}
+C {inv_lv.sym} 600 440 0 0 {name=XRST}
+C {lab_pin.sym} 540 440 0 0 {name=l60 lab=RSTB}
+C {lab_pin.sym} 660 440 0 0 {name=l61 lab=RST}
 C {lab_pin.sym} 600 400 0 0 {name=l62 lab=VDD}
 C {lab_pin.sym} 600 480 0 0 {name=l63 lab=VSS}
 C {sg13g2_pr/sg13_lv_pmos.sym} 900 440 0 0 {name=MRST model=sg13_lv_pmos w=20u l=0.13u ng=1 m=1 spiceprefix=X}

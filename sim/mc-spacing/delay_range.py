@@ -259,12 +259,12 @@ def summarize(out):
     decks = [os.path.join(out, "decks", "dut", r["staged"]) for r in manifest["requests"] if r["netlist_source"] == "extracted"]
     if ex and len(decks) == 1 and os.path.isfile(decks[0]):
         cap = mc_summary.tap_capacitance(decks[0])
-        others = statistics.median(cap[t] for t in mc_summary.TAPS if t not in mc_summary.FANOUT)
+        others = statistics.median(cap[t] for t in mc_summary.TAPS if t not in mc_summary.WINDOW_TAPS)
         lines.append("- Scope: ports T0..T8 of the extracted `dll_top`, the tap buffers, their top-level routes and whatever the netlist "
                      "connects to them included. Capacitance to AC ground in the staged netlist is "
                      + ", ".join(f"{t} {cap[t]:.1f}" for t in mc_summary.TAPS)
                      + f" fF: T4 and T8 carry {cap['T4'] / others:.1f}x and {cap['T8'] / others:.1f}x the median of the other seven. "
-                     "`klt extract` models no lateral coupling on the sg13g2 deck (2AMLogic/klayout-tools#9653).")
+                     "The staged extraction uses vertical-overlap coupling.")
     for req in manifest["requests"]:
         section, faults, notes = request_section(out, manifest, req)
         body += section + [""]

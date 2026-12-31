@@ -68,14 +68,14 @@
   "category_error_counts": {},
   "counts": {
     "nets": {
-      "layout": 30,
-      "reference": 30,
-      "matched": 30
+      "layout": 26,
+      "reference": 26,
+      "matched": 26
     },
     "devices": {
-      "layout": 52,
-      "reference": 52,
-      "matched": 52
+      "layout": 45,
+      "reference": 45,
+      "matched": 45
     },
     "pins": {
       "layout": 5,
@@ -98,8 +98,8 @@
     "engine": "klayout",
     "engine_version": "0.30.14",
     "netgen_binary": null,
-    "layout_sha256": "5557d11490301d98cd61b20d8c965ec53acad4afe9a1786951d4326b925a5d21",
-    "reference_sha256": "670627ec3ab818ebcf25e7060a6793b51b96f820391fe25e7c9e700fca39d457",
+    "layout_sha256": "6fb7331f1632a2782730be09c22c9d341f2cf094039a48b374710aba49f459e2",
+    "reference_sha256": "c6b44e3f86c831daadcaff1769b20d58c2dbc341ac3da2c0b88c052e85fc0e68",
     "extracted_netlist": null
   },
   "provenance": {
@@ -112,7 +112,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:5557d11490301d98cd61b20d8c965ec53acad4afe9a1786951d4326b925a5d21",
+      "content_hash": "sha256:6fb7331f1632a2782730be09c22c9d341f2cf094039a48b374710aba49f459e2",
       "role": "layout"
     },
     "klayout_version_mismatch": true
@@ -144,13 +144,33 @@
   ],
   "net_correspondence": [
     {
-      "layout": "\\$26",
+      "layout": "\\$18",
+      "reference": "ARM",
+      "pin": false
+    },
+    {
+      "layout": "\\$17",
+      "reference": "ARM_N",
+      "pin": false
+    },
+    {
+      "layout": "\\$16",
+      "reference": "ARM_SET_N",
+      "pin": false
+    },
+    {
+      "layout": "\\$22",
       "reference": "EN",
       "pin": false
     },
     {
-      "layout": "\\$25",
+      "layout": "\\$21",
       "reference": "EN_N",
+      "pin": false
+    },
+    {
+      "layout": "\\$25",
+      "reference": "EN_SET_N",
       "pin": false
     },
     {
@@ -159,7 +179,7 @@
       "pin": true
     },
     {
-      "layout": "\\$16",
+      "layout": "\\$14",
       "reference": "REFB",
       "pin": false
     },
@@ -169,14 +189,24 @@
       "pin": true
     },
     {
-      "layout": "\\$27",
-      "reference": "REFM_N",
-      "pin": false
-    },
-    {
       "layout": "RSTB",
       "reference": "RSTB",
       "pin": true
+    },
+    {
+      "layout": "\\$20",
+      "reference": "SEEN",
+      "pin": false
+    },
+    {
+      "layout": "\\$19",
+      "reference": "SEEN_N",
+      "pin": false
+    },
+    {
+      "layout": "\\$24",
+      "reference": "SEEN_SET_N",
+      "pin": false
     },
     {
       "layout": "VDD",
@@ -189,108 +219,58 @@
       "pin": true
     },
     {
-      "layout": "\\$7",
-      "reference": "XAN_MID",
-      "pin": false
-    },
-    {
-      "layout": "\\$17",
-      "reference": "XEN_CKB",
-      "pin": false
-    },
-    {
-      "layout": "\\$19",
-      "reference": "XEN_DN",
-      "pin": false
-    },
-    {
-      "layout": "\\$23",
-      "reference": "XEN_QM",
-      "pin": false
-    },
-    {
-      "layout": "\\$22",
-      "reference": "XEN_QMB",
-      "pin": false
-    },
-    {
-      "layout": "\\$21",
-      "reference": "XEN_RM",
-      "pin": false
-    },
-    {
-      "layout": "\\$24",
-      "reference": "XEN_RS",
-      "pin": false
-    },
-    {
-      "layout": "\\$29",
-      "reference": "XEN_SM",
-      "pin": false
-    },
-    {
-      "layout": "\\$30",
-      "reference": "XEN_SS",
-      "pin": false
-    },
-    {
-      "layout": "\\$6",
-      "reference": "XEN_XQB_M1",
-      "pin": false
-    },
-    {
-      "layout": "\\$5",
-      "reference": "XEN_XQB_M2",
+      "layout": "\\$8",
+      "reference": "XARMB_MID",
       "pin": false
     },
     {
       "layout": "\\$12",
-      "reference": "XEN_XQMB_M1",
+      "reference": "XARMSET_MID",
       "pin": false
     },
     {
-      "layout": "\\$11",
-      "reference": "XEN_XQMB_M2",
+      "layout": "\\$7",
+      "reference": "XARM_MID",
       "pin": false
     },
     {
-      "layout": "\\$10",
-      "reference": "XEN_XQM_MID",
+      "layout": "\\$6",
+      "reference": "XENB_MID",
       "pin": false
     },
     {
       "layout": "\\$4",
-      "reference": "XEN_XQ_MID",
-      "pin": false
-    },
-    {
-      "layout": "\\$9",
-      "reference": "XEN_XRM_MID",
+      "reference": "XENSET_M1",
       "pin": false
     },
     {
       "layout": "\\$3",
-      "reference": "XEN_XRS_MID",
+      "reference": "XENSET_M2",
       "pin": false
     },
     {
-      "layout": "\\$8",
-      "reference": "XEN_XSM_M1",
-      "pin": false
-    },
-    {
-      "layout": "\\$14",
-      "reference": "XEN_XSM_M2",
+      "layout": "\\$5",
+      "reference": "XEN_MID",
       "pin": false
     },
     {
       "layout": "\\$2",
-      "reference": "XEN_XSS_M1",
+      "reference": "XSEENB_MID",
       "pin": false
     },
     {
-      "layout": "\\$13",
-      "reference": "XEN_XSS_M2",
+      "layout": "\\$10",
+      "reference": "XSEENSET_M1",
+      "pin": false
+    },
+    {
+      "layout": "\\$9",
+      "reference": "XSEENSET_M2",
+      "pin": false
+    },
+    {
+      "layout": "\\$11",
+      "reference": "XSEEN_MID",
       "pin": false
     }
   ]

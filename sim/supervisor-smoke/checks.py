@@ -92,7 +92,7 @@ def measurements():
         ("rst_rise", "v(rst)", "rise"),
         ("rst_fall", "v(rst)", "fall"),
         ("refm_rise", "v(refm)", "rise"),
-        ("to_rise", "v(xdut.to)", "rise"),
+        ("to_rise", "v(xdut.pt)", "rise"),
     ):
         out.append(
             {

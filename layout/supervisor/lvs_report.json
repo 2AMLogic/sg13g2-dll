@@ -101,14 +101,14 @@
   "category_error_counts": {},
   "counts": {
     "nets": {
-      "layout": 281,
-      "reference": 281,
-      "matched": 281
+      "layout": 272,
+      "reference": 272,
+      "matched": 272
     },
     "devices": {
-      "layout": 525,
-      "reference": 525,
-      "matched": 525
+      "layout": 508,
+      "reference": 508,
+      "matched": 508
     },
     "pins": {
       "layout": 9,
@@ -131,8 +131,8 @@
     "engine": "klayout",
     "engine_version": "0.30.14",
     "netgen_binary": null,
-    "layout_sha256": "796e6998849d8829cde92e823a86b7bb08a453f52d8883999c5fa9659890cf13",
-    "reference_sha256": "567be887ad74152b5b9991f6b93573106e341e03bed6110ba552b5f68613a884",
+    "layout_sha256": "a8d9e324679986585b95659bd14967613f856df63770d0235b00bd5427714a19",
+    "reference_sha256": "ca111417d0f6f88202696213055e12c7eed0305a50731984ae72de3ec94b4d7d",
     "extracted_netlist": null
   },
   "provenance": {
@@ -145,7 +145,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:796e6998849d8829cde92e823a86b7bb08a453f52d8883999c5fa9659890cf13",
+      "content_hash": "sha256:a8d9e324679986585b95659bd14967613f856df63770d0235b00bd5427714a19",
       "role": "layout"
     },
     "klayout_version_mismatch": true
@@ -207,7 +207,7 @@
     {
       "category": "topology.flattened",
       "severity": "warning",
-      "description": "options.flatten_reference flattened the reference netlist before comparing: 15 circuit(s) were collapsed into 1 top-level circuit(s), substituting every subcircuit-call instance in place -- this compare verified topology only after removing the original hierarchy boundaries on this side (see docs/cli/lvs.md, \"topology.flattened\")",
+      "description": "options.flatten_reference flattened the reference netlist before comparing: 14 circuit(s) were collapsed into 1 top-level circuit(s), substituting every subcircuit-call instance in place -- this compare verified topology only after removing the original hierarchy boundaries on this side (see docs/cli/lvs.md, \"topology.flattened\")",
       "side": "reference",
       "net": null,
       "device": null,
@@ -247,22 +247,22 @@
   ],
   "net_correspondence": [
     {
-      "layout": "\\$325",
+      "layout": "\\$315",
       "reference": "CLR",
       "pin": false
     },
     {
-      "layout": "\\$324",
+      "layout": "\\$314",
       "reference": "CLR_N",
       "pin": false
     },
     {
-      "layout": "\\$115",
+      "layout": "\\$113",
       "reference": "CNT_C1_CKB",
       "pin": false
     },
     {
-      "layout": "\\$117",
+      "layout": "\\$115",
       "reference": "CNT_C1_DN",
       "pin": false
     },
@@ -277,12 +277,12 @@
       "pin": false
     },
     {
-      "layout": "\\$120",
+      "layout": "\\$118",
       "reference": "CNT_C1_QM",
       "pin": false
     },
     {
-      "layout": "\\$98",
+      "layout": "\\$117",
       "reference": "CNT_C1_QMB",
       "pin": false
     },
@@ -307,7 +307,7 @@
       "pin": false
     },
     {
-      "layout": "\\$119",
+      "layout": "\\$116",
       "reference": "CNT_C1_RM",
       "pin": false
     },
@@ -317,7 +317,7 @@
       "pin": false
     },
     {
-      "layout": "\\$121",
+      "layout": "\\$119",
       "reference": "CNT_C1_RS",
       "pin": false
     },
@@ -327,7 +327,7 @@
       "pin": false
     },
     {
-      "layout": "\\$199",
+      "layout": "\\$201",
       "reference": "CNT_C1_SM",
       "pin": false
     },
@@ -357,12 +357,12 @@
       "pin": false
     },
     {
-      "layout": "\\$123",
+      "layout": "\\$121",
       "reference": "CNT_C2_CKB",
       "pin": false
     },
     {
-      "layout": "\\$125",
+      "layout": "\\$123",
       "reference": "CNT_C2_DN",
       "pin": false
     },
@@ -377,12 +377,12 @@
       "pin": false
     },
     {
-      "layout": "\\$127",
+      "layout": "\\$126",
       "reference": "CNT_C2_QM",
       "pin": false
     },
     {
-      "layout": "\\$99",
+      "layout": "\\$125",
       "reference": "CNT_C2_QMB",
       "pin": false
     },
@@ -407,7 +407,7 @@
       "pin": false
     },
     {
-      "layout": "\\$126",
+      "layout": "\\$124",
       "reference": "CNT_C2_RM",
       "pin": false
     },
@@ -417,7 +417,7 @@
       "pin": false
     },
     {
-      "layout": "\\$128",
+      "layout": "\\$127",
       "reference": "CNT_C2_RS",
       "pin": false
     },
@@ -457,12 +457,12 @@
       "pin": false
     },
     {
-      "layout": "\\$130",
+      "layout": "\\$129",
       "reference": "CNT_C3_CKB",
       "pin": false
     },
     {
-      "layout": "\\$132",
+      "layout": "\\$130",
       "reference": "CNT_C3_DN",
       "pin": false
     },
@@ -477,12 +477,12 @@
       "pin": false
     },
     {
-      "layout": "\\$134",
+      "layout": "\\$133",
       "reference": "CNT_C3_QM",
       "pin": false
     },
     {
-      "layout": "\\$100",
+      "layout": "\\$132",
       "reference": "CNT_C3_QMB",
       "pin": false
     },
@@ -507,7 +507,7 @@
       "pin": false
     },
     {
-      "layout": "\\$133",
+      "layout": "\\$131",
       "reference": "CNT_C3_RM",
       "pin": false
     },
@@ -517,7 +517,7 @@
       "pin": false
     },
     {
-      "layout": "\\$135",
+      "layout": "\\$134",
       "reference": "CNT_C3_RS",
       "pin": false
     },
@@ -542,7 +542,7 @@
       "pin": false
     },
     {
-      "layout": "\\$281",
+      "layout": "\\$278",
       "reference": "CNT_C3_SS",
       "pin": false
     },
@@ -557,7 +557,7 @@
       "pin": false
     },
     {
-      "layout": "\\$137",
+      "layout": "\\$136",
       "reference": "CNT_C4_CKB",
       "pin": false
     },
@@ -577,12 +577,12 @@
       "pin": false
     },
     {
-      "layout": "\\$140",
+      "layout": "\\$141",
       "reference": "CNT_C4_QM",
       "pin": false
     },
     {
-      "layout": "\\$102",
+      "layout": "\\$140",
       "reference": "CNT_C4_QMB",
       "pin": false
     },
@@ -617,7 +617,7 @@
       "pin": false
     },
     {
-      "layout": "\\$141",
+      "layout": "\\$142",
       "reference": "CNT_C4_RS",
       "pin": false
     },
@@ -627,7 +627,7 @@
       "pin": false
     },
     {
-      "layout": "\\$297",
+      "layout": "\\$287",
       "reference": "CNT_C4_SM",
       "pin": false
     },
@@ -642,7 +642,7 @@
       "pin": false
     },
     {
-      "layout": "\\$298",
+      "layout": "\\$288",
       "reference": "CNT_C4_SS",
       "pin": false
     },
@@ -657,12 +657,12 @@
       "pin": false
     },
     {
-      "layout": "\\$143",
+      "layout": "\\$144",
       "reference": "CNT_C5_CKB",
       "pin": false
     },
     {
-      "layout": "\\$144",
+      "layout": "\\$146",
       "reference": "CNT_C5_DN",
       "pin": false
     },
@@ -677,12 +677,12 @@
       "pin": false
     },
     {
-      "layout": "\\$147",
+      "layout": "\\$148",
       "reference": "CNT_C5_QM",
       "pin": false
     },
     {
-      "layout": "\\$146",
+      "layout": "\\$100",
       "reference": "CNT_C5_QMB",
       "pin": false
     },
@@ -707,7 +707,7 @@
       "pin": false
     },
     {
-      "layout": "\\$145",
+      "layout": "\\$147",
       "reference": "CNT_C5_RM",
       "pin": false
     },
@@ -717,7 +717,7 @@
       "pin": false
     },
     {
-      "layout": "\\$148",
+      "layout": "\\$149",
       "reference": "CNT_C5_RS",
       "pin": false
     },
@@ -727,7 +727,7 @@
       "pin": false
     },
     {
-      "layout": "\\$317",
+      "layout": "\\$308",
       "reference": "CNT_C5_SM",
       "pin": false
     },
@@ -742,7 +742,7 @@
       "pin": false
     },
     {
-      "layout": "\\$328",
+      "layout": "\\$319",
       "reference": "CNT_C5_SS",
       "pin": false
     },
@@ -757,62 +757,62 @@
       "pin": false
     },
     {
-      "layout": "\\$316",
+      "layout": "\\$307",
       "reference": "CNT_CLR_N",
       "pin": false
     },
     {
-      "layout": "\\$118",
+      "layout": "\\$98",
       "reference": "CNT_EN",
       "pin": false
     },
     {
-      "layout": "\\$122",
+      "layout": "\\$120",
       "reference": "CNT_Q1",
       "pin": false
     },
     {
-      "layout": "\\$129",
+      "layout": "\\$128",
       "reference": "CNT_Q2",
       "pin": false
     },
     {
-      "layout": "\\$136",
+      "layout": "\\$135",
       "reference": "CNT_Q3",
       "pin": false
     },
     {
-      "layout": "\\$142",
+      "layout": "\\$143",
       "reference": "CNT_Q4",
       "pin": false
     },
     {
-      "layout": "\\$116",
+      "layout": "\\$114",
       "reference": "CNT_QB1",
       "pin": false
     },
     {
-      "layout": "\\$124",
+      "layout": "\\$122",
       "reference": "CNT_QB2",
       "pin": false
     },
     {
-      "layout": "\\$131",
+      "layout": "\\$99",
       "reference": "CNT_QB3",
       "pin": false
     },
     {
-      "layout": "\\$101",
+      "layout": "\\$137",
       "reference": "CNT_QB4",
       "pin": false
     },
     {
-      "layout": "\\$103",
+      "layout": "\\$145",
       "reference": "CNT_QB5",
       "pin": false
     },
     {
-      "layout": "\\$315",
+      "layout": "\\$306",
       "reference": "CN_MID",
       "pin": false
     },
@@ -822,182 +822,142 @@
       "pin": true
     },
     {
-      "layout": "\\$299",
-      "reference": "ET_D1",
+      "layout": "\\$295",
+      "reference": "LATCHED",
       "pin": false
     },
     {
-      "layout": "\\$300",
-      "reference": "ET_D2",
-      "pin": false
-    },
-    {
-      "layout": "\\$301",
-      "reference": "ET_D3",
-      "pin": false
-    },
-    {
-      "layout": "\\$302",
-      "reference": "ET_N1_MID",
-      "pin": false
-    },
-    {
-      "layout": "\\$318",
-      "reference": "ET_NTMP",
-      "pin": false
-    },
-    {
-      "layout": "\\$310",
+      "layout": "\\$296",
       "reference": "LAT_NQB_MID",
       "pin": false
     },
     {
-      "layout": "\\$309",
+      "layout": "\\$294",
       "reference": "LAT_NQ_MID",
       "pin": false
     },
     {
-      "layout": "\\$307",
+      "layout": "\\$292",
       "reference": "LAT_RB",
       "pin": false
     },
     {
-      "layout": "\\$306",
+      "layout": "\\$291",
       "reference": "LAT_SB",
       "pin": false
     },
     {
-      "layout": "\\$257",
-      "reference": "MSK_AN_MID",
+      "layout": "\\$300",
+      "reference": "MSK_ARM",
       "pin": false
     },
     {
-      "layout": "\\$293",
+      "layout": "\\$281",
+      "reference": "MSK_ARMB_MID",
+      "pin": false
+    },
+    {
+      "layout": "\\$279",
+      "reference": "MSK_ARMSET_MID",
+      "pin": false
+    },
+    {
+      "layout": "\\$280",
+      "reference": "MSK_ARM_MID",
+      "pin": false
+    },
+    {
+      "layout": "\\$299",
+      "reference": "MSK_ARM_N",
+      "pin": false
+    },
+    {
+      "layout": "\\$298",
+      "reference": "MSK_ARM_SET_N",
+      "pin": false
+    },
+    {
+      "layout": "\\$302",
       "reference": "MSK_EN",
       "pin": false
     },
     {
-      "layout": "\\$283",
-      "reference": "MSK_EN_CKB",
-      "pin": false
-    },
-    {
-      "layout": "\\$284",
-      "reference": "MSK_EN_DN",
-      "pin": false
-    },
-    {
-      "layout": "\\$292",
-      "reference": "MSK_EN_N",
-      "pin": false
-    },
-    {
-      "layout": "\\$256",
-      "reference": "MSK_EN_QB_M1",
-      "pin": false
-    },
-    {
-      "layout": "\\$255",
-      "reference": "MSK_EN_QB_M2",
-      "pin": false
-    },
-    {
-      "layout": "\\$290",
-      "reference": "MSK_EN_QM",
-      "pin": false
-    },
-    {
-      "layout": "\\$312",
-      "reference": "MSK_EN_QMB",
-      "pin": false
-    },
-    {
-      "layout": "\\$250",
-      "reference": "MSK_EN_QMB_M1",
-      "pin": false
-    },
-    {
-      "layout": "\\$249",
-      "reference": "MSK_EN_QMB_M2",
-      "pin": false
-    },
-    {
-      "layout": "\\$289",
-      "reference": "MSK_EN_QM_MID",
-      "pin": false
-    },
-    {
       "layout": "\\$254",
-      "reference": "MSK_EN_Q_MID",
-      "pin": false
-    },
-    {
-      "layout": "\\$288",
-      "reference": "MSK_EN_RM",
-      "pin": false
-    },
-    {
-      "layout": "\\$287",
-      "reference": "MSK_EN_RM_MID",
-      "pin": false
-    },
-    {
-      "layout": "\\$291",
-      "reference": "MSK_EN_RS",
-      "pin": false
-    },
-    {
-      "layout": "\\$253",
-      "reference": "MSK_EN_RS_MID",
-      "pin": false
-    },
-    {
-      "layout": "\\$311",
-      "reference": "MSK_EN_SM",
-      "pin": false
-    },
-    {
-      "layout": "\\$286",
-      "reference": "MSK_EN_SM_M1",
-      "pin": false
-    },
-    {
-      "layout": "\\$285",
-      "reference": "MSK_EN_SM_M2",
-      "pin": false
-    },
-    {
-      "layout": "\\$327",
-      "reference": "MSK_EN_SS",
+      "reference": "MSK_ENB_MID",
       "pin": false
     },
     {
       "layout": "\\$252",
-      "reference": "MSK_EN_SS_M1",
+      "reference": "MSK_ENSET_M1",
       "pin": false
     },
     {
       "layout": "\\$251",
-      "reference": "MSK_EN_SS_M2",
+      "reference": "MSK_ENSET_M2",
       "pin": false
     },
     {
-      "layout": "\\$282",
+      "layout": "\\$253",
+      "reference": "MSK_EN_MID",
+      "pin": false
+    },
+    {
+      "layout": "\\$285",
+      "reference": "MSK_EN_N",
+      "pin": false
+    },
+    {
+      "layout": "\\$318",
+      "reference": "MSK_EN_SET_N",
+      "pin": false
+    },
+    {
+      "layout": "\\$297",
       "reference": "MSK_REFB",
       "pin": false
     },
     {
-      "layout": "\\$294",
-      "reference": "MSK_REFM_N",
+      "layout": "\\$301",
+      "reference": "MSK_SEEN",
       "pin": false
     },
     {
-      "layout": "\\$212",
+      "layout": "\\$250",
+      "reference": "MSK_SEENB_MID",
+      "pin": false
+    },
+    {
+      "layout": "\\$283",
+      "reference": "MSK_SEENSET_M1",
+      "pin": false
+    },
+    {
+      "layout": "\\$282",
+      "reference": "MSK_SEENSET_M2",
+      "pin": false
+    },
+    {
+      "layout": "\\$249",
+      "reference": "MSK_SEEN_MID",
+      "pin": false
+    },
+    {
+      "layout": "\\$284",
+      "reference": "MSK_SEEN_N",
+      "pin": false
+    },
+    {
+      "layout": "\\$317",
+      "reference": "MSK_SEEN_SET_N",
+      "pin": false
+    },
+    {
+      "layout": "\\$214",
       "reference": "NEAR",
       "pin": false
     },
     {
-      "layout": "\\$189",
+      "layout": "\\$212",
       "reference": "NHI",
       "pin": false
     },
@@ -1012,142 +972,142 @@
       "pin": false
     },
     {
-      "layout": "\\$319",
+      "layout": "\\$309",
       "reference": "OVER_N",
       "pin": false
     },
     {
-      "layout": "\\$303",
+      "layout": "\\$150",
       "reference": "PT",
       "pin": false
     },
     {
-      "layout": "\\$320",
+      "layout": "\\$310",
       "reference": "PT_N",
       "pin": false
     },
     {
-      "layout": "\\$107",
+      "layout": "\\$104",
       "reference": "RAIL_DH",
       "pin": false
     },
     {
-      "layout": "\\$108",
+      "layout": "\\$105",
       "reference": "RAIL_DL",
       "pin": false
     },
     {
-      "layout": "\\$259",
+      "layout": "\\$256",
       "reference": "RAIL_LAD1",
       "pin": false
     },
     {
-      "layout": "\\$268",
+      "layout": "\\$265",
       "reference": "RAIL_LAD10",
       "pin": false
     },
     {
-      "layout": "\\$269",
+      "layout": "\\$266",
       "reference": "RAIL_LAD11",
       "pin": false
     },
     {
-      "layout": "\\$270",
+      "layout": "\\$267",
       "reference": "RAIL_LAD12",
       "pin": false
     },
     {
-      "layout": "\\$271",
+      "layout": "\\$268",
       "reference": "RAIL_LAD13",
       "pin": false
     },
     {
-      "layout": "\\$272",
+      "layout": "\\$269",
       "reference": "RAIL_LAD14",
       "pin": false
     },
     {
-      "layout": "\\$273",
+      "layout": "\\$270",
       "reference": "RAIL_LAD15",
       "pin": false
     },
     {
-      "layout": "\\$274",
+      "layout": "\\$271",
       "reference": "RAIL_LAD16",
       "pin": false
     },
     {
-      "layout": "\\$275",
+      "layout": "\\$272",
       "reference": "RAIL_LAD17",
       "pin": false
     },
     {
-      "layout": "\\$276",
+      "layout": "\\$273",
       "reference": "RAIL_LAD18",
       "pin": false
     },
     {
-      "layout": "\\$277",
+      "layout": "\\$274",
       "reference": "RAIL_LAD19",
       "pin": false
     },
     {
-      "layout": "\\$260",
+      "layout": "\\$257",
       "reference": "RAIL_LAD2",
       "pin": false
     },
     {
-      "layout": "\\$278",
+      "layout": "\\$275",
       "reference": "RAIL_LAD20",
       "pin": false
     },
     {
-      "layout": "\\$279",
+      "layout": "\\$276",
       "reference": "RAIL_LAD21",
       "pin": false
     },
     {
-      "layout": "\\$261",
+      "layout": "\\$258",
       "reference": "RAIL_LAD3",
       "pin": false
     },
     {
-      "layout": "\\$262",
+      "layout": "\\$259",
       "reference": "RAIL_LAD4",
       "pin": false
     },
     {
-      "layout": "\\$263",
+      "layout": "\\$260",
       "reference": "RAIL_LAD5",
       "pin": false
     },
     {
-      "layout": "\\$264",
+      "layout": "\\$261",
       "reference": "RAIL_LAD6",
       "pin": false
     },
     {
-      "layout": "\\$265",
+      "layout": "\\$262",
       "reference": "RAIL_LAD7",
       "pin": false
     },
     {
-      "layout": "\\$266",
+      "layout": "\\$263",
       "reference": "RAIL_LAD8",
       "pin": false
     },
     {
-      "layout": "\\$267",
+      "layout": "\\$264",
       "reference": "RAIL_LAD9",
       "pin": false
     },
     {
-      "layout": "\\$109",
+      "layout": "\\$107",
       "reference": "RAIL_NE_MID",
       "pin": false
     },
     {
-      "layout": "\\$211",
+      "layout": "\\$213",
       "reference": "RAIL_NHI_N",
       "pin": false
     },
@@ -1162,7 +1122,7 @@
       "pin": false
     },
     {
-      "layout": "\\$188",
+      "layout": "\\$189",
       "reference": "RAIL_OHB",
       "pin": false
     },
@@ -1177,12 +1137,12 @@
       "pin": false
     },
     {
-      "layout": "\\$258",
+      "layout": "\\$255",
       "reference": "RAIL_REFH",
       "pin": false
     },
     {
-      "layout": "\\$207",
+      "layout": "\\$106",
       "reference": "RAIL_REFL",
       "pin": false
     },
@@ -1207,7 +1167,7 @@
       "pin": false
     },
     {
-      "layout": "\\$105",
+      "layout": "\\$102",
       "reference": "RAIL_VSH",
       "pin": false
     },
@@ -1227,7 +1187,7 @@
       "pin": true
     },
     {
-      "layout": "\\$323",
+      "layout": "\\$313",
       "reference": "RN_MID",
       "pin": false
     },
@@ -1237,27 +1197,27 @@
       "pin": true
     },
     {
-      "layout": "\\$308",
+      "layout": "\\$293",
       "reference": "RSTB",
       "pin": false
     },
     {
-      "layout": "\\$329",
+      "layout": "\\$320",
       "reference": "SET",
       "pin": false
     },
     {
-      "layout": "\\$305",
+      "layout": "\\$290",
       "reference": "SET_M1",
       "pin": false
     },
     {
-      "layout": "\\$304",
+      "layout": "\\$289",
       "reference": "SET_M2",
       "pin": false
     },
     {
-      "layout": "\\$322",
+      "layout": "\\$312",
       "reference": "SET_N",
       "pin": false
     },
@@ -1270,11 +1230,6 @@
       "layout": "TAPN",
       "reference": "TAPN",
       "pin": true
-    },
-    {
-      "layout": "\\$149",
-      "reference": "TO",
-      "pin": false
     },
     {
       "layout": "VCTRL",
@@ -1292,12 +1247,12 @@
       "pin": true
     },
     {
-      "layout": "\\$223",
+      "layout": "\\$225",
       "reference": "WIN_ADN_CKB",
       "pin": false
     },
     {
-      "layout": "\\$224",
+      "layout": "\\$226",
       "reference": "WIN_ADN_DN",
       "pin": false
     },
@@ -1312,12 +1267,12 @@
       "pin": false
     },
     {
-      "layout": "\\$227",
+      "layout": "\\$228",
       "reference": "WIN_ADN_QM",
       "pin": false
     },
     {
-      "layout": "\\$226",
+      "layout": "\\$198",
       "reference": "WIN_ADN_QMB",
       "pin": false
     },
@@ -1342,7 +1297,7 @@
       "pin": false
     },
     {
-      "layout": "\\$225",
+      "layout": "\\$227",
       "reference": "WIN_ADN_RM",
       "pin": false
     },
@@ -1352,7 +1307,7 @@
       "pin": false
     },
     {
-      "layout": "\\$228",
+      "layout": "\\$229",
       "reference": "WIN_ADN_RS",
       "pin": false
     },
@@ -1377,7 +1332,7 @@
       "pin": false
     },
     {
-      "layout": "\\$280",
+      "layout": "\\$277",
       "reference": "WIN_ADN_SS",
       "pin": false
     },
@@ -1392,12 +1347,12 @@
       "pin": false
     },
     {
-      "layout": "\\$216",
+      "layout": "\\$218",
       "reference": "WIN_AUP_CKB",
       "pin": false
     },
     {
-      "layout": "\\$217",
+      "layout": "\\$219",
       "reference": "WIN_AUP_DN",
       "pin": false
     },
@@ -1412,7 +1367,7 @@
       "pin": false
     },
     {
-      "layout": "\\$219",
+      "layout": "\\$221",
       "reference": "WIN_AUP_QM",
       "pin": false
     },
@@ -1422,12 +1377,12 @@
       "pin": false
     },
     {
-      "layout": "\\$111",
+      "layout": "\\$109",
       "reference": "WIN_AUP_QMB_M1",
       "pin": false
     },
     {
-      "layout": "\\$110",
+      "layout": "\\$108",
       "reference": "WIN_AUP_QMB_M2",
       "pin": false
     },
@@ -1442,7 +1397,7 @@
       "pin": false
     },
     {
-      "layout": "\\$218",
+      "layout": "\\$220",
       "reference": "WIN_AUP_RM",
       "pin": false
     },
@@ -1452,12 +1407,12 @@
       "pin": false
     },
     {
-      "layout": "\\$220",
+      "layout": "\\$222",
       "reference": "WIN_AUP_RS",
       "pin": false
     },
     {
-      "layout": "\\$114",
+      "layout": "\\$112",
       "reference": "WIN_AUP_RS_MID",
       "pin": false
     },
@@ -1482,12 +1437,12 @@
       "pin": false
     },
     {
-      "layout": "\\$113",
+      "layout": "\\$111",
       "reference": "WIN_AUP_SS_M1",
       "pin": false
     },
     {
-      "layout": "\\$112",
+      "layout": "\\$110",
       "reference": "WIN_AUP_SS_M2",
       "pin": false
     },
@@ -1497,17 +1452,17 @@
       "pin": false
     },
     {
-      "layout": "\\$229",
+      "layout": "\\$199",
       "reference": "WIN_A_DN_N",
       "pin": false
     },
     {
-      "layout": "\\$222",
+      "layout": "\\$224",
       "reference": "WIN_A_UP",
       "pin": false
     },
     {
-      "layout": "\\$221",
+      "layout": "\\$223",
       "reference": "WIN_A_UP_N",
       "pin": false
     },
@@ -1592,7 +1547,7 @@
       "pin": false
     },
     {
-      "layout": "\\$296",
+      "layout": "\\$286",
       "reference": "WIN_BUP_SM",
       "pin": false
     },
@@ -1607,7 +1562,7 @@
       "pin": false
     },
     {
-      "layout": "\\$313",
+      "layout": "\\$304",
       "reference": "WIN_BUP_SS",
       "pin": false
     },
@@ -1642,12 +1597,12 @@
       "pin": false
     },
     {
-      "layout": "\\$314",
+      "layout": "\\$305",
       "reference": "WIN_OVER_N",
       "pin": false
     },
     {
-      "layout": "\\$215",
+      "layout": "\\$217",
       "reference": "WIN_REFB",
       "pin": false
     }

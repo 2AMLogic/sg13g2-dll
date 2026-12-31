@@ -17,6 +17,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import near_lock_starts
 
+BASELINE_DUT = HERE / "results/20261230T062000Z-rest-ss-starts/baseline/decks/dut/dll_top.spice"
+
 TOP = "xdut.xdut"
 SUP = f"{TOP}.xsup"
 WIN = f"{SUP}.xwin"
@@ -113,7 +115,11 @@ def release_control(out, osdi, detector):
         },
     ]
     body = (smoke / "decks/sup_body.spice").read_text()
-    netlist = (HERE.parents[1] / "design/netlist/dll_top.spice").read_text()
+    # The archived row-8 input contains the original export followed by its
+    # bench wrapper. The standalone release deck used the export on its own.
+    netlist, marker, _ = BASELINE_DUT.read_text().partition("* Bench wrapper for the item-1 netlist")
+    if not marker:
+        raise ValueError("missing row-8 wrapper in the archived baseline")
     if detector:
         netlist = add_detector(netlist)
         old = "XDUT ref tapn taph en vctrl refm rst vdd 0 supervisor"
@@ -136,7 +142,7 @@ def stage(out, osdi, mode, detector):
     if mode == "release":
         release_control(out, osdi, detector)
         return
-    near_lock_starts.build(out, osdi)
+    near_lock_starts.build(out, osdi, archived_dut=BASELINE_DUT)
 
     dut = out / "decks/dut/dll_top.spice"
     if detector:

@@ -11,15 +11,15 @@ pull-up:
     XRAIL VCTRL nhi nlo near VDD VSS rail_cmp
     XCN   near RSTB cnt_clr_n VDD VSS nand2_lv
     XCI   cnt_clr_n cnt_en VDD VSS inv_lv
-    XCNT  REF cnt_en to VDD VSS timeout_cnt
-    XET   to pt VDD VSS edgedet
+    XCNT  REF cnt_en pt VDD VSS timeout_cnt
     XIPO  over over_n VDD VSS inv_lv
     XIPT  pt pt_n VDD VSS inv_lv
     XSET  over_n pt_n EN set VDD VSS nand3_lv
     XISB  set set_n VDD VSS inv_lv
     XRN   nhi set_n clr_n VDD VSS nand2_lv
     XRI   clr_n clr VDD VSS inv_lv
-    XLAT  set clr RST RSTB VDD VSS srlatch
+    XLAT  set clr latched RSTB VDD VSS srlatch
+    XRST  RSTB RST VDD VSS inv_lv
     XMRST VCTRL RSTB VDD VDD sg13_lv_pmos w=20u l=0.13u
     XMSK  REF RSTB REFM VDD VSS refmask
 
@@ -70,7 +70,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "supervisor.gds")
 LEAF = {c: os.path.join(HERE, "..", c, c + ".gds")
         for c in ("rail_cmp", "win_det", "nand2_lv", "inv_lv", "timeout_cnt",
-                  "edgedet", "nand3_lv", "srlatch", "refmask")}
+                  "nand3_lv", "srlatch", "refmask")}
 width = {c: leaf_info(g).x1 - leaf_info(g).x0 for c, g in LEAF.items()}
 
 # rail_cmp under the row: its top track (child y 39.6) 0.30 um under the VDD
@@ -123,8 +123,6 @@ ci = c.child(LEAF["inv_lv"], "inv_lv", "XCI", x)
 x += width["inv_lv"] + CHILD_GAP
 cnt = c.child(LEAF["timeout_cnt"], "timeout_cnt", "XCNT", x)
 x += width["timeout_cnt"] + CHILD_GAP
-et = c.child(LEAF["edgedet"], "edgedet", "XET", x)
-x += width["edgedet"] + CHILD_GAP
 ipo = c.child(LEAF["inv_lv"], "inv_lv", "XIPO", x)
 x += width["inv_lv"] + CHILD_GAP
 ipt = c.child(LEAF["inv_lv"], "inv_lv", "XIPT", x)
@@ -139,6 +137,8 @@ ri = c.child(LEAF["inv_lv"], "inv_lv", "XRI", x)
 x += width["inv_lv"] + CHILD_GAP
 lat = c.child(LEAF["srlatch"], "srlatch", "XLAT", x)
 x += width["srlatch"] + CHILD_GAP
+rst = c.child(LEAF["inv_lv"], "inv_lv", "XRST", x)
+x += width["inv_lv"] + CHILD_GAP
 msk = c.child(LEAF["refmask"], "refmask", "XMSK", x)
 
 c.connect("REF", (win, "REF"), (cnt, "REF"), (msk, "REF"))
@@ -147,11 +147,10 @@ c.connect("TAPH", (win, "TAPH"))
 c.connect("over", (win, "OVER"), (ipo, "A"))
 c.connect("nhi", (rc, "NHI"), (rn, "A1"))
 c.connect("near", (rc, "NEAR"), (cn, "A1"))
-c.connect("RSTB", (cn, "A2"), (lat, "QB"), (msk, "RSTB"))
+c.connect("RSTB", (cn, "A2"), (lat, "QB"), (rst, "A"), (msk, "RSTB"))
 c.connect("cnt_clr_n", (cn, "Y"), (ci, "A"))
 c.connect("cnt_en", (ci, "Y"), (cnt, "NEAR"))
-c.connect("to", (cnt, "TO"), (et, "X"))
-c.connect("pt", (et, "OUT"), (ipt, "A"))
+c.connect("pt", (cnt, "TO"), (ipt, "A"))
 c.connect("over_n", (ipo, "Y"), (set3, "A1"))
 c.connect("pt_n", (ipt, "Y"), (set3, "A2"))
 c.connect("set", (set3, "Y"), (isb, "A"), (lat, "S"))
@@ -161,7 +160,7 @@ c.connect("clr", (ri, "Y"), (lat, "R"))
 c.connect("VCTRL", (rc, "VCTRL"))
 c.connect("EN", (set3, "A3"))
 c.connect("REFM", (msk, "REFM"))
-c.connect("RST", (lat, "Q"))
+c.connect("RST", (rst, "Y"))
 
 # XMRST's two signal stubs rise to the block's VCTRL and RSTB tracks: those
 # tracks must reach its columns.

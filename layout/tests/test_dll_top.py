@@ -45,7 +45,7 @@ class DllTop(unittest.TestCase):
         self.assertEqual(self.top.name, "dll_top")
         placed = sorted(self.ly.cell(i.cell_index).name for i in self.top.each_inst())
         self.assertEqual(placed, sorted(sub for _n, sub, _c, _p in self.insts))
-        self.assertEqual(len(placed), 8)
+        self.assertEqual(len(placed), 11)
 
     def test_labels_are_exactly_the_netlist_ports(self):
         m4 = self.reg(M4)

@@ -18,7 +18,7 @@ simulated for each block, and what the run showed, is recorded once: in
 | Delay line | `delay_line.sch` | `netlist/delay_line.spice` | 8 delay cells, `T0..T8` tap buffers, dummy last-tap load |
 | False-lock supervisor | `supervisor.sch` (+ `win_det`, `rail_cmp`, `timeout_cnt`, `refmask`, `dffr_lv`, `dffr_fast`, `nand3_lv`, `nand3x_lv`) | `netlist/supervisor.spice` | `0005` parts 1 and 3, `0008` start-up mask (issue #53); the TAPH sampler remedy `dffr_fast` is `0018` (issue #195); sizing and design choices in [`NOTES.md`](NOTES.md) |
 | Lock detector | `lock_detector.sch` (+ `vmov_cmp`, `dffr_lv`, `edgedet`, `srlatch`, `nand3_lv`) | `netlist/lock_detector.spice` | spec row 12 (issue #54); window sampling, VCTRL-movement sensor and 128-cycle filter; built against the draft spec; sizing and design choices in [`NOTES.md`](NOTES.md) |
-| DLL top level | `dll_top.sch` (+ every block above) | `netlist/dll_top.spice` | the seven blocks in one loop (issue #58), generated from `design/tools/cells.py`; `VBP` is generated inside by `vbp_gen` (issue #356, decision 0021); wiring and what the closed loop does in [`NOTES.md`](NOTES.md) |
+| DLL top level | `dll_top.sch` (+ every block above) | `netlist/dll_top.spice` | the closed loop and T2/T5/T7 front detector, generated from `design/tools/cells.py`; `VBP` is generated inside by `vbp_gen` (issue #356, decision 0021); wiring and what the closed loop does in [`NOTES.md`](NOTES.md) |
 
 Sizing rationale and evidence status for the delay line: [`NOTES.md`](NOTES.md).
 
@@ -37,8 +37,8 @@ python3 -I design/tools/mksch.py   # redraw .sch/.sym from design/tools/cells.py
 python3 -I design/tools/mksch.py --check
 ```
 
-`design/tools/cells.py` + `mksch.py` generate 25 of the 28 `.sch`/`.sym` pairs
-under `design/` — exactly the cells in `CELLS` in that file (the logic leaves,
+`design/tools/cells.py` and `mksch.py` generate a `.sch`/`.sym` pair under
+`design/` for each entry in `CELLS` (the logic leaves,
 the PFD, the charge pump and its bias, the loop filter, the supervisor and
 lock-detector parts, and `dll_top`). For those the workflow is one-way: edit the cell
 definition in `cells.py`, redraw with `python3 -I design/tools/mksch.py`, then
@@ -49,9 +49,9 @@ two agree again. The three delay-line cells — `delay_cell`, `tap_buffer`,
 `delay_line` — are hand-written and were kept so by #58: their regular array
 (cell k at x = 500k, buffer k below it) is the drawing the layout of #25
 follows, and `mksch.py` places instances on a grid, not an array. Those are
-the `.sch`/`.sym` you edit directly. `dll_top` took the other path: it is
-seven instances with label-driven connectivity, which is what the generator
-draws, so `mksch.py --check` guards it against drift like the other 24. For
+the `.sch`/`.sym` you edit directly. The generator draws the eleven instances
+in `dll_top` with label-driven connectivity, and `mksch.py --check` verifies
+the drawing. For
 that `mksch.py` reads the pin positions of a symbol outside `CELLS`
 (`delay_line.sym`) from the symbol file.
 `netlist.sh` is the one exporter for the design:

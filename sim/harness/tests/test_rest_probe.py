@@ -24,7 +24,7 @@ class RestProbeTest(unittest.TestCase):
             original, baseline, candidate = (
                 root / name for name in ("original", "baseline", "candidate")
             )
-            near_lock_starts.build(original, root)
+            near_lock_starts.build(original, root, archived_dut=rest_probe.BASELINE_DUT)
             rest_probe.build(baseline, root, "replay")
             rest_probe.build(candidate, root, "replay", True)
             for path in (original / "requests").glob("*.json"):
@@ -35,6 +35,9 @@ class RestProbeTest(unittest.TestCase):
                         self.assertEqual(req[key], ref[key])
                     self.assertIn(rest_probe.FILTER_I, req["options"]["save_vectors"])
             dut = "decks/dut/dll_top.spice"
+            archive = rest_probe.BASELINE_DUT.parents[2]
+            archived_hash = json.loads((archive / "manifest.json").read_text())["staged_dut_sha256"]
+            self.assertEqual(hashlib.sha256((original / dut).read_bytes()).hexdigest(), archived_hash)
             self.assertEqual((original / dut).read_bytes(), (baseline / dut).read_bytes())
             self.assertEqual(
                 (candidate / dut).read_text(), rest_probe.add_detector((original / dut).read_text())

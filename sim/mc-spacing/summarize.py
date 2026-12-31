@@ -29,7 +29,7 @@ import gridspec
 
 SPACINGS = dllbench.TAPS - 1
 TAPS = [f"T{k}" for k in range(dllbench.TAPS)]
-FANOUT = ("T4", "T8")
+WINDOW_TAPS = ("T4", "T8")
 SI = {"f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "": 1.0, "k": 1e3, "meg": 1e6, "g": 1e9, "t": 1e12}
 DRAW_HEAD = ["| draw | seed | T8 after REF (ps) | T8 / T | T8 drift over the window (ps) | perr (%) | vc min (V) | vc max (V) | vc pp (mV) | "
              "at the start preset | LOCK at end | sp0 .. sp7 (ps) | ngspice run (s) |",
@@ -363,11 +363,11 @@ def main(out):
         problems.append(f"staged DUT is not one deck: {[os.path.basename(d) for d in decks]}")
     elif ex:
         cap = tap_capacitance(decks[0])
-        others = statistics.median(cap[t] for t in TAPS if t not in FANOUT)
+        others = statistics.median(cap[t] for t in TAPS if t not in WINDOW_TAPS)
         scope += (" Capacitance to AC ground (the substrate net and VSS) in the staged netlist is "
                   + ", ".join(f"{t} {cap[t]:.1f}" for t in TAPS)
-                  + f" fF: the fan-out taps T4 and T8 carry {cap['T4'] / others:.1f}x and {cap['T8'] / others:.1f}x the median of the other seven. "
-                  "`klt extract` models no lateral coupling on the sg13g2 deck (2AMLogic/klayout-tools#9653).")
+                  + f" fF. T4 and T8 carry {cap['T4'] / others:.1f}x and {cap['T8'] / others:.1f}x the median of the other seven. "
+                  "The staged extraction uses vertical-overlap coupling.")
     lines += [f"- f0 {manifest['f0_hz']:.6g} Hz, run {manifest['run_s']:.6g} s, tmax {manifest['tmax_s']:.3g} s, start state {', '.join(states)} "
               f"(lock assessment window = the last {dllbench.WINDOW} cycles; tap delays are its means)",
               f"- Locked: every spacing measured, worst |T8 delay - T| / T <= {tol:.2f} and VCTRL span <= {dllbench.VC_PP_MAX * 1e3:.0f} mV over the window "

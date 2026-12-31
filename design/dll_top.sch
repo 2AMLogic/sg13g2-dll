@@ -53,23 +53,42 @@ C {lab_pin.sym} -60 290 0 0 {name=l38 lab=VCTRL}
 C {lab_pin.sym} 60 290 0 0 {name=l39 lab=vbp}
 C {lab_pin.sym} 0 250 0 0 {name=l40 lab=VDD}
 C {lab_pin.sym} 0 330 0 0 {name=l41 lab=VSS}
-C {supervisor.sym} 300 290 0 0 {name=XSUP}
-C {lab_pin.sym} 240 250 0 0 {name=l42 lab=REF}
-C {lab_pin.sym} 240 270 0 0 {name=l43 lab=T8}
-C {lab_pin.sym} 240 290 0 0 {name=l44 lab=T4}
-C {lab_pin.sym} 240 310 0 0 {name=l45 lab=EN}
-C {lab_pin.sym} 240 330 0 0 {name=l46 lab=VCTRL}
-C {lab_pin.sym} 360 280 0 0 {name=l47 lab=refm}
-C {lab_pin.sym} 360 300 0 0 {name=l48 lab=rst}
-C {lab_pin.sym} 300 220 0 0 {name=l49 lab=VDD}
-C {lab_pin.sym} 300 360 0 0 {name=l50 lab=VSS}
-C {lock_detector.sym} 600 290 0 0 {name=XLOCK}
-C {lab_pin.sym} 540 270 0 0 {name=l51 lab=REF}
-C {lab_pin.sym} 540 290 0 0 {name=l52 lab=T8}
-C {lab_pin.sym} 540 310 0 0 {name=l53 lab=VCTRL}
-C {lab_pin.sym} 660 290 0 0 {name=l54 lab=LOCK}
-C {lab_pin.sym} 600 240 0 0 {name=l55 lab=VDD}
-C {lab_pin.sym} 600 340 0 0 {name=l56 lab=VSS}
+C {front_detector.sym} 300 290 0 0 {name=XFRONT}
+C {lab_pin.sym} 240 260 0 0 {name=l42 lab=T2}
+C {lab_pin.sym} 240 280 0 0 {name=l43 lab=T5}
+C {lab_pin.sym} 240 300 0 0 {name=l44 lab=T7}
+C {lab_pin.sym} 240 320 0 0 {name=l45 lab=rst}
+C {lab_pin.sym} 360 290 0 0 {name=l46 lab=fault_n}
+C {lab_pin.sym} 300 230 0 0 {name=l47 lab=VDD}
+C {lab_pin.sym} 300 350 0 0 {name=l48 lab=VSS}
+C {nand2_lv.sym} 600 290 0 0 {name=XENF}
+C {lab_pin.sym} 540 280 0 0 {name=l49 lab=EN}
+C {lab_pin.sym} 540 300 0 0 {name=l50 lab=fault_n}
+C {lab_pin.sym} 660 290 0 0 {name=l51 lab=sup_en_n}
+C {lab_pin.sym} 600 250 0 0 {name=l52 lab=VDD}
+C {lab_pin.sym} 600 330 0 0 {name=l53 lab=VSS}
+C {inv_lv.sym} 900 290 0 0 {name=XENFB}
+C {lab_pin.sym} 840 290 0 0 {name=l54 lab=sup_en_n}
+C {lab_pin.sym} 960 290 0 0 {name=l55 lab=sup_en}
+C {lab_pin.sym} 900 250 0 0 {name=l56 lab=VDD}
+C {lab_pin.sym} 900 330 0 0 {name=l57 lab=VSS}
+C {supervisor.sym} 1200 290 0 0 {name=XSUP}
+C {lab_pin.sym} 1140 250 0 0 {name=l58 lab=REF}
+C {lab_pin.sym} 1140 270 0 0 {name=l59 lab=T8}
+C {lab_pin.sym} 1140 290 0 0 {name=l60 lab=T4}
+C {lab_pin.sym} 1140 310 0 0 {name=l61 lab=sup_en}
+C {lab_pin.sym} 1140 330 0 0 {name=l62 lab=VCTRL}
+C {lab_pin.sym} 1260 280 0 0 {name=l63 lab=refm}
+C {lab_pin.sym} 1260 300 0 0 {name=l64 lab=rst}
+C {lab_pin.sym} 1200 220 0 0 {name=l65 lab=VDD}
+C {lab_pin.sym} 1200 360 0 0 {name=l66 lab=VSS}
+C {lock_detector.sym} 0 510 0 0 {name=XLOCK}
+C {lab_pin.sym} -60 490 0 0 {name=l67 lab=REF}
+C {lab_pin.sym} -60 510 0 0 {name=l68 lab=T8}
+C {lab_pin.sym} -60 530 0 0 {name=l69 lab=VCTRL}
+C {lab_pin.sym} 60 510 0 0 {name=l70 lab=LOCK}
+C {lab_pin.sym} 0 460 0 0 {name=l71 lab=VDD}
+C {lab_pin.sym} 0 560 0 0 {name=l72 lab=VSS}
 C {iopin.sym} -400 -300 0 0 {name=p1 lab=VDD}
 C {ipin.sym} -400 -260 0 0 {name=p2 lab=REF}
 C {ipin.sym} -400 -220 0 0 {name=p3 lab=EN}

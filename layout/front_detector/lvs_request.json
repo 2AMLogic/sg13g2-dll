@@ -1,0 +1,5 @@
+{
+  "engine": "klayout", "layout": { "file": "front_detector.gds", "deck": "sg13g2", "top": "front_detector" },
+  "reference": { "netlist": "lvs_reference.spice", "deck": "sg13g2", "form": "subckt-call", "top": "FRONT_DETECTOR" },
+  "options": { "anchor_top_level_pins": true }
+}

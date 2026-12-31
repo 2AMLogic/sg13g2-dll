@@ -15,15 +15,15 @@ XWIN REF TAPN TAPH over VDD VSS win_det
 XRAIL VCTRL nhi nlo near VDD VSS rail_cmp
 XCN near RSTB cnt_clr_n VDD VSS nand2_lv
 XCI cnt_clr_n cnt_en VDD VSS inv_lv
-XCNT REF cnt_en to VDD VSS timeout_cnt
-XET to pt VDD VSS edgedet
+XCNT REF cnt_en pt VDD VSS timeout_cnt
 XIPO over over_n VDD VSS inv_lv
 XIPT pt pt_n VDD VSS inv_lv
 XSET over_n pt_n EN set VDD VSS nand3_lv
 XISB set set_n VDD VSS inv_lv
 XRN nhi set_n clr_n VDD VSS nand2_lv
 XRI clr_n clr VDD VSS inv_lv
-XLAT set clr RST RSTB VDD VSS srlatch
+XLAT set clr latched RSTB VDD VSS srlatch
+XRST RSTB RST VDD VSS inv_lv
 XMRST VCTRL RSTB VDD VDD sg13_lv_pmos w=20u l=0.13u ng=1 m=1
 XMSK REF RSTB REFM VDD VSS refmask
 .ends
@@ -155,25 +155,6 @@ XC5 qb5 qb4 NEAR TO qb5 VDD VSS dffr_lv
 .ends
 
 
-* expanding   symbol:  edgedet.sym # of pins=4
-** sym_path: design/edgedet.sym
-** sch_path: design/edgedet.sch
-.subckt edgedet X OUT VDD VSS
-*.ipin X
-*.opin OUT
-*.iopin VDD
-*.iopin VSS
-XMPD1 d1 X VDD VDD sg13_lv_pmos w=1u l=0.16u ng=1 m=1
-XMND1 d1 X VSS VSS sg13_lv_nmos w=0.5u l=0.16u ng=1 m=1
-XMPD2 d2 d1 VDD VDD sg13_lv_pmos w=1u l=0.16u ng=1 m=1
-XMND2 d2 d1 VSS VSS sg13_lv_nmos w=0.5u l=0.16u ng=1 m=1
-XMPD3 d3 d2 VDD VDD sg13_lv_pmos w=1u l=0.16u ng=1 m=1
-XMND3 d3 d2 VSS VSS sg13_lv_nmos w=0.5u l=0.16u ng=1 m=1
-XN1 X d3 ntmp VDD VSS nand2_lv
-XOUT ntmp OUT VDD VSS inv_lv
-.ends
-
-
 * expanding   symbol:  nand3_lv.sym # of pins=6
 ** sym_path: design/nand3_lv.sym
 ** sch_path: design/nand3_lv.sch
@@ -220,9 +201,18 @@ XNQB RB Q QB VDD VSS nand2_lv
 *.iopin VDD
 *.iopin VSS
 XIR REF refb VDD VSS inv_lv
-XEN VDD refb RSTB en en_n VDD VSS dffr_lv
-XAN REF en refm_n VDD VSS nand2_lv
-XAI refm_n REFM VDD VSS inv_lv
+XARMSET RSTB refb arm_set_n VDD VSS nand2_lv
+XARM arm_set_n arm_n arm VDD VSS nand2_lv
+XARMB arm RSTB arm_n VDD VSS nand2_lv
+XSEENSET arm REF RSTB seen_set_n VDD VSS nand3_lv
+XSEEN seen_set_n seen_n seen VDD VSS nand2_lv
+XSEENB seen RSTB seen_n VDD VSS nand2_lv
+XENSET seen refb RSTB en_set_n VDD VSS nand3_lv
+XEN en_set_n en_n en VDD VSS nand2_lv
+XENB en RSTB en_n VDD VSS nand2_lv
+XMPASSN REFM en REF VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMPASSP REFM en_n REF VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMHOLD REFM en_n VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
 .ends
 
 

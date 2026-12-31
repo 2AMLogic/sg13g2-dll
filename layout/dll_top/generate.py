@@ -8,7 +8,7 @@ that child, and the top labels only its own nets). The instances, their pin
 order and the wiring are read from the committed netlist, so the assembly
 follows the netlist and not a copy of it:
 
-    XDL XPFD XCP XBIAS XLF XVBP XSUP XLOCK   (netlist order, left to right)
+    XDL XPFD XCP XBIAS XLF XVBP XFRONT XENF XENFB XSUP XLOCK   (netlist order, left to right)
 
 Floorplan: one row, bottoms on y = 0, CELL_GAP between streams. Routing is a
 two-layer channel above the row:
@@ -208,7 +208,7 @@ def main():
     y_top = max(c.top_y() for c in children.values())
 
     # Net -> connections, in netlist order. A net with one connection and no
-    # port (the supervisor's RST) has nothing to join and is left unwired.
+    # port has nothing to join and is left unwired.
     nets = {}
     for name, sub, conn, pins in insts:
         for net, pin in zip(conn, pins):

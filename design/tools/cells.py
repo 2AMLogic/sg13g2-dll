@@ -317,14 +317,25 @@ for i in range(1, 6):
     q = "TO" if i == 5 else f"q{i}"
     c.sub(f"XC{i}", "dffr_lv", D=f"qb{i}", CK=ck, CLRB="NEAR", Q=q, QB=f"qb{i}", VDD="VDD", VSS="VSS")
 
-# 0008: REF is enabled into the PFD by a flip-flop clocked on the falling REF edge,
-# cleared by every supervisor reset.
+# 0008: recognize a low -> high -> low sequence after reset. Each latch
+# remembers its phase through the rest of the sequence. Opening the final
+# gate while REF is low preserves the second rising edge in full.
 c = add(Cell("refmask", "REF:i:l RSTB:i:l REFM:o:r VDD:io:t VSS:io:b",
-             "masks REF until the first falling REF edge after RSTB goes high"))
+             "skips the first raw REF rise after reset and passes the next full pulse"))
 c.sub("XIR", "inv_lv", A="REF", Y="refb", VDD="VDD", VSS="VSS")
-c.sub("XEN", "dffr_lv", D="VDD", CK="refb", CLRB="RSTB", Q="en", QB="en_n", VDD="VDD", VSS="VSS")
-c.sub("XAN", "nand2_lv", A1="REF", A2="en", Y="refm_n", VDD="VDD", VSS="VSS")
-c.sub("XAI", "inv_lv", A="refm_n", Y="REFM", VDD="VDD", VSS="VSS")
+c.sub("XARMSET", "nand2_lv", A1="RSTB", A2="refb", Y="arm_set_n", VDD="VDD", VSS="VSS")
+c.sub("XARM", "nand2_lv", A1="arm_set_n", A2="arm_n", Y="arm", VDD="VDD", VSS="VSS")
+c.sub("XARMB", "nand2_lv", A1="arm", A2="RSTB", Y="arm_n", VDD="VDD", VSS="VSS")
+for name, prior, phase in (("seen", "arm", "REF"), ("en", "seen", "refb")):
+    prefix = "X" + name.upper()
+    c.sub(prefix + "SET", "nand3_lv", A1=prior, A2=phase, A3="RSTB", Y=name + "_set_n", VDD="VDD", VSS="VSS")
+    c.sub(prefix, "nand2_lv", A1=name + "_set_n", A2=name + "_n", Y=name, VDD="VDD", VSS="VSS")
+    c.sub(prefix + "B", "nand2_lv", A1=name, A2="RSTB", Y=name + "_n", VDD="VDD", VSS="VSS")
+# A transmission gate passes REF at both rails. The complementary latch
+# output holds REFM low whenever the transmission gate is closed.
+c.mos("MPASSN", "n", "1u", L, D="REFM", G="en", S="REF", B="VSS")
+c.mos("MPASSP", "p", "2u", L, D="REFM", G="en_n", S="REF", B="VDD")
+c.mos("MHOLD", "n", "1u", L, D="REFM", G="en_n", S="VSS", B="VSS")
 
 c = add(Cell("supervisor",
              "REF:i:l TAPN:i:l TAPH:i:l EN:i:l VCTRL:io:l REFM:o:r RST:o:r VDD:io:t VSS:io:b",
@@ -333,17 +344,33 @@ c.sub("XWIN", "win_det", REF="REF", TAPN="TAPN", TAPH="TAPH", OVER="over", VDD="
 c.sub("XRAIL", "rail_cmp", VCTRL="VCTRL", NHI="nhi", NLO="nlo", NEAR="near", VDD="VDD", VSS="VSS")
 c.sub("XCN", "nand2_lv", A1="near", A2="RSTB", Y="cnt_clr_n", VDD="VDD", VSS="VSS")
 c.sub("XCI", "inv_lv", A="cnt_clr_n", Y="cnt_en", VDD="VDD", VSS="VSS")
-c.sub("XCNT", "timeout_cnt", REF="REF", NEAR="cnt_en", TO="to", VDD="VDD", VSS="VSS")
-c.sub("XET", "edgedet", X="to", OUT="pt", VDD="VDD", VSS="VSS")
+# Keep the request asserted until the reset latch clears the counter.
+# A fixed one-shot can end before the loaded RSTB has switched.
+c.sub("XCNT", "timeout_cnt", REF="REF", NEAR="cnt_en", TO="pt", VDD="VDD", VSS="VSS")
 c.sub("XIPO", "inv_lv", A="over", Y="over_n", VDD="VDD", VSS="VSS")
 c.sub("XIPT", "inv_lv", A="pt", Y="pt_n", VDD="VDD", VSS="VSS")
 c.sub("XSET", "nand3_lv", A1="over_n", A2="pt_n", A3="EN", Y="set", VDD="VDD", VSS="VSS")
 c.sub("XISB", "inv_lv", A="set", Y="set_n", VDD="VDD", VSS="VSS")
 c.sub("XRN", "nand2_lv", A1="nhi", A2="set_n", Y="clr_n", VDD="VDD", VSS="VSS")
 c.sub("XRI", "inv_lv", A="clr_n", Y="clr", VDD="VDD", VSS="VSS")
-c.sub("XLAT", "srlatch", S="set", R="clr", Q="RST", QB="RSTB", VDD="VDD", VSS="VSS")
+c.sub("XLAT", "srlatch", S="set", R="clr", Q="latched", QB="RSTB", VDD="VDD", VSS="VSS")
+# Report reset from the same latch output that rearms the mask. This also
+# keeps the front request active until the loaded reset node switches.
+c.sub("XRST", "inv_lv", A="RSTB", Y="RST", VDD="VDD", VSS="VSS")
 c.mos("MRST", "p", "20u", L, D="VCTRL", G="RSTB", S="VDD", B="VDD")
 c.sub("XMSK", "refmask", REF="REF", RSTB="RSTB", REFM="REFM", VDD="VDD", VSS="VSS")
+
+# Observe two consecutive T2 samples before requesting recovery. On a
+# running line the preceding rising front has passed T5 but not T7.
+c = add(Cell("front_detector", logic_ports(["T2", "T5", "T7", "RST"], ["FAULT_N"]),
+             "requests reset after two consecutive T2 rises sample T5 high and T7 low"))
+c.sub("XCLR", "inv_lv", A="RST", Y="clrb", VDD="VDD", VSS="VSS")
+c.sub("XS5", "dffr_lv", D="T5", CK="T2", CLRB="clrb", Q="q5", QB="q5b", VDD="VDD", VSS="VSS")
+c.sub("XS7", "dffr_lv", D="T7", CK="T2", CLRB="clrb", Q="q7", QB="q7b", VDD="VDD", VSS="VSS")
+c.sub("XPAT", "nand2_lv", A1="q5", A2="q7b", Y="pattern_n", VDD="VDD", VSS="VSS")
+c.sub("XINV", "inv_lv", A="pattern_n", Y="pattern", VDD="VDD", VSS="VSS")
+c.sub("XPREV", "dffr_lv", D="pattern", CK="T2", CLRB="clrb", Q="prev", QB="prev_n", VDD="VDD", VSS="VSS")
+c.sub("XFAULT", "nand3_lv", A1="prev", A2="q5", A3="q7b", Y="FAULT_N", VDD="VDD", VSS="VSS")
 
 # ------------------------------------------------------------ lock detector --
 # Requirement: spec row 12 (LOCK lags the Locked predicate by <= 128 input cycles in
@@ -464,5 +491,8 @@ c.sub("XCP", "cp", UP="up", DN="dn", IBP="ibp", ICP="icp", IBN="ibn", ICN="icn",
 c.sub("XBIAS", "cp_bias", IBP="ibp", ICP="icp", IBN="ibn", ICN="icn", VDD="VDD", VSS="VSS")
 c.sub("XLF", "loop_filter", VCTRL="VCTRL", VSS="VSS")
 c.sub("XVBP", "vbp_gen", VCTRL="VCTRL", VBP="vbp", VDD="VDD", VSS="VSS")
-c.sub("XSUP", "supervisor", REF="REF", TAPN="T8", TAPH="T4", EN="EN", VCTRL="VCTRL", REFM="refm", RST="rst", VDD="VDD", VSS="VSS")
+c.sub("XFRONT", "front_detector", T2="T2", T5="T5", T7="T7", RST="rst", FAULT_N="fault_n", VDD="VDD", VSS="VSS")
+c.sub("XENF", "nand2_lv", A1="EN", A2="fault_n", Y="sup_en_n", VDD="VDD", VSS="VSS")
+c.sub("XENFB", "inv_lv", A="sup_en_n", Y="sup_en", VDD="VDD", VSS="VSS")
+c.sub("XSUP", "supervisor", REF="REF", TAPN="T8", TAPH="T4", EN="sup_en", VCTRL="VCTRL", REFM="refm", RST="rst", VDD="VDD", VSS="VSS")
 c.sub("XLOCK", "lock_detector", REF="REF", TAPN="T8", VCTRL="VCTRL", LOCK="LOCK", VDD="VDD", VSS="VSS")

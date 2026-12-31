@@ -25,7 +25,7 @@ SAVE_VECTORS = [
 ]
 
 
-def build(out, osdi, processes=("mos_ss",)):
+def build(out, osdi, processes=("mos_ss",), *, archived_dut=None):
     # Keep the row bench's preset values, aliases, late-clock window, limits,
     # and per-unit runtime budget. Build through the harness's reduced-set path
     # so the manifest says `reduced_set` and the checker counts the selected
@@ -47,10 +47,19 @@ def build(out, osdi, processes=("mos_ss",)):
         (temp / "bench.json").write_text(json.dumps(config))
         corner_file = temp / "corners.json"
         corner_file.write_text(json.dumps(spec))
+        descriptor = SIM / "dut/dll_top.json"
+        if archived_dut is not None:
+            dut = json.loads(descriptor.read_text())
+            dut.update(
+                netlist=[str(archived_dut.resolve())],
+                note="Archived DLL export and its row-bench wrapper",
+            )
+            descriptor = temp / "dut.json"
+            descriptor.write_text(json.dumps(dut))
         dllbench.build(
             str(temp),
             str(out),
-            str(SIM / "dut/dll_top.json"),
+            str(descriptor),
             1e9,
             0.02,
             5.0,

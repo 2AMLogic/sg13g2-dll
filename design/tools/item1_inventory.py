@@ -31,8 +31,8 @@ DESIGN = os.path.dirname(HERE)
 
 DESCRIPTION = (
     "Design sources for sg13g2-dll: every schematic and symbol under design/ and the "
-    "generator that draws 25 of them (design/tools/), plus the netlist design/netlist.sh "
-    "exports for each of its ten tops. "
+    "drawing generator under design/tools/, plus the netlist design/netlist.sh "
+    "exports for each listed top. "
     "A derived netlist is fresh when design/netlist.sh --check --top <block> exits 0: it "
     "re-exports the block and diffs, and runs mksch.py --check over the generated drawings. "
     "Those checks need xschem, klt and the PDK, so they are local_only: run at --attest, "

@@ -1,22 +1,10 @@
 #!/usr/bin/env python3
 """Generate refmask.gds -- layout of design/refmask.sch (issue #366).
 
-Masks REF until the first falling REF edge after RSTB goes high
-(design/tools/cells.py, spec/decisions/0008). Drawn flat, gate by gate:
-
-    XIR  inv_lv    REF -> refb
-    XEN  dffr_lv   D=VDD CK=refb CLRB=RSTB  Q=en  QB=en_n   (`common.dffr`,
-          internal nets prefixed EN_; its input inverter EN_ID sits at VDD,
-          so VDD also runs as a channel track, linked to the rail on the left)
-    XAN  nand2_lv  REF en -> refm_n          stack node `an_mid`
-    XAI  inv_lv    refm_n -> REFM
-
-en_n is a single-pin net in the schematic and is left unconnected here too.
-Floorplan and routing model: layout/common.py `Leaf`.
-
-LVS reference: this subckt is not a root of design/netlist/supervisor.spice,
-so the generator also writes `lvs_reference.spice` (the same subckt with
-dffr_lv and its cells inlined, layout/flatref.py).
+Three resettable latches arm on low REF, remember high REF, then open
+the pass gate on low REF. The output clamp holds REFM low during reset.
+The MOS sizes and connections follow design/tools/cells.py.
+The generator also emits the flattened LVS reference from supervisor.spice.
 
 Run from the repo root:
 
@@ -30,16 +18,28 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from common import Leaf, dffr, inv, nand2, write_flat_reference  # noqa: E402
+from common import BLOCK_GAP, Leaf, inv, nand2, nand3, write_flat_reference  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "refmask.gds")
 
 c = Leaf("refmask", ["REF", "RSTB", "REFM", "VDD", "VSS"], HERE)
 x = inv(c, 0.0, "REF", "refb", "IR")
-x = dffr(c, x, "VDD", "refb", "RSTB", "en", "en_n", "EN_")
-x = nand2(c, x, "REF", "en", "refm_n", "an_mid", "AN")
-x = inv(c, x, "refm_n", "REFM", "AI")
+x = nand2(c, x, "RSTB", "refb", "arm_set_n", "arm_set_mid", "ARMSET")
+x = nand2(c, x, "arm_set_n", "arm_n", "arm", "arm_mid", "ARM")
+x = nand2(c, x, "arm", "RSTB", "arm_n", "arm_b_mid", "ARMB")
+for name, prior, phase in (("seen", "arm", "REF"), ("en", "seen", "refb")):
+    x = nand3(c, x, prior, phase, "RSTB", name + "_set_n",
+              name + "_m1", name + "_m2", name + "SET")
+    x = nand2(c, x, name + "_set_n", name + "_n", name, name + "_mid", name)
+    x = nand2(c, x, name, "RSTB", name + "_n", name + "_b_mid", name + "B")
+
+nmos = c.mos("nfet", 1.0, 0.13)
+pmos = c.mos("pfet", 2.0, 0.13)
+c.add(nmos, x, [("MPASSN", "REF", "REFM", "en")])
+c.add(pmos, x, [("MPASSP", "REF", "REFM", "en_n")])
+x = max(c.activ_x1(nmos, x), c.activ_x1(pmos, x)) + BLOCK_GAP
+c.add(nmos, x, [("MHOLD", "VSS", "REFM", "en_n")])
 c.write(OUT)
 write_flat_reference(HERE, "refmask", "design/netlist/supervisor.spice")
 print("wrote", OUT)

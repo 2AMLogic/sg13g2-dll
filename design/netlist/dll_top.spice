@@ -23,7 +23,10 @@ XCP up dn ibp icp ibn icn VCTRL VDD VSS cp
 XBIAS ibp icp ibn icn VDD VSS cp_bias
 XLF VCTRL VSS loop_filter
 XVBP VCTRL vbp VDD VSS vbp_gen
-XSUP REF T8 T4 EN VCTRL refm rst VDD VSS supervisor
+XFRONT T2 T5 T7 rst fault_n VDD VSS front_detector
+XENF EN fault_n sup_en_n VDD VSS nand2_lv
+XENFB sup_en_n sup_en VDD VSS inv_lv
+XSUP REF T8 T4 sup_en VCTRL refm rst VDD VSS supervisor
 XLOCK REF T8 VCTRL LOCK VDD VSS lock_detector
 .ends
 
@@ -154,6 +157,56 @@ XRF f VBP VSS rppd w=0.5u l=190u m=1 b=0
 .ends
 
 
+* expanding   symbol:  front_detector.sym # of pins=7
+** sym_path: design/front_detector.sym
+** sch_path: design/front_detector.sch
+.subckt front_detector T2 T5 T7 RST FAULT_N VDD VSS
+*.ipin T2
+*.ipin T5
+*.ipin T7
+*.ipin RST
+*.opin FAULT_N
+*.iopin VDD
+*.iopin VSS
+XCLR RST clrb VDD VSS inv_lv
+XS5 T5 T2 clrb q5 q5b VDD VSS dffr_lv
+XS7 T7 T2 clrb q7 q7b VDD VSS dffr_lv
+XPAT q5 q7b pattern_n VDD VSS nand2_lv
+XINV pattern_n pattern VDD VSS inv_lv
+XPREV pattern T2 clrb prev prev_n VDD VSS dffr_lv
+XFAULT prev q5 q7b FAULT_N VDD VSS nand3_lv
+.ends
+
+
+* expanding   symbol:  nand2_lv.sym # of pins=5
+** sym_path: design/nand2_lv.sym
+** sch_path: design/nand2_lv.sch
+.subckt nand2_lv A1 A2 Y VDD VSS
+*.ipin A1
+*.ipin A2
+*.opin Y
+*.iopin VDD
+*.iopin VSS
+XMP1 Y A1 VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMP2 Y A2 VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN1 Y A1 mid VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMN2 mid A2 VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+.ends
+
+
+* expanding   symbol:  inv_lv.sym # of pins=4
+** sym_path: design/inv_lv.sym
+** sch_path: design/inv_lv.sch
+.subckt inv_lv A Y VDD VSS
+*.ipin A
+*.opin Y
+*.iopin VDD
+*.iopin VSS
+XMP Y A VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN Y A VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+.ends
+
+
 * expanding   symbol:  supervisor.sym # of pins=9
 ** sym_path: design/supervisor.sym
 ** sch_path: design/supervisor.sch
@@ -171,15 +224,15 @@ XWIN REF TAPN TAPH over VDD VSS win_det
 XRAIL VCTRL nhi nlo near VDD VSS rail_cmp
 XCN near RSTB cnt_clr_n VDD VSS nand2_lv
 XCI cnt_clr_n cnt_en VDD VSS inv_lv
-XCNT REF cnt_en to VDD VSS timeout_cnt
-XET to pt VDD VSS edgedet
+XCNT REF cnt_en pt VDD VSS timeout_cnt
 XIPO over over_n VDD VSS inv_lv
 XIPT pt pt_n VDD VSS inv_lv
 XSET over_n pt_n EN set VDD VSS nand3_lv
 XISB set set_n VDD VSS inv_lv
 XRN nhi set_n clr_n VDD VSS nand2_lv
 XRI clr_n clr VDD VSS inv_lv
-XLAT set clr RST RSTB VDD VSS srlatch
+XLAT set clr latched RSTB VDD VSS srlatch
+XRST RSTB RST VDD VSS inv_lv
 XMRST VCTRL RSTB VDD VDD sg13_lv_pmos w=20u l=0.13u ng=1 m=1
 XMSK REF RSTB REFM VDD VSS refmask
 .ends
@@ -330,19 +383,6 @@ XMN Y A VSS VSS sg13_lv_nmos w=2u l=0.13u ng=1 m=1
 .ends
 
 
-* expanding   symbol:  inv_lv.sym # of pins=4
-** sym_path: design/inv_lv.sym
-** sch_path: design/inv_lv.sch
-.subckt inv_lv A Y VDD VSS
-*.ipin A
-*.opin Y
-*.iopin VDD
-*.iopin VSS
-XMP Y A VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
-XMN Y A VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
-.ends
-
-
 * expanding   symbol:  cp_leg_p.sym # of pins=7
 ** sym_path: design/cp_leg_p.sym
 ** sch_path: design/cp_leg_p.sch
@@ -432,6 +472,49 @@ XCC cz OUT cap_cmim w=10u l=10u m=1
 .ends
 
 
+* expanding   symbol:  dffr_lv.sym # of pins=7
+** sym_path: design/dffr_lv.sym
+** sch_path: design/dffr_lv.sch
+.subckt dffr_lv D CK CLRB Q QB VDD VSS
+*.ipin D
+*.ipin CK
+*.ipin CLRB
+*.opin Q
+*.opin QB
+*.iopin VDD
+*.iopin VSS
+XIC CK ckb VDD VSS inv_lv
+XID D dn VDD VSS inv_lv
+XSM D ckb CLRB sm VDD VSS nand3_lv
+XRM dn ckb rm VDD VSS nand2_lv
+XQM sm qmb qm VDD VSS nand2_lv
+XQMB rm qm CLRB qmb VDD VSS nand3_lv
+XSS qm CK CLRB ss VDD VSS nand3_lv
+XRS qmb CK rs VDD VSS nand2_lv
+XQ ss QB Q VDD VSS nand2_lv
+XQB rs Q CLRB QB VDD VSS nand3_lv
+.ends
+
+
+* expanding   symbol:  nand3_lv.sym # of pins=6
+** sym_path: design/nand3_lv.sym
+** sch_path: design/nand3_lv.sch
+.subckt nand3_lv A1 A2 A3 Y VDD VSS
+*.ipin A1
+*.ipin A2
+*.ipin A3
+*.opin Y
+*.iopin VDD
+*.iopin VSS
+XMP1 Y A1 VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMP2 Y A2 VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMP3 Y A3 VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN1 Y A1 m1 VSS sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1
+XMN2 m1 A2 m2 VSS sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1
+XMN3 m2 A3 VSS VSS sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1
+.ends
+
+
 * expanding   symbol:  win_det.sym # of pins=6
 ** sym_path: design/win_det.sym
 ** sch_path: design/win_det.sch
@@ -513,22 +596,6 @@ XNE nhi_n nlo_n NEAR VDD VSS nand2_lv
 .ends
 
 
-* expanding   symbol:  nand2_lv.sym # of pins=5
-** sym_path: design/nand2_lv.sym
-** sch_path: design/nand2_lv.sch
-.subckt nand2_lv A1 A2 Y VDD VSS
-*.ipin A1
-*.ipin A2
-*.opin Y
-*.iopin VDD
-*.iopin VSS
-XMP1 Y A1 VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
-XMP2 Y A2 VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
-XMN1 Y A1 mid VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
-XMN2 mid A2 VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
-.ends
-
-
 * expanding   symbol:  timeout_cnt.sym # of pins=5
 ** sym_path: design/timeout_cnt.sym
 ** sch_path: design/timeout_cnt.sch
@@ -543,25 +610,6 @@ XC2 qb2 qb1 NEAR q2 qb2 VDD VSS dffr_lv
 XC3 qb3 qb2 NEAR q3 qb3 VDD VSS dffr_lv
 XC4 qb4 qb3 NEAR q4 qb4 VDD VSS dffr_lv
 XC5 qb5 qb4 NEAR TO qb5 VDD VSS dffr_lv
-.ends
-
-
-* expanding   symbol:  nand3_lv.sym # of pins=6
-** sym_path: design/nand3_lv.sym
-** sch_path: design/nand3_lv.sch
-.subckt nand3_lv A1 A2 A3 Y VDD VSS
-*.ipin A1
-*.ipin A2
-*.ipin A3
-*.opin Y
-*.iopin VDD
-*.iopin VSS
-XMP1 Y A1 VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
-XMP2 Y A2 VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
-XMP3 Y A3 VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
-XMN1 Y A1 m1 VSS sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1
-XMN2 m1 A2 m2 VSS sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1
-XMN3 m2 A3 VSS VSS sg13_lv_nmos w=1.5u l=0.13u ng=1 m=1
 .ends
 
 
@@ -592,33 +640,18 @@ XNQB RB Q QB VDD VSS nand2_lv
 *.iopin VDD
 *.iopin VSS
 XIR REF refb VDD VSS inv_lv
-XEN VDD refb RSTB en en_n VDD VSS dffr_lv
-XAN REF en refm_n VDD VSS nand2_lv
-XAI refm_n REFM VDD VSS inv_lv
-.ends
-
-
-* expanding   symbol:  dffr_lv.sym # of pins=7
-** sym_path: design/dffr_lv.sym
-** sch_path: design/dffr_lv.sch
-.subckt dffr_lv D CK CLRB Q QB VDD VSS
-*.ipin D
-*.ipin CK
-*.ipin CLRB
-*.opin Q
-*.opin QB
-*.iopin VDD
-*.iopin VSS
-XIC CK ckb VDD VSS inv_lv
-XID D dn VDD VSS inv_lv
-XSM D ckb CLRB sm VDD VSS nand3_lv
-XRM dn ckb rm VDD VSS nand2_lv
-XQM sm qmb qm VDD VSS nand2_lv
-XQMB rm qm CLRB qmb VDD VSS nand3_lv
-XSS qm CK CLRB ss VDD VSS nand3_lv
-XRS qmb CK rs VDD VSS nand2_lv
-XQ ss QB Q VDD VSS nand2_lv
-XQB rs Q CLRB QB VDD VSS nand3_lv
+XARMSET RSTB refb arm_set_n VDD VSS nand2_lv
+XARM arm_set_n arm_n arm VDD VSS nand2_lv
+XARMB arm RSTB arm_n VDD VSS nand2_lv
+XSEENSET arm REF RSTB seen_set_n VDD VSS nand3_lv
+XSEEN seen_set_n seen_n seen VDD VSS nand2_lv
+XSEENB seen RSTB seen_n VDD VSS nand2_lv
+XENSET seen refb RSTB en_set_n VDD VSS nand3_lv
+XEN en_set_n en_n en VDD VSS nand2_lv
+XENB en RSTB en_n VDD VSS nand2_lv
+XMPASSN REFM en REF VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMPASSP REFM en_n REF VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMHOLD REFM en_n VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
 .ends
 
 
