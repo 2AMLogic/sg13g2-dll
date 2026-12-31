@@ -167,8 +167,10 @@ grade acquisition.
 
 The [staging record](results/20261231T141258Z-endpoints-staged/record.md)
 accounts for all nine row-8 starts at 0.8 and 1.2 GHz. It contains the
-replay inputs and the failed submission attempt. The target-column 2 µs
-endpoint simulations remain outstanding on #496.
+replay inputs and the failed submission attempt. A later
+[partial collection](results/20261231T180000Z-endpoints-partial/record.md)
+graded one of the 42 units; the rest of the target-column 2 µs endpoint
+simulations remain outstanding on #496.
 
 Run from the repository root in a batch-capable host session with the
 `batch-runner-submit` profile. The fleet routes submission to a Claude or
@@ -191,6 +193,11 @@ for tag in f080 f080c200 f120 f120c200; do
     2>&1 | tee -a "$out/$tag.submit.log"
 done
 ```
+
+A shard left `launching` in the map is unconfirmed: `--resume` will not
+replace it until its job is cancelled with `--cancel <job_id>`. Keep the
+`--resume` flags that enter the request fingerprint (such as
+`--capacity-retries`) the same as at submission.
 
 Each tag is a multi-unit request with one shard per unit. Attach to its map
 after submission. Keep the submission log, map, envelope and trace for each
