@@ -1,4 +1,4 @@
-# 0027 — Slow-corner rest states at 1 GHz: cause, and the front-detector candidate needs further work
+# 0030 — Slow-corner rest states at 1 GHz: cause, and the front-detector candidate needs further work
 
 - **Status**: proposed — issue #481. Relaxes no `spec/` row, changes no `design/` cell and accepts no coverage limit.
 - **Date**: 2026-12-30

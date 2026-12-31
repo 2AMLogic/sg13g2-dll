@@ -10,7 +10,6 @@ diagnostics are recorded as notices); unmet targets are recorded, not hidden
 (a target miss alone is not an error of the run).
 """
 import glob, json, math, os, sys
-from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "harness"))
@@ -150,13 +149,9 @@ def check_control_samples(tag, env, bad):
         bad.extend(evidence.check_sample_count(tag, env, n))
 
     duplicates = set()
-    for i, corner in enumerate(env.get("corners", [])):
-        counts = Counter(m["name"] for m in corner.get("measurements", []))
-        for name, count in counts.items():
-            if count > 1:
-                sample = corner.get("corner_id") or f"sample {i}"
-                bad.append(f"{tag}: {sample} duplicate measurement {name!r}")
-                duplicates.add(name)
+    for name, diagnostic in evidence.duplicate_measurement_names(tag, env):
+        bad.append(diagnostic)
+        duplicates.add(name)
     repeat_keys_ok = not ids and not duplicates
     tap_names_ok = not any(name.startswith(("dr", "df")) for name in duplicates)
     return repeat_keys_ok, tap_names_ok
