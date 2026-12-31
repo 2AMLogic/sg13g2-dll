@@ -1,0 +1,4142 @@
+{
+  "closed": true,
+  "declared_hosts": 1,
+  "fingerprint": "f7ffac8504adc9fc44778f617097b227259809aa693f9b38c7967729402c34f9",
+  "from_start": true,
+  "jobs": [
+    {
+      "job_id": "klt-sim-599de41ba7aedf4e42bdac37216e",
+      "launched": true,
+      "launched_at": "2026-12-31T23:08:09.269644+00:00",
+      "record": {
+        "capacity": "spot",
+        "capacity_wait": {
+          "attempts": 6,
+          "requested_s": 600.0,
+          "source": "flag",
+          "waited_s": 156.782
+        },
+        "client_collected_at": "2026-12-31T23:09:59.941688Z",
+        "client_klt_version": "0.10.18.dev50+g53f9c568d1d1",
+        "client_launched_at": "2026-12-31T23:08:09.270828Z",
+        "client_status_terminal_at": "2026-12-31T23:09:53.748120Z",
+        "client_submitted_at": null,
+        "concurrency": "1",
+        "corner_ids": [
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.25409_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.254157_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc27"
+        ],
+        "elapsed_seconds": 93,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_type": "c7i.4xlarge",
+        "job_id": "klt-sim-599de41ba7aedf4e42bdac37216e",
+        "lifecycle": "spot",
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "requested_max_workers": null,
+        "resumed": false,
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": null,
+        "runner_klt_version": "0.10.9",
+        "runner_model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "runner_model_library_closure": null,
+        "runner_model_library_closure_status": "unreported",
+        "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "runner_netlist_closure": [
+          {
+            "sha256": "344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "model_inputs_closure": {
+            "count": 10,
+            "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+          },
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_scope": "image",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+            "stamp_text": "store:0.3.0",
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "simulator": {
+            "binary_kind": "binary",
+            "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        },
+        "worker_max_workers": 8
+      },
+      "terminal_states": {
+        "done": "2026-12-31T23:09:53.748120+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4e1b1626d31f99",
+      "launched": true,
+      "launched_at": "2026-12-31T22:43:12.246718+00:00",
+      "record": {
+        "capacity": "spot",
+        "capacity_wait": {
+          "attempts": 3,
+          "requested_s": 600.0,
+          "source": "flag",
+          "waited_s": 73.414
+        },
+        "client_collected_at": "2026-12-31T22:45:10.147973Z",
+        "client_klt_version": "0.10.18.dev50+g53f9c568d1d1",
+        "client_launched_at": "2026-12-31T22:43:12.248051Z",
+        "client_status_terminal_at": "2026-12-31T22:44:59.131015Z",
+        "client_submitted_at": null,
+        "concurrency": "1",
+        "corner_ids": [
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.254214_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.254281_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.25783_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc22"
+        ],
+        "elapsed_seconds": 75,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_type": "c6i.4xlarge",
+        "job_id": "klt-sim-599de41ba7aedf4e1b1626d31f99",
+        "lifecycle": "spot",
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "requested_max_workers": null,
+        "resumed": false,
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": null,
+        "runner_klt_version": "0.10.9",
+        "runner_model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "runner_model_library_closure": null,
+        "runner_model_library_closure_status": "unreported",
+        "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "runner_netlist_closure": [
+          {
+            "sha256": "344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "model_inputs_closure": {
+            "count": 10,
+            "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+          },
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_scope": "image",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+            "stamp_text": "store:0.3.0",
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "simulator": {
+            "binary_kind": "binary",
+            "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        },
+        "worker_max_workers": 8
+      },
+      "terminal_states": {
+        "done": "2026-12-31T22:44:59.131015+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4ee9318ca100a8",
+      "launched": true,
+      "launched_at": "2026-12-31T21:58:57.508549+00:00",
+      "record": {
+        "capacity": "spot",
+        "capacity_wait": {
+          "attempts": 2,
+          "requested_s": 600.0,
+          "source": "flag",
+          "waited_s": 53.388
+        },
+        "client_collected_at": "2026-12-31T22:01:00.245992Z",
+        "client_klt_version": "0.10.18.dev50+g53f9c568d1d1",
+        "client_launched_at": "2026-12-31T21:58:57.510556Z",
+        "client_status_terminal_at": "2026-12-31T22:00:47.425420Z",
+        "client_submitted_at": "2026-12-31T21:43:57.031245Z",
+        "concurrency": "1",
+        "corner_ids": [
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.257896_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.257952_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.258018_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc17"
+        ],
+        "elapsed_seconds": 76,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_type": "c6i.4xlarge",
+        "job_id": "klt-sim-599de41ba7aedf4ee9318ca100a8",
+        "lifecycle": "spot",
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "requested_max_workers": null,
+        "resumed": false,
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": null,
+        "runner_klt_version": "0.10.9",
+        "runner_model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "runner_model_library_closure": null,
+        "runner_model_library_closure_status": "unreported",
+        "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "runner_netlist_closure": [
+          {
+            "sha256": "344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "model_inputs_closure": {
+            "count": 10,
+            "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+          },
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_scope": "image",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+            "stamp_text": "store:0.3.0",
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "simulator": {
+            "binary_kind": "binary",
+            "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        },
+        "worker_max_workers": 8
+      },
+      "terminal_states": {
+        "done": "2026-12-31T22:00:47.425420+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4e65a965a257cb",
+      "launched": true,
+      "launched_at": "2026-12-31T22:19:45.070088+00:00",
+      "record": {
+        "capacity": "spot",
+        "capacity_wait": {
+          "attempts": 1,
+          "requested_s": 600.0,
+          "source": "flag",
+          "waited_s": 22.539
+        },
+        "client_collected_at": "2026-12-31T22:21:15.734199Z",
+        "client_klt_version": "0.10.18.dev50+g53f9c568d1d1",
+        "client_launched_at": "2026-12-31T22:19:45.097226Z",
+        "client_status_terminal_at": "2026-12-31T22:21:02.456994Z",
+        "client_submitted_at": null,
+        "concurrency": "1",
+        "corner_ids": [
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.258103_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.25817_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.258227_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc12"
+        ],
+        "elapsed_seconds": 59,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_type": "c7i.4xlarge",
+        "job_id": "klt-sim-599de41ba7aedf4e65a965a257cb",
+        "lifecycle": "spot",
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "requested_max_workers": null,
+        "resumed": false,
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": null,
+        "runner_klt_version": "0.10.9",
+        "runner_model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "runner_model_library_closure": null,
+        "runner_model_library_closure_status": "unreported",
+        "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "runner_netlist_closure": [
+          {
+            "sha256": "344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "model_inputs_closure": {
+            "count": 10,
+            "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+          },
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_scope": "image",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+            "stamp_text": "store:0.3.0",
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "simulator": {
+            "binary_kind": "binary",
+            "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        },
+        "worker_max_workers": 8
+      },
+      "terminal_states": {
+        "done": "2026-12-31T22:21:02.456994+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4eb8aa62f12adf",
+      "launched": true,
+      "launched_at": "2026-12-31T22:24:57.553315+00:00",
+      "record": {
+        "capacity": "spot",
+        "capacity_wait": {
+          "attempts": 1,
+          "requested_s": 600.0,
+          "source": "flag",
+          "waited_s": 23.58
+        },
+        "client_collected_at": "2026-12-31T22:26:57.139897Z",
+        "client_klt_version": "0.10.18.dev50+g53f9c568d1d1",
+        "client_launched_at": "2026-12-31T22:24:57.555132Z",
+        "client_status_terminal_at": "2026-12-31T22:26:45.742860Z",
+        "client_submitted_at": null,
+        "concurrency": "1",
+        "corner_ids": [
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.258294_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.260265_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.260327_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc7"
+        ],
+        "elapsed_seconds": 79,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_type": "c7i.4xlarge",
+        "job_id": "klt-sim-599de41ba7aedf4eb8aa62f12adf",
+        "lifecycle": "spot",
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "requested_max_workers": null,
+        "resumed": false,
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": null,
+        "runner_klt_version": "0.10.9",
+        "runner_model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "runner_model_library_closure": null,
+        "runner_model_library_closure_status": "unreported",
+        "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "runner_netlist_closure": [
+          {
+            "sha256": "344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "model_inputs_closure": {
+            "count": 10,
+            "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+          },
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_scope": "image",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+            "stamp_text": "store:0.3.0",
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "simulator": {
+            "binary_kind": "binary",
+            "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        },
+        "worker_max_workers": 8
+      },
+      "terminal_states": {
+        "done": "2026-12-31T22:26:45.742860+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4e0438ef7b530d",
+      "launched": true,
+      "launched_at": "2026-12-31T22:30:04.333919+00:00",
+      "record": {
+        "capacity": "spot",
+        "capacity_wait": {
+          "attempts": 2,
+          "requested_s": 600.0,
+          "source": "flag",
+          "waited_s": 55.069
+        },
+        "client_collected_at": "2026-12-31T22:31:59.625347Z",
+        "client_klt_version": "0.10.18.dev50+g53f9c568d1d1",
+        "client_launched_at": "2026-12-31T22:30:04.335501Z",
+        "client_status_terminal_at": "2026-12-31T22:31:51.140223Z",
+        "client_submitted_at": null,
+        "concurrency": "1",
+        "corner_ids": [
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.26038_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.260441_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.26376_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc2"
+        ],
+        "elapsed_seconds": 75,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_type": "c6i.4xlarge",
+        "job_id": "klt-sim-599de41ba7aedf4e0438ef7b530d",
+        "lifecycle": "spot",
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "requested_max_workers": null,
+        "resumed": false,
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": null,
+        "runner_klt_version": "0.10.9",
+        "runner_model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "runner_model_library_closure": null,
+        "runner_model_library_closure_status": "unreported",
+        "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "runner_netlist_closure": [
+          {
+            "sha256": "344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "model_inputs_closure": {
+            "count": 10,
+            "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+          },
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_scope": "image",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+            "stamp_text": "store:0.3.0",
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "simulator": {
+            "binary_kind": "binary",
+            "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        },
+        "worker_max_workers": 8
+      },
+      "terminal_states": {
+        "done": "2026-12-31T22:31:51.140223+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4efbd5b7ae0788"
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4ec31865d59bb8",
+      "launched": true,
+      "launched_at": "2026-12-31T22:34:40.433277+00:00",
+      "record": {
+        "capacity": "spot",
+        "capacity_wait": {
+          "attempts": 3,
+          "requested_s": 600.0,
+          "source": "flag",
+          "waited_s": 44.68
+        },
+        "client_collected_at": "2026-12-31T22:36:39.853919Z",
+        "client_klt_version": "0.10.18.dev50+g53f9c568d1d1",
+        "client_launched_at": "2026-12-31T22:34:40.434795Z",
+        "client_status_terminal_at": "2026-12-31T22:36:29.425592Z",
+        "client_submitted_at": null,
+        "concurrency": "1",
+        "corner_ids": [
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.265_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.265356_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc24"
+        ],
+        "elapsed_seconds": 77,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_type": "m6i.4xlarge",
+        "job_id": "klt-sim-599de41ba7aedf4ec31865d59bb8",
+        "lifecycle": "spot",
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "requested_max_workers": null,
+        "resumed": false,
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": null,
+        "runner_klt_version": "0.10.9",
+        "runner_model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "runner_model_library_closure": null,
+        "runner_model_library_closure_status": "unreported",
+        "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "runner_netlist_closure": [
+          {
+            "sha256": "344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "model_inputs_closure": {
+            "count": 10,
+            "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+          },
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_scope": "image",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+            "stamp_text": "store:0.3.0",
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "simulator": {
+            "binary_kind": "binary",
+            "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        },
+        "worker_max_workers": 8
+      },
+      "terminal_states": {
+        "done": "2026-12-31T22:36:29.425592+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4e64de113c0e59",
+      "launched": true,
+      "launched_at": "2026-12-31T23:00:57.573887+00:00",
+      "record": {
+        "capacity": "spot",
+        "capacity_wait": {
+          "attempts": 3,
+          "requested_s": 600.0,
+          "source": "flag",
+          "waited_s": 75.504
+        },
+        "client_collected_at": "2026-12-31T23:02:19.633176Z",
+        "client_klt_version": "0.10.18.dev50+g53f9c568d1d1",
+        "client_launched_at": "2026-12-31T23:00:57.575086Z",
+        "client_status_terminal_at": "2026-12-31T23:02:11.140011Z",
+        "client_submitted_at": null,
+        "concurrency": "1",
+        "corner_ids": [
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.265423_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.265478_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.265545_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc19"
+        ],
+        "elapsed_seconds": 62,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_type": "c7i.4xlarge",
+        "job_id": "klt-sim-599de41ba7aedf4e64de113c0e59",
+        "lifecycle": "spot",
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "requested_max_workers": null,
+        "resumed": false,
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": null,
+        "runner_klt_version": "0.10.9",
+        "runner_model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "runner_model_library_closure": null,
+        "runner_model_library_closure_status": "unreported",
+        "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "runner_netlist_closure": [
+          {
+            "sha256": "344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "model_inputs_closure": {
+            "count": 10,
+            "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+          },
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_scope": "image",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+            "stamp_text": "store:0.3.0",
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "simulator": {
+            "binary_kind": "binary",
+            "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        },
+        "worker_max_workers": 8
+      },
+      "terminal_states": {
+        "done": "2026-12-31T23:02:11.140011+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4e461cfee51ba8"
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4e29c395b362dd",
+      "launched": true,
+      "launched_at": "2026-12-31T22:13:01.637534+00:00",
+      "record": {
+        "capacity": "spot",
+        "capacity_wait": {
+          "attempts": 2,
+          "requested_s": 600.0,
+          "source": "flag",
+          "waited_s": 58.984
+        },
+        "client_collected_at": "2026-12-31T22:14:45.536359Z",
+        "client_klt_version": "0.10.18.dev50+g53f9c568d1d1",
+        "client_launched_at": "2026-12-31T22:13:01.639703Z",
+        "client_status_terminal_at": "2026-12-31T22:14:41.371383Z",
+        "client_submitted_at": "2026-12-31T22:01:00.945721Z",
+        "concurrency": "1",
+        "corner_ids": [
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.266415_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.266487_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc9"
+        ],
+        "elapsed_seconds": 76,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_type": "c7i.4xlarge",
+        "job_id": "klt-sim-599de41ba7aedf4e29c395b362dd",
+        "lifecycle": "spot",
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "requested_max_workers": null,
+        "resumed": false,
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": null,
+        "runner_klt_version": "0.10.9",
+        "runner_model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "runner_model_library_closure": null,
+        "runner_model_library_closure_status": "unreported",
+        "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "runner_netlist_closure": [
+          {
+            "sha256": "344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "model_inputs_closure": {
+            "count": 10,
+            "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+          },
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_scope": "image",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+            "stamp_text": "store:0.3.0",
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "simulator": {
+            "binary_kind": "binary",
+            "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        },
+        "worker_max_workers": 8
+      },
+      "terminal_states": {
+        "done": "2026-12-31T22:14:41.371383+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4e41dfa6df9770",
+      "launched": true,
+      "launched_at": "2026-12-31T22:47:21.671683+00:00",
+      "record": {
+        "capacity": "spot",
+        "capacity_wait": {
+          "attempts": 4,
+          "requested_s": 600.0,
+          "source": "flag",
+          "waited_s": 107.062
+        },
+        "client_collected_at": "2026-12-31T22:49:23.948978Z",
+        "client_klt_version": "0.10.18.dev50+g53f9c568d1d1",
+        "client_launched_at": "2026-12-31T22:47:21.673050Z",
+        "client_status_terminal_at": "2026-12-31T22:49:12.132857Z",
+        "client_submitted_at": null,
+        "concurrency": "1",
+        "corner_ids": [
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.266545_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.266612_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.267832_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc4"
+        ],
+        "elapsed_seconds": 80,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_type": "c7i.4xlarge",
+        "job_id": "klt-sim-599de41ba7aedf4e41dfa6df9770",
+        "lifecycle": "spot",
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "requested_max_workers": null,
+        "resumed": false,
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": null,
+        "runner_klt_version": "0.10.9",
+        "runner_model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "runner_model_library_closure": null,
+        "runner_model_library_closure_status": "unreported",
+        "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "runner_netlist_closure": [
+          {
+            "sha256": "344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "model_inputs_closure": {
+            "count": 10,
+            "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+          },
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_scope": "image",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+            "stamp_text": "store:0.3.0",
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "simulator": {
+            "binary_kind": "binary",
+            "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        },
+        "worker_max_workers": 8
+      },
+      "terminal_states": {
+        "done": "2026-12-31T22:49:12.132857+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4e0654cd3a3282"
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4ef00eb157ed44",
+      "launched": true,
+      "launched_at": "2026-12-31T23:36:15.607481+00:00",
+      "record": {
+        "capacity": "spot",
+        "capacity_wait": {
+          "attempts": 5,
+          "requested_s": 600.0,
+          "source": "flag",
+          "waited_s": 145.144
+        },
+        "client_collected_at": "2026-12-31T23:37:51.956849Z",
+        "client_klt_version": "0.10.18.dev52+g5e2b80bd2d1f",
+        "client_launched_at": "2026-12-31T23:36:15.609076Z",
+        "client_status_terminal_at": "2026-12-31T23:37:49.624815Z",
+        "client_submitted_at": null,
+        "concurrency": "1",
+        "corner_ids": [
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.263825_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.263881_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.263946_Vdd=1.080V/125C/mc29"
+        ],
+        "elapsed_seconds": 60,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_type": "c7i.4xlarge",
+        "job_id": "klt-sim-599de41ba7aedf4ef00eb157ed44",
+        "lifecycle": "spot",
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "requested_max_workers": null,
+        "resumed": false,
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": null,
+        "runner_klt_version": "0.10.9",
+        "runner_model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "runner_model_library_closure": null,
+        "runner_model_library_closure_status": "unreported",
+        "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "runner_netlist_closure": [
+          {
+            "sha256": "344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "model_inputs_closure": {
+            "count": 10,
+            "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+          },
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_scope": "image",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+            "stamp_text": "store:0.3.0",
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "simulator": {
+            "binary_kind": "binary",
+            "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        },
+        "worker_max_workers": 8
+      },
+      "terminal_states": {
+        "done": "2026-12-31T23:37:49.624815+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4ef426942ec25d",
+      "launched": true,
+      "launched_at": "2026-12-31T23:20:35.274578+00:00",
+      "record": {
+        "capacity": "spot",
+        "capacity_wait": {
+          "attempts": 0,
+          "requested_s": 600.0,
+          "source": "flag",
+          "waited_s": 0.0
+        },
+        "client_collected_at": "2026-12-31T23:22:17.670571Z",
+        "client_klt_version": "0.10.18.dev52+g5e2b80bd2d1f",
+        "client_launched_at": "2026-12-31T23:20:35.275924Z",
+        "client_status_terminal_at": "2026-12-31T23:22:13.775130Z",
+        "client_submitted_at": "2026-12-31T23:17:12.683018Z",
+        "concurrency": "1",
+        "corner_ids": [
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.265554_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.265621_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.265678_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.265745_Vdd=1.080V/125C/mc14"
+        ],
+        "elapsed_seconds": 63,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_type": "c7i.4xlarge",
+        "job_id": "klt-sim-599de41ba7aedf4ef426942ec25d",
+        "lifecycle": "spot",
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "requested_max_workers": null,
+        "resumed": false,
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": null,
+        "runner_klt_version": "0.10.9",
+        "runner_model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "runner_model_library_closure": null,
+        "runner_model_library_closure_status": "unreported",
+        "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "runner_netlist_closure": [
+          {
+            "sha256": "344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8488C",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "model_inputs_closure": {
+            "count": 10,
+            "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+          },
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_scope": "image",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+            "stamp_text": "store:0.3.0",
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "simulator": {
+            "binary_kind": "binary",
+            "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        },
+        "worker_max_workers": 8
+      },
+      "terminal_states": {
+        "done": "2026-12-31T23:22:13.775130+00:00"
+      }
+    },
+    {
+      "job_id": "klt-sim-599de41ba7aedf4e09a5324b43c7",
+      "launched": true,
+      "launched_at": "2026-12-31T23:29:27.278466+00:00",
+      "record": {
+        "capacity": "spot",
+        "capacity_wait": {
+          "attempts": 4,
+          "requested_s": 600.0,
+          "source": "flag",
+          "waited_s": 107.441
+        },
+        "client_collected_at": "2026-12-31T23:31:02.168865Z",
+        "client_klt_version": "0.10.18.dev52+g5e2b80bd2d1f",
+        "client_launched_at": "2026-12-31T23:29:27.279489Z",
+        "client_status_terminal_at": "2026-12-31T23:31:00.436020Z",
+        "client_submitted_at": "2026-12-31T23:17:12.731093Z",
+        "concurrency": "1",
+        "corner_ids": [
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.267896_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.267952_Vdd=1.080V/125C/mc31",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc0",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc1",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc2",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc3",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc4",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc5",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc6",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc7",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc8",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc9",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc10",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc11",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc12",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc13",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc14",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc15",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc16",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc17",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc18",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc19",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc20",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc21",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc22",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc23",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc24",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc25",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc26",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc27",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc28",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc29",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc30",
+          "mos_ss_mismatch/VLEAD=0.268017_Vdd=1.080V/125C/mc31"
+        ],
+        "elapsed_seconds": 79,
+        "exit_code": "0",
+        "image_profile": "sim",
+        "instance_type": "c6i.4xlarge",
+        "job_id": "klt-sim-599de41ba7aedf4e09a5324b43c7",
+        "lifecycle": "spot",
+        "netlist_closure_verified_by": "worker",
+        "physical_cores": "8",
+        "provider": "aws-batch-fleet",
+        "region": "us-east-1",
+        "requested_max_workers": null,
+        "resumed": false,
+        "runner_compatibility": "match",
+        "runner_corner_section_libs": null,
+        "runner_klt_version": "0.10.9",
+        "runner_model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "runner_model_library_closure": null,
+        "runner_model_library_closure_status": "unreported",
+        "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "runner_netlist_closure": [
+          {
+            "sha256": "344e377367cf96c3466af2332efb4543f0cdf070e20f3d10ba7477a7ed5507a2"
+          }
+        ],
+        "runner_osdi_preload": [
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "build": {
+              "reason": "not_reported",
+              "status": "unavailable"
+            },
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          }
+        ],
+        "runner_request_features": {
+          "missing": [],
+          "required": [
+            "options.osdi_preload",
+            "options.stage_model_inputs"
+          ],
+          "status": "supported"
+        },
+        "spot": true,
+        "state": "done",
+        "worker_environment": {
+          "capture": "ok",
+          "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+          "diagnostics": [
+            "pdk stamp unreadable: FileNotFoundError"
+          ],
+          "image_manifest": null,
+          "model_inputs": [
+            {
+              "name": "cornerMOSlv.lib",
+              "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+            },
+            {
+              "name": "psp103.osdi",
+              "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+            },
+            {
+              "name": "psp103_nqs.osdi",
+              "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+            },
+            {
+              "name": "r3_cmc.osdi",
+              "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+            },
+            {
+              "name": "mosvar.osdi",
+              "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+            },
+            {
+              "name": "sg13g2_moslv_mod.lib",
+              "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+            },
+            {
+              "name": "sg13g2_moslv_mismatch.lib",
+              "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+            },
+            {
+              "name": "sg13g2_moslv_mod_mismatch.lib",
+              "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+            },
+            {
+              "name": "sg13g2_moslv_stat.lib",
+              "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+            },
+            {
+              "name": "sg13g2_moslv_parm.lib",
+              "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+            }
+          ],
+          "model_inputs_closure": {
+            "count": 10,
+            "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+          },
+          "ngspice_init": {
+            "lines": [
+              "set num_threads=1"
+            ],
+            "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc",
+            "source": "thread_pin"
+          },
+          "omp_num_threads": null,
+          "pdk": {
+            "install": {
+              "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+              "synced": null,
+              "version": "0.3.0",
+              "via": null
+            },
+            "models_staged": true,
+            "root": "/opt/pdk",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_scope": "image",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+            "stamp_text": "store:0.3.0",
+            "store_layout": "flat",
+            "variant": "ihp-sg13g2"
+          },
+          "pdk_stamp_comparison": {
+            "status": "match"
+          },
+          "simulator": {
+            "binary_kind": "binary",
+            "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+            "binary_source": "PATH",
+            "requested_binary": "ngspice",
+            "selected_path": "/usr/local/bin/ngspice",
+            "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+            "version_probe": "ok"
+          },
+          "threads_per_worker": 1
+        },
+        "worker_max_workers": 8
+      },
+      "terminal_states": {
+        "done": "2026-12-31T23:31:00.436020+00:00"
+      }
+    }
+  ],
+  "observed_rounds": 2,
+  "request_sha256": "7f1c74ff7a6cbd2371ec24bea3c47945358f01b9f0e1936a73f5038265f462bb",
+  "schema_version": 1
+}
