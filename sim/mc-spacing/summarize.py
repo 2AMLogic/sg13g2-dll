@@ -12,6 +12,7 @@ A complete mismatch result needs two locked draws for sigma and three for its
 interval. A complete negative control needs locked draws and zero spread.
 Stdlib only.
 """
+import hashlib
 import math
 import os
 import re
@@ -30,6 +31,16 @@ import gridspec
 SPACINGS = dllbench.TAPS - 1
 TAPS = [f"T{k}" for k in range(dllbench.TAPS)]
 FANOUT = ("T4", "T8")
+PEX_SOURCE = "layout/dll_top/extract/dll_top.pex.spice"
+# SHA-256 and byte length of the PEX source before the bench wrapper is appended.
+TAP_ROUTING = {
+    "4e4a09b01517629e5b9dd37ee1db226f50034eb8ee396cfbfb14d3aaf851d3ba": (
+        1183442, "The extraction uses the earlier unmatched tap routes."
+    ),
+    "b8dcba8b183531db0e06ea7eb7734d3909f312b81a61339a3b440c21a305a73b": (
+        1209564, "The extraction uses the matched Metal3/Metal4/Via3 tap routes of decision 0024."
+    ),
+}
 SI = {"f": 1e-15, "p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "": 1.0, "k": 1e3, "meg": 1e6, "g": 1e9, "t": 1e12}
 DRAW_HEAD = ["| draw | seed | T8 after REF (ps) | T8 / T | T8 drift over the window (ps) | perr (%) | vc min (V) | vc max (V) | vc pp (mV) | "
              "at the start preset | LOCK at end | sp0 .. sp7 (ps) | ngspice run (s) |",
@@ -64,6 +75,23 @@ def tap_capacitance(deck):
             if len(tok) == 4 and tok[0].startswith("C") and tok[1] in out and tok[2] in ("vsubs", "VSS", "0"):
                 out[tok[1]] += farads(tok[3]) * 1e15
     return out
+
+
+def tap_routing(manifest, deck):
+    """Describe verified PEX bytes from the first source in the staged deck."""
+    unknown = "The staged extraction's tap routing is unclassified."
+    sources = manifest.get("dut_netlists", [])
+    if not sources or sources[0]["file"] != PEX_SOURCE:
+        return unknown
+    digest = sources[0]["sha256"]
+    known = TAP_ROUTING.get(digest)
+    if known is None:
+        return unknown
+    size, description = known
+    with open(deck, "rb") as fh:
+        if hashlib.sha256(fh.read(size)).hexdigest() != digest:
+            return unknown
+    return description
 
 
 def spacings(vals):
@@ -364,7 +392,8 @@ def main(out):
     elif ex:
         cap = tap_capacitance(decks[0])
         others = statistics.median(cap[t] for t in TAPS if t not in FANOUT)
-        scope += (" Capacitance to AC ground (the substrate net and VSS) in the staged netlist is "
+        scope += (" " + tap_routing(manifest, decks[0])
+                  + " Capacitance to AC ground (the substrate net and VSS) in the staged netlist is "
                   + ", ".join(f"{t} {cap[t]:.1f}" for t in TAPS)
                   + f" fF: the fan-out taps T4 and T8 carry {cap['T4'] / others:.1f}x and {cap['T8'] / others:.1f}x the median of the other seven. "
                   "`klt extract` models no lateral coupling on the sg13g2 deck (2AMLogic/klayout-tools#9653).")

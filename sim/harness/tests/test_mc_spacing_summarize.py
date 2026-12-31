@@ -137,7 +137,9 @@ class Record(unittest.TestCase):
         self.assertEqual(text.count("| worst abs error vs T/8 | 0.10 | 0.058 | 0.033 .. 0.235 |"), 3)
         self.assertEqual(text.count("; locked: 4; not locked: 0"), 3)
         self.assertEqual(text.count("negative control: 2 identical draws, spread exactly 0 over all"), 3)
-        self.assertIn("T4 97.3, T5 9.6, T6 9.8, T7 9.9, T8 155.4 fF: the fan-out taps T4 and T8 carry 10.5x and 16.8x", text)
+        self.assertIn("matched Metal3/Metal4/Via3 tap routes of decision 0024", text)
+        self.assertIn("T4 145.4, T5 127.2, T6 127.2, T7 127.2, T8 166.1 fF: "
+                      "the fan-out taps T4 and T8 carry 1.1x and 1.3x", text)
 
     def test_unlocked_draws_are_counted_listed_and_read(self):
         row = (PARKED,) + PARKED_VC
@@ -266,6 +268,23 @@ class Capacitance(unittest.TestCase):
         self.assertAlmostEqual(cap["T4"], 95.898998)
         self.assertAlmostEqual(cap["T8"], 153.441013)
         self.assertEqual(cap["T1"], 0.0)
+
+    def test_archived_extraction_keeps_its_unmatched_description(self):
+        run = Path(BENCH) / "results" / "20261210T100000Z"
+        manifest = load(run / "manifest.json")
+        deck = run / "decks" / "dut" / "dll_top_pex.spice"
+        self.assertIn("earlier unmatched tap routes", summary.tap_routing(manifest, deck))
+
+    def test_nine_capacitance_cards_do_not_establish_matched_routing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            deck = Path(tmp) / "dll_top.pex.spice"
+            deck.write_text("".join(f"CT{i} T{i} vsubs 1.25e-13\n" for i in range(9)), encoding="utf-8")
+            unknown_digest = hashlib.sha256(deck.read_bytes()).hexdigest()
+            self.assertEqual(list(summary.tap_capacitance(deck).values()), [125.0] * 9)
+            for digest in (unknown_digest, hashlib.sha256((Path(ROOT) / summary.PEX_SOURCE).read_bytes()).hexdigest()):
+                with self.subTest(digest=digest):
+                    manifest = {"dut_netlists": [{"file": summary.PEX_SOURCE, "sha256": digest}]}
+                    self.assertIn("unclassified", summary.tap_routing(manifest, deck))
 
 
 def make_stub_pdk(tmp):

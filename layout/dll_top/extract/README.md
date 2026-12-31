@@ -1,9 +1,9 @@
 # layout/dll_top/extract
 
-`dll_top.pex.spice` is the lumped-RC extraction of the decision 0018 `layout/dll_top/dll_top.gds` (sha256 `f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155`). It was generated with klt `0.10.1.dev1554+g28e293d6a7a0`.
+`dll_top.pex.spice` is the lumped-RC extraction of the decision 0024 `layout/dll_top/dll_top.gds` with the decision 0018 supervisor (sha256 `f0d125c36d4273545928418cb58f09d6032cbf4e37d1643174ae9dec17249d05`). The PEX SHA-256 is `b8dcba8b183531db0e06ea7eb7734d3909f312b81a61339a3b440c21a305a73b`. It was generated with klt 0.10.0, KLayout 0.30.14 and the pinned IHP Open PDK v0.3.0.
 
 ```
-klt extract layout/dll_top/dll_top.gds --deck sg13g2 --top dll_top --parasitics --top-cell-pins \
+uvx --from klayout-tools==0.10.0 klt extract layout/dll_top/dll_top.gds --deck sg13g2 --top dll_top --parasitics --top-cell-pins \
     --pins VDD,REF,EN,T0,T1,T2,T3,T4,T5,T6,T7,T8,LOCK,VCTRL,VSS --pdk ihp-sg13g2 --pdk-root $PDK_ROOT -o layout/dll_top/extract/dll_top.pex.spice --backend local
 ```
 
