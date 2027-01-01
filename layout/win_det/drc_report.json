@@ -333,7 +333,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:e99d2fc08e62f105329425f9bdbf0f1e62a729f8b1130560b1c9bc7729b03057",
+      "content_hash": "sha256:34cd206526d1614d7544eb89fa48456f2a4762bead02484be6012f4e89062dbc",
       "role": "layout"
     },
     "klayout_version_mismatch": true

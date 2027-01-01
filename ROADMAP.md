@@ -63,7 +63,7 @@ an extraction.
   REF-to-T8 delays sampled were 3561 ps at ss, 1635 ps at tt and 1072 ps at
   ff, so that grid gave no 1 ns crossing at any reduced corner
   (`sim/mc-spacing/results/20261210T125800Z/record.md`, #434), and its four
-  closed-loop draws did not lock. The GDS on `main` (sha256 `f1eab597…`) is
+  closed-loop draws did not lock. The GDS on `main` (sha256 `174e59be…`) is
   re-extracted but no run on it is recorded, so range and lock on the current
   extraction are unverified
   ([`layout/dll_top/extract/README.md`](layout/dll_top/extract/README.md)).
@@ -105,6 +105,11 @@ an extraction.
    of 32 mismatch draws that straddle 100 ps (8 fail, 6 pass), reported as a
    failure count out of 32 with the timing resolution reached. The EE key's
    request for changes and the market key's escalation are also open there.
+   Since then #509 settled the count at 16 of 32 and decision 0032 (#511,
+   proposed) moved the TAPH sample onto a delayed clock: in schematic
+   simulation ss captures low at 100 ps nominally and on all 32 draws
+   ([record](sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/record.md)).
+   Owed: the real-tap mechanism of decision 0026 on the loaded line.
 4. **Row 12 release on the loaded `LOCK` pin** (decision 0019; holds PR #354,
    #346). The five-bias `vmov_cmp` step probe is already repeated on the #340
    sensor and recorded on PR #354; it is not owed again. What holds the PR is

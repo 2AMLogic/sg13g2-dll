@@ -68,14 +68,14 @@
   "category_error_counts": {},
   "counts": {
     "nets": {
-      "layout": 78,
-      "reference": 78,
-      "matched": 78
+      "layout": 80,
+      "reference": 80,
+      "matched": 80
     },
     "devices": {
-      "layout": 146,
-      "reference": 146,
-      "matched": 146
+      "layout": 150,
+      "reference": 150,
+      "matched": 150
     },
     "pins": {
       "layout": 6,
@@ -98,8 +98,8 @@
     "engine": "klayout",
     "engine_version": "0.30.14",
     "netgen_binary": null,
-    "layout_sha256": "e99d2fc08e62f105329425f9bdbf0f1e62a729f8b1130560b1c9bc7729b03057",
-    "reference_sha256": "a9d1a2db843141419d5cb468f7088e3f513b250192943cd6d3b763d9d74b1113",
+    "layout_sha256": "34cd206526d1614d7544eb89fa48456f2a4762bead02484be6012f4e89062dbc",
+    "reference_sha256": "8a608035ee59905c5fee7e324ba2d9be400224d5d9efb4c5c24b84cc33ebe396",
     "extracted_netlist": null
   },
   "provenance": {
@@ -112,7 +112,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:e99d2fc08e62f105329425f9bdbf0f1e62a729f8b1130560b1c9bc7729b03057",
+      "content_hash": "sha256:34cd206526d1614d7544eb89fa48456f2a4762bead02484be6012f4e89062dbc",
       "role": "layout"
     },
     "klayout_version_mismatch": true
@@ -145,32 +145,32 @@
   ],
   "net_correspondence": [
     {
-      "layout": "\\$59",
+      "layout": "\\$60",
       "reference": "A_DN",
       "pin": false
     },
     {
-      "layout": "\\$58",
+      "layout": "\\$59",
       "reference": "A_DN_N",
       "pin": false
     },
     {
-      "layout": "\\$51",
+      "layout": "\\$52",
       "reference": "A_UP",
       "pin": false
     },
     {
-      "layout": "\\$50",
+      "layout": "\\$51",
       "reference": "A_UP_N",
       "pin": false
     },
     {
-      "layout": "\\$70",
+      "layout": "\\$72",
       "reference": "B_UP",
       "pin": false
     },
     {
-      "layout": "\\$69",
+      "layout": "\\$71",
       "reference": "B_UP_N",
       "pin": false
     },
@@ -180,7 +180,7 @@
       "pin": true
     },
     {
-      "layout": "\\$78",
+      "layout": "\\$80",
       "reference": "OVER_N",
       "pin": false
     },
@@ -190,8 +190,18 @@
       "pin": true
     },
     {
-      "layout": "\\$41",
+      "layout": "\\$42",
       "reference": "REFB",
+      "pin": false
+    },
+    {
+      "layout": "\\$62",
+      "reference": "REFD",
+      "pin": false
+    },
+    {
+      "layout": "\\$61",
+      "reference": "REFD_N",
       "pin": false
     },
     {
@@ -215,42 +225,42 @@
       "pin": true
     },
     {
-      "layout": "\\$52",
+      "layout": "\\$53",
       "reference": "XADN_CKB",
       "pin": false
     },
     {
-      "layout": "\\$53",
+      "layout": "\\$54",
       "reference": "XADN_DN",
       "pin": false
     },
     {
-      "layout": "\\$56",
+      "layout": "\\$57",
       "reference": "XADN_QM",
       "pin": false
     },
     {
-      "layout": "\\$55",
+      "layout": "\\$56",
       "reference": "XADN_QMB",
       "pin": false
     },
     {
-      "layout": "\\$54",
+      "layout": "\\$55",
       "reference": "XADN_RM",
       "pin": false
     },
     {
-      "layout": "\\$57",
+      "layout": "\\$58",
       "reference": "XADN_RS",
       "pin": false
     },
     {
-      "layout": "\\$74",
+      "layout": "\\$76",
       "reference": "XADN_SM",
       "pin": false
     },
     {
-      "layout": "\\$75",
+      "layout": "\\$77",
       "reference": "XADN_SS",
       "pin": false
     },
@@ -260,207 +270,207 @@
       "pin": false
     },
     {
-      "layout": "\\$30",
+      "layout": "\\$31",
       "reference": "XADN_XQB_M2",
       "pin": false
     },
     {
-      "layout": "\\$25",
+      "layout": "\\$26",
       "reference": "XADN_XQMB_M1",
       "pin": false
     },
     {
-      "layout": "\\$24",
+      "layout": "\\$25",
       "reference": "XADN_XQMB_M2",
       "pin": false
     },
     {
-      "layout": "\\$23",
+      "layout": "\\$24",
       "reference": "XADN_XQM_MID",
       "pin": false
     },
     {
-      "layout": "\\$29",
+      "layout": "\\$30",
       "reference": "XADN_XQ_MID",
       "pin": false
     },
     {
-      "layout": "\\$22",
+      "layout": "\\$23",
       "reference": "XADN_XRM_MID",
       "pin": false
     },
     {
-      "layout": "\\$28",
+      "layout": "\\$29",
       "reference": "XADN_XRS_MID",
       "pin": false
     },
     {
-      "layout": "\\$21",
+      "layout": "\\$22",
       "reference": "XADN_XSM_M1",
       "pin": false
     },
     {
-      "layout": "\\$20",
+      "layout": "\\$21",
       "reference": "XADN_XSM_M2",
       "pin": false
     },
     {
-      "layout": "\\$27",
+      "layout": "\\$28",
       "reference": "XADN_XSS_M1",
       "pin": false
     },
     {
-      "layout": "\\$26",
+      "layout": "\\$27",
       "reference": "XADN_XSS_M2",
       "pin": false
     },
     {
-      "layout": "\\$42",
+      "layout": "\\$43",
       "reference": "XAUP_CKB",
       "pin": false
     },
     {
-      "layout": "\\$44",
+      "layout": "\\$45",
       "reference": "XAUP_DN",
       "pin": false
     },
     {
-      "layout": "\\$48",
+      "layout": "\\$49",
       "reference": "XAUP_QM",
       "pin": false
     },
     {
-      "layout": "\\$47",
+      "layout": "\\$48",
       "reference": "XAUP_QMB",
       "pin": false
     },
     {
-      "layout": "\\$46",
+      "layout": "\\$47",
       "reference": "XAUP_RM",
       "pin": false
     },
     {
-      "layout": "\\$49",
+      "layout": "\\$50",
       "reference": "XAUP_RS",
       "pin": false
     },
     {
-      "layout": "\\$72",
+      "layout": "\\$74",
       "reference": "XAUP_SM",
       "pin": false
     },
     {
-      "layout": "\\$73",
+      "layout": "\\$75",
       "reference": "XAUP_SS",
       "pin": false
     },
     {
-      "layout": "\\$19",
+      "layout": "\\$20",
       "reference": "XAUP_XQB_M1",
       "pin": false
     },
     {
-      "layout": "\\$18",
+      "layout": "\\$19",
       "reference": "XAUP_XQB_M2",
       "pin": false
     },
     {
-      "layout": "\\$36",
+      "layout": "\\$37",
       "reference": "XAUP_XQMB_M1",
       "pin": false
     },
     {
-      "layout": "\\$35",
+      "layout": "\\$36",
       "reference": "XAUP_XQMB_M2",
       "pin": false
     },
     {
-      "layout": "\\$34",
+      "layout": "\\$35",
       "reference": "XAUP_XQM_MID",
       "pin": false
     },
     {
-      "layout": "\\$17",
+      "layout": "\\$18",
       "reference": "XAUP_XQ_MID",
       "pin": false
     },
     {
-      "layout": "\\$33",
+      "layout": "\\$34",
       "reference": "XAUP_XRM_MID",
       "pin": false
     },
     {
-      "layout": "\\$39",
+      "layout": "\\$17",
       "reference": "XAUP_XRS_MID",
       "pin": false
     },
     {
-      "layout": "\\$32",
+      "layout": "\\$33",
       "reference": "XAUP_XSM_M1",
       "pin": false
     },
     {
-      "layout": "\\$31",
+      "layout": "\\$32",
       "reference": "XAUP_XSM_M2",
       "pin": false
     },
     {
-      "layout": "\\$38",
+      "layout": "\\$39",
       "reference": "XAUP_XSS_M1",
       "pin": false
     },
     {
-      "layout": "\\$37",
+      "layout": "\\$38",
       "reference": "XAUP_XSS_M2",
       "pin": false
     },
     {
-      "layout": "\\$60",
+      "layout": "\\$63",
       "reference": "XBUP_CKB",
       "pin": false
     },
     {
-      "layout": "\\$67",
+      "layout": "\\$69",
       "reference": "XBUP_CKD",
       "pin": false
     },
     {
-      "layout": "\\$66",
+      "layout": "\\$68",
       "reference": "XBUP_CKD1",
       "pin": false
     },
     {
-      "layout": "\\$62",
+      "layout": "\\$65",
       "reference": "XBUP_DN",
       "pin": false
     },
     {
-      "layout": "\\$65",
+      "layout": "\\$67",
       "reference": "XBUP_QM",
       "pin": false
     },
     {
-      "layout": "\\$64",
+      "layout": "\\$40",
       "reference": "XBUP_QMB",
       "pin": false
     },
     {
-      "layout": "\\$63",
+      "layout": "\\$66",
       "reference": "XBUP_RM",
       "pin": false
     },
     {
-      "layout": "\\$68",
+      "layout": "\\$70",
       "reference": "XBUP_RS",
       "pin": false
     },
     {
-      "layout": "\\$76",
+      "layout": "\\$78",
       "reference": "XBUP_SM",
       "pin": false
     },
     {
-      "layout": "\\$77",
+      "layout": "\\$79",
       "reference": "XBUP_SS",
       "pin": false
     },
