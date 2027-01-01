@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "requests/fine30a.request.json",
+      "dir": "artifacts/fine-a/fine30a",
+      "status": "error",
+      "job_id": "klt-sim-61b5cb945506830ff4bd426631a0",
+      "job_ids": [
+        "klt-sim-61b5cb945506830ff4bd426631a0"
+      ],
+      "attempts": 1
+    },
+    {
+      "index": 1,
+      "request": "requests/fine100a.request.json",
+      "dir": "artifacts/fine-a/fine100a",
+      "status": "error",
+      "job_id": "klt-sim-6b84293d67d013430d596556e2d2",
+      "job_ids": [
+        "klt-sim-6b84293d67d013430d596556e2d2"
+      ],
+      "attempts": 1
+    }
+  ]
+}

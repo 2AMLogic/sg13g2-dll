@@ -37,8 +37,9 @@ Limits are smoke gates derived from row 12, not spec numbers; the `td=` values i
 measured.
 
 What it does **not** show: the width of the delay window (e = 0 accepted and
-e = +240 ps rejected only; see `design/NOTES.md` "Not met / not established"),
-rejection of a harmonic lock, the 5 mV threshold, or any other corner or frequency.
+e = +240 ps rejected only; the window is swept separately, see "Phase window with
+the 100 ps input edge" below), rejection of a harmonic lock, the 5 mV threshold, or
+any other corner or frequency.
 No negative control (e.g. window forced open) was run.
 
 ## Evidence currency and the ss probe (issue #145)
@@ -290,3 +291,24 @@ time zero, the maximum on the loaded pin through the first 64 cycles, and
 all subsequent half-rail crossings. It includes the original detector, the
 four reported ff stimuli on the revised detector and a static-high clock
 pause and restart control. [Simulation record](results/20270101T033816Z-startup/record.md)
+
+## Phase window with the 100 ps input edge (#556, decision 0034)
+
+`window_probe.py` sweeps a static TAPN error through the committed detector with the
+spec's 100 ps REF edge, at the reduced set, for a 30 ps and a 100 ps TAPN edge. It
+brackets both ends of the accepted range to 1 ps and records the swing of `s1`, `s2_n`
+and `good` and the loaded `LOCK` pin through the 128-cycle assertion deadline. A
+diagnostic, not a graded result; simulated, never measured.
+
+| corner | accepted e, 30 ps TAPN edge (ps) | accepted e, 100 ps TAPN edge (ps) |
+|---|---|---|
+| tt / 1.20 V / 27 °C | 0 to +129 | −17 to +113 |
+| ss / 1.08 V / 125 °C | −15 to +186 | −34 to +171 |
+| ff / 1.32 V / −40 °C | +4 to +89 | −15 to +75 |
+
+A static −20 ps is rejected in five of the six cases, and zero error at ff with the
+30 ps edge. `s2_n` sets the early end and `s1` the late end in every case.
+[Simulation record](results/20270101T082402Z-phasewindow/record.md)
+
+The requests give each unit its own `params`. The fleet runner accepts that only from a
+sharded submit, so pass `--hosts 2` or more (2AMLogic/klayout-tools#12441).
