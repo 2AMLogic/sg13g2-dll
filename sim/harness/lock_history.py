@@ -107,28 +107,55 @@ def high_intervals(t, v):
     return list(zip(starts, stops, strict=True))
 
 
+@dataclass(frozen=True)
+class Window:
+    qualified_at: float | None
+    worst_error: float
+    span: float
+
+
+def predicate_windows(refs, arrivals, cycle_stats, period, tol):
+    """Yield (last launch index, window) for each complete 64-cycle window.
+
+    Both waveform and envelope replays supply (enabled throughout, VCTRL min,
+    VCTRL max) for each input cycle. Launch indices start at one. A missing
+    arrival breaks qualification even when the other 63 delays are in range.
+    """
+    recent = deque(maxlen=WINDOW)
+    for j, (a, b) in enumerate(pairwise(refs), 1):
+        enabled, low, high = cycle_stats(j, a, b)
+        error = abs(arrivals[a] - a - period) if a in arrivals else math.inf
+        recent.append((enabled, error, low, high))
+        if len(recent) < WINDOW:
+            continue
+        gates, errors, lows, highs = zip(*recent)
+        worst = max(errors)
+        span = max(highs) - min(lows)
+        good = all(gates) and worst <= tol * period and span < VC_PP_MAX
+        # An early arrival cannot finish the last input cycle early.
+        yield j, Window(max(b, arrivals[a]) if good else None, worst, span)
+
+
 def predicate_intervals(wave, refs, arrivals, period, tol):
     """Return (first true, last true, first false or capture end) per run of
     qualifying windows. A missing launch breaks the 64 consecutive cycles."""
     t, vc, en = wave["time"], wave["v(vc)"], wave["v(enn)"]
-    recent = deque(maxlen=WINDOW)
-    intervals = []
-    start = None
-    for a, b in pairwise(refs):
+
+    def cycle_stats(j, a, b):
         lo, hi = bisect_right(t, a), bisect_left(t, b)
         values = [sample(t, vc, a), *vc[lo:hi], sample(t, vc, b)]
         enabled = min(sample(t, en, a), min(en[lo:hi], default=1), sample(t, en, b)) >= 0.5
-        aligned = a in arrivals and abs(arrivals[a] - a - period) <= tol * period
-        recent.append((enabled and aligned, min(values), max(values)))
-        good = (len(recent) == WINDOW and all(ok for ok, _, _ in recent)
-                and max(mx for _, _, mx in recent) - min(mn for _, mn, _ in recent) < VC_PP_MAX)
-        if good:
-            # Both the full input window and its last arrival must exist.
-            last = max(b, arrivals[a])
+        return enabled, min(values), max(values)
+
+    intervals = []
+    start = None
+    for j, window in predicate_windows(refs, arrivals, cycle_stats, period, tol):
+        if window.qualified_at is not None:
+            last = window.qualified_at
             if start is None:
                 start = last
         elif start is not None:
-            intervals.append((start, last, b))
+            intervals.append((start, last, refs[j]))
             start = None
     if start is not None:
         intervals.append((start, last, t[-1]))

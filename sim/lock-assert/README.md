@@ -26,13 +26,17 @@ The sensor cases are `fast`, `w64` and `w256` (VDD rail to the lock bias in 1, 6
 
 ## Grading
 
-`assert_probe.py evaluate` applies the predicate of `spec/target-spec.md` "Locked" at every REF edge,
-from the envelope alone: the 64 edges up to edge j each pair with the T8 edge of the same index
-within 2 % of T of one period, and VCTRL moves less than 5 mV peak to peak over those 64 cycles
-(the maximum and minimum of VCTRL are read in every input cycle). The window ends at T8 edge j. The
-first sustained qualifying window after the re-enable is the first one from which the predicate holds
-to the end of the run; its deadline is 128 periods after its end. `LOCK` is read from its VDD/2
-crossings, in the directions the envelope records, checked against the levels sampled in the same run.
+`assert_probe.py evaluate` uses the same window rule as `sim/harness/lock_history.py`. The probe
+pairs REF and T8 rises by index and uses the VCTRL extrema recorded for each input cycle. It has
+no intermediate tap waveforms to trace an edge through the line. A window needs 64 consecutive
+cycles with EN high throughout, each delay within 2 % of one period, and less than 5 mV peak to
+peak across the window. Window j qualifies at the later of REF rise j+1 and T8 rise j.
+
+The assertion deadline is 128 periods after the first qualifying window that holds through the
+end of the acquisition. A T8 arrival observed in the last partial input cycle still counts in
+the final delay statistics and can disprove sustained lock. An arrival still in flight at the
+stop supplies no such evidence. The probe checks the direction of each `LOCK` crossing against
+the sampled levels.
 
 | verdict | when |
 |---|---|
@@ -42,17 +46,20 @@ crossings, in the directions the envelope records, checked against the levels sa
 | not demonstrated | already high when the window began, or raised on history from before the loss |
 | inconclusive | the deadline lies past the end of the run |
 
-"First false window launched after it" in the assertion table is the window of the first REF edge after
-the re-enable. The window of the cycle the re-enable falls in is false already and ends just before it.
+"First false window launched after it" gives the T8 arrival for the first REF launch after
+re-enable. Its history includes disabled cycles. The sensor probe checks the `STILL` samples at
+299 and 1799 ns against the crossings and follows the crossings through the 1800 ns stop.
 
-`evaluate` refuses (exit 2, nothing written) rather than grade:
+`evaluate` exits with code 2 and writes no result in these cases.
 
-- a capture that does not reach the planned stop: a missing REF or enable edge, a cycle without VCTRL
-  extremes, or a T8 arrival that a line within tolerance owes by the stop. A line that is out of
-  tolerance at the stop can be refused here too; `dllbench.py grade` is what grades row 8;
-- crossing directions that do not alternate or contradict a sampled level;
-- envelopes that did not simulate the run directory's own decks and staged DUT, a manifest whose
-  `dut_netlists` are not the sources of that DUT, or a corner that is missing or repeated.
+- The capture lacks a REF or enable edge, a complete cycle's VCTRL extremes, or a T8 arrival
+  that a line within tolerance owes by the stop.
+- The run or a corner is inconclusive, a diagnostic reports a fault, or a measurement is missing,
+  duplicated or unusable. A completed measurement that misses a declared limit remains a result.
+- A crossing lies outside the capture, uses a threshold other than the corner's VDD/2 or
+  contradicts a sampled level. Rise and fall directions must alternate for each pin checked.
+- The envelopes disagree with the archived decks or staged DUT, the manifest's `dut_netlists`
+  disagree with that DUT, or a corner is missing or repeated.
 
 Those checks read the run directory alone, so an archived run replays after the design has moved on.
 
@@ -99,8 +106,9 @@ To regrade an archived run, pass a new `--output NAME`; `evaluate` never replace
 
 Simulated, mixed model, reduced set; see the record for tables, limits and replay.
 
-- [`results/20270101T071638Z/record.md`](results/20270101T071638Z/record.md): row 8 passes at all
-  three corners. After the re-enable `LOCK` rises 4.4 ns (tt) and 16.2 ns (ss) after the exact
+- [`results/20270101T071638Z/record.md`](results/20270101T071638Z/record.md) used the detector
+  at `becb418c`, before the #545 startup clear. Row 8 passes at all three corners. After the
+  re-enable `LOCK` rises 4.4 ns (tt) and 16.2 ns (ss) after the exact
   128-cycle deadline, because `STILL` returns 129 and 141 ns after VCTRL is within 5 mV of final. At ff
   `LOCK` never rises: `STILL` is back, but the phase flag `s2_n` never settles at the loop's 1004.25 ps
   delay. Alone, the sensor needs 223 to 262 ns to return `STILL` after a 1 ns rail-to-lock slew.

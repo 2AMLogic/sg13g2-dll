@@ -43,7 +43,8 @@ here; this is the first-order argument, not a demonstrated impossibility.
 Stop the filtered copy from recording the excursion, instead of waiting for it to forget.
 
 1. **A bypass across the filter resistors.** In `vmov_cmp`, add a switch between `vsb0` and `vsb`,
-   across `XRL1` to `XRL5`. Closed, the MIM follows follower B's tap directly and the lag is zero.
+   across `XRL1` to `XRL5`. Closing it bypasses the resistors. Zero lag is an idealization. Even
+   with an ideal switch, `XMFB` and `XMSB` need time to charge or discharge `XCL`.
 2. **Closed while a phase flag fails.** `lock_detector` closes the switch whenever `s1` or `s2_n`
    is low and opens it when both are high.
 3. **Nothing else changes.** With the switch open the sensor is the 0031 sensor: same tap drops, same
@@ -55,21 +56,22 @@ pass is the 0031 behaviour, unchanged.
 
 ### What it should do to the timing (first-order estimates, not simulated)
 
-The lag carried into qualification becomes what VCTRL still has to travel when the flags pass. In the
-#554 run that was 6.5 mV at tt and 22.1 mV at ss. With the fitted poles, 126 ns absorbs a lag of about
-41 mV at tt and 26 mV at ss at the moment VCTRL goes quiet. So the estimate is a wide margin at tt and
-a thin one at ss (under 22 mV carried against about 26 mV), before any difference between this loop
-model and `dll_top`. The ss figure may not survive contact with the real loop, and the change is
-accepted only on a re-run.
+In #554 the midpoint of the VCTRL extrema in the cycle when both flags settled was 6.5 mV above
+final at tt and 22.1 mV above final at ss. This remaining travel estimates the lag carried into
+qualification assuming perfect tracking until the switch opens. The actual lag is `vsa − vsb`.
+With the fitted poles, 126 ns absorbs about 41 mV at tt and 26 mV at ss from the moment VCTRL
+goes quiet. The ss estimate leaves little room for residual lag, switch injection or differences
+between this loop model and `dll_top`. Acceptance requires a re-run.
 
 ### What the implementing change has to show
 
 - `sim/lock-assert` re-run on the changed netlist: `LOCK` rises before the exact deadline after the
   re-enable and after power-up, at every corner where the phase flags settle.
 - The 0031 criteria re-run unchanged (`sim/lock-detector-smoke` ramp, step and hold probes).
-- The step on `vsb` when the switch opens, measured against the tap drop of 3.5 to 4.2 mV. Near the
-  edge of the phase window `s2_n` made 33 (tt) and 20 (ss) excursions across VDD/2 before it settled,
-  so the switch will open more than once per acquisition.
+- Record residual `vsa − vsb` at each opening and the step on `vsb` relative to the tap drop of
+  3.5 to 4.2 mV. Compare the lag when VCTRL goes quiet with the estimated allowance, especially
+  the 26 mV at ss. Near the edge of the phase window `s2_n` made 33 (tt) and 20 (ss) excursions
+  across VDD/2 before it settled, so the switch will open more than once per acquisition.
 
 ## Alternatives considered
 

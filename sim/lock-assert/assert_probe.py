@@ -29,17 +29,16 @@ them from the envelopes alone.
 
 Both are submitted by hand through ``klt sim`` with ``--report-out`` naming
 ``loop/f100.envelope.json`` and ``sensor/slew.envelope.json`` (README.md).
-``evaluate`` first checks that both envelopes simulated OUT_DIR's own decks, DUT
-and corners (``check_identity``) and that the capture reaches the planned stop
+``evaluate`` first checks that both envelopes contain usable results for OUT_DIR's
+own decks, DUT and corners and that the capture reaches the planned stop
 (``check_coverage``), then writes ``timings.json`` (or ``--output NAME``, never
 replacing a file) and prints the tables of the record. It reads OUT_DIR alone,
 never the checkout's netlists, so an archived run replays after the design moves.
 
-Predicate, as ``spec/target-spec.md`` "Locked": at REF edge j the 64 edges
+Predicate, as ``spec/target-spec.md`` "Locked": at REF edge j the 64 enabled cycles
 j-63 .. j each pair with the T8 edge of the same index within 2 % of T of one
-period, and VCTRL moves less than 5 mV peak to peak over input cycles
-j-63 .. j (cycle k runs from ideal REF edge k to edge k+1, so it ends where
-T8 edge k arrives). The window ends at T8 edge j. Simulated, never measured.
+period, and VCTRL moves less than 5 mV peak to peak over those cycles. The
+window qualifies at the later of REF edge j+1 and T8 edge j. Simulated, never measured.
 A probe on a mixed model, not a graded spec result.
 """
 
@@ -61,14 +60,11 @@ sys.path.insert(0, os.path.join(SIM, "harness"))
 import dllbench  # noqa: E402
 import evidence  # noqa: E402
 import gridspec  # noqa: E402
+from lock_history import LOCK_LATENCY_CYCLES as LAG, VC_PP_MAX as SPAN_LIMIT, WINDOW, predicate_windows  # noqa: E402
 
 F0 = 1e9
 PERIOD = 1 / F0
 TOL = 0.02
-WINDOW = 64
-LAG = 128
-SPAN_LIMIT = 5e-3
-RAIL_MARGIN = 0.05
 EDGE0 = 0.05e-9  # the testbench's 100 ps input edge crosses VDD/2 50 ps into the period
 EDGE_TOL = 1e-12  # the input is an ideal source; the per-cycle VCTRL cards are timed from its ideal edges
 ENABLE_TOL = 0.1e-9  # the testbench's 50 ps enable edges, twice over
@@ -297,7 +293,7 @@ def level_at(start_high, times, t):
     return start_high ^ (sum(1 for x in times if x <= t) % 2 == 1)
 
 
-def crossing_series(corner):
+def crossing_series(corner, stop):
     """{name: crossings} of one unit; a truncated or malformed series is refused."""
     out = {}
     for m in corner.get("measurements", []):
@@ -305,11 +301,15 @@ def crossing_series(corner):
             continue
         c = m["crossings"] or {}
         where = f"{corner['corner_id']}: crossing series {m['name']}"
-        if c.get("truncated"):
+        if c.get("level") != corner["supply_v"]["Vdd"] / 2:
+            raise ProbeError(f"{where} is not at VDD/2")
+        if c.get("truncated") is not False:
             raise ProbeError(f"{where} is truncated")
         times, edges = c.get("times"), c.get("edges")
-        if times is None or edges is None or len(times) != len(edges):
+        if not isinstance(times, list) or not isinstance(edges, list) or len(times) != len(edges):
             raise ProbeError(f"{where} does not record a direction for every crossing")
+        if any(type(t) not in (int, float) or not 0 <= t <= stop for t in times):
+            raise ProbeError(f"{where} has a time outside the capture")
         if any(b <= a for a, b in zip(times, times[1:])):
             raise ProbeError(f"{where} is not in time order")
         out[m["name"]] = c
@@ -384,32 +384,20 @@ def sustained_rise(evs, stop_high):
     return evs[-1][0] if evs[-1][1] == "rise" else None
 
 
-def predicate(delays, vhi, vlo, j):
-    """(holds, worst |delay - T|, VCTRL span) of the 64-cycle window ending at edge j (1-based).
-    ``delays[j]`` is T8 edge j minus REF edge j; ``vhi[k]`` / ``vlo[k]`` the extremes of VCTRL in cycle k."""
-    idx = range(j - WINDOW + 1, j + 1)
-    if any(i not in delays or i not in vhi or i not in vlo for i in idx):
-        return None, None, None
-    err = max(abs(delays[i] - PERIOD) for i in idx)
-    span = max(vhi[i] for i in idx) - min(vlo[i] for i in idx)
-    return (err <= TOL * PERIOD and span < SPAN_LIMIT), err, span
+def windows(t_ref, t_t8, vhi, vlo, disable, reenable):
+    """Apply the harness's window rule to ordinal REF/T8 pairs and per-cycle cards."""
+    def cycle_stats(j, a, b):
+        return b <= disable or a >= reenable, vlo[j], vhi[j]
 
-
-def windows(delays, vhi, vlo):
-    """{j: (holds, err, span)} for every edge with a complete 64-cycle history."""
-    out = {}
-    for j in range(WINDOW, max(delays, default=0) + 1):
-        ok, err, span = predicate(delays, vhi, vlo, j)
-        if ok is not None:
-            out[j] = (ok, err, span)
-    return out
+    arrivals = dict(zip(t_ref, t_t8))
+    return dict(predicate_windows(t_ref, arrivals, cycle_stats, PERIOD, TOL))
 
 
 def first_sustained(win, j_from, j_to):
     """First edge j in [j_from, j_to] from which the predicate holds at every edge up to j_to."""
     found = None
     for j in range(j_to, j_from - 1, -1):
-        if j not in win or not win[j][0]:
+        if j not in win or win[j].qualified_at is None:
             break
         found = j
     return found
@@ -499,9 +487,9 @@ def assertion(start_high, lock_events, t_first, t_end, deadline, stop, holds, t_
 def loop_corner(corner, req, manifest):
     """Every timing fact of one mixed-loop unit, from its envelope measurements alone."""
     vals = evidence.mvals(corner)
-    cross = crossing_series(corner)
     vdd = corner["supply_v"]["Vdd"]
     run = manifest["run_s"]
+    cross = crossing_series(corner, run)
     st = dllbench.state_of(req, corner)
     if st is None:
         raise ProbeError(f"{corner['corner_id']}: the start-state sources match no state of the manifest")
@@ -511,9 +499,10 @@ def loop_corner(corner, req, manifest):
     check_coverage(corner["corner_id"], cross, vhi, vlo, t_dis, t_re, run)
     t_ref, t_t8 = cross["t_ref"]["times"], cross["t_t8"]["times"]
     delays = {i + 1: t_t8[i] - t_ref[i] for i in range(len(t_t8))}
-    win = windows(delays, vhi, vlo)
+    disable, reenable = cross["t_en"]["times"]
+    win = windows(t_ref, t_t8, vhi, vlo, disable, reenable)
     j_last = max(win)
-    holds = [t_t8[j - 1] for j in sorted(win) if win[j][0]]
+    holds = [w.qualified_at for w in win.values() if w.qualified_at is not None]
     sig = {}
     for name, level in LEVEL_OF.items():
         samples = [(START_AT, value(corner, vals, level) > vdd / 2)]
@@ -527,11 +516,8 @@ def loop_corner(corner, req, manifest):
     lock_ev = sig["t_lock"]["events"]
     t_to = cross["t_to"]["times"]
 
-    # re-enable: the first edge launched after it whose window is false, then the first sustained one. The
-    # window of the cycle the re-enable falls in is false already; it ends at the T8 edge before that one.
-    j_re = next(j for j in sorted(win) if t_ref[j - 1] >= t_re)
-    j_break = next((j for j in sorted(win) if j >= j_re and not win[j][0]), None)
-    j_q = first_sustained(win, (j_break or j_re) + 1, j_last) if j_break else None
+    # The first launch after re-enable still has disabled cycles in its history.
+    j_re = next(j for j in win if t_ref[j - 1] >= reenable)
     out = {
         "corner": corner["corner_id"], "job_id": corner.get("job_id"), "runtime_s": corner.get("runtime_s"),
         "vdd": vdd, "disable_ns": st["ic"]["vtdis"], "reenable_ns": st["ic"]["vtre"],
@@ -559,17 +545,20 @@ def loop_corner(corner, req, manifest):
         "samples_ns_v": [[round(edge(k) * 1e9, 3), round((vhi[k] + vlo[k]) / 2, 6)]
                          for k in sorted(vhi) if k_re - 2 <= k <= k_re + 120 and (k - k_re) % 4 == 0],
     }
-    # row 8 on the final window (this tool's cards) beside the bench's own cards
-    ok, err, span = win[j_last]
-    tail = [delays[i] for i in range(j_last - WINDOW + 1, j_last + 1)]
+    # A partial cycle has no VCTRL cards and cannot qualify. Its T8 arrival,
+    # if observed, can still disprove lock through the stop.
+    tail = [delays[i] for i in range(j_last - WINDOW + 1, len(t_t8) + 1)]
+    err = max(abs(d - PERIOD) for d in tail)
+    ok = win[j_last].qualified_at is not None and err <= TOL * PERIOD
     out["final_window"] = {
-        "edge": j_last, "predicate": ok, "delay_mean_ps": sum(tail) / WINDOW * 1e12, "delay_min_ps": min(tail) * 1e12,
-        "delay_max_ps": max(tail) * 1e12, "worst_err_ps": err * 1e12, "ripple_mv": span * 1e3,
+        "edge": j_last, "predicate": ok, "delay_mean_ps": sum(tail) / len(tail) * 1e12, "delay_min_ps": min(tail) * 1e12,
+        "delay_max_ps": max(tail) * 1e12, "worst_err_ps": err * 1e12, "ripple_mv": win[j_last].span * 1e3,
         "clear_low_v": min(vlo[k] for k in range(j_last - WINDOW + 1, j_last + 1)),
         "clear_high_v": vdd - max(vhi[k] for k in range(j_last - WINDOW + 1, j_last + 1)),
     }
-    out["final_window"]["rails_clear"] = min(out["final_window"]["clear_low_v"], out["final_window"]["clear_high_v"]) > RAIL_MARGIN
-    out["final_window"]["row8_pass"] = bool(ok and round(tail[-1] / PERIOD) == 1 and out["final_window"]["rails_clear"])
+    final_window = out["final_window"]
+    final_window["rails_clear"] = min(final_window["clear_low_v"], final_window["clear_high_v"]) > dllbench.RAIL_MARGIN
+    final_window["row8_pass"] = ok and final_window["rails_clear"]
     f = dllbench.grade_corner(manifest["profile"], req["period_s"], st, vals, manifest["tol"], req["window"]["j_end"],
                               dllbench.lock_limit(manifest["f0_hz"]))
     sampled_lock = None if f["lock_time_s"] is None else f["lock_time_s"] + st["ref_ns"] * 1e-9
@@ -589,20 +578,22 @@ def loop_corner(corner, req, manifest):
         out["bench_grade"].update(sample_edge=j_s, sample_ns=None if j_s is None else vals[f"te_{j_s}"] * 1e9,
                                   sample_lock=None if j_s is None else vals.get(f"ls_{j_s}"))
     # re-enable assertion
-    re = {"first_edge_after_reenable": j_re, "first_false_edge": j_break,
-          "first_false_ns": None if j_break is None else t_t8[j_break - 1] * 1e9}
+    # Keep the first false launch's T8 timestamp as a diagnostic. Only a
+    # completed, qualifying window starts the assertion clock.
+    re = {"first_edge_after_reenable": j_re, "first_false_edge": j_re,
+          "first_false_ns": t_t8[j_re - 1] * 1e9}
     falls = [t for t, kind in lock_ev if kind == "fall" and t >= t_re]
     re["lock_fall_ns"] = falls[0] * 1e9 if falls else None
-    if j_break is not None:
-        re["release_deadline_ns"] = (t_t8[j_break - 1] + LAG * PERIOD) * 1e9
+    re["release_deadline_ns"] = (t_t8[j_re - 1] + LAG * PERIOD) * 1e9
+    j_q = first_sustained(win, j_re, j_last) if ok else None
     if j_q is None:
         re["qualifying"] = None
     else:
-        t_end = t_t8[j_q - 1]
-        first_any = next(j for j in sorted(win) if j > j_break and win[j][0])
+        t_end = win[j_q].qualified_at
+        first_any = next(j for j in win if j >= j_re and win[j].qualified_at is not None)
         re["qualifying"] = {"edge": j_q, "first_edge": j_q - WINDOW + 1, "start_ns": t_ref[j_q - WINDOW] * 1e9,
-                            "first_true_edge_any": first_any, "worst_err_ps": win[j_q][1] * 1e12,
-                            "span_mv": win[j_q][2] * 1e3}
+                            "first_true_edge_any": first_any, "worst_err_ps": win[j_q].worst_error * 1e12,
+                            "span_mv": win[j_q].span * 1e3}
         re["assertion"] = assertion(sig["t_lock"]["start_high"], lock_ev, t_ref[j_q - WINDOW], t_end,
                                     t_end + LAG * PERIOD, run, holds, t_re)
         # what gated the count
@@ -648,11 +639,11 @@ def loop_corner(corner, req, manifest):
         re["gating"] = gate
     out["reenable"] = re
     # first acquisition, from power-up to the disable: the same grading
-    j_dis = max(j for j in sorted(win) if t_t8[j - 1] <= t_dis)
+    j_dis = max(j for j in win if max(t_ref[j], t_t8[j - 1]) <= disable)
     j_a = first_sustained(win, WINDOW, j_dis)
     acq = {"last_edge_before_disable": j_dis, "lock_start_high": sig["t_lock"]["start_high"]}
     if j_a is not None:
-        t_end = t_t8[j_a - 1]
+        t_end = win[j_a].qualified_at
         acq["qualifying"] = {"edge": j_a, "start_ns": t_ref[j_a - WINDOW] * 1e9}
         acq["assertion"] = assertion(sig["t_lock"]["start_high"], [e for e in lock_ev if e[0] <= t_dis],
                                      t_ref[j_a - WINDOW], t_end, t_end + LAG * PERIOD, t_dis, holds)
@@ -667,23 +658,26 @@ def loop_corner(corner, req, manifest):
 
 def sensor_corner(corner):
     vals = evidence.mvals(corner)
-    cross = crossing_series(corner)
+    cross = crossing_series(corner, SENSOR_STOP)
     vdd = corner["supply_v"]["Vdd"]
     out = {"corner": corner["corner_id"], "job_id": corner.get("job_id"), "vdd": vdd, "cases": {}}
     for name, start, slew in SENSOR_CASES:
-        # the sample 1 ns before the stop is also the evidence that the capture reached it
-        pre_high = value(corner, vals, f"still_{name}_pre") > vdd / 2
-        end_high = value(corner, vals, f"still_{name}_end") > vdd / 2
+        # The two samples check the history. The last one precedes the stop by 1 ns.
+        samples = [(SLEW_START - 1e-9, value(corner, vals, f"still_{name}_pre") > vdd / 2),
+                   (SENSOR_STOP - 1e-9, value(corner, vals, f"still_{name}_end") > vdd / 2)]
         slew_end = None if slew is None else SLEW_START + slew
-        _, evs = history(f"{corner['corner_id']}: t_still_{name}", cross[f"t_still_{name}"],
-                         [(SLEW_START - 1e-9, pre_high), (SENSOR_STOP - 1e-9, end_high)])
+        still = cross[f"t_still_{name}"]
+        initial, evs = history(f"{corner['corner_id']}: t_still_{name}", still, samples)
+        before = [e for e in evs if e[0] < SLEW_START]
         after = [e for e in evs if e[0] >= SLEW_START]
+        pre_high = before[-1][1] == "rise" if before else initial
+        end_high = level_at(initial, still["times"], SENSOR_STOP)
         rec = sustained_rise(after, end_high)
         fact = {
             "from_v": vals[f"vc_{name}_pre"], "to_v": vals[f"vc_{name}_end"],
             "slew_ns": None if slew is None else slew * 1e9, "slew_end_ns": None if slew_end is None else slew_end * 1e9,
             "still_before_slew": "high" if pre_high else "low", "still_at_end": "high" if end_high else "low",
-            "settling_events_ns": [[round(t * 1e9, 3), kind] for t, kind in evs if t < SLEW_START],
+            "settling_events_ns": [[round(t * 1e9, 3), kind] for t, kind in before],
             "events_ns": [[round(t * 1e9, 3), kind] for t, kind in after][:40], "event_count": len(after),
             "lag_pre_mv": vals[f"lag_{name}_pre"] * 1e3, "lag_end_mv": vals[f"lag_{name}_end"] * 1e3,
             "thh_pre_mv": vals[f"thh_{name}_pre"] * 1e3, "thl_pre_mv": vals[f"thl_{name}_pre"] * 1e3,
@@ -768,8 +762,51 @@ def check_points(name, env, request):
         raise ProbeError(f"{name}: the envelope does not hold each of the 3 requested reduced-set corners exactly once")
 
 
+def check_results(name, env, request):
+    """Accept limit misses only when the underlying observations are usable."""
+    problems = evidence.basic_problems(name, env, result_status=("fail",))
+    if problems:
+        raise ProbeError("; ".join(problems))
+    for diagnostic in env.get("diagnostics", []):
+        if diagnostic.get("severity") not in evidence.NOTICE_SEVERITY:
+            raise ProbeError(f"{name}: {diagnostic.get('message')}")
+    check_points(name, env, request)
+    problems = evidence.check_sample_ids(name, env) + evidence.check_measurement_names(name, env)
+    if problems:
+        raise ProbeError("; ".join(problems))
+
+    cards = {m["name"]: m for m in request["measurements"]}
+    failed = 0
+    for corner in env["corners"]:
+        where = f"{name} {corner['corner_id']}"
+        if corner.get("status") not in ("pass", "fail"):
+            raise ProbeError(f"{where}: status={corner.get('status')}")
+        if {m["name"] for m in corner["measurements"]} != cards.keys():
+            raise ProbeError(f"{where}: measurement names disagree with the request")
+        missed = False
+        for m in corner["measurements"]:
+            card = cards[m["name"]]
+            if m.get("status") == "fail" and card.get("limits"):
+                missed = True
+            elif m.get("status") != "pass":
+                raise ProbeError(f"{where}: {m['name']} status={m.get('status')}")
+            if "crossings" in card:
+                if not isinstance(m.get("crossings"), dict):
+                    raise ProbeError(f"{where}: missing crossings for {m['name']}")
+            elif type(m.get("value")) not in (int, float) or not math.isfinite(m["value"]):
+                raise ProbeError(f"{where}: missing or nonfinite value for {m['name']}")
+        if missed != (corner["status"] == "fail"):
+            raise ProbeError(f"{where}: status disagrees with the measured limits")
+        failed += missed
+    n = len(env["corners"])
+    if (env.get("errored") or env.get("inconclusive") or env.get("corner_count") != n
+            or env.get("passed") != n - failed or env.get("failed") != failed
+            or env["status"] != ("fail" if failed else "pass")):
+        raise ProbeError(f"{name}: result summary disagrees with the completed corners")
+
+
 def check_identity(out_dir, manifest, env, senv):
-    """Raise ProbeError unless both envelopes simulated OUT_DIR's own decks, DUT and corners.
+    """Raise ProbeError unless both envelopes simulated OUT_DIR's own decks and DUT.
 
     The result names the DUT from the manifest, so the manifest has to describe the netlists that
     ran. Only files under OUT_DIR are read: the detector in the checkout moves on, an archived run
@@ -796,8 +833,6 @@ def check_identity(out_dir, manifest, env, senv):
 
     if cards(sdeck[len(detector[0]):].decode("utf-8")) != cards(sensor_body()):
         raise ProbeError("sensor/slew: the archived deck does not carry the stimulus this tool grades")
-    check_points(f"loop/{LOOP_TAG}", env, evidence.load(os.path.join(loop, "requests", f"{LOOP_TAG}.request.json")))
-    check_points("sensor/slew", senv, evidence.load(os.path.join(sensor, "requests", "slew.request.json")))
 
 
 def _load_run(out_dir):
@@ -806,12 +841,8 @@ def _load_run(out_dir):
     req = manifest["requests"][0]
     env = evidence.load(os.path.join(loop, f"{LOOP_TAG}.envelope.json"))
     senv = evidence.load(os.path.join(out_dir, "sensor", "slew.envelope.json"))
-    for name, e in ((f"loop/{LOOP_TAG}", env), ("sensor/slew", senv)):
-        if "error" in e:
-            raise ProbeError(f"{name}: error envelope: {e['error']}")
-        bad = [c["corner_id"] for c in e.get("corners", []) if c.get("status") == "error"]
-        if bad:
-            raise ProbeError(f"{name}: errored corners {bad}")
+    check_results(f"loop/{LOOP_TAG}", env, evidence.load(os.path.join(loop, "requests", f"{LOOP_TAG}.request.json")))
+    check_results("sensor/slew", senv, evidence.load(os.path.join(out_dir, "sensor", "requests", "slew.request.json")))
     check_identity(out_dir, manifest, env, senv)
     return manifest, req, env, senv
 
@@ -858,7 +889,7 @@ def tables(result):
         r = c["reenable"]
         q, a = r.get("qualifying"), r.get("assertion")
         if not q:
-            lines.append(f"| {c['corner']} | {_f(r['first_false_ns'])} | {_f(r['lock_fall_ns'])} | none | - | - | - | no qualifying window |")
+            lines.append(f"| {c['corner']} | {_f(r['first_false_ns'])} | {_f(r['lock_fall_ns'])} | none | - | - | - | no sustained qualifying window |")
             continue
         if a["verdict"] == "on time":
             verdict = f"on time, {a['margin_ns']:.3f} ns early"
@@ -949,8 +980,6 @@ def tables(result):
 
 def evaluate(out_dir, output):
     dst = os.path.join(out_dir, output)
-    if os.path.exists(dst):
-        raise ProbeError(f"{dst} exists; results are append-only (pass --output NAME)")
     manifest, req, env, senv = _load_run(out_dir)
     result = {
         "issue": 554, "note": "SIMULATED, never measured. Mixed model, diagnostic; reduced set, not a spec result.",
@@ -959,9 +988,12 @@ def evaluate(out_dir, output):
         "loop": [loop_corner(c, req, manifest) for c in env["corners"]],
         "sensor": [sensor_corner(c) for c in senv["corners"]],
     }
-    with open(dst, "w", encoding="utf-8") as fh:
-        json.dump(result, fh, indent=1)
-        fh.write("\n")
+    try:
+        with open(dst, "x", encoding="utf-8") as fh:
+            json.dump(result, fh, indent=1)
+            fh.write("\n")
+    except FileExistsError as exc:
+        raise ProbeError(f"{dst} exists; results are append-only (pass --output NAME)") from exc
     print("\n".join(tables(result)))
     return 0
 

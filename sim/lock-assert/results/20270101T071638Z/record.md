@@ -23,8 +23,8 @@ Row 8 passes at all three corners in the same run. Two different things hold `LO
    window ends. The 64-cycle count starts only then, and `LOCK` rises 64.65 and 65.94 ns after `good`.
 2. **ff: a phase flag, not the sensor.** `STILL` is back at 1086.647 ns, but `s2_n` never settles: it
    crosses VDD/2 up and down once per input cycle to the end of the run, with the loop at a REF-to-T8
-   delay of 1004.25 ps. `good` never crosses VDD/2 and the counter never times out. `LOCK` is never
-   high at this corner at any time in the run.
+   delay of 1004.25 ps. `good` fell through VDD/2 once at 0.594 ns and stayed low. The counter never
+   timed out and `LOCK` stayed low throughout the run.
 
 The sensor alone, after a 1 ns slew from the VDD rail to the lock bias, takes 235.7 ns (tt), 262.4 ns
 (ss) and 223.1 ns (ff) to return `STILL`, all recovered inside the observation interval. That
@@ -45,8 +45,9 @@ Both ran through `klt sim` on the batch fleet (spot, c6i/c7i.4xlarge) with `--wa
 the envelopes record no capacity wait. Client klt 0.10.19.dev28+ge492ab71b5db, runner klt 0.10.9,
 ngspice 47. Both envelopes have status pass, 3 of 3 corners, every card evaluated. Simulator notices:
 `dc_homotopy_recovery` (info; the operating point was found by gmin stepping) at all three loop corners
-and at tt and ff of the sensor deck. `loop/f100.stderr` also carries klt's warning that a worker read
-no init file.
+and at tt and ff of the sensor deck. Both envelopes warn that the runners omitted the process
+section names and library hashes from their reports (`batch_process_sections_unconfirmed`).
+`loop/f100.stderr` also carries klt's warning that a worker read no init file.
 
 | file | sha256 |
 |---|---|
@@ -57,8 +58,8 @@ no init file.
 | `sensor/decks/slew.spice` | `85451fab1a55a3aad70a230a0b493f4e92f209315b2a268b804eb31dea143f84` |
 
 Each envelope's `provenance.input.content_hash` is its deck's hash, and the fleet's
-`runner_netlist_closure` lists the staged DUT (loop) and the deck (sensor). Repository commit at
-submission: `becb418` plus this bench.
+`runner_netlist_closure` lists the staged DUT (loop) and the deck (sensor). The run used `becb418c`
+plus this bench, before #545 added the startup clear to the detector.
 
 ## Stimulus
 
@@ -78,30 +79,30 @@ observation interval after the slew ends is 1499, 1436 and 1244 ns for the 1, 64
 
 ## Method
 
-`assert_probe.py evaluate` works from the envelopes alone. Edges are VDD/2 crossings of each corner's
-own supply. At REF edge j the predicate of `spec/target-spec.md` "Locked" holds when the 64 edges
-j−63 to j each pair with the T8 edge of the same index within 20 ps of 1 ns, and VCTRL moves less than
-5 mV peak to peak over those 64 input cycles (its maximum and minimum are recorded in every cycle).
-The window ends where T8 edge j arrives. The first sustained qualifying window after the re-enable is
-the first from which the predicate holds at every later edge of the run. The deadline is 128 periods
-after its end. `LOCK` is read from its VDD/2 crossings, in the directions the envelope records, checked
+`assert_probe.py evaluate` reads VDD/2 crossings at each corner's own supply. Window j requires
+64 fully enabled input cycles j−63 to j. Each REF rise must pair with the T8 rise of the same index
+within 20 ps of 1 ns, and VCTRL must move less than 5 mV peak to peak over those cycles. The probe
+uses each cycle's maximum and minimum. Qualification waits for both REF rise j+1 and T8 rise j.
+T8 arrived last for the first qualifying window in all six acquisitions. Each such window began
+an uninterrupted run of qualifying windows through disable or the end of capture. The deadline
+is 128 periods after qualification. The probe checks the directions of the `LOCK` crossings
 against its level at 100 ps and the bench's sample at every 16th REF edge. It starts low at all
 three corners and falls within 1.6 ns of the re-enable at tt and ss, so each assertion is a rise from
 a low level.
 
-The assertion table's "first false window launched after it" is the window of REF edge 901, the first
-edge launched after the re-enable. It does not date the loss. Window 900 is false already: the
-re-enable falls inside input cycle 900 (899.05 to 900.05 ns), where VCTRL leaves lock for the rail, so
-the 5 mV clause fails. That window ends where T8 edge 900 arrives:
+The assertion table's "first false window launched after it" gives the T8 arrival for REF edge
+901, the first launch after re-enable. Its history includes disabled cycles. Re-enable also falls
+inside cycle 900 (899.05 to 900.05 ns), where VCTRL leaves lock for the rail and breaks the 5 mV
+limit. The two T8 arrivals are about 0.47 ns apart.
 
-| corner | VCTRL in cycle 900, min to max (V) | window 900 ends (ns) | window 901 ends (ns) |
+| corner | VCTRL in cycle 900, min to max (V) | T8 rise 900 (ns) | T8 rise 901 (ns) |
 |---|---|---|---|
 | tt | 0.744093 to 0.931669 | 900.053 | 900.522 |
 | ss | 0.664226 to 0.814118 | 900.058 | 900.523 |
 | ff | 0.824318 to 1.034420 | 900.049 | 900.522 |
 
-The loss is therefore dated 0.47 ns earlier than the table's column. No assertion deadline depends on
-it: those count from the end of the first sustained window.
+Neither arrival starts the assertion clock. The `release_deadline_ns` field in the archive uses the
+second arrival as a reference for the re-enable excursion. This probe does not grade release.
 
 Before it grades, `evaluate` refuses a run whose capture does not reach the planned stop (every REF
 edge, both enable edges, VCTRL's extremes in every cycle, every T8 arrival owed within tolerance), and
@@ -109,7 +110,8 @@ envelopes that did not simulate this directory's own decks, DUT and three corner
 no qualifying window in the preceding 128 cycles is graded premature. All six acquisitions here pass
 those checks, and none of their rises is premature.
 
-Sensor recovery is the last VDD/2 rise of `STILL`, after which it stays high to the end of the run.
+Sensor recovery is the last VDD/2 rise of `STILL` after which it stays high through 1800 ns. The
+probe checks the crossing history against the samples at 299 and 1799 ns.
 
 ## Tables
 
@@ -246,13 +248,15 @@ begins from a DC operating point, so the sensor's filtered copy begins at that l
 deadline; at ff it never rises. The re-enable is less late because the filter was settled at lock and
 the rail excursion was brief, so the filtered copy had moved only part of the way.
 
-**Sensor alone.** Every slewed case drops `STILL` and recovers it; `hold` never drops it. After the
-1 ns slew from the VDD rail, recovery takes 223 to 262 ns from the end of the slew; after a 256 ns
-slew, 141 to 176 ns. `STILL` is high at the VDD rail before the slew and **low at the VSS rail**,
-where the follower taps collapse to 0 V; from there recovery takes 222 to 256 ns. The lag `vsa − vsb`
-decays as a single pole of 47.0 ns (tt), 51.0 ns (ss) and 44.8 ns (ff), fitted between the +100 and
-+200 ns rows of the `fast` case. The settled tap drops are 3.91, 3.47 and 4.19 mV (4.41, 3.83 and 4.81 mV at the VDD
-rail), and `STILL` returns when the lag is about 2.8, 2.2 and 3.3 mV.
+**Sensor alone.** At all three corners, `STILL` starts high, falls and recovers in the three sweeps
+from VDD. Recovery takes 223 to 262 ns after the 1 ns slew and 141 to 176 ns after the 256 ns
+slew. In each `low` case `STILL` starts **low at the VSS rail**, where the follower taps collapse
+to 0 V. Its only crossing is a rise 222 to 256 ns after the slew. The `hold` control stays high.
+
+The lag `vsa − vsb` decays as a single pole of 47.0 ns (tt), 51.0 ns (ss) and 44.8 ns (ff), fitted
+between the +100 and +200 ns rows of the `fast` case. The settled tap drops are 3.91, 3.47 and
+4.19 mV (4.41, 3.83 and 4.81 mV at the VDD rail), and `STILL` returns when the lag is about 2.8,
+2.2 and 3.3 mV.
 
 **Budget.** The first window ends 64 cycles after VCTRL and the phase go quiet, the deadline is 128
 cycles after that, and the count takes 64 to 66 ns once `good` is high. `STILL` therefore has about
@@ -296,12 +300,16 @@ Regrading needs no simulator. From the repository root:
 
 ```bash
 s=sim/lock-assert/results/20270101T071638Z
-cp -r $s/loop /tmp/loop && rm /tmp/loop/record.md
-python3 -I sim/harness/dllbench.py grade sim/lock-assert /tmp/loop    # exit 6; record.md identical
-python3 -I sim/lock-assert/assert_probe.py evaluate $s --output replay.json   # identical to timings.json
+replay=$(mktemp -d)
+cp "$s/loop/manifest.json" "$s/loop/f100.envelope.json" "$replay/"
+python3 -I sim/harness/dllbench.py grade sim/lock-assert "$replay"    # exit 6
+python3 -I sim/lock-assert/assert_probe.py evaluate "$s" --output "$replay/timings.json"
+cmp "$s/timings.json" "$replay/timings.json"
 ```
 
-Both were checked to reproduce the archived files byte for byte. To rerun the simulations, submit
+`evaluate` reproduces `timings.json` byte for byte. The original `dllbench.py` at `becb418c` also
+reproduces `loop/record.md` byte for byte. At `657f9f12` the only difference is the column heading
+"LOCK consistent at end", previously "LOCK consistent". To rerun the simulations, submit
 `loop/requests/f100.request.json` and `sensor/requests/slew.request.json` as
 `sim/lock-assert/README.md` shows; the requests name their decks by relative path and need
 `SG13G2_OSDI_DIR` on the worker as the harness does.

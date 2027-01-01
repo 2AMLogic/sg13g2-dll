@@ -32,42 +32,49 @@ _SPEC.loader.exec_module(probe)
 T = probe.PERIOD
 
 
-def trace(n, bad_delay=(), step_at=None, step_v=0.0):
+def trace(n, bad_delay=(), step_at=None, step_v=0.0, disable=math.inf, reenable=math.inf):
     """Ideal edges 1..n at one period, with `bad_delay` edges 100 ps late and VCTRL stepping
     by `step_v` inside cycle `step_at`."""
-    delays = {j: T + (100e-12 if j in bad_delay else 0.0) for j in range(1, n + 1)}
+    refs = [probe.edge(j) for j in range(1, n + 2)]
+    arrivals = [refs[j] + (100e-12 if j in bad_delay else 0.0) for j in range(1, n + 1)]
     vhi, vlo = {}, {}
     for k in range(1, n + 1):
         before = 0.8 if step_at is None or k <= step_at else 0.8 + step_v
         after = 0.8 if step_at is None or k < step_at else 0.8 + step_v
         vhi[k], vlo[k] = max(before, after), min(before, after)
-    return delays, vhi, vlo
+    return probe.windows(refs, arrivals, vhi, vlo, disable, reenable)
 
 
 class Predicate(unittest.TestCase):
     def test_window_needs_64_cycles_of_history(self):
-        win = probe.windows(*trace(200))
+        win = trace(200)
         self.assertEqual(min(win), 64)
-        self.assertTrue(all(ok for ok, _, _ in win.values()))
+        self.assertTrue(all(w.qualified_at is not None for w in win.values()))
 
     def test_one_late_edge_breaks_exactly_the_64_windows_that_contain_it(self):
-        win = probe.windows(*trace(300, bad_delay={150}))
-        false = [j for j in sorted(win) if not win[j][0]]
+        win = trace(300, bad_delay={150})
+        false = [j for j, w in win.items() if w.qualified_at is None]
         self.assertEqual(false, list(range(150, 214)))
 
+    def test_a_window_needs_64_whole_enabled_cycles(self):
+        win = trace(1100, disable=800e-9, reenable=900e-9)
+        # Cycle 800 straddles disable. Cycle 901 is the first fully enabled cycle.
+        self.assertEqual(win[799].qualified_at, probe.edge(800))
+        self.assertTrue(all(win[j].qualified_at is None for j in range(800, 964)))
+        self.assertEqual(win[964].qualified_at, probe.edge(965))
+
     def test_span_limit_is_exclusive_at_5_mV(self):
-        ok, _, span = probe.predicate(*trace(200, step_at=120, step_v=5e-3), 150)
-        self.assertAlmostEqual(span, 5e-3)
-        self.assertFalse(ok)
-        ok, _, _ = probe.predicate(*trace(200, step_at=120, step_v=4.9e-3), 150)
-        self.assertTrue(ok)
+        w = trace(200, step_at=120, step_v=5e-3)[150]
+        self.assertAlmostEqual(w.span, 5e-3)
+        self.assertIsNone(w.qualified_at)
+        self.assertIsNotNone(trace(200, step_at=120, step_v=4.9e-3)[150].qualified_at)
 
     def test_first_sustained_window_is_after_the_last_false_one(self):
-        win = probe.windows(*trace(400, bad_delay={150, 230}))
+        win = trace(400, bad_delay={150, 230})
         # windows 214..229 hold between the two breaks but do not persist
-        self.assertTrue(win[220][0])
+        self.assertIsNotNone(win[220].qualified_at)
         self.assertEqual(probe.first_sustained(win, 151, 400), 294)
-        self.assertIsNone(probe.first_sustained(probe.windows(*trace(400, bad_delay={399})), 151, 400))
+        self.assertIsNone(probe.first_sustained(trace(400, bad_delay={399}), 151, 400))
 
 
 def cycles(a, b):
@@ -172,14 +179,15 @@ class Levels(unittest.TestCase):
         self.assertIsNone(probe.sustained_rise([], True))
 
 
-def series(name, start_high, times):
+def series(name, start_high, times, vdd=1.2):
     """A crossing series as `klt sim` records it, alternating from `start_high`."""
     edges = ["fall" if start_high ^ (i % 2 == 1) else "rise" for i in range(len(times))]
-    return {"name": name, "crossings": {"times": list(times), "edges": edges, "truncated": False}}
+    return {"name": name, "crossings": {"times": list(times), "edges": edges, "truncated": False, "level": vdd / 2}}
 
 
-def rises(name, times):
-    return {"name": name, "crossings": {"times": list(times), "edges": ["rise"] * len(times), "truncated": False}}
+def rises(name, times, vdd):
+    return {"name": name, "crossings": {"times": list(times), "edges": ["rise"] * len(times),
+                                        "truncated": False, "level": vdd / 2}}
 
 
 def find(corner, name):
@@ -205,15 +213,15 @@ def synthetic_corner(lock_rise_ns, vdd=1.2, final=0.748, lock_start=False, lock_
         lock_ns = [250.0, 902.0] + ([lock_rise_ns] if lock_rise_ns else [])
     lock = [t * 1e-9 for t in lock_ns]
     meas = [
-        rises("t_ref", t_ref),
-        rises("t_t8", t_t8),
-        series("t_en", True, [800e-9, 900e-9]),
-        series("t_lock", lock_start, lock),
-        series("t_still", True, [2e-9, 180e-9, 901e-9, 1150e-9]),
-        series("t_good", True, [2e-9, 181e-9, 901e-9, 1151e-9]),
-        series("t_s1", True, [901e-9, 905e-9]),
-        series("t_s2n", True, [901e-9, 960e-9]),
-        rises("t_to", [245e-9, 1215e-9]),
+        rises("t_ref", t_ref, vdd),
+        rises("t_t8", t_t8, vdd),
+        series("t_en", True, [800e-9, 900e-9], vdd),
+        series("t_lock", lock_start, lock, vdd),
+        series("t_still", True, [2e-9, 180e-9, 901e-9, 1150e-9], vdd),
+        series("t_good", True, [2e-9, 181e-9, 901e-9, 1151e-9], vdd),
+        series("t_s1", True, [901e-9, 905e-9], vdd),
+        series("t_s2n", True, [901e-9, 960e-9], vdd),
+        rises("t_to", [245e-9, 1215e-9], vdd),
     ]
     vals = {"lock_t0": vdd * probe.level_at(lock_start, lock, 0.1e-9),
             "still_t0": vdd, "good_t0": vdd, "s1_t0": vdd, "s2n_t0": vdd}
@@ -324,6 +332,46 @@ class LoopEvaluation(unittest.TestCase):
             c = find(unit[0], "t_t8")["crossings"]
             c["times"], c["edges"] = c["times"][:count], c["edges"][:count]
             self.refused(unit, f"{count} T8 arrivals, and 1999 to 2000")
+
+    def test_a_partial_cycle_can_disprove_lock_only_if_t8_arrives(self):
+        unit = synthetic_corner(1120)
+        self.assertTrue(probe.loop_corner(*unit)["final_window"]["row8_pass"])
+        t8 = find(unit[0], "t_t8")["crossings"]
+        t8["times"].append(1999.750e-9)  # 700 ps after REF 2000, before the 2 us stop
+        t8["edges"].append("rise")
+        out = probe.loop_corner(*unit)
+        final = out["final_window"]
+        self.assertFalse(final["row8_pass"])
+        self.assertFalse(final["predicate"])
+        self.assertAlmostEqual(final["worst_err_ps"], 300)
+        self.assertAlmostEqual(final["delay_min_ps"], 700)
+        self.assertIsNone(out["reenable"]["qualifying"])
+        self.assertNotIn("assertion", out["reenable"])
+
+    def test_disabled_cycles_cannot_authorize_a_lock_pulse(self):
+        # Last enabled completion 799.05 ns. Permission expires at 927.05 ns.
+        for fall, verdict in ((927.04, "on time"), (927.05, "on time"), (927.06, "premature")):
+            out = probe.loop_corner(*synthetic_corner(None, lock_ns=[250, 902, 915, fall, 1120]))
+            self.assertEqual(out["reenable"]["assertion"]["verdict"], verdict, fall)
+        out = probe.loop_corner(*synthetic_corner(None, lock_ns=[250, 902, 950, 970, 1120]))
+        a = out["reenable"]["assertion"]
+        self.assertEqual(a["verdict"], "premature")
+        self.assertAlmostEqual(a["premature_rises_ns"][0], 950)
+
+    def test_window_waits_for_both_cycle_end_and_arrival_at_both_acquisitions(self):
+        for delay_ps, rise_ps, verdict in ((-19, -10, "premature"), (-19, 0, "on time"),
+                                          (19, 10, "premature"), (19, 20, "on time")):
+            unit = synthetic_corner(None, lock_ns=[154.05 + rise_ps / 1000, 902, 1054.05 + rise_ps / 1000])
+            times = find(unit[0], "t_t8")["crossings"]["times"]
+            for j in (154, 1054):
+                times[j - 1] = probe.edge(j + 1) + delay_ps * 1e-12
+            out = probe.loop_corner(*unit)
+            for phase, j in (("acquisition", 154), ("reenable", 1054)):
+                a = out[phase]["assertion"]
+                self.assertEqual(a["verdict"], verdict, (phase, delay_ps, rise_ps))
+                end = j + 0.05 + max(0, delay_ps) / 1000
+                self.assertAlmostEqual(a["window_end_ns"], end)
+                self.assertAlmostEqual(a["deadline_ns"], end + 128)
 
     def test_a_missing_extreme_enable_edge_or_start_level_is_refused(self):
         for name, text in (("vhi_1500", "input cycle 1500"), ("vlo_1999", "input cycle 1999"), ("lock_t0", "lock_t0 is missing")):
@@ -488,7 +536,7 @@ class Build(Made):
 
 
 def sensor_unit(unit):
-    """One sensor envelope corner: every slewed STILL drops 2 ns into the slew and is back at 600 ns."""
+    """One sensor corner. STILL drops at 302 ns or starts low, then rises at 600 ns."""
     vdd = unit["supply_v"]["Vdd"]
     meas = []
     for name, start, slew in probe.SENSOR_CASES:
@@ -499,9 +547,47 @@ def sensor_unit(unit):
         vals.update({f"{q}_{name}_{tag}": 0.004 for q in ("lag", "thh", "thl") for tag in ("pre", "end")})
         if name in probe.LADDER_CASES:
             vals.update({f"lag_{name}_p{d:03d}": 0.01 for d in probe.LADDER_NS})
-        meas += [series(f"t_still_{name}", not low_first, times), series(f"t_good_{name}", not low_first, times)]
+        meas += [series(f"t_still_{name}", not low_first, times, vdd), series(f"t_good_{name}", not low_first, times, vdd)]
         meas += [{"name": k, "value": v} for k, v in vals.items()]
     return dict(unit, corner_id=unit["process"]["name"], process=unit["process"]["name"], measurements=meas)
+
+
+class SensorEvaluation(unittest.TestCase):
+    def setUp(self):
+        self.corner = sensor_unit({"supply_v": {"Vdd": 1.2}, "process": {"name": "mos_tt"}})
+
+    def test_settling_crossing_after_the_pre_sample_sets_the_start_level(self):
+        find(self.corner, "t_still_low").update(series("t_still_low", False, [299.5e-9]))
+        low = probe.sensor_corner(self.corner)["cases"]["low"]
+        self.assertEqual(low["still_before_slew"], "high")
+        self.assertEqual(low["class"], "no drop")
+
+    def test_last_nanosecond_rise_recovers_after_a_low_sample(self):
+        find(self.corner, "still_fast_end")["value"] = 0
+        find(self.corner, "t_still_fast")["crossings"]["times"][-1] = 1799.5e-9
+        fast = probe.sensor_corner(self.corner)["cases"]["fast"]
+        self.assertEqual(fast["class"], "recovered")
+        self.assertEqual(fast["still_at_end"], "high")
+        self.assertAlmostEqual(fast["recovery_after_slew_end_ns"], 1498.5)
+        self.assertNotIn("recovery_bound_ns", fast)
+
+    def test_last_nanosecond_fall_cancels_recovery(self):
+        find(self.corner, "t_still_fast").update(series("t_still_fast", True, [302e-9, 600e-9, 1799.5e-9]))
+        fast = probe.sensor_corner(self.corner)["cases"]["fast"]
+        self.assertEqual(fast["class"], "no recovery")
+        self.assertEqual(fast["still_at_end"], "low")
+        self.assertAlmostEqual(fast["recovery_bound_ns"], 1499)
+
+    def test_the_1799_ns_sample_must_still_agree_with_the_history(self):
+        find(self.corner, "still_fast_end")["value"] = 0
+        with self.assertRaisesRegex(probe.ProbeError, "sampled low at 1799"):
+            probe.sensor_corner(self.corner)
+
+    def test_a_crossing_after_the_capture_cannot_supply_recovery(self):
+        find(self.corner, "still_fast_end")["value"] = 0
+        find(self.corner, "t_still_fast")["crossings"]["times"][-1] = 1800.1e-9
+        with self.assertRaisesRegex(probe.ProbeError, "outside"):
+            probe.sensor_corner(self.corner)
 
 
 def sha(path):
@@ -518,8 +604,13 @@ class Identity(Made):
         self.dut = os.path.join(self.out, "loop", "decks", "dut", "mixed_lock.spice")
         self.slew = os.path.join(self.out, "sensor", "decks", "slew.spice")
         loop = []
-        for u in self.load("loop", "requests", "f100.request.json")["corners"]["units"]:
+        req = self.load("loop", "requests", "f100.request.json")
+        for u in req["corners"]["units"]:
             corner = synthetic_corner(1120.0, vdd=u["supply_v"]["Vdd"])[0]
+            # Fill out the unused intermediate dllbench cards for a complete envelope.
+            present = set(probe.evidence.mvals(corner))
+            corner["measurements"].extend({"name": m["name"], "value": 0.0}
+                                          for m in req["measurements"] if m["name"] not in present)
             loop.append(dict(corner, corner_id=u["process"]["name"], process=u["process"]["name"],
                              supply_v=u["supply_v"], temperature_c=u["temperature_c"]))
         runner = [{"sha256": "0" * 64}, {"sha256": sha(self.dut)}]   # the worker rewrites the deck's include line
@@ -530,6 +621,12 @@ class Identity(Made):
         self.senv = {"corners": [sensor_unit(u) for u in units], "environment": {
             "netlist_sha256": sha(self.slew), "netlist_closure": [{"sha256": sha(self.slew)}],
             "remote": {"job_id": "s", "runner_netlist_closure": [{"sha256": sha(self.slew)}]}}}
+        for env in (self.env, self.senv):
+            env.update(status="pass", corner_count=3, passed=3, failed=0, errored=0, inconclusive=0)
+            for corner in env["corners"]:
+                corner["status"] = "pass"
+                for m in corner["measurements"]:
+                    m["status"] = "pass"
 
     def evaluate(self):
         """(exit code, stderr) of an evaluation of the two envelopes as they stand."""
@@ -567,6 +664,60 @@ class Identity(Made):
         with mock.patch.object(probe, "DETECTOR", os.path.join(self.tmp, "gone", "lock_detector.spice")), \
                 mock.patch.object(probe, "DUT", "gone"), mock.patch.object(probe, "CORNERS", "gone"):
             self.assertEqual(self.evaluate(), (0, ""))
+
+    def test_unusable_results_and_fault_diagnostics_are_refused(self):
+        self.senv["status"] = "inconclusive"
+        self.refused("sensor/slew: status=inconclusive")
+        self.senv["status"] = "pass"
+        corner = self.senv["corners"][0]
+        corner["status"] = "inconclusive"
+        self.refused("mos_tt: status=inconclusive")
+        corner["status"] = "pass"
+        self.env["corners"][1]["diagnostics"] = [{"severity": "error", "message": "solver failed"}]
+        self.refused("solver failed")
+
+    def test_a_limit_miss_is_a_result(self):
+        self.env.update(status="fail", failed=1, passed=2)
+        corner = self.env["corners"][0]
+        corner["status"] = "fail"
+        find(corner, "perr").update(value=0.03, status="fail")
+        self.assertEqual(self.evaluate(), (0, ""))
+        self.assertFalse(self.load("timings.json")["loop"][0]["bench_grade"]["row8_pass"])
+
+    def test_a_failed_observation_is_not_a_limit_miss(self):
+        self.senv.update(status="fail", failed=1, passed=2)
+        corner = self.senv["corners"][0]
+        corner["status"] = "fail"
+        find(corner, "still_fast_end")["status"] = "fail"
+        self.refused("still_fast_end")
+
+    def test_incomplete_or_duplicate_measurements_cannot_grade(self):
+        cards = self.senv["corners"][0]["measurements"]
+        card = cards.pop()
+        self.refused("measurement names disagree")
+        cards.extend([card, card])
+        self.refused("duplicate measurement")
+
+    def test_crossings_must_be_at_half_of_the_actual_supply(self):
+        for env, i, name, level in ((self.env, 0, "t_lock", 0.30), (self.senv, 2, "t_still_fast", 0.60)):
+            corner = env["corners"][i]
+            cross = find(corner, name)["crossings"]
+            cross["level"] = level
+            self.refused("VDD/2")
+            cross["level"] = corner["supply_v"]["Vdd"] / 2
+
+    def test_concurrent_output_is_preserved(self):
+        load = probe._load_run
+
+        def create_during_evaluation(out):
+            run = load(out)
+            with open(os.path.join(out, "timings.json"), "x", encoding="utf-8") as fh:
+                json.dump("other result", fh)
+            return run
+
+        with mock.patch.object(probe, "_load_run", side_effect=create_during_evaluation):
+            self.assertEqual(self.evaluate()[0], 2)
+        self.assertEqual(self.load("timings.json"), "other result")
 
     def test_envelopes_of_another_detector_are_refused(self):
         self.change_detector(self.dut, self.slew)
