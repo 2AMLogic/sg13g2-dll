@@ -14,6 +14,8 @@
 - **Updated 2026-12-06, issue #346.** The five-bias ladder and the `XGN` observation are repeated on the
   #340 `vmov_cmp` (`main` @ `a1cabe2`, netlist `sha256:1ee0e3e6…`): the evidence table carries the run and the
   operating range states the revised-sensor reading first, with the pre-#340 reading kept for comparison.
+- **Subsequent sensor.** Decision 0031 changed the threshold and filter. The new receiver's first
+  step bracket and quiet current at 0.600 V, tt, are recorded under [0031](0031-lock-detector-slow-ramp-release.md).
 - **Decided by**: Builder agent, issue #196 (part of #148)
 - **Consumes**: [0015](0015-pfd-buffered-lane-output.md) (premise: the 1 GHz target is retained;
   nothing here depends on the PFD change beyond that); the #189 DC probe

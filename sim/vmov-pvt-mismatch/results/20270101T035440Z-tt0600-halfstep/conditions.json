@@ -1,0 +1,14 @@
+{
+  "mode": "smoke",
+  "main_commit": "695538d86e8bafb59192a24b4ed048d61fdc57db",
+  "dut_sha256": "ee52940f94e8feb354e7eea1c3a0ed71774072d9d9c6d7b6c736e0016b792540",
+  "deck_sha256": "14a12e2bc4d7261d61e91f05ed42ac3f51a5fc82c618b2f778b36a044f264e00",
+  "corner_grid_sha256": "8035bc0b5c021d901582dc6a2903de2a35563cfaaed9b1210ed4c57cabcf5bb7",
+  "pdk_tag": "v0.3.0",
+  "requests": {
+    "tt0600": {
+      "units": 1,
+      "sha256": "829c18a8e8e9f98a5c85fe4a519e7c9df5140a7fde2e5f607fd054a27c2c5c7e"
+    }
+  }
+}

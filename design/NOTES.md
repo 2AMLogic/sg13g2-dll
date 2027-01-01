@@ -403,9 +403,10 @@ drop (decision 0031). The counter and the low-pass are not scaled with frequency
   delay of T from 2 T. The false-lock exclusion is the supervisor's (0005 / #53),
   and the "never 1 in a run that fails row 8" clause is therefore **not shown**;
   it is for the false-lock bench (#28).
-- **Movement sensor after #539.** See decision 0031 "Costs and limits": unmeasured margin,
-  bias-dependent release (a threshold rising with VCTRL is the inferred cause), and no mismatch or
-  passive-corner coverage.
+- **Movement sensor after #539.** At tt / 1.20 V / 27 °C and VCTRL = 0.600 V, the qualified receiver
+  missed +5 mV and tripped at +6 mV. It held −4 mV and tripped at −5 mV. The simulated sensor drew
+  193.207 µA in quiet. The high-bias ramp miss, passive sensitivity and local mismatch remain open.
+  [Single-point schematic record](../sim/vmov-pvt-mismatch/results/20270101T034910Z-tt0600/record.md).
 - **Movement threshold by VCTRL bias (previous circuit).** Before #196 the diode-side PMOS input devices were
   3.59 µm wide against 4.00 µm for their partners (0.41 µm difference). A sizing experiment
   reported a change from never flagging to always flagging over about 0.1 µm.

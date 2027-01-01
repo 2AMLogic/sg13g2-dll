@@ -48,25 +48,28 @@ detector in `sim/lock-detector-smoke/results/` (see the #539 records).
 - **Bias dependence remains.** The ramp criteria are verified at 0.600 V only. At 0.895 V, ±6 mV
   ramps release at ss and are still missed at tt and ff (the `…-ramp0895` record). A threshold that
   rises with VCTRL is the inferred cause; the probes do not separate it from OTA offset or reader trip
-  point, and the trip threshold has not been bracketed at any bias. The ±3 mV steps at 1.000 V show a
+  point. The receiver step bracket below covers 0.600 V at tt. The ±3 mV steps at 1.000 V show a
   hold point only. Row 12 applies at whatever voltage the loop locks at, so this is open
   (#542).
-- **The margin is unmeasured.** At 0.600 V the detector holds ±4 mV ramps and releases ±6 mV ramps.
-  Neither τ nor the trip threshold was swept to failure, so the tolerance to passive variation, local
-  mismatch and extraction is unknown (#323).
+- **PVT and mismatch margin.** At 0.600 V the detector holds ±4 mV ramps and releases ±6 mV ramps.
+  The nominal step sweep below gives one polarity-specific bound. Margin across PVT, passive
+  variation, local mismatch and extraction remains open.
 - **`LOCK` can start high.** At ff and 0.895 V, `LOCK` starts high and falls at 0.915 ns, before any
   qualifying window exists (`…-rampfix` and `…-ramp0895` records). Row 12's start-state grading in the
   row 8 runs has to cover it.
-- **Fast steps.** A step appears at its full size and decays with τ. The sensor holds ±3 mV. The older
-  "drops at ±5 mV" bracket (0019) is no longer established: sensor-only exploration saw ±6 mV dropped at
-  all three corners, and 5 mV was not swept.
+- **Fast steps at 0.600 V.** On the decision 0031 export at tt / 1.20 V / 27 °C with typical passives,
+  the qualified receiver held +5 mV and dropped at +6 mV. It held −4 mV and dropped at −5 mV.
+  At +5 mV `STILL` reached 0.635 V (0.661 V at half the timestep) and `good` stayed high. This
+  misses the proposed movement boundary in one direction even before adding mismatch. The 0019 five-bias ladder and offset
+  estimate describe the previous sensor. Local offset spread and the benefit of trim remain open.
+  [Step and current record](../../sim/vmov-pvt-mismatch/results/20270101T034910Z-tt0600/record.md).
 - **Frequency.** τ and the counter are not scaled. The filter lag of a sustained ramp of A per 64
   cycles approaches A·f_REF·τ/64. At 500 MHz the same A therefore gives half the lag, and the A needed
   to reach a fixed trip threshold approximately doubles (in mV per 64 cycles). This is a first-order
   prediction: 500 MHz was not simulated, and rows at other frequencies are not verified.
-- **Supply current is open; some devices grew.** The new bias branches draw current, but the follower
-  sinks also changed and a counter stage was removed, and the #539 records do not measure supply
-  current. The direction and size of the net change are not established. The followers and the MIM
-  capacitor are larger; the block's total layout area is unmeasured until the redraw. Not optimised.
+- **Quiet sensor current.** The same tt simulation gives 193.207 µA for one sensor, or 0.231848 mW
+  at 1.20 V. Receiver supply current is separate. Row 10 requires average power of the complete DLL
+  across 64 locked cycles. The change in total current versus the previous design remains open.
+  The area cost of the larger followers and MIM awaits the layout redraw.
 - **Layout is stale.** `layout/vmov_cmp`, `layout/lock_detector` and `layout/dll_top` draw the previous
   circuit. The `dll_top` LVS citation is withdrawn from the manifest until they are redrawn.

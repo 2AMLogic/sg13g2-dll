@@ -1,0 +1,255 @@
+* klt sim -- generated corner deck, do not edit
+.lib /workspace/cache/vmov323.7mHRgxRZ/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib mos_tt
+.lib /workspace/cache/vmov323.7mHRgxRZ/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.lib /workspace/cache/vmov323.7mHRgxRZ/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib cap_typ
+.include /workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-323/sim/vmov-pvt-mismatch/results/20270101T035440Z-tt0600-halfstep/requests/../decks/step.spice
+.temp 27
+.meas tran quiet_i avg i(vsense) from=50n to=99n
+.meas tran dc_lag avg v(lag) from=50n to=99n
+.meas tran up1_still min v(still) from=100n to=800n
+.meas tran up1_bad max v(bad) from=100n to=800n
+.meas tran up1_good min v(good) from=100n to=800n
+.meas tran dn1_still min v(still) from=1900n to=2600n
+.meas tran dn1_bad max v(bad) from=1900n to=2600n
+.meas tran dn1_good min v(good) from=1900n to=2600n
+.meas tran up2_still min v(still) from=3700n to=4400n
+.meas tran up2_bad max v(bad) from=3700n to=4400n
+.meas tran up2_good min v(good) from=3700n to=4400n
+.meas tran dn2_still min v(still) from=5500n to=6200n
+.meas tran dn2_bad max v(bad) from=5500n to=6200n
+.meas tran dn2_good min v(good) from=5500n to=6200n
+.meas tran up3_still min v(still) from=7300n to=8000n
+.meas tran up3_bad max v(bad) from=7300n to=8000n
+.meas tran up3_good min v(good) from=7300n to=8000n
+.meas tran dn3_still min v(still) from=9100n to=9800n
+.meas tran dn3_bad max v(bad) from=9100n to=9800n
+.meas tran dn3_good min v(good) from=9100n to=9800n
+.meas tran up4_still min v(still) from=10900n to=11600n
+.meas tran up4_bad max v(bad) from=10900n to=11600n
+.meas tran up4_good min v(good) from=10900n to=11600n
+.meas tran dn4_still min v(still) from=12700n to=13400n
+.meas tran dn4_bad max v(bad) from=12700n to=13400n
+.meas tran dn4_good min v(good) from=12700n to=13400n
+.meas tran up5_still min v(still) from=14500n to=15200n
+.meas tran up5_bad max v(bad) from=14500n to=15200n
+.meas tran up5_good min v(good) from=14500n to=15200n
+.meas tran dn5_still min v(still) from=16300n to=17000n
+.meas tran dn5_bad max v(bad) from=16300n to=17000n
+.meas tran dn5_good min v(good) from=16300n to=17000n
+.meas tran up6_still min v(still) from=18100n to=18800n
+.meas tran up6_bad max v(bad) from=18100n to=18800n
+.meas tran up6_good min v(good) from=18100n to=18800n
+.meas tran dn6_still min v(still) from=19900n to=20600n
+.meas tran dn6_bad max v(bad) from=19900n to=20600n
+.meas tran dn6_good min v(good) from=19900n to=20600n
+.meas tran up7_still min v(still) from=21700n to=22400n
+.meas tran up7_bad max v(bad) from=21700n to=22400n
+.meas tran up7_good min v(good) from=21700n to=22400n
+.meas tran dn7_still min v(still) from=23500n to=24200n
+.meas tran dn7_bad max v(bad) from=23500n to=24200n
+.meas tran dn7_good min v(good) from=23500n to=24200n
+.meas tran up8_still min v(still) from=25300n to=26000n
+.meas tran up8_bad max v(bad) from=25300n to=26000n
+.meas tran up8_good min v(good) from=25300n to=26000n
+.meas tran dn8_still min v(still) from=27100n to=27800n
+.meas tran dn8_bad max v(bad) from=27100n to=27800n
+.meas tran dn8_good min v(good) from=27100n to=27800n
+.meas tran up12_still min v(still) from=28900n to=29600n
+.meas tran up12_bad max v(bad) from=28900n to=29600n
+.meas tran up12_good min v(good) from=28900n to=29600n
+.meas tran dn12_still min v(still) from=30700n to=31400n
+.meas tran dn12_bad max v(bad) from=30700n to=31400n
+.meas tran dn12_good min v(good) from=30700n to=31400n
+.meas tran up20_still min v(still) from=32500n to=33200n
+.meas tran up20_bad max v(bad) from=32500n to=33200n
+.meas tran up20_good min v(good) from=32500n to=33200n
+.meas tran dn20_still min v(still) from=34300n to=35000n
+.meas tran dn20_bad max v(bad) from=34300n to=35000n
+.meas tran dn20_good min v(good) from=34300n to=35000n
+.meas tran q0_still_min min v(still) from=60n to=99n
+.meas tran q0_still_max max v(still) from=60n to=99n
+.meas tran q0_good_min min v(good) from=60n to=99n
+.meas tran q0_good_max max v(good) from=60n to=99n
+.meas tran q0_bad_min min v(bad) from=60n to=99n
+.meas tran q0_bad_max max v(bad) from=60n to=99n
+.meas tran q0_lag_min min v(lag) from=60n to=99n
+.meas tran q0_lag_max max v(lag) from=60n to=99n
+.meas tran q1_still_min min v(still) from=1860n to=1899n
+.meas tran q1_still_max max v(still) from=1860n to=1899n
+.meas tran q1_good_min min v(good) from=1860n to=1899n
+.meas tran q1_good_max max v(good) from=1860n to=1899n
+.meas tran q1_bad_min min v(bad) from=1860n to=1899n
+.meas tran q1_bad_max max v(bad) from=1860n to=1899n
+.meas tran q1_lag_min min v(lag) from=1860n to=1899n
+.meas tran q1_lag_max max v(lag) from=1860n to=1899n
+.meas tran q2_still_min min v(still) from=3660n to=3699n
+.meas tran q2_still_max max v(still) from=3660n to=3699n
+.meas tran q2_good_min min v(good) from=3660n to=3699n
+.meas tran q2_good_max max v(good) from=3660n to=3699n
+.meas tran q2_bad_min min v(bad) from=3660n to=3699n
+.meas tran q2_bad_max max v(bad) from=3660n to=3699n
+.meas tran q2_lag_min min v(lag) from=3660n to=3699n
+.meas tran q2_lag_max max v(lag) from=3660n to=3699n
+.meas tran q3_still_min min v(still) from=5460n to=5499n
+.meas tran q3_still_max max v(still) from=5460n to=5499n
+.meas tran q3_good_min min v(good) from=5460n to=5499n
+.meas tran q3_good_max max v(good) from=5460n to=5499n
+.meas tran q3_bad_min min v(bad) from=5460n to=5499n
+.meas tran q3_bad_max max v(bad) from=5460n to=5499n
+.meas tran q3_lag_min min v(lag) from=5460n to=5499n
+.meas tran q3_lag_max max v(lag) from=5460n to=5499n
+.meas tran q4_still_min min v(still) from=7260n to=7299n
+.meas tran q4_still_max max v(still) from=7260n to=7299n
+.meas tran q4_good_min min v(good) from=7260n to=7299n
+.meas tran q4_good_max max v(good) from=7260n to=7299n
+.meas tran q4_bad_min min v(bad) from=7260n to=7299n
+.meas tran q4_bad_max max v(bad) from=7260n to=7299n
+.meas tran q4_lag_min min v(lag) from=7260n to=7299n
+.meas tran q4_lag_max max v(lag) from=7260n to=7299n
+.meas tran q5_still_min min v(still) from=9060n to=9099n
+.meas tran q5_still_max max v(still) from=9060n to=9099n
+.meas tran q5_good_min min v(good) from=9060n to=9099n
+.meas tran q5_good_max max v(good) from=9060n to=9099n
+.meas tran q5_bad_min min v(bad) from=9060n to=9099n
+.meas tran q5_bad_max max v(bad) from=9060n to=9099n
+.meas tran q5_lag_min min v(lag) from=9060n to=9099n
+.meas tran q5_lag_max max v(lag) from=9060n to=9099n
+.meas tran q6_still_min min v(still) from=10860n to=10899n
+.meas tran q6_still_max max v(still) from=10860n to=10899n
+.meas tran q6_good_min min v(good) from=10860n to=10899n
+.meas tran q6_good_max max v(good) from=10860n to=10899n
+.meas tran q6_bad_min min v(bad) from=10860n to=10899n
+.meas tran q6_bad_max max v(bad) from=10860n to=10899n
+.meas tran q6_lag_min min v(lag) from=10860n to=10899n
+.meas tran q6_lag_max max v(lag) from=10860n to=10899n
+.meas tran q7_still_min min v(still) from=12660n to=12699n
+.meas tran q7_still_max max v(still) from=12660n to=12699n
+.meas tran q7_good_min min v(good) from=12660n to=12699n
+.meas tran q7_good_max max v(good) from=12660n to=12699n
+.meas tran q7_bad_min min v(bad) from=12660n to=12699n
+.meas tran q7_bad_max max v(bad) from=12660n to=12699n
+.meas tran q7_lag_min min v(lag) from=12660n to=12699n
+.meas tran q7_lag_max max v(lag) from=12660n to=12699n
+.meas tran q8_still_min min v(still) from=14460n to=14499n
+.meas tran q8_still_max max v(still) from=14460n to=14499n
+.meas tran q8_good_min min v(good) from=14460n to=14499n
+.meas tran q8_good_max max v(good) from=14460n to=14499n
+.meas tran q8_bad_min min v(bad) from=14460n to=14499n
+.meas tran q8_bad_max max v(bad) from=14460n to=14499n
+.meas tran q8_lag_min min v(lag) from=14460n to=14499n
+.meas tran q8_lag_max max v(lag) from=14460n to=14499n
+.meas tran q9_still_min min v(still) from=16260n to=16299n
+.meas tran q9_still_max max v(still) from=16260n to=16299n
+.meas tran q9_good_min min v(good) from=16260n to=16299n
+.meas tran q9_good_max max v(good) from=16260n to=16299n
+.meas tran q9_bad_min min v(bad) from=16260n to=16299n
+.meas tran q9_bad_max max v(bad) from=16260n to=16299n
+.meas tran q9_lag_min min v(lag) from=16260n to=16299n
+.meas tran q9_lag_max max v(lag) from=16260n to=16299n
+.meas tran q10_still_min min v(still) from=18060n to=18099n
+.meas tran q10_still_max max v(still) from=18060n to=18099n
+.meas tran q10_good_min min v(good) from=18060n to=18099n
+.meas tran q10_good_max max v(good) from=18060n to=18099n
+.meas tran q10_bad_min min v(bad) from=18060n to=18099n
+.meas tran q10_bad_max max v(bad) from=18060n to=18099n
+.meas tran q10_lag_min min v(lag) from=18060n to=18099n
+.meas tran q10_lag_max max v(lag) from=18060n to=18099n
+.meas tran q11_still_min min v(still) from=19860n to=19899n
+.meas tran q11_still_max max v(still) from=19860n to=19899n
+.meas tran q11_good_min min v(good) from=19860n to=19899n
+.meas tran q11_good_max max v(good) from=19860n to=19899n
+.meas tran q11_bad_min min v(bad) from=19860n to=19899n
+.meas tran q11_bad_max max v(bad) from=19860n to=19899n
+.meas tran q11_lag_min min v(lag) from=19860n to=19899n
+.meas tran q11_lag_max max v(lag) from=19860n to=19899n
+.meas tran q12_still_min min v(still) from=21660n to=21699n
+.meas tran q12_still_max max v(still) from=21660n to=21699n
+.meas tran q12_good_min min v(good) from=21660n to=21699n
+.meas tran q12_good_max max v(good) from=21660n to=21699n
+.meas tran q12_bad_min min v(bad) from=21660n to=21699n
+.meas tran q12_bad_max max v(bad) from=21660n to=21699n
+.meas tran q12_lag_min min v(lag) from=21660n to=21699n
+.meas tran q12_lag_max max v(lag) from=21660n to=21699n
+.meas tran q13_still_min min v(still) from=23460n to=23499n
+.meas tran q13_still_max max v(still) from=23460n to=23499n
+.meas tran q13_good_min min v(good) from=23460n to=23499n
+.meas tran q13_good_max max v(good) from=23460n to=23499n
+.meas tran q13_bad_min min v(bad) from=23460n to=23499n
+.meas tran q13_bad_max max v(bad) from=23460n to=23499n
+.meas tran q13_lag_min min v(lag) from=23460n to=23499n
+.meas tran q13_lag_max max v(lag) from=23460n to=23499n
+.meas tran q14_still_min min v(still) from=25260n to=25299n
+.meas tran q14_still_max max v(still) from=25260n to=25299n
+.meas tran q14_good_min min v(good) from=25260n to=25299n
+.meas tran q14_good_max max v(good) from=25260n to=25299n
+.meas tran q14_bad_min min v(bad) from=25260n to=25299n
+.meas tran q14_bad_max max v(bad) from=25260n to=25299n
+.meas tran q14_lag_min min v(lag) from=25260n to=25299n
+.meas tran q14_lag_max max v(lag) from=25260n to=25299n
+.meas tran q15_still_min min v(still) from=27060n to=27099n
+.meas tran q15_still_max max v(still) from=27060n to=27099n
+.meas tran q15_good_min min v(good) from=27060n to=27099n
+.meas tran q15_good_max max v(good) from=27060n to=27099n
+.meas tran q15_bad_min min v(bad) from=27060n to=27099n
+.meas tran q15_bad_max max v(bad) from=27060n to=27099n
+.meas tran q15_lag_min min v(lag) from=27060n to=27099n
+.meas tran q15_lag_max max v(lag) from=27060n to=27099n
+.meas tran q16_still_min min v(still) from=28860n to=28899n
+.meas tran q16_still_max max v(still) from=28860n to=28899n
+.meas tran q16_good_min min v(good) from=28860n to=28899n
+.meas tran q16_good_max max v(good) from=28860n to=28899n
+.meas tran q16_bad_min min v(bad) from=28860n to=28899n
+.meas tran q16_bad_max max v(bad) from=28860n to=28899n
+.meas tran q16_lag_min min v(lag) from=28860n to=28899n
+.meas tran q16_lag_max max v(lag) from=28860n to=28899n
+.meas tran q17_still_min min v(still) from=30660n to=30699n
+.meas tran q17_still_max max v(still) from=30660n to=30699n
+.meas tran q17_good_min min v(good) from=30660n to=30699n
+.meas tran q17_good_max max v(good) from=30660n to=30699n
+.meas tran q17_bad_min min v(bad) from=30660n to=30699n
+.meas tran q17_bad_max max v(bad) from=30660n to=30699n
+.meas tran q17_lag_min min v(lag) from=30660n to=30699n
+.meas tran q17_lag_max max v(lag) from=30660n to=30699n
+.meas tran q18_still_min min v(still) from=32460n to=32499n
+.meas tran q18_still_max max v(still) from=32460n to=32499n
+.meas tran q18_good_min min v(good) from=32460n to=32499n
+.meas tran q18_good_max max v(good) from=32460n to=32499n
+.meas tran q18_bad_min min v(bad) from=32460n to=32499n
+.meas tran q18_bad_max max v(bad) from=32460n to=32499n
+.meas tran q18_lag_min min v(lag) from=32460n to=32499n
+.meas tran q18_lag_max max v(lag) from=32460n to=32499n
+.meas tran q19_still_min min v(still) from=34260n to=34299n
+.meas tran q19_still_max max v(still) from=34260n to=34299n
+.meas tran q19_good_min min v(good) from=34260n to=34299n
+.meas tran q19_good_max max v(good) from=34260n to=34299n
+.meas tran q19_bad_min min v(bad) from=34260n to=34299n
+.meas tran q19_bad_max max v(bad) from=34260n to=34299n
+.meas tran q19_lag_min min v(lag) from=34260n to=34299n
+.meas tran q19_lag_max max v(lag) from=34260n to=34299n
+.meas tran q20_still_min min v(still) from=36060n to=36099n
+.meas tran q20_still_max max v(still) from=36060n to=36099n
+.meas tran q20_good_min min v(good) from=36060n to=36099n
+.meas tran q20_good_max max v(good) from=36060n to=36099n
+.meas tran q20_bad_min min v(bad) from=36060n to=36099n
+.meas tran q20_bad_max max v(bad) from=36060n to=36099n
+.meas tran q20_lag_min min v(lag) from=36060n to=36099n
+.meas tran q20_lag_max max v(lag) from=36060n to=36099n
+.control
+pre_osdi /workspace/cache/vmov323.7mHRgxRZ/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi
+pre_osdi /workspace/cache/vmov323.7mHRgxRZ/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi
+pre_osdi /workspace/cache/vmov323.7mHRgxRZ/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+pre_osdi /workspace/cache/vmov323.7mHRgxRZ/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi
+save v(still) v(bad) v(good) v(lag) i(vsense)
+alter Vbias=0.6
+alter Vdd=1.2
+set filetype=ascii
+tran 0.25n 36100n
+let __klt_xing_0 = v(still)
+write /workspace/cache/vmov323.7mHRgxRZ/fine-artifacts/mos_ttpres_typpcap_typ_Vbias0p600_Vdd1p200V_27C/crossings_0.raw __klt_xing_0
+let __klt_xing_1 = v(bad)
+write /workspace/cache/vmov323.7mHRgxRZ/fine-artifacts/mos_ttpres_typpcap_typ_Vbias0p600_Vdd1p200V_27C/crossings_1.raw __klt_xing_1
+let __klt_xing_2 = v(good)
+write /workspace/cache/vmov323.7mHRgxRZ/fine-artifacts/mos_ttpres_typpcap_typ_Vbias0p600_Vdd1p200V_27C/crossings_2.raw __klt_xing_2
+quit
+.endc
+.end

@@ -1,0 +1,1361 @@
+{
+  "mode": "smoke",
+  "requested": 1,
+  "invalid_or_missing": 0,
+  "problems": [],
+  "conditions": [
+    {
+      "process": "mos_tt.res_typ.cap_typ",
+      "Vdd": 1.2,
+      "temp_C": 27,
+      "bias_V": 0.6,
+      "requested": 1,
+      "invalid_or_missing": 0,
+      "incomplete_ladders": 0,
+      "fraction": {
+        "quiet_failure": {
+          "affected": 0,
+          "classified": 1,
+          "requested": 1
+        },
+        "unsettled": {
+          "affected": 0,
+          "classified": 1,
+          "requested": 1
+        },
+        "failed_recovery": {
+          "affected": 0,
+          "classified": 1,
+          "requested": 1
+        },
+        "partial": {
+          "affected": 1,
+          "classified": 1,
+          "requested": 1
+        },
+        "missed_ge5": {
+          "affected": 1,
+          "classified": 1,
+          "requested": 1
+        },
+        "spurious_lt5": {
+          "affected": 0,
+          "classified": 1,
+          "requested": 1
+        },
+        "stuck_high_over_ladder": {
+          "affected": 0,
+          "classified": 1,
+          "requested": 1
+        },
+        "stuck_low_over_ladder": {
+          "affected": 0,
+          "classified": 1,
+          "requested": 1
+        }
+      },
+      "current_range_A": [
+        0.000193207,
+        0.000193207
+      ],
+      "sensor_power_range_W": [
+        0.0002318484,
+        0.0002318484
+      ],
+      "bracket_range_mV": {
+        "up": {
+          "largest_held_mV": [
+            5,
+            5
+          ],
+          "smallest_dropped_mV": [
+            6,
+            6
+          ]
+        },
+        "dn": {
+          "largest_held_mV": [
+            4,
+            4
+          ],
+          "smallest_dropped_mV": [
+            5,
+            5
+          ]
+        }
+      }
+    }
+  ],
+  "draws": [
+    {
+      "request": "tt0600",
+      "process": "mos_tt.res_typ.cap_typ",
+      "Vdd": 1.2,
+      "temp_C": 27,
+      "bias_V": 0.6,
+      "sample_index": null,
+      "corner_id": "mos_tt.res_typ.cap_typ/Vbias=0.600_Vdd=1.200V/27C",
+      "sample": null,
+      "quiet_I_A": 0.000193207,
+      "sensor_P_W": 0.0002318484,
+      "quiet_windows": [
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              3.28496e-07,
+              3.28496e-07
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.13895e-07,
+              -6.13893e-07
+            ]
+          },
+          "filter_residual_V": 1.0000000000276037e-12,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              3.28496e-07,
+              3.28496e-07
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.1417e-07,
+              -6.13621e-07
+            ]
+          },
+          "filter_residual_V": 2.759999999999953e-10,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              3.28496e-07,
+              3.28496e-07
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.1417e-07,
+              -6.13619e-07
+            ]
+          },
+          "filter_residual_V": 2.759999999999953e-10,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              3.28495e-07,
+              3.28496e-07
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.14446e-07,
+              -6.13348e-07
+            ]
+          },
+          "filter_residual_V": 5.519999999999906e-10,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              3.28496e-07,
+              3.28496e-07
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.14446e-07,
+              -6.13345e-07
+            ]
+          },
+          "filter_residual_V": 5.519999999999906e-10,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              3.28495e-07,
+              3.28497e-07
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.1472e-07,
+              -6.13073e-07
+            ]
+          },
+          "filter_residual_V": 8.260000000000366e-10,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              3.28495e-07,
+              3.28496e-07
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.1472e-07,
+              -6.13067e-07
+            ]
+          },
+          "filter_residual_V": 8.269999999999584e-10,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              3.28494e-07,
+              3.28497e-07
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.1499e-07,
+              -6.12796e-07
+            ]
+          },
+          "filter_residual_V": 1.0980000000000274e-09,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              3.28495e-07,
+              3.28497e-07
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.14994e-07,
+              -6.12789e-07
+            ]
+          },
+          "filter_residual_V": 1.105000000000009e-09,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              3.27815e-07,
+              3.29176e-07
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.15264e-07,
+              -6.12523e-07
+            ]
+          },
+          "filter_residual_V": 1.3710000000000458e-09,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              -4.31834e-06,
+              4.97101e-06
+            ],
+            "good": [
+              1.19999,
+              1.20001
+            ],
+            "lag": [
+              -6.15259e-07,
+              -6.12525e-07
+            ]
+          },
+          "filter_residual_V": 1.3689999999999906e-09,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.19999,
+              1.20001
+            ],
+            "bad": [
+              -6.68495e-06,
+              7.33328e-06
+            ],
+            "good": [
+              1.19999,
+              1.2
+            ],
+            "lag": [
+              -6.15548e-07,
+              -6.12233e-07
+            ]
+          },
+          "filter_residual_V": 1.661000000000004e-09,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.19999,
+              1.20001
+            ],
+            "bad": [
+              -7.41976e-06,
+              8.06798e-06
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.15517e-07,
+              -6.12273e-07
+            ]
+          },
+          "filter_residual_V": 1.623000000000014e-09,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              -2.15811e-06,
+              2.81384e-06
+            ],
+            "good": [
+              1.19999,
+              1.2
+            ],
+            "lag": [
+              -6.15798e-07,
+              -6.11987e-07
+            ]
+          },
+          "filter_residual_V": 1.9070000000000183e-09,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              -1.32241e-06,
+              1.97909e-06
+            ],
+            "good": [
+              1.19999,
+              1.2
+            ],
+            "lag": [
+              -6.15843e-07,
+              -6.11945e-07
+            ]
+          },
+          "filter_residual_V": 1.949000000000013e-09,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.19998,
+              1.20002
+            ],
+            "bad": [
+              -7.40112e-06,
+              8.07108e-06
+            ],
+            "good": [
+              1.19999,
+              1.2
+            ],
+            "lag": [
+              -6.16008e-07,
+              -6.11777e-07
+            ]
+          },
+          "filter_residual_V": 2.1169999999999918e-09,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.19999,
+              1.20001
+            ],
+            "bad": [
+              -7.366e-06,
+              8.03349e-06
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.16174e-07,
+              -6.11611e-07
+            ]
+          },
+          "filter_residual_V": 2.283000000000021e-09,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.19999,
+              1.20001
+            ],
+            "bad": [
+              -7.72642e-06,
+              8.37421e-06
+            ],
+            "good": [
+              1.19999,
+              1.2
+            ],
+            "lag": [
+              -6.17135e-07,
+              -6.1065e-07
+            ]
+          },
+          "filter_residual_V": 3.2439999999999727e-09,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              -1.03169e-06,
+              1.68925e-06
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.17395e-07,
+              -6.10385e-07
+            ]
+          },
+          "filter_residual_V": 3.508999999999982e-09,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.19998,
+              1.20002
+            ],
+            "bad": [
+              -7.73556e-06,
+              8.38498e-06
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.19139e-07,
+              -6.08651e-07
+            ]
+          },
+          "filter_residual_V": 5.245000000000045e-09,
+          "partial": []
+        },
+        {
+          "state": "held",
+          "settled": true,
+          "bounds_V": {
+            "still": [
+              1.2,
+              1.2
+            ],
+            "bad": [
+              -7.71026e-06,
+              8.35623e-06
+            ],
+            "good": [
+              1.2,
+              1.2
+            ],
+            "lag": [
+              -6.20466e-07,
+              -6.07321e-07
+            ]
+          },
+          "filter_residual_V": 6.572999999999962e-09,
+          "partial": []
+        }
+      ],
+      "steps": [
+        {
+          "direction": "up",
+          "mV": 1,
+          "decision": "held",
+          "extrema_V": {
+            "still": 1.2,
+            "bad": 3.29458e-07,
+            "good": 1.2
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [],
+            "bad": [],
+            "good": []
+          },
+          "good_pulses": [],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "dn",
+          "mV": 1,
+          "decision": "held",
+          "extrema_V": {
+            "still": 1.2,
+            "bad": 3.29678e-07,
+            "good": 1.2
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [],
+            "bad": [],
+            "good": []
+          },
+          "good_pulses": [],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "up",
+          "mV": 2,
+          "decision": "held",
+          "extrema_V": {
+            "still": 1.2,
+            "bad": 3.30418e-07,
+            "good": 1.2
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [],
+            "bad": [],
+            "good": []
+          },
+          "good_pulses": [],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "dn",
+          "mV": 2,
+          "decision": "held",
+          "extrema_V": {
+            "still": 1.2,
+            "bad": 3.30414e-07,
+            "good": 1.2
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [],
+            "bad": [],
+            "good": []
+          },
+          "good_pulses": [],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "up",
+          "mV": 3,
+          "decision": "held",
+          "extrema_V": {
+            "still": 1.2,
+            "bad": 3.31377e-07,
+            "good": 1.2
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [],
+            "bad": [],
+            "good": []
+          },
+          "good_pulses": [],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "dn",
+          "mV": 3,
+          "decision": "held",
+          "extrema_V": {
+            "still": 1.2,
+            "bad": 3.31361e-07,
+            "good": 1.2
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [],
+            "bad": [],
+            "good": []
+          },
+          "good_pulses": [],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "up",
+          "mV": 4,
+          "decision": "held",
+          "extrema_V": {
+            "still": 1.2,
+            "bad": 3.32334e-07,
+            "good": 1.2
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [],
+            "bad": [],
+            "good": []
+          },
+          "good_pulses": [],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "dn",
+          "mV": 4,
+          "decision": "held",
+          "extrema_V": {
+            "still": 1.2,
+            "bad": 3.3317e-07,
+            "good": 1.2
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [],
+            "bad": [],
+            "good": []
+          },
+          "good_pulses": [],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "up",
+          "mV": 5,
+          "decision": "held",
+          "extrema_V": {
+            "still": 0.635271,
+            "bad": 0.0474873,
+            "good": 1.19988
+          },
+          "partial": [
+            "still"
+          ],
+          "outward_edges_ns": {
+            "still": [],
+            "bad": [],
+            "good": []
+          },
+          "good_pulses": [],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "dn",
+          "mV": 5,
+          "decision": "dropped",
+          "extrema_V": {
+            "still": 0.0306134,
+            "bad": 1.24266,
+            "good": -0.0201008
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [
+              [
+                13.989245489510722,
+                "fall"
+              ],
+              [
+                18.074043565107786,
+                "rise"
+              ]
+            ],
+            "bad": [
+              [
+                14.305025646972354,
+                "rise"
+              ],
+              [
+                18.32876131487319,
+                "fall"
+              ]
+            ],
+            "good": [
+              [
+                14.823790310150798,
+                "fall"
+              ],
+              [
+                18.738882950307016,
+                "rise"
+              ]
+            ]
+          },
+          "good_pulses": [
+            {
+              "fall_ns": 14.823790310150798,
+              "width_ns": 3.9150926401562174,
+              "observed_low_ns": 3.9150926401562174
+            }
+          ],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "up",
+          "mV": 6,
+          "decision": "dropped",
+          "extrema_V": {
+            "still": -0.00666899,
+            "bad": 1.20201,
+            "good": -0.0203948
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [
+              [
+                7.460302870640589,
+                "fall"
+              ],
+              [
+                30.998542194582114,
+                "rise"
+              ]
+            ],
+            "bad": [
+              [
+                7.559061876061605,
+                "rise"
+              ],
+              [
+                31.01331901643789,
+                "fall"
+              ]
+            ],
+            "good": [
+              [
+                8.228930806002609,
+                "fall"
+              ],
+              [
+                31.604557729584485,
+                "rise"
+              ]
+            ]
+          },
+          "good_pulses": [
+            {
+              "fall_ns": 8.228930806002609,
+              "width_ns": 23.375626923581876,
+              "observed_low_ns": 23.375626923581876
+            }
+          ],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "dn",
+          "mV": 6,
+          "decision": "dropped",
+          "extrema_V": {
+            "still": -0.0190946,
+            "bad": 1.25958,
+            "good": -0.0120565
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [
+              [
+                7.328512448297261,
+                "fall"
+              ],
+              [
+                31.50742365239421,
+                "rise"
+              ]
+            ],
+            "bad": [
+              [
+                7.36868205607243,
+                "rise"
+              ],
+              [
+                31.5085597686666,
+                "fall"
+              ]
+            ],
+            "good": [
+              [
+                7.8675393833982525,
+                "fall"
+              ],
+              [
+                32.096052857203176,
+                "rise"
+              ]
+            ]
+          },
+          "good_pulses": [
+            {
+              "fall_ns": 7.8675393833982525,
+              "width_ns": 24.228513473804924,
+              "observed_low_ns": 24.228513473804924
+            }
+          ],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "up",
+          "mV": 7,
+          "decision": "dropped",
+          "extrema_V": {
+            "still": -0.0182524,
+            "bad": 1.26102,
+            "good": -0.0133185
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [
+              [
+                5.826531972310477,
+                "fall"
+              ],
+              [
+                38.91773238061069,
+                "rise"
+              ]
+            ],
+            "bad": [
+              [
+                5.86658835070557,
+                "rise"
+              ],
+              [
+                38.872752539569774,
+                "fall"
+              ]
+            ],
+            "good": [
+              [
+                6.360906499790872,
+                "fall"
+              ],
+              [
+                39.337291867035674,
+                "rise"
+              ]
+            ]
+          },
+          "good_pulses": [
+            {
+              "fall_ns": 6.360906499790872,
+              "width_ns": 32.9763853672448,
+              "observed_low_ns": 32.9763853672448
+            }
+          ],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "dn",
+          "mV": 7,
+          "decision": "dropped",
+          "extrema_V": {
+            "still": -0.00799087,
+            "bad": 1.26201,
+            "good": -0.0189477
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [
+              [
+                5.710177867702441,
+                "fall"
+              ],
+              [
+                39.50986770545205,
+                "rise"
+              ]
+            ],
+            "bad": [
+              [
+                5.862702271293529,
+                "rise"
+              ],
+              [
+                39.51028017102726,
+                "fall"
+              ]
+            ],
+            "good": [
+              [
+                6.348303658025543,
+                "fall"
+              ],
+              [
+                40.09800983997411,
+                "rise"
+              ]
+            ]
+          },
+          "good_pulses": [
+            {
+              "fall_ns": 6.348303658025543,
+              "width_ns": 33.74970618194857,
+              "observed_low_ns": 33.74970618194857
+            }
+          ],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "up",
+          "mV": 8,
+          "decision": "dropped",
+          "extrema_V": {
+            "still": -0.0202928,
+            "bad": 1.2608,
+            "good": -0.00641182
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [
+              [
+                4.841806036805792,
+                "fall"
+              ],
+              [
+                45.3690524476915,
+                "rise"
+              ]
+            ],
+            "bad": [
+              [
+                4.867367289964022,
+                "rise"
+              ],
+              [
+                45.3452380695162,
+                "fall"
+              ]
+            ],
+            "good": [
+              [
+                5.363545584252279,
+                "fall"
+              ],
+              [
+                45.79785060978975,
+                "rise"
+              ]
+            ]
+          },
+          "good_pulses": [
+            {
+              "fall_ns": 5.363545584252279,
+              "width_ns": 40.43430502553747,
+              "observed_low_ns": 40.43430502553747
+            }
+          ],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "dn",
+          "mV": 8,
+          "decision": "dropped",
+          "extrema_V": {
+            "still": -0.0191268,
+            "bad": 1.26123,
+            "good": -0.0154612
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [
+              [
+                4.8177250731532695,
+                "fall"
+              ],
+              [
+                46.06728878852664,
+                "rise"
+              ]
+            ],
+            "bad": [
+              [
+                4.865932698234246,
+                "rise"
+              ],
+              [
+                46.32042525777797,
+                "fall"
+              ]
+            ],
+            "good": [
+              [
+                5.358793455248815,
+                "fall"
+              ],
+              [
+                46.739839331818075,
+                "rise"
+              ]
+            ]
+          },
+          "good_pulses": [
+            {
+              "fall_ns": 5.358793455248815,
+              "width_ns": 41.38104587656926,
+              "observed_low_ns": 41.38104587656926
+            }
+          ],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "up",
+          "mV": 12,
+          "decision": "dropped",
+          "extrema_V": {
+            "still": -0.020392,
+            "bad": 1.2615,
+            "good": -0.00922308
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [
+              [
+                3.331094748504256,
+                "fall"
+              ],
+              [
+                64.53952561428378,
+                "rise"
+              ]
+            ],
+            "bad": [
+              [
+                3.3659770689992,
+                "rise"
+              ],
+              [
+                64.79354586289628,
+                "fall"
+              ]
+            ],
+            "good": [
+              [
+                3.8590776700766583,
+                "fall"
+              ],
+              [
+                65.21670309399997,
+                "rise"
+              ]
+            ]
+          },
+          "good_pulses": [
+            {
+              "fall_ns": 3.8590776700766583,
+              "width_ns": 61.35762542392331,
+              "observed_low_ns": 61.35762542392331
+            }
+          ],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "dn",
+          "mV": 12,
+          "decision": "dropped",
+          "extrema_V": {
+            "still": -0.0123334,
+            "bad": 1.26197,
+            "good": -0.0180501
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [
+              [
+                3.2543249474838376,
+                "fall"
+              ],
+              [
+                65.49961533453097,
+                "rise"
+              ]
+            ],
+            "bad": [
+              [
+                3.363749356176413,
+                "rise"
+              ],
+              [
+                65.467307890769,
+                "fall"
+              ]
+            ],
+            "good": [
+              [
+                3.8512495386530645,
+                "fall"
+              ],
+              [
+                66.03675355897212,
+                "rise"
+              ]
+            ]
+          },
+          "good_pulses": [
+            {
+              "fall_ns": 3.8512495386530645,
+              "width_ns": 62.18550402031906,
+              "observed_low_ns": 62.18550402031906
+            }
+          ],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "up",
+          "mV": 20,
+          "decision": "dropped",
+          "extrema_V": {
+            "still": -0.0206313,
+            "bad": 1.26154,
+            "good": -0.00881938
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [
+              [
+                2.331553629013797,
+                "fall"
+              ],
+              [
+                88.46717498932776,
+                "rise"
+              ]
+            ],
+            "bad": [
+              [
+                2.3659332420102146,
+                "rise"
+              ],
+              [
+                88.46761661657729,
+                "fall"
+              ]
+            ],
+            "good": [
+              [
+                2.858974642960675,
+                "fall"
+              ],
+              [
+                89.05021754603877,
+                "rise"
+              ]
+            ]
+          },
+          "good_pulses": [
+            {
+              "fall_ns": 2.858974642960675,
+              "width_ns": 86.19124290307809,
+              "observed_low_ns": 86.19124290307809
+            }
+          ],
+          "recovered_at_centre": true
+        },
+        {
+          "direction": "dn",
+          "mV": 20,
+          "decision": "dropped",
+          "extrema_V": {
+            "still": -0.0092071,
+            "bad": 1.2621,
+            "good": -0.018866
+          },
+          "partial": [],
+          "outward_edges_ns": {
+            "still": [
+              [
+                2.219727195071755,
+                "fall"
+              ],
+              [
+                90.09276381544623,
+                "rise"
+              ]
+            ],
+            "bad": [
+              [
+                2.362897390667058,
+                "rise"
+              ],
+              [
+                90.33825090219761,
+                "fall"
+              ]
+            ],
+            "good": [
+              [
+                2.848627974221017,
+                "fall"
+              ],
+              [
+                90.74710056537879,
+                "rise"
+              ]
+            ]
+          },
+          "good_pulses": [
+            {
+              "fall_ns": 2.848627974221017,
+              "width_ns": 87.89847259115777,
+              "observed_low_ns": 87.89847259115777
+            }
+          ],
+          "recovered_at_centre": true
+        }
+      ],
+      "brackets": {
+        "up": {
+          "largest_held_mV": 5,
+          "smallest_dropped_mV": 6,
+          "unclassified_mV": [],
+          "status": "bracketed"
+        },
+        "dn": {
+          "largest_held_mV": 4,
+          "smallest_dropped_mV": 5,
+          "unclassified_mV": [],
+          "status": "bracketed"
+        }
+      },
+      "flags": {
+        "quiet_failure": false,
+        "unsettled": false,
+        "failed_recovery": false,
+        "partial": true,
+        "missed_ge5": true,
+        "spurious_lt5": false,
+        "stuck_high_over_ladder": false,
+        "stuck_low_over_ladder": false
+      },
+      "readings_sha256": "c41773853b282de20d9c2b488d4b7423079ae2fd90f0e5de919c973a9251bb85"
+    }
+  ]
+}
