@@ -50,7 +50,7 @@ detector in `sim/lock-detector-smoke/results/` (see the #539 records).
   rises with VCTRL is the inferred cause; the probes do not separate it from OTA offset or reader trip
   point, and the trip threshold has not been bracketed at any bias. The ±3 mV steps at 1.000 V show a
   hold point only. Row 12 applies at whatever voltage the loop locks at, so this was left open
-  (#542). [Decision 0034](0034-vmov-cmp-bias-flat-threshold.md) measures the cause and changes the
+  (#542). [Decision 0035](0035-vmov-cmp-bias-flat-threshold.md) measures the cause and changes the
   sink and the readers; its records supersede this bullet.
 - **The margin is unmeasured.** At 0.600 V the detector holds ±4 mV ramps and releases ±6 mV ramps.
   Neither τ nor the trip threshold was swept to failure, so the tolerance to passive variation, local
@@ -74,5 +74,6 @@ detector in `sim/lock-detector-smoke/results/` (see the #539 records).
   pass curated DRC and match their schematic exports. The curated deck leaves the resistors' SalBlock
   and PolyRes masks unchecked. The [top-level assembly](../../layout/README.md#dll_top-assembly-issue-367)
   also passes curated DRC. Its LVS match and supply ERC report restored signoff items 4 and 11.
-  The #545 start-up clear then changed `lock_detector`, so both items are withdrawn until the next
-  redraw (#553).
+  The #545 start-up clear temporarily invalidated both grades. The
+  [#553 redraw](../../layout/runs/20270101T091243Z/record.md) restored them with the clear
+  included and brought the detector to 920.45 × 44.52 µm.

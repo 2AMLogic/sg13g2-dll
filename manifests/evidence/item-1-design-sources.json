@@ -409,7 +409,7 @@
         "role": "source",
         "path": "design/tools/cells.py",
         "passed": true,
-        "content_hash": "sha256:7d12a5147016f560da0f08197da53f4dc348a53c03742e6da4c45ceee2c7f963"
+        "content_hash": "sha256:bb8fa6e2145d2e73f9db0e277403fe57bf974075fc073e389483ad722ca7852d"
       },
       {
         "check": "present",

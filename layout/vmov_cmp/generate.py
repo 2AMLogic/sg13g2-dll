@@ -32,16 +32,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 import klayout.db as kdb  # noqa: E402
 
-from common import (Cell, Leaf, Part, U, inv, mos_part, write_flat_reference,  # noqa: E402
-                    M1, VIA)
+from common import Cell, Leaf, M1, Part, U, inv, mos_part, write_flat_reference  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "vmov_cmp.gds")
 PARTS = os.path.join(HERE, "parts")
-
-M3, M4, M5 = (30, 0), (50, 0), (67, 0)
-VIA2, VIA3, VIA4 = (29, 0), (49, 0), (66, 0)
-TV1 = (125, 0)
 
 # --- half cell: bottom band (S/D nets) and top band (gate nets) ---------------------
 BOTTOM = ["VSS", "VDD", "hi", "mid", "lo", "tl", "d", "o", "r", "s"]
@@ -340,29 +335,7 @@ for net, xp, port in (("vsb0", X_A, res_a), ("vsb", X_B, res_b)):
     c.via(net, xp, Y_X[net])
 
 CAP_OX = max(X_B, bp.bbox()[2] + 1.75) + 4.0
-cap_port = CAP.ports["C0_TOP"]
-CAP_OY = Y_X["vsb"] - cap_port["y_um"]
-CAP_X = CAP_OX + cap_port["x_um"]
-VSS_X, VSS_Y = CAP_OX - 0.8, Y_B["VSS"]
-c.place(CAP, CAP_OX, CAP_OY)
-
-
-def stack(x, y):
-    """Via4 .. Via2 from a Metal5 pad at (x, y) up to Metal2 (already drawn)."""
-    for layer, half_w in ((M4, 0.25), (M3, 0.25)):
-        c.rect(layer, x - half_w, y - half_w, x + half_w, y + half_w)
-    for layer in (VIA4, VIA3, VIA2):
-        c.rect(layer, x - VIA / 2, y - VIA / 2, x + VIA / 2, y + VIA / 2)
-
-
-# top plate (TopMetal1 strip) -> TopVia1 -> own Metal5 pad -> stack -> vsb track
-Y_TV = Y_X["vsb"]
-c.rect(TV1, CAP_X - 0.21, Y_TV - 0.21, CAP_X + 0.21, Y_TV + 0.21)
-c.rect(M5, CAP_X - 0.5, Y_TV - 0.5, CAP_X + 0.5, Y_TV + 0.5)
-stack(CAP_X, Y_TV)
-# bottom plate (Metal5) -> tab -> stack -> bottom VSS track
-c.rect(M5, CAP_OX - 1.6, VSS_Y - 0.6, CAP_OX + 0.5, VSS_Y + 0.6)
-stack(VSS_X, VSS_Y)  # VSS
+CAP_X, VSS_X = c.place_mim(CAP, CAP_OX, Y_X["vsb"], Y_B["VSS"])
 
 # --- Metal2 tracks of the top level ------------------------------------------------
 PX1 = CAP_OX + CAP.bbox["x1"] + 3.0

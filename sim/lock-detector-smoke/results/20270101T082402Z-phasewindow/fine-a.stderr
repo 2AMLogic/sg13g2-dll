@@ -1,0 +1,11 @@
+klt: batch job klt-sim-6b84293d67d013430d596556e2d2 submitting to s3://<bucket>/jobs/klt-sim-6b84293d67d013430d596556e2d2
+klt: batch job klt-sim-61b5cb945506830ff4bd426631a0 submitting to s3://<bucket>/jobs/klt-sim-61b5cb945506830ff4bd426631a0
+klt sim: batch job klt-sim-6b84293d67d013430d596556e2d2 (requests/fine100a.request.json): submitted
+klt sim: batch job klt-sim-61b5cb945506830ff4bd426631a0 (requests/fine30a.request.json): submitted
+klt sim: waiting for capacity: job klt-sim-6b84293d67d013430d596556e2d2: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 544 vCPU already running + 448 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 64 vCPU held by 2 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=1024, and only 0 type(s) fit the -32 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 1, 506s of 600s capacity wait left
+klt sim: batch job klt-sim-61b5cb945506830ff4bd426631a0 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-61b5cb945506830ff4bd426631a0`
+klt sim: batch job klt-sim-61b5cb945506830ff4bd426631a0 state=no status.json yet elapsed=5s
+klt sim: batch job klt-sim-61b5cb945506830ff4bd426631a0 (requests/fine30a.request.json): failed
+klt sim: batch job klt-sim-6b84293d67d013430d596556e2d2 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-6b84293d67d013430d596556e2d2`
+klt sim: batch job klt-sim-6b84293d67d013430d596556e2d2 state=no status.json yet elapsed=3s
+klt sim: batch job klt-sim-6b84293d67d013430d596556e2d2 (requests/fine100a.request.json): failed

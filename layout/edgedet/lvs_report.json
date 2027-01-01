@@ -98,7 +98,7 @@
     "engine": "klayout",
     "engine_version": "0.30.14",
     "netgen_binary": null,
-    "layout_sha256": "f21a24349570f06f13d3f889b1c9ef2a09b3b37f58dd575132b7a3aab2bc83cf",
+    "layout_sha256": "397c5164f85c87a90c3419d569cf3c6a7c6b965efb6cee61bfbbdba356d99a2f",
     "reference_sha256": "45739192f599d0c5bddc990e739f90b2411d3d30225b35172fca52516a228fac",
     "extracted_netlist": null
   },
@@ -112,7 +112,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:f21a24349570f06f13d3f889b1c9ef2a09b3b37f58dd575132b7a3aab2bc83cf",
+      "content_hash": "sha256:397c5164f85c87a90c3419d569cf3c6a7c6b965efb6cee61bfbbdba356d99a2f",
       "role": "layout"
     },
     "klayout_version_mismatch": true
@@ -183,7 +183,7 @@
       "pin": true
     },
     {
-      "layout": "\\$3",
+      "layout": "\\$2",
       "reference": "XN1_MID",
       "pin": false
     }

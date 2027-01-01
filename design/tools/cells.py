@@ -357,7 +357,7 @@ c.sub("XMSK", "refmask", REF="REF", RSTB="RSTB", REFM="REFM", VDD="VDD", VSS="VS
 # design choice listed in design/NOTES.md "Lock detector".
 #
 # vmov_cmp: VCTRL movement sensor (issues #539 and #542, spec/decisions/0031 and
-# 0034). Two matched NMOS source followers copy VCTRL, each with two equal rppd
+# 0035). Two matched NMOS source followers copy VCTRL, each with two equal rppd
 # resistors (RT, RB) between the follower source and its cascoded current sink.
 # Copy A is used at its taps above and below the middle (vsah, vsal = middle
 # +- I x R). Copy B's middle tap goes through an R-C low-pass (R 5 x 4.2 kohm

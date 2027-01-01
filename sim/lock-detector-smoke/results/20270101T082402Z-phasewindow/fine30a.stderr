@@ -1,0 +1,17 @@
+klt: batch job klt-sim-61b5cb945506830f4142a9399874 submitting to s3://<bucket>/jobs/klt-sim-61b5cb945506830f4142a9399874
+klt: batch job klt-sim-61b5cb945506830f73c49b10ceb3 submitting to s3://<bucket>/jobs/klt-sim-61b5cb945506830f73c49b10ceb3
+klt sim: batch job klt-sim-61b5cb945506830f73c49b10ceb3: submitted
+klt sim: shards 0/2 launched, 1 launching, 1 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-61b5cb945506830f4142a9399874: submitted
+klt sim: waiting for capacity: 2 of 2 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: shards 0/2 launched, 2 launching, 0 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-61b5cb945506830f4142a9399874 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-61b5cb945506830f4142a9399874`
+klt sim: batch job klt-sim-61b5cb945506830f4142a9399874: running
+klt sim: batch job klt-sim-61b5cb945506830f4142a9399874 state=running elapsed=5s
+klt sim: batch job klt-sim-61b5cb945506830f4142a9399874: done
+klt sim: shards 1/2 launched, 1 launching, 0 pending, 1 collected; launch rate unknown, ETA unknown
+klt sim: shards 2/2 launched, 0 launching, 0 pending, 1 collected; launch rate 0.1/min, ETA 0m
+klt sim: batch job klt-sim-61b5cb945506830f73c49b10ceb3 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-61b5cb945506830f73c49b10ceb3`
+klt sim: batch job klt-sim-61b5cb945506830f73c49b10ceb3: running
+klt sim: batch job klt-sim-61b5cb945506830f73c49b10ceb3 state=running elapsed=6s
+klt sim: batch job klt-sim-61b5cb945506830f73c49b10ceb3: done

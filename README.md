@@ -15,9 +15,12 @@ which assembles them. `sim/` holds the PVT corner set, the PDK smoke and
 delay-sanity benches, and the row benches (false lock, lock range, lock
 time, jitter, phase, power) over a shared harness. `layout/` holds
 committed GDS files, each with accompanying DRC and LVS reports, including the
-full block (`layout/dll_top/dll_top.gds`). Layout and DRC grade `met`. LVS and
-power delivery are `unmet` because the layout predates the lock detector's
-start-up clear (#545) and the movement sensor's cascoded sinks (#542); the redraw is #553. See the [signoff record](manifests/sg13g2-dll.signoff.json)
+full block (`layout/dll_top/dll_top.gds`). The layout includes the lock
+detector's start-up clear (#545, #553) but draws the movement sensor as it
+was before #542 cascoded its sinks (decision 0035). Layout and curated DRC
+grade `met`; LVS and structural power delivery are `unmet` until that
+sensor is redrawn (#562), which leaves T1 at **4 of 11**.
+See the [signoff record](manifests/sg13g2-dll.signoff.json)
 and [layout checks and deck coverage](layout/README.md). No recorded
 closed-loop simulation locks, on the schematic or on an extraction, and no
 simulation is yet recorded on the extraction of the current GDS.
@@ -93,7 +96,8 @@ Maturity ladder: spec ratified → loop architecture and false-lock argument
 recorded → schematic simulated across PVT → layout DRC/LVS-clean →
 post-layout re-verification → shuttle seat → measured silicon. **Current
 position: spec proposed, awaiting ratification (issue #41); the `dll_top`
-layout matches the decision 0031 schematic and passes curated DRC. No recorded
+layout matches the current schematic and passes curated DRC. The native
+IHP deck still reports violations. No recorded
 closed-loop simulation locks, on the schematic or on an extraction, and no
 simulation is yet recorded on the extraction of the committed GDS.**
 
@@ -111,9 +115,9 @@ measurements/  silicon characterization (empty until tape-out)
 
 Every result is simulated, never measured, and `sim/*/results/` is
 append-only evidence. Multi-corner and Monte Carlo grids are `klt sim`
-requests that go to the batch fleet; there is no local fallback. Only the
-signoff records go through the pinned wrapper `scripts/klt.sh` (klayout-tools
-0.8.0); the netlist export and the benches run whatever `klt` is on `PATH`, so
+requests that go to the batch fleet with no local fallback. Layout checks and
+signoff grading use the pinned wrapper `scripts/klt.sh` (klayout-tools
+0.8.0). The netlist export and the benches run whatever `klt` is on `PATH`, so
 the pin states nothing about them. The klt behind a simulation result is
 whatever that result's own record says it was — see
 [`sim/README.md`](sim/README.md).
@@ -123,6 +127,7 @@ sim/harness/common/build-osdi.sh      # once per PDK install: compile the OSDI m
 sim/check-pins.sh                     # re-hash the vendored pins; check sim/pdk.json
 design/netlist.sh                     # regenerate design/netlist/*.spice from the schematics
 design/netlist.sh --check             # fail if a committed netlist is stale
+layout/build.sh --record              # reproduce GDS, refresh curated DRC/LVS and log the run
 sim/pdk-smoke/run.sh                  # SG13G2 device-family smoke
 sim/delay-sanity/run.sh               # delay vs control voltage per tap
 sim/dll-top-smoke/run.sh              # dll_top closed-loop start-up, reduced corner set

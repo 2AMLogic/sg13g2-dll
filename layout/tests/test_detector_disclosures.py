@@ -63,3 +63,11 @@ class DetectorDisclosures(unittest.TestCase):
                 row = (f"| [`{cell}`]({cell}/lvs_report.json) | {anchored['details']['pin_count']} "
                        f"| {passive} | {flattened} | {lvs['mismatch_count']} |")
                 self.assertIn(row, rows)
+
+    def test_lvs_compares_passive_geometry(self):
+        # Warning totals alone cannot tell which parameters were compared.
+        for cell in (*SUBCELLS, "dll_top"):
+            with self.subTest(cell=cell):
+                coverage = {d["class"]: d for d in report(cell, "lvs")["device_parameter_coverage"]}
+                self.assertCountEqual(coverage["rppd"]["compared"], ["L", "W"])
+                self.assertCountEqual(coverage["cap_cmim"]["compared"], ["A", "P"])

@@ -9,7 +9,7 @@ measured.
 
 - DUT: `design/netlist/lock_detector.spice`, sha256
   `c1ad68d5953903b20fda0420dc20ef8ce7f1cee137d36af8633785e18936416c`
-  (decision [0034](../../../../spec/decisions/0034-vmov-cmp-bias-flat-threshold.md));
+  (decision [0035](../../../../spec/decisions/0035-vmov-cmp-bias-flat-threshold.md));
   `design/netlist.sh --check --top lock_detector` clean. The export `main` carried before the change
   is sha256 `b9f7fd4234f479f854fdd256ba98db6c6d7cdfce45bfb17e7419896e145f0caa`; its ±6 mV ramps at
   0.895 V are in [`20270101T091721Z-ramp0895-baseline`](../20270101T091721Z-ramp0895-baseline/record.md).
@@ -177,8 +177,8 @@ The ±4 mV controls come closest to tripping at mos_ss/1.080V/125C (dn4 at 0.600
 
 - Reduced corner set with typical passives: no passive corner, no supply-temperature cross, no
   mismatch draw (#323). The hold margin above is a fraction of a millivolt and the corners pull
-  against it (decision 0034, "Costs and limits").
+  against it (decision 0035, "Costs and limits").
 - No device noise in these transients.
 - Two start biases for the ramps (0.600 and 0.895 V) and three for the steps; the settled sweep covers
   0.600 to 1.000 V. Below 0.600 V nothing is measured on this sensor.
-- Schematic level. `layout/vmov_cmp` still draws the earlier sensor (#553).
+- Schematic level. `layout/vmov_cmp` still draws the earlier sensor (#562).
