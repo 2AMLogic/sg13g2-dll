@@ -34,10 +34,9 @@ class NearLockStartsTest(unittest.TestCase):
                     options = json.loads((out / "requests" / name).read_text())["options"]
                     expected = json.loads((replay / name).read_text())["options"]
                     self.assertIs(options.get("waveforms"), True)
-                    self.assertEqual(options["save_vectors"], expected["save_vectors"])
+                    self.assertEqual(options["save_vectors"], expected["save_vectors"] + ["v(icseen)", "v(vrh)"])
                     base = json.loads((out / "base" / f"{tag}.base.request.json").read_text())
-                    self.assertNotIn("waveforms", base["options"])
-                    self.assertNotIn("save_vectors", base["options"])
+                    self.assertEqual(base["options"], options)
 
     def test_endpoint_clock_groups_cover_the_nine_named_starts_at_each_corner(self):
         with tempfile.TemporaryDirectory() as tmp:

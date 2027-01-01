@@ -24,9 +24,10 @@ recorded spec result (0001) and its record says so.
 
 Measurement scheme (all times are of rising edges at Vdd/2 of the corner's own
 supply; the deck normalises every measured node by Vdd):
-  * delay d_k,n  = in edge j -> tap k edge j, for the 64 consecutive cycles
-    j = J-63 .. J, J = floor(run / T) - TAIL_CYCLES, run = 2 x the column's lock-time limit. Edge indices, not times, pair the
-    edges, so a delay of 2 T reads as 2 T.
+  * The delay cards compare rise j of REF and tap k for 64 consecutive
+    cycles ending TAIL_CYCLES before the stop. Extra or missing rises can
+    shift these ordinal pairs. Rows 8 and 12 instead trace each REF launch
+    through T1..T8 in the solver samples.
   * Locked predicate (spec "Locked"): |d_8,n - T| <= tol*T for all 64 cycles
     and the control voltage moves < 5 mV over them.
   * Row 12 in a row-8 run uses the loaded pin's whole-run maximum and, for
@@ -60,6 +61,7 @@ import evidence  # noqa: E402
 import gridspec  # noqa: E402
 import lock_history  # noqa: E402
 from lock_history import LOCK_LATENCY_CYCLES, VC_PP_MAX, WINDOW  # noqa: E402
+from waveform import clock_start_s  # noqa: E402
 
 DEFAULT_DUT = os.path.join(SIM, "dut", "dll_top.json")
 
@@ -113,11 +115,6 @@ def lock_limit(f0):
 def run_length(f0):
     """Run length (s) of the column named by f0: 2 x its lock-time limit."""
     return 2 * lock_limit(f0)
-
-
-def clock_start_s(axes):
-    """Time (s) at which a start state's input clock starts (vtclk, ns; negative = 0)."""
-    return max(axes["vtclk"], 0.0) * 1e-9
 
 
 def window_end(period, run, tclk_s=0.0):
@@ -534,14 +531,17 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
             cards = measurements(cfg["profile"], period, tol, pmax_mw, run, supply_current, tclk_s)
             capture = list(save_vectors or [])
             if 8 in cfg["rows"] and 12 in cfg["rows"]:
+                # Keep ordinal perr as a diagnostic only. Startup can shift the
+                # T8 edge count even on a subsequently locked delay line.
+                next(m for m in cards if m["name"] == "perr").pop("limits")
                 cards.append(meas("lock_peak", f"max v(lockn) from=0 to={fnum(run)}", ""))
                 capture.extend(v for v in lock_history.VECTORS if v not in capture)
             base = base_request(f"../{deck_rel}", cards, list(BENCH_COMMENT), run, osdi_dir, timeout_s, tmax,
                                 netlist_source=dut.get("netlist_source", "schematic"))
             base_path = os.path.join(out, "base", f"{rtag}.base.request.json")
-            gridspec.write_request(base, base_path)
             if capture or save_vectors is not None:
                 base["options"].update(waveforms=True, save_vectors=capture)
+            gridspec.write_request(base, base_path)
             if mc:
                 # Monte Carlo bench (issue #173): one request per named corner, each
                 # drawing the mismatch section of that corner's process, plus its
@@ -667,10 +667,41 @@ def grade_corner(profile, period, st, vals, tol, j_end=None, limit=None):
     lk = vals.get("lock_end")
     f["lock_ok"] = None if lk is None else (lk > 0.5) == f["row8_pass"]
     if profile == "samples":
-        f["lock_time_s"] = lock_time(period, st, vals, tol, j_end)
+        f["lock_time_s"] = lock_time(period, st, vals, tol, j_end) if f["locked"] else None
         f["lock_time_ok"] = f["lock_time_s"] is not None and (limit is None or f["lock_time_s"] <= limit)
         f["lock_latency_ok"] = lock_latency_ok(period, st, vals, j_end, f["row8_pass"], f["lock_time_s"])
     return f
+
+
+def history_corner(out, manifest, req, st, corner, vals):
+    """Grade the same traced launches for the summary, end check and history."""
+    period, tol = req["period_s"], manifest["tol"]
+    peak = vals.get("lock_peak")
+    trace = missing = None
+    try:
+        trace = lock_history.replay(out, req, corner, vals, manifest)
+    except (OSError, EOFError, ValueError, KeyError, TypeError) as error:
+        # An archived envelope can independently disprove lock, but ordinal
+        # delays alone cannot establish it. Never trust a malformed capture.
+        if not isinstance(error, FileNotFoundError) or not lock_history.excludes_lock(vals, period, tol):
+            missing = f"unavailable LOCK history ({error})"
+    # Leave ordinal figures visible as diagnostics when no trace is available.
+    if trace is not None:
+        vals.update(perr=trace.perr, d8_64=trace.last_delay)
+    measured = vals if trace else dict(vals, perr=None, d8_64=None)
+    facts = grade_corner(manifest["profile"], period, st, measured, tol)
+    facts["traced"] = trace is not None
+    if missing:
+        facts["row8_pass"] = facts["lock_ok"] = None
+    if type(peak) not in (int, float) or not math.isfinite(peak):
+        return facts, "missing whole-run LOCK maximum"
+    if missing:
+        return facts, missing
+    if not facts["row8_pass"]:
+        return facts, f"LOCK high in failing row-8 run (peak {peak:g} VDD)" if peak >= 0.5 else "pass"
+    if peak < 0.5:
+        return facts, "LOCK stayed low in passing row-8 run"
+    return facts, lock_history.check_trace(trace, period)
 
 
 def axis_problems(name, env, manifest_req):
@@ -790,10 +821,11 @@ def grade(bench_dir, out):
     # Per-corner causes of a miss for the benches whose rows are figures:
     # over the row's own limit, or not locked in the window (then no figure is
     # the row's, whatever its value).
-    over, unlocked = {"power": 0, "phase": 0}, {"power": 0, "phase": 0}
+    over = unlocked = 0
     own = {"power": {"pavg"}, "phase": {"sterr", *(f"sperr{k}" for k in range(TAPS - 1))}}
     r7_bad = r12_end_bad = r12_end_absent = r12_lat_bad = r12_lat_absent = 0
     history_misses = []
+    r12_end_unknown = 0
     grade_history = 8 in manifest["rows"] and 12 in manifest["rows"]
     # Corners where a limit-bearing figure is absent. klt does not evaluate a
     # limit on an absent optional measurement, so nothing else notices: the
@@ -835,31 +867,32 @@ def grade(bench_dir, out):
             if st is None:
                 continue
             vals = evidence.mvals(c)
-            f = grade_corner(manifest["profile"], req["period_s"], st, vals, tol, req["window"]["j_end"], limit)
             if grade_history:
-                history = lock_history.verdict(out, req["tag"], c, vals, f["row8_pass"], req["period_s"],
-                                               tol, manifest["run_s"])
+                f, history = history_corner(out, manifest, req, st, c, vals)
                 if history != "pass":
                     history_misses.append(f"{req['tag']}/{st['name']} {c['corner_id']}: {history}")
+            else:
+                f = grade_corner(manifest["profile"], req["period_s"], st, vals, tol, req["window"]["j_end"], limit)
             corners.append((req["tag"], st["name"], req["period_s"], c, vals, f))
             absent_limits = [n for n in limit_figures(manifest["profile"]) if vals.get(n) is None]
             if absent_limits:
                 unevaluated.append(f"{req['tag']}/{st['name']} {c['corner_id']}: {', '.join(absent_limits[:3])}"
                                    f"{', ...' if len(absent_limits) > 3 else ''} absent")
             if manifest["profile"] in own:
-                over[manifest["profile"]] += any(m.get("status") == "fail" and m.get("name") in own[manifest["profile"]]
-                                                 for m in c.get("measurements", []))
-                unlocked[manifest["profile"]] += not f["locked"]
+                over += any(m.get("status") == "fail" and m.get("name") in own[manifest["profile"]]
+                            for m in c.get("measurements", []))
+                unlocked += not f["locked"]
             key = (req["tag"], st["name"])
             s = summary.setdefault(key, {"n": 0, "locked": 0, "one_period": 0, "row8": 0, "lock_ok": 0,
                                          "lock_time_max": None, "no_lock_time": 0, "multi": 0})
             s["n"] += 1
             s["locked"] += f["locked"]
             s["one_period"] += f["one_period"]
-            s["row8"] += f["row8_pass"]
+            s["row8"] += bool(f["row8_pass"])
             s["lock_ok"] += bool(f["lock_ok"])
             r12_end_bad += f["lock_ok"] is False
-            r12_end_absent += f["lock_ok"] is None
+            r12_end_absent += vals.get("lock_end") is None
+            r12_end_unknown += f["lock_ok"] is None and vals.get("lock_end") is not None
             if f["locked"] and f["delay_periods"] not in (None, 1):
                 s["multi"] += 1
             if "lock_time_s" in f:
@@ -903,8 +936,14 @@ def grade(bench_dir, out):
         lines.append(f"| {tag} | {name} | {s['n']} | {s['locked']} | {s['one_period']} | {s['row8']} | "
                      f"{s['lock_ok']} | {s['multi']} | {lt} | {s['no_lock_time']} |")
     if corners:
-        lines += ["", "Per corner (SIMULATED; rising edges at VDD/2 of the corner's own supply; delay is tap N's "
-                  "against the input edge of the same index, at the last cycle of the window; errors are fractions of T):"]
+        pairing = "tap N's against the input edge of the same index"
+        traced = sum(bool(f.get("traced")) for *_, f in corners)
+        if traced:
+            pairing = "traced from REF through T1..T8"
+            if traced < len(corners):
+                pairing += " (ordinal diagnostics only for corners without a usable trace)"
+        lines += ["", "Per corner (SIMULATED; rising edges at VDD/2 of the corner's own supply; delay is "
+                  f"{pairing}, at the last cycle of the window; errors are fractions of T):"]
         lines += corner_table(manifest["profile"], corners)
     if items:
         lines += [""] + evidence.render_envelopes(items)[:-1]
@@ -927,9 +966,11 @@ def grade(bench_dir, out):
     rows = list(manifest["rows"])
     sampled = manifest["profile"] == "samples"
     row8_misses = sum(s["n"] - s["row8"] for s in summary.values()) if 8 in rows else 0
-    rows_ok = (not problems and not any(failing) and not unevaluated and not row8_misses and not history_misses
+    row8_unknown = sum(f["row8_pass"] is None for *_, f in corners)
+    limits_ok = not (problems or any(failing) or unevaluated or row8_misses or unlocked or over)
+    rows_ok = (limits_ok and not history_misses
                and not (7 in rows and sampled and r7_bad)
-               and not (12 in rows and (r12_end_bad or r12_end_absent or r12_lat_bad or r12_lat_absent)))
+               and not (12 in rows and (r12_end_bad or r12_end_absent or r12_end_unknown or r12_lat_bad or r12_lat_absent)))
     graded = rows_graded(manifest)
 
     def result(bad, what):
@@ -943,7 +984,7 @@ def grade(bench_dir, out):
         if not graded:
             rows_verdict = ("NOT GRADED on this DUT -- it does not declare `supply_current: true`, so the deck's "
                             "v(pw) is identically zero: `pavg` carries no limit and is recorded, not graded")
-        elif not problems and not any(failing) and not unevaluated and not row8_misses:
+        elif limits_ok:
             rows_verdict = "all corners pass"
         elif problems:
             # a fault outranks the row verdict: an errored corner, an unreadable
@@ -954,12 +995,15 @@ def grade(bench_dir, out):
         else:
             why = []
             if row8_misses and not unevaluated:
-                why.append(f"{row8_misses} corner(s) failed row 8")
-            if over.get(manifest["profile"]):
+                if row8_misses > row8_unknown:
+                    why.append(f"{row8_misses - row8_unknown} corner(s) failed row 8")
+                if row8_unknown:
+                    why.append(f"{row8_unknown} corner(s) lack row-8 launch evidence")
+            if over:
                 what = "the power limit" if manifest["profile"] == "power" else "a phase-spacing or static-phase limit"
-                why.append(f"{over[manifest['profile']]} corner(s) over {what}")
-            if unlocked.get(manifest["profile"]):
-                why.append(f"{unlocked[manifest['profile']]} corner(s) not locked in the window, so no figure there is the row's")
+                why.append(f"{over} corner(s) over {what}")
+            if unlocked:
+                why.append(f"{unlocked} corner(s) not locked in the window, so no figure there is the row's")
             if unevaluated:
                 why.append(f"{len(unevaluated)} corner(s) where a limit-bearing figure was absent, so its limit was "
                            f"never evaluated: {'; '.join(unevaluated[:6])}{'; ...' if len(unevaluated) > 6 else ''}")
@@ -981,7 +1025,9 @@ def grade(bench_dir, out):
             end_why.append(f"{r12_end_bad} corner(s) with LOCK inconsistent with the row-8 result at the end of the run")
         if r12_end_absent:
             end_why.append(f"{r12_end_absent} corner(s) with no lock_end measurement")
-        end = result(r12_end_bad + r12_end_absent, ", ".join(end_why))
+        if r12_end_unknown:
+            end_why.append(f"{r12_end_unknown} corner(s) without a proven row-8 result")
+        end = result(end_why, ", ".join(end_why))
         row_lines.append(f"- row 12 end-of-run LOCK on this DUT: {end}")
         if grade_history:
             row_lines.append("- row 12 whole-run LOCK history and 128-cycle assertion deadline on this DUT: "

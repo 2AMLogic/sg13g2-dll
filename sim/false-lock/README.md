@@ -6,17 +6,53 @@ Simulated, never measured.
 
 Start states (`sim/harness/dllbench.py`, `STATES`): 1 min-delay rail, 2 max-delay rail, 3 mid-range, 4 the two presets where nominal delay is 0.5 T and 1.5 T (from the DUT's `delay_law`), 5 enable cases (power-up with no preset, enable while the clock runs, re-enable after a disable with the control voltage left, clock absent at enable and started later). They are the `--ic` axis (`vic`, `vton`, `vtdis`, `vtre`, `vtclk`, swept through `corners.supply_v`); `dllbench.py grade` reads each source back (`*_seen`, `ic_seen`, `tclk_edge`) and the run fails if an axis did not take effect. The rail presets follow the DUT's control polarity (for `dll_top` VCTRL high is the short-delay end, so state 1 presets the high rail), and state 4 is interpolated on the DUT's delay law, clipped to the law's nearest end where the line cannot reach the boundary: on `dll_top` 0.5 T is under its minimum delay at every frequency of row 2 and 1.5 T is over its largest tabulated delay, so state 4a is state 1's preset and state 4b state 3's. A preset two states share runs once; the manifest's `state_aliases` and `record.md` say which.
 
-Rows 1 and 2 read the Locked predicate (last 64 input cycles each within tol*T of one period, control voltage moving < 5 mV; `perr`, `vcpp`) from the same units; `record.md` tabulates locked corners per frequency and start state. The spec grades row 2 from these start states, so one grid serves both (the former `sim/lock-range` bench was this grid run twice).
+## How the grader identifies lock
 
-A run passes row 8 only if the final 64-cycle predicate holds at a delay of **exactly one period** (`round(d/T) == 1`) and VCTRL stays more than 50 mV from both rails. The report counts passing corners for each frequency and start state.
+Rows 1, 2 and 8 use the same 64 input cycles at each frequency and start
+state. For each rising REF edge the grader follows the rising crossings
+through T1 to T8. T0 is a separate buffered copy of REF. Each stage must
+have a unique downstream rise within one period and that rise must have
+a unique predecessor. An extra or missing T8 pulse at startup can shift
+the edge count for the entire run. The simulator's same-index delay and
+`perr` cards remain in the envelope for diagnosis. The grader computes
+the delay and maximum error in `record.md` from the traced launches.
 
-Row 12 checks the loaded `LOCK` pin at half the corner supply, starting with the first transient sample.
+All 64 delays must be within the column tolerance of **one period**, and
+VCTRL must move by less than 5 mV peak to peak. Row 8 also requires VCTRL
+to stay more than 50 mV from both rails. An ambiguous launch cannot
+establish lock.
 
-- In a failing row-8 run, the whole-run maximum (`lock_peak`, normalized to VDD) must stay below 0.5. This catches an initially high pin even when there is no rising crossing, and pulses that end between REF edges.
-- In a passing run, the grader pairs each REF rise with the T8 rise of the same index. A complete window needs 64 consecutive enabled cycles within the column's delay tolerance and a VCTRL span below 5 mV, including excursions between edges. The grader checks both ends of each high interval against the 128-cycle lookback. A persistent qualifying interval must have `LOCK` high by its 128-cycle deadline and through the end of that interval.
-- The existing end-of-run comparison also applies. A missed condition or missing history prevents a passing verdict (exit 6). The record identifies the request, start state and corner of each history miss.
+Row 12 checks the loaded `LOCK` pin at half the corner supply from the
+first transient sample.
 
-For replay, retain the corner envelope and, for passing row-8 corners, its `artifacts/<tag>/…/waveform.raw` or a gzip copy named `waveform.raw.gz` in the same directory. The grader reads original solver samples of REF, T8, EN, VCTRL and `LOCK`. Older envelopes with only `lock_end` cannot establish the whole-run grade.
+- In a failing row-8 run the whole-run maximum (`lock_peak`, normalized to
+  VDD) must stay below 0.5. This catches a pin that starts high and pulses
+  between REF edges.
+- In a passing run each qualifying window needs 64 consecutive enabled
+  cycles, including any VCTRL excursions between edges. Each high interval
+  must lie entirely within the permitted history. Permission begins when
+  the first window and its last arrival are complete and expires 128
+  periods after the **last true window**. The first false window marks loss
+  of qualification. A persistent qualification requires `LOCK` high by
+  its 128-cycle assertion deadline and through the end of the interval.
+- The end-of-run comparison also applies. A missed condition or insufficient
+  evidence prevents a passing verdict (exit 6). The record names the
+  request, start state and corner for each history miss.
+
+## Replay
+
+Both the base and expanded requests enable waveform capture. Retain each
+corner's envelope and `artifacts/<tag>/…/waveform.raw` or a gzip copy
+named `waveform.raw.gz` in the same directory. The grader checks that the
+original solver samples span the run without gaps exceeding the staged
+maximum step. It checks the REF train, EN transitions, preset, supply and
+LOCK peak against the corner before using the trace.
+
+An archived envelope without a waveform can still prove a miss if two
+consecutive T8 rises bracket an entire allowed arrival window. No T8 rise
+could have arrived on time for that launch. In that case `lock_peak`
+suffices to check the never-high rule. An envelope alone cannot prove a
+passing row-8 run.
 
 On the stand-in (`BENCH_DUT=sim/standin/dut.json`) the 0005 part-3 supervisor is not modelled, so start states 2-4 are expected to show lock at 2 T and LOCK asserted there: the bench is meant to show that, not hide it. On the item-1 netlist EN is high from power-up in states 1 to 4 and the supervisor's start then rests on its reset latch's operating-point solution, which `design/NOTES.md` says is defined only for EN low at power-up; the bench reports what it finds.
 
@@ -39,9 +75,10 @@ The #545 power-up diagnostic selected one `s5a_power_up` unit at 1 GHz,
 mos_ff / 1.32 V / −40 °C, without a VCTRL preset. The first sample of the
 assembled DLL had VCTRL at 1.31994 V and the loaded LOCK pin at 57 nV. The
 pin peaked at 0.354 µV in 2 µs (0.000000268022 of VDD) and never crossed
-half supply. The last measured T8 delay was 514.3 ps, so row 8 failed and
-the whole-run row-12 check passed. The grade can be replayed from the
-archived envelope. The startup CSV contains the original samples through
+half supply. The archived envelope puts consecutive T8 rises at 514.3 ps
+and 1514.0 ps relative to the first REF in the grading window. No rise
+fell in the allowed 980–1020 ps interval. Row 8 failed and the whole-run
+row-12 check passed. The startup CSV contains the original samples through
 4 ns, including the maximum. [Row verdicts](results/20270101T033715Z-ff-startup/record.md) ·
 [Startup samples](results/20270101T033715Z-ff-startup/startup.csv)
 

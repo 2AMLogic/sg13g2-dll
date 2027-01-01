@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import io
 import json
-import math
 import sys
 from bisect import bisect_left, bisect_right
 from itertools import pairwise
@@ -16,6 +15,7 @@ sys.path.insert(0, str(HERE.parent / "harness"))
 import dllbench
 import rest_summary
 import rest_trace
+from waveform import check_grid, check_supply
 
 BANDS = HERE.parent / "supervisor-smoke/results/20261227T161521Z-near-lock-f0/bands.json"
 
@@ -127,14 +127,8 @@ def delay_range(ratios, tol):
 
 
 def trajectory(wave, period, supply, band, run_s, tol, max_step):
+    check_grid(wave, run_s, max_step)
     t = wave["time"]
-    if not t or t[0] != 0 or not math.isclose(t[-1], run_s, rel_tol=1e-8):
-        raise ValueError("waveform must span startup through the staged stop time")
-    if any(not 0 < b - a <= max_step * (1 + 1e-8) for a, b in pairwise(t)):
-        raise ValueError("invalid time grid or capture gap larger than the staged maximum step")
-    if any(len(v) != len(t) or not all(map(math.isfinite, v)) for v in wave.values()):
-        raise ValueError("incomplete or nonfinite waveform")
-
     half = supply / 2
     ref = rest_trace.crossings(t, wave["v(inn)"], 0.5)
     taps = [rest_trace.crossings(t, wave[f"v(tn{i})"], 0.5) for i in range(9)]
@@ -366,15 +360,7 @@ def reduce_request(staged, tag, envelope):
             wave = rest_trace.read_waveform(io.BytesIO(data))
             rest_summary.check_ref_train(wave, unit, req["period_s"])
             rest_summary.check_waveform_start(wave, unit, manifest["tmax_s"])
-            # The rail_hi measurement saves VRH = VDD - VCTRL. It distinguishes
-            # waveforms of the same preset at the three different supplies, so
-            # a capture without it cannot be matched to a corner.
-            if "v(vrh)" not in wave:
-                raise ValueError("waveform lacks the v(vrh) supply readback")
-            if not math.isclose(
-                wave["v(vrh)"][0] + wave["v(vc)"][0], supply["Vdd"], rel_tol=0, abs_tol=1e-5
-            ):
-                raise ValueError("waveform supply disagrees with the staged corner")
+            check_supply(wave, supply["Vdd"])
             band = bands[f"{round(req['freq_hz'] / 1e6):04d}-{process.removeprefix('mos_')}"]
             trace = trajectory(
                 wave,

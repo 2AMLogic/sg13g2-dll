@@ -22,6 +22,8 @@
     "sim/noise-method/run.sh",
     "sim/harness/dll_tb.spice.in",
     "sim/harness/dllbench.py",
+    "sim/harness/lock_history.py",
+    "sim/harness/waveform.py",
     "sim/harness/gridspec.py",
     "sim/harness/evidence.py",
     "sim/harness/bench-run.sh",

@@ -11,43 +11,13 @@ from itertools import pairwise
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "harness"))
-from waveform import crossings, read_waveform, sample
+from waveform import crossings, read_waveform, sample, trace_arrivals
 
 T = 1e-9
 HALF = 0.54
 TOP = "xdut.xdut."
 SUP = TOP + "xsup."
 CURRENT = "i(@r.xdut.xdut.xlf.xc1.r1[i])"
-
-
-def trace_arrivals(ref, taps, period):
-    """Carry a REF launch through uniquely matched crossings at each tap."""
-    upstream = origins = ref
-    untraced = []
-    for tap, downstream in enumerate(taps):
-        # Include every physical upstream rise, even one with no REF origin:
-        # it can still be the source of a downstream rise.
-        next_origins = [None] * len(downstream)
-        for launch, at in zip(origins, upstream):
-            if launch is None:
-                continue
-            first = bisect_right(downstream, at)
-            later = [k for k in range(first, min(first + 2, len(downstream)))
-                     if downstream[k] - at < period]
-            if not later:
-                untraced.append((launch, tap, "missing"))
-                continue
-            k = later[0]
-            end = downstream[k]
-            predecessors = bisect_left(upstream, end) - bisect_right(upstream, end - period)
-            if len(later) > 1 or predecessors > 1:
-                untraced.append((launch, tap, "ambiguous"))
-            else:
-                next_origins[k] = launch
-        upstream, origins = downstream, next_origins
-
-    arrivals = {r: end for r, end in zip(origins, upstream) if r is not None}
-    return arrivals, sorted(untraced)
 
 
 def follow(ref, taps, period=T):
