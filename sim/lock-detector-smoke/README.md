@@ -153,7 +153,8 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   estimates 1.42–1.90 mV at the OTA inputs for the #346 tt fast-step bracket (3 mV held, 4 mV dropped).
   Flat and ±4 mV release nothing. At ss on the rising ramp `STILL` sags to
   11.8 mV below the rail without moving `good`. Decks, requests, envelopes and `timings.json` come from `ramp_probe.py` here
-  (`make`, `collect`, `evaluate`).
+  (`make`, `collect`, `evaluate`). `evaluate` never replaces a result: to replay an archived
+  directory, pass that run's `--vbase` and `--cases` and a new `--output NAME`.
 
 All are probes at the reduced-set corner points, not graded results (#323). Simulated, never measured.
 

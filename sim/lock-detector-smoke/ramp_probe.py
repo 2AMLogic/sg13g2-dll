@@ -3,7 +3,7 @@
 
     ramp_probe.py make OUT_DIR [--osdi-dir DIR] [--vbase V] [--cases CASE ...]
     ramp_probe.py collect OUT_DIR
-    ramp_probe.py evaluate OUT_DIR [--vbase V] [--cases CASE ...]
+    ramp_probe.py evaluate OUT_DIR [--vbase V] [--cases CASE ...] [--output NAME]
 
 ``--vbase`` moves the quiet VCTRL baseline (default 0.600 V) and ``--cases`` selects a subset; pass
 the same values to every step of one run.
@@ -34,7 +34,10 @@ was run.
 report did not come back).
 
 ``evaluate`` reads OUT_DIR's decks and ``<case>.envelope.json`` and writes
-``timings.json``: at every REF rising crossing with 64 periods of history it
+``timings.json`` (or ``--output NAME``). It first rejects the whole run (exit 2), writing nothing,
+if the result file already exists, or unless each selected deck carries that case's stimulus at
+``--vbase``, its envelope's simulated deck hash is that deck's, and the envelope has each
+reduced-set process / supply / temperature exactly once. The result: at every REF rising crossing with 64 periods of history it
 takes max minus min of the deck's VCTRL over those periods, finds the first
 and last edge where that span is at least 5 mV, counts 128 cycles from the
 first, and classifies the 50 %-of-supply crossings of ``lock`` as an on-time,
@@ -599,21 +602,56 @@ def evaluate_unit(points, corner):
     return unit
 
 
-def evaluate(out_dir, names=tuple(CASES)):
-    """Grade every ``<case>.envelope.json`` under OUT_DIR into OUT_DIR/timings.json."""
+def check_envelope(case, env, deck):
+    """Raise ValueError unless ENV is CASE's reduced-set run of DECK at this ``VBASE``.
+
+    DECK is the archived deck's bytes: it must end with the stimulus of the requested case and
+    baseline, ENV must record its hash as the simulated netlist, and every reduced-set process /
+    supply / temperature must appear exactly once.
+    """
+    if not deck.decode("utf-8").endswith(body(case)):
+        raise ValueError(
+            f"{case}: archived deck does not carry this case's stimulus at {VBASE:.3f} V"
+        )
+    sim = env.get("environment") or {}
+    if sim.get("netlist_sha256") != hashlib.sha256(deck).hexdigest():
+        raise ValueError(f"{case}: envelope did not simulate the case's archived deck")
+
+    def point(process, unit):
+        return (process, unit["supply_v"]["Vdd"], unit["temperature_c"])
+
+    expected = sorted(point(u["process"]["name"], u) for u in corners())
+    actual = sorted(point(c["process"], c) for c in env.get("corners") or [])
+    if actual != expected:
+        raise ValueError(
+            f"{case}: envelope does not have each reduced-set corner exactly once"
+        )
+
+
+def evaluate(out_dir, names=tuple(CASES), output="timings.json"):
+    """Grade every selected ``<case>.envelope.json`` under OUT_DIR into OUT_DIR/OUTPUT.
+
+    Every case passes ``check_envelope`` before anything is written, and an existing OUTPUT is
+    never replaced (FileExistsError).
+    """
+    target = os.path.join(out_dir, output)
+    if os.path.lexists(target):
+        raise FileExistsError(f"{target} exists; results are append-only (use --output)")
     units = []
     cases = {}
     for case in names:
         slope = CASES[case]
-        with open(
-            os.path.join(out_dir, "decks", f"{case}.spice"), encoding="utf-8"
-        ) as fh:
-            line = next(l for l in fh if l.startswith("Vctrl vctrl"))
-        points = parse_pwl(line)
+        with open(os.path.join(out_dir, "decks", f"{case}.spice"), "rb") as fh:
+            deck = fh.read()
         with open(
             os.path.join(out_dir, f"{case}.envelope.json"), encoding="utf-8"
         ) as fh:
             env = json.load(fh)
+        check_envelope(case, env, deck)
+        line = next(
+            l for l in deck.decode("utf-8").splitlines() if l.startswith("Vctrl vctrl")
+        )
+        points = parse_pwl(line)
         remote = (env.get("environment") or {}).get("remote") or {}
         cases[case] = {
             "slope_v_per_window": slope,
@@ -643,7 +681,7 @@ def evaluate(out_dir, names=tuple(CASES)):
         "cases": cases,
         "units": units,
     }
-    with open(os.path.join(out_dir, "timings.json"), "w", encoding="utf-8") as fh:
+    with open(target, "x", encoding="utf-8") as fh:
         json.dump(timings, fh, indent=1, sort_keys=True)
         fh.write("\n")
     return timings
@@ -705,6 +743,9 @@ def main(argv=None):
     c.add_argument("out_dir")
     e = sub.add_parser("evaluate", help="grade OUT_DIR's envelopes into timings.json")
     e.add_argument("out_dir")
+    e.add_argument(
+        "--output", default="timings.json", help="new result file name in OUT_DIR"
+    )
     for p in (m, c, e):
         p.add_argument("--cases", nargs="+", choices=list(CASES), default=list(CASES))
     for p in (m, e):
@@ -722,7 +763,11 @@ def main(argv=None):
         return make(args.out_dir, args.osdi_dir, args.cases)
     if args.cmd == "collect":
         return collect(args.out_dir, args.cases)
-    timings = evaluate(args.out_dir, args.cases)
+    try:
+        timings = evaluate(args.out_dir, args.cases, args.output)
+    except (FileExistsError, KeyError, TypeError, ValueError) as err:
+        print(f"ramp_probe.py: FAIL -- evidence rejected: {err}", file=sys.stderr)
+        return 2
     print("\n".join(summary(timings)))
     return 1 if any("error" in u for u in timings["units"]) else 0
 
