@@ -1,6 +1,6 @@
 # layout/dll_top/extract
 
-`dll_top.pex.spice` is the lumped-RC extraction of the decision 0032 `layout/dll_top/dll_top.gds` (sha256 `174e59be71b699aff42544bd684fe4de2e350cd9ae7317f1df0fbbb12a055628`). The command below regenerates it byte for byte with klt `0.10.18.dev82+g1b0201aafd35` (checked 2027-01-01).
+`dll_top.pex.spice` is the lumped-RC extraction of `layout/dll_top/dll_top.gds` for decisions 0031 and 0032 (sha256 `29d4750b0eea93b60770855335b72af9ef1bc1f508af73f248cb5811b92c1961`). The command below regenerates it byte for byte with klt `0.10.18.dev82+g1b0201aafd35` ([source commit](https://github.com/2AMLogic/klayout-tools/commit/1b0201aafd353215a59c3a2a264dd5ff9ef78ad9)) and KLayout `0.30.14` (checked 2027-01-01).
 
 ```
 klt extract layout/dll_top/dll_top.gds --deck sg13g2 --top dll_top --parasitics --top-cell-pins \

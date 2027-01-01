@@ -1,11 +1,5 @@
 # layout — cell GDS with per-cell klt drc / klt lvs
 
-**Stale against the schematic (issue #539, decision 0031).** `vmov_cmp`, `lock_detector` and
-`dll_top` draw the previous movement sensor and 8-stage counter. Their committed LVS envelopes
-record matches against that earlier netlist, not the current one; `layout/build.sh` is expected to
-fail LVS on these cells until they are redrawn. `win_det` and `supervisor` are current: they and
-`dll_top` draw the decision 0032 clock pair (issue #511).
-
 Three landings share this directory and one flow. Issue #190's deliverable,
 the repo's first physical layouts: `cp`, `cp_bias` and `loop_filter`, the
 three cells whose schematics the pending delay-tap ruling (#58) cannot
@@ -73,9 +67,12 @@ figure.
 
 Two ingredients per cell, both committed and re-runnable:
 
-1. **Device footprints: `klt gen`** (pinned `klt 0.8.0` via `scripts/klt.sh`,
-   PDK `ihp-sg13g2` per `sim/pdk.json`). Every `sg13_lv_*` MOS is a
-   `mos_array` block (matched units, dummy columns each end where the cell
+1. **Device footprints: `klt gen`** (PDK `ihp-sg13g2` per `sim/pdk.json`).
+   Generators use `klt 0.8.0` via `scripts/klt.sh`. The movement sensor's
+   `res_array` uses `klayout-tools==0.10.9`, which includes the SG13G2
+   resistor mask and contact-spacing fix (klayout-tools#9799).
+   Every `sg13_lv_*` MOS is a `mos_array` block (matched units and dummy
+   columns at each end where the cell
    has an in-cell match, `gate_contact` so gates land on Metal1 pads), but
    for the one unit below the generator's width floor, drawn by hand in the
    same frame (`NarrowPart`, under Delay line); the
@@ -107,11 +104,19 @@ Two ingredients per cell, both committed and re-runnable:
    `klt gen mos_array` omits the sg13g2 pfet implant. The PDK derives P+
    source/drain as `(activ - gatpoly) & psd`. In `common.py`, each pfet
    block occupies its own NWell. `_draw_psd` encloses all its Activ,
-   including dummies, by 0.18 µm (`pSD.c`). It grows and shrinks the
+   including dummies, by at least 0.18 µm (`pSD.c`). It grows and shrinks the
    implant by 0.155 µm to fill gaps below the 0.31 µm spacing limit
    (`pSD.b`). This produces one continuous implant per well. The NWell
    extends at least 0.40 µm beyond the pfet Activ, and the p+ substrate
    tie has its own 0.03 µm implant enclosure (`pSD.c1`).
+
+   The movement sensor enables `mos_endcaps` for its shared bias, matched
+   halves and digital output. When importing the pinned `mos_array` parts,
+   `Cell.place` extends the full gate stripe 0.18 µm past each end of Activ
+   (`Gat.c`) and gives the PFET implant a 0.30 µm margin (`pSD.i`). The
+   gate length and the channel width stay fixed. These rules are tracked
+   upstream in [klayout-tools#12127](https://github.com/2AMLogic/klayout-tools/issues/12127)
+   and [#12126](https://github.com/2AMLogic/klayout-tools/issues/12126).
 
    `build.sh` runs `layout/check_psd.py` on each written GDS. It checks
    both enclosures and the pSD clearance to nfet Activ (0.18 µm) and n+
@@ -261,7 +266,7 @@ PFD's mirror and equal-wiring rules do not apply to it.
   pfet's. `layout/tests/test_supervisor.py` checks the committed stream
   labels exactly the subckt's pins and that the tie's Metal1 pad carries a
   Via1 onto the VDD rail.
-- **LVS after decision 0018.** The supervisor matches the flattened
+- **LVS after decision 0032.** The supervisor matches the flattened
   `supervisor.spice` with 529 devices, 283 nets and nine pins. Its report
   and the `nand3_lv` report both pin that export (`346bd0f3…`).
 - **Disclosures**: DRC `coverage.layers_in_stream_without_rules` is
@@ -375,40 +380,44 @@ DRC/LVS). It was generated with released klt 0.10.0 (`uvx --from
 klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
 (0.8.0) grades it but cannot generate it.
 
-**LVS (T1 item 4, #27): not current.** The committed `dll_top.gds`
-(`174e59be…`) draws the decision 0032 `win_det` and the lock detector from
-before decision 0031. Its report records a match on 675/675 nets, 1286/1286
-devices and 15/15 pins against the `dll_top.spice` of that state (`15f48be5…`:
-[run record](runs/20270101T005421Z/record.md), commit `959d2d1` of the #511
-branch), not against the current export. From `layout/dll_top/`,
-`../../scripts/klt.sh lvs --check lvs_report.json` therefore fails on the
-schematic hash, and no manifest item cites the report until the redraw
-(#543). The request uses the `sg13g2` deck with `flatten_reference` and
-`anchor_top_level_pins` enabled (klt 0.8.0, KLayout 0.30.14).
+**LVS (T1 item 4, #27).** The `dll_top.gds` with the decision 0031 lock detector
+and decision 0032 supervisor matches
+`design/netlist/dll_top.spice` on 671/671 nets, 1263/1263 devices and 15/15
+pins. The request uses the `sg13g2` deck with `flatten_reference` and
+`anchor_top_level_pins` enabled (klt 0.8.0, KLayout 0.30.14). The report
+pins the GDS (`29d4750b…`) and schematic (`a03d633d…`). From
+`layout/dll_top/`, run `../../scripts/klt.sh lvs --check lvs_report.json` to
+verify both hashes and the deck. Items 4 and 11 cite this report.
 
-- `power_connectivity.status` is `unchecked` (not `verified`): the
-  `subckt-call` reference carries its own supply pins and they take part in the
-  ordinary compare, so the separate power check does not apply. No `mismatch`.
-- `body_verification.status` is `verified` with `device_count: 0` (nothing was
-  body-checked by that block); body ties are covered only by the compare.
-- Warnings-only mismatches (6, none an error): 2x `device.placeholder_value`
-  (`rppd` R and `cap_cmim` C are placeholders, so those values were not
-  compared), 2x `device.geometry_not_compared` (`cap_cmim` A/P and `rppd`
-  L/W/A/P are secondary parameters KLayout does not compare: resistor and MiM
-  geometry could differ and still report `match`), 1x `topology.flattened`
-  (comparison is flat; hierarchy is not checked), 1x
-  `topology.top_level_pins_anchored` (the 15 boundary pins were paired by name
-  before comparing, so a permutation of `T0..T8` reports a mismatch; without
-  it two same-topology boundary nets are interchangeable and a swap compares
-  clean).
+For `vmov_cmp`, `lock_detector` and `dll_top`, `power_connectivity.status`
+is `unchecked`. The `subckt-call` references carry their own supply pins,
+which participate in the ordinary comparison. The separate power check
+does not apply. All three reports give `body_verification.status` as
+`verified` with `device_count: 0`, so that check examined no devices.
 
-This is an LVS verdict only, not DRC (#26, next section), extraction or phase grading.
+**LVS warnings for decision 0031.** All three KLayout comparisons check
+`rppd` length and width and `cap_cmim` area and perimeter. Each reports
+five passive warnings. One `device.geometry_not_compared` covers the
+resistor's derived area and perimeter. R and C are placeholders in the
+converted reference, so each gets one `device.placeholder_value` and one
+`device.parameter_excluded` warning. LVS does not verify their values.
+
+| LVS report | Pins anchored by name | Passive warnings | `topology.flattened` warnings | Total warnings |
+| --- | ---: | ---: | ---: | ---: |
+| [`vmov_cmp`](vmov_cmp/lvs_report.json) | 4 | 5 | 0 | 6 |
+| [`lock_detector`](lock_detector/lvs_report.json) | 6 | 5 | 1 | 7 |
+| [`dll_top`](dll_top/lvs_report.json) | 15 | 5 | 1 | 7 |
+
+Each total includes one `topology.top_level_pins_anchored` warning for
+all the pins in that row. KLayout flattens the `lock_detector` and
+`dll_top` references before comparison. The `vmov_cmp` reference is
+already flat when KLayout reads it from `vmov_cmp/lvs_reference.spice`.
 
 **DRC (T1 item 3, #26).** `dll_top/drc_report.json` is the committed flat
 `klt drc --deck sg13g2` envelope of `dll_top.gds` (default `curated` engine;
 klt 0.8.0 via `scripts/klt.sh`): **`status: clean`**, 0 violations,
 `provenance.input.content_hash`
-`sha256:174e59be71b699aff42544bd684fe4de2e350cd9ae7317f1df0fbbb12a055628`
+`sha256:29d4750b0eea93b60770855335b72af9ef1bc1f508af73f248cb5811b92c1961`
 (the committed GDS), deck content hash
 `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`.
 `klt drc --check` accepts it (run from the repo root or `layout/dll_top/`),
@@ -416,13 +425,13 @@ and `layout/build.sh` refreshes it and requires `clean`. It is a checked
 verdict of a curated rule subset, not a foundry signoff and not measured. No
 waivers were used and the deck was not edited. The 25 per-cell envelopes
 (`layout/<cell>/drc_report.json`, all `clean`) are the sub-cell evidence;
-`build.sh` regenerates each against its committed GDS. Quoted verbatim from
-the envelope's `coverage` block (T1 item 3 disclosure):
+`build.sh` regenerates each against its committed GDS. The following
+coverage fields come from the [`dll_top` report](dll_top/drc_report.json).
 
 - `layers_in_stream_without_rules`: `28/0`, `50/25`, `99/50`, `111/0`,
   `128/0`, `129/0`. These are drawn in the stream and no curated rule reads
-  them; `28/0`, `111/0` and `128/0` come from the ladder resistor (as in the
-  `supervisor` disclosure above) and `99/50` is the dummy-device marker.
+  them. The resistors use `28/0`, `111/0` and `128/0`. Metal4 pin labels
+  use `50/25` and the dummy-device marker uses `99/50`.
   Nothing drawn on any of them is DRC-checked.
 - `rules_skipped`: `topmetal1.enclosing.topvia2.1`,
   `topmetal2.enclosing.topvia2.1`, `topmetal2.space.1`, `topmetal2.width.1`,
@@ -433,9 +442,9 @@ the envelope's `coverage` block (T1 item 3 disclosure):
   example the envelope's `unmodeled_rules`: latch-up `LU.*` and pad `Pad.*`)
   is not checked, and `unchecked_rules` records the net-aware `NW.b1`, so
   "clean" holds only inside this scope.
-- The envelope records `provenance.klayout_version_mismatch: true` (klayout
-  0.30.14 resolved by the pinned klt, against the 0.30.13 the wiring pass
-  uses); the verdict is as the pinned klt produced it.
+- All three reports record `provenance.klayout_version_mismatch: true`.
+  The pinned klt resolved KLayout 0.30.14 and reports 0.30.12 as its tested
+  version. The separate wiring pass uses 0.30.13.
 
 `klt signoff --manifest manifests/sg13g2-dll.json` (klt 0.8.0, no 0.10.0 split
 needed for this item) grades item 3 `met`; the manifest cites the envelope
@@ -477,9 +486,13 @@ SG13G2 stack (GatPoly, Metal1-5, TopMetal1 and their cuts) and two ties: n+
   body to span two *declared* supplies: this cap spans `VCTRL` and `VSS`, and
   only `VDD`/`VSS` are declared, so declaring these layers changes nothing here
   (verified: `erc_status: clean`, 0 findings, VDD 1/1, VSS 1/1 with both
-  declared). The ties check taps exist and reach the named net; it does not size
-  the supply drops, which are single narrow verticals (see the dll_top wiring
-  note above). Structural evidence only, no simulation.
+  declared). The check does not size the supply drops.
+- **Separate [`rail_cmp` follow-up](https://github.com/2AMLogic/sg13g2-dll/pull/548#issuecomment-8274451023).**
+  Counting labelled islands does not prove that every substrate tap reaches VSS.
+  In [`rail_cmp`](rail_cmp/generate.py) the first tap's Via1 at (−1.90, −1.00) µm
+  lacks Metal2 coverage (`M2.c1`). This also occurs on the merge base
+  (`03d0cc89`). The repair needs to extend the VSS track to that tap and
+  verify that all three taps reach VSS.
 
 **Per-cell pin anchoring (#422).** All 26 `layout/<cell>/lvs_request.json`
 set `options.anchor_top_level_pins: true`. Each report records
@@ -549,7 +562,7 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `cp_bias` | 6 (3 nfet, 3 pfet) | **clean** (0 violations) | `cp_bias.spice` — **match**, nets 6/6, devices 6/6, pins 6/6 |
 | `cp` | 24 (12 nfet, 12 pfet) | **clean** (0 violations) | `cp.spice` (flattened) — **match**, nets 20/20, devices 24/24, pins 9/9 |
 | `inv_lv` | 2 | **clean** | `pfd.spice` `INV_LV` — **match**, 4/4 nets, 2/2 devices, 4/4 pins |
-| `vmov_cmp` | 36 (30 MOS, 5 `rppd`, 1 `cap_cmim`) | **clean** | `lock_detector.spice` `vmov_cmp`, flattened by `layout/flatref.py` (`lvs_reference.spice`) — **match**, nets 24/24, devices 36/36; halves A and B are one cell placed as drawn and mirrored (`matched.check_mirror_pair`); the MiM plates are stacked to Metal2; pins VCTRL/STILL/VDD/VSS on full-width Metal2 tracks, Metal1-free left margin (issue #377) |
+| `vmov_cmp` | 57 (35 MOS, 21 `rppd`, 1 `cap_cmim`) | [**clean**](#lock-detector-coverage) | `lock_detector.spice` `vmov_cmp`, flattened by `layout/flatref.py` (`lvs_reference.spice`) — **match**, 42/42 nets, 57/57 devices, 4/4 pins. Halves A and B are mirrored instances of one cell (`matched.check_mirror_pair`). The MiM plates connect down to Metal2. VCTRL/STILL/VDD/VSS use full-width Metal2 tracks with a Metal1-free left margin (issue #377). |
 | `inv2x_lv` | 2 | **clean** | `pfd.spice` `INV2X_LV` — **match**, 4/4, 2/2, 4/4 |
 | `inv4x_lv` | 2 | **clean** | `pfd.spice` `INV4X_LV` — **match**, 4/4, 2/2, 4/4 |
 | `nand2_lv` | 4 | **clean** | `pfd.spice` `NAND2_LV` — **match**, 6/6, 4/4, 5/5 |
@@ -564,11 +577,36 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `win_det` | 150 | **clean** | `lvs_reference.spice` **match**, 80/80 nets, 150/150 devices, 6/6 pins, with `dffr_fast` at `XBUP` clocked through an `inv_lv` pair. [Decision 0032](../spec/decisions/0032-win-det-taph-delayed-sampling-clock.md) |
 | `pfd` | 58 (2 × `edgedet`, 2 × `srlatch_buf`, `nand2x_lv`, `inv4x_lv`) | **clean** | `pfd.spice` (flattened) — **match**, 33/33, 58/58, 6/6 |
 | `supervisor` | 529 (`rail_cmp` with 24 `rppd`, `win_det` 150, `timeout_cnt` 220, `refmask` 52, `edgedet`, `srlatch`, `nand3_lv`, 2 × `nand2_lv`, 5 × `inv_lv`, `XMRST`) | **clean** | Flattened `supervisor.spice` **match**, 283/283 nets, 529/529 devices, 9/9 pins |
-| `lock_detector` | 524 (`vmov_cmp` 36, 10 × `dffr_lv` 44, 8 × `inv_lv` 2, `nand3_lv` 6, `edgedet` 12, `srlatch` 12, `inv2x_lv` 2) | **clean** | `lock_detector.spice` (flattened) — **match**, 270/270, 524/524, 6/6 |
+| `lock_detector` | 501 (`vmov_cmp` 57, 9 × `dffr_lv` 44, 8 × `inv_lv` 2, `nand3_lv` 6, `edgedet` 12, `srlatch` 12, `inv2x_lv` 2) | [**clean**](#lock-detector-coverage) | `lock_detector.spice` (flattened) — **match**, 266/266, 501/501, 6/6 |
 | `tap_buffer` | 4 (2 nfet, 2 pfet; one nfet the hand-drawn 0.25 um unit) | **clean** | `delay_line.spice` `TAP_BUFFER` — **match**, 5/5, 4/4, 4/4 |
 | `delay_cell` | 8 (4 nfet, 4 pfet) | **clean** | `delay_line.spice` `DELAY_CELL` — **match**, 11/11, 8/8, 6/6 |
 | `delay_line` | 108 (9 × `delay_cell` 8, 9 × `tap_buffer` 4) | **clean** | `delay_line.spice` (flattened) — **match**, 77/77, 108/108, 14/14 |
 | `vbp_gen` | 36 (`MNB`, 5 × `rppd` 190/95 um, 2 × `vbp_ota` of 13 MOS, 1 `rppd`, 1 `cap_cmim`) | **clean** | `vbp_gen.spice` (flattened, `lvs_reference.spice`) — **match**, 16/16, 36/36, 4/4; the MiM plates are stacked to Metal2 (issue #411) |
+
+### Lock detector coverage
+
+The curated DRC reports for [`vmov_cmp`](vmov_cmp/drc_report.json) and
+[`lock_detector`](lock_detector/drc_report.json) both list
+`10/25`, `28/0`, `99/50`, `111/0`, `128/0`, `129/0` under
+`coverage.layers_in_stream_without_rules`. Both subcells label pins on
+Metal2 (`10/25`). The assembly labels them on Metal4 (`50/25`). No curated
+rule checks the resistors' SalBlock (`28/0`) or PolyRes (`128/0`) masks.
+
+Both reports share the deck hash, six `coverage.rules_skipped` entries
+and full `coverage.deck_scope` listed in the
+[`dll_top` DRC disclosure](#dll_top-assembly-issue-367). The same section
+lists the LVS warnings for each cell.
+
+The IHP v0.3.0 DRC runner with `--no_density` reports zero markers on
+the assembled `vmov_cmp`, including both bias rows. The layout tests check
+all 67 gate stripes including dummies, the PFET implants, the five functional
+bias channels and the dimensions, masks and contacts of all 21 resistors.
+The [sensor run](runs/20270101T053038Z/record.md) records the before and
+after counts. The [combined DLL](runs/20270101T053903Z/record.md) still
+has 2,914 native markers outside the sensor, all present on the merge
+base. The table above reports the curated deck results.
+
+### LVS references
 
 LVS counts are matching nets / devices / pins from each envelope's original
 run. LVS references are schematic netlists read directly
@@ -651,10 +689,10 @@ above, not by the generator.
 documented, expected value for a `subckt-call` reference, whose netlist
 carries its own power/ground pins and nets that take part in the ordinary
 compare ("this check exists to cover the signal-only `gate-level-verilog`
-form"). No power connectivity is left unverified by this.
+form").
 
-**LVS `body_verification.status`**: `verified` on every cell — the
-drawn p+/n+ body-tie islands resolve every MOS body to a named rail.
+**LVS `body_verification.status`** reads `verified` with `device_count: 0`
+on every cell. This field gives no independent evidence of body ties.
 
 **Disclosures of the #366 cells** (identical in all fourteen reports): DRC
 `coverage.layers_in_stream_without_rules` is `10/25` only (the pin labels;
@@ -755,9 +793,10 @@ duplicated:
 - [klayout-tools#9505 (comment)](https://github.com/2AMLogic/klayout-tools/issues/9505#issuecomment-7573699029)
   — `body_verification: verified` with `device_count: 0`.
 - [klayout-tools#2461 (comment)](https://github.com/2AMLogic/klayout-tools/issues/2461#issuecomment-7573699352)
-  — `rppd` / `cap_cmim` geometry is not compared; the warning's
-  `options.compare_parameters` remedy would not suffice under a
-  `subckt-call` reference, whose R/C are literal-0 placeholders.
+  — the default comparison omits passive geometry. The #543 requests opt
+  into `rppd` L/W and `cap_cmim` A/P. Changing the reference length of
+  XRTA from 1 to 5 µm or restoring XCL to 20 × 20 µm independently produces
+  a `device.property` mismatch in the `vmov_cmp` comparison.
 - [klayout-tools#5757 (comment)](https://github.com/2AMLogic/klayout-tools/issues/5757#issuecomment-7573699661)
   — `power_connectivity` is `unchecked` for `subckt-call` references, with
   no machine-readable reason.

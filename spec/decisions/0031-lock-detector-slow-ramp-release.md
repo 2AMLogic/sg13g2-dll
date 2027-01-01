@@ -67,6 +67,9 @@ detector in `sim/lock-detector-smoke/results/` (see the #539 records).
 - **Supply current is open; some devices grew.** The new bias branches draw current, but the follower
   sinks also changed and a counter stage was removed, and the #539 records do not measure supply
   current. The direction and size of the net change are not established. The followers and the MIM
-  capacitor are larger; the block's total layout area is unmeasured until the redraw. Not optimised.
-- **Layout is stale.** `layout/vmov_cmp`, `layout/lock_detector` and `layout/dll_top` draw the previous
-  circuit. The `dll_top` LVS citation is withdrawn from the manifest until they are redrawn.
+  capacitor are larger. The redrawn `lock_detector` GDS bounding box is
+  873.13 × 44.52 µm (previously 884.80 × 45.14 µm).
+- **Layout verification (#543).** The [sensor and seven-stage lock detector](../../layout/README.md#lock-detector-coverage)
+  pass curated DRC and match their schematic exports. The curated deck leaves the resistors' SalBlock
+  and PolyRes masks unchecked. The [top-level assembly](../../layout/README.md#dll_top-assembly-issue-367)
+  also passes curated DRC. Its LVS match and supply ERC report restore signoff items 4 and 11.

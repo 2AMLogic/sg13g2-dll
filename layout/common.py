@@ -56,7 +56,9 @@ W2 = 0.40          # Metal2 route width           (deck min 0.20)
 VIA = 0.19         # Via1 fixed size              (deck via1.width.1)
 CLEAR_M1 = 0.20    # Metal1-Metal1 clearance kept (deck min 0.18)
 CLEAR_M2 = 0.24    # Metal2-Metal2 clearance kept (deck min 0.21)
+GATE_ENDCAP = 0.18   # Gat.c: full-width GatPoly beyond both Activ edges
 PFET_PSD_ENC = 0.18  # pSD.c: enclosure of P+ Activ in NWell
+PFET_GATE_PSD_ENC = 0.30  # pSD.i: enclosure of the low-voltage PFET channel
 TAP_PSD_ENC = 0.03   # pSD.c1: enclosure of P+ substrate-tie Activ
 PSD_SPACE = 0.31     # pSD.b: minimum implant spacing / notch
 NWELL_ENC = 0.40   # NWell enclosure of pfet Activ (deck min 0.31)
@@ -70,11 +72,14 @@ def klt_env():
     return env
 
 
-def run_klt(args):
+def run_klt(args, *, version=None):
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    command = [os.path.join(root, "scripts", "klt.sh")]
+    if version is not None:
+        command = ["uvx", "--from", f"klayout-tools=={version}", "klt"]
     return subprocess.run(
-        [os.path.join(root, "scripts", "klt.sh")] + args,
-        capture_output=True, text=True, env=klt_env(), check=True).stdout
+        command + args, capture_output=True, text=True,
+        env=klt_env(), check=True).stdout
 
 
 def _parse_json(stdout):
@@ -84,7 +89,7 @@ def _parse_json(stdout):
 class Part:
     """One `klt gen` device block: its report plus derived pad geometry."""
 
-    def __init__(self, name, generator, params, cell_dir):
+    def __init__(self, name, generator, params, cell_dir, *, klt_version=None):
         self.name = name
         parts = os.path.join(cell_dir, "parts")
         os.makedirs(parts, exist_ok=True)
@@ -94,7 +99,7 @@ class Part:
                           "--params", json.dumps(params),
                           "--cell-name", name,
                           "-o", self.gds,
-                          "--format", "json"])
+                          "--format", "json"], version=klt_version)
         report = _parse_json(stdout)
         with open(report_path, "w") as fh:
             json.dump(report, fh, indent=1, sort_keys=True)
@@ -264,10 +269,16 @@ class _Placed:
 
 
 class Cell:
-    """One top cell: placed parts plus hand-drawn interconnect and labels."""
+    """One top cell: placed parts plus hand-drawn interconnect and labels.
 
-    def __init__(self, name):
+    `mos_endcaps` applies the IHP Gat.c and pSD.i margins to every MOS
+    footprint in this cell. Opt in per cell so the movement sensor redraw
+    leaves the other blocks' committed streams unchanged.
+    """
+
+    def __init__(self, name, *, mos_endcaps=False):
         self.name = name
+        self.mos_endcaps = mos_endcaps
         self.ly = kdb.Layout()
         self.ly.dbu = DBU
         self.top = self.ly.create_cell(name)
@@ -294,8 +305,12 @@ class Cell:
                 tli = self.ly.layer(info)
                 for s in stop.shapes(li).each():
                     cell.shapes(tli).insert(s)
-            if part.flavor == "pfet":
-                self._draw_psd(cell, src, stop)
+            if part.flavor in ("nfet", "pfet"):
+                active = kdb.Region(cell.shapes(self.ly.layer(*ACTIV))).merged()
+                if self.mos_endcaps:
+                    self._extend_gates(cell, active)
+                if part.flavor == "pfet":
+                    self._draw_psd(cell, active)
             self._part_cells[part.name] = cell
         if flip:
             trans = kdb.Trans(kdb.Trans.M0, U(ox), U(oy + part.w))
@@ -320,7 +335,21 @@ class Cell:
             axis_x, f"{self.name}: {{layer}} differs between the two mirrored "
             f"instances of {self.ly.cell(inst_a.cell_index).name}")
 
-    def _draw_psd(self, cell, src, stop):
+    def _extend_gates(self, cell, active):
+        """Complete the klt 0.8.0 mos_array stripes before placement.
+
+        The lower end is flush with Activ and the upper shoulders stop
+        0.10 um above it. Grow only along y to keep L and the contact tab
+        intact. The intersection includes the dummy channels at both ends.
+        """
+        shapes = cell.shapes(self.ly.layer(*GATPOLY))
+        poly = kdb.Region(shapes)
+        channels = active & poly
+        extended = poly | channels.sized(0, U(GATE_ENDCAP), 2)
+        shapes.clear()
+        shapes.insert(extended)
+
+    def _draw_psd(self, cell, active):
         """Draw the p+ select (pSD) over a pfet block's Activ.
 
         klt 0.8.0's mos_array declares no S/D implant role for the sg13g2
@@ -332,8 +361,10 @@ class Cell:
         is done here; the n-well tie islands lie outside the block's Activ
         and stay uncovered by pSD.
         """
-        active = kdb.Region(stop.shapes(src.layer(*ACTIV))).merged()
-        implant = active.sized(U(PFET_PSD_ENC))
+        # The channel spans the full Activ height, so pSD.i needs a larger
+        # margin than pSD.c at both gate ends.
+        margin = PFET_GATE_PSD_ENC if self.mos_endcaps else PFET_PSD_ENC
+        implant = active.sized(U(margin))
         # Each block occupies its own NWell. Close narrow gaps between the
         # enclosed fingers (including dummies) without shrinking their rings.
         half_space = U(PSD_SPACE / 2)
@@ -556,8 +587,8 @@ class Leaf(Cell):
     parent can drop a Via1 onto any pin track at ACCESS_X from either edge.
     """
 
-    def __init__(self, name, pins, here):
-        super().__init__(name)
+    def __init__(self, name, pins, here, *, mos_endcaps=False):
+        super().__init__(name, mos_endcaps=mos_endcaps)
         self.pins = list(pins)
         self.here = here
         self._parts = {}
