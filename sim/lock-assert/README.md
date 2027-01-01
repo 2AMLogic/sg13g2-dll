@@ -101,6 +101,9 @@ predicate before the re-enable. The sensor probe checks the `STILL` samples at
 - The envelopes disagree with the archived decks or staged DUT, the manifest's `dut_netlists`
   disagree with that DUT, a corner is missing or repeated, or its ID disagrees with the
   recorded process, supply sources or temperature.
+- A request selects the wrong model sections. Each process label must match the section
+  selected in SG13G2's `cornerMOSlv.lib`, with `res_typ` from `cornerRES.lib` and `cap_typ`
+  from `cornerCAP.lib`. The `replay` and `report` commands check all four paired requests.
 
 Those checks read the run directory alone, so an archived run replays after the design has moved on.
 Absolute paths and batch identifiers in the fleet reports document the original run. Regrading

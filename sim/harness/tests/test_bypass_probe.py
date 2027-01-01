@@ -208,20 +208,17 @@ class Replay(StagedPair):
             wave[bp.channel("n", "gds")] = [2 * bp.G_ON * x / vdd for x in wave[bp.TRACK]]
         return wave
 
-    def test_replay_and_regrade_with_and_without_bad_evidence(self):
-        tmp = self.enterContext(tempfile.TemporaryDirectory())
+    def setUp(self):
+        super().setUp()
+        self.tmp = self.enterContext(tempfile.TemporaryDirectory())
         for name in bp.probe.OSDI:
-            (Path(tmp) / f"{name}.osdi").touch()
-        for case, osdi in (("inherited", ""), ("explicit", tmp), ("trailing-slash", tmp + "/")):
-            with self.subTest(case=case):
-                root = Path(tmp) / case
-                with contextlib.redirect_stdout(io.StringIO()):
-                    bp.make(root, tmp)
-                self.check_replay(root, osdi)
+            (Path(self.tmp) / f"{name}.osdi").touch()
 
-    def check_replay(self, root, osdi):
+    def make_runs(self, root):
         import test_lock_assert_probe as baseline
 
+        with contextlib.redirect_stdout(io.StringIO()):
+            bp.make(root, self.tmp)
         for v in bp.VARIANTS:
             loop, sensor = root / v / "loop", root / v / "sensor"
             request = json.loads((loop / "requests/f100.request.json").read_text())
@@ -238,7 +235,43 @@ class Replay(StagedPair):
             self.envelope(sensor, "slew", [baseline.sensor_unit(u) for u in units], "slew.spice")
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(bp.probe.evaluate(root / v, "timings.json"), 0)
+        return units
 
+    def test_wrong_model_sections_block_replay_and_report(self):
+        root = Path(self.tmp) / "pair"
+        self.make_runs(root)
+        for variant, bench, tag, index, wrong in (
+                ("control", "sensor", "slew", 0, "mos_ff"),
+                ("bypass", "sensor", "slew", 2, "cap_wcs"),
+                ("control", "loop", "f100", 1, "res_wcs"),
+                ("bypass", "loop", "f100", 0, "mos_ff")):
+            path = root / variant / bench / "requests" / f"{tag}.request.json"
+            original = path.read_text()
+            request = json.loads(original)
+            # Only the selection changes. The envelope still agrees with the label and PVT.
+            ss = next(u["process"] for u in request["corners"]["units"] if u["process"]["name"] == "mos_ss")
+            if index == 0:
+                ss["sections"][0] = wrong
+            else:
+                ss["sections"][index]["section"] = wrong
+            path.write_text(json.dumps(request))
+            for stage, output in ((True, "loop-trace.json"), (False, "comparison.json")):
+                with self.subTest(variant=variant, bench=bench, wrong=wrong, stage=stage):
+                    with self.assertRaisesRegex(bp.probe.ProbeError, f"{bench}/{tag}: .*mos_ss"):
+                        bp.compare(root, stage=stage, output=output)
+                    self.assertFalse((root / "replay").exists())
+                    self.assertFalse((root / output).exists())
+            path.write_text(original)
+
+    def test_replay_and_regrade_with_and_without_bad_evidence(self):
+        for case, osdi in (("inherited", ""), ("explicit", self.tmp), ("trailing-slash", self.tmp + "/")):
+            with self.subTest(case=case):
+                self.check_replay(Path(self.tmp) / case, osdi)
+
+    def check_replay(self, root, osdi):
+        import test_lock_assert_probe as baseline
+
+        units = self.make_runs(root)
         with mock.patch.object(bp, "read_wave", self.raw):
             bp.compare(root, stage=True, output="loop-trace.json", osdi=osdi)
             directory = root / "replay"

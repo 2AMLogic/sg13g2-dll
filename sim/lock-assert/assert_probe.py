@@ -116,6 +116,7 @@ SENSOR_CASES = (
 LADDER_NS = (10, 20, 40, 60, 80, 100, 120, 160, 200, 250, 300, 400)
 LADDER_CASES = ("fast", "low")
 OSDI = ("psp103", "psp103_nqs", "r3_cmc", "mosvar")
+MOS_MODELS = {"pdk": "ihp-sg13g2", "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"}
 
 
 class ProbeError(ValueError):
@@ -268,7 +269,7 @@ def sensor_request(osdi_dir):
         "engine": "ngspice",
         "netlist": "../decks/slew.spice",
         "netlist_source": "schematic",
-        "models": {"pdk": "ihp-sg13g2", "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"},
+        "models": MOS_MODELS.copy(),
         "analysis": {"kind": "tran", "args": f"50p {_ns(SENSOR_STOP)} 0 100p"},
         "measurements": meas,
         "options": {
@@ -958,11 +959,20 @@ def check_simulated(name, env, deck, included=()):
 
 
 def check_points(name, env, request, expected_units=3):
-    """Raise ProbeError unless ENV holds every process / supply / temperature of REQUEST exactly once."""
+    """Check the model sections and match each requested PVT point to its result."""
     def point(process, unit):
         return process, sorted(unit["supply_v"].items()), unit["temperature_c"]
 
-    want = sorted(point(u["process"]["name"], u) for u in request["corners"]["units"])
+    # The envelope reports the process name even when the request loads a
+    # different section. Check the selection before trusting or reusing it.
+    if request.get("models") != MOS_MODELS:
+        raise ProbeError(f"{name}: expected the SG13G2 LV MOS library {MOS_MODELS['lib']}")
+    passives = [(p["lib"], p["section"]) for p in gridspec.PASSIVES]
+    units = request["corners"]["units"]
+    for unit in units:
+        if problem := dllbench.process_section_problem(unit["process"], passives):
+            raise ProbeError(f"{name}: {problem}")
+    want = sorted(point(u["process"]["name"], u) for u in units)
     got = sorted(point(c["process"], c) for c in env.get("corners") or [])
     if len(want) != expected_units or got != want:
         raise ProbeError(f"{name}: the envelope does not hold each of the {expected_units} requested reduced-set corners exactly once")
@@ -1080,6 +1090,7 @@ def check_duration(name, env, request, stop, spelled, cards):
 
 
 def _load_run(out_dir):
+    """Return the manifest, grading parameters and each checked (request, envelope) pair."""
     loop = os.path.join(out_dir, "loop")
     manifest = evidence.load(os.path.join(loop, "manifest.json"))
     request = evidence.load(os.path.join(loop, "requests", f"{LOOP_TAG}.request.json"))
@@ -1102,7 +1113,7 @@ def _load_run(out_dir):
     if shistorical:
         print("Historical replay only: the sensor run recorded no capture end; its last samples are at 1799 ns, "
               "1 ns before the requested stop.", file=sys.stderr)
-    return manifest, req, env, senv
+    return manifest, req, (request, env), (srequest, senv)
 
 
 def _f(x, fmt=".3f"):
@@ -1271,7 +1282,7 @@ def tables(result):
 
 def evaluate(out_dir, output):
     dst = os.path.join(out_dir, output)
-    manifest, req, env, senv = _load_run(out_dir)
+    manifest, req, (_, env), (_, senv) = _load_run(out_dir)
     result = {
         "issue": 557 if "#557" in (manifest.get("dut_note") or "") else 554,
         "note": "SIMULATED, never measured. Mixed model, diagnostic; reduced set, not a spec result.",

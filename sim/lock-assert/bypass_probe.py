@@ -269,23 +269,23 @@ def loop_runs(root, pair):
     runs = {}
     for variant, detector in zip(VARIANTS, pair):
         directory = root / variant
-        manifest, req, env, nominal = probe._load_run(directory)
+        manifest, req, (request, env), (slew, senv) = probe._load_run(directory)
         require_batch(env)
-        require_batch(nominal)
+        require_batch(senv)
         if (manifest["dut_netlists"][0]["sha256"] != probe._sha(detector)
                 or manifest["run_s"] != RUN or req["period_s"] != probe.PERIOD
                 or [s["name"] for s in req["states"]] != ["s5c_reenable"]):
             raise ValueError(f"{variant}: wrong detector, interval or start state")
         loop = directory / "loop"
-        request = probe.evidence.load(loop / "requests/f100.request.json")
         request["options"].pop("save_vectors")
         inputs = (manifest["dut_netlists"][1:], (loop / "decks/tb_f100.spice").read_bytes(), request)
         if variant == "control":
             reference = inputs
+            nominal = slew
         elif inputs != reference:
             raise ValueError("loop wrappers, stimuli or measurements differ")
         runs[variant] = (env, {c["process"]: (c, probe.loop_corner(c, req, manifest)) for c in env["corners"]})
-    return runs
+    return runs, nominal
 
 
 def assertion_summary(graded, corner):
@@ -360,11 +360,10 @@ def replay_results(directory, unit, deck, samples, waves):
 def compare(root, *, stage=False, output="comparison.json", osdi=""):
     """Stage isolated replays, or regenerate their inputs and verify the results."""
     pair = detectors(root)
-    runs = loop_runs(root, pair)
+    runs, nominal = loop_runs(root, pair)
     directory = root / "replay"
     if (root / output).exists() or (stage and directory.exists()):
         raise ValueError("results are append-only, choose a fresh output")
-    nominal = probe.evidence.load(root / "control/sensor/requests/slew.request.json")
     units = nominal["corners"]["units"]
     if {u["process"]["name"] for u in units} != {"mos_tt", "mos_ss", "mos_ff"}:
         raise ValueError("expected tt, ss and ff")
