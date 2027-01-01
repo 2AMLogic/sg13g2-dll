@@ -3,11 +3,13 @@
   "kind": "analog",
   "evidence": {
     "1": {"file": "manifests/evidence/item-1-design-sources.json", "content_hash": "sha256:2550977af67894e4329771c7ff490336fd9173d20324b5ad51c50f08d038319c"},
-    "2": {"file": "manifests/evidence/item-2-layout.json", "content_hash": "sha256:29d4750b0eea93b60770855335b72af9ef1bc1f508af73f248cb5811b92c1961"},
-    "3": {"file": "layout/dll_top/drc_report.json", "content_hash": "sha256:29d4750b0eea93b60770855335b72af9ef1bc1f508af73f248cb5811b92c1961"},
+    "2": {"file": "manifests/evidence/item-2-layout.json", "content_hash": "sha256:74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4"},
+    "3": {"file": "layout/dll_top/drc_report.json", "content_hash": "sha256:74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4"},
+    "4": {"file": "layout/dll_top/lvs_report.json", "content_hash": "sha256:74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4"},
     "10": {"file": "manifests/evidence/item-10-repo-hygiene.json", "content_hash": "sha256:a2730baf2437f8235da3d7ae3b60752d79cc4a6f276a67c2e7f8bacc45fc0780"},
     "11": [
-      {"file": "layout/erc/dll_top_erc_report.json", "content_hash": "sha256:29d4750b0eea93b60770855335b72af9ef1bc1f508af73f248cb5811b92c1961"}
+      {"file": "layout/erc/dll_top_erc_report.json", "content_hash": "sha256:74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4"},
+      {"file": "layout/dll_top/lvs_report.json", "content_hash": "sha256:74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4"}
     ]
   }
 }

@@ -43,7 +43,7 @@ from common import Leaf, inv, nand2, write_flat_reference  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "edgedet.gds")
 
-c = Leaf("edgedet", ["X", "OUT", "VDD", "VSS"], HERE)
+c = Leaf("edgedet", ["X", "OUT", "VDD", "VSS"], HERE, mos_endcaps=True)
 x = inv(c, 0.0, "X", "d1", "D1", l=0.16)
 x = inv(c, x, "d1", "d2", "D2", l=0.16)
 x = inv(c, x, "d2", "d3", "D3", l=0.16)
