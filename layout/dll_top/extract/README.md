@@ -1,14 +1,15 @@
 # layout/dll_top/extract
 
 `dll_top.pex.spice` is the lumped-RC extraction of `layout/dll_top/dll_top.gds`
-with decisions 0031 and 0032, the #545 start-up clear and the corrected
-gate and implant margins in `inv_lv` and `edgedet`. The
-[rebuild](../../runs/20270101T091243Z/record.md) reproduced GDS SHA-256
-`74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4`.
-Two extractions on 2027-01-01 gave identical SPICE (SHA-256
-`e19df7cb88780414cfc437cd2cd08c7b3caf05347622f0c1a4bb6a601500c317`).
-Run from the repository root with klt `0.10.18.dev82+g1b0201aafd35`
-([source commit](https://github.com/2AMLogic/klayout-tools/commit/1b0201aafd353215a59c3a2a264dd5ff9ef78ad9)),
+with decisions 0031, 0032 and 0035, the #545 start-up clear and the corrected
+gate and implant margins in `inv_lv` and `edgedet`. The lock detector's
+movement sensor is the decision 0035 circuit, redrawn in #562. The
+[rebuild](../../runs/20270101T131528Z/record.md) reproduced GDS SHA-256
+`27399862ed87933d7f7718a395005c464486f51c3ee0c12b46c1d11e2ca1dda8`.
+Three extractions on 2027-01-01 gave identical SPICE (SHA-256
+`256cc3f94200a75e58f9d77b2cc1be1cfe6700a01085ea2eb528457d089eea70`).
+Run from the repository root with klt `0.10.19.dev53+gd9d4b096a466`
+([source commit](https://github.com/2AMLogic/klayout-tools/commit/d9d4b096a46689e18f4155ac2294f5007646a304)),
 KLayout `0.30.14` and IHP SG13G2 v0.3.0 under `PDK_ROOT`.
 
 ```
@@ -25,22 +26,21 @@ and update `extracted_from` in `sim/mc-spacing/dut.json`.
 `sim/harness/tests/test_dllbench_mc.py` checks the port order and the GDS
 hash against the stream and this record.
 
-The extractor found 1,280 devices and 679 nets. Its 270 unconnected Metal1
-shapes match the pads of the 90 marked dummy MOS devices.
+The extractor found 1,284 devices and 683 nets and dropped 96 marked dummy
+MOS devices. Its 288 unconnected Metal1 shapes (412.5744 µm²) match the pads
+of those dummies: the XOR of the two sets is empty.
 It also flags resistance spreads from the lumped star approximation and
 keeps `vsubs` separate from VSS. Coupling includes only vertical overlap
 (2AMLogic/klayout-tools#9653). No simulation of this extraction is recorded.
 
-With the corrected masks, T8 has 159.623250 fF to AC ground
-(`CT8` to `vsubs` contributes 159.538547 fF and `Ccc_T8_VSS` adds
-0.084703 fF). The [first start-up extraction](../../runs/20270101T084155Z/record.md)
-had 159.439008 fF. T0 through T7 are unchanged. The
+T8 has 159.628554 fF to AC ground (`CT8` to `vsubs` contributes
+159.543851 fF and `Ccc_T8_VSS` adds 0.084703 fF). The
+[previous extraction](../../runs/20270101T091243Z/record.md), of the layout
+with the decision 0031 sensor, had 159.623250 fF. `CT0` through `CT7` are
+unchanged. The
 [spacing summary](../../../sim/mc-spacing/summarize.py) reports T4 at
 98.9 fF and T8 at 159.6 fF, or 10.7 and 17.2 times the median of the
 other seven taps.
-
-The extraction draws the lock detector's movement sensor as it was before the
-#542 changes (decision 0035), so it does not represent the current schematic.
 
 ## Results for the earlier layout
 

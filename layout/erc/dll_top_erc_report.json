@@ -8,7 +8,7 @@
   "pdk": null,
   "findings_only": true,
   "gate_role": "GatPoly",
-  "gate_count": 430,
+  "gate_count": 437,
   "antenna_tables_omitted": true,
   "gates": [],
   "nets": [
@@ -435,6 +435,13 @@
       "erc.floating_gate:[\"gate428\"]",
       "erc.floating_gate:[\"gate429\"]",
       "erc.floating_gate:[\"gate43\"]",
+      "erc.floating_gate:[\"gate430\"]",
+      "erc.floating_gate:[\"gate431\"]",
+      "erc.floating_gate:[\"gate432\"]",
+      "erc.floating_gate:[\"gate433\"]",
+      "erc.floating_gate:[\"gate434\"]",
+      "erc.floating_gate:[\"gate435\"]",
+      "erc.floating_gate:[\"gate436\"]",
       "erc.floating_gate:[\"gate44\"]",
       "erc.floating_gate:[\"gate45\"]",
       "erc.floating_gate:[\"gate46\"]",
@@ -527,7 +534,7 @@
     "pdk": null,
     "deck": null,
     "input": {
-      "content_hash": "sha256:74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4",
+      "content_hash": "sha256:27399862ed87933d7f7718a395005c464486f51c3ee0c12b46c1d11e2ca1dda8",
       "role": "layout"
     },
     "spec": {

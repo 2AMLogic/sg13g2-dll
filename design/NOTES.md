@@ -372,6 +372,8 @@ movement threshold, filter and count; the evidence dated before it, including th
 miss and the #346 step ladders, describes the previous circuit. Issue #542
 ([decision 0035](../spec/decisions/0035-vmov-cmp-bias-flat-threshold.md)) cascoded the sensor's
 sinks and balanced its readers; the #539 ramp and step records describe the sensor before that.
+The [layout](../layout/README.md#movement-sensor-redraw-562) draws the 0035 sensor and matches it
+in LVS (#562); no simulation on its extraction is recorded.
 
 `lock_detector REF TAPN VCTRL LOCK VDD VSS`. `REF` is the input clock and `TAPN` the
 last tap, as for the PFD. It reuses `dffr_lv`, `nand3_lv`, `edgedet` and `srlatch`

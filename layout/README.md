@@ -1,22 +1,14 @@
 # layout — cell GDS with per-cell klt drc / klt lvs
 
-The [#553 build](runs/20270101T091243Z/record.md) reproduced all 26 streams.
-The lock detector and its `XLOCK` instance include the #545 start-up clear.
-Both pass curated DRC and matched the schematic exports of that build; #542
-has since changed `vmov_cmp` (next paragraph). The native IHP deck
-still reports [violations](#lock-detector-coverage).
-
-**Stale against the schematic (#542).** `vmov_cmp`, and with it `lock_detector`
-and `dll_top`, draw the decision 0031 sensor. The schematic now cascodes the two
-follower sinks and the bias reference leg (`MCA`, `MCB`, `MBC`, `RC`), replaces the
-two flag inverters with replica stages (`MXPA`, `MXNA`, `MXPB`, `MXNB`) and
-lengthens `RS` from 8.6 to 10.2 µm
-([decision 0035](../spec/decisions/0035-vmov-cmp-bias-flat-threshold.md)). The
-committed LVS reports of these three cells compare against the netlists of the
-#553 build, and `vmov_cmp`'s against `vmov_cmp/lvs_reference.spice`, the flat copy
-of the earlier sensor. No LVS against the current exports is archived, and
-`layout/build.sh` was not run on them. The top-level LVS citation is withdrawn
-from the manifest until `vmov_cmp` is redrawn with these devices (#562).
+The [#562 build](runs/20270101T131528Z/record.md) reproduced all 26 streams.
+`vmov_cmp` draws the
+[decision 0035](../spec/decisions/0035-vmov-cmp-bias-flat-threshold.md) sensor
+([redraw](#movement-sensor-redraw-562)), and `lock_detector` and `dll_top` are
+rebuilt from it. The lock detector and its `XLOCK` instance keep the #545
+start-up clear. All three cells pass curated DRC and match the current
+schematic exports. The native IHP deck still reports
+[violations](#lock-detector-coverage) in the detector and the DLL, none of
+them in the sensor.
 
 Three landings share this directory and one flow. Issue #190's deliverable,
 the repo's first physical layouts: `cp`, `cp_bias` and `loop_filter`, the
@@ -389,7 +381,45 @@ detector grew from 873.13 to 920.45 µm wide and remains 44.52 µm high.
 The [detector tests](tests/test_lock_detector.py) trace both clears and
 the start-up connections through the GDS metal and vias. They also check
 the gate extensions on all 15 start-up transistors and the implant margin
-on all seven PFETs. The movement sensor stream is unchanged.
+on all seven PFETs. That build left the movement sensor stream unchanged.
+
+## Movement sensor redraw (#562)
+
+`vmov_cmp/generate.py` draws the sensor of
+[decision 0035](../spec/decisions/0035-vmov-cmp-bias-flat-threshold.md).
+The matched half (`vm_half`, placed twice as mirror images) gains the sink's
+cascode (`MCA`/`MCB`, 8 × 0.5 µm) after the sink and the reader's replica
+stage (`MXPA`/`MXNA`, `MXPB`/`MXNB`) as a third unit of the reader's PMOS
+and NMOS arrays. The shared bias gains `MBC` (8 × 0.5 µm) beside `MBD` and
+`RC` (0.5 × 15 µm `rppd`) between the cascode and mirror gate lines. `RS`
+is 6 × 10.2 µm. The two flag inverters are gone and the NOR takes `sa_n`
+and `sb_n` from the halves.
+
+- **Height budget.** The detector places this cell on its VDD rail, which
+  leaves 0.44 µm between the sensor's lowest Metal2 track and the block's
+  VSS rail, where the flow keeps 0.24 µm: there is no room for another
+  0.8 µm row. The half therefore keeps ten bottom rows and eight top rows.
+  `mid`, `x` (sink to cascode) and `tl` share one bottom row, and the
+  `VCTRL`, `nbias` and `nc` gate pads share one top row. Each shared row
+  holds its nets in different device blocks, and the generator asserts at
+  least 1 µm between their Metal2 spans. The sensor is 346.49 × 38.52 µm
+  (313.35 wide before), the detector 953.59 × 44.44 µm (920.45 × 44.52) and
+  the DLL 2,529.30 × 163.24 µm (2,496.16 wide).
+- **Substrate taps.** The first redraw had 9 `LU.b` markers in the native
+  IHP deck: the cascode row of each half and `vm_bias_c` lay more than
+  20 µm from a p+ tap. Each of those rows now has its own tap and the
+  native deck reports zero markers on the sensor in flat and deep mode.
+- **Tests.** `tests/test_vmov_cmp_resistors.py` holds the 22 resistor bodies
+  (6 × 10.2 µm `RS`, one 15 µm `RC`). `tests/test_vmov_cmp_mos.py` holds the
+  76 gate stripes, the 14 functional channels of the half by size, the six
+  functional bias channels and the 20 µm tap reach of every n+ island.
+  `tests/test_vmov_cmp_mirror.py` checks on the committed stream that the two
+  halves are one cell mirrored about one axis and that every layer in the
+  two windows mirrors.
+- **Not claimed.** The redraw is LVS- and DRC-level. No post-layout
+  simulation of the sensor's threshold, matching or noise is recorded, and
+  decision 0035's window (about 0.2 mV at the reduced set) has not been
+  checked against extracted parasitics or mismatch.
 
 ## dll_top assembly (issue #367)
 
@@ -416,14 +446,18 @@ klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
 (0.8.0) grades it but cannot generate it.
 
 **LVS (T1 item 4, #27).** The assembled `dll_top.gds` matches
-`design/netlist/dll_top.spice` on 679/679 nets, 1280/1280 devices and 15/15
+`design/netlist/dll_top.spice` on 683/683 nets, 1284/1284 devices and 15/15
 pins, including VDD and VSS by name. The request uses the `sg13g2` deck
 with `flatten_reference` and
 `anchor_top_level_pins` enabled (klt 0.8.0, KLayout 0.30.14). The report
-pins the GDS (`74339f50…`) and schematic (`ef90428b…`). The detector report
-pins its GDS (`df72207b…`) and schematic (`b9f7fd42…`). Run
+pins the GDS (`27399862…`) and schematic (`8293deb3…`). The detector report
+pins its GDS (`05f66a08…`) and schematic (`c1ad68d5…`), and the sensor
+report its GDS (`ce454d86…`) and flat reference (`a8a529e7…`). Run
 `../../scripts/klt.sh lvs --check lvs_report.json` in each cell directory
-to verify both hashes and the deck.
+to verify both hashes and the deck. Eleven single edits to the sensor's
+reference (a resistor dimension, a cascode or replica-stage gate, a device
+size) each turn all three comparisons into a mismatch
+([run record](runs/20270101T131528Z/record.md#lvs)).
 
 For `vmov_cmp`, `lock_detector` and `dll_top`, `power_connectivity.status`
 is `unchecked`. The `subckt-call` references carry their own supply pins,
@@ -453,7 +487,7 @@ already flat when KLayout reads it from `vmov_cmp/lvs_reference.spice`.
 `klt drc --deck sg13g2` envelope of `dll_top.gds` (default `curated` engine;
 klt 0.8.0 via `scripts/klt.sh`): **`status: clean`**, 0 violations,
 `provenance.input.content_hash`
-`sha256:74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4`
+`sha256:27399862ed87933d7f7718a395005c464486f51c3ee0c12b46c1d11e2ca1dda8`
 (the committed GDS), deck content hash
 `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`.
 `klt drc --check` accepts it (run from the repo root or `layout/dll_top/`),
@@ -475,9 +509,13 @@ coverage fields come from the [`dll_top` report](dll_top/drc_report.json).
   TopVia2).
 - `deck_scope`: `Act, Cnt, Gat, M1, M2, M3, M4, M5, MIM, NW, TM1, TM2, TV1,
   TV2, V1, V2, V3, V4, pSD`. Everything outside these DRM chapters (for
-  example the envelope's `unmodeled_rules`: latch-up `LU.*` and pad `Pad.*`)
-  is not checked, and `unchecked_rules` records the net-aware `NW.b1`, so
-  "clean" holds only inside this scope.
+  example the envelope's `unmodeled_rules`: latch-up `LU.a`, `LU.c`, `LU.c1`,
+  `LU.d`, `LU.d1` and pad `Pad.*`) is not checked, and `unchecked_rules`
+  records the net-aware `NW.b1`, so "clean" holds only inside this scope.
+  `LU.b` (n+ Activ within 20 µm of a substrate tie) is not checked either
+  and the envelope does not list it
+  ([klayout-tools#12495](https://github.com/2AMLogic/klayout-tools/issues/12495));
+  the native runs below cover it.
 - All three reports record `provenance.klayout_version_mismatch: true`.
   The pinned klt resolved KLayout 0.30.14 and reports 0.30.12 as its tested
   version. The separate wiring pass uses 0.30.13.
@@ -594,7 +632,7 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `cp_bias` | 6 (3 nfet, 3 pfet) | **clean** (0 violations) | `cp_bias.spice` — **match**, nets 6/6, devices 6/6, pins 6/6 |
 | `cp` | 24 (12 nfet, 12 pfet) | **clean** (0 violations) | `cp.spice` (flattened) — **match**, nets 20/20, devices 24/24, pins 9/9 |
 | `inv_lv` | 2 | **clean** | `pfd.spice` `INV_LV` — **match**, 4/4 nets, 2/2 devices, 4/4 pins |
-| `vmov_cmp` | 57 (35 MOS, 21 `rppd`, 1 `cap_cmim`) | [**clean**](#lock-detector-coverage) | `lock_detector.spice` `vmov_cmp`, flattened by `layout/flatref.py` (`lvs_reference.spice`) — **match**, 42/42 nets, 57/57 devices, 4/4 pins. Halves A and B are mirrored instances of one cell (`matched.check_mirror_pair`). The MiM plates connect down to Metal2. VCTRL/STILL/VDD/VSS use full-width Metal2 tracks with a Metal1-free left margin (issue #377). |
+| `vmov_cmp` | 61 (38 MOS, 22 `rppd`, 1 `cap_cmim`) | [**clean**](#lock-detector-coverage) | `lock_detector.spice` `vmov_cmp`, flattened by `layout/flatref.py` (`lvs_reference.spice`) — **match**, 46/46 nets, 61/61 devices, 4/4 pins. Halves A and B are mirrored instances of one cell (`matched.check_mirror_pair`). The MiM plates connect down to Metal2. VCTRL/STILL/VDD/VSS use full-width Metal2 tracks with a Metal1-free left margin (issue #377). |
 | `inv2x_lv` | 2 | **clean** | `pfd.spice` `INV2X_LV` — **match**, 4/4, 2/2, 4/4 |
 | `inv4x_lv` | 2 | **clean** | `pfd.spice` `INV4X_LV` — **match**, 4/4, 2/2, 4/4 |
 | `nand2_lv` | 4 | **clean** | `pfd.spice` `NAND2_LV` — **match**, 6/6, 4/4, 5/5 |
@@ -609,7 +647,7 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `win_det` | 150 | **clean** | `lvs_reference.spice` **match**, 80/80 nets, 150/150 devices, 6/6 pins, with `dffr_fast` at `XBUP` clocked through an `inv_lv` pair. [Decision 0032](../spec/decisions/0032-win-det-taph-delayed-sampling-clock.md) |
 | `pfd` | 58 (2 × `edgedet`, 2 × `srlatch_buf`, `nand2x_lv`, `inv4x_lv`) | **clean** | `pfd.spice` (flattened) — **match**, 33/33, 58/58, 6/6 |
 | `supervisor` | 529 (`rail_cmp` with 24 `rppd`, `win_det` 150, `timeout_cnt` 220, `refmask` 52, `edgedet`, `srlatch`, `nand3_lv`, 2 × `nand2_lv`, 5 × `inv_lv`, `XMRST`) | **clean** | Flattened `supervisor.spice` **match**, 283/283 nets, 529/529 devices, 9/9 pins |
-| `lock_detector` | 518 (`vmov_cmp` 57, 9 × `dffr_lv` 44, 9 × `inv_lv` 2, `nand3_lv` 6, 2 × `edgedet` 12, `srlatch` 12, `inv2x_lv` 2, `XMACT`, `XRIDLE`, `XCIDLE`) | [**clean**](#lock-detector-coverage) | `lock_detector.spice` (flattened) — **match**, 274/274 nets, 518/518 devices, 6/6 pins |
+| `lock_detector` | 522 (`vmov_cmp` 61, 9 × `dffr_lv` 44, 9 × `inv_lv` 2, `nand3_lv` 6, 2 × `edgedet` 12, `srlatch` 12, `inv2x_lv` 2, `XMACT`, `XRIDLE`, `XCIDLE`) | [**clean**](#lock-detector-coverage) | `lock_detector.spice` (flattened) — **match**, 278/278 nets, 522/522 devices, 6/6 pins |
 | `tap_buffer` | 4 (2 nfet, 2 pfet; one nfet the hand-drawn 0.25 um unit) | **clean** | `delay_line.spice` `TAP_BUFFER` — **match**, 5/5, 4/4, 4/4 |
 | `delay_cell` | 8 (4 nfet, 4 pfet) | **clean** | `delay_line.spice` `DELAY_CELL` — **match**, 11/11, 8/8, 6/6 |
 | `delay_line` | 108 (9 × `delay_cell` 8, 9 × `tap_buffer` 4) | **clean** | `delay_line.spice` (flattened) — **match**, 77/77, 108/108, 14/14 |
@@ -630,18 +668,23 @@ and full `coverage.deck_scope` listed in the
 lists the LVS warnings for each cell.
 
 The IHP v0.3.0 DRC runner with `--no_density` reports zero markers on
-the assembled `vmov_cmp`, including both bias rows. The layout tests check
-all 67 gate stripes including dummies, the PFET implants, the five functional
-bias channels and the dimensions, masks and contacts of all 21 resistors.
-The [sensor run](runs/20270101T053038Z/record.md) records the before and
-after counts.
+the assembled `vmov_cmp` in flat and deep mode, including the three bias
+rows. The layout tests check all 76 gate stripes including dummies, the PFET
+implants, the six functional bias channels, the 14 functional channels of
+the matched half, the substrate-tap reach and the dimensions, masks and
+contacts of all 22 resistors. The [sensor run](runs/20270101T053038Z/record.md)
+records the counts before and after the mask corrections, and the
+[redraw](runs/20270101T131528Z/record.md#native-ihp-drc) the `LU.b`
+markers its first build had.
 
 The [first start-up run](runs/20270101T084155Z/record.md) used deep mode,
 which counts a shared leaf's local errors once. Flat mode checks every
 placement and exposed 42 additional markers in `XACT` and `XEDGE`.
 Both corrected leaves pass the native deck with density disabled. The
 [repeat run](runs/20270101T091243Z/record.md#native-ihp-drc) found only
-pre-existing markers in the detector and DLL. Both still fail the native
+pre-existing markers in the detector and DLL. The
+[sensor redraw](runs/20270101T131528Z/record.md#native-ihp-drc) left all
+four counts below unchanged. Both cells still fail the native
 deck. The cell table above gives the curated results.
 
 | Native IHP v0.3.0 with `--no_density` | Flat markers | Deep markers |
@@ -843,6 +886,15 @@ duplicated:
 - [klayout-tools#5757 (comment)](https://github.com/2AMLogic/klayout-tools/issues/5757#issuecomment-7573699661)
   — `power_connectivity` is `unchecked` for `subckt-call` references, with
   no machine-readable reason.
+
+From #562, the sensor redraw (klt 0.8.0 and 0.10.19.dev53):
+
+- [klayout-tools#12495](https://github.com/2AMLogic/klayout-tools/issues/12495)
+  — the curated `sg13g2` deck neither checks `LU.b` (n+ Activ to substrate
+  tie, 20 µm) nor lists it in `unmodeled_rules`, where the other `LU.*`
+  rules are. The first redraw was curated-clean with 9 native `LU.b`
+  markers. Until the deck covers or discloses it, the native run and
+  `tests/test_vmov_cmp_mos.py` are the checks for tap reach here.
 
 ## What #366 leaves open
 

@@ -93,9 +93,11 @@ passives, no mismatch, schematic level, simulated:
 - **Noise is not simulated.** The hold margin is of the order of 0.2 mV. The transients carry no
   device noise, so the rate of false `STILL` drops on a real ±4 mV ramp is not established.
 - **Supply current** is not measured on this sensor.
-- **Layout.** `layout/vmov_cmp` and everything that contains it draw the 0031 sensor. They do not
-  match this schematic until the sensor is redrawn (#562) with the three cascodes, `RC`, the
-  four replica-stage devices and the longer `RS`, and without the two flag inverters. The
-  top-level LVS citation that #553 restored is withdrawn from the manifest with this change, so
-  the signoff record reads 4 of 11 T1 items instead of 6 until then (items 4 and 11).
+- **Layout.** When this decision was written `layout/vmov_cmp` and everything that contains it
+  drew the 0031 sensor, and the top-level LVS citation that #553 restored was withdrawn from the
+  manifest (4 of 11 T1 items instead of 6). #562 redrew the sensor with the three cascodes, `RC`,
+  the four replica-stage devices and the longer `RS`, and without the two flag inverters; LVS
+  matches at all three levels and items 4 and 11 are cited again
+  ([run record](../../layout/runs/20270101T131528Z/record.md)). Nothing in this record is
+  simulated on that layout or its extraction.
 - **Frequency.** As in 0031: τ and the threshold are not scaled with the input frequency.
