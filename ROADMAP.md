@@ -61,7 +61,7 @@ an extraction.
   REF-to-T8 delays sampled were 3561 ps at ss, 1635 ps at tt and 1072 ps at
   ff, so that grid gave no 1 ns crossing at any reduced corner
   (`sim/mc-spacing/results/20261210T125800Z/record.md`, #434), and its four
-  closed-loop draws did not lock. The GDS on `main` (sha256 `f1eab597…`) is
+  closed-loop draws did not lock. The GDS on `main` (sha256 `174e59be…`) is
   re-extracted but no run on it is recorded, so range and lock on the current
   extraction are unverified
   ([`layout/dll_top/extract/README.md`](layout/dll_top/extract/README.md)).

@@ -1,0 +1,12 @@
+{
+  "format": "klt_sim_values",
+  "format_version": 1,
+  "values": {
+    "d_mask0": 1.02591e-09,
+    "d_mask_timeout": 9.50838e-10,
+    "t_over": 2.5995e-08,
+    "t_release0": 3.54917e-09,
+    "t_release_over": 5.1394e-08,
+    "t_timeout": 7.85515e-08
+  }
+}

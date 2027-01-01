@@ -180,7 +180,7 @@ VCTRL high), `VCTRL` is the loop-filter node the pull-up acts on.
 |---|---|
 | `dffr_lv` | rising-edge D flip-flop from NAND2/NAND3, active-low asynchronous clear of both latches |
 | `dffr_fast` | `win_det`-local fast variant of `dffr_lv` for the TAPH sampler (spec/decisions/0018): same topology, D-path and master-loop gates 2x, slave clocked through an `inv_lv` pair |
-| `win_det` | three samples of the taps (see below) → `OVER`; `b_up` sampled by `dffr_fast`, `a_up`/`a_dn` keep `dffr_lv` |
+| `win_det` | three samples of the taps (see below) → `OVER`; `b_up` sampled by `dffr_fast` on REF delayed by an `inv_lv` pair (spec/decisions/0031), `a_up`/`a_dn` keep `dffr_lv` |
 | `rail_cmp` | resistor ladder + two OTA comparators → `NHI`, `NLO`, `NEAR` |
 | `timeout_cnt` | 5-stage ripple counter of REF rises, cleared while its enable is low |
 | `refmask` | `dffr_lv` clocked on falling REF, cleared by `RSTB`, gates REF |
@@ -333,9 +333,16 @@ optimum.
   tt and re-asserts RST at ff while the loop is still raising the delay. The
   smoke above drove the taps with ideal copies of REF that carry no `T0`
   buffer delay, which is where this differs.
+- **The TAPH sample is now taken after an `inv_lv` pair on its clock
+  (spec/decisions/0031, issue #511).** Earlier bullets describe the `XBUP`
+  clocked directly by REF. In schematic simulation the buffered ss
+  falling-TAPH bracket is (-11.21, -10.19] ps pin lead and all 32 ss MOS
+  mismatch draws capture low at 100 ps. The real-tap mechanism of decision
+  0026 is not retested and stays open.
+  [Record](../sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/record.md)
 - **Layout-versus-schematic (LVS) verification.** With `dffr_fast` at
-  `XBUP` as specified in decision 0018, all 146 devices, 78 nets and six
-  boundary pins match the schematic. [Window detector LVS report](../layout/win_det/lvs_report.json)
+  `XBUP` as specified in decision 0018, and the clock pair of
+  decision 0031, all 150 devices, 80 nets and six boundary pins match the schematic. [Window detector LVS report](../layout/win_det/lvs_report.json)
 - **Not established**: any corner other than the tt smoke corner and the ss
   probes above (no supply or temperature axis beyond those two points, no other
   frequency); the comparator threshold spread; mismatch spread of the new
