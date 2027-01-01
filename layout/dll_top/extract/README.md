@@ -1,6 +1,6 @@
 # layout/dll_top/extract
 
-`dll_top.pex.spice` is the lumped-RC extraction of the decision 0031 `layout/dll_top/dll_top.gds` (sha256 `6a3d93ec680fdd8a937f98cef59939e7a9cb0ad7e4a41de70f9ebec42d4b092d`). It was generated with klt `0.10.1.dev1554+g28e293d6a7a0` ([source commit](https://github.com/2AMLogic/klayout-tools/commit/28e293d6a7a01e6c8b6f3b9cd9eab2f22f6cb93a)) and KLayout `0.30.14`.
+`dll_top.pex.spice` is the lumped-RC extraction of `layout/dll_top/dll_top.gds` for decisions 0031 and 0032 (sha256 `29d4750b0eea93b60770855335b72af9ef1bc1f508af73f248cb5811b92c1961`). The command below regenerates it byte for byte with klt `0.10.18.dev82+g1b0201aafd35` ([source commit](https://github.com/2AMLogic/klayout-tools/commit/1b0201aafd353215a59c3a2a264dd5ff9ef78ad9)) and KLayout `0.30.14` (checked 2027-01-01).
 
 ```
 klt extract layout/dll_top/dll_top.gds --deck sg13g2 --top dll_top --parasitics --top-cell-pins \
@@ -8,6 +8,8 @@ klt extract layout/dll_top/dll_top.gds --deck sg13g2 --top dll_top --parasitics 
 ```
 
 Without `--pdk` the devices come out as bare `nfet`/`pfet` models ngspice cannot bind; with it they are `sg13_lv_nmos`/`sg13_lv_pmos`, as in the schematic export. Ports, in `--pins` order: `VDD REF EN T0..T8 LOCK VCTRL VSS`, the order of `design/netlist/dll_top.spice`, so `sim/dut/dll_top_bench.spice` wraps it unchanged. The wrap is positional and `klt lvs` pairs by connectivity, not pin position, so LVS cannot catch a reordered header: without `--pins` the header order is extractor-owned (it was `EN LOCK REF T0..T8 VCTRL VDD VSS`, which miswired the bench). Keep `--pins` on every re-extraction and check the `.SUBCKT dll_top` line against the schematic export. Vertical-overlap coupling only: no lateral coupling is modelled on the sg13g2 deck (2AMLogic/klayout-tools#9653). Re-extract, and re-cite the hash, if the GDS changes (#416): `sim/mc-spacing/dut.json` carries it as `extracted_from`, and `sim/harness/tests/test_dllbench_mc.py` holds that hash to the committed stream and to this record.
+
+No simulation of this extraction is recorded.
 
 ## Results for the earlier layout
 

@@ -444,7 +444,9 @@ XCC cz OUT cap_cmim w=10u l=10u m=1
 XIREF REF refb VDD VSS inv_lv
 XAUP TAPN REF VDD a_up a_up_n VDD VSS dffr_lv
 XADN TAPN refb VDD a_dn a_dn_n VDD VSS dffr_lv
-XBUP TAPH REF VDD b_up b_up_n VDD VSS dffr_fast
+XCK1 REF refd_n VDD VSS inv_lv
+XCK2 refd_n refd VDD VSS inv_lv
+XBUP TAPH refd VDD b_up b_up_n VDD VSS dffr_fast
 XNO b_up a_up a_dn_n over_n VDD VSS nand3_lv
 XIO over_n OVER VDD VSS inv_lv
 .ends

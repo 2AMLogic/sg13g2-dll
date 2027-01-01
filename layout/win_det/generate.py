@@ -8,7 +8,9 @@ taps on both REF edges. Drawn flat, gate by gate:
     XIREF  inv_lv    REF -> refb
     XAUP   dffr_lv   D=TAPN CK=REF  CLRB=VDD  Q=a_up  QB=a_up_n   (`common.dffr`)
     XADN   dffr_lv   D=TAPN CK=refb CLRB=VDD  Q=a_dn  QB=a_dn_n
-    XBUP   dffr_fast D=TAPH CK=REF  CLRB=VDD  Q=b_up  QB=b_up_n
+    XCK1   inv_lv    REF -> refd_n
+    XCK2   inv_lv    refd_n -> refd
+    XBUP   dffr_fast D=TAPH CK=refd CLRB=VDD  Q=b_up  QB=b_up_n
     XNO    nand3_lv  b_up a_up a_dn_n -> over_n
     XIO    inv_lv    over_n -> OVER
 
@@ -42,7 +44,9 @@ c = Leaf("win_det", ["REF", "TAPN", "TAPH", "OVER", "VDD", "VSS"], HERE)
 x = inv(c, 0.0, "REF", "refb", "IREF")
 x = dffr(c, x, "TAPN", "REF", "VDD", "a_up", "a_up_n", "AUP_")
 x = dffr(c, x, "TAPN", "refb", "VDD", "a_dn", "a_dn_n", "ADN_")
-x = dffr(c, x, "TAPH", "REF", "VDD", "b_up", "b_up_n", "BUP_", fast=True)
+x = inv(c, x, "REF", "refd_n", "CK1")
+x = inv(c, x, "refd_n", "refd", "CK2")
+x = dffr(c, x, "TAPH", "refd", "VDD", "b_up", "b_up_n", "BUP_", fast=True)
 x = nand3(c, x, "b_up", "a_up", "a_dn_n", "over_n", "no_m1", "no_m2", "NO")
 x = inv(c, x, "over_n", "OVER", "IO")
 c.write(OUT)
