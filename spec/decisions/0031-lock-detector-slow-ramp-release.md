@@ -19,15 +19,19 @@ cycles presented only 0.64–0.82 mV and `LOCK` never released (#320).
 A linear ramp appears at the comparator as slope × τ, so τ must be of the order of the 64-cycle window
 for a 6 mV ramp to exceed a threshold that a 3 mV step and a 4 mV ramp do not. That leaves a narrow
 band for the threshold. The 0019 sensor's trip point came from a current ratio divided by the reader's
-gain; in exploratory DC sweeps (local, typical devices, not archived as evidence) it moved by about a
-factor of two between VCTRL = 0.6 and 1.0 V and between corners. That spread does not fit in the band.
+gain, which leaves it exposed to bias and corner. Exploratory DC sweeps suggested a large spread, but
+they are not archived, and no filter-only variant was compared on the full detector. So this record does
+not establish that a longer filter alone cannot work. The #320 probe establishes only that the previous
+filter missed the ramp. The combined change below was selected, and what it demonstrates is what the
+#539 records show.
 
 ## Decision
 
 1. **Threshold as a resistor drop.** Each follower gets two equal rppd resistors between its source and
    its current sink. The filtered copy (middle tap of follower B) is compared with the taps above and
-   below the middle of follower A. The readers are made ratio-1 (2 µm sense against 2 µm replica) so
-   they trip at equal OTA inputs; the threshold is I × R referred through the follower gain.
+   below the middle of follower A. The readers are made ratio-1 (2 µm sense against 2 µm replica),
+   so equal OTA inputs are the nominal trip point (drain voltages and the load inverter's trip are not
+   matched). To first order the input-referred threshold is I × R divided by the follower gain.
 2. **Vgs-referenced sink current.** A resistor from VDD into a plain diode made I follow the supply.
    The bias takes an NMOS Vgs across a resistor instead and mirrors it into the sinks.
 3. **Longer filter.** The MIM goes from 20 × 20 µm to 34 × 34 µm; the 5 × rppd resistor chain is
@@ -42,13 +46,17 @@ detector in `sim/lock-detector-smoke/results/` (see the #539 records).
 ## Costs and limits
 
 - **Bias dependence remains.** The ramp criteria are verified at 0.600 V only. At 0.895 V, ±6 mV
-  ramps release at ss and are still missed at tt and ff (the `…-ramp0895` record). The trip threshold
-  has not been bracketed at any bias, so the size of the shift is not established. The ±3 mV steps at
-  1.000 V show a hold point only. Row 12 applies at whatever voltage the loop locks at, so this is open
+  ramps release at ss and are still missed at tt and ff (the `…-ramp0895` record). A threshold that
+  rises with VCTRL is the inferred cause; the probes do not separate it from OTA offset or reader trip
+  point, and the trip threshold has not been bracketed at any bias. The ±3 mV steps at 1.000 V show a
+  hold point only. Row 12 applies at whatever voltage the loop locks at, so this is open
   (#346).
-- **The margins are narrow.** The band between "holds a 4 mV ramp at ss" and "releases a 6 mV ramp at
-  ff" is a few percent of τ or of the threshold. Local mismatch, resistor and capacitor corners and
-  extraction are not covered here (#323) and can be expected to exceed it.
+- **The margin is unmeasured.** At 0.600 V the detector holds ±4 mV ramps and releases ±6 mV ramps.
+  Neither τ nor the trip threshold was swept to failure, so the tolerance to passive variation, local
+  mismatch and extraction is unknown (#323).
+- **`LOCK` can start high.** At ff and 0.895 V, `LOCK` starts high and falls at 0.915 ns, before any
+  qualifying window exists (`…-rampfix` and `…-ramp0895` records). Row 12's start-state grading in the
+  row 8 runs has to cover it.
 - **Fast steps.** A step appears at its full size and decays with τ. The sensor holds ±3 mV. The older
   "drops at ±5 mV" bracket (0019) is no longer established: sensor-only exploration saw ±6 mV dropped at
   all three corners, and 5 mV was not swept.

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """lock-detector slow-ramp probe (issue #320): make its decks and requests, evaluate its envelopes.
 
-    ramp_probe.py make OUT_DIR [--osdi-dir DIR]
+    ramp_probe.py make OUT_DIR [--osdi-dir DIR] [--vbase V] [--cases CASE ...]
     ramp_probe.py collect OUT_DIR
-    ramp_probe.py evaluate OUT_DIR
+    ramp_probe.py evaluate OUT_DIR [--vbase V] [--cases CASE ...]
+
+``--vbase`` moves the quiet VCTRL baseline (default 0.600 V) and ``--cases`` selects a subset; pass
+the same values to every step of one run.
 
 Row 12's lock predicate needs less than 5 mV peak to peak on VCTRL over 64
 consecutive input cycles. The ``vmov_cmp`` sensor compares VCTRL with a
@@ -74,7 +77,8 @@ RAMP_END = 600e-9
 TSTOP = 800e-9
 SERIES_FROM = 296
 MID_RAMP_EDGE = 480
-VBASE = 0.600
+DEFAULT_VBASE = 0.600
+VBASE = DEFAULT_VBASE
 CASES = {"flat": 0.0, "up4": 4e-3, "dn4": -4e-3, "up6": 6e-3, "dn6": -6e-3}
 OSDI = ("psp103", "psp103_nqs", "r3_cmc", "mosvar")
 HALF = {"frac_of": "Vdd", "fraction": 0.5}
@@ -215,7 +219,7 @@ def body(case):
             "* Deck = design/netlist/lock_detector.spice (the committed export) + this body.",
             "* 1 GHz (T = 1 ns). REF and TAPN swing 0 .. v(vdd) (issue #336) and TAPN is REF",
             "* delayed by exactly one period, so the phase clause of the predicate holds throughout.",
-            "* VCTRL is an ideal source: quiet at 0.600 V for 0-300 ns (baseline), a linear ramp of",
+            f"* VCTRL is an ideal source: quiet at {VBASE:.3f} V for 0-300 ns (baseline), a linear ramp of",
             f"* {CASES[case] * 1e3:+g} mV per 64 cycles from 300 to 600 ns ({points[2][1]:.6f} V at 600 ns), then",
             "* that value held flat to 800 ns. LOCK drives 20 fF. Rolling 64-cycle VCTRL span at each",
             _span_note(points),
@@ -336,7 +340,7 @@ def request(case, osdi_dir):
             "spec result (sim/corners.json: the reduced set is never a recorded result) and NOT the",
             "tt smoke gate. Deck = design/netlist/lock_detector.spice (the committed export; the",
             f"envelope's netlist_identity) + the body of decks/{case}.spice: TAPN one period behind REF at",
-            "1 GHz on rail-scaled clocks, VCTRL quiet at 0.600 V for 300 ns, then a linear ramp of",
+            f"1 GHz on rail-scaled clocks, VCTRL quiet at {VBASE:.3f} V for 300 ns, then a linear ramp of",
             f"{CASES[case] * 1e3:+g} mV per 64 cycles to 600 ns, then flat to 800 ns. LOCK drives 20 fF.",
             "Capture = 50 %-of-Vdd crossings of REF, TAPN, STILL, good, to and LOCK. Gates derived from",
             "row 12, not spec numbers: the baseline is acquired (a LOCK rise and no fall before 300 ns);",
@@ -365,7 +369,7 @@ def request(case, osdi_dir):
     }
 
 
-def make(out_dir, osdi_dir):
+def make(out_dir, osdi_dir, names=tuple(CASES)):
     models = [os.path.join(osdi_dir, name + ".osdi") for name in OSDI]
     missing = next((m for m in models if not os.path.isfile(m)), None)
     if missing:
@@ -385,7 +389,7 @@ def make(out_dir, osdi_dir):
         netlist = fh.read()
     os.makedirs(os.path.join(out_dir, "decks"))
     os.makedirs(os.path.join(out_dir, "requests"))
-    for case in CASES:
+    for case in names:
         with open(
             os.path.join(out_dir, "decks", f"{case}.spice"), "w", encoding="utf-8"
         ) as fh:
@@ -398,12 +402,12 @@ def make(out_dir, osdi_dir):
             json.dump(request(case, osdi_dir), fh, indent=2)
             fh.write("\n")
     digest = hashlib.sha256(netlist.encode("utf-8")).hexdigest()
-    print(f"ramp_probe.py: wrote {len(CASES)} decks and requests to {out_dir}")
+    print(f"ramp_probe.py: wrote {len(names)} decks and requests to {out_dir}")
     print(f"ramp_probe.py: netlist {NETLIST} sha256 {digest}")
     return 0
 
 
-def collect(out_dir):
+def collect(out_dir, names=tuple(CASES)):
     """Move each member's ``artifacts/<case>/report.json`` up to ``<case>.envelope.json``.
 
     A klt 0.9.x client leaves the report under ``artifacts/<case>.request/``; both spellings are
@@ -421,9 +425,9 @@ def collect(out_dir):
             ),
             os.path.join(out_dir, "artifacts", c, "report.json"),
         )
-        for c in CASES
+        for c in names
     }
-    targets = {c: os.path.join(out_dir, f"{c}.envelope.json") for c in CASES}
+    targets = {c: os.path.join(out_dir, f"{c}.envelope.json") for c in names}
     taken = [c for c, dst in targets.items() if os.path.exists(dst)]
     if taken:
         print(
@@ -595,11 +599,12 @@ def evaluate_unit(points, corner):
     return unit
 
 
-def evaluate(out_dir):
+def evaluate(out_dir, names=tuple(CASES)):
     """Grade every ``<case>.envelope.json`` under OUT_DIR into OUT_DIR/timings.json."""
     units = []
     cases = {}
-    for case, slope in CASES.items():
+    for case in names:
+        slope = CASES[case]
         with open(
             os.path.join(out_dir, "decks", f"{case}.spice"), encoding="utf-8"
         ) as fh:
@@ -700,7 +705,13 @@ def main(argv=None):
     c.add_argument("out_dir")
     e = sub.add_parser("evaluate", help="grade OUT_DIR's envelopes into timings.json")
     e.add_argument("out_dir")
+    for p in (m, c, e):
+        p.add_argument("--cases", nargs="+", choices=list(CASES), default=list(CASES))
+    for p in (m, e):
+        p.add_argument("--vbase", type=float, default=DEFAULT_VBASE)
     args = ap.parse_args(argv)
+    global VBASE
+    VBASE = getattr(args, "vbase", DEFAULT_VBASE)
     if args.cmd == "make":
         if not args.osdi_dir:
             print(
@@ -708,10 +719,10 @@ def main(argv=None):
                 file=sys.stderr,
             )
             return 3
-        return make(args.out_dir, args.osdi_dir)
+        return make(args.out_dir, args.osdi_dir, args.cases)
     if args.cmd == "collect":
-        return collect(args.out_dir)
-    timings = evaluate(args.out_dir)
+        return collect(args.out_dir, args.cases)
+    timings = evaluate(args.out_dir, args.cases)
     print("\n".join(summary(timings)))
     return 1 if any("error" in u for u in timings["units"]) else 0
 

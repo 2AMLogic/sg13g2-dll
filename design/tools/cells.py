@@ -351,18 +351,18 @@ c.sub("XMSK", "refmask", REF="REF", RSTB="RSTB", REFM="REFM", VDD="VDD", VSS="VS
 # Built against the draft (proposed) spec. Every number the row does not fix is a
 # design choice listed in design/NOTES.md "Lock detector".
 #
-# vmov_cmp: VCTRL movement sensor (issue #539, spec/decisions/0020). Two matched
+# vmov_cmp: VCTRL movement sensor (issue #539, spec/decisions/0031). Two matched
 # NMOS source followers copy VCTRL, each with two equal rppd resistors (RT, RB)
 # between the follower source and its current sink. Copy A is used at its taps
 # above and below the middle (vsah, vsal = middle +- I x R). Copy B's middle tap
 # goes through an R-C low-pass (R 5 x 4.2 kohm rppd, C 34 um x 34 um MIM, tau of
 # a few tens of ns). Two balanced OTAs and their readers compare the filtered
 # copy with vsah and vsal, so STILL is high while the filtered copy lies between
-# them. The trip threshold is the resistor drop I x R, referred to VCTRL through
-# the follower gain, and does not depend on the reader's gain. In sensor-only
-# simulation with typical devices it is about 3.5 to 4.5 mV at VCTRL = 0.6 V and
-# about 1 mV higher at 1.0 V. A slow ramp appears at the filter as slope x tau, a
-# fast step as its full size (decaying with tau).
+# them. Equal OTA inputs are the nominal trip point, so to first order the
+# input-referred threshold is the resistor drop I x R divided by the follower gain.
+# It has not been bracketed by an archived sweep; for the observed hold and release
+# points see sim/lock-detector-smoke/. A slow ramp appears at the filter as
+# slope x tau, a fast step as its full size (decaying with tau).
 c = add(Cell("vmov_cmp", "VCTRL:i:l STILL:o:r VDD:io:t VSS:io:b",
              "VCTRL movement sensor: STILL = 1 while lowpass(copy) lies within +-I*R of the direct copy"))
 for leg, mid, hi, lo in (("A", "vsa", "vsah", "vsal"), ("B", "vsb0", "vsbh", "vsbl")):

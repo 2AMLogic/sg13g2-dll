@@ -372,7 +372,7 @@ from the PFD and supervisor work and adds `vmov_cmp`. No second PFD or charge pu
 | LOCK rises within 128 cycles after the predicate first holds | If valid delay and quiet VCTRL begin together and the sensors report them from the first cycle, the predicate first holds on cycle 64 and the counter reaches its set count on cycle 64. Repeated false `bad` indications can restart the count and delay assertion past the deadline. |
 | LOCK falls within 128 cycles after the predicate stops holding | When either sensor detects a loss, `bad` resets the latch and asynchronously clears the counter. Release meets the deadline only if the detector recognizes the loss and the pin falls within 128 cycles of the actual predicate loss. |
 | senses the delay error | `s1`, `s2`: TAPN and a copy delayed by 4 inverters sampled by REF delayed by 2 inverters (`dffr_lv`). `s1 & ~s2` is true when the TAPN edge is inside a window set by gate delays, not by the PFD output. |
-| senses the 5 mV control-voltage criterion | `vmov_cmp` (decision 0031): two matched source followers with resistor taps copy VCTRL, one middle tap through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 34 × 34 µm); two balanced OTAs with ratio-1 replica readers hold `STILL` high while the filtered copy lies between the taps above and below the other copy. The threshold is a resistor drop, with the sink current referenced to an NMOS Vgs. Verified for ±4 / ±6 mV per 64-cycle ramps at 0.600 V and ±3 mV steps at 0.850, 0.895 and 1.000 V (#539 records); ramps at higher VCTRL are only partly detected. |
+| senses the 5 mV control-voltage criterion | `vmov_cmp` (decision 0031): two matched source followers with resistor taps copy VCTRL, one middle tap through an R-C low-pass (5 × rppd 0.5/8 µm ≈ 21 kΩ, MIM 34 × 34 µm); two balanced OTAs with ratio-1 replica readers hold `STILL` high while the filtered copy lies between the taps above and below the other copy. To first order the threshold is a resistor drop, with the sink current referenced to an NMOS Vgs. Simulated at the reduced set (#539 records): ±4 mV per 64-cycle ramps hold and ±6 mV release at 0.600 V. ±3 mV steps at 0.850, 0.895 and 1.000 V hold after acquisition in 18 of 18 units, but only 16 of 18 pass overall (`LOCK` starts high at ff, 0.895 V). Ramps at higher VCTRL are only partly detected. |
 | digital output at the rail, 20 fF load | `LOCK` is driven by `inv_lv` then `inv2x_lv`; smoke rise time 86 ps into 20 fF. |
 
 In the 1 GHz tt smoke run, the VCTRL ripple ended at 220 ns and `LOCK` rose at
@@ -403,8 +403,9 @@ drop (decision 0031). The counter and the low-pass are not scaled with frequency
   delay of T from 2 T. The false-lock exclusion is the supervisor's (0005 / #53),
   and the "never 1 in a run that fails row 8" clause is therefore **not shown**;
   it is for the false-lock bench (#28).
-- **Movement sensor after #539.** See decision 0031 "Costs and limits": narrow margins, a
-  threshold that still rises with VCTRL, and no mismatch or passive-corner coverage.
+- **Movement sensor after #539.** See decision 0031 "Costs and limits": unmeasured margin,
+  bias-dependent release (a threshold rising with VCTRL is the inferred cause), and no mismatch or
+  passive-corner coverage.
 - **Movement threshold by VCTRL bias (previous circuit).** Before #196 the diode-side PMOS input devices were
   3.59 µm wide against 4.00 µm for their partners (0.41 µm difference). A sizing experiment
   reported a change from never flagging to always flagging over about 0.1 µm.
