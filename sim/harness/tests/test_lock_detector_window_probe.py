@@ -9,6 +9,7 @@ import os
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BENCH = os.path.join(HERE, "..", "..", "lock-detector-smoke")
@@ -222,6 +223,57 @@ class Window(unittest.TestCase):
         w = probe.summarize(group({0: {"lock": ON_TIME}, 10: {"lock": ON_TIME}}))
         self.assertIsNone(w["late"]["other_ps"])
         self.assertNotIn("limiting_flag", w["late"])
+
+
+class PhaseWindowDecision(unittest.TestCase):
+    """Check decision 0034 against the original detector's simulated offsets."""
+
+    @classmethod
+    def setUpClass(cls):
+        bench = Path(BENCH).resolve()
+        units, _, _ = probe.load(bench / "results/20270101T082402Z-phasewindow")
+        cls.groups = {}
+        for unit in units:
+            key = (unit["process"].removeprefix("mos_"), unit["tap_edge_ps"])
+            cls.groups.setdefault(key, {})[unit["e_set_ps"]] = unit
+        decision = bench.parents[1] / "spec/decisions/0034-lock-detector-phase-window-centre.md"
+        cls.rows = [
+            [cell.strip() for cell in line.strip("|").split("|")]
+            for line in decision.read_text(encoding="utf-8").splitlines()
+            if line.startswith("|")
+        ]
+
+    @staticmethod
+    def signed(ps):
+        return f"{ps:+d}".replace("-", "−") if ps else "0"
+
+    def test_30_ps_sampler_and_lock_at_zero_and_the_tt_neighbour(self):
+        for process, offset in (("tt", -1), ("tt", 0), ("ff", 0)):
+            with self.subTest(process=process, offset=offset):
+                unit = self.groups[process, 30][offset]
+                rise = unit["lock_rise_s"]
+                expected = [
+                    process, self.signed(offset),
+                    str(unit["nodes"]["s2_n"]["crossings_graded"]),
+                    unit["nodes"]["good"]["state"],
+                    "none" if rise is None else f"{rise * 1e9:.3f}",
+                    unit["verdict"],
+                ]
+                self.assertIn(expected, self.rows)
+
+    def test_shifts_cover_both_tapn_edges_at_each_corner(self):
+        for process in ("tt", "ss", "ff"):
+            with self.subTest(process=process):
+                spans = []
+                for edge in (30, 100):
+                    window = probe.summarize(self.groups[process, edge].values())
+                    (span,) = window["accepted_runs_ps"]
+                    spans.append(span)
+                lo = max(a for a, _ in spans)
+                hi = min(b for _, b in spans)
+                accepted = [f"{self.signed(a)} to {self.signed(b)}" for a, b in spans]
+                shifts = [f"{lo + radius} to {hi - radius}" for radius in (20, 30)]
+                self.assertIn([process, *accepted, *shifts], self.rows)
 
 
 class Evidence(unittest.TestCase):

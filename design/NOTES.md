@@ -433,12 +433,17 @@ drop (decision 0031). The counter and the low-pass are not scaled with frequency
     −20 ps is rejected in five of the six corner and edge cases, and zero error
     at ff with the 30 ps edge.
 
-  Decision 0034 (proposed) moves the window 24 to 55 ps earlier on the TAPN side.
-  It does not narrow it: the accepted span at ss is 2.3 to 2.4 times the span at
-  ff, so a window set by inverter delays cannot be 40 ps wide at both. That needs
-  a window derived from the delay cell itself or a calibrated offset. Not
-  attempted here. The earlier pointer in this note (an uncommitted tt sweep with
-  30 ps edges on both clocks, roughly −30 to +100 ps) is superseded by the record.
+  [Decision 0034](../spec/decisions/0034-lock-detector-phase-window-centre.md)
+  proposes delaying TAPN ahead of both samplers. At 1 GHz, covering ±20 ps with
+  10 ps of margin on each side for both TAPN edges would require shifting the
+  window earlier by 30 to 83 ps at tt, 15 to 141 ps at ss and 34 to 45 ps at ff
+  if its width stays fixed. The changed netlist still needs a sweep.
+
+  The simulated span at ss is 2.3 to 2.4 times the span at ff, so a window set
+  by inverter delays cannot be 40 ps wide at both. A window derived from the
+  delay cell itself or a calibrated offset remains to be tried. The record
+  supersedes the earlier uncommitted tt sweep with 30 ps edges on both clocks
+  (roughly −30 to +100 ps).
 - **Harmonic lock is not excluded by the detector.** The window cannot tell a
   delay of T from 2 T. The false-lock exclusion is the supervisor's (0005 / #53),
   and the "never 1 in a run that fails row 8" clause is therefore **not shown**;

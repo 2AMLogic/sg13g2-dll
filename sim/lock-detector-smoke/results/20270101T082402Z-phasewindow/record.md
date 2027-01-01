@@ -2,10 +2,11 @@
 
 With the spec's 100 ps input edge the committed detector's phase window sits late. In
 schematic simulation at the three reduced corners it rejects a static error of −20 ps in
-five of the six corner and TAPN-edge cases, and with a 30 ps TAPN edge it rejects zero
-error at ff and accepts it at tt with 1 ps to spare. It also accepts errors far above
-+20 ps at every corner. Every boundary is bracketed to 1 ps. All numbers are simulated,
-never measured, and the reduced set is a diagnostic, not a graded spec result.
+five of the six corner and TAPN-edge cases. With a 30 ps TAPN edge, ff rejects zero
+error. At tt the early boundary lies between −1 ps (rejected) and 0 ps (accepted, with
+`LOCK` rising at 67.957 ns). Every boundary is bracketed to 1 ps. The detector also
+accepts errors far above +20 ps at every corner. All numbers are simulated, never
+measured. The reduced set is for diagnosis only.
 
 ## Stimulus and definitions
 

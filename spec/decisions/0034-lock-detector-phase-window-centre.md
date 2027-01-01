@@ -9,43 +9,64 @@
 ## Decision
 
 1. **Row 12 and the Locked predicate do not change.** No tolerance, count or lag is relaxed.
-2. **The detector's phase window moves earlier by 24 to 55 ps at every corner**, so that a
-   static error anywhere in −20 to +20 ps is accepted at tt, ss and ff with the spec's
-   100 ps REF edge and with either a 30 ps or a 100 ps TAPN edge. The target is the middle
-   of that range, about 40 ps.
+2. **Move the window earlier at each corner to cover ±20 ps with 10 ps of margin on
+   each side.** This proposal covers the 1 GHz target only, with the spec's 100 ps REF
+   edge and both 30 ps and 100 ps TAPN edges. The required shift can vary with the
+   corner. Use the last column of the shift table below to size the first candidate.
 3. **The shift is made on the TAPN side, ahead of both samplers.** The REF inverter pair
    stays and the four-inverter TAPN copy keeps its length.
-4. **The circuit change is separate work and is accepted by this sweep.** Re-run
-   `sim/lock-detector-smoke/window_probe.py` on the changed netlist at the same corners
-   and edges. It passes when every tested offset from −20 to +20 ps is accepted in all six
-   cases and each boundary, bracketed to 1 ps, lies at least 10 ps outside ±20 ps.
+4. **Test the changed netlist in a separate sweep.** Re-run
+   `sim/lock-detector-smoke/window_probe.py` at tt, ss and ff with both TAPN edges.
+   Refine the new boundaries to 1 ps. In all six cases the detector must accept every
+   tested offset from −20 to +20 ps, including both endpoints and zero. The first
+   accepted offset must be at or below −30 ps and the last at or above +30 ps in the
+   same contiguous window.
 5. **The window is not narrowed here.** The clause "`LOCK` = 1 ⇒ the predicate held" stays
    not met, as `design/NOTES.md` already records.
 
 ## Why
 
-With the 100 ps REF edge the accepted range starts too late. Early and late boundaries are
-bracketed to 1 ps; ss = `mos_ss` / 1.08 V / 125 °C, tt = `mos_tt` / 1.20 V / 27 °C, ff =
-`mos_ff` / 1.32 V / −40 °C.
+With the 100 ps REF edge, the detector rejects −20 ps in five of the six corner and
+TAPN-edge combinations. The reduced corners are tt (`mos_tt`, 1.20 V, 27 °C),
+ss (`mos_ss`, 1.08 V, 125 °C) and ff (`mos_ff`, 1.32 V, −40 °C).
 
-| corner | TAPN edge (ps) | accepted e (ps) | not accepted inside ±20 (ps) | shift that puts ±20 inside (ps) |
-|---|---:|---|---|---|
-| tt | 30 | 0 to +129 | −20 to −1 | 20 to 109 |
-| tt | 100 | −17 to +113 | −20 to −18 | 3 to 93 |
-| ss | 30 | −15 to +186 | −20 to −16 | 5 to 166 |
-| ss | 100 | −34 to +171 | none | −14 to 151 |
-| ff | 30 | +4 to +89 | −20 to +3 | 24 to 69 |
-| ff | 100 | −15 to +75 | −20 to −16 | 5 to 55 |
+### Zero error with a 30 ps TAPN edge
 
-The last column is (lowest accepted e + 20) to (highest accepted e − 20): the amount by
-which both boundaries must move earlier for −20 and +20 ps to be accepted. The six ranges
-share 24 to 55 ps. At 40 ps the two tightest cases keep 16 ps (ff, 30 ps edge, early side)
-and 15 ps (ff, 100 ps edge, late side).
+At tt, the early boundary lies between −1 ps (rejected) and 0 ps (accepted), leaving
+less than 1 ps of early margin at zero. At ff, even zero error fails. The table
+shows the simulated response over the 128 graded cycles.
 
-With the 30 ps edge, ff rejects zero error and tt accepts it with 1 ps to spare. In both,
-`s2_n` pulses on every cycle, `good` stays below 0.2 VDD and `LOCK` stays low through the
-128-cycle deadline. So `LOCK` can stay low with the predicate holding, which row 12 does
-not allow.
+| corner | e (ps) | `s2_n` crossings | `good` | `LOCK` rise (ns) | verdict |
+|---|---:|---:|---|---:|---|
+| tt | −1 | 256 | low | none | reject |
+| tt | 0 | 0 | high | 67.957 | accept |
+| ff | 0 | 256 | low | none | reject |
+
+At tt with −1 ps error and ff with zero error, `s2_n` pulses every cycle, `good` stays
+below 0.2 VDD and `LOCK` stays low through the 192.55 ns deadline despite the Locked
+predicate holding. This violates row 12.
+
+### Shift needed at each corner
+
+The first two ranges are the simulated accepted offsets, with each boundary bracketed
+to 1 ps. The last two are calculated shifts assuming both boundaries move together.
+
+| corner | accepted e, 30 ps TAPN (ps) | accepted e, 100 ps TAPN (ps) | shift without margin (ps) | shift with 10 ps margin (ps) |
+|---|---|---|---|---|
+| tt | 0 to +129 | −17 to +113 | 20 to 93 | 30 to 83 |
+| ss | −15 to +186 | −34 to +171 | 5 to 151 | 15 to 141 |
+| ff | +4 to +89 | −15 to +75 | 24 to 55 | 34 to 45 |
+
+At each corner, intersect the two accepted ranges to get [L, H]. Moving that interval
+earlier by d gives [L − d, H − d]. To cover ±20 ps, d must lie between L + 20 and
+H − 20 ps. With the 10 ps margin, the bounds become L + 30 and H − 30 ps.
+
+If the delay were identical at all corners, the common range would be 24 to 55 ps
+for ±20 ps alone and 34 to 45 ps with the margin. For example, a uniform 40 ps shift
+would leave 16 ps on the early side at ff with the 30 ps edge and 15 ps on the late
+side at ff with the 100 ps edge.
+
+### Why the window starts late
 
 The cause is in the same archive. The two REF inverters, driven by the 100 ps edge and
 loaded by both samplers, take 81 to 86 ps at ff, 112 to 116 ps at tt and 160 to 164 ps at
@@ -57,21 +78,21 @@ through it, and the early boundary lands within 3 ps of the difference of the tw
 
 | change | simulated basis | outcome |
 |---|---|---|
-| Remove the REF inverter pair | It adds 81 to 86 ps at ff | Moves the window earlier by more than the 55 to 69 ps ff allows; +20 ps would be rejected. Not proposed. |
+| Remove the REF inverter pair | It adds 81 to 86 ps at ff | Exceeds the 45 ps upper bound at ff with margin. Even +20 ps would be rejected under a rigid shift. |
 | Lengthen the TAPN copy beyond four inverters | Accepted span is 85 to 205 ps against the predicate's 40 ps | Moves only the early boundary and widens the window. Not proposed. |
-| Delay TAPN ahead of both samplers | Half the four-inverter delay at a 30 ps edge is 40 to 42 ps (ff), 57 to 59 ps (tt), 88 to 90 ps (ss) | Each lies inside its own corner's range for both edges. One `inv_lv` pair is the first candidate. |
+| Delay TAPN ahead of both samplers | Half the four-inverter delay at a 30 ps edge is about 57 to 59 ps (tt), 88 to 90 ps (ss), 40 to 42 ps (ff) | Each estimate fits its corner's range with 10 ps margin for both edges. One `inv_lv` pair is the first candidate. |
 | Shorten the REF path without removing it | Not simulated | Not ruled out. It raises the REF pin load. |
 | Relax row 12 or the predicate to the window | — | Not proposed. The spec is not changed to fit the circuit. |
 
-The shift ranges assume both boundaries move by the delay added. An inverter pair also
-reshapes the TAPN edge the samplers see, and a 100 ps TAPN edge slows the pair itself, so
-the table ranks candidates and does not predict the result. Point 4 is the test.
+An inverter pair also reshapes the edge the samplers see, and its own delay can vary
+with the TAPN edge. The estimates guide candidate selection. The sweep in point 4
+determines acceptance.
 
 ## Consequences
 
-- The accepted range still reaches beyond ±20 ps after the move. Shifting each simulated
-  range by 40 ps gives −40 to +89 ps at tt, −55 to +146 ps at ss and −36 to +49 ps at ff
-  for the 30 ps edge. This is arithmetic on the table, not a simulation.
+- A uniform 40 ps shift would still allow errors beyond ±20 ps. For the 30 ps edge,
+  subtracting 40 ps from the simulated ranges gives −40 to +89 ps at tt, −55 to +146 ps
+  at ss and −36 to +49 ps at ff.
 - **Re-centring cannot meet both row-12 clauses at every corner.** The accepted span at ss
   is 2.3 to 2.4 times the span at ff (201 against 85 ps, 205 against 90 ps). A window set
   by inverter delays that covers 40 ps at ff is therefore wider than 90 ps at ss. Meeting
@@ -83,8 +104,10 @@ the table ranks candidates and does not predict the result. Point 4 is the test.
 
 ## What is not established
 
-The change itself: no netlist with the added delay was simulated. Also the real T8 edge
-from the tap buffer and its load; device mismatch, which can use up the 15 to 16 ps left at
-ff (#323); the other 42 corners, the skewed MOS sections and the other four row-2
-frequencies; a moving or jittered error and the closed loop; extracted parasitics; and the
-release direction.
+No netlist with the added delay was simulated. The sweep also leaves open the real T8
+edge and load, mismatch (#323), the other 42 corners, moving or jittered errors, the
+closed loop, extracted parasitics and release.
+
+The other four row-2 frequencies were not simulated. At 0.8 GHz the target tolerance
+is ±25 ps. At the 500 MHz fallback, 5 % of T is ±100 ps. If the simulated spans held
+there, no shift could cover the required 200 ps at tt or ff.
