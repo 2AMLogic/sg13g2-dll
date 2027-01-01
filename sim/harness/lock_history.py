@@ -200,7 +200,10 @@ def check_trace(trace, period):
             return f"no observed LOCK fall before capture ended (release due {deadline * 1e9:.3f} ns)"
         if fall == trace.stop or fall > deadline + eps:
             return f"LOCK did not fall by release deadline {deadline * 1e9:.3f} ns"
-    for start, _, end in good:
+    for start, last, loss in good:
+        # LOCK may fall as soon as the predicate does, within the same REF
+        # cycle. Only the last true window proves that it still held.
+        end = loss if loss == trace.stop else last
         deadline = start + lag
         if end + eps < deadline and end != trace.stop:
             continue

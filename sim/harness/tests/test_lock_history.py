@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from bisect import bisect_left
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -219,6 +220,16 @@ class LockHistory(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ambiguous launch"):
             self.analyse()
 
+    def test_ambiguous_launch_before_qualification_is_insufficient(self):
+        # Two T4 rises from one T3 long before the row-8 window. LOCK waits
+        # for the later qualification, so only the ambiguity is at fault.
+        self.wave["v(tn4)"][bisect_left(self.wave["time"], 30.75e-9)] = 0
+        self.wave["v(lockn)"] = [int(t >= 150e-9) for t in self.wave["time"]]
+        trace = self.analyse()
+        self.assertTrue(trace.ambiguous)
+        self.assertEqual(lock_history.check_trace(replace(trace, ambiguous=False), self.period), "pass")
+        self.assertIn("ambiguous launch", lock_history.check_trace(trace, self.period))
+
     def test_lookback_expires_between_assertion_and_fall(self):
         for i, time in enumerate(self.wave["time"]):
             if 100e-9 < time < 265e-9:
@@ -245,6 +256,26 @@ class LockHistory(unittest.TestCase):
                     self.wave["v(lockn)"] = [int(80e-9 < t and not fall <= t * 1e9 < 370)
                                              for t in self.wave["time"]]
                     self.assertEqual(self.grade() == "pass", timely)
+
+    def test_release_in_the_same_cycle_as_the_loss(self):
+        # Last true window at 300.050 ns, VCTRL steps at 300.3 ns, first
+        # false window at 301.050 ns. A fall in between is not late or early.
+        for i, t in enumerate(self.wave["time"]):
+            if t > 300.3e-9:
+                self.wave["v(vc)"][i] += 0.006
+        for fall, allowed in ((300.6, True), (301.2, True), (299.9, False)):
+            with self.subTest(fall=fall):
+                self.wave["v(lockn)"] = [int(80e-9 < t and not fall <= t * 1e9 < 380)
+                                         for t in self.wave["time"]]
+                trace = self.analyse()
+                _, last, loss = trace.intervals[0]
+                self.assertAlmostEqual(last * 1e9, 300.05)
+                self.assertAlmostEqual(loss * 1e9, 301.05)
+                verdict = lock_history.check_trace(trace, self.period)
+                if allowed:
+                    self.assertEqual(verdict, "pass")
+                else:
+                    self.assertIn("assertion deadline 192.050 ns", verdict)
 
     def test_no_release_required_if_low_at_loss(self):
         # Brief first qualification, still within the assertion allowance.

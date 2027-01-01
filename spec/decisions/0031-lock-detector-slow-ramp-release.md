@@ -72,4 +72,6 @@ detector in `sim/lock-detector-smoke/results/` (see the #539 records).
 - **Layout verification (#543).** The [sensor and seven-stage lock detector](../../layout/README.md#lock-detector-coverage)
   pass curated DRC and match their schematic exports. The curated deck leaves the resistors' SalBlock
   and PolyRes masks unchecked. The [top-level assembly](../../layout/README.md#dll_top-assembly-issue-367)
-  also passes curated DRC. Its LVS match and supply ERC report restore signoff items 4 and 11.
+  also passes curated DRC. Its LVS match and supply ERC report restored signoff items 4 and 11.
+  The #545 start-up clear then changed `lock_detector`, so both items are withdrawn until the next
+  redraw (#553).

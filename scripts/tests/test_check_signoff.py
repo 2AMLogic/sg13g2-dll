@@ -40,6 +40,11 @@ STUB_KLT = r'''#!/usr/bin/env python3
 import hashlib, json, sys
 def arg(flag):
     return sys.argv[sys.argv.index(flag) + 1]
+if sys.argv[1] == "lvs":  # --check: like klt, resolve inputs against the cwd
+    env = json.load(open(arg("--check")))["environment"]
+    drift = hashlib.sha256(open(env["reference"], "rb").read()).hexdigest() != env["reference_sha256"]
+    print("status:", "drifted" if drift else "fresh")
+    sys.exit(3 if drift else 0)
 if "--attest" in sys.argv:
     inventory = arg("--inventory")
     digest = "sha256:" + hashlib.sha256(open(inventory, "rb").read()).hexdigest()
@@ -98,9 +103,12 @@ class WriteDerivesThePin(unittest.TestCase):
         return {p.relative_to(self.root): p.read_bytes()
                 for p in sorted(self.path().rglob("*")) if p.is_file()}
 
-    def write(self):
-        return subprocess.run(["bash", str(self.root / "scripts" / "check-signoff.sh"), "--write"],
+    def run_script(self, *args):
+        return subprocess.run(["bash", str(self.root / "scripts" / "check-signoff.sh"), *args],
                               cwd=self.root, capture_output=True, text=True)
+
+    def write(self):
+        return self.run_script("--write")
 
     def graded(self, item):
         record = json.loads(self.path("sg13g2-dll.signoff.json").read_text())
@@ -138,6 +146,44 @@ class WriteDerivesThePin(unittest.TestCase):
         self.assertIn("manifests/sg13g2-dll.json", r.stderr)
         self.assertEqual(self.path("sg13g2-dll.json").read_text(), bare)
         self.assertFalse(self.path("sg13g2-dll.signoff.json").exists())
+
+    def test_a_netlist_change_invalidates_a_cited_lvs_report(self):
+        # PR #550: the detector schematic changed after the cited comparison.
+        # The GDS did not, so the grade and the records still looked fresh.
+        cell = self.root / "layout" / "top"
+        cell.mkdir(parents=True)
+        netlist = cell / "ref.spice"
+        netlist.write_text("before\n")
+        (cell / "lvs_report.json").write_text(json.dumps({
+            "provenance": {"input": {"content_hash": LAYOUT}},
+            "environment": {"reference": "ref.spice",
+                            "reference_sha256": hashlib.sha256(netlist.read_bytes()).hexdigest()}}))
+        lvs = {"file": "layout/top/lvs_report.json", "content_hash": LAYOUT}
+        # The stub grades single entries only, so give it the plain form and
+        # check the item-11 list form against the guard alone below.
+        cited = json.loads(self.manifest)
+        cited["evidence"]["4"] = lvs
+        manifest = self.path("sg13g2-dll.json")
+        manifest.write_text(json.dumps(cited))
+        self.assertEqual(self.write().returncode, 0)
+        fresh = self.run_script()
+        self.assertEqual(fresh.returncode, 0, fresh.stderr)
+
+        netlist.write_text("after\n")
+        before = self.manifests()
+        for args in ((), ("--write",)):
+            with self.subTest(args=args):
+                r = self.run_script(*args)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn("DRIFT: layout/top/lvs_report.json", r.stderr)
+                self.assertEqual(self.manifests(), before)
+
+        cited["evidence"]["11"] = [cited["evidence"]["2"], cited["evidence"].pop("4")]
+        manifest.write_text(json.dumps(cited))
+        self.assertIn("DRIFT: layout/top/lvs_report.json", self.run_script("--write").stderr)
+        del cited["evidence"]["11"]  # withdrawn
+        manifest.write_text(json.dumps(cited))
+        self.assertEqual(self.write().returncode, 0)
 
 
 if __name__ == "__main__":

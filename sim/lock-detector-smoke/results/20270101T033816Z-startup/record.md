@@ -61,7 +61,7 @@ REF high from 320 to 360 ns cleared LOCK at 327.840 ns. It stayed below
 
 The startup argument assumes a settled supply and static clock before the
 first edge. Supply-ramp sequencing, device mismatch and extracted parasitics
-remain unverified. The detector layout redraw is tracked in #543.
+remain unverified. The detector layout redraw is tracked in #553.
 
 ## Assembled DLL
 
