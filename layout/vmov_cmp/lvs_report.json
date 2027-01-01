@@ -88,8 +88,8 @@
     {
       "class": "rppd",
       "device_kind": "resistor",
-      "layout_devices": 21,
-      "reference_devices": 21,
+      "layout_devices": 22,
+      "reference_devices": 22,
       "compared": [
         "L",
         "W"
@@ -121,14 +121,14 @@
   "category_error_counts": {},
   "counts": {
     "nets": {
-      "layout": 42,
-      "reference": 42,
-      "matched": 42
+      "layout": 46,
+      "reference": 46,
+      "matched": 46
     },
     "devices": {
-      "layout": 57,
-      "reference": 57,
-      "matched": 57
+      "layout": 61,
+      "reference": 61,
+      "matched": 61
     },
     "pins": {
       "layout": 4,
@@ -151,8 +151,8 @@
     "engine": "klayout",
     "engine_version": "0.30.14",
     "netgen_binary": null,
-    "layout_sha256": "45a6c4e71b9e07994496c72eec6324da4796d84943c80754fd8f69e137ffe869",
-    "reference_sha256": "67f3553494732dfd7e6d60a1ce8871f2178d7652f65a76df127cc69895fe4f42",
+    "layout_sha256": "ce454d866b0f808b433c7390d4e220269cb1672fb02dcee024f094bccd767793",
+    "reference_sha256": "a8a529e76a3a2ee065b1d24d996956977ea75501c94b9cba57b8bfad53b5525e",
     "extracted_netlist": null
   },
   "provenance": {
@@ -165,7 +165,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:45a6c4e71b9e07994496c72eec6324da4796d84943c80754fd8f69e137ffe869",
+      "content_hash": "sha256:ce454d866b0f808b433c7390d4e220269cb1672fb02dcee024f094bccd767793",
       "role": "layout"
     },
     "klayout_version_mismatch": true
@@ -193,8 +193,8 @@
           "A",
           "P"
         ],
-        "layout_devices": 21,
-        "reference_devices": 21
+        "layout_devices": 22,
+        "reference_devices": 22
       },
       "circuit": null,
       "instance": null,
@@ -274,7 +274,7 @@
     {
       "category": "device.placeholder_value",
       "severity": "warning",
-      "description": "reference device class 'RPPD' was converted from a subcircuit call (request.reference.form: \"subckt-call\"), so its 'R' value is the literal 0 placeholder on all 21 reference instance(s) -- klt lvs has no PDK sheet-resistance/capacitance-per-area data to compute a real one. 'R' was therefore excluded from this compare on both sides (layout: 21 instance(s), R 328.44930417495027..8361.343873517786) and the two sides were paired on topology alone -- that dimension of the compare is not independently verified. Supply a reference in the plain-element form carrying real 'R' values to compare it (see docs/cli/lvs.md, 'device.placeholder_value')",
+      "description": "reference device class 'RPPD' was converted from a subcircuit call (request.reference.form: \"subckt-call\"), so its 'R' value is the literal 0 placeholder on all 22 reference instance(s) -- klt lvs has no PDK sheet-resistance/capacitance-per-area data to compute a real one. 'R' was therefore excluded from this compare on both sides (layout: 22 instance(s), R 328.44930417495027..8361.343873517786) and the two sides were paired on topology alone -- that dimension of the compare is not independently verified. Supply a reference in the plain-element form carrying real 'R' values to compare it (see docs/cli/lvs.md, 'device.placeholder_value')",
       "side": "reference",
       "net": null,
       "device": {
@@ -286,12 +286,13 @@
       "details": {
         "parameter": "R",
         "device_kind": "resistor",
-        "reference_devices": 21,
-        "layout_devices": 21,
+        "reference_devices": 22,
+        "layout_devices": 22,
         "layout_values": [
           328.44930417495027,
           4250.671936758893,
-          4558.97233201581,
+          5381.106719367589,
+          7847.509881422925,
           8361.343873517786
         ]
       },
@@ -324,142 +325,147 @@
   ],
   "net_correspondence": [
     {
-      "layout": "\\$51",
+      "layout": "\\$63",
       "reference": "DA",
       "pin": false
     },
     {
-      "layout": "\\$6",
+      "layout": "\\$87",
       "reference": "DB",
       "pin": false
     },
     {
-      "layout": "\\$20",
+      "layout": "\\$78",
       "reference": "KG",
       "pin": false
     },
     {
-      "layout": "\\$15",
+      "layout": "\\$12",
       "reference": "KP",
       "pin": false
     },
     {
-      "layout": "\\$19",
+      "layout": "\\$82",
       "reference": "KS",
       "pin": false
     },
     {
-      "layout": "\\$135",
+      "layout": "\\$139",
       "reference": "LP1",
       "pin": false
     },
     {
-      "layout": "\\$136",
+      "layout": "\\$143",
       "reference": "LP2",
       "pin": false
     },
     {
-      "layout": "\\$137",
+      "layout": "\\$145",
       "reference": "LP3",
       "pin": false
     },
     {
-      "layout": "\\$138",
+      "layout": "\\$151",
       "reference": "LP4",
       "pin": false
     },
     {
-      "layout": "\\$31",
+      "layout": "\\$33",
       "reference": "NBIAS",
       "pin": false
     },
     {
-      "layout": "\\$4",
-      "reference": "OA",
+      "layout": "\\$41",
+      "reference": "NC",
       "pin": false
     },
     {
       "layout": "\\$5",
+      "reference": "OA",
+      "pin": false
+    },
+    {
+      "layout": "\\$7",
       "reference": "OB",
       "pin": false
     },
     {
-      "layout": "\\$58",
+      "layout": "\\$70",
       "reference": "RA",
       "pin": false
     },
     {
-      "layout": "\\$3",
+      "layout": "\\$6",
       "reference": "RB",
       "pin": false
     },
     {
-      "layout": "\\$125",
+      "layout": "\\$29",
       "reference": "RK1",
       "pin": false
     },
     {
-      "layout": "\\$126",
+      "layout": "\\$40",
       "reference": "RK2",
       "pin": false
     },
     {
-      "layout": "\\$127",
+      "layout": "\\$51",
       "reference": "RK3",
       "pin": false
     },
     {
-      "layout": "\\$128",
+      "layout": "\\$62",
       "reference": "RK4",
       "pin": false
     },
     {
-      "layout": "\\$129",
+      "layout": "\\$71",
       "reference": "RK5",
       "pin": false
     },
     {
-      "layout": "\\$130",
+      "layout": "\\$83",
       "reference": "RS1",
       "pin": false
     },
     {
-      "layout": "\\$131",
+      "layout": "\\$91",
       "reference": "RS2",
       "pin": false
     },
     {
-      "layout": "\\$132",
+      "layout": "\\$95",
       "reference": "RS3",
       "pin": false
     },
     {
-      "layout": "\\$133",
+      "layout": "\\$102",
       "reference": "RS4",
       "pin": false
     },
     {
-      "layout": "\\$134",
+      "layout": "\\$109",
       "reference": "RS5",
       "pin": false
     },
     {
-      "layout": "\\$1",
+      "layout": "\\$3",
       "reference": "SA",
       "pin": false
     },
     {
-      "layout": "\\$18",
+      "layout": "\\$1",
       "reference": "SA_N",
       "pin": false
     },
     {
-      "layout": "\\$2",
+      "layout": "\\$4",
       "reference": "SB",
       "pin": false
     },
     {
-      "layout": "\\$110",
+      "layout": "\\$2",
       "reference": "SB_N",
       "pin": false
     },
@@ -469,17 +475,17 @@
       "pin": true
     },
     {
-      "layout": "\\$111",
+      "layout": "\\$137",
       "reference": "STILL_P",
       "pin": false
     },
     {
-      "layout": "\\$8",
+      "layout": "\\$16",
       "reference": "TLA",
       "pin": false
     },
     {
-      "layout": "\\$9",
+      "layout": "\\$17",
       "reference": "TLB",
       "pin": false
     },
@@ -494,37 +500,37 @@
       "pin": true
     },
     {
-      "layout": "\\$11",
+      "layout": "\\$14",
       "reference": "VSA",
       "pin": false
     },
     {
-      "layout": "\\$10",
+      "layout": "\\$13",
       "reference": "VSAH",
       "pin": false
     },
     {
-      "layout": "\\$7",
+      "layout": "\\$9",
       "reference": "VSAL",
       "pin": false
     },
     {
-      "layout": "\\$44",
+      "layout": "\\$55",
       "reference": "VSB",
       "pin": false
     },
     {
-      "layout": "\\$14",
+      "layout": "\\$11",
       "reference": "VSB0",
       "pin": false
     },
     {
-      "layout": "\\$13",
+      "layout": "\\$19",
       "reference": "VSBH",
       "pin": false
     },
     {
-      "layout": "\\$12",
+      "layout": "\\$10",
       "reference": "VSBL",
       "pin": false
     },
@@ -532,6 +538,21 @@
       "layout": "VSS",
       "reference": "VSS",
       "pin": true
+    },
+    {
+      "layout": "\\$15",
+      "reference": "XA",
+      "pin": false
+    },
+    {
+      "layout": "\\$18",
+      "reference": "XB",
+      "pin": false
+    },
+    {
+      "layout": "\\$8",
+      "reference": "XD",
+      "pin": false
     }
   ]
 }

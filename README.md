@@ -16,10 +16,9 @@ delay-sanity benches, and the row benches (false lock, lock range, lock
 time, jitter, phase, power) over a shared harness. `layout/` holds
 committed GDS files, each with accompanying DRC and LVS reports, including the
 full block (`layout/dll_top/dll_top.gds`). The layout includes the lock
-detector's start-up clear (#545, #553) but draws the movement sensor as it
-was before #542 cascoded its sinks (decision 0035). Layout and curated DRC
-grade `met`; LVS and structural power delivery are `unmet` until that
-sensor is redrawn (#562), which leaves T1 at **4 of 11**.
+detector's start-up clear (#545, #553) and its movement sensor with
+cascoded sinks (decision 0035, redrawn in #562). Layout, curated DRC, LVS
+and structural power delivery grade `met`, bringing T1 to **6 of 11**.
 See the [signoff record](manifests/sg13g2-dll.signoff.json)
 and [layout checks and deck coverage](layout/README.md). No recorded
 closed-loop simulation locks, on the schematic or on an extraction, and no

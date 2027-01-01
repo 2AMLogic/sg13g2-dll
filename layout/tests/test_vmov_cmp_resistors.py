@@ -24,10 +24,11 @@ class MovementSensorResistors(unittest.TestCase):
         return kdb.Region(self.top.begin_shapes_rec(self.layout.layer(layer, 0))).merged()
 
     def test_poly_bodies_keep_the_schematic_dimensions(self):
-        # Dimensions in DBU, including both mirrored copies of the threshold pair.
+        # Dimensions in DBU, including both mirrored copies of the threshold pair:
+        # RTA/RBA/RTB/RBB, RK1..6, RS1..6 (decision 0035: 10.2 um), RL1..5 and RC.
         bodies = Counter((p.bbox().width(), p.bbox().height()) for p in self.region(128))
-        self.assertEqual(bodies, {(1000, 1000): 4, (16000, 500): 6,
-                                  (8600, 500): 6, (8000, 500): 5})
+        self.assertEqual(bodies, {(1000, 1000): 4, (16000, 500): 6, (10200, 500): 6,
+                                  (8000, 500): 5, (15000, 500): 1})
 
     def test_masks_enclose_poly_and_clear_the_contacts(self):
         bodies = self.region(128)  # PolyRes marks the electrical body.

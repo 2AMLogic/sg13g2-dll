@@ -137,7 +137,7 @@ repeated openings and power-up unverified.
 ## Costs and limits
 
 - One switch, one gate and one new pin on `vmov_cmp`, and a redraw of `vmov_cmp` and `lock_detector`.
-  The #553 redraw predates decision 0035. Its sensor layout is tracked in #562.
+  The #553 redraw predates decision 0035; #562 redrew the sensor for 0035, without this bypass.
 - **The evidence is a mixed model.** The loop's slew, settling and T8 edge are behavioural. How much
   VCTRL has left to travel when the flags pass in `dll_top` is not known, and `dll_top` does not lock at
   a reduced corner yet. The #554 archive lacks VCTRL extrema for the final 950 ps.

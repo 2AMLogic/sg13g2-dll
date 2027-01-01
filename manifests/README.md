@@ -1,13 +1,13 @@
 # Block manifest and tier-verdict record
 
 - `sg13g2-dll.json` — block manifest (`kind: analog`). The evidence map cites
-  items 1, 2, 3, 10 and 11 (the
-  [supply ERC report](../layout/erc/dll_top_erc_report.json)). The
-  [redraw](../layout/runs/20270101T091243Z/record.md) includes the #545
-  start-up clear, but the drawn `vmov_cmp` predates the #542 changes to that
-  sensor (decision 0035) and no longer matches the schematic export. Until it
-  is redrawn (#562), item 4 has no citation and item 11 lacks its LVS half.
-  `scripts/check-signoff.sh` rejects a cited LVS
+  items 1, 2, 3, 4, 10 and 11. The [redraw](../layout/runs/20270101T131528Z/record.md)
+  includes the #545 start-up clear and the decision 0035 movement sensor (#562).
+  The layout attestation (2), curated DRC (3),
+  [top-level LVS](../layout/dll_top/lvs_report.json) (4) and structural power
+  delivery (11) all cite the same `dll_top.gds` hash. Item 11 pairs the
+  [supply ERC report](../layout/erc/dll_top_erc_report.json) with the LVS
+  match on VDD and VSS. `scripts/check-signoff.sh` rejects a cited LVS
   report whose layout or netlist has changed since the comparison.
   Evidence PRs add citations here and regenerate the record in the same diff.
 - `sg13g2-dll.signoff.json` — verdict of record, output of
