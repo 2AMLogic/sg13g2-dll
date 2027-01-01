@@ -573,7 +573,9 @@ the assembled `vmov_cmp`, including both bias rows. The layout tests check
 all 67 gate stripes including dummies, the PFET implants, the five functional
 bias channels and the dimensions, masks and contacts of all 21 resistors.
 The [sensor run](runs/20270101T053038Z/record.md) records the before and
-after counts. The table above reports the curated deck results.
+after counts. The [combined DLL](runs/20270101T053903Z/record.md) still
+has 2,914 native markers outside the sensor, all present on the merge
+base. The table above reports the curated deck results.
 
 LVS counts are matching nets / devices / pins from each envelope's original
 run. LVS references are schematic netlists read directly
