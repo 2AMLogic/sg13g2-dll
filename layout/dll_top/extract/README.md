@@ -1,15 +1,46 @@
 # layout/dll_top/extract
 
-`dll_top.pex.spice` is the lumped-RC extraction of `layout/dll_top/dll_top.gds` for decisions 0031 and 0032 (sha256 `29d4750b0eea93b60770855335b72af9ef1bc1f508af73f248cb5811b92c1961`). The command below regenerates it byte for byte with klt `0.10.18.dev82+g1b0201aafd35` ([source commit](https://github.com/2AMLogic/klayout-tools/commit/1b0201aafd353215a59c3a2a264dd5ff9ef78ad9)) and KLayout `0.30.14` (checked 2027-01-01).
+`dll_top.pex.spice` is the lumped-RC extraction of `layout/dll_top/dll_top.gds`
+with decisions 0031 and 0032, the #545 start-up clear and the corrected
+gate and implant margins in `inv_lv` and `edgedet`. The
+[rebuild](../../runs/20270101T091243Z/record.md) reproduced GDS SHA-256
+`74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4`.
+Two extractions on 2027-01-01 gave identical SPICE (SHA-256
+`e19df7cb88780414cfc437cd2cd08c7b3caf05347622f0c1a4bb6a601500c317`).
+Run from the repository root with klt `0.10.18.dev82+g1b0201aafd35`
+([source commit](https://github.com/2AMLogic/klayout-tools/commit/1b0201aafd353215a59c3a2a264dd5ff9ef78ad9)),
+KLayout `0.30.14` and IHP SG13G2 v0.3.0 under `PDK_ROOT`.
 
 ```
 klt extract layout/dll_top/dll_top.gds --deck sg13g2 --top dll_top --parasitics --top-cell-pins \
-    --pins VDD,REF,EN,T0,T1,T2,T3,T4,T5,T6,T7,T8,LOCK,VCTRL,VSS --pdk ihp-sg13g2 --pdk-root $PDK_ROOT -o layout/dll_top/extract/dll_top.pex.spice --backend local
+    --pins VDD,REF,EN,T0,T1,T2,T3,T4,T5,T6,T7,T8,LOCK,VCTRL,VSS --pdk ihp-sg13g2 \
+    --pdk-root "$PDK_ROOT" -o layout/dll_top/extract/dll_top.pex.spice --backend local
 ```
 
-Without `--pdk` the devices come out as bare `nfet`/`pfet` models ngspice cannot bind; with it they are `sg13_lv_nmos`/`sg13_lv_pmos`, as in the schematic export. Ports, in `--pins` order: `VDD REF EN T0..T8 LOCK VCTRL VSS`, the order of `design/netlist/dll_top.spice`, so `sim/dut/dll_top_bench.spice` wraps it unchanged. The wrap is positional and `klt lvs` pairs by connectivity, not pin position, so LVS cannot catch a reordered header: without `--pins` the header order is extractor-owned (it was `EN LOCK REF T0..T8 VCTRL VDD VSS`, which miswired the bench). Keep `--pins` on every re-extraction and check the `.SUBCKT dll_top` line against the schematic export. Vertical-overlap coupling only: no lateral coupling is modelled on the sg13g2 deck (2AMLogic/klayout-tools#9653). Re-extract, and re-cite the hash, if the GDS changes (#416): `sim/mc-spacing/dut.json` carries it as `extracted_from`, and `sim/harness/tests/test_dllbench_mc.py` holds that hash to the committed stream and to this record.
+Keep `--pdk` for the `sg13_lv_nmos` and `sg13_lv_pmos` models that ngspice
+can bind. Keep `--pins` because `sim/dut/dll_top_bench.spice` connects
+positionally and LVS cannot catch a reordered header. All 15 ports match
+`design/netlist/dll_top.spice` in order. After any GDS change, re-extract
+and update `extracted_from` in `sim/mc-spacing/dut.json`.
+`sim/harness/tests/test_dllbench_mc.py` checks the port order and the GDS
+hash against the stream and this record.
 
-No simulation of this extraction is recorded. Its lock detector lacks the #545 start-up clear, so it does not represent the current schematic until the redraw (#553).
+The extractor found 1,280 devices and 679 nets. Its 270 unconnected Metal1
+shapes match the pads of the 90 marked dummy MOS devices.
+It also flags resistance spreads from the lumped star approximation and
+keeps `vsubs` separate from VSS. Coupling includes only vertical overlap
+(2AMLogic/klayout-tools#9653). No simulation of this extraction is recorded.
+
+With the corrected masks, T8 has 159.623250 fF to AC ground
+(`CT8` to `vsubs` contributes 159.538547 fF and `Ccc_T8_VSS` adds
+0.084703 fF). The [first start-up extraction](../../runs/20270101T084155Z/record.md)
+had 159.439008 fF. T0 through T7 are unchanged. The
+[spacing summary](../../../sim/mc-spacing/summarize.py) reports T4 at
+98.9 fF and T8 at 159.6 fF, or 10.7 and 17.2 times the median of the
+other seven taps.
+
+The extraction draws the lock detector's movement sensor as it was before the
+#542 changes (decision 0035), so it does not represent the current schematic.
 
 ## Results for the earlier layout
 

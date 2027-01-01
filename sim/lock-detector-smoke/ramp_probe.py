@@ -4,6 +4,7 @@
     ramp_probe.py make OUT_DIR [--osdi-dir DIR] [--vbase V] [--cases CASE ...]
     ramp_probe.py collect OUT_DIR
     ramp_probe.py evaluate OUT_DIR [--vbase V] [--cases CASE ...] [--output NAME]
+    ramp_probe.py grade OUT_DIR [--vbase V] [--cases CASE ...] [--output NAME]
 
 ``--vbase`` moves the quiet VCTRL baseline (default 0.600 V) and ``--cases`` selects a subset; pass
 the same values to every step of one run.
@@ -47,6 +48,17 @@ recovery after it. A baseline that never acquired, or a TAPN phase outside
 also read the OTA pair's input differential inside ``vmov_cmp``,
 ``v(xdut.xmov.vsa) - v(xdut.xmov.vsb)``, over 364-599 ns, where every 64-cycle
 window lies inside the ramp: the signal the low-pass leaves for the comparator.
+
+``grade`` (issue #542) reads the same decks and envelopes under the same checks and writes
+``verdicts.json`` (or ``--output NAME``, never replacing a file): one pass or fail per unit
+against row 12's three clauses. LOCK must start low, first rise no earlier than the first true
+window and no later than 128 cycles after it, and be high when the ramp starts. On a ramp that
+violates the predicate it must fall on time, stay low until the last false window, and rise
+again within 128 cycles of the first recovered true window and stay high; on a control it must
+never fall. The lookback clause is checked over every interval in which LOCK is high: a true
+window is taken to hold until the next REF edge, so each true edge k covers
+[t_ref[k], t_ref[k+1] + 128 cycles), and any LOCK-high time outside the union of those is a
+violation. ``grade`` exits 0 when every unit passes, 1 when one fails, 2 on rejected evidence.
 
 The envelope carries the crossing times and the window levels; this tool only
 reads them. Simulated, never measured. A probe, not a graded spec result.
@@ -731,6 +743,216 @@ def summary(timings):
     return lines
 
 
+def high_intervals(lock, tstop, starts_high):
+    """[(start, end)] of LOCK above half supply, from its crossings and its level at time zero."""
+    out, start = [], 0.0 if starts_high else None
+    for t, e in lock:
+        if e == "rise" and start is None:
+            start = t
+        elif e == "fall" and start is not None:
+            out.append((start, t))
+            start = None
+    if start is not None:
+        out.append((start, tstop))
+    return out
+
+
+def lookback_cover(true_edges, t_ref):
+    """Merged [(start, end)] of the times at which row 12 allows LOCK to be high.
+
+    A window that is true at REF edge k holds until edge k + 1, and LOCK may lag it by 128 cycles,
+    counted on the measured REF edges while the capture has them (as the deadlines are).
+    """
+    merged = []
+    n = len(t_ref)
+    for k in true_edges:
+        end = k + 1 + LAG
+        hi = t_ref[end] if end < n else t_ref[-1] + (end - (n - 1)) * PERIOD
+        lo = t_ref[k]
+        if merged and lo <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], hi)
+        else:
+            merged.append([lo, hi])
+    return [(lo, hi) for lo, hi in merged]
+
+
+def grade_unit(points, t_ref, t_tapn, lock, lock_at_end, vdd, tstop=None):
+    """One unit's row 12 verdict: every clause as a named check, ``verdict`` pass or fail."""
+    tstop = TSTOP if tstop is None else tstop
+    j = judge(points, t_ref, t_tapn, lock, tstop)
+    n = len(t_ref)
+    spans = {k: pwl_span(points, t_ref[k - WINDOW], t_ref[k]) for k in range(WINDOW, n)}
+    true_edges = [k for k in spans if j["phase_ok"] and spans[k] < SPAN_LIMIT]
+    first_true = true_edges[0] if true_edges else None
+    ends_high = lock_at_end is not None and lock_at_end > 0.5 * vdd
+    starts_high = lock[0][1] == "fall" if lock else ends_high
+    highs = high_intervals(lock, tstop, starts_high)
+    cover = lookback_cover(true_edges, t_ref)
+    uncovered = [
+        [a, b] for a, b in highs if not any(lo <= a and b <= hi for lo, hi in cover)
+    ]
+    rise = next((t for t, e in lock if e == "rise"), None)
+    acq_deadline = (
+        t_ref[first_true + LAG]
+        if first_true is not None and first_true + LAG < n
+        else None
+    )
+    false = j["first_false_edge"] is not None
+    recovered = j["last_false_edge"] + 1 if false else None
+    release, recovery = j["release"], j["recovery"]
+    falls_after_recovery = [
+        t
+        for t, e in lock
+        if e == "fall" and recovery["time_s"] is not None and t > recovery["time_s"]
+    ]
+    checks = {
+        "phase": j["phase_ok"],
+        "starts_low": not starts_high,
+        "acquisition": rise is not None
+        and first_true is not None
+        and acq_deadline is not None
+        and t_ref[first_true] <= rise <= acq_deadline,
+        "high_before_stimulus": j["acquired"]
+        and not any(e == "fall" and t <= BASE for t, e in lock),
+        "lookback": not uncovered,
+        "ends_high": ends_high,
+    }
+    if false:
+        checks["release"] = release["class"] == "on-time"
+        checks["stays_low"] = checks["release"] and not j["reasserted_during_violation_s"]
+        checks["recovery"] = recovery["class"] == "on-time" and not falls_after_recovery
+    else:
+        checks["holds"] = release["class"] == "held"
+    return {
+        "first_true_edge": first_true,
+        "first_true_s": t_ref[first_true] if first_true is not None else None,
+        "acquisition_deadline_s": acq_deadline,
+        "lock_starts_high": starts_high,
+        "lock_first_rise_s": rise,
+        "first_false_edge": j["first_false_edge"],
+        "first_false_s": j["first_false_s"],
+        "last_false_edge": j["last_false_edge"],
+        "last_false_s": j["last_false_s"],
+        "release_deadline_s": j["release_deadline_s"],
+        "release_class": release["class"],
+        "release_s": release["time_s"],
+        "reasserted_during_violation_s": j["reasserted_during_violation_s"],
+        "first_recovered_true_edge": recovered,
+        "first_recovered_true_s": t_ref[recovered]
+        if recovered is not None and recovered < n
+        else None,
+        "recovery_deadline_s": j["recovery_deadline_s"],
+        "recovery_class": recovery["class"] if false else None,
+        "recovery_s": recovery["time_s"],
+        "lock_events_s": j["lock_events_s"],
+        "lock_high_s": [[a, b] for a, b in highs],
+        "lookback_uncovered_s": uncovered,
+        "lock_at_end_v": lock_at_end,
+        "span_max_v": j["span_max"],
+        "phase_err_max_s": j["phase_err_max_s"],
+        "checks": checks,
+        "verdict": "pass" if all(checks.values()) else "fail",
+    }
+
+
+def grade(out_dir, names=tuple(CASES), output="verdicts.json"):
+    """Row 12 verdicts of every selected case under OUT_DIR into OUT_DIR/OUTPUT (never replaced)."""
+    target = os.path.join(out_dir, output)
+    if os.path.lexists(target):
+        raise FileExistsError(f"{target} exists; results are append-only (use --output)")
+    units = []
+    for case in names:
+        with open(os.path.join(out_dir, "decks", f"{case}.spice"), "rb") as fh:
+            deck = fh.read()
+        with open(
+            os.path.join(out_dir, f"{case}.envelope.json"), encoding="utf-8"
+        ) as fh:
+            env = json.load(fh)
+        check_envelope(case, env, deck)
+        line = next(
+            l for l in deck.decode("utf-8").splitlines() if l.startswith("Vctrl vctrl")
+        )
+        points = parse_pwl(line)
+        sim = env.get("environment") or {}
+        for corner in env.get("corners", []):
+            meas = {m["name"]: m for m in corner.get("measurements", [])}
+
+            def crossings(name):
+                c = (meas.get(name) or {}).get("crossings", {})
+                return list(zip(c.get("times", []), c.get("edges", [])))
+
+            unit = {
+                "case": case,
+                "vbase_v": VBASE,
+                "corner_id": corner.get("corner_id"),
+                "job_id": (sim.get("remote") or {}).get("job_id"),
+                "deck_sha256": sim.get("netlist_sha256"),
+            }
+            t_ref = [t for t, _ in crossings("t_ref")]
+            if corner.get("status") not in ("pass", "fail") or len(t_ref) != EDGE_COUNT:
+                unit.update(
+                    error=f"unit status {corner.get('status')!r}, {len(t_ref)} of {EDGE_COUNT} REF edges",
+                    verdict="fail",
+                )
+            else:
+                unit.update(
+                    grade_unit(
+                        points,
+                        t_ref,
+                        [t for t, _ in crossings("t_tapn")],
+                        crossings("t_lock"),
+                        (meas.get("lock_at_end") or {}).get("value"),
+                        corner["supply_v"]["Vdd"],
+                    )
+                )
+            units.append(unit)
+    result = {
+        "issue": 542,
+        "vbase_v": VBASE,
+        "predicate": {
+            "window_cycles": WINDOW,
+            "span_limit_v": SPAN_LIMIT,
+            "lag_cycles": LAG,
+            "phase_tol": PHASE_TOL,
+        },
+        "units": units,
+    }
+    with open(target, "x", encoding="utf-8") as fh:
+        json.dump(result, fh, indent=1, sort_keys=True)
+        fh.write("\n")
+    return result
+
+
+def grade_summary(result):
+    """Markdown lines: one row per graded unit (times in ns)."""
+
+    def t(v):
+        return "none" if v is None else f"{v * 1e9:.3f}"
+
+    lines = [
+        "| bias (V) | case | corner | first true window | `LOCK` rise | rise deadline | first false window "
+        "| release | release deadline | first recovered true window | recovery | recovery deadline "
+        "| lookback gaps | verdict |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for u in result["units"]:
+        if "error" in u:
+            lines.append(
+                f"| {u['vbase_v']:.3f} | `{u['case']}` | {u['corner_id']} | error: {u['error']} "
+                "| | | | | | | | | | **FAIL** |"
+            )
+            continue
+        failed = sorted(k for k, ok in u["checks"].items() if not ok)
+        lines.append(
+            f"| {u['vbase_v']:.3f} | `{u['case']}` | {u['corner_id']} | {t(u['first_true_s'])} "
+            f"| {t(u['lock_first_rise_s'])} | {t(u['acquisition_deadline_s'])} | {t(u['first_false_s'])} "
+            f"| {t(u['release_s'])} | {t(u['release_deadline_s'])} | {t(u['first_recovered_true_s'])} "
+            f"| {t(u['recovery_s'])} | {t(u['recovery_deadline_s'])} | {len(u['lookback_uncovered_s'])} "
+            f"| {'pass' if u['verdict'] == 'pass' else '**FAIL** (' + ', '.join(failed) + ')'} |"
+        )
+    return lines
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -746,9 +968,16 @@ def main(argv=None):
     e.add_argument(
         "--output", default="timings.json", help="new result file name in OUT_DIR"
     )
-    for p in (m, c, e):
+    g = sub.add_parser(
+        "grade", help="row 12 verdict of every unit in OUT_DIR into verdicts.json"
+    )
+    g.add_argument("out_dir")
+    g.add_argument(
+        "--output", default="verdicts.json", help="new result file name in OUT_DIR"
+    )
+    for p in (m, c, e, g):
         p.add_argument("--cases", nargs="+", choices=list(CASES), default=list(CASES))
-    for p in (m, e):
+    for p in (m, e, g):
         p.add_argument("--vbase", type=float, default=DEFAULT_VBASE)
     args = ap.parse_args(argv)
     global VBASE
@@ -763,6 +992,14 @@ def main(argv=None):
         return make(args.out_dir, args.osdi_dir, args.cases)
     if args.cmd == "collect":
         return collect(args.out_dir, args.cases)
+    if args.cmd == "grade":
+        try:
+            result = grade(args.out_dir, args.cases, args.output)
+        except (FileExistsError, KeyError, TypeError, ValueError) as err:
+            print(f"ramp_probe.py: FAIL -- evidence rejected: {err}", file=sys.stderr)
+            return 2
+        print("\n".join(grade_summary(result)))
+        return 0 if all(u["verdict"] == "pass" for u in result["units"]) else 1
     try:
         timings = evaluate(args.out_dir, args.cases, args.output)
     except (FileExistsError, KeyError, TypeError, ValueError) as err:

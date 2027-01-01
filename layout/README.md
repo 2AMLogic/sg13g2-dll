@@ -1,12 +1,22 @@
 # layout — cell GDS with per-cell klt drc / klt lvs
 
-**Stale against the schematic (#545).** `lock_detector` and `dll_top` lack the
-start-up clear (`XEDGE`, `XMACT`, `XRIDLE`, `XCIDLE`, `XACT`) and tie the `XS1`
-clear to VDD. Their committed LVS reports record matches against the earlier
-netlists. Against the current ones klt 0.8.0 reports `mismatch` for both, each
-with 36 errors and 25 unmatched devices. `layout/build.sh` will fail LVS on
-these two cells until they are redrawn (#553). The match counts below describe
-the earlier netlists.
+The [#553 build](runs/20270101T091243Z/record.md) reproduced all 26 streams.
+The lock detector and its `XLOCK` instance include the #545 start-up clear.
+Both pass curated DRC and matched the schematic exports of that build; #542
+has since changed `vmov_cmp` (next paragraph). The native IHP deck
+still reports [violations](#lock-detector-coverage).
+
+**Stale against the schematic (#542).** `vmov_cmp`, and with it `lock_detector`
+and `dll_top`, draw the decision 0031 sensor. The schematic now cascodes the two
+follower sinks and the bias reference leg (`MCA`, `MCB`, `MBC`, `RC`), replaces the
+two flag inverters with replica stages (`MXPA`, `MXNA`, `MXPB`, `MXNB`) and
+lengthens `RS` from 8.6 to 10.2 µm
+([decision 0035](../spec/decisions/0035-vmov-cmp-bias-flat-threshold.md)). The
+committed LVS reports of these three cells compare against the netlists of the
+#553 build, and `vmov_cmp`'s against `vmov_cmp/lvs_reference.spice`, the flat copy
+of the earlier sensor. No LVS against the current exports is archived, and
+`layout/build.sh` was not run on them. The top-level LVS citation is withdrawn
+from the manifest until `vmov_cmp` is redrawn with these devices (#562).
 
 Three landings share this directory and one flow. Issue #190's deliverable,
 the repo's first physical layouts: `cp`, `cp_bias` and `loop_filter`, the
@@ -66,18 +76,16 @@ layout/
   runs/<timestamp>/record.md  append-only run records from build.sh
 ```
 
-Not here: extraction and post-layout phase grading. **Extraction and
-post-layout phase grading are not in #365, #367 or #26 either**: every number
-below is a DRC/LVS verdict on a drawn stream, never a simulated or measured
-figure.
+The [lumped-RC extraction](dll_top/extract/README.md) covers the assembled
+stream. Lock and phase performance on this extraction remain unverified.
 
 ## Flow
 
 Two ingredients per cell, both committed and re-runnable:
 
 1. **Device footprints: `klt gen`** (PDK `ihp-sg13g2` per `sim/pdk.json`).
-   Generators use `klt 0.8.0` via `scripts/klt.sh`. The movement sensor's
-   `res_array` uses `klayout-tools==0.10.9`, which includes the SG13G2
+   Generators use `klt 0.8.0` via `scripts/klt.sh`. The movement sensor and
+   `XRIDLE` use `res_array` from `klayout-tools==0.10.9`, which includes the SG13G2
    resistor mask and contact-spacing fix (klayout-tools#9799).
    Every `sg13_lv_*` MOS is a `mos_array` block (matched units and dummy
    columns at each end where the cell
@@ -119,7 +127,10 @@ Two ingredients per cell, both committed and re-runnable:
    tie has its own 0.03 µm implant enclosure (`pSD.c1`).
 
    The movement sensor enables `mos_endcaps` for its shared bias, matched
-   halves and digital output. When importing the pinned `mos_array` parts,
+   halves and digital output. The detector enables it for `XMACT`.
+   Since `Block.child` copies the finished leaf masks, `inv_lv` and
+   `edgedet` enable it in their own generators for every placement,
+   including `XACT` and `XEDGE`. On import of the pinned `mos_array` parts,
    `Cell.place` extends the full gate stripe 0.18 µm past each end of Activ
    (`Gat.c`) and gives the PFET implant a 0.30 µm margin (`pSD.i`). The
    gate length and the channel width stay fixed. These rules are tracked
@@ -364,6 +375,22 @@ array's regularity is asserted, not described.
   `delay_line` carries `topology.flattened` (3 circuits collapsed into 1),
   none affecting a verdict.
 
+## Lock detector start-up clear (#553)
+
+`lock_detector/generate.py` places the clear between the sampler logic and
+the seven-stage counter. `XEDGE` taps REF on its way to `XC1` and drives
+the gate of `XMACT` (8 × 0.13 µm NMOS). The drain pulls `idle` down to VSS.
+`XRIDLE` (0.5 × 64 µm `rppd`) and `XCIDLE` (12 × 12 µm MiM) both connect
+`idle` to VDD. `XACT` inverts `idle` to `active`, which drives `XS1.CLRB`.
+`XS2.CLRB` stays on VDD.
+
+The new nets use disjoint spans of the three tap-delay tracks. The
+detector grew from 873.13 to 920.45 µm wide and remains 44.52 µm high.
+The [detector tests](tests/test_lock_detector.py) trace both clears and
+the start-up connections through the GDS metal and vias. They also check
+the gate extensions on all 15 start-up transistors and the implant margin
+on all seven PFETs. The movement sensor stream is unchanged.
+
 ## dll_top assembly (issue #367)
 
 `layout/dll_top/generate.py` places the eight instances of
@@ -388,15 +415,15 @@ DRC/LVS). It was generated with released klt 0.10.0 (`uvx --from
 klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
 (0.8.0) grades it but cannot generate it.
 
-**LVS (T1 item 4, #27).** The `dll_top.gds` with the decision 0031 lock detector
-and decision 0032 supervisor matches the `design/netlist/dll_top.spice` from
-before #545 on 671/671 nets, 1263/1263 devices and 15/15
-pins. The request uses the `sg13g2` deck with `flatten_reference` and
+**LVS (T1 item 4, #27).** The assembled `dll_top.gds` matches
+`design/netlist/dll_top.spice` on 679/679 nets, 1280/1280 devices and 15/15
+pins, including VDD and VSS by name. The request uses the `sg13g2` deck
+with `flatten_reference` and
 `anchor_top_level_pins` enabled (klt 0.8.0, KLayout 0.30.14). The report
-pins the GDS (`29d4750b…`) and schematic (`a03d633d…`). From
-`layout/dll_top/`, run `../../scripts/klt.sh lvs --check lvs_report.json` to
-verify both hashes and the deck. That check now reports the schematic hash as
-drifted, so items 4 and 11 no longer cite this report (#553).
+pins the GDS (`74339f50…`) and schematic (`ef90428b…`). The detector report
+pins its GDS (`df72207b…`) and schematic (`b9f7fd42…`). Run
+`../../scripts/klt.sh lvs --check lvs_report.json` in each cell directory
+to verify both hashes and the deck.
 
 For `vmov_cmp`, `lock_detector` and `dll_top`, `power_connectivity.status`
 is `unchecked`. The `subckt-call` references carry their own supply pins,
@@ -404,7 +431,7 @@ which participate in the ordinary comparison. The separate power check
 does not apply. All three reports give `body_verification.status` as
 `verified` with `device_count: 0`, so that check examined no devices.
 
-**LVS warnings for decision 0031.** All three KLayout comparisons check
+**LVS warnings.** All three KLayout comparisons check
 `rppd` length and width and `cap_cmim` area and perimeter. Each reports
 five passive warnings. One `device.geometry_not_compared` covers the
 resistor's derived area and perimeter. R and C are placeholders in the
@@ -426,7 +453,7 @@ already flat when KLayout reads it from `vmov_cmp/lvs_reference.spice`.
 `klt drc --deck sg13g2` envelope of `dll_top.gds` (default `curated` engine;
 klt 0.8.0 via `scripts/klt.sh`): **`status: clean`**, 0 violations,
 `provenance.input.content_hash`
-`sha256:29d4750b0eea93b60770855335b72af9ef1bc1f508af73f248cb5811b92c1961`
+`sha256:74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4`
 (the committed GDS), deck content hash
 `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`.
 `klt drc --check` accepts it (run from the repo root or `layout/dll_top/`),
@@ -488,14 +515,10 @@ SG13G2 stack (GatPoly, Metal1-5, TopMetal1 and their cuts) and two ties: n+
   `ties_checked_by_well_assertion` in the signoff manifest), not on drawn
   geometry. Layers `28/0`, `36/0`, `99/50`, `111/0`, `128/0`, `129/0` appear in
   `erc_coverage.layers_in_stream_without_declaration` and are left undeclared
-  on purpose: `36/0` (`MIM.drawing`) is the loop-filter cap's top plate and
-  `129/0` (Vmim) its plate via; the rest are resistor/extraction markers
-  (SalBlock / EXTBlock / PolyRes, dummy marker). klt's item-11 rules warn that
-  a device body on a declared role reads as a wire, but that hazard needs the
-  body to span two *declared* supplies: this cap spans `VCTRL` and `VSS`, and
-  only `VDD`/`VSS` are declared, so declaring these layers changes nothing here
-  (verified: `erc_status: clean`, 0 findings, VDD 1/1, VSS 1/1 with both
-  declared). The check does not size the supply drops.
+  on purpose. `36/0` (`MIM.drawing`) and `129/0` (Vmim) mark capacitor plates
+  and plate vias, including `XCIDLE`. The rest are resistor or extraction
+  markers (SalBlock, EXTBlock, PolyRes and the dummy marker). The check
+  does not size the supply drops.
 - **Separate [`rail_cmp` follow-up](https://github.com/2AMLogic/sg13g2-dll/pull/548#issuecomment-8274451023).**
   Counting labelled islands does not prove that every substrate tap reaches VSS.
   In [`rail_cmp`](rail_cmp/generate.py) the first tap's Via1 at (−1.90, −1.00) µm
@@ -586,7 +609,7 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `win_det` | 150 | **clean** | `lvs_reference.spice` **match**, 80/80 nets, 150/150 devices, 6/6 pins, with `dffr_fast` at `XBUP` clocked through an `inv_lv` pair. [Decision 0032](../spec/decisions/0032-win-det-taph-delayed-sampling-clock.md) |
 | `pfd` | 58 (2 × `edgedet`, 2 × `srlatch_buf`, `nand2x_lv`, `inv4x_lv`) | **clean** | `pfd.spice` (flattened) — **match**, 33/33, 58/58, 6/6 |
 | `supervisor` | 529 (`rail_cmp` with 24 `rppd`, `win_det` 150, `timeout_cnt` 220, `refmask` 52, `edgedet`, `srlatch`, `nand3_lv`, 2 × `nand2_lv`, 5 × `inv_lv`, `XMRST`) | **clean** | Flattened `supervisor.spice` **match**, 283/283 nets, 529/529 devices, 9/9 pins |
-| `lock_detector` | 501 (`vmov_cmp` 57, 9 × `dffr_lv` 44, 8 × `inv_lv` 2, `nand3_lv` 6, `edgedet` 12, `srlatch` 12, `inv2x_lv` 2) | [**clean**](#lock-detector-coverage) | `lock_detector.spice` (flattened) — **match**, 266/266, 501/501, 6/6 |
+| `lock_detector` | 518 (`vmov_cmp` 57, 9 × `dffr_lv` 44, 9 × `inv_lv` 2, `nand3_lv` 6, 2 × `edgedet` 12, `srlatch` 12, `inv2x_lv` 2, `XMACT`, `XRIDLE`, `XCIDLE`) | [**clean**](#lock-detector-coverage) | `lock_detector.spice` (flattened) — **match**, 274/274 nets, 518/518 devices, 6/6 pins |
 | `tap_buffer` | 4 (2 nfet, 2 pfet; one nfet the hand-drawn 0.25 um unit) | **clean** | `delay_line.spice` `TAP_BUFFER` — **match**, 5/5, 4/4, 4/4 |
 | `delay_cell` | 8 (4 nfet, 4 pfet) | **clean** | `delay_line.spice` `DELAY_CELL` — **match**, 11/11, 8/8, 6/6 |
 | `delay_line` | 108 (9 × `delay_cell` 8, 9 × `tap_buffer` 4) | **clean** | `delay_line.spice` (flattened) — **match**, 77/77, 108/108, 14/14 |
@@ -611,9 +634,20 @@ the assembled `vmov_cmp`, including both bias rows. The layout tests check
 all 67 gate stripes including dummies, the PFET implants, the five functional
 bias channels and the dimensions, masks and contacts of all 21 resistors.
 The [sensor run](runs/20270101T053038Z/record.md) records the before and
-after counts. The [combined DLL](runs/20270101T053903Z/record.md) still
-has 2,914 native markers outside the sensor, all present on the merge
-base. The table above reports the curated deck results.
+after counts.
+
+The [first start-up run](runs/20270101T084155Z/record.md) used deep mode,
+which counts a shared leaf's local errors once. Flat mode checks every
+placement and exposed 42 additional markers in `XACT` and `XEDGE`.
+Both corrected leaves pass the native deck with density disabled. The
+[repeat run](runs/20270101T091243Z/record.md#native-ihp-drc) found only
+pre-existing markers in the detector and DLL. Both still fail the native
+deck. The cell table above gives the curated results.
+
+| Native IHP v0.3.0 with `--no_density` | Flat markers | Deep markers |
+| --- | ---: | ---: |
+| `lock_detector` | 1,284 | 196 |
+| `dll_top` | 4,298 | 2,758 |
 
 ### LVS references
 

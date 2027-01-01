@@ -284,6 +284,34 @@ full-detector `klt sim` batch runs, diagnostic only (the first two at the reduce
 
 Earlier records, and the timings quoted from them above, belong to the previous circuit.
 
+## Bias-flat threshold (issue #542, decision 0035)
+
+The sensor's sinks are cascoded and each reader is followed by a replica-balanced stage, so the
+movement threshold is the resistor drop and no longer rises with VCTRL. Two records, both
+`klt sim` batch runs at the reduced set, diagnostic only:
+
+- `results/20270101T091721Z-ramp0895-baseline/`: the ±6 mV ramps at 0.895 V on the export `main`
+  carried before the change. Four of six units miss, as in `…-ramp0895`.
+- `results/20270101T095717Z-biasflat/`: the changed detector. `thr/` is the trip threshold
+  against VCTRL for the earlier and the changed sensor (`thr_probe.py`), `ramp0600/` and
+  `ramp0895/` the five ramp stimuli at each bias (`ramp_probe.py`), `hold/` the isolated ±3 mV
+  steps (`hold_probe.py`). The trip point moves by 2.3 to 3.5 % from 0.600 to 1.000 V (factor 1.32
+  to 1.40 before); 30 of 30 ramp and control units and 18 of 18 step units pass. The smallest
+  margins are 0.22 mV of hold (ss, 0.600 V), 17.2 ns of release (ff, 0.895 V) and 13.8 ns of
+  recovery (ss, 0.895 V).
+
+`ramp_probe.py grade DIR [--vbase V] [--cases …]` turns a collected ramp run into one row 12
+verdict per unit (`verdicts.json`): start low, first rise between the first true window and
+128 cycles after it, high when the ramp starts, on-time release, low through the violation,
+on-time recovery, and the lookback clause over every interval in which `LOCK` is high. It reads
+the same decks and envelopes as `evaluate`, under the same identity checks, and never replaces a
+file.
+
+`thr_probe.py make DIR --dut NAME=NETLIST …` builds one deck in which each named export's
+`vmov_cmp` has its low-pass replaced by an ideal offset, one copy per VCTRL bias, and a settled
+sweep of that offset; `thr_probe.py evaluate DIR` writes `thresholds.json`. It reads where the
+comparators trip, not how fast.
+
 ## Initial LOCK state (#545)
 
 The start-up record probes the set and reset inputs of the output latch at

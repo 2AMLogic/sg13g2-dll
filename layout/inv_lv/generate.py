@@ -27,7 +27,7 @@ from common import Leaf, inv  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "inv_lv.gds")
 
-c = Leaf("inv_lv", ["A", "Y", "VDD", "VSS"], HERE)
+c = Leaf("inv_lv", ["A", "Y", "VDD", "VSS"], HERE, mos_endcaps=True)
 inv(c, 0.0, "A", "Y", "X")
 c.write(OUT)
 print("wrote", OUT)

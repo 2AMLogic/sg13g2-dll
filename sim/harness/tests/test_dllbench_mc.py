@@ -102,6 +102,20 @@ class RunnerOverrides(unittest.TestCase):
 
 
 class ExtractionIdentity(unittest.TestCase):
+    def test_extracted_ports_follow_schematic_order(self):
+        """The bench wrapper connects by position, while LVS anchors pins by name."""
+        def ports(path):
+            with open(path, encoding="utf-8") as fh:
+                for line in fh:
+                    fields = line.split()
+                    if len(fields) >= 2 and fields[0].lower() == ".subckt" and fields[1] == "dll_top":
+                        return fields[2:]
+            self.fail(f"No dll_top subcircuit in {path}")
+
+        schematic = os.path.join(ROOT, "design", "netlist", "dll_top.spice")
+        extracted = os.path.join(BENCH, load(DUT)["netlist"][0])
+        self.assertEqual(ports(extracted), ports(schematic))
+
     def test_the_descriptor_cites_the_committed_stream(self):
         """The netlist a run stages, the layout it was extracted from and the run record
         name one stream: a GDS change without a re-extraction fails here (#416)."""

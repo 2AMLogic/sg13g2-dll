@@ -144,9 +144,11 @@ To regrade an archived run, pass a new `--output NAME`; `evaluate` never replace
   `dll_top` does not lock at any reduced corner yet (`ROADMAP.md`).
 - **Other corners, mismatch or extraction.** Typical passives, the three reduced-set corners, no
   Monte Carlo (#323).
-- **Other biases or frequencies.** One lock bias per corner, 1 GHz only (#542 owns the bias dependence
-  of the ramp release).
-- **The start state.** `LOCK` at power-up is #545's.
+- **Other biases or frequencies.** One nominal lock bias per corner, 1 GHz only.
+- **The latest sensor's assertion time.** The archive predates both the #545 start-up clear
+  and the cascoded sensor of [0035](../../spec/decisions/0035-vmov-cmp-bias-flat-threshold.md).
+  `make` stages the checked-out detector. Keep the sensor revision and start-up circuit the
+  same on both sides of a bypass comparison.
 
 ## Results
 
@@ -164,6 +166,6 @@ Simulated, mixed model, reduced set; see the record for tables, limits and repla
   The record's sensor stimulus ends at the **nominal** lock bias. At ss that is 0.6734 V,
   while the simulated loop settles at 0.6643 V.
   Decision [0033](../../spec/decisions/0033-vmov-cmp-track-until-phase-flags-pass.md) proposes
-  testing a bypass against the #545 baseline (#557). The copy's limited discharge current makes
-  a miss likely at ss even with the bypass. The ff phase flag is covered separately in
+  testing a bypass against the #545 baseline (#557). The copy's limited discharge current on
+  that sensor makes a miss likely at ss even with the bypass. The ff phase flag is covered separately in
   [0034](../../spec/decisions/0034-lock-detector-phase-window-centre.md) (#556).

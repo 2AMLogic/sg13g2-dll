@@ -21,6 +21,11 @@ That export (sha256 `ee52940f…`) ties the clear input of phase flop `XS1` to V
 (`b9f7fd42…`) drives it from `active`. Both contain the same `vmov_cmp`. Use the #545 start-up
 circuit in both the baseline and the modified detector in #557.
 
+[Decision 0035](0035-vmov-cmp-bias-flat-threshold.md) subsequently changed the sinks, bias
+and readers of `vmov_cmp` (#542, detector `c1ad68d5…`). The lag and discharge estimates below
+apply to the 0031 sensor. On the new sensor the discharge path includes cascode `XMCB`.
+Compare like revisions with and without the bypass to isolate its effect.
+
 The timing at tt and ss is the sensor's:
 
 - `vmov_cmp` compares VCTRL with a copy behind a single pole of 45 to 51 ns (fitted from the
@@ -101,7 +106,8 @@ repeated openings and power-up unverified.
   sensor-alone slew ends at the nominal bias of 0.6734 V and the loop settles at 0.6643 V.
   Report either outcome. A remedy must raise `LOCK` by the exact deadline after both
   re-enable and power-up wherever the phase flags settle, with no other row 12 violation. Archive
-  the sensor decks and envelopes of both, so that they replace the unarchived estimates above.
+  both sensor decks, envelopes and time-stamped lag traces to replace the provisional
+  estimates above. Use the same sampling times relative to switch opening and VCTRL settling.
 - The 0031 criteria re-run unchanged (`sim/lock-detector-smoke` ramp, step and hold probes), plus a
   ramp that begins as the switch opens.
 - Record residual `vsa − vsb` at each opening and the step on `vsb` relative to the tap drop of
@@ -130,11 +136,13 @@ repeated openings and power-up unverified.
 
 ## Costs and limits
 
-- One switch, one gate and one new pin on `vmov_cmp`, and a redraw of `vmov_cmp` and `lock_detector`
-  (which #553 already has open).
+- One switch, one gate and one new pin on `vmov_cmp`, and a redraw of `vmov_cmp` and `lock_detector`.
+  The #553 redraw predates decision 0035. Its sensor layout is tracked in #562.
 - **The evidence is a mixed model.** The loop's slew, settling and T8 edge are behavioural. How much
   VCTRL has left to travel when the flags pass in `dll_top` is not known, and `dll_top` does not lock at
-  a reduced corner yet.
+  a reduced corner yet. The #554 archive lacks VCTRL extrema for the final 950 ps.
+  The historical deadlines assume lock persisted through that gap. New runs check the last
+  64 periods through the stop as well as the completed input cycles.
 - **Three corners, typical passives, no mismatch, no extraction, one bias per corner, 1 GHz.**
 - **The switch's injection is not sized.**
 

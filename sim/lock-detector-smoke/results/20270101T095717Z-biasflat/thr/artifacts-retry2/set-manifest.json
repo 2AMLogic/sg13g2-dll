@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "requests": [
+    {
+      "index": 0,
+      "request": "requests-retry/thr.request.json",
+      "dir": "artifacts-retry2/thr",
+      "status": "pass",
+      "job_id": "klt-sim-a1736a05cf55378cc510250f62d5",
+      "job_ids": [
+        "klt-sim-a1736a05cf55378cc510250f62d5"
+      ],
+      "attempts": 1
+    }
+  ]
+}

@@ -291,7 +291,8 @@ followed leaves several hundred millivolts.
 - **The loop uses no PDK device.** Process and temperature move the detector only.
 - **Three corners, typical passives, no mismatch, no extraction.** One lock bias per corner, 1 GHz.
 - **The ff phase boundary is not bracketed.** One operating delay per corner; no offset sweep.
-- **`LOCK` at power-up** is #545's; it starts low at all three corners here.
+- **Detector revision.** `LOCK` starts low at all three corners here. This run predates the
+  #545 start-up clear and the #542 changes to the movement sensor in decision 0035.
 
 ## Submission history
 
