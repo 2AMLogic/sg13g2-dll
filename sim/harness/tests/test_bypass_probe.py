@@ -209,15 +209,18 @@ class Replay(StagedPair):
         return wave
 
     def test_replay_and_regrade_with_and_without_bad_evidence(self):
-        import test_lock_assert_probe as baseline
-
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        root = Path(tmp.name) / "pair"
+        tmp = self.enterContext(tempfile.TemporaryDirectory())
         for name in bp.probe.OSDI:
-            (Path(tmp.name) / f"{name}.osdi").touch()
-        with contextlib.redirect_stdout(io.StringIO()):
-            bp.make(root, tmp.name)
+            (Path(tmp) / f"{name}.osdi").touch()
+        for case, osdi in (("inherited", ""), ("explicit", tmp), ("trailing-slash", tmp + "/")):
+            with self.subTest(case=case):
+                root = Path(tmp) / case
+                with contextlib.redirect_stdout(io.StringIO()):
+                    bp.make(root, tmp)
+                self.check_replay(root, osdi)
+
+    def check_replay(self, root, osdi):
+        import test_lock_assert_probe as baseline
 
         for v in bp.VARIANTS:
             loop, sensor = root / v / "loop", root / v / "sensor"
@@ -237,7 +240,7 @@ class Replay(StagedPair):
                 self.assertEqual(bp.probe.evaluate(root / v, "timings.json"), 0)
 
         with mock.patch.object(bp, "read_wave", self.raw):
-            bp.compare(root, stage=True, output="loop-trace.json")
+            bp.compare(root, stage=True, output="loop-trace.json", osdi=osdi)
             directory = root / "replay"
             for unit in units:
                 tag = unit["process"]["name"]
@@ -262,6 +265,18 @@ class Replay(StagedPair):
             self.assertGreater(ss["assertions"]["bypass"]["reenable"]["signed_margin_ns"], 0)
             with self.assertRaisesRegex(ValueError, "append-only"):
                 bp.compare(root)
+
+            path = directory / "requests" / f"{tag}.request.json"
+            original = path.read_text()
+            request = json.loads(original)
+            preload = request["options"]["osdi_preload"]
+            preload[0] = preload[1]
+            path.write_text(json.dumps(request))
+            with self.assertRaisesRegex(ValueError, "replay request disagrees"):
+                bp.compare(root, output="wrong-model.json")
+            self.assertFalse((root / "wrong-model.json").exists())
+            path.write_text(original)
+
             deck.write_text(deck.read_text().replace("0.6643", "0.6734"))
             with self.assertRaisesRegex(ValueError, "replay deck differs"):
                 bp.compare(root, output="bad.json")

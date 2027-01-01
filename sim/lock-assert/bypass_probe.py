@@ -331,7 +331,9 @@ def replay_results(directory, unit, deck, samples, waves):
     if (directory / "decks" / f"{tag}.spice").read_bytes() != deck:
         raise ValueError(f"{tag}: replay deck differs from the mixed-loop trajectories")
     request = probe.evidence.load(directory / "requests" / f"{tag}.request.json")
-    expected = sensor_request(unit, os.path.dirname(request["options"]["osdi_preload"][0]))
+    # Undo only the slash base_request adds, preserving any trailing slash in --osdi-dir.
+    osdi = request["options"]["osdi_preload"][0].rpartition("/")[0]
+    expected = sensor_request(unit, osdi)
     if request != expected:
         raise ValueError(f"{tag}: replay request disagrees with the corner, capture or measurements")
     env = probe.evidence.load(directory / f"{tag}.envelope.json")
