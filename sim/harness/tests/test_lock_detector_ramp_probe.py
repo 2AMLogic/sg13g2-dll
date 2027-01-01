@@ -904,5 +904,179 @@ class MakeAndEvaluate(unittest.TestCase):
             self.assertNotIn("release", dn4)
 
 
+class Grade(unittest.TestCase):
+    """Row 12 verdicts (issue #542): hand-computed LOCK histories on the ideal REF grid."""
+
+    GOOD = [(66, "rise"), (400, "fall"), (680, "rise")]
+
+    def grade(self, case, lock_events, at_end=1.2, **kw):
+        t_ref = kw.pop("t_ref", [edge(k) for k in range(N_EDGES)])
+        t_tapn = kw.pop("t_tapn", [edge(k) + probe.PERIOD for k in range(N_EDGES - 1)])
+        return probe.grade_unit(
+            probe.pwl(probe.CASES[case]),
+            t_ref,
+            t_tapn,
+            [(edge(k), e) for k, e in lock_events],
+            at_end,
+            1.2,
+        )
+
+    def failed(self, unit):
+        return sorted(k for k, ok in unit["checks"].items() if not ok)
+
+    def test_a_six_mv_ramp_released_and_recovered_on_time_passes(self):
+        for case in ("up6", "dn6"):
+            with self.subTest(case=case):
+                u = self.grade(case, self.GOOD)
+                self.assertEqual(u["verdict"], "pass", self.failed(u))
+                self.assertAlmostEqual(u["first_true_s"], edge(64))
+                self.assertAlmostEqual(u["acquisition_deadline_s"], edge(192))
+                self.assertAlmostEqual(u["first_false_s"], edge(353))
+                self.assertAlmostEqual(u["release_deadline_s"], edge(481))
+                self.assertAlmostEqual(u["first_recovered_true_s"], edge(611))
+                self.assertAlmostEqual(u["recovery_deadline_s"], edge(739))
+                self.assertEqual(u["lookback_uncovered_s"], [])
+
+    def test_a_control_that_holds_passes_and_one_that_falls_fails(self):
+        for case in ("flat", "up4", "dn4"):
+            with self.subTest(case=case):
+                u = self.grade(case, [(66, "rise")])
+                self.assertEqual(u["verdict"], "pass", self.failed(u))
+                self.assertIsNone(u["first_false_s"])
+                u = self.grade(case, [(66, "rise"), (400, "fall")], at_end=0.0)
+                self.assertEqual(self.failed(u), ["ends_high", "holds"])
+
+    def test_a_missed_release_fails_release_and_lookback(self):
+        u = self.grade("up6", [(66, "rise")])
+        self.assertEqual(
+            self.failed(u), ["lookback", "recovery", "release", "stays_low"]
+        )
+        self.assertEqual(len(u["lookback_uncovered_s"]), 1)
+
+    def test_the_release_deadline_is_edge_481(self):
+        on_time = self.grade("up6", [(66, "rise"), (481, "fall"), (680, "rise")])
+        self.assertEqual(on_time["verdict"], "pass", self.failed(on_time))
+        late = self.grade("up6", [(66, "rise"), (482, "fall"), (680, "rise")])
+        self.assertEqual(self.failed(late), ["lookback", "release", "stays_low"])
+
+    def test_the_recovery_deadline_is_edge_739(self):
+        on_time = self.grade("dn6", [(66, "rise"), (400, "fall"), (739, "rise")])
+        self.assertEqual(on_time["verdict"], "pass", self.failed(on_time))
+        late = self.grade("dn6", [(66, "rise"), (400, "fall"), (740, "rise")])
+        self.assertEqual(self.failed(late), ["recovery"])
+        never = self.grade("dn6", [(66, "rise"), (400, "fall")], at_end=0.0)
+        self.assertEqual(self.failed(never), ["ends_high", "recovery"])
+
+    def test_a_rise_during_the_violation_fails_stays_low_and_lookback(self):
+        u = self.grade(
+            "up6", [(66, "rise"), (400, "fall"), (560, "rise"), (580, "fall"), (680, "rise")]
+        )
+        self.assertEqual(self.failed(u), ["lookback", "stays_low"])
+        self.assertEqual(u["lookback_uncovered_s"], [[edge(560), edge(580)]])
+
+    def test_lock_high_before_the_first_true_window_fails(self):
+        early = self.grade("flat", [(60, "rise")])
+        self.assertEqual(self.failed(early), ["acquisition", "lookback"])
+        started_high = self.grade("flat", [(1, "fall"), (66, "rise")])
+        self.assertEqual(
+            self.failed(started_high),
+            ["high_before_stimulus", "lookback", "starts_low"],
+        )
+        always_high = self.grade("flat", [])
+        self.assertIn("starts_low", self.failed(always_high))
+
+    def test_a_late_first_rise_fails_acquisition(self):
+        on_time = self.grade("flat", [(192, "rise")])
+        self.assertEqual(on_time["verdict"], "pass", self.failed(on_time))
+        late = self.grade("flat", [(193, "rise")])
+        self.assertEqual(self.failed(late), ["acquisition"])
+        never = self.grade("flat", [], at_end=0.0)
+        self.assertEqual(
+            self.failed(never), ["acquisition", "ends_high", "high_before_stimulus", "holds"]
+        )
+
+    def test_a_fall_after_recovery_fails_recovery(self):
+        u = self.grade("up6", self.GOOD + [(700, "fall")], at_end=0.0)
+        self.assertEqual(self.failed(u), ["ends_high", "recovery"])
+
+    def test_a_tap_outside_two_percent_fails_phase(self):
+        t_tapn = [edge(k) + probe.PERIOD for k in range(N_EDGES - 1)]
+        t_tapn[200] += 0.03 * probe.PERIOD
+        u = self.grade("flat", [(66, "rise")], t_tapn=t_tapn)
+        self.assertIn("phase", self.failed(u))
+        self.assertEqual(u["verdict"], "fail")
+
+    def test_lookback_cover_merges_adjacent_true_edges(self):
+        t_ref = [edge(k) for k in range(N_EDGES)]
+        cover = probe.lookback_cover([64, 65, 66, 611], t_ref)
+        self.assertEqual(len(cover), 2)
+        self.assertAlmostEqual(cover[0][0], edge(64))
+        self.assertEqual(cover[0][1], t_ref[67 + probe.LAG])
+        self.assertAlmostEqual(cover[1][0], edge(611))
+
+    def test_high_intervals_from_crossings_and_start_level(self):
+        events = [(1.0, "fall"), (2.0, "rise"), (3.0, "fall"), (4.0, "rise")]
+        self.assertEqual(
+            probe.high_intervals(events, 5.0, True), [(0.0, 1.0), (2.0, 3.0), (4.0, 5.0)]
+        )
+        self.assertEqual(probe.high_intervals([], 5.0, False), [])
+        self.assertEqual(probe.high_intervals([], 5.0, True), [(0.0, 5.0)])
+
+
+class GradeCli(MakeAndEvaluate):
+    def test_grade_writes_verdicts_once_and_reports_a_failing_unit(self):
+        good = [(66, "rise"), (400, "fall"), (680, "rise")]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "out")
+            self.make(out, fake_osdi(tmp))
+            envelopes = {
+                case: synthetic_envelope(
+                    case,
+                    good if case in ("up6", "dn6") else [(66, "rise")],
+                    {"lock_at_end": 1.2},
+                )
+                for case in probe.CASES
+            }
+            self.stage(out, envelopes)
+            self.assertEqual(self.cli("collect", out), 0)
+            record_deck_hashes(out)
+            self.assertEqual(self.cli("grade", out), 0)
+            with open(os.path.join(out, "verdicts.json"), encoding="utf-8") as fh:
+                verdicts = json.load(fh)
+            self.assertEqual(len(verdicts["units"]), 15)
+            self.assertEqual({u["verdict"] for u in verdicts["units"]}, {"pass"})
+            self.assertEqual(verdicts["vbase_v"], 0.6)
+            # Append-only: a second grade of the same name is refused.
+            self.assertEqual(self.cli("grade", out), 2)
+            # A missed release is exit 1 and a named failing check.
+            self.assertEqual(
+                self.cli("grade", out, "--cases", "flat", "--output", "again.json"), 0
+            )
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "out")
+            self.make(out, fake_osdi(tmp))
+            envelopes = {
+                case: synthetic_envelope(case, [(66, "rise")], {"lock_at_end": 1.2})
+                for case in probe.CASES
+            }
+            self.stage(out, envelopes)
+            self.assertEqual(self.cli("collect", out), 0)
+            record_deck_hashes(out)
+            self.assertEqual(self.cli("grade", out), 1)
+            with open(os.path.join(out, "verdicts.json"), encoding="utf-8") as fh:
+                units = json.load(fh)["units"]
+            missed = [u for u in units if u["verdict"] == "fail"]
+            self.assertEqual({u["case"] for u in missed}, {"up6", "dn6"})
+            self.assertFalse(missed[0]["checks"]["release"])
+
+    def test_grade_rejects_an_envelope_of_another_bias(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out, _ = self.staged_run(tmp, vbase="0.895")
+            self.assertEqual(
+                self.cli("grade", out, "--vbase", "0.600", "--cases", "up6", "dn6"), 2
+            )
+            self.assertFalse(os.path.exists(os.path.join(out, "verdicts.json")))
+
+
 if __name__ == "__main__":
     unittest.main()

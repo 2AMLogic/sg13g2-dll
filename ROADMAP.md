@@ -119,6 +119,13 @@ an extraction.
    (`sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/record.md`).
    Decision 0019 leaves a detector change, verified against the same ramps
    and controls, open.
+   Since then decisions 0031 (#539) and 0034 (#542, proposed) changed the
+   movement sensor. In schematic simulation at the reduced set the ±6 mV
+   ramps now release and recover inside their deadlines from 0.600 and
+   0.895 V, and the flat and ±4 mV controls hold
+   ([record](sim/lock-detector-smoke/results/20270101T095717Z-biasflat/record.md)).
+   Owed: the layout of that sensor (#553), and passive corners, mismatch and
+   noise on a window whose smallest margin is about 0.2 mV (#323).
 
 ## Next
 

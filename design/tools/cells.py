@@ -356,31 +356,40 @@ c.sub("XMSK", "refmask", REF="REF", RSTB="RSTB", REFM="REFM", VDD="VDD", VSS="VS
 # Built against the draft (proposed) spec. Every number the row does not fix is a
 # design choice listed in design/NOTES.md "Lock detector".
 #
-# vmov_cmp: VCTRL movement sensor (issue #539, spec/decisions/0031). Two matched
-# NMOS source followers copy VCTRL, each with two equal rppd resistors (RT, RB)
-# between the follower source and its current sink. Copy A is used at its taps
-# above and below the middle (vsah, vsal = middle +- I x R). Copy B's middle tap
-# goes through an R-C low-pass (R 5 x 4.2 kohm rppd, C 34 um x 34 um MIM, tau of
-# a few tens of ns). Two balanced OTAs and their readers compare the filtered
-# copy with vsah and vsal, so STILL is high while the filtered copy lies between
-# them. Equal OTA inputs are the nominal trip point, so to first order the
-# input-referred threshold is the resistor drop I x R divided by the follower gain.
-# It has not been bracketed by an archived sweep; for the observed hold and release
-# points see sim/lock-detector-smoke/. A slow ramp appears at the filter as
-# slope x tau, a fast step as its full size (decaying with tau).
+# vmov_cmp: VCTRL movement sensor (issues #539 and #542, spec/decisions/0031 and
+# 0034). Two matched NMOS source followers copy VCTRL, each with two equal rppd
+# resistors (RT, RB) between the follower source and its cascoded current sink.
+# Copy A is used at its taps above and below the middle (vsah, vsal = middle
+# +- I x R). Copy B's middle tap goes through an R-C low-pass (R 5 x 4.2 kohm
+# rppd, C 34 um x 34 um MIM, tau of a few tens of ns). Two balanced OTAs and
+# their readers compare the filtered copy with vsah and vsal, so STILL is high
+# while the filtered copy lies between them. Each reader is followed by a stage
+# that trips where the reader's two branches see equal voltages, so equal OTA
+# inputs are the trip point and the threshold on the filter lag (vsa - vsb) is
+# the resistor drop I x R. The archived threshold sweep is in
+# sim/lock-detector-smoke/ (the #542 records). A slow ramp appears at the filter
+# as slope x tau, a fast step as its full size (decaying with tau).
 c = add(Cell("vmov_cmp", "VCTRL:i:l STILL:o:r VDD:io:t VSS:io:b",
              "VCTRL movement sensor: STILL = 1 while lowpass(copy) lies within +-I*R of the direct copy"))
 for leg, mid, hi, lo in (("A", "vsa", "vsah", "vsal"), ("B", "vsb0", "vsbh", "vsbl")):
     c.mos(f"MF{leg}", "n", "8u", "1u", D="VDD", G="VCTRL", S=hi, B="VSS")
     c.res(f"RT{leg}", "1u", "1u", hi, mid)
     c.res(f"RB{leg}", "1u", "1u", mid, lo)
-    c.mos(f"MS{leg}", "n", "8u", "2u", D=lo, G="nbias", S="VSS", B="VSS")
+    # Cascoded sink (issue #542): MC holds MS's drain near I x RC whatever VCTRL
+    # is, so the sink current, and with it the I x R threshold, stops following
+    # VCTRL through MS's output conductance.
+    c.mos(f"MS{leg}", "n", "8u", "2u", D=f"x{leg.lower()}", G="nbias", S="VSS", B="VSS")
+    c.mos(f"MC{leg}", "n", "8u", "0.5u", D=lo, G="nc", S=f"x{leg.lower()}", B="VSS")
 # Sink bias, referenced to an NMOS Vgs so the threshold does not follow the
 # supply: MK1 holds its gate voltage across RS (MK2's source resistor), MK2's
-# drain current is that voltage over RS, and MKP1/MKP2 mirror it into the diode
-# MBD that biases the two sinks. MK1's drain load RK runs from VDD, so the loop
-# has no zero-current state.
-for name, n, start, end, length in (("RK", 6, "VDD", "kg", "16u"), ("RS", 6, "ks", "VSS", "8.6u")):
+# drain current is that voltage over RS, and MKP1/MKP2 mirror it into the
+# reference leg MBD/MBC that biases the two sinks. MK1's drain load RK runs from
+# VDD, so the loop has no zero-current state.
+# The reference leg is a self-biased cascode: the mirrored current flows through
+# RC into MBC's drain, which is the mirror gate line nbias; the top of RC is the
+# cascode gate line nc. MBD's drain therefore rests about I x RC above ground
+# (less the small Vgs difference between MBC and MBD), and the sinks copy it.
+for name, n, start, end, length in (("RK", 6, "VDD", "kg", "16u"), ("RS", 6, "ks", "VSS", "10.2u")):
     node = start
     for i in range(1, n + 1):
         nxt = end if i == n else f"{name.lower()}{i}"
@@ -389,8 +398,10 @@ for name, n, start, end, length in (("RK", 6, "VDD", "kg", "16u"), ("RS", 6, "ks
 c.mos("MK1", "n", "8u", "2u", D="kg", G="ks", S="VSS", B="VSS")
 c.mos("MK2", "n", "8u", "2u", D="kp", G="kg", S="ks", B="VSS")
 c.mos("MKP1", "p", "8u", "2u", D="kp", G="kp", S="VDD", B="VDD")
-c.mos("MKP2", "p", "8u", "2u", D="nbias", G="kp", S="VDD", B="VDD")
-c.mos("MBD", "n", "8u", "2u", D="nbias", G="nbias", S="VSS", B="VSS")
+c.mos("MKP2", "p", "8u", "2u", D="nc", G="kp", S="VDD", B="VDD")
+c.res("RC", "0.5u", "15u", "nc", "nbias")
+c.mos("MBC", "n", "8u", "0.5u", D="nbias", G="nc", S="xd", B="VSS")
+c.mos("MBD", "n", "8u", "2u", D="xd", G="nbias", S="VSS", B="VSS")
 for i in range(5):
     c.res(f"RL{i + 1}", "0.5u", "8u", "vsb0" if i == 0 else f"lp{i}", "vsb" if i == 4 else f"lp{i + 1}")
 c.cap("CL", "34u", "34u", "vsb", "VSS")
@@ -404,6 +415,14 @@ c.cap("CL", "34u", "34u", "vsb", "VSS")
 # stay above the replica NMOS saturation knee at low VCTRL; issue #340). As the
 # OTA output rises, the sense NMOS pulls its flag down. sa/sb are active-high
 # stillness flags.
+# Each flag then drives a PMOS (MXPx, a copy of the reader's mirror diode)
+# against an NMOS (MXNx, a copy of the replica NMOS, on the same mirror-diode
+# gate). That stage is balanced where the flag equals the reader's diode node
+# ra/rb, which is where the reader's sense and replica branches carry equal
+# voltages as well as equal currents. The comparator therefore trips at equal
+# OTA inputs whatever the OTA's tail current is, so the trip point no longer
+# moves with the input common mode (issue #542). sa_n/sb_n are active-high
+# movement flags.
 # A: the flag falls when the filtered copy rises above vsah (VCTRL falling).
 c.mos("MTA", "p", "1.5u", "1u", D="tla", G="VSS", S="VDD", B="VDD")
 c.mos("MA1", "p", "4u", "1u", D="da", G="vsb", S="tla", B="VDD")
@@ -414,6 +433,8 @@ c.mos("MQPAR", "p", "4u", "1u", D="ra", G="ra", S="VDD", B="VDD")
 c.mos("MQNAR", "n", "2u", "0.5u", D="ra", G="da", S="VSS", B="VSS")
 c.mos("MQPAS", "p", "4u", "1u", D="sa", G="ra", S="VDD", B="VDD")
 c.mos("MQNAS", "n", "2u", "0.5u", D="sa", G="oa", S="VSS", B="VSS")
+c.mos("MXPA", "p", "4u", "1u", D="sa_n", G="sa", S="VDD", B="VDD")
+c.mos("MXNA", "n", "2u", "0.5u", D="sa_n", G="da", S="VSS", B="VSS")
 # B: the flag falls when the filtered copy drops below vsal (VCTRL rising).
 c.mos("MTB", "p", "1.5u", "1u", D="tlb", G="VSS", S="VDD", B="VDD")
 c.mos("MB1", "p", "4u", "1u", D="db", G="vsal", S="tlb", B="VDD")
@@ -424,11 +445,11 @@ c.mos("MQPBR", "p", "4u", "1u", D="rb", G="rb", S="VDD", B="VDD")
 c.mos("MQNBR", "n", "2u", "0.5u", D="rb", G="db", S="VSS", B="VSS")
 c.mos("MQPBS", "p", "4u", "1u", D="sb", G="rb", S="VDD", B="VDD")
 c.mos("MQNBS", "n", "2u", "0.5u", D="sb", G="ob", S="VSS", B="VSS")
-# sa/sb are active-high stillness flags. Each drives its own inv_lv first so
-# both flags resting at mid-rail do not share a series NMOS stack (issue #340);
-# a 2-input NOR restores STILL = ~(sa_n | sb_n) = sa AND sb.
-c.sub("XISA", "inv_lv", A="sa", Y="sa_n", VDD="VDD", VSS="VSS")
-c.sub("XISB", "inv_lv", A="sb", Y="sb_n", VDD="VDD", VSS="VSS")
+c.mos("MXPB", "p", "4u", "1u", D="sb_n", G="sb", S="VDD", B="VDD")
+c.mos("MXNB", "n", "2u", "0.5u", D="sb_n", G="db", S="VSS", B="VSS")
+# Each flag has its own inverting stage (MXPx/MXNx above), so the two flags
+# never share a series NMOS stack (issue #340); a 2-input NOR restores
+# STILL = ~(sa_n | sb_n) = sa AND sb.
 c.mos("MNORP1", "p", "2u", L, D="still_p", G="sa_n", S="VDD", B="VDD")
 c.mos("MNORP2", "p", "2u", L, D="STILL", G="sb_n", S="still_p", B="VDD")
 c.mos("MNORN1", "n", "1u", L, D="STILL", G="sa_n", S="VSS", B="VSS")

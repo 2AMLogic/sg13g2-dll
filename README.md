@@ -17,7 +17,7 @@ time, jitter, phase, power) over a shared harness. `layout/` holds
 committed GDS files, each with accompanying DRC and LVS reports, including the
 full block (`layout/dll_top/dll_top.gds`). Layout and DRC grade `met`. LVS and
 power delivery are `unmet` because the layout predates the lock detector's
-start-up clear (#545, redraw in #553). See the [signoff record](manifests/sg13g2-dll.signoff.json)
+start-up clear (#545) and the movement sensor's cascoded sinks (#542); the redraw is #553. See the [signoff record](manifests/sg13g2-dll.signoff.json)
 and [layout checks and deck coverage](layout/README.md). No recorded
 closed-loop simulation locks, on the schematic or on an extraction, and no
 simulation is yet recorded on the extraction of the current GDS.

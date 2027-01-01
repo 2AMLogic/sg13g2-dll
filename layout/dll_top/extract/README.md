@@ -9,7 +9,7 @@ klt extract layout/dll_top/dll_top.gds --deck sg13g2 --top dll_top --parasitics 
 
 Without `--pdk` the devices come out as bare `nfet`/`pfet` models ngspice cannot bind; with it they are `sg13_lv_nmos`/`sg13_lv_pmos`, as in the schematic export. Ports, in `--pins` order: `VDD REF EN T0..T8 LOCK VCTRL VSS`, the order of `design/netlist/dll_top.spice`, so `sim/dut/dll_top_bench.spice` wraps it unchanged. The wrap is positional and `klt lvs` pairs by connectivity, not pin position, so LVS cannot catch a reordered header: without `--pins` the header order is extractor-owned (it was `EN LOCK REF T0..T8 VCTRL VDD VSS`, which miswired the bench). Keep `--pins` on every re-extraction and check the `.SUBCKT dll_top` line against the schematic export. Vertical-overlap coupling only: no lateral coupling is modelled on the sg13g2 deck (2AMLogic/klayout-tools#9653). Re-extract, and re-cite the hash, if the GDS changes (#416): `sim/mc-spacing/dut.json` carries it as `extracted_from`, and `sim/harness/tests/test_dllbench_mc.py` holds that hash to the committed stream and to this record.
 
-No simulation of this extraction is recorded. Its lock detector lacks the #545 start-up clear, so it does not represent the current schematic until the redraw (#553).
+No simulation of this extraction is recorded. Its lock detector lacks the #545 start-up clear and the #542 sensor changes (decision 0034), so it does not represent the current schematic until the redraw (#553).
 
 ## Results for the earlier layout
 

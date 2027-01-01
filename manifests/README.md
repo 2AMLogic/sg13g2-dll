@@ -3,8 +3,8 @@
 - `sg13g2-dll.json` — block manifest (`kind: analog`). The evidence map cites
   items 1, 2, 3 (the `dll_top` DRC envelope), 10 and 11 (the
   [supply ERC report](../layout/erc/dll_top_erc_report.json)). The drawn layout
-  predates the #545 start-up clear in `lock_detector` and fails LVS against the
-  current schematic. Until the redraw (#553), item 4 has no citation and
+  predates the #545 start-up clear in `lock_detector` and the #542 changes to
+  `vmov_cmp` (decision 0034), and fails LVS against the current schematic. Until the redraw (#553), item 4 has no citation and
   item 11 lacks its LVS half. `scripts/check-signoff.sh` rejects a cited LVS
   report whose layout or netlist has changed since the comparison.
   Evidence PRs add citations here and regenerate the record in the same diff.

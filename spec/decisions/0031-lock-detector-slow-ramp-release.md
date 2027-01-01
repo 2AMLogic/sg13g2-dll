@@ -49,8 +49,9 @@ detector in `sim/lock-detector-smoke/results/` (see the #539 records).
   ramps release at ss and are still missed at tt and ff (the `…-ramp0895` record). A threshold that
   rises with VCTRL is the inferred cause; the probes do not separate it from OTA offset or reader trip
   point, and the trip threshold has not been bracketed at any bias. The ±3 mV steps at 1.000 V show a
-  hold point only. Row 12 applies at whatever voltage the loop locks at, so this is open
-  (#542).
+  hold point only. Row 12 applies at whatever voltage the loop locks at, so this was left open
+  (#542). [Decision 0034](0034-vmov-cmp-bias-flat-threshold.md) measures the cause and changes the
+  sink and the readers; its records supersede this bullet.
 - **The margin is unmeasured.** At 0.600 V the detector holds ±4 mV ramps and releases ±6 mV ramps.
   Neither τ nor the trip threshold was swept to failure, so the tolerance to passive variation, local
   mismatch and extraction is unknown (#323).

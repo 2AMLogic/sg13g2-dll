@@ -1,0 +1,348 @@
+{
+  "_comment": [
+    "vmov_cmp trip-threshold probe (issue #542): a diagnostic, NOT a graded spec result.",
+    "Deck = decks/thr.spice: the vmov_cmp of each named export with its low-pass replaced by",
+    "an ideal offset del, one copy per VCTRL bias. A settled .dc sweep of del. thp/thn are",
+    "the values of del at which STILL crosses half the corner supply, irt/irb the resistor",
+    "drops at del = 0. Submitted --backend batch --wait-for-capacity 600. Simulated, never",
+    "measured. Regenerate: python3 -I sim/lock-detector-smoke/thr_probe.py make <new dir> --dut ..."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/thr.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "dc",
+    "args": "Vdel -8m 8m 0.02m"
+  },
+  "measurements": [
+    {
+      "name": "thp_before_0600",
+      "unit": "V",
+      "spice": ".meas dc thp_before_0600 when v(x_before_0600)=0 fall=1"
+    },
+    {
+      "name": "thn_before_0600",
+      "unit": "V",
+      "spice": ".meas dc thn_before_0600 when v(x_before_0600)=0 rise=1"
+    },
+    {
+      "name": "irt_before_0600",
+      "unit": "V",
+      "spice": ".meas dc irt_before_0600 find v(dt_before_0600) at=0"
+    },
+    {
+      "name": "irb_before_0600",
+      "unit": "V",
+      "spice": ".meas dc irb_before_0600 find v(db_before_0600) at=0"
+    },
+    {
+      "name": "vsal_before_0600",
+      "unit": "V",
+      "spice": ".meas dc vsal_before_0600 find v(l_before_0600) at=0"
+    },
+    {
+      "name": "thp_before_0750",
+      "unit": "V",
+      "spice": ".meas dc thp_before_0750 when v(x_before_0750)=0 fall=1"
+    },
+    {
+      "name": "thn_before_0750",
+      "unit": "V",
+      "spice": ".meas dc thn_before_0750 when v(x_before_0750)=0 rise=1"
+    },
+    {
+      "name": "irt_before_0750",
+      "unit": "V",
+      "spice": ".meas dc irt_before_0750 find v(dt_before_0750) at=0"
+    },
+    {
+      "name": "irb_before_0750",
+      "unit": "V",
+      "spice": ".meas dc irb_before_0750 find v(db_before_0750) at=0"
+    },
+    {
+      "name": "vsal_before_0750",
+      "unit": "V",
+      "spice": ".meas dc vsal_before_0750 find v(l_before_0750) at=0"
+    },
+    {
+      "name": "thp_before_0850",
+      "unit": "V",
+      "spice": ".meas dc thp_before_0850 when v(x_before_0850)=0 fall=1"
+    },
+    {
+      "name": "thn_before_0850",
+      "unit": "V",
+      "spice": ".meas dc thn_before_0850 when v(x_before_0850)=0 rise=1"
+    },
+    {
+      "name": "irt_before_0850",
+      "unit": "V",
+      "spice": ".meas dc irt_before_0850 find v(dt_before_0850) at=0"
+    },
+    {
+      "name": "irb_before_0850",
+      "unit": "V",
+      "spice": ".meas dc irb_before_0850 find v(db_before_0850) at=0"
+    },
+    {
+      "name": "vsal_before_0850",
+      "unit": "V",
+      "spice": ".meas dc vsal_before_0850 find v(l_before_0850) at=0"
+    },
+    {
+      "name": "thp_before_0895",
+      "unit": "V",
+      "spice": ".meas dc thp_before_0895 when v(x_before_0895)=0 fall=1"
+    },
+    {
+      "name": "thn_before_0895",
+      "unit": "V",
+      "spice": ".meas dc thn_before_0895 when v(x_before_0895)=0 rise=1"
+    },
+    {
+      "name": "irt_before_0895",
+      "unit": "V",
+      "spice": ".meas dc irt_before_0895 find v(dt_before_0895) at=0"
+    },
+    {
+      "name": "irb_before_0895",
+      "unit": "V",
+      "spice": ".meas dc irb_before_0895 find v(db_before_0895) at=0"
+    },
+    {
+      "name": "vsal_before_0895",
+      "unit": "V",
+      "spice": ".meas dc vsal_before_0895 find v(l_before_0895) at=0"
+    },
+    {
+      "name": "thp_before_1000",
+      "unit": "V",
+      "spice": ".meas dc thp_before_1000 when v(x_before_1000)=0 fall=1"
+    },
+    {
+      "name": "thn_before_1000",
+      "unit": "V",
+      "spice": ".meas dc thn_before_1000 when v(x_before_1000)=0 rise=1"
+    },
+    {
+      "name": "irt_before_1000",
+      "unit": "V",
+      "spice": ".meas dc irt_before_1000 find v(dt_before_1000) at=0"
+    },
+    {
+      "name": "irb_before_1000",
+      "unit": "V",
+      "spice": ".meas dc irb_before_1000 find v(db_before_1000) at=0"
+    },
+    {
+      "name": "vsal_before_1000",
+      "unit": "V",
+      "spice": ".meas dc vsal_before_1000 find v(l_before_1000) at=0"
+    },
+    {
+      "name": "thp_after_0600",
+      "unit": "V",
+      "spice": ".meas dc thp_after_0600 when v(x_after_0600)=0 fall=1"
+    },
+    {
+      "name": "thn_after_0600",
+      "unit": "V",
+      "spice": ".meas dc thn_after_0600 when v(x_after_0600)=0 rise=1"
+    },
+    {
+      "name": "irt_after_0600",
+      "unit": "V",
+      "spice": ".meas dc irt_after_0600 find v(dt_after_0600) at=0"
+    },
+    {
+      "name": "irb_after_0600",
+      "unit": "V",
+      "spice": ".meas dc irb_after_0600 find v(db_after_0600) at=0"
+    },
+    {
+      "name": "vsal_after_0600",
+      "unit": "V",
+      "spice": ".meas dc vsal_after_0600 find v(l_after_0600) at=0"
+    },
+    {
+      "name": "thp_after_0750",
+      "unit": "V",
+      "spice": ".meas dc thp_after_0750 when v(x_after_0750)=0 fall=1"
+    },
+    {
+      "name": "thn_after_0750",
+      "unit": "V",
+      "spice": ".meas dc thn_after_0750 when v(x_after_0750)=0 rise=1"
+    },
+    {
+      "name": "irt_after_0750",
+      "unit": "V",
+      "spice": ".meas dc irt_after_0750 find v(dt_after_0750) at=0"
+    },
+    {
+      "name": "irb_after_0750",
+      "unit": "V",
+      "spice": ".meas dc irb_after_0750 find v(db_after_0750) at=0"
+    },
+    {
+      "name": "vsal_after_0750",
+      "unit": "V",
+      "spice": ".meas dc vsal_after_0750 find v(l_after_0750) at=0"
+    },
+    {
+      "name": "thp_after_0850",
+      "unit": "V",
+      "spice": ".meas dc thp_after_0850 when v(x_after_0850)=0 fall=1"
+    },
+    {
+      "name": "thn_after_0850",
+      "unit": "V",
+      "spice": ".meas dc thn_after_0850 when v(x_after_0850)=0 rise=1"
+    },
+    {
+      "name": "irt_after_0850",
+      "unit": "V",
+      "spice": ".meas dc irt_after_0850 find v(dt_after_0850) at=0"
+    },
+    {
+      "name": "irb_after_0850",
+      "unit": "V",
+      "spice": ".meas dc irb_after_0850 find v(db_after_0850) at=0"
+    },
+    {
+      "name": "vsal_after_0850",
+      "unit": "V",
+      "spice": ".meas dc vsal_after_0850 find v(l_after_0850) at=0"
+    },
+    {
+      "name": "thp_after_0895",
+      "unit": "V",
+      "spice": ".meas dc thp_after_0895 when v(x_after_0895)=0 fall=1"
+    },
+    {
+      "name": "thn_after_0895",
+      "unit": "V",
+      "spice": ".meas dc thn_after_0895 when v(x_after_0895)=0 rise=1"
+    },
+    {
+      "name": "irt_after_0895",
+      "unit": "V",
+      "spice": ".meas dc irt_after_0895 find v(dt_after_0895) at=0"
+    },
+    {
+      "name": "irb_after_0895",
+      "unit": "V",
+      "spice": ".meas dc irb_after_0895 find v(db_after_0895) at=0"
+    },
+    {
+      "name": "vsal_after_0895",
+      "unit": "V",
+      "spice": ".meas dc vsal_after_0895 find v(l_after_0895) at=0"
+    },
+    {
+      "name": "thp_after_1000",
+      "unit": "V",
+      "spice": ".meas dc thp_after_1000 when v(x_after_1000)=0 fall=1"
+    },
+    {
+      "name": "thn_after_1000",
+      "unit": "V",
+      "spice": ".meas dc thn_after_1000 when v(x_after_1000)=0 rise=1"
+    },
+    {
+      "name": "irt_after_1000",
+      "unit": "V",
+      "spice": ".meas dc irt_after_1000 find v(dt_after_1000) at=0"
+    },
+    {
+      "name": "irb_after_1000",
+      "unit": "V",
+      "spice": ".meas dc irb_after_1000 find v(db_after_1000) at=0"
+    },
+    {
+      "name": "vsal_after_1000",
+      "unit": "V",
+      "spice": ".meas dc vsal_after_1000 find v(l_after_1000) at=0"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 1800
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_tt",
+          "sections": [
+            "mos_tt",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ff",
+          "sections": [
+            "mos_ff",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 1.32
+        }
+      }
+    ]
+  }
+}

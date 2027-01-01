@@ -1,0 +1,455 @@
+{
+ "issue": 539,
+ "units": [
+  {
+   "acquisition_pass": true,
+   "case": "up_0850",
+   "corner_id": "mos_tt/1.200V/27C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     3.1649981684527384e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-14b1b9f2a8a2b38d0c354adf6dd0",
+   "lock_at_end_v": 1.2,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.790617351327526e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "up_0850",
+   "corner_id": "mos_ss/1.080V/125C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     3.4885088271428796e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-14b1b9f2a8a2b38d0c354adf6dd0",
+   "lock_at_end_v": 1.08,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.969048323966951e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "up_0850",
+   "corner_id": "mos_ff/1.320V/-40C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     2.961483891848113e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-14b1b9f2a8a2b38d0c354adf6dd0",
+   "lock_at_end_v": 1.32,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.7440042699729e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "dn_0850",
+   "corner_id": "mos_tt/1.200V/27C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     3.1649981684527384e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-ce304820c263fcdaee443db8f802",
+   "lock_at_end_v": 1.2,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.790617351327534e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "dn_0850",
+   "corner_id": "mos_ss/1.080V/125C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     3.4885088271428796e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-ce304820c263fcdaee443db8f802",
+   "lock_at_end_v": 1.08,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.969048323966966e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "dn_0850",
+   "corner_id": "mos_ff/1.320V/-40C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     2.961483891848113e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-ce304820c263fcdaee443db8f802",
+   "lock_at_end_v": 1.32,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.744004269972908e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "up_0895",
+   "corner_id": "mos_tt/1.200V/27C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     3.1649979667699358e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-3887bc3f89d1c7ef24ebcd5c9b9c",
+   "lock_at_end_v": 1.2,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.790617351075465e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "up_0895",
+   "corner_id": "mos_ss/1.080V/125C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     3.4885091578568234e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-3887bc3f89d1c7ef24ebcd5c9b9c",
+   "lock_at_end_v": 1.08,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.969048323966976e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "up_0895",
+   "corner_id": "mos_ff/1.320V/-40C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     2.961483946723138e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-3887bc3f89d1c7ef24ebcd5c9b9c",
+   "lock_at_end_v": 1.32,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.744004269972851e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "dn_0895",
+   "corner_id": "mos_tt/1.200V/27C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     3.1649979667699358e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-586d5dcaa46f778e9a6d84e39a35",
+   "lock_at_end_v": 1.2,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.790617351075484e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "dn_0895",
+   "corner_id": "mos_ss/1.080V/125C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     3.4885091578568234e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-586d5dcaa46f778e9a6d84e39a35",
+   "lock_at_end_v": 1.08,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.969048323966993e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "dn_0895",
+   "corner_id": "mos_ff/1.320V/-40C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     2.961483946723138e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-586d5dcaa46f778e9a6d84e39a35",
+   "lock_at_end_v": 1.32,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.744004269972855e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "up_1000",
+   "corner_id": "mos_tt/1.200V/27C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     3.16499876415551e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-1fd9c148713985637da4c2ca08e3",
+   "lock_at_end_v": 1.2,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.790617351327203e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0029999999999998916,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "up_1000",
+   "corner_id": "mos_ss/1.080V/125C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     3.4885101562766275e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-1fd9c148713985637da4c2ca08e3",
+   "lock_at_end_v": 1.08,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.969048323966936e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0029999999999998916,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "up_1000",
+   "corner_id": "mos_ff/1.320V/-40C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     2.961484103657363e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-1fd9c148713985637da4c2ca08e3",
+   "lock_at_end_v": 1.32,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.744004269972698e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0029999999999998916,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "dn_1000",
+   "corner_id": "mos_tt/1.200V/27C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     3.16499876415551e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-2fd39b9ceaa4c343ac63637f88d7",
+   "lock_at_end_v": 1.2,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.790617351327217e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "dn_1000",
+   "corner_id": "mos_ss/1.080V/125C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     3.4885101562766275e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-2fd39b9ceaa4c343ac63637f88d7",
+   "lock_at_end_v": 1.08,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.969048323966942e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  },
+  {
+   "acquisition_pass": true,
+   "case": "dn_1000",
+   "corner_id": "mos_ff/1.320V/-40C",
+   "first_true_s": 6.4515e-08,
+   "good_events_s": [
+    [
+     2.961484103657363e-09,
+     "rise"
+    ]
+   ],
+   "hold_pass": true,
+   "job_id": "klt-sim-2fd39b9ceaa4c343ac63637f88d7",
+   "lock_at_end_v": 1.32,
+   "lock_falls_before_rise_s": [],
+   "lock_falls_s": [],
+   "lock_initially_high": false,
+   "lock_rise_s": 6.744004269972714e-08,
+   "pass": true,
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "rise_deadline_s": 1.92515e-07,
+   "span_max_v": 0.0030000000000000027,
+   "startup_pass": true,
+   "still_events_s": []
+  }
+ ]
+}
