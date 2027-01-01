@@ -1,0 +1,224 @@
+{
+  "dry_run": true,
+  "status": "valid",
+  "engine": "ngspice",
+  "backend": "batch",
+  "hosts": 1,
+  "netlist": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-557/sim/lock-assert/results/20270101T183116Z-bypass/control/loop/requests/../decks/tb_f100.spice",
+  "models_lib": "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib",
+  "unit_count": 3,
+  "units": [
+    {
+      "corner_id": "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/27C"
+    },
+    {
+      "corner_id": "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/125C"
+    },
+    {
+      "corner_id": "mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/-40C"
+    }
+  ],
+  "monte_carlo": null,
+  "staged_files": [
+    {
+      "name": "cornerMOSlv.lib",
+      "field": "models.lib",
+      "kind": "library",
+      "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+      "rewritten": true,
+      "source_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+      "transform": "include-path-rewrite"
+    },
+    {
+      "name": "cornerRES.lib",
+      "field": "corners.units[0].process.sections[1].lib",
+      "kind": "library",
+      "sha256": "8c27e705a59d4221a5107b8fe95d388f3e166414d0fe214acfd2f07dcbb22b61",
+      "rewritten": true,
+      "source_sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e",
+      "transform": "include-path-rewrite"
+    },
+    {
+      "name": "cornerCAP.lib",
+      "field": "corners.units[0].process.sections[2].lib",
+      "kind": "library",
+      "sha256": "b4f1beef8a6723b1bea9866bfe96730d0e01660232a39ab3dd9c256df4116109",
+      "rewritten": true,
+      "source_sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56",
+      "transform": "include-path-rewrite"
+    },
+    {
+      "name": "psp103.osdi",
+      "field": "options.osdi_preload[0]",
+      "kind": "osdi",
+      "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+      "rewritten": false,
+      "source_sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+    },
+    {
+      "name": "psp103_nqs.osdi",
+      "field": "options.osdi_preload[1]",
+      "kind": "osdi",
+      "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+      "rewritten": false,
+      "source_sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+    },
+    {
+      "name": "r3_cmc.osdi",
+      "field": "options.osdi_preload[2]",
+      "kind": "osdi",
+      "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+      "rewritten": false,
+      "source_sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+    },
+    {
+      "name": "mosvar.osdi",
+      "field": "options.osdi_preload[3]",
+      "kind": "osdi",
+      "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+      "rewritten": false,
+      "source_sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+    },
+    {
+      "name": "sg13g2_moslv_mod.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332",
+      "rewritten": true,
+      "source_sha256": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+      "transform": "include-path-rewrite"
+    },
+    {
+      "name": "sg13g2_moslv_mismatch.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+      "rewritten": false,
+      "source_sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+    },
+    {
+      "name": "sg13g2_moslv_mod_mismatch.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b",
+      "rewritten": true,
+      "source_sha256": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+      "transform": "include-path-rewrite"
+    },
+    {
+      "name": "sg13g2_moslv_stat.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+      "rewritten": false,
+      "source_sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+    },
+    {
+      "name": "resistors_mod.lib",
+      "field": "corners.units[0].process.sections[1].lib",
+      "kind": "dependency",
+      "sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f",
+      "rewritten": false,
+      "source_sha256": "c2329110bcb66894936e942d4cb73fc5eb9188c5230e1bebf18f60d9b00c5c7f"
+    },
+    {
+      "name": "resistors_mod_mismatch.lib",
+      "field": "corners.units[0].process.sections[1].lib",
+      "kind": "dependency",
+      "sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15",
+      "rewritten": false,
+      "source_sha256": "f0aa7d90b6489112ed256aaf4cb0a11b9ab17ebe0c3ce092f4f8c5ecb1fd1e15"
+    },
+    {
+      "name": "resistors_stat.lib",
+      "field": "corners.units[0].process.sections[1].lib",
+      "kind": "dependency",
+      "sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40",
+      "rewritten": false,
+      "source_sha256": "183eb9192bf711db991b8df87e031bab2ca5e559c73393edc756fa02a2720d40"
+    },
+    {
+      "name": "capacitors_mod.lib",
+      "field": "corners.units[0].process.sections[2].lib",
+      "kind": "dependency",
+      "sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e",
+      "rewritten": false,
+      "source_sha256": "94b569e695fd8a223a5a49a5b5a6b0d8a62408820bf0c2ed9dbcb0a8ab7d957e"
+    },
+    {
+      "name": "capacitors_mod_mismatch.lib",
+      "field": "corners.units[0].process.sections[2].lib",
+      "kind": "dependency",
+      "sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492",
+      "rewritten": false,
+      "source_sha256": "8ebc8369966951cfec0e91d603685f1975fbf9ceff2eef493a25357ce9ae5492"
+    },
+    {
+      "name": "capacitors_stat.lib",
+      "field": "corners.units[0].process.sections[2].lib",
+      "kind": "dependency",
+      "sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a",
+      "rewritten": false,
+      "source_sha256": "68d2ef41174bcfae5997b355c4fd3dbe4f2b8ec4be30ff79d474052b3be1715a"
+    },
+    {
+      "name": "sg13g2_moslv_parm.lib",
+      "field": "models.lib",
+      "kind": "dependency",
+      "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+      "rewritten": false,
+      "source_sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+    }
+  ],
+  "staged_includes": [
+    {
+      "name": "mixed_lock.spice",
+      "source_path": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-557/sim/lock-assert/results/20270101T183116Z-bypass/control/loop/decks/dut/mixed_lock.spice",
+      "sha256": "f2f846383ac7374752ac57706325f461411f42eab56759347a549e2e051dd713"
+    }
+  ],
+  "warnings": [
+    "unknown top-level request key '_comment' (ignored by klt sim)"
+  ],
+  "batch": {
+    "capacity": "spot"
+  },
+  "job_ceiling": {
+    "basis": "conservative_serial_bound",
+    "unit_count": 3,
+    "job_unit_count": 1,
+    "per_unit_timeout_s": 3300.0,
+    "overhead_s": 120.0,
+    "job_bound_s": 3420.0,
+    "max_job_seconds": 3600.0,
+    "max_job_seconds_source": "fleet_config",
+    "exceeds_ceiling": false,
+    "check": "split",
+    "max_units_per_job": 1,
+    "recommended_hosts": 3,
+    "image_profile": "sim",
+    "split": true,
+    "effective_hosts": 3
+  },
+  "published_runner": {
+    "status": "match",
+    "client_klt_version": "0.10.19.dev147+ge529ab2cdb5c",
+    "images": [
+      {
+        "pdk": "sg13g2",
+        "region": "us-east-1",
+        "klt_version": "0.10.9",
+        "klt_ref": null,
+        "pdk_variants": [
+          "sky130A",
+          "gf180mcuD",
+          "gf180mcuC",
+          "ihp-sg13g2"
+        ],
+        "open_pdks_commit": null,
+        "ngspice_version": "47",
+        "pdk_snapshot": null
+      }
+    ]
+  }
+}

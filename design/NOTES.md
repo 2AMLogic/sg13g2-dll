@@ -466,11 +466,33 @@ drop (decisions 0031 and 0035). The counter and the low-pass are not scaled with
   sweep above brackets the phase window with linear TAPN edges on the #545 detector. The exact
   boundary with this loop's T8 waveform remains unknown. Decision 0033 proposes testing a
   filter bypass (#557). The discharge estimate at ss applies to the 0031 sensor.
-  Assertion after this excursion remains unverified on the cascoded 0035 sensor.
   The [paired inputs](../sim/lock-assert/results/20270101T134232Z-bypass-staged/record.md)
   keep the #545 clear and the 0035 sensor on both sides. Only the experimental deck
-  adds a phase-controlled transmission gate across the five resistors. No batch job
-  launched, so there is no bypass verdict or change to the schematic.
+  adds a phase-controlled transmission gate across the five resistors.
+  The [first live run](../sim/lock-assert/results/20270101T183116Z-bypass/record.md) is
+  incomplete, so there is **no bypass verdict and no change to the schematic**.
+  The per-unit preview covers four simulated mixed-loop units at reduced corners.
+  - **ss, the one matched pair, 0035 sensor.** The unmodified detector is late by 119.2 ns from
+    power-up and 35.2 ns after the re-enable. With the bypass it is late by 107.2 and 50.2 ns.
+  - **The copy's fall is current-limited while the switch conducts.** From power-up it falls at
+    4.5 to 5.6 mV/ns with 7.5 to 9.7 µA in the switch, whatever its lag, while the reference tap
+    falls at 22.5 to 22.8 mV/ns 5 ns into the run. The inferred limit is the leg's own sink; its
+    current was not saved. The copy is 169 mV (ss) and 75 mV (tt) behind when the flags pass.
+    After the re-enable the closed switch lets it follow the rail peak up, and it is 40.9 mV
+    behind at the last opening at ss, against 24.9 mV without the switch.
+  - **tt, candidate only.** Late by 55.4 ns from power-up, on time by 5.6 ns after the
+    re-enable. The tt control capture is missing.
+  - **ff, control only.** `s2_n` never settles (2126 crossings after the re-enable) and `LOCK`
+    never rises, as on the 0031 sensor. `STILL` returns 57.4 ns before the re-enable deadline,
+    less than the 65 to 66 ns the count takes at the other corners.
+  - **Every `s2_n` low pulse overlapped conduction.** At tt power-up, 23 of 34 pulses had
+    a new closure. The switch stayed closed through the 29.330–30.306 ns pulse and first
+    opened at 38.401 ns.
+  - **Sensor alone.** `STILL` is high with VCTRL at the VSS rail on the 0035 sensor, where the
+    0031 sensor read low, so `good` at that rail rests on the phase flags. Not tested further here.
+
+  The control at tt, the candidate at ff, the graded comparison and the isolated replays
+  remain owed (#557).
 - **Movement threshold by VCTRL bias (previous circuit).** Before #196 the diode-side PMOS input devices were
   3.59 µm wide against 4.00 µm for their partners (0.41 µm difference). A sizing experiment
   reported a change from never flagging to always flagging over about 0.1 µm.

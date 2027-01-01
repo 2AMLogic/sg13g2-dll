@@ -198,14 +198,22 @@ The commands allow a completed limit miss (klt exit 3) and a failing bench grade
 Every envelope must pass the probe's evidence checks. Each replay unit has the
 loop's 3300 s bound.
 
+**Incomplete submissions.** Each loop request uses one fleet job per corner. If capacity
+retries run out, `klt sim` exits 4 with `lost_shard` units. `evaluate`, `replay` and `report`
+refuse incomplete runs. Start the paired experiment again in a fresh timestamped directory.
+Keep [archived results append-only](../README.md). Running `--resume` in an archive would
+rewrite the shard maps, run histories and checkpoints. It can also place harvested units
+under `artifacts/<tag>/<corner>/`, which `lock_history.waveform_path` does not yet accept
+for a run of several jobs (#571).
+
 **Commit the manifest, not the waveforms.** A local 60 ns run scales to roughly
 60 MB gzipped per 2 µs unit, about 0.5 GB for all nine. The gzip copies go to the
 fleet [artifact store](https://github.com/2AMLogic/2am/blob/main/infra/artifact-store/README.md),
 which does not expire evidence by age. The batch job bucket deletes its copies after
-30 days. `waveforms.manifest.json` names each object by SHA-256. It must list nine
-entries, all `ok` in `verify`, before the run is committed. The store is private and
-needs a fleet host with `KLT_ARTIFACT_BROKER` set. Git ignores the waveforms and the
-optional `waveform.raw.json`.
+30 days. `waveforms.manifest.json` names each object by SHA-256. Before committing a
+completed run, check that all nine entries are `ok` in `verify`. The store is private
+and needs a fleet host with `KLT_ARTIFACT_BROKER` set. Git ignores the waveforms and
+the optional `waveform.raw.json`.
 
 To regrade, restore the waveforms from the repo root with a client that supports
 `klt artifact get --all`, such as
@@ -258,17 +266,30 @@ python3 -I sim/lock-assert/bypass_probe.py report "$run" --output NEW_NAME
 - **Other corners, mismatch or extraction.** Typical passives, the three reduced-set corners, no
   Monte Carlo (#323).
 - **Other biases or frequencies.** One nominal lock bias per corner, 1 GHz only.
-- **The latest sensor's assertion time.** The #554 archive predates both the #545 start-up clear
-  and the cascoded sensor of [0035](../../spec/decisions/0035-vmov-cmp-bias-flat-threshold.md).
-  `make` stages the checked-out detector. Keep the sensor revision and start-up circuit the
-  same on both sides of a bypass comparison.
+- **The latest sensor's assertion time at tt and ff.** The #554 archive predates both the #545
+  start-up clear and the cascoded sensor of
+  [0035](../../spec/decisions/0035-vmov-cmp-bias-flat-threshold.md). The first live #557 run
+  captured the 0035 control at ss and ff only, as a preview. `make` stages the checked-out detector.
+  Keep the sensor revision and start-up circuit the same on both sides of a bypass comparison.
 
 ## Results
 
 Simulated, mixed model, reduced set; see the record for tables, limits and replay.
 
+- [#557 first live run](results/20270101T183116Z-bypass/record.md) is **incomplete**, with no
+  decision on the bypass. Both nominal sensor sweeps and four of six loop units were collected.
+  After capacity refusals and interrupted retries, launch remains unconfirmed for the tt control
+  and ff candidate. The isolated replays need all six captures and were never submitted.
+  The record gives a [per-unit preview](results/20270101T183116Z-bypass/record.md#regenerating-the-preview).
+  At ss, the one matched pair, both detectors are late in both acquisitions.
+  After the re-enable the control is 35.2 ns late and the candidate 50.2 ns: the closed switch
+  lets the copy follow the rail excursion up, and it is 40.9 mV behind at the last opening,
+  against 24.9 mV. From power-up they are 119.2 and 107.2 ns late: with the switch conducting
+  the copy falls at a current-limited 4.5 to 5.1 mV/ns while the reference tap falls at
+  22.5 mV/ns. At tt the candidate alone is 55.4 ns late from power-up and on time by 5.6 ns
+  after the re-enable. At ff the control's `s2_n` never settles and `LOCK` never rises, as in #554.
 - [#557 paired inputs](results/20270101T134232Z-bypass-staged/record.md) passed batch dry runs.
-  Submission failed before upload. The 0035 control and bypass remain ungraded.
+  Submission failed before upload.
 - [`results/20270101T071638Z/record.md`](results/20270101T071638Z/record.md) used the detector
   at `becb418c`, before the #545 startup clear. Row 8 passed on completed launches at all three corners.
   The original envelope lacks VCTRL coverage for the last 950 ps. Its byte-identical replay

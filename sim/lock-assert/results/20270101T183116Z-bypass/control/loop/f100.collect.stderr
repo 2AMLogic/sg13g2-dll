@@ -1,0 +1,5 @@
+klt sim: batch job klt-sim-103cbb232f538a0f1bfa08be1b47: done
+klt sim: batch job klt-sim-103cbb232f538a0f8f162ee0751d: done
+klt sim: shards 2/3 launched, 1 launching, 0 pending, 2 collected; launch rate unknown, ETA unknown
+klt sim: 1 unit(s) never ran (lost or interrupted batch shard). For verifiable inputs, rerun with --resume and the same outdir to finish them (state: /home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-557/sim/lock-assert/results/20270101T183116Z-bypass/control/loop/artifacts/f100/batch-shards.json). Collect finished jobs with --attach /home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-557/sim/lock-assert/results/20270101T183116Z-bypass/control/loop/artifacts/f100/batch-shards.json --collect-partial.
+klt: warning: a worker on this batch run read no init file from the request or its home directory. Declare the needed lines in options.ngspice_init to make the request self-contained.

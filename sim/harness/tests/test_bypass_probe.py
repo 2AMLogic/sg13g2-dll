@@ -11,8 +11,11 @@ from pathlib import Path
 from unittest import mock
 
 BENCH = Path(__file__).resolve().parents[2] / "lock-assert"
+PARTIAL = BENCH / "results/20270101T183116Z-bypass"
 sys.path.insert(0, str(BENCH))
+sys.path.insert(0, str(PARTIAL / "partial"))
 import bypass_probe as bp  # noqa: E402
+import loop_preview  # noqa: E402
 import waveform  # noqa: E402
 
 STAGED = BENCH / "results/20270101T134232Z-bypass-staged"
@@ -162,6 +165,52 @@ class Archive(unittest.TestCase):
                 stream.write(raw)
             wave = bp.read_wave(Path(tmp), "mos_tt", corner, {"environment": {}}, ["v(vc)"])
         self.assertEqual(set(wave["v(vc)"]), {0.6643})
+
+
+class PartialPreview(unittest.TestCase):
+    def test_only_the_archived_partial_envelope_is_eligible(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            loop = Path(tmp)
+            (loop / "f100.envelope.json").write_text('{"later": true}')
+            with self.assertRaises(FileNotFoundError):
+                loop_preview.envelope(loop)
+            with gzip.open(loop / "f100.partial.envelope.json.gz", "wt") as stream:
+                json.dump({"original": True}, stream)
+            self.assertEqual(loop_preview.envelope(loop), {"original": True})
+
+    @staticmethod
+    def path(loop, corner, env):
+        view = loop_preview.waveform_env(corner, env)
+        return bp.lock_history.waveform_path(loop, "f100", corner, view["environment"]["remote"])
+
+    def test_both_layouts_rebase_to_the_four_manifest_entries(self):
+        manifest = json.loads((PARTIAL / "waveforms.manifest.json").read_text())
+        paths = []
+        for variant in bp.VARIANTS:
+            loop = PARTIAL / variant / "loop"
+            env = loop_preview.envelope(loop)
+            for corner in env["corners"]:
+                if corner["status"] in ("pass", "fail"):
+                    path = self.path(loop, corner, env).with_suffix(".raw.gz")
+                    paths.append(str(path.relative_to(bp.probe.ROOT)))
+        self.assertEqual(len(paths), 4)
+        self.assertCountEqual(paths, [entry["name"] for entry in manifest["entries"]])
+
+    def test_flat_waveform_requires_its_own_resumed_job_and_companions(self):
+        loop = PARTIAL / "bypass/loop"
+        env = loop_preview.envelope(loop)
+        corners = {c["process"]: c for c in env["corners"]}
+        tt, ss = corners["mos_tt"], corners["mos_ss"]
+        fleet = env["environment"]["remote"]["fleet"]
+        owner = next(w for w in fleet if w and w["job_id"] == tt["job_id"])
+        with mock.patch.dict(tt, job_id=ss["job_id"]), self.assertRaisesRegex(ValueError, "shard"):
+            self.path(loop, tt, env)
+        with mock.patch.dict(owner, resumed=False), self.assertRaisesRegex(ValueError, "resumed"):
+            self.path(loop, tt, env)
+        for key in ("deck", "log", "waveform"):
+            with self.subTest(key=key), mock.patch.dict(tt["artifacts"], {key: ss["artifacts"][key]}):
+                with self.assertRaisesRegex(ValueError, key):
+                    self.path(loop, tt, env)
 
 
 class Replay(StagedPair):
