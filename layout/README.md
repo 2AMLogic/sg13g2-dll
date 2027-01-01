@@ -104,11 +104,19 @@ Two ingredients per cell, both committed and re-runnable:
    `klt gen mos_array` omits the sg13g2 pfet implant. The PDK derives P+
    source/drain as `(activ - gatpoly) & psd`. In `common.py`, each pfet
    block occupies its own NWell. `_draw_psd` encloses all its Activ,
-   including dummies, by 0.18 µm (`pSD.c`). It grows and shrinks the
+   including dummies, by at least 0.18 µm (`pSD.c`). It grows and shrinks the
    implant by 0.155 µm to fill gaps below the 0.31 µm spacing limit
    (`pSD.b`). This produces one continuous implant per well. The NWell
    extends at least 0.40 µm beyond the pfet Activ, and the p+ substrate
    tie has its own 0.03 µm implant enclosure (`pSD.c1`).
+
+   The movement sensor enables `mos_endcaps` for its shared bias, matched
+   halves and digital output. When importing the pinned `mos_array` parts,
+   `Cell.place` extends the full gate stripe 0.18 µm past each end of Activ
+   (`Gat.c`) and gives the PFET implant a 0.30 µm margin (`pSD.i`). The
+   gate length and the channel width stay fixed. These rules are tracked
+   upstream in [klayout-tools#12127](https://github.com/2AMLogic/klayout-tools/issues/12127)
+   and [#12126](https://github.com/2AMLogic/klayout-tools/issues/12126).
 
    `build.sh` runs `layout/check_psd.py` on each written GDS. It checks
    both enclosures and the pSD clearance to nfet Activ (0.18 µm) and n+
@@ -375,7 +383,7 @@ klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
 `design/netlist/dll_top.spice` on 669/669 nets, 1259/1259 devices and 15/15
 pins. The request uses the `sg13g2` deck with `flatten_reference` and
 `anchor_top_level_pins` enabled (klt 0.8.0, KLayout 0.30.14). The report
-pins the GDS (`a00b05e4…`) and schematic (`a6648f4d…`). From
+pins the GDS (`6a3d93ec…`) and schematic (`a6648f4d…`). From
 `layout/dll_top/`, run `../../scripts/klt.sh lvs --check lvs_report.json` to
 verify both hashes and the deck. Items 4 and 11 cite this report.
 
@@ -396,7 +404,7 @@ verify both hashes and the deck. Items 4 and 11 cite this report.
 `klt drc --deck sg13g2` envelope of `dll_top.gds` (default `curated` engine;
 klt 0.8.0 via `scripts/klt.sh`): **`status: clean`**, 0 violations,
 `provenance.input.content_hash`
-`sha256:a00b05e452185a9e58b1952155f28d1ec5c832d8b1d5d2a3a9d4e3bfb509043d`
+`sha256:6a3d93ec680fdd8a937f98cef59939e7a9cb0ad7e4a41de70f9ebec42d4b092d`
 (the committed GDS), deck content hash
 `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`.
 `klt drc --check` accepts it (run from the repo root or `layout/dll_top/`),
@@ -558,12 +566,13 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `delay_line` | 108 (9 × `delay_cell` 8, 9 × `tap_buffer` 4) | **clean** | `delay_line.spice` (flattened) — **match**, 77/77, 108/108, 14/14 |
 | `vbp_gen` | 36 (`MNB`, 5 × `rppd` 190/95 um, 2 × `vbp_ota` of 13 MOS, 1 `rppd`, 1 `cap_cmim`) | **clean** | `vbp_gen.spice` (flattened, `lvs_reference.spice`) — **match**, 16/16, 36/36, 4/4; the MiM plates are stacked to Metal2 (issue #411) |
 
-The movement sensor's threshold, bias and low-pass resistor strings also
-pass the IHP v0.3.0 DRC runner with `--no_density`. The assembled
-`vmov_cmp` has zero markers for `pSD.n`, `Rppd.b`, `Sal.c` and `Sal.e`.
-Its native deck still reports 67 `Act.c`, 185 `Gat.c` and 60 `pSD.i`
-markers, the same counts as before the resistor fix. The layout unit tests
-check the dimensions, masks and end contacts of all 21 drawn resistors.
+The IHP v0.3.0 DRC runner with `--no_density` reports zero markers on
+the assembled `vmov_cmp`, including both bias rows. The layout tests check
+all 67 gate stripes including dummies, the PFET implants, the five functional
+bias channels and the dimensions, masks and contacts of all 21 resistors.
+The [same native run](runs/20270101T053038Z/record.md) on `dll_top` still
+reports 2,900 markers outside `vmov_cmp`. The table above reports the
+curated deck results.
 
 LVS counts are matching nets / devices / pins from each envelope's original
 run. LVS references are schematic netlists read directly
