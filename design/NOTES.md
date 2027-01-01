@@ -454,6 +454,17 @@ drop (decisions 0031 and 0035). The counter and the low-pass are not scaled with
   and removed at the reduced set (decision 0035). What remains is in 0035 "Costs and limits": a
   narrow window between the ±4 mV and ±6 mV ramp lags that the corners pull against, slower
   recovery, and no noise, mismatch, passive-corner or supply-temperature-cross coverage (#323).
+- **Assertion after a rail-to-lock excursion (#554).** Not met in the mixed-model probe
+  [`sim/lock-assert/results/20270101T071638Z`](../sim/lock-assert/results/20270101T071638Z/record.md)
+  (behavioural loop, 0031 sensor before #545, reduced corners). `LOCK` rose 4.4 ns (tt) and
+  16.2 ns (ss) after the 128-cycle deadline because the sensor's filtered copy was still catching up,
+  and alone the sensor needs 223 to 262 ns to return `STILL` after a 1 ns slew from the VDD rail.
+  `STILL` is low with VCTRL at the VSS rail. At ff `LOCK` never rose: `s2_n` crossed VDD/2 every cycle
+  with the loop resting at 1004.25 ps, REF on 100 ps edges and a behavioural T8 edge. The #556
+  sweep above brackets the phase window with linear TAPN edges on the #545 detector. The exact
+  boundary with this loop's T8 waveform remains unknown. Decision 0033 proposes testing a
+  filter bypass (#557). The discharge estimate at ss applies to the 0031 sensor.
+  Assertion after this excursion remains unverified on the cascoded 0035 sensor.
 - **Movement threshold by VCTRL bias (previous circuit).** Before #196 the diode-side PMOS input devices were
   3.59 µm wide against 4.00 µm for their partners (0.41 µm difference). A sizing experiment
   reported a change from never flagging to always flagging over about 0.1 µm.

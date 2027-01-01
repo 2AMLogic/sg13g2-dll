@@ -1,0 +1,66 @@
+{
+  "bench": "lock-assert",
+  "rows": [
+    7,
+    12
+  ],
+  "profile": "samples",
+  "f0_hz": 1000000000.0,
+  "run_s": 2e-06,
+  "tol": 0.02,
+  "dut": "mixed_lock",
+  "stand_in": true,
+  "supply_current": false,
+  "corners_per_state": 3,
+  "reduced_set": true,
+  "sections": [
+    {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+    },
+    {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+    }
+  ],
+  "timeout_s": 3300.0,
+  "tmax_s": 1e-11,
+  "dut_note": "MIXED MODEL, diagnostic only (issue #554): the behavioural loop `sim/lock-assert/dll_mixed_loop.spice` with the committed transistor-level `design/netlist/lock_detector.spice` as the only driver of `LOCK`; the loop is not the block's and its slew and settling are the model's",
+  "dut_netlists": [
+    {
+      "file": "design/netlist/lock_detector.spice",
+      "sha256": "ee52940f94e8feb354e7eea1c3a0ed71774072d9d9c6d7b6c736e0016b792540"
+    },
+    {
+      "file": "sim/lock-assert/dll_mixed_loop.spice",
+      "sha256": "367ff4c8f7ebbecb1671fabbaf112a65d95bb630f944e8d37296a9d0aca02c2a"
+    }
+  ],
+  "dut_extracted_from": null,
+  "requests": [
+    {
+      "tag": "f100",
+      "freq_hz": 1000000000.0,
+      "period_s": 1e-09,
+      "clock_start_s": 0.0,
+      "window": {
+        "j_end": 1997,
+        "samples": true
+      },
+      "states": [
+        {
+          "name": "s5c_reenable",
+          "ic": {
+            "vic": -1.0,
+            "vton": -1.0,
+            "vtdis": 800.0,
+            "vtre": 900.0,
+            "vtclk": -1.0
+          },
+          "ref_ns": 900.0
+        }
+      ],
+      "state_aliases": {}
+    }
+  ]
+}

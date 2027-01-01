@@ -1,0 +1,40 @@
+klt sim: notice: splitting 3 units into 3 batch jobs of at most 1 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-d7eb61bca1f4bda9bbfe2ed68309 submitting to s3://<bucket>/jobs/klt-sim-d7eb61bca1f4bda9bbfe2ed68309
+klt: batch job klt-sim-d7eb61bca1f4bda9111ec94f81f4 submitting to s3://<bucket>/jobs/klt-sim-d7eb61bca1f4bda9111ec94f81f4
+klt: batch job klt-sim-d7eb61bca1f4bda94e0c4e78315a submitting to s3://<bucket>/jobs/klt-sim-d7eb61bca1f4bda94e0c4e78315a
+klt sim: batch job klt-sim-d7eb61bca1f4bda94e0c4e78315a: submitted
+klt sim: shards 0/3 launched, 1 launching, 2 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-d7eb61bca1f4bda9bbfe2ed68309: submitted
+klt sim: batch job klt-sim-d7eb61bca1f4bda9111ec94f81f4: submitted
+klt sim: batch job klt-sim-d7eb61bca1f4bda9bbfe2ed68309 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-d7eb61bca1f4bda9bbfe2ed68309`
+klt sim: batch job klt-sim-d7eb61bca1f4bda9111ec94f81f4 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-d7eb61bca1f4bda9111ec94f81f4`
+klt sim: shards 3/3 launched, 0 launching, 0 pending, 0 collected; launch rate 323.6/min, ETA 0m
+klt sim: batch job klt-sim-d7eb61bca1f4bda94e0c4e78315a launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-d7eb61bca1f4bda94e0c4e78315a`
+klt sim: batch job klt-sim-d7eb61bca1f4bda9bbfe2ed68309 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-d7eb61bca1f4bda9111ec94f81f4 state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-d7eb61bca1f4bda94e0c4e78315a state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-d7eb61bca1f4bda9bbfe2ed68309: running
+klt sim: batch job klt-sim-d7eb61bca1f4bda9bbfe2ed68309 state=running elapsed=32s
+klt sim: batch job klt-sim-d7eb61bca1f4bda94e0c4e78315a: running
+klt sim: batch job klt-sim-d7eb61bca1f4bda94e0c4e78315a state=running elapsed=32s
+klt sim: batch job klt-sim-d7eb61bca1f4bda9111ec94f81f4: running
+klt sim: batch job klt-sim-d7eb61bca1f4bda9111ec94f81f4 state=running elapsed=32s
+klt sim: batch job klt-sim-d7eb61bca1f4bda9111ec94f81f4 state=running elapsed=341s
+klt sim: batch job klt-sim-d7eb61bca1f4bda9bbfe2ed68309 state=running elapsed=341s
+klt sim: batch job klt-sim-d7eb61bca1f4bda94e0c4e78315a state=running elapsed=341s
+klt sim: batch job klt-sim-d7eb61bca1f4bda94e0c4e78315a state=running elapsed=650s
+klt sim: batch job klt-sim-d7eb61bca1f4bda9111ec94f81f4 state=running elapsed=650s
+klt sim: batch job klt-sim-d7eb61bca1f4bda9bbfe2ed68309 state=running elapsed=651s
+klt sim: batch job klt-sim-d7eb61bca1f4bda9bbfe2ed68309 state=running elapsed=960s
+klt sim: batch job klt-sim-d7eb61bca1f4bda9111ec94f81f4 state=running elapsed=960s
+klt sim: batch job klt-sim-d7eb61bca1f4bda94e0c4e78315a state=running elapsed=960s
+klt sim: batch job klt-sim-d7eb61bca1f4bda9bbfe2ed68309 state=running elapsed=1269s
+klt sim: batch job klt-sim-d7eb61bca1f4bda9111ec94f81f4 state=running elapsed=1269s
+klt sim: batch job klt-sim-d7eb61bca1f4bda94e0c4e78315a state=running elapsed=1269s
+klt sim: batch job klt-sim-d7eb61bca1f4bda9bbfe2ed68309 state=running elapsed=1579s
+klt sim: batch job klt-sim-d7eb61bca1f4bda94e0c4e78315a: done
+klt sim: batch job klt-sim-d7eb61bca1f4bda9111ec94f81f4 state=running elapsed=1578s
+klt sim: shards 3/3 launched, 0 launching, 0 pending, 1 collected; launch rate 0.1/min, ETA 0m
+klt sim: batch job klt-sim-d7eb61bca1f4bda9bbfe2ed68309: done
+klt sim: batch job klt-sim-d7eb61bca1f4bda9111ec94f81f4: done
+klt: warning: a worker on this batch run read no init file from the request or its home directory. Declare the needed lines in options.ngspice_init to make the request self-contained.

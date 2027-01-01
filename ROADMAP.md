@@ -130,6 +130,13 @@ an extraction.
    ([record](sim/lock-detector-smoke/results/20270101T095717Z-biasflat/record.md)).
    Owed: the layout of that sensor (#562), and passive corners, mismatch and
    noise on a window whose smallest margin is about 0.2 mV (#323).
+   Assertion after a rail excursion remains open (#554). In the
+   [mixed-model probe](sim/lock-assert/results/20270101T071638Z/record.md)
+   on the 0031 sensor before #545, `LOCK` rose 4.4 ns (tt) and 16.2 ns (ss)
+   after its 128-cycle deadline and never rose at ff, where a phase flag did
+   not settle. Decision 0033 proposes testing a filter bypass (#557).
+   The 0035 sensor has yet to run this probe. The separate phase-window
+   sweep (#556) led to the proposed timing change in decision 0034.
 
 ## Next
 

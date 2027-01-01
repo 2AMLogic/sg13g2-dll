@@ -479,7 +479,7 @@ def _lock_sample_evidence(vals, st, period, tol, window):
             if later_edge is None:
                 missing.append(f"{te_name} at or after enable")
             break
-        if ds is not None and abs(ds - period) > tol * period:
+        if ds is not None and not dllbench.delay_in_range(ds, period, tol):
             return missing, j == samples[-1]
         if te is None:
             missing.append(te_name)
@@ -504,10 +504,8 @@ def _lock_predicate_failures(facts, vals, tol):
     delay_periods = facts["delay_periods"]
     if delay_periods is not None and delay_periods != 1:
         reasons.append(f"delay={delay_periods}T!=1T")
-    if any(
-        rail in vals and vals[rail] <= dllbench.RAIL_MARGIN
-        for rail in ("rail_hi", "rail_lo")
-    ):
+    margins = [vals[name] for name in ("rail_hi", "rail_lo") if name in vals]
+    if margins and dllbench.rail_parked(*margins):
         reasons.append("on_rail")
     return reasons
 
@@ -809,14 +807,10 @@ def _extract_bench_records(
                     c_faults.append(
                         f"{env_rel} {cid}: corner status={corner.get('status')!r}"
                     )
-                if corner.get("engine_exit_code") not in (None, 0):
-                    c_faults.append(
-                        f"{env_rel} {cid}: engine_exit_code={corner.get('engine_exit_code')}"
-                    )
-                if corner.get("engine_killed_by_signal") is not None:
-                    c_faults.append(
-                        f"{env_rel} {cid}: killed by signal {corner.get('engine_killed_by_signal')}"
-                    )
+                c_faults.extend(
+                    f"{env_rel} {cid}: {failure}"
+                    for failure in evidence.engine_failures(corner)
+                )
                 raw_values = evidence.mvals(corner)
                 vals = {
                     name: value

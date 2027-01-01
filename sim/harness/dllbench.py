@@ -61,7 +61,7 @@ import evidence  # noqa: E402
 import gridspec  # noqa: E402
 import lock_history  # noqa: E402
 from lock_history import LOCK_LATENCY_CYCLES, TAIL_CYCLES, VC_PP_MAX, WINDOW  # noqa: E402
-from waveform import clock_start_s  # noqa: E402
+from waveform import REF_RISE_OFFSET_S, clock_start_s  # noqa: E402
 
 DEFAULT_DUT = os.path.join(SIM, "dut", "dll_top.json")
 
@@ -598,6 +598,30 @@ def state_of(manifest_req, corner):
     return None
 
 
+def finite_value(vals, name):
+    """The value, or None unless it is a finite number. `grade` reports a value that
+    is present but unusable as a fault: read as absent, it could move a deadline
+    or select the rule for a failing row 8."""
+    value = vals.get(name)
+    return value if type(value) in (int, float) and math.isfinite(value) else None
+
+
+def scalar_rounding(value):
+    """Half the last place of an ngspice scalar printed to six significant digits."""
+    return 0.5 * 10 ** (math.floor(math.log10(abs(value))) - 5) if value else 0.0
+
+
+def rail_parked(*margins):
+    """Does any observed distance fail the strict rail clearance? Use both
+    margins for roundoff because the high-side one comes from VDD - VCTRL."""
+    return lock_history.snap(min(margins), RAIL_MARGIN, lock_history.roundoff(*margins)) <= RAIL_MARGIN
+
+
+def delay_in_range(delay, period, tol):
+    """The delay cards report a difference directly, without a launch time."""
+    return lock_history.delay_error(0.0, delay, period, tol) <= tol * period
+
+
 def lock_time(period, st, vals, tol, j_end):
     """First sampled time at which the predicate holds and keeps holding to the
     end, counted from the later of enable and the first input edge. Resolution
@@ -605,15 +629,32 @@ def lock_time(period, st, vals, tol, j_end):
     ref = st["ref_ns"] * 1e-9
     tail = None
     for j in reversed(range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP)):
-        te, ds = vals.get(f"te_{j}"), vals.get(f"ds_{j}")
-        settled = te is not None and ds is not None and abs(ds - period) <= tol * period
-        if not settled:
+        te, ds = finite_value(vals, f"te_{j}"), finite_value(vals, f"ds_{j}")
+        if te is None or ds is None or not delay_in_range(ds, period, tol):
             break
         if te >= ref:
             tail = te
-    if tail is None or vals.get("perr") is None or vals["perr"] > tol:
+    perr = finite_value(vals, "perr")
+    if tail is None or perr is None or perr > tol:
         return None
     return tail - ref
+
+
+def latency_deadline(period, st, lock_time_s):
+    """Time (s) by which LOCK is due after the sampled lock time."""
+    return lock_time_s + st["ref_ns"] * 1e-9 + LOCK_LATENCY_CYCLES * period
+
+
+def deadline_sample(vals, j_end, deadline):
+    """(edge, time, LOCK or None) of the first timestamped sample at or after
+    `deadline`, or None. The deadline is a sum of sample times and periods, so
+    a sample that equals it to within roundoff is due."""
+    due = deadline - lock_history.roundoff(deadline)
+    for j in range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP):
+        te = finite_value(vals, f"te_{j}")
+        if te is not None and te >= due:
+            return j, te, finite_value(vals, f"ls_{j}")
+    return None
 
 
 def lock_latency_ok(period, st, vals, j_end, row8_pass, lock_time_s):
@@ -625,22 +666,15 @@ def lock_latency_ok(period, st, vals, j_end, row8_pass, lock_time_s):
     Three outcomes, like `lock_ok`: True (pass), False (a measured sample
     shows the wrong level) and None (insufficient evidence: a missing sample,
     no lock time, or no timestamped sample at or after the deadline)."""
-    samples = []
-    for j in range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP):
-        samples.append((vals.get(f"te_{j}"), vals.get(f"ls_{j}")))
     if not row8_pass:
-        if any(ls is not None and ls > 0.5 for _, ls in samples):
+        levels = [finite_value(vals, f"ls_{j}") for j in range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP)]
+        if any(ls is not None and ls > 0.5 for ls in levels):
             return False
-        if samples and all(ls is not None for _, ls in samples):
-            return True
-        return None
+        return True if levels and None not in levels else None
     if lock_time_s is None:
         return None
-    deadline = lock_time_s + st["ref_ns"] * 1e-9 + LOCK_LATENCY_CYCLES * period
-    for te, ls in samples:
-        if te is not None and te >= deadline:
-            return None if ls is None else ls > 0.5
-    return None
+    sample = deadline_sample(vals, j_end, latency_deadline(period, st, lock_time_s))
+    return None if sample is None or sample[2] is None else sample[2] > 0.5
 
 
 def limit_figures(profile):
@@ -656,15 +690,15 @@ def grade_corner(profile, period, st, vals, tol, j_end=None, limit=None):
     """Per-corner facts: predicate, delay in periods, rails, LOCK, lock time
     (row 7 against `limit` when given) and the row-12 LOCK latency."""
     f = {}
-    perr, vcpp = vals.get("perr"), vals.get("vcpp")
+    perr, vcpp = finite_value(vals, "perr"), finite_value(vals, "vcpp")
     f["locked"] = perr is not None and vcpp is not None and perr <= tol and vcpp < VC_PP_MAX
-    d = vals.get("d8_64")
+    d = finite_value(vals, "d8_64")
     f["delay_periods"] = None if d is None else round(d / period)
-    f["on_rail"] = (vals.get("rail_hi") is None or vals.get("rail_lo") is None
-                    or vals["rail_hi"] <= RAIL_MARGIN or vals["rail_lo"] <= RAIL_MARGIN)
+    lo, hi = finite_value(vals, "rail_lo"), finite_value(vals, "rail_hi")
+    f["on_rail"] = lo is None or hi is None or rail_parked(lo, hi)
     f["one_period"] = f["locked"] and f["delay_periods"] == 1
     f["row8_pass"] = f["one_period"] and not f["on_rail"]
-    lk = vals.get("lock_end")
+    lk = finite_value(vals, "lock_end")
     f["lock_ok"] = None if lk is None else (lk > 0.5) == f["row8_pass"]
     if profile == "samples":
         f["lock_time_s"] = lock_time(period, st, vals, tol, j_end) if f["locked"] else None
@@ -778,6 +812,37 @@ def corner_table(profile, corners):
     return out
 
 
+def absent_optional(m, optional):
+    """An explicit no-edge result on a card that permits it."""
+    return m["name"] in optional and m.get("status") == "absent" and m.get("value") is None
+
+
+def normalize_sample_times(vals, period, j_end, start):
+    """Validate the ideal input train before using it for lock time and latency.
+
+    The deck prints the period in ns to nine significant digits. ngspice
+    reports each crossing to six. After checking the observed edge indices,
+    use their unrounded nominal times so independent rounding of two samples
+    cannot put the sample exactly 128 cycles later before its own deadline.
+    Return a fault instead of normalizing a conflicting series.
+    """
+    edges = range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP)
+    if not any(f"te_{j}" in vals for j in edges):
+        return None  # no timestamps at all is insufficient evidence
+    first = start + REF_RISE_OFFSET_S
+    deck_period = float(fnum(period * 1e9)) * 1e-9
+    times = {}
+    for j in (1, *edges):
+        name = "tclk_edge" if j == 1 else f"te_{j}"
+        measured = finite_value(vals, name)
+        expected = first + (j - 1) * deck_period
+        if measured is None or abs(measured - expected) > scalar_rounding(expected) + lock_history.roundoff(expected):
+            return f"{name}={measured} disagrees with REF edge {j} at {expected:g} s"
+        times[name] = first + (j - 1) * period
+    vals.update(times)
+    return None
+
+
 def optional_absence_only(env, cards, expected_corners):
     """Recognize klt's pass_partial for a complete run with absent optional cards."""
     corners = env.get("corners", [])
@@ -806,10 +871,53 @@ def optional_absence_only(env, cards, expected_corners):
         for m in measurements:
             if m.get("status") == "pass" and m.get("value") is not None:
                 continue
-            if m["name"] not in optional or m.get("status") != "absent" or m.get("value") is not None:
+            if not absent_optional(m, optional):
                 return False
             found_absence = True
     return found_absence
+
+
+def grade_values(corner, optional, sample_series):
+    """Return displayable values and faults, retaining status until absence is checked.
+
+    Only a card declared optional can report no edge. A null marked pass,
+    even on such a card, says nothing about whether an edge occurred.
+    """
+    vals, faults = {}, []
+    for m in corner.get("measurements", []):
+        name = m["name"]
+        if name in vals:
+            faults.append(f"duplicate measurement {name}")
+        if absent_optional(m, optional):
+            vals[name] = None
+            continue
+        vals[name] = finite_value(m, "value")
+        if vals[name] is None:
+            faults.append(f"{name}={m.get('value')!r} is not a finite number")
+        elif m.get("status", "pass") not in ("pass", "fail"):
+            faults.append(f"{name} status={m['status']}")
+
+    # A missing clearance would select the low-LOCK rule. A hole in a
+    # series could move the settled suffix or skip the deadline. A run
+    # without a series at all still grades as insufficient evidence.
+    missing = {"rail_lo", "rail_hi"} - vals.keys()
+    if sample_series and vals.get("perr") is not None and vals.get("d8_64") is None:
+        faults.append("perr reported without its final delay d8_64")
+    # Edges are counted from the start of the run, so a tap that stops is absent
+    # from some edge to the end. An absence before a later arrival is a gap.
+    delays = [name for name in vals if sample_series and name.startswith("ds_")]
+    later = "d8_64" if vals.get("d8_64") is not None else None
+    for name in sorted(delays, key=lambda name: int(name[3:]), reverse=True):
+        if vals[name] is not None:
+            later = name
+        elif later:
+            faults.append(f"{name} has no delay, but {later} records a later edge of the same tap")
+    for expected in sample_series:
+        if not expected.isdisjoint(vals):
+            missing.update(expected.difference(vals))
+    if missing:
+        faults.append(f"missing measurements: {', '.join(sorted(missing))}")
+    return vals, faults
 
 
 def grade(bench_dir, out):
@@ -854,23 +962,39 @@ def grade(bench_dir, out):
         # point by source stepping, an optional measurement that was absent --
         # is quoted as a notice, never a fault (evidence.NOTICE_SEVERITY).
         results = ("fail",)
+        rpath = os.path.join(out, "requests", f"{req['tag']}.request.json")
+        cards = evidence.load(rpath)["measurements"] if os.path.isfile(rpath) else []
+        optional = {card["name"] for card in cards if card.get("optional")}
         if env.get("status") == "pass_partial":
-            rpath = os.path.join(out, "requests", f"{req['tag']}.request.json")
             expected = manifest_corners(manifest) * len(req["states"])
-            if os.path.isfile(rpath) and optional_absence_only(env, evidence.load(rpath)["measurements"], expected):
+            if cards and optional_absence_only(env, cards, expected):
                 results = ("fail", "pass_partial")
         problems += evidence.basic_problems(os.path.basename(path), env, result_status=results,
                                             notice_severity=evidence.NOTICE_SEVERITY)
         if "error" in env:
             continue
         notices += evidence.diagnostic_notices(os.path.basename(path), env)
-        problems += axis_problems(os.path.basename(path), env, req)
+        sample_series = []
+        if manifest["profile"] == "samples":
+            edges = range(SAMPLE_STEP, req["window"]["j_end"] + 1, SAMPLE_STEP)
+            sample_series = [{f"{prefix}_{j}" for j in edges} for prefix in ("te", "ds", "ls")]
         remote = (env.get("environment") or {}).get("remote")
+        invalid = False
         for c in env.get("corners", []):
+            where = f"{os.path.basename(path)} {c.get('corner_id')}"
+            problems += [f"{where}: {failure}" for failure in evidence.engine_failures(c)]
+            vals, faults = grade_values(c, optional, sample_series)
+            if faults:
+                invalid = True
+                problems += [f"{where}: {fault}" for fault in faults]
             st = state_of(req, c)
             if st is None:
                 continue
-            vals = evidence.mvals(c)
+            if sample_series and not faults:
+                fault = normalize_sample_times(vals, req["period_s"], req["window"]["j_end"], clock_start_s(st["ic"]))
+                if fault:
+                    problems.append(f"{where}: {fault}")
+                    continue
             if grade_history:
                 f, history = history_corner(out, manifest, req, st, c, vals, remote)
                 if history != "pass":
@@ -911,6 +1035,9 @@ def grade(bench_dir, out):
                 r7_bad += not f["lock_time_ok"]
                 r12_lat_bad += f["lock_latency_ok"] is False
                 r12_lat_absent += f["lock_latency_ok"] is None
+        # Axis readback does arithmetic on the raw measurements.
+        if not invalid:
+            problems += axis_problems(os.path.basename(path), env, req)
     standin = manifest["stand_in"]
     lines += [f"# {manifest['bench']} bench record", "", "SIMULATED results, never measured.", ""]
     if standin:

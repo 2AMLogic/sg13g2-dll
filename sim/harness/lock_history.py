@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
 
+import evidence
 from waveform import (REF_TOL_S, check_grid, check_ref_train, check_supply, check_waveform_start,
                       crossings, read_waveform, sample, segment, trace_arrivals)
 
@@ -36,10 +37,37 @@ class Trace:
     ambiguous: bool
 
 
+def roundoff(*values):
+    """Allowance for rounding in a sum or difference of ``values``. No physical
+    quantity here is this small: 4e-16 V at 1 V, 2e-9 ps at 2 us."""
+    return 4 * max(map(math.ulp, values))
+
+
+def snap(x, limit, eps):
+    """Read a difference that equals ``limit`` to within ``eps`` as the limit.
+
+    0.690 - 0.685 is below 0.005 in floating point and 1999.03 - 1998.05 ns is
+    below 980 ps. Snapping first lets every later < and <= treat the limit as
+    the specification does: 5 mV excluded, 2 % of a period included."""
+    # ulp(inf) is inf. An unbounded allowance would even make inf <= inf pass.
+    return limit if math.isfinite(eps) and abs(x - limit) <= eps else x
+
+
+def delay_error(launch, arrival, period, tol):
+    """Distance (s) of a traced delay from one period."""
+    return snap(abs(arrival - launch - period), tol * period, roundoff(arrival))
+
+
+def ripple(low, high):
+    """VCTRL peak to peak (V)."""
+    return snap(high - low, VC_PP_MAX, roundoff(low, high))
+
+
 def possible_arrival(unassigned, launch, period, tol):
     """An unattributed T8 rise could be the missing launch's on-time arrival."""
-    i = bisect_left(unassigned, launch + (1 - tol) * period)
-    return i < len(unassigned) and unassigned[i] <= launch + (1 + tol) * period
+    eps = roundoff(launch + 2 * period)
+    i = bisect_left(unassigned, launch + (1 - tol) * period - eps)
+    return i < len(unassigned) and unassigned[i] <= launch + (1 + tol) * period + eps
 
 
 def final_predicate(ref, arrivals, t8, t, vc, period, tol):
@@ -61,12 +89,13 @@ def final_predicate(ref, arrivals, t8, t, vc, period, tol):
     later = [delays[r] for r in ref[due:] if r in delays]
     vc_start, vc_end = ref[first], ref[due - 1] + period
     _, voltages = segment(t, vc, vc_start, vc_end)
-    vpp = max(voltages) - min(voltages)
+    vpp = ripple(min(voltages), max(voltages))
     last_start = t[-1] - WINDOW * period
     _, last_voltages = segment(t, vc, last_start, t[-1])
-    last_vpp = max(last_voltages) - min(last_voltages)
+    last_vpp = ripple(min(last_voltages), max(last_voltages))
     known = [d for d in tail + later if d is not None]
-    max_error = max((abs(d - period) / period for d in known), default=None)
+    # Snap the ratio itself: callers compare it with tol.
+    max_error = max((snap(abs(d - period) / period, tol, roundoff(t[-1]) / period) for d in known), default=None)
     # An untraced launch is only indeterminate if some T8 rise could be its
     # on-time arrival. A rise traced to another launch cannot be. With no other
     # in its window, it missed regardless of origin.
@@ -107,32 +136,64 @@ def high_intervals(t, v):
     return list(zip(starts, stops, strict=True))
 
 
-def predicate_intervals(wave, refs, arrivals, period, tol):
-    """Return (first true, last true, first false or capture end) per run of
-    qualifying windows. A missing launch breaks the 64 consecutive cycles."""
-    t, vc, en = wave["time"], wave["v(vc)"], wave["v(enn)"]
+@dataclass(frozen=True)
+class Window:
+    qualified_at: float | None
+    worst_error: float
+    span: float
+
+
+def predicate_windows(refs, arrivals, cycle_stats, period, tol):
+    """Yield (last launch index, window) for each complete 64-cycle window.
+
+    Both waveform and envelope replays supply (enabled throughout, VCTRL min,
+    VCTRL max) for each input cycle. Launch indices start at one. A missing
+    arrival breaks qualification even when the other 63 delays are in range.
+    """
     recent = deque(maxlen=WINDOW)
+    for j, (a, b) in enumerate(pairwise(refs), 1):
+        enabled, low, high = cycle_stats(j, a, b)
+        error = delay_error(a, arrivals[a], period, tol) if a in arrivals else math.inf
+        recent.append((enabled, error, low, high))
+        if len(recent) < WINDOW:
+            continue
+        gates, errors, lows, highs = zip(*recent)
+        worst = max(errors)
+        span = ripple(min(lows), max(highs))
+        good = all(gates) and worst <= tol * period and span < VC_PP_MAX
+        # An early arrival cannot finish the last input cycle early.
+        yield j, Window(max(b, arrivals[a]) if good else None, worst, span)
+
+
+def qualifying_runs(windows, refs, stop):
+    """Return (first true, last true, first false or ``stop``) per run of
+    qualifying windows from (last launch index, window) pairs."""
     intervals = []
     start = None
-    for a, b in pairwise(refs):
-        lo, hi = bisect_right(t, a), bisect_left(t, b)
-        values = [sample(t, vc, a), *vc[lo:hi], sample(t, vc, b)]
-        enabled = min(sample(t, en, a), min(en[lo:hi], default=1), sample(t, en, b)) >= 0.5
-        aligned = a in arrivals and abs(arrivals[a] - a - period) <= tol * period
-        recent.append((enabled and aligned, min(values), max(values)))
-        good = (len(recent) == WINDOW and all(ok for ok, _, _ in recent)
-                and max(mx for _, _, mx in recent) - min(mn for _, mn, _ in recent) < VC_PP_MAX)
-        if good:
-            # Both the full input window and its last arrival must exist.
-            last = max(b, arrivals[a])
+    for j, window in windows:
+        if window.qualified_at is not None:
+            last = window.qualified_at
             if start is None:
                 start = last
         elif start is not None:
-            intervals.append((start, last, b))
+            intervals.append((start, last, refs[j]))
             start = None
     if start is not None:
-        intervals.append((start, last, t[-1]))
+        intervals.append((start, last, stop))
     return intervals
+
+
+def predicate_intervals(wave, refs, arrivals, period, tol):
+    """Qualifying runs of a waveform. A missing launch breaks the 64 consecutive cycles."""
+    t, vc, en = wave["time"], wave["v(vc)"], wave["v(enn)"]
+
+    def cycle_stats(j, a, b):
+        lo, hi = bisect_right(t, a), bisect_left(t, b)
+        values = [sample(t, vc, a), *vc[lo:hi], sample(t, vc, b)]
+        enabled = min(sample(t, en, a), min(en[lo:hi], default=1), sample(t, en, b)) >= 0.5
+        return enabled, min(values), max(values)
+
+    return qualifying_runs(predicate_windows(refs, arrivals, cycle_stats, period, tol), refs, t[-1])
 
 
 def analyse(wave, corner, period, tol, stop, max_step):
@@ -167,50 +228,85 @@ def analyse(wave, corner, period, tol, stop, max_step):
     )
 
 
+# Row 12 on an observed history. ``highs`` are the (rise, fall) intervals of LOCK
+# and ``good`` the qualifying runs, both in time order and both ending at ``stop``
+# when they last that long. Crossing interpolation and adding 128 periods can round
+# the same boundary in opposite directions, so each check allows roundoff only.
+
+def unqualified_highs(highs, good, lag, stop):
+    """(rise, fall, start, end) of each part of a high interval that no qualifying
+    window within the preceding ``lag`` permits."""
+    eps = roundoff(stop)
+    out = []
+    for rise, fall in highs:
+        at = rise
+        for start, last, _ in good:
+            if start >= fall:
+                break
+            if start > at + eps:
+                out.append((rise, fall, at, start))
+            at = max(at, last + lag)
+        if fall > at + eps:
+            out.append((rise, fall, at, fall))
+    return out
+
+
+def missed_releases(highs, good, lag, stop):
+    """(loss, deadline, fall) of each run whose loss LOCK did not answer in time.
+
+    ``fall`` is ``stop`` when LOCK was still high there: with ``stop`` before the
+    deadline that is insufficient evidence, not a miss. A later qualification can
+    extend lookback permission without proving a fall."""
+    eps = roundoff(stop)
+    out = []
+    for _, _, loss in good:
+        if loss == stop:
+            continue
+        fall = next((b for a, b in highs if a <= loss + eps and loss < b), None)
+        # None: already low at the loss
+        if fall is not None and (fall == stop or fall > loss + lag + eps):
+            out.append((loss, loss + lag, fall))
+    return out
+
+
+def missed_assertions(highs, good, lag, stop):
+    """(start, deadline, end) of each run that LOCK did not answer by the deadline
+    and then hold to the end of the run.
+
+    LOCK may fall as soon as the predicate does, within the same REF cycle. Only
+    the last true window proves that it still held. A run that was lost inside
+    the latency allowance owes no assertion. If the capture ends inside it, an
+    observed assertion through the end still proves timely acquisition."""
+    eps = roundoff(stop)
+    out = []
+    for start, last, loss in good:
+        end = loss if loss == stop else last
+        deadline = start + lag
+        if end + eps < deadline and end != stop:
+            continue
+        if not any(rise <= min(deadline, end) + eps and fall + eps >= end for rise, fall in highs):
+            out.append((start, deadline, end))
+    return out
+
+
 def check_trace(trace, period):
     """Check lookback and both transition deadlines on a passing row-8 trace."""
-    highs, good = trace.highs, trace.intervals
+    highs, good, stop = trace.highs, trace.intervals, trace.stop
     if highs and highs[0][0] == 0:
         return "LOCK high at first sample"
     lag = LOCK_LATENCY_CYCLES * period
-    # Crossing interpolation and adding 128 periods can round the same
-    # boundary in opposite directions. Allow floating-point roundoff only.
-    eps = 4 * math.ulp(trace.stop)
-    allowed = []
-    for start, last, _ in good:
-        if allowed and start <= allowed[-1][1] + eps:
-            allowed[-1] = (allowed[-1][0], last + lag)
-        else:
-            allowed.append((start, last + lag))
-    for rise, fall in highs:
-        if not any(a <= rise + eps and fall <= b + eps for a, b in allowed):
-            return f"LOCK high without qualifying history ({rise * 1e9:.3f} to {fall * 1e9:.3f} ns)"
+    for rise, fall, _, _ in unqualified_highs(highs, good, lag, stop):
+        return f"LOCK high without qualifying history ({rise * 1e9:.3f} to {fall * 1e9:.3f} ns)"
     if trace.ambiguous:
         return "insufficient history (ambiguous launch)"
-    if not good or good[-1][2] != trace.stop:
+    if not good or good[-1][2] != stop:
         return "no persistent qualifying window at end of passing row-8 run"
-    # Every interval except the last ended at a false window. A later
-    # qualification can extend lookback permission without proving a fall.
-    for _, _, loss in good[:-1]:
-        fall = next((b for a, b in highs if a <= loss + eps and loss < b), None)
-        if fall is None:
-            continue  # already low at loss
-        deadline = loss + lag
-        if fall == trace.stop and trace.stop < deadline - eps:
+    for _, deadline, fall in missed_releases(highs, good, lag, stop):
+        if fall == stop and stop < deadline - roundoff(stop):
             return f"no observed LOCK fall before capture ended (release due {deadline * 1e9:.3f} ns)"
-        if fall == trace.stop or fall > deadline + eps:
-            return f"LOCK did not fall by release deadline {deadline * 1e9:.3f} ns"
-    for start, last, loss in good:
-        # LOCK may fall as soon as the predicate does, within the same REF
-        # cycle. Only the last true window proves that it still held.
-        end = loss if loss == trace.stop else last
-        deadline = start + lag
-        if end + eps < deadline and end != trace.stop:
-            continue
-        # If the run ends inside the latency allowance, an observed assertion
-        # through the end still proves timely acquisition.
-        if not any(rise <= min(deadline, end) + eps and fall + eps >= end for rise, fall in highs):
-            return f"LOCK low by or after assertion deadline {deadline * 1e9:.3f} ns"
+        return f"LOCK did not fall by release deadline {deadline * 1e9:.3f} ns"
+    for _, deadline, _ in missed_assertions(highs, good, lag, stop):
+        return f"LOCK low by or after assertion deadline {deadline * 1e9:.3f} ns"
     return "pass"
 
 
@@ -242,10 +338,7 @@ def waveform_path(out, tag, corner, remote):
     if not artifacts.get("raw"):
         raise FileNotFoundError("missing LOCK history waveform")
 
-    # The row bench sweeps multiple sources. klt sorts their names, prints
-    # three decimal places and makes the resulting PVT ID filesystem-safe.
-    axes = "_".join(f"{k}={v:.3f}" for k, v in sorted(corner["supply_v"].items()))
-    cid = f"{corner['process']}/{axes}V/{corner['temperature_c']:g}C"
+    cid = evidence.pvt_id(corner)
     if corner["corner_id"] != cid:
         raise ValueError("corner ID disagrees with process, supply or temperature")
     directory = cid.translate(str.maketrans({"/": "_", "=": None, "-": "n", ".": "p"}))

@@ -74,6 +74,14 @@ def corner_diagnostics(env, notice_severity=NOTICE_SEVERITY):
     return faults, notices
 
 
+def engine_failures(corner):
+    """Explicit simulator failures of one corner. A nonzero exit or a signal
+    leaves no usable result, whatever status or values the corner also reports."""
+    code, signal = corner.get("engine_exit_code"), corner.get("engine_killed_by_signal")
+    return ([f"engine_exit_code={code}"] if code not in (None, 0) else []) \
+        + ([f"killed by signal {signal}"] if signal is not None else [])
+
+
 def basic_problems(name, env, *, result_status=(), notice_severity=NOTICE_SEVERITY):
     """Envelope-level problems: error, non-pass status, and fault diagnostics.
 
@@ -217,6 +225,16 @@ def check_reproducible(name, env_a, env_b):
 def _valid_id(c):
     cid = c.get("corner_id")
     return isinstance(cid, str) and bool(cid)
+
+
+def pvt_id(corner):
+    """klt leaves a single supply unlabelled and sorts multiple sources by name."""
+    supply = corner["supply_v"]
+    if len(supply) == 1:
+        axes = f"{next(iter(supply.values())):.3f}"
+    else:
+        axes = "_".join(f"{k}={v:.3f}" for k, v in sorted(supply.items()))
+    return f"{corner['process']}/{axes}V/{corner['temperature_c']:g}C"
 
 
 def check_sample_ids(name, env):

@@ -1,0 +1,31 @@
+{
+  "_comment": [
+    "DUT descriptor read by sim/harness/dllbench.py for the issue #554 diagnostic: the committed transistor-level lock detector inside a behavioural loop. netlist lists the files staged, in order, as decks/dut/mixed_lock.spice of a built request set: the committed export design/netlist/lock_detector.spice first, then dll_mixed_loop.spice, which instantiates it as the only driver of lock. The manifest carries the sha256 of both.",
+    "stand_in is true: the loop is behavioural, so every record graded on this DUT is marked as not the block. sections are the passive model sections the detector's rppd resistors and MIM capacitor need beside each MOS section, as sim/dut/dll_top.json.",
+    "delay_law is the loop's nominal one: 8 x (62 ps + 213 ps x (1 - vc/vdd)), falling with vc as dll_top's does. Used only to place start state 4, which this bench does not run; the line's delay at 1 GHz is shorter than nominal (dll_mixed_loop.spice).",
+    "tmax_s is the harness's 10 ps. timeout_s is klt's per-unit bound for the 2 us run: a 200 ns fleet calibration of this DUT with the ff corner ran 205 s (c7i.4xlarge, ngspice 47), about 2050 s scaled to 2 us; 3300 s leaves 60 % over that and, with klt's 120 s, stays inside the fleet's 3600 s job ceiling."
+  ],
+  "name": "mixed_lock",
+  "stand_in": true,
+  "note": "MIXED MODEL, diagnostic only (issue #554): the behavioural loop `sim/lock-assert/dll_mixed_loop.spice` with the committed transistor-level `design/netlist/lock_detector.spice` as the only driver of `LOCK`; the loop is not the block's and its slew and settling are the model's",
+  "netlist": [
+    "../../design/netlist/lock_detector.spice",
+    "dll_mixed_loop.spice"
+  ],
+  "subckt": "dll_mixed_loop",
+  "ports": ["vdd", "in", "en", "tap0", "tap1", "tap2", "tap3", "tap4", "tap5", "tap6", "tap7", "tap8", "lock", "vc"],
+  "delay_law": {
+    "points": [
+      [0.0, 2.2e-9],
+      [1.0, 4.96e-10]
+    ]
+  },
+  "sections": [
+    {"lib": "libs.tech/ngspice/models/cornerRES.lib", "section": "res_typ"},
+    {"lib": "libs.tech/ngspice/models/cornerCAP.lib", "section": "cap_typ"}
+  ],
+  "supply_current": false,
+  "tmax_s": 1e-11,
+  "timeout_run_s": 2e-6,
+  "timeout_s": 3300
+}

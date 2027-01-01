@@ -677,6 +677,9 @@ class ReviewRound(unittest.TestCase):
             cid = f"corner-{i}"
             v = {probe_of(a): unit["supply_v"][a] for a in dllbench.AXES}
             v.update(tclk_edge=5e-11, rail_lo=0.6, rail_hi=0.6, vcmin=0.6, vcmax=0.6)
+            # The tap stays low, but the ideal REF train is still present.
+            for j in range(dllbench.SAMPLE_STEP, req["window"]["j_end"] + 1, dllbench.SAMPLE_STEP):
+                v[f"te_{j}"] = v["tclk_edge"] + (j - 1) * req["period_s"]
             measurements = []
             for card in request["measurements"]:
                 name = card["name"]
