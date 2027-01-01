@@ -17,10 +17,17 @@ the edge count for the entire run. The simulator's same-index delay and
 `perr` cards remain in the envelope for diagnosis. The grader computes
 the delay and maximum error in `record.md` from the traced launches.
 
-All 64 delays must be within the column tolerance of **one period**, and
-VCTRL must move by less than 5 mV peak to peak. Row 8 also requires VCTRL
-to stay more than 50 mV from both rails. An ambiguous launch cannot
-establish lock.
+The grader uses the last 64 REF launches whose entire arrival tolerance
+window fits in the capture. Each delay must be within the column tolerance
+of **one period**. A later launch still in flight at the stop is allowed.
+If it has already reached T8, its delay must also pass. An ambiguous
+launch cannot establish lock.
+
+VCTRL must move by less than 5 mV peak to peak over those 64 input cycles
+and over the final 64 periods up to the stop. This second check catches
+movement after the last complete REF cycle. Row 8 also requires VCTRL to
+stay more than 50 mV from both rails. The grader reads the final LOCK
+level at the capture stop.
 
 Row 12 checks the loaded `LOCK` pin at half the corner supply from the
 first transient sample.
@@ -32,9 +39,12 @@ first transient sample.
   cycles, including any VCTRL excursions between edges. Each high interval
   must lie entirely within the permitted history. Permission begins when
   the first window and its last arrival are complete and expires 128
-  periods after the **last true window**. The first false window marks loss
-  of qualification. A persistent qualification requires `LOCK` high by
-  its 128-cycle assertion deadline and through the end of the interval.
+  periods after the **last true window**. A persistent qualification requires
+  `LOCK` high by its 128-cycle assertion deadline and through the end of
+  the interval.
+- If `LOCK` is high at the **first false window**, it must fall within
+  128 periods of that window. Qualifying again before this deadline leaves
+  the fall requirement in effect.
 - The end-of-run comparison also applies. A missed condition or insufficient
   evidence prevents a passing verdict (exit 6). The record names the
   request, start state and corner for each history miss.
@@ -44,13 +54,16 @@ first transient sample.
 Both the base and expanded requests enable waveform capture. Retain each
 corner's envelope and `artifacts/<tag>/…/waveform.raw` or a gzip copy
 named `waveform.raw.gz` in the same directory. The grader checks that the
-original solver samples span the run without gaps exceeding the staged
-maximum step. It checks the REF train, EN transitions, preset, supply and
-LOCK peak against the corner before using the trace.
+raw, deck, log and waveform paths identify the same process, supply axes
+and temperature. Split runs also need the matching job directory. The
+checkout prefix can change. The original solver samples must span the run
+without gaps exceeding the staged maximum step. The grader checks the REF
+train, EN transitions, preset, supply and LOCK peak against the corner.
 
 An archived envelope without a waveform can still prove a miss if two
-consecutive T8 rises bracket an entire allowed arrival window. No T8 rise
-could have arrived on time for that launch. In that case `lock_peak`
+consecutive T8 rises bracket an entire allowed arrival window for a launch
+within the final 64. The first two delay cards can predate that window
+and are excluded from this check. In a proven miss `lock_peak`
 suffices to check the never-high rule. An envelope alone cannot prove a
 passing row-8 run.
 
@@ -76,8 +89,8 @@ mos_ff / 1.32 V / −40 °C, without a VCTRL preset. The archived DLL netlist
 (`9d8997b6…`) predates the delayed TAPH sampling clock in decision 0032.
 The first sample had VCTRL at 1.31994 V and the loaded LOCK pin at 57 nV. The
 pin peaked at 0.354 µV in 2 µs (0.000000268022 of VDD) and never crossed
-half supply. The archived envelope puts consecutive T8 rises at 514.3 ps
-and 1514.0 ps relative to the first REF in the grading window. No rise
+half supply. The archived envelope's `d8_03` and `d8_04` put consecutive
+T8 rises at 513.8 ps and 1514.3 ps relative to the REF of `d8_03`. No rise
 fell in the allowed 980–1020 ps interval. Row 8 failed and the whole-run
 row-12 check passed. The startup CSV contains the original samples through
 4 ns, including the maximum. [Row verdicts](results/20270101T033715Z-ff-startup/record.md) ·

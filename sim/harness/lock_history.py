@@ -9,12 +9,14 @@ from itertools import pairwise
 from pathlib import Path
 
 from waveform import (REF_TOL_S, check_grid, check_ref_train, check_supply, check_waveform_start,
-                      crossings, read_waveform, sample, trace_arrivals)
+                      crossings, read_waveform, sample, segment, trace_arrivals)
 
 # T0 is a separate buffered copy of REF. The eight delay stages drive T1..T8.
 TAPS = [f"v(tn{i})" for i in range(1, 9)]
 VECTORS = ["v(inn)", *TAPS, "v(vc)", "v(lockn)", "v(enn)", "v(icseen)", "v(vrh)"]
 WINDOW = 64
+# Ordinal .meas delay cards end early to leave room for the T8 rise.
+TAIL_CYCLES = 2
 LOCK_LATENCY_CYCLES = 128
 VC_PP_MAX = 5e-3
 
@@ -24,10 +26,74 @@ class Trace:
     """Compact replay result. Only the traced launch window supplies row 8 delays."""
     perr: float | None
     last_delay: float | None
+    vcmin: float
+    vcmax: float
+    vcpp: float
+    lock_end: float
     intervals: list[tuple[float, float, float]]
     highs: list[tuple[float, float]]
     stop: float
     ambiguous: bool
+
+
+def possible_arrival(unassigned, launch, period, tol):
+    """An unattributed T8 rise could be the missing launch's on-time arrival."""
+    i = bisect_left(unassigned, launch + (1 - tol) * period)
+    return i < len(unassigned) and unassigned[i] <= launch + (1 + tol) * period
+
+
+def final_predicate(ref, arrivals, t8, t, vc, period, tol):
+    """The 64 latest launches whose one-period tolerance window has closed.
+
+    ``arrivals`` maps each traced REF launch to its T8 rise, and ``t8`` is
+    every physical T8 rise. VCTRL is graded over the same 64 input cycles as
+    the delays, and again over the last 64 periods before the capture stop, so
+    that a late excursion shows loss of lock.
+    """
+    delays = {r: end - r for r, end in arrivals.items()}
+    due = bisect_right(ref, t[-1] - (1 + tol) * period)
+    if due < WINDOW:
+        raise ValueError("fewer than 64 complete launch windows at end of capture")
+    first = due - WINDOW
+    tail = [delays.get(r) for r in ref[first:due]]
+    # Check later known arrivals too. A final launch whose arrival is still
+    # in flight at the observation boundary cannot prove loss of lock.
+    later = [delays[r] for r in ref[due:] if r in delays]
+    vc_start, vc_end = ref[first], ref[due - 1] + period
+    _, voltages = segment(t, vc, vc_start, vc_end)
+    vpp = max(voltages) - min(voltages)
+    last_start = t[-1] - WINDOW * period
+    _, last_voltages = segment(t, vc, last_start, t[-1])
+    last_vpp = max(last_voltages) - min(last_voltages)
+    known = [d for d in tail + later if d is not None]
+    max_error = max((abs(d - period) / period for d in known), default=None)
+    # An untraced launch is only indeterminate if some T8 rise could be its
+    # on-time arrival. A rise traced to another launch cannot be. With no other
+    # in its window, it missed regardless of origin.
+    attributed = set(arrivals.values())
+    unassigned = [x for x in t8 if x not in attributed]
+    absent = sum(r not in delays and not possible_arrival(unassigned, r, period, tol)
+                 for r in ref[first:due])
+    holds = None if None in tail else True
+    if (max_error is not None and max_error > tol) or absent or max(vpp, last_vpp) >= VC_PP_MAX:
+        holds = False
+    return {
+        "holds": holds,
+        "perr": None if None in tail else max_error,
+        "last_delay_s": known[-1] if known else None,
+        "vctrl_min_v": min(min(voltages), min(last_voltages)),
+        "vctrl_max_v": max(max(voltages), max(last_voltages)),
+        "first_ref_ns": ref[first] * 1e9,
+        "last_due_ref_ns": ref[due - 1] * 1e9,
+        "missing_due": tail.count(None),
+        "absent_t8_due": absent,
+        "later_launches": len(ref) - due,
+        "vctrl_window_start_ns": vc_start * 1e9,
+        "vctrl_window_end_ns": vc_end * 1e9,
+        "vctrl_pp_v": vpp,
+        "vctrl_last_window_start_ns": last_start * 1e9,
+        "vctrl_last_window_pp_v": last_vpp,
+    }
 
 
 def high_intervals(t, v):
@@ -69,7 +135,7 @@ def predicate_intervals(wave, refs, arrivals, period, tol):
     return intervals
 
 
-def analyse(wave, corner, period, tol, stop, max_step, j_end):
+def analyse(wave, corner, period, tol, stop, max_step):
     """Validate the staged stimulus and trace REF to T8 once for both rows."""
     check_grid(wave, stop, max_step)
     check_supply(wave, corner["supply_v"]["Vdd"])
@@ -78,36 +144,31 @@ def analyse(wave, corner, period, tol, stop, max_step, j_end):
     t = wave["time"]
     taps = [crossings(t, wave[node], 0.5) for node in TAPS]
     arrivals, losses = trace_arrivals(refs, taps, period)
+    final = final_predicate(refs, arrivals, taps[-1], t, wave["v(vc)"], period, tol)
+    if final["holds"] is None:
+        raise ValueError("ambiguous launch in the row-8 window")
+
     # Only completed launches can support a verdict. The last REF is still
     # in flight. A missing intermediate crossing with a possible on-time T8
     # is also indeterminate, even when the tracer saw no competing edge.
     assigned = set(arrivals.values())
     stray = [x for x in taps[-1] if x not in assigned]
-    ambiguous = set()
-    for r, _, reason in losses:
-        if r + (1 + tol) * period > t[-1]:
-            continue
-        i = bisect_left(stray, r + (1 - tol) * period)
-        if reason == "ambiguous" or (i < len(stray) and stray[i] <= r + (1 + tol) * period):
-            ambiguous.add(r)
-
-    # j_end is a one-based REF index, independent of how many T8 pulses
-    # occurred during startup. Use exactly the window of the row cards.
-    launches = refs[j_end - WINDOW:j_end]
-    if j_end < WINDOW or len(launches) != WINDOW:
-        raise ValueError("incomplete row-8 launch window")
-    if ambiguous.intersection(launches):
-        raise ValueError("ambiguous launch in the row-8 window")
-    delays = [arrivals[r] - r for r in launches if r in arrivals]
-    perr = max(abs(d - period) for d in delays) / period if len(delays) == WINDOW else None
-    last = launches[-1]
-    last_delay = arrivals[last] - last if last in arrivals else None
-    good = predicate_intervals(wave, refs, arrivals, period, tol)
-    return Trace(perr, last_delay, good, high_intervals(t, wave["v(lockn)"]), t[-1], bool(ambiguous))
+    ambiguous = any(reason == "ambiguous" or possible_arrival(stray, r, period, tol)
+                    for r, _, reason in losses if r + (1 + tol) * period <= t[-1])
+    # Only a verified endpoint can extend the last qualifying interval to
+    # the stop. On failure row 12 uses the whole-run peak instead.
+    good = predicate_intervals(wave, refs, arrivals, period, tol) if final["holds"] else []
+    return Trace(
+        perr=final["perr"], last_delay=final["last_delay_s"],
+        vcmin=final["vctrl_min_v"], vcmax=final["vctrl_max_v"],
+        vcpp=max(final["vctrl_pp_v"], final["vctrl_last_window_pp_v"]),
+        lock_end=wave["v(lockn)"][-1], intervals=good,
+        highs=high_intervals(t, wave["v(lockn)"]), stop=t[-1], ambiguous=ambiguous,
+    )
 
 
 def check_trace(trace, period):
-    """Check lookback and assertion deadlines on a passing row-8 trace."""
+    """Check lookback and both transition deadlines on a passing row-8 trace."""
     highs, good = trace.highs, trace.intervals
     if highs and highs[0][0] == 0:
         return "LOCK high at first sample"
@@ -128,6 +189,17 @@ def check_trace(trace, period):
         return "insufficient history (ambiguous launch)"
     if not good or good[-1][2] != trace.stop:
         return "no persistent qualifying window at end of passing row-8 run"
+    # Every interval except the last ended at a false window. A later
+    # qualification can extend lookback permission without proving a fall.
+    for _, _, loss in good[:-1]:
+        fall = next((b for a, b in highs if a <= loss + eps and loss < b), None)
+        if fall is None:
+            continue  # already low at loss
+        deadline = loss + lag
+        if fall == trace.stop and trace.stop < deadline - eps:
+            return f"no observed LOCK fall before capture ended (release due {deadline * 1e9:.3f} ns)"
+        if fall == trace.stop or fall > deadline + eps:
+            return f"LOCK did not fall by release deadline {deadline * 1e9:.3f} ns"
     for start, _, end in good:
         deadline = start + lag
         if end + eps < deadline and end != trace.stop:
@@ -139,17 +211,55 @@ def check_trace(trace, period):
     return "pass"
 
 
-def replay(out, req, corner, vals, manifest):
-    """Read only the exact collected corner (and shard, if split). Rebase the
-    suffix so an archived run can be graded in another checkout."""
-    raw = Path((corner.get("artifacts") or {}).get("raw") or "")
-    parts = raw.parts
-    for i in reversed(range(len(parts) - 2)):
-        if parts[i:i + 2] == ("artifacts", req["tag"]) and raw.name == "waveform.raw" and ".." not in parts[i:]:
-            break
-    else:
+def artifact_shard(corner, remote):
+    """klt adds a job directory only for a split run. Older envelopes
+    sometimes record the corner-to-job association only in fleet[]."""
+    cid, job = corner["corner_id"], corner.get("job_id")
+    if remote.get("job_id"):
+        if ((job and job != remote["job_id"])
+                or ("corner_ids" in remote and cid not in remote["corner_ids"])):
+            raise ValueError("corner disagrees with recorded job")
+        return ()
+    fleet = [worker for worker in remote.get("fleet") or [] if worker]
+    if any("corner_ids" in worker for worker in fleet):
+        owners = [worker["job_id"] for worker in fleet if cid in worker.get("corner_ids", [])]
+        if len(owners) != 1 or (job and job != owners[0]):
+            raise ValueError("corner disagrees with recorded shard")
+        job = owners[0]
+    if fleet and not any(worker["job_id"] == job for worker in fleet):
+        raise ValueError("missing or unknown corner shard")
+    if remote.get("job_ids") and job not in remote["job_ids"]:
+        raise ValueError("corner shard missing from recorded jobs")
+    return (job,) if job else ()
+
+
+def waveform_path(out, tag, corner, remote):
+    """Validate the recorded artifact suffix before rebasing the checkout."""
+    artifacts = corner.get("artifacts") or {}
+    if not artifacts.get("raw"):
         raise FileNotFoundError("missing LOCK history waveform")
-    path = Path(out).joinpath(*parts[i:])
+
+    # The row bench sweeps multiple sources. klt sorts their names, prints
+    # three decimal places and makes the resulting PVT ID filesystem-safe.
+    axes = "_".join(f"{k}={v:.3f}" for k, v in sorted(corner["supply_v"].items()))
+    cid = f"{corner['process']}/{axes}V/{corner['temperature_c']:g}C"
+    if corner["corner_id"] != cid:
+        raise ValueError("corner ID disagrees with process, supply or temperature")
+    directory = cid.translate(str.maketrans({"/": "_", "=": None, "-": "n", ".": "p"}))
+    parent = ("artifacts", tag, *artifact_shard(corner, remote), directory)
+    for name in ("raw", "deck", "log", "waveform"):
+        if artifacts.get(name):
+            parts = Path(artifacts[name]).parent.parts
+            if parts[-len(parent):] != parent or ".." in parent:
+                raise ValueError(f"{name} artifact path disagrees with request, corner or shard")
+    if Path(artifacts["raw"]).name != "waveform.raw":
+        raise ValueError("invalid LOCK history waveform name")
+    return Path(out).joinpath(*parent, "waveform.raw")
+
+
+def replay(out, req, corner, vals, manifest, remote=None):
+    """Read only the exact collected corner, including a rebased gzip archive."""
+    path = waveform_path(out, req["tag"], corner, remote or {})
     with (path.open("rb") if path.exists() else gzip.open(path.with_suffix(".raw.gz"), "rb")) as stream:
         wave = read_waveform(stream, ["time", *VECTORS])
     if vals.get("tclk_edge") is None:
@@ -158,8 +268,7 @@ def replay(out, req, corner, vals, manifest):
     if ((peak >= 0.5) != (vals["lock_peak"] >= 0.5)
             or not math.isclose(peak, vals["lock_peak"], rel_tol=1e-5, abs_tol=1e-9)):
         raise ValueError("waveform maximum disagrees with lock_peak")
-    return analyse(wave, corner, req["period_s"], manifest["tol"], manifest["run_s"],
-                   manifest["tmax_s"], req["window"]["j_end"])
+    return analyse(wave, corner, req["period_s"], manifest["tol"], manifest["run_s"], manifest["tmax_s"])
 
 
 def excludes_lock(vals, period, tol):
@@ -171,6 +280,8 @@ def excludes_lock(vals, period, tol):
     attribution. Leave room for the clock and printed measurement precision.
     """
     margin = tol * period + 2 * REF_TOL_S
-    delays = [vals.get(f"d8_{j:02d}") for j in range(1, WINDOW + 1)]
+    # The leading cards can predate the last 64 mature launches. Only
+    # use pairs guaranteed to lie in the overlap with the final window.
+    delays = [vals.get(f"d8_{j:02d}") for j in range(1 + TAIL_CYCLES, WINDOW + 1)]
     return any(type(a) in (int, float) and type(b) in (int, float)
                and 0 <= a < period - margin and margin < b <= period for a, b in pairwise(delays))

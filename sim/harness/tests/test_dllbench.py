@@ -212,6 +212,10 @@ class Build(unittest.TestCase):
             rebuilt = dllbench.gridspec.build_request(base, original["corners"])
             self.assertEqual(rebuilt["options"], original["options"])
             self.assertTrue(rebuilt["options"]["waveforms"])
+            cards = {m["name"]: m["spice"] for m in rebuilt["measurements"]}
+            for name in ("vcmin", "vcmax", "rail_hi", "rail_lo"):
+                self.assertIn("from=1.936e-06 to=2e-06", cards[name])
+            self.assertIn("at=2e-06", cards["lock_end"])
             vectors = rebuilt["options"]["save_vectors"]
             self.assertTrue({"v(inn)", "v(enn)", "v(lockn)", "v(vc)", "v(vrh)", "v(icseen)",
                              *(f"v(tn{k})" for k in range(1, 9))}.issubset(vectors))
@@ -586,8 +590,8 @@ class LockRows(unittest.TestCase):
         v = {"perr": perr, "vcpp": 1e-6, "d8_64": req["period_s"] if d8 is None else d8,
              "rail_hi": 0.3, "rail_lo": 0.4}
         if perr == 0.5 and lock_at is None:
-            # A half-period delay leaves no T8 in the first launch's tolerance window.
-            v["d8_01"] = v["d8_02"] = v["d8_64"] = 0.5 * req["period_s"]
+            # A half-period delay leaves no T8 in the final window's tolerance band.
+            v["d8_63"] = v["d8_64"] = 0.5 * req["period_s"]
         if lock_end is not None:
             v["lock_end"] = lock_end
         if lock_peak is not None:

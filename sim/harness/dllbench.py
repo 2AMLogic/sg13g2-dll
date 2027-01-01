@@ -27,7 +27,7 @@ supply; the deck normalises every measured node by Vdd):
   * The delay cards compare rise j of REF and tap k for 64 consecutive
     cycles ending TAIL_CYCLES before the stop. Extra or missing rises can
     shift these ordinal pairs. Rows 8 and 12 instead trace each REF launch
-    through T1..T8 in the solver samples.
+    through T1..T8 in the solver samples and check through the capture stop.
   * Locked predicate (spec "Locked"): |d_8,n - T| <= tol*T for all 64 cycles
     and the control voltage moves < 5 mV over them.
   * Row 12 in a row-8 run uses the loaded pin's whole-run maximum and, for
@@ -60,7 +60,7 @@ sys.path.insert(0, HERE)
 import evidence  # noqa: E402
 import gridspec  # noqa: E402
 import lock_history  # noqa: E402
-from lock_history import LOCK_LATENCY_CYCLES, VC_PP_MAX, WINDOW  # noqa: E402
+from lock_history import LOCK_LATENCY_CYCLES, TAIL_CYCLES, VC_PP_MAX, WINDOW  # noqa: E402
 from waveform import clock_start_s  # noqa: E402
 
 DEFAULT_DUT = os.path.join(SIM, "dut", "dll_top.json")
@@ -68,9 +68,6 @@ DEFAULT_DUT = os.path.join(SIM, "dut", "dll_top.json")
 # Spec "Locked": a graded run lasts 2 x the column's lock-time limit (row 7).
 # Column f0 (Hz) -> lock-time limit (s): 1 GHz target 1 us, 500 MHz fallback 5 us, 2 GHz stretch 1 us.
 LOCK_LIMIT = {1e9: 1e-6, 5e8: 5e-6, 2e9: 1e-6}
-# The window ends TAIL_CYCLES input cycles before the end of the run so that the
-# tap-N edge paired with the last input edge (one period later) is inside the run.
-TAIL_CYCLES = 2
 SAMPLE_STEP = 16
 RAIL_MARGIN = 0.05
 TAPS = 9  # tap0 .. tap8
@@ -259,11 +256,13 @@ def evidence_measurements():
     return out
 
 
-def measurements(profile, period, tol, pmax_mw, run, supply_current, tclk_s=0.0):
+def measurements(profile, period, tol, pmax_mw, run, supply_current, tclk_s=0.0, *, history=False):
     j_end = window_end(period, run, tclk_s)
     j0 = j_end - WINDOW + 1
-    t0 = tclk_s + (j0 - 1) * period
-    t1 = tclk_s + j_end * period
+    # Only the ordinal delay cards need room for the last T8 crossing
+    # when the trace supplies launch attribution through the stop.
+    t0 = run - WINDOW * period if history else tclk_s + (j0 - 1) * period
+    t1 = run if history else tclk_s + j_end * period
     out = predicate_measurements(period, tol, t0, t1, j0)
     if profile == "samples":
         out += sample_measurements(j_end)
@@ -528,9 +527,10 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
         for tclk_s, members in groups.items():
             rtag = tag if tclk_s == 0 else f"{tag}c{int(round(tclk_s * 1e9))}"
             axes = [a for _, a in members]
-            cards = measurements(cfg["profile"], period, tol, pmax_mw, run, supply_current, tclk_s)
+            history = 8 in cfg["rows"] and 12 in cfg["rows"]
+            cards = measurements(cfg["profile"], period, tol, pmax_mw, run, supply_current, tclk_s, history=history)
             capture = list(save_vectors or [])
-            if 8 in cfg["rows"] and 12 in cfg["rows"]:
+            if history:
                 # Keep ordinal perr as a diagnostic only. Startup can shift the
                 # T8 edge count even on a subsequently locked delay line.
                 next(m for m in cards if m["name"] == "perr").pop("limits")
@@ -673,13 +673,13 @@ def grade_corner(profile, period, st, vals, tol, j_end=None, limit=None):
     return f
 
 
-def history_corner(out, manifest, req, st, corner, vals):
+def history_corner(out, manifest, req, st, corner, vals, remote=None):
     """Grade the same traced launches for the summary, end check and history."""
     period, tol = req["period_s"], manifest["tol"]
     peak = vals.get("lock_peak")
     trace = missing = None
     try:
-        trace = lock_history.replay(out, req, corner, vals, manifest)
+        trace = lock_history.replay(out, req, corner, vals, manifest, remote)
     except (OSError, EOFError, ValueError, KeyError, TypeError) as error:
         # An archived envelope can independently disprove lock, but ordinal
         # delays alone cannot establish it. Never trust a malformed capture.
@@ -687,7 +687,10 @@ def history_corner(out, manifest, req, st, corner, vals):
             missing = f"unavailable LOCK history ({error})"
     # Leave ordinal figures visible as diagnostics when no trace is available.
     if trace is not None:
-        vals.update(perr=trace.perr, d8_64=trace.last_delay)
+        vals.update(perr=trace.perr, d8_64=trace.last_delay, vcmin=trace.vcmin, vcmax=trace.vcmax,
+                    vcpp=trace.vcpp, rail_lo=trace.vcmin, rail_hi=corner["supply_v"]["Vdd"] - trace.vcmax)
+        if vals.get("lock_end") is not None:
+            vals["lock_end"] = trace.lock_end
     measured = vals if trace else dict(vals, perr=None, d8_64=None)
     facts = grade_corner(manifest["profile"], period, st, measured, tol)
     facts["traced"] = trace is not None
@@ -862,19 +865,23 @@ def grade(bench_dir, out):
             continue
         notices += evidence.diagnostic_notices(os.path.basename(path), env)
         problems += axis_problems(os.path.basename(path), env, req)
+        remote = (env.get("environment") or {}).get("remote")
         for c in env.get("corners", []):
             st = state_of(req, c)
             if st is None:
                 continue
             vals = evidence.mvals(c)
             if grade_history:
-                f, history = history_corner(out, manifest, req, st, c, vals)
+                f, history = history_corner(out, manifest, req, st, c, vals, remote)
                 if history != "pass":
                     history_misses.append(f"{req['tag']}/{st['name']} {c['corner_id']}: {history}")
             else:
                 f = grade_corner(manifest["profile"], req["period_s"], st, vals, tol, req["window"]["j_end"], limit)
             corners.append((req["tag"], st["name"], req["period_s"], c, vals, f))
-            absent_limits = [n for n in limit_figures(manifest["profile"]) if vals.get(n) is None]
+            # A traced, missing mature arrival is a proven row-8 miss even
+            # if no numeric error can be reported for that launch.
+            absent_limits = [n for n in limit_figures(manifest["profile"])
+                             if vals.get(n) is None and not (n == "perr" and f.get("traced"))]
             if absent_limits:
                 unevaluated.append(f"{req['tag']}/{st['name']} {c['corner_id']}: {', '.join(absent_limits[:3])}"
                                    f"{', ...' if len(absent_limits) > 3 else ''} absent")
@@ -917,9 +924,15 @@ def grade(bench_dir, out):
                   "is the spec's.", ""]
     if manifest.get("dut_note"):
         lines += [f"- DUT: {manifest['dut_note']}", ""]
+    traced = sum(bool(f.get("traced")) for *_, f in corners)
+    window = (f"the 64 input cycles ending {TAIL_CYCLES} cycles before the end of the run "
+              "(edge indices, rising edges at Vdd/2 of each corner's own supply)")
+    if traced:
+        window = ("last 64 REF launches with closed tolerance windows, plus later observed arrivals. "
+                  "VCTRL ripple is the larger of the launch-window and final 64-period excursions")
     lines += [f"- spec rows: {', '.join(str(r) for r in manifest['rows'])}; profile `{manifest['profile']}`; "
               f"tolerance {tol:g} of T; f0 {manifest['f0_hz']:.6g} Hz; DUT `{manifest['dut']}`",
-              f"- run {manifest['run_s']:.6g} s (2 x the column lock-time limit); window: the 64 input cycles ending {TAIL_CYCLES} cycles before the end of the run (edge indices, rising edges at Vdd/2 of each corner's own supply)",
+              f"- run {manifest['run_s']:.6g} s (2 x the column lock-time limit); window: {window}",
               f"- corners per start state: {manifest_corners(manifest)}"
               + (f"; per-unit simulator bound {manifest['timeout_s']:g} s" if manifest.get("timeout_s") else "")
               + (f"; transient max step {manifest['tmax_s'] * 1e12:g} ps" if manifest.get("tmax_s") else ""), ""]
@@ -936,14 +949,13 @@ def grade(bench_dir, out):
         lines.append(f"| {tag} | {name} | {s['n']} | {s['locked']} | {s['one_period']} | {s['row8']} | "
                      f"{s['lock_ok']} | {s['multi']} | {lt} | {s['no_lock_time']} |")
     if corners:
-        pairing = "tap N's against the input edge of the same index"
-        traced = sum(bool(f.get("traced")) for *_, f in corners)
+        pairing = "tap N's against the input edge of the same index, at the last cycle of the window"
         if traced:
-            pairing = "traced from REF through T1..T8"
+            pairing = "the last observed delay traced from REF through T1..T8 in the window"
             if traced < len(corners):
                 pairing += " (ordinal diagnostics only for corners without a usable trace)"
         lines += ["", "Per corner (SIMULATED; rising edges at VDD/2 of the corner's own supply; delay is "
-                  f"{pairing}, at the last cycle of the window; errors are fractions of T):"]
+                  f"{pairing}; errors are fractions of T):"]
         lines += corner_table(manifest["profile"], corners)
     if items:
         lines += [""] + evidence.render_envelopes(items)[:-1]
@@ -1030,7 +1042,8 @@ def grade(bench_dir, out):
         end = result(end_why, ", ".join(end_why))
         row_lines.append(f"- row 12 end-of-run LOCK on this DUT: {end}")
         if grade_history:
-            row_lines.append("- row 12 whole-run LOCK history and 128-cycle assertion deadline on this DUT: "
+            deadlines = "assertion and release deadlines" if traced else "assertion deadline"
+            row_lines.append(f"- row 12 whole-run LOCK history and 128-cycle {deadlines} on this DUT: "
                              + result(history_misses, f"{len(history_misses)} corner(s) failed or lack evidence"))
             row_lines.extend(f"  - {miss}" for miss in history_misses)
         if sampled:

@@ -37,8 +37,13 @@ def locked_trace(period, stop, axes, steps=80, periods=1):
             **{f"v(tn{k})": clock(k * periods * period / 8) for k in range(1, 9)}}
 
 
-def save_artifact(out, req, corner, wave):
-    path = Path(out, "artifacts", req["tag"], corner["corner_id"], "waveform.raw")
+def save_artifact(out, req, corner, wave, shard=None):
+    process = corner.setdefault("process", "mos_tt")
+    temp = corner.setdefault("temperature_c", 27)
+    axes = "_".join(f"{k}={v:.3f}" for k, v in sorted(corner["supply_v"].items()))
+    corner["corner_id"] = f"{process}/{axes}V/{temp}C"
+    directory = corner["corner_id"].replace("/", "_").replace("=", "").replace("-", "n").replace(".", "p")
+    path = Path(out, "artifacts", req["tag"], shard or "", directory, "waveform.raw")
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w") as f:
         print(f"No. Points: {len(wave['time'])}\nVariables:", file=f)
@@ -47,7 +52,9 @@ def save_artifact(out, req, corner, wave):
         print("Values:", file=f)
         for i, point in enumerate(zip(*wave.values())):
             print(i, *point, file=f)
-    corner["artifacts"] = {"raw": str(path)}
+    corner["artifacts"] = {"raw": str(path), "deck": str(path.with_name("corner.cir")),
+                           "log": str(path.with_name("ngspice.log")),
+                           "waveform": str(path.with_name("waveform.raw.json"))}
     return path
 
 
@@ -76,13 +83,58 @@ class LockHistory(unittest.TestCase):
                        "measurements": [{"name": k, "value": v} for k, v in self.vals.items()]}
 
     def analyse(self):
-        return lock_history.analyse(self.wave, self.corner, self.period, 0.02, self.stop, 20e-12, self.j_end)
+        return lock_history.analyse(self.wave, self.corner, self.period, 0.02, self.stop, 20e-12)
 
     def grade(self):
         return lock_history.check_trace(self.analyse(), self.period)
 
     def test_timely_acquisition(self):
         self.assertEqual(self.grade(), "pass")
+
+    def replay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            save_artifact(tmp, self.req, self.corner, self.wave)
+            return dllbench.history_corner(tmp, self.manifest, self.req, {}, self.corner, self.vals)
+
+    def test_last_partial_cycle_vctrl_step_selects_never_high(self):
+        for i, t in enumerate(self.wave["time"]):
+            if t > 499.2e-9:
+                self.wave["v(vc)"][i] = 0.62
+        facts, history = self.replay()
+        self.assertFalse(facts["locked"])
+        self.assertFalse(facts["row8_pass"])
+        self.assertFalse(facts["lock_ok"])
+        self.assertIn("LOCK high in failing row-8 run", history)
+        self.assertAlmostEqual(self.vals["vcpp"], 0.02)
+
+    def test_later_observed_early_arrival_is_different_from_one_still_in_flight(self):
+        self.assertTrue(self.replay()[0]["row8_pass"])
+        # The last launch is at 499.05 ns. T7 rises at 499.925 ns.
+        for i, t in enumerate(self.wave["time"]):
+            if t > 499.95e-9:
+                self.wave["v(tn8)"][i] = 1
+        facts, history = self.replay()
+        self.assertFalse(facts["row8_pass"])
+        self.assertIn("LOCK high in failing row-8 run", history)
+        self.assertAlmostEqual(self.vals["perr"], 0.1)
+
+    def test_final_mature_launch_missing_after_card_window(self):
+        for i, t in enumerate(self.wave["time"]):
+            if t > 499e-9:
+                self.wave["v(tn8)"][i] = 0
+        with tempfile.TemporaryDirectory() as tmp:
+            save_artifact(tmp, self.req, self.corner, self.wave)
+            status, record = self.grade_record(tmp)
+        self.assertEqual(status, 6, record)
+        self.assertIn("1 corner(s) failed row 8", record)
+        self.assertIn("LOCK high in failing row-8 run", record)
+
+    def test_pin_must_still_be_high_at_stop(self):
+        self.wave["v(lockn)"][-1] = 0
+        facts, history = self.replay()
+        self.assertTrue(facts["row8_pass"])
+        self.assertFalse(facts["lock_ok"])
+        self.assertNotEqual(history, "pass")
 
     def test_deadline_boundary(self):
         # The first complete predicate is at 64.050 ns. A step centred
@@ -130,26 +182,29 @@ class LockHistory(unittest.TestCase):
         self.assertFalse(facts["lock_ok"])
         self.assertIn("LOCK high in failing row-8 run", history)
 
+    def grade_record(self, tmp, remote=None):
+        self.vals.update({f"{a}_seen": self.ic[a] for a in dllbench.AXES[1:]})
+        self.corner["measurements"] = [{"name": k, "value": v} for k, v in self.vals.items()]
+        self.req["states"] = [{"name": "s5a_power_up", "ic": self.ic}]
+        manifest = dict(self.manifest, bench="false-lock", rows=[1, 2, 8, 12], dut="test",
+                        stand_in=True, corners_per_state=1, f0_hz=1e9, requests=[self.req])
+        env = {"status": "pass", "passed": 1, "corner_count": 1, "failed": 0, "errored": 0,
+               "environment": {"engine": "ngspice", "engine_version": "47", "remote": remote},
+               "corners": [self.corner]}
+        Path(tmp, "manifest.json").write_text(json.dumps(manifest))
+        Path(tmp, "f100.envelope.json").write_text(json.dumps(env))
+        return dllbench.grade(None, tmp), Path(tmp, "record.md").read_text()
+
     def test_extra_startup_rise_cannot_veto_a_real_one_period_lock(self):
         # A T8 pulse before any T7 makes ordinal delay zero forever. Exercise
         # grade(), including the summary, verdict and exit status.
         for i, t in enumerate(self.wave["time"]):
             if 0.2e-9 <= t < 0.4e-9:
                 self.wave["v(tn8)"][i] = 1
-        vals = dict(self.vals, perr=1.0, d8_64=0.0)
-        vals.update({f"{a}_seen": self.ic[a] for a in dllbench.AXES[1:]})
-        self.corner["measurements"] = [{"name": k, "value": v} for k, v in vals.items()]
-        self.req["states"] = [{"name": "s5a_power_up", "ic": self.ic}]
-        manifest = dict(self.manifest, bench="false-lock", rows=[1, 2, 8, 12], dut="test",
-                        stand_in=True, corners_per_state=1, f0_hz=1e9, requests=[self.req])
-        env = {"status": "pass", "passed": 1, "corner_count": 1, "failed": 0, "errored": 0,
-               "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": [self.corner]}
+        self.vals.update(perr=1.0, d8_64=0.0)
         with tempfile.TemporaryDirectory() as tmp:
             save_artifact(tmp, self.req, self.corner, self.wave)
-            Path(tmp, "manifest.json").write_text(json.dumps(manifest))
-            Path(tmp, "f100.envelope.json").write_text(json.dumps(env))
-            status = dllbench.grade(None, tmp)
-            record = Path(tmp, "record.md").read_text()
+            status, record = self.grade_record(tmp)
         self.assertEqual(status, 0, record)
         self.assertIn("| s5a_power_up | 1000.0 | 1.00 | 0.00 % |", record)
         self.assertIn("rows 1, 2, 8 on this DUT: all corners pass", record)
@@ -169,6 +224,37 @@ class LockHistory(unittest.TestCase):
             if 100e-9 < time < 265e-9:
                 self.wave["v(vc)"][i] += 0.01 * (i % 2)
         self.assertIn("without qualifying history", self.grade())
+
+    def test_requalification_does_not_cancel_release_on_phase_or_ripple_loss(self):
+        for change in ("phase", "ripple"):
+            with self.subTest(change=change):
+                self.wave = locked_trace(self.period, self.stop, self.ic)
+                for i, t in enumerate(self.wave["time"]):
+                    if 219.9e-9 < t < 279.9e-9:
+                        if change == "phase":
+                            self.wave["v(tn8)"][i] = int(0.29 < (t * 1e9) % 1 < 0.79)
+                        else:
+                            self.wave["v(vc)"][i] += 0.006
+                trace = self.analyse()
+                self.assertAlmostEqual(trace.intervals[0][2] * 1e9, 220.05)
+                self.assertLess(trace.intervals[1][0] * 1e9, 348.05)
+                self.assertIn("release deadline 348.050 ns", lock_history.check_trace(trace, self.period))
+                # The next qualification already permits high by lookback.
+                # The original high must nonetheless have an actual fall.
+                for fall, timely in ((348.05, True), (348.0625, False)):
+                    self.wave["v(lockn)"] = [int(80e-9 < t and not fall <= t * 1e9 < 370)
+                                             for t in self.wave["time"]]
+                    self.assertEqual(self.grade() == "pass", timely)
+
+    def test_no_release_required_if_low_at_loss(self):
+        # Brief first qualification, still within the assertion allowance.
+        self.wave["v(vc)"][bisect_left(self.wave["time"], 70.25e-9)] += 0.006
+        self.wave["v(lockn)"] = [int(t >= 150e-9) for t in self.wave["time"]]
+        self.assertEqual(self.grade(), "pass")
+
+    def test_capture_end_is_not_a_falling_edge(self):
+        self.wave["v(vc)"][bisect_left(self.wave["time"], 410.25e-9)] += 0.006
+        self.assertIn("no observed LOCK fall before capture ended", self.grade())
 
     def test_last_true_window_sets_lookback_even_before_first_false_plus_128(self):
         # Last true at 200.050 ns, first false at 201.050 ns. Keep VCTRL
@@ -227,10 +313,56 @@ class LockHistory(unittest.TestCase):
             archive.unlink()
             self.assertIn("unavailable LOCK history", dllbench.history_corner(*args)[1])
 
+    def test_replay_rejects_substituted_corner_even_when_the_peak_matches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            save_artifact(tmp, self.req, self.corner, self.wave)
+            args = (tmp, self.manifest, self.req, {}, self.corner, self.vals)
+            original = self.corner["artifacts"].copy()
+            for change in ({"temperature_c": -40}, {"process": "mos_ss"}):
+                other = dict(self.corner, **change)
+                save_artifact(tmp, self.req, other, self.wave)
+                for fields in (["raw"], ["log"], ["deck"], ["waveform"], list(original)):
+                    with self.subTest(change=change, fields=fields):
+                        self.corner["artifacts"] = {**original, **{k: other["artifacts"][k] for k in fields}}
+                        facts, history = dllbench.history_corner(*args)
+                        self.assertIsNone(facts["row8_pass"])
+                        self.assertIn("unavailable LOCK history", history)
+                self.corner["artifacts"] = original
+                # Changing the envelope PVT while retaining the same ID and
+                # paths must also be detected.
+                with self.assertRaises(ValueError):
+                    lock_history.replay(tmp, self.req, dict(self.corner, **change), self.vals, self.manifest)
+
+    def test_replay_binds_to_shard_and_preserves_single_job_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            job = "klt-sim-123"
+            self.corner["job_id"] = job
+            save_artifact(tmp, self.req, self.corner, self.wave, shard=job)
+            args = (tmp, self.manifest, self.req, {}, self.corner, self.vals)
+            worker = {"job_id": job, "corner_ids": [self.corner["corner_id"]]}
+            fleet = {"fleet": [None, worker], "job_ids": [job]}
+            self.assertEqual(dllbench.history_corner(*args, remote=fleet)[1], "pass")
+            self.corner["job_id"] = "klt-sim-wrong"
+            self.assertIn("unavailable LOCK history", dllbench.history_corner(*args, remote=fleet)[1])
+            del self.corner["job_id"]  # Earlier reports give the mapping only in fleet[].
+            status, record = self.grade_record(tmp, remote=fleet)
+            self.assertEqual(status, 0, record)
+            save_artifact(tmp, self.req, self.corner, self.wave, shard="klt-sim-wrong")
+            status, record = self.grade_record(tmp, remote=fleet)
+            self.assertEqual(status, 6, record)
+            self.assertIn("unavailable LOCK history", record)
+            self.corner["job_id"] = job
+            self.assertIn("unavailable LOCK history", dllbench.history_corner(*args)[1])
+            save_artifact(tmp, self.req, self.corner, self.wave)
+            self.assertIn("unavailable LOCK history", dllbench.history_corner(*args, remote=fleet)[1])
+            self.assertEqual(dllbench.history_corner(*args, remote=worker)[1], "pass")
+
     def test_only_a_provable_miss_can_use_a_peak_without_the_capture(self):
         # Consecutive ordinal rises at 0.5T and 1.5T leave no rise near T.
         # A whole-period offset in the numbering alone proves nothing.
         excludes = lock_history.excludes_lock
-        self.assertTrue(excludes({"d8_01": 0.5e-9, "d8_02": 0.5e-9}, self.period, 0.02))
-        self.assertFalse(excludes({"d8_01": 2e-9, "d8_02": 2e-9}, self.period, 0.02))
-        self.assertFalse(excludes({"d8_01": 0.5e-9, "d8_03": 0.5e-9}, self.period, 0.02))
+        self.assertTrue(excludes({"d8_63": 0.5e-9, "d8_64": 0.5e-9}, self.period, 0.02))
+        self.assertFalse(excludes({"d8_63": 2e-9, "d8_64": 2e-9}, self.period, 0.02))
+        self.assertFalse(excludes({"d8_62": 0.5e-9, "d8_64": 0.5e-9}, self.period, 0.02))
+        # These cards can precede the final 64 mature launches.
+        self.assertFalse(excludes({"d8_01": 0.5e-9, "d8_02": 0.5e-9}, self.period, 0.02))

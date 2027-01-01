@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE.parent / "harness"))
 import dllbench
 import rest_summary
 import rest_trace
+from lock_history import final_predicate
 from waveform import check_grid, check_supply
 
 BANDS = HERE.parent / "supervisor-smoke/results/20261227T161521Z-near-lock-f0/bands.json"
@@ -58,58 +59,6 @@ def band_visit(ratios, band, available, candidates):
     ):
         return "indeterminate"
     return "outside"
-
-
-def final_predicate(ref, arrivals, t8, t, vc, period, tol):
-    """The 64 latest launches whose one-period tolerance window has closed.
-
-    ``arrivals`` maps each traced REF launch to its T8 rise, and ``t8`` is
-    every physical T8 rise. VCTRL is graded over the same 64 input cycles as
-    the delays, and again over the last 64 periods before the capture stop, so
-    that a late excursion shows loss of lock.
-    """
-    delays = {r: end - r for r, end in arrivals.items()}
-    due = bisect_right(ref, t[-1] - (1 + tol) * period)
-    if due < dllbench.WINDOW:
-        raise ValueError("fewer than 64 complete launch windows at end of capture")
-    first = due - dllbench.WINDOW
-    tail = [delays.get(r) for r in ref[first:due]]
-    # Check later known arrivals too. A final launch whose arrival is still
-    # in flight at the observation boundary cannot prove loss of lock.
-    later = [delays[r] for r in ref[due:] if r in delays]
-    vc_start, vc_end = ref[first], ref[due - 1] + period
-    _, voltages = rest_trace.segment(t, vc, vc_start, vc_end)
-    vpp = max(voltages) - min(voltages)
-    last_start = t[-1] - dllbench.WINDOW * period
-    _, last_voltages = rest_trace.segment(t, vc, last_start, t[-1])
-    last_vpp = max(last_voltages) - min(last_voltages)
-    outside = any(d is not None and abs(d - period) > tol * period for d in tail + later)
-    # An untraced launch is only indeterminate if some T8 rise could be its
-    # on-time arrival. A rise traced to another launch cannot be. With no other
-    # in its window, it missed regardless of origin.
-    attributed = set(arrivals.values())
-    unassigned = [x for x in t8 if x not in attributed]
-    absent = 0
-    for r in ref[first:due]:
-        if r not in delays:
-            i = bisect_left(unassigned, r + (1 - tol) * period)
-            absent += i == len(unassigned) or unassigned[i] > r + (1 + tol) * period
-    holds = None if None in tail else True
-    if outside or absent or max(vpp, last_vpp) >= dllbench.VC_PP_MAX:
-        holds = False
-    return {
-        "holds": holds,
-        "first_ref_ns": ref[first] * 1e9,
-        "last_due_ref_ns": ref[due - 1] * 1e9,
-        "missing_due": tail.count(None),
-        "absent_t8_due": absent,
-        "later_launches": len(ref) - due,
-        "vctrl_window_start_ns": vc_start * 1e9,
-        "vctrl_window_end_ns": vc_end * 1e9,
-        "vctrl_pp_v": vpp,
-        "vctrl_last_window_start_ns": last_start * 1e9,
-        "vctrl_last_window_pp_v": last_vpp,
-    }
 
 
 def delay_range(ratios, tol):

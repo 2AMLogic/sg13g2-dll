@@ -59,6 +59,11 @@ def sample(t, wave, when):
     return wave[i - 1] + (wave[i] - wave[i - 1]) * (when - t[i - 1]) / (t[i] - t[i - 1])
 
 
+def segment(t, wave, a, b):
+    lo, hi = bisect_right(t, a), bisect_left(t, b)
+    return [a, *t[lo:hi], b], [sample(t, wave, a), *wave[lo:hi], sample(t, wave, b)]
+
+
 def trace_arrivals(ref, taps, period):
     """Carry a REF launch through uniquely matched crossings at each tap."""
     upstream = origins = ref

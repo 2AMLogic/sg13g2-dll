@@ -561,7 +561,7 @@ class Notices(unittest.TestCase):
         ic = st["ic"]
         vals = {probe_of(a): ic[a] for a in dllbench.AXES}
         vals.update({"tclk_edge": 5e-11, "perr": 0.5, "vcpp": 1e-6, "d8_64": 0.74e-9,
-                     "d8_01": 0.5e-9, "d8_02": 0.5e-9,
+                     "d8_61": 0.5e-9, "d8_62": 0.5e-9,
                      "rail_hi": 0.3, "rail_lo": 1.19, "lock_end": 0.0})
         vals.update(corner_over)
         corner = {"corner_id": "mos_tt/1.200V/27C", "status": "pass", "process": "mos_tt",

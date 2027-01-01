@@ -11,7 +11,7 @@ from itertools import pairwise
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "harness"))
-from waveform import crossings, read_waveform, sample, trace_arrivals
+from waveform import crossings, read_waveform, sample, segment, trace_arrivals
 
 T = 1e-9
 HALF = 0.54
@@ -29,11 +29,6 @@ def follow(ref, taps, period=T):
 def load(path):
     with open(path, "rb") as stream:
         return read_waveform(stream)
-
-
-def segment(t, wave, a, b):
-    lo, hi = bisect_right(t, a), bisect_left(t, b)
-    return [a, *t[lo:hi], b], [sample(t, wave, a), *wave[lo:hi], sample(t, wave, b)]
 
 
 def charge(t, current, a, b):
