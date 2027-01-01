@@ -56,7 +56,7 @@
     "12": {
       "bench": "sim/false-lock",
       "status": "runnable",
-      "note": "end-of-run LOCK graded against the row-8 verdict in every run (verdict and exit code); the 128-cycle latency is graded in sim/lock-time from the ls_* samples (16-cycle resolution)"
+      "note": "Every row-8 run checks the loaded LOCK pin from the first sample. A failing run must stay low throughout. A passing run checks 64-cycle predicate history and the 128-cycle assertion and release deadlines. sim/lock-time also reports its 16-cycle estimate."
     }
   }
 }

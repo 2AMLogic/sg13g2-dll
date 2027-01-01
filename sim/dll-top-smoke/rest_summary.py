@@ -36,7 +36,6 @@ import gzip
 import hashlib
 import io
 import json
-import math
 import shutil
 import statistics
 import sys
@@ -50,6 +49,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "harness"))
 import dllbench
 import rest_trace
+from waveform import check_ref_train as check_clock, check_waveform_start
 
 TOP, SUP, HALF, T = rest_trace.TOP, rest_trace.SUP, rest_trace.HALF, rest_trace.T
 STOP_NS = 2000
@@ -57,14 +57,6 @@ STOP_NS = 2000
 COMPLETED = ("pass", "fail")
 # This signal exists only in the candidate circuit.
 DETECTOR = f"v({TOP}fault_n)"
-# Half of the row-bench REF source's 100 ps rise time. The tolerance also
-# covers the precision of the tclk_edge report (0.5 ps at 200 ns).
-REF_RISE_OFFSET_S, REF_TOL_S = 50e-12, 1e-12
-# Match the row-bench ic_seen card at 50 ps. Allow for measurement print
-# precision and interpolation of the saved VCTRL samples.
-PRESET_SAMPLE_S, PRESET_FRACTION_TOL = 50e-12, 1e-5
-# The row bench allows 50 ps for each EN transition.
-EN_RAMP_S = 50e-12
 # Clock ages (ns after the unit's first REF rise) at which four-cycle means are
 # taken, so late-clock and ordinary-clock histories line up.
 AGES = (10, 30, 50, 75, 100, 200, 500, 1000, 1600, 1790)
@@ -263,63 +255,7 @@ def attempt(path, report, unit, request, start, staged_sha256, max_step_s):
 
 
 def check_ref_train(wave, unit, period_s):
-    """Check the external clock independently of reset, pairing and tap edges."""
-    ref = wave["v(inn)"]
-    rises = rest_trace.crossings(wave["time"], ref, 0.5)
-    measured = next((m for m in unit["measurements"] if m["name"] == "tclk_edge"), None)
-    if measured is not None:
-        value = measured.get("value")
-        if value is None or not math.isclose(rises[0], value, rel_tol=0, abs_tol=REF_TOL_S):
-            raise ValueError(
-                f"waveform first REF rise at {rises[0] * 1e9:g} ns disagrees with tclk_edge = {value} s"
-            )
-
-    first = dllbench.clock_start_s(unit["supply_v"]) + REF_RISE_OFFSET_S
-    expected_count = math.ceil((STOP_NS * 1e-9 - first) / period_s)
-    if ref[0] >= 0.5:
-        raise ValueError("waveform starts high before the staged REF train")
-    if len(rises) != expected_count:
-        raise ValueError(
-            f"waveform has {len(rises)} REF rises, expected {expected_count} in the staged REF train"
-        )
-    for i, actual in enumerate(rises):
-        expected = first + i * period_s
-        if not math.isclose(actual, expected, rel_tol=0, abs_tol=REF_TOL_S):
-            raise ValueError(
-                f"waveform REF rise {i + 1} at {actual * 1e9:g} ns disagrees with the "
-                f"staged REF train ({expected * 1e9:g} ns)"
-            )
-
-
-def check_waveform_start(wave, unit, max_step_s):
-    """Check the applied preset and enable stimulus in the capture itself."""
-    t = wave["time"]
-    supply = unit["supply_v"]
-    measured = next(m["value"] for m in unit["measurements"] if m["name"] == "ic_seen")
-    if supply["vic"] >= 0:
-        preset = rest_trace.sample(t, wave["v(vc)"], PRESET_SAMPLE_S) / supply["Vdd"]
-        if not math.isclose(preset, measured, rel_tol=0, abs_tol=PRESET_FRACTION_TOL):
-            raise ValueError(f"waveform VCTRL/VDD at 50 ps ({preset:g}) disagrees with ic_seen ({measured:g})")
-    # klt saves the vector used by the ic_seen card. Its disabled preset
-    # sentinel distinguishes an unclamped start even if VCTRL lands on a rail.
-    readback = rest_trace.sample(t, wave["v(icseen)"], PRESET_SAMPLE_S)
-    if not math.isclose(readback, measured, rel_tol=0, abs_tol=PRESET_FRACTION_TOL):
-        raise ValueError(f"waveform v(icseen) at 50 ps ({readback:g}) disagrees with ic_seen ({measured:g})")
-
-    en = wave["v(enn)"]
-    if (en[0] >= 0.5) != (supply["vton"] < 0):
-        raise ValueError("waveform EN at time zero disagrees with the staged enable schedule")
-    for rising, axes in ((True, ("vton", "vtre")), (False, ("vtdis",))):
-        starts = [supply[axis] * 1e-9 for axis in axes if 0 <= supply[axis] * 1e-9 < t[-1]]
-        observed = rest_trace.crossings(t, en, 0.5, rising=rising)
-        # The disable edge can be abrupt near the end of the ramp window.
-        # Crossing interpolation can shift it by a saved time step.
-        if len(observed) != len(starts) or any(
-            not start - max_step_s <= edge <= start + EN_RAMP_S + max_step_s
-            for edge, start in zip(observed, starts)
-        ):
-            direction = "rises" if rising else "falls"
-            raise ValueError(f"waveform EN {direction} disagree with the staged enable schedule")
+    return check_clock(wave, unit, period_s, STOP_NS * 1e-9)
 
 
 def load_reports(envelopes, experiments):
@@ -399,10 +335,10 @@ def grade(measurements):
     delays = [x["value"] for n, x in m.items() if n.startswith("d8_") and x.get("value") is not None]
     out["final_window_delays"] = len(delays)
     out["final_delay_mean_ns"] = None if not delays else statistics.fmean(delays) * 1e9
-    perr, vcpp, hi, lo = (out[n]["value"] for n in ("perr", "vcpp", "rail_hi", "rail_lo"))
-    # The row-8 Locked predicate and rail-park test, as dllbench applies them.
-    out["locked"] = None not in (perr, vcpp) and perr <= 0.02 and vcpp <= dllbench.VC_PP_MAX
-    out["on_rail"] = None in (hi, lo) or min(hi, lo) < dllbench.RAIL_MARGIN
+    # These archived envelope figures are ordinal diagnostics.
+    facts = dllbench.grade_corner("predicate", T, {}, {n: out[n]["value"] for n in names}, 0.02)
+    out["locked"] = facts["locked"]
+    out["on_rail"] = facts["on_rail"]
     out["failed_measurements"] = sorted(n for n, x in m.items() if x.get("status") == "fail")
     out["absent_measurements"] = sorted(n for n, x in m.items() if x.get("value") is None)
     out["measurement_count"] = len(m)

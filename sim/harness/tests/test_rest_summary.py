@@ -107,10 +107,11 @@ class RestSummaryTests(unittest.TestCase):
     def test_locked_needs_delay_and_ripple(self):
         good = dict(perr=0.01, vcpp=0.001, rail_hi=0.3, rail_lo=0.7)
         self.assertTrue(rest_summary.grade(measurements(**good))["locked"])
-        for change in ({"perr": 0.3}, {"perr": None}, {"vcpp": 0.006}):
+        for change in ({"perr": 0.3}, {"perr": None}, {"vcpp": 0.005}, {"vcpp": 0.006}):
             row = rest_summary.grade(measurements(**{**good, **change}))
             self.assertFalse(row["locked"], change)
-        self.assertTrue(rest_summary.grade(measurements(**{**good, "rail_lo": 0.01}))["on_rail"])
+        for margin in (0.01, 0.05):
+            self.assertTrue(rest_summary.grade(measurements(**{**good, "rail_lo": margin}))["on_rail"])
 
     def test_window_charge_is_a_total_and_needs_four_cycles(self):
         rows = [

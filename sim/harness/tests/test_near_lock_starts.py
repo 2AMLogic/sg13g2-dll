@@ -34,10 +34,9 @@ class NearLockStartsTest(unittest.TestCase):
                     options = json.loads((out / "requests" / name).read_text())["options"]
                     expected = json.loads((replay / name).read_text())["options"]
                     self.assertIs(options.get("waveforms"), True)
-                    self.assertEqual(options["save_vectors"], expected["save_vectors"])
+                    self.assertEqual(options["save_vectors"], expected["save_vectors"] + ["v(icseen)", "v(vrh)"])
                     base = json.loads((out / "base" / f"{tag}.base.request.json").read_text())
-                    self.assertNotIn("waveforms", base["options"])
-                    self.assertNotIn("save_vectors", base["options"])
+                    self.assertEqual(base["options"], options)
 
     def test_endpoint_clock_groups_cover_the_nine_named_starts_at_each_corner(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -59,7 +58,9 @@ class NearLockStartsTest(unittest.TestCase):
                     self.assertEqual(info["freq_hz"], frequency)
                     request = json.loads((out / "requests" / f"{group}.request.json").read_text())
                     self.assertEqual(len(request["corners"]["units"]), count)
-                    self.assertEqual(len(request["measurements"]), 141)
+                    self.assertEqual(len(request["measurements"]), 142)
+                    peak = next(m for m in request["measurements"] if m["name"] == "lock_peak")
+                    self.assertEqual(peak["spice"], ".meas tran lock_peak max v(lockn) from=0 to=2e-06")
                     self.assertEqual(request["options"]["save_vectors"], near_lock_starts.SAVE_VECTORS)
                     states.extend(s["name"] for s in info["states"])
                 aliases = groups[tag]["state_aliases"]

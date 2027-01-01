@@ -23,6 +23,8 @@ SAVE_VECTORS = [
     "v(xdut.xdut.xsup.over)",
     "v(xdut.xdut.xsup.pt)",
     *(f"v(tn{i})" for i in range(9)),
+    "v(icseen)",
+    "v(vrh)",
 ]
 
 

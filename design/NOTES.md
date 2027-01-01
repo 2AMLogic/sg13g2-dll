@@ -375,6 +375,25 @@ miss and the #346 step ladders, describes the previous circuit.
 last tap, as for the PFD. It reuses `dffr_lv`, `nand3_lv`, `edgedet` and `srlatch`
 from the PFD and supervisor work and adds `vmov_cmp`. No second PFD or charge pump.
 
+### Initial LOCK state (#545)
+
+With REF static at either rail, `XEDGE` produces no pulse. `RIDLE`
+(0.5 × 64 µm rppd) pulls `idle` up to VDD, so `XACT` holds the active-low
+clear of sampler `XS1` low. This forces `s1 = 0` independently of VCTRL
+and the state of the other sampler. The resulting `bad = 1` resets both
+the seven-stage count and the output latch before the first countable edge.
+
+Each rising REF edge pulses an 8 µm NMOS that discharges `idle`. A 12 × 12 µm
+MIM between `idle` and VDD slows its recharge between edges. Once `active`
+rises, the two phase samples and the movement sensor can start the usual
+64-cycle qualification. A sufficiently long clock pause rearms the clear.
+The edge detector adds gate load to REF, and VDD supplies recharge current
+through `RIDLE` while REF runs. The resistor,
+capacitor, edge detector and buffer also need placement in the layout redraw
+(#553). The DC argument assumes a settled supply and a static clock before
+start. The start-up simulations and their supply, clock and load conditions
+are in the [#545 record](../sim/lock-detector-smoke/results/20270101T033816Z-startup/record.md).
+
 ## Row-12 clause to circuit
 
 | Row 12 clause | Circuit element |

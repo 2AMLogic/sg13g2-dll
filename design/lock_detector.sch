@@ -39,7 +39,7 @@ C {lab_pin.sym} 0 260 0 0 {name=l24 lab=VSS}
 C {dffr_lv.sym} 300 220 0 0 {name=XS1}
 C {lab_pin.sym} 240 200 0 0 {name=l25 lab=TAPN}
 C {lab_pin.sym} 240 220 0 0 {name=l26 lab=refd}
-C {lab_pin.sym} 240 240 0 0 {name=l27 lab=VDD}
+C {lab_pin.sym} 240 240 0 0 {name=l27 lab=active}
 C {lab_pin.sym} 360 210 0 0 {name=l28 lab=s1}
 C {lab_pin.sym} 360 230 0 0 {name=l29 lab=s1_n}
 C {lab_pin.sym} 300 170 0 0 {name=l30 lab=VDD}
@@ -147,6 +147,27 @@ C {lab_pin.sym} 240 880 0 0 {name=l116 lab=lockn}
 C {lab_pin.sym} 360 880 0 0 {name=l117 lab=LOCK}
 C {lab_pin.sym} 300 840 0 0 {name=l118 lab=VDD}
 C {lab_pin.sym} 300 920 0 0 {name=l119 lab=VSS}
+C {edgedet.sym} 600 880 0 0 {name=XEDGE}
+C {lab_pin.sym} 540 880 0 0 {name=l120 lab=REF}
+C {lab_pin.sym} 660 880 0 0 {name=l121 lab=refpulse}
+C {lab_pin.sym} 600 840 0 0 {name=l122 lab=VDD}
+C {lab_pin.sym} 600 920 0 0 {name=l123 lab=VSS}
+C {sg13g2_pr/sg13_lv_nmos.sym} 900 880 0 0 {name=MACT model=sg13_lv_nmos w=8u l=0.13u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 920 850 0 0 {name=l124 lab=idle}
+C {lab_pin.sym} 880 880 0 0 {name=l125 lab=refpulse}
+C {lab_pin.sym} 920 910 0 0 {name=l126 lab=VSS}
+C {lab_pin.sym} 920 880 0 0 {name=l127 lab=VSS}
+C {sg13g2_pr/rppd.sym} 1200 880 0 0 {name=RIDLE model=rppd w=0.5u l=64u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 1200 850 0 0 {name=l128 lab=VDD}
+C {lab_pin.sym} 1200 910 0 0 {name=l129 lab=idle}
+C {sg13g2_pr/cap_cmim.sym} 0 1100 0 0 {name=CIDLE model=cap_cmim w=12u l=12u m=1 spiceprefix=X}
+C {lab_pin.sym} 0 1070 0 0 {name=l130 lab=idle}
+C {lab_pin.sym} 0 1130 0 0 {name=l131 lab=VDD}
+C {inv_lv.sym} 300 1100 0 0 {name=XACT}
+C {lab_pin.sym} 240 1100 0 0 {name=l132 lab=idle}
+C {lab_pin.sym} 360 1100 0 0 {name=l133 lab=active}
+C {lab_pin.sym} 300 1060 0 0 {name=l134 lab=VDD}
+C {lab_pin.sym} 300 1140 0 0 {name=l135 lab=VSS}
 C {ipin.sym} -400 -300 0 0 {name=p1 lab=REF}
 C {ipin.sym} -400 -260 0 0 {name=p2 lab=TAPN}
 C {ipin.sym} -400 -220 0 0 {name=p3 lab=VCTRL}

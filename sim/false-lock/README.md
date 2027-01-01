@@ -6,9 +6,66 @@ Simulated, never measured.
 
 Start states (`sim/harness/dllbench.py`, `STATES`): 1 min-delay rail, 2 max-delay rail, 3 mid-range, 4 the two presets where nominal delay is 0.5 T and 1.5 T (from the DUT's `delay_law`), 5 enable cases (power-up with no preset, enable while the clock runs, re-enable after a disable with the control voltage left, clock absent at enable and started later). They are the `--ic` axis (`vic`, `vton`, `vtdis`, `vtre`, `vtclk`, swept through `corners.supply_v`); `dllbench.py grade` reads each source back (`*_seen`, `ic_seen`, `tclk_edge`) and the run fails if an axis did not take effect. The rail presets follow the DUT's control polarity (for `dll_top` VCTRL high is the short-delay end, so state 1 presets the high rail), and state 4 is interpolated on the DUT's delay law, clipped to the law's nearest end where the line cannot reach the boundary: on `dll_top` 0.5 T is under its minimum delay at every frequency of row 2 and 1.5 T is over its largest tabulated delay, so state 4a is state 1's preset and state 4b state 3's. A preset two states share runs once; the manifest's `state_aliases` and `record.md` say which.
 
-Rows 1 and 2 read the Locked predicate (last 64 input cycles each within tol*T of one period, control voltage moving < 5 mV; `perr`, `vcpp`) from the same units; `record.md` tabulates locked corners per frequency and start state. The spec grades row 2 from these start states, so one grid serves both (the former `sim/lock-range` bench was this grid run twice).
+## How the grader identifies lock
 
-A run passes row 8 only if the last-64-cycle predicate holds at a delay of **exactly one period** (`round(d/T) == 1`) and the control voltage stays > 50 mV from both rails. LOCK (row 12) is sampled at the end of the run and must equal that verdict; a corner where it does not makes the row-12 end-of-run verdict fail (exit 6). This bench takes no `ls_*` samples, so its record says the 128-cycle latency is "NOT GRADED" here; `sim/lock-time` grades it (16-cycle resolution). `record.md` counts, per request and start state, locked, exactly-one-period, row-8-pass, LOCK-consistent and multi-period corners.
+Rows 1, 2 and 8 use the same 64 input cycles at each frequency and start
+state. For each rising REF edge the grader follows the rising crossings
+through T1 to T8. T0 is a separate buffered copy of REF. Each stage must
+have a unique downstream rise within one period and that rise must have
+a unique predecessor. An extra or missing T8 pulse at startup can shift
+the edge count for the entire run. The simulator's same-index delay and
+`perr` cards remain in the envelope for diagnosis. The grader computes
+the delay and maximum error in `record.md` from the traced launches.
+
+The grader uses the last 64 REF launches whose entire arrival tolerance
+window fits in the capture. Each delay must be within the column tolerance
+of **one period**. A later launch still in flight at the stop is allowed.
+If it has already reached T8, its delay must also pass. An ambiguous
+launch cannot establish lock.
+
+VCTRL must move by less than 5 mV peak to peak over those 64 input cycles
+and over the final 64 periods up to the stop. This second check catches
+movement after the last complete REF cycle. Row 8 also requires VCTRL to
+stay more than 50 mV from both rails. The grader reads the final LOCK
+level at the capture stop.
+
+Row 12 checks the loaded `LOCK` pin at half the corner supply from the
+first transient sample.
+
+- In a failing row-8 run the whole-run maximum (`lock_peak`, normalized to
+  VDD) must stay below 0.5. This catches a pin that starts high and pulses
+  between REF edges.
+- In a passing run each qualifying window needs 64 consecutive enabled
+  cycles, including any VCTRL excursions between edges. Each high interval
+  must lie entirely within the permitted history. Permission begins when
+  the first window and its last arrival are complete and expires 128
+  periods after the **last true window**. A persistent qualification requires
+  `LOCK` high by its 128-cycle assertion deadline and through the end of
+  the interval.
+- If `LOCK` is high at the **first false window**, it must fall within
+  128 periods of that window. Qualifying again before this deadline leaves
+  the fall requirement in effect.
+- The end-of-run comparison also applies. A missed condition or insufficient
+  evidence prevents a passing verdict (exit 6). The record names the
+  request, start state and corner for each history miss.
+
+## Replay
+
+Both the base and expanded requests enable waveform capture. Retain each
+corner's envelope and `artifacts/<tag>/…/waveform.raw` or a gzip copy
+named `waveform.raw.gz` in the same directory. The grader checks that the
+raw, deck, log and waveform paths identify the same process, supply axes
+and temperature. Split runs also need the matching job directory. The
+checkout prefix can change. The original solver samples must span the run
+without gaps exceeding the staged maximum step. The grader checks the REF
+train, EN transitions, preset, supply and LOCK peak against the corner.
+
+An archived envelope without a waveform can still prove a miss if two
+consecutive T8 rises bracket an entire allowed arrival window for a launch
+within the final 64. The first two delay cards can predate that window
+and are excluded from this check. In a proven miss `lock_peak`
+suffices to check the never-high rule. An envelope alone cannot prove a
+passing row-8 run.
 
 On the stand-in (`BENCH_DUT=sim/standin/dut.json`) the 0005 part-3 supervisor is not modelled, so start states 2-4 are expected to show lock at 2 T and LOCK asserted there: the bench is meant to show that, not hide it. On the item-1 netlist EN is high from power-up in states 1 to 4 and the supervisor's start then rests on its reset latch's operating-point solution, which `design/NOTES.md` says is defined only for EN low at power-up; the bench reports what it finds.
 
@@ -27,4 +84,16 @@ Exit codes: 0 pass; 2 a grid over `BENCH_MAX_UNITS` (60) without `BENCH_CONFIRM_
 
 ## Results
 
-`results/20261207T145221Z/`: reduced set, start state 5b (enable at 200 ns while the clock runs), 2 us, three fleet jobs (klt 0.10.0, ngspice 47, c7i.4xlarge spot; each unit 1459 to 1848 s). **Simulated, never measured; not a spec result.** Harness PASS. No corner locked at f0 (rows 1, 2 and 8 NOT all corners pass): the control voltage sat on the high rail at tt and cycled across most of the range at ff, and the delay never reached one period at ss. LOCK read low at the end of every run, consistent with row 8 failing (row 12 end-of-run pass). The other start states, the other four frequencies and the 45-corner set have not been run; the full grid is 1575 units.
+The #545 power-up diagnostic selected one `s5a_power_up` unit at 1 GHz,
+mos_ff / 1.32 V / −40 °C, without a VCTRL preset. The archived DLL netlist
+(`9d8997b6…`) predates the delayed TAPH sampling clock in decision 0032.
+The first sample had VCTRL at 1.31994 V and the loaded LOCK pin at 57 nV. The
+pin peaked at 0.354 µV in 2 µs (0.000000268022 of VDD) and never crossed
+half supply. The archived envelope's `d8_03` and `d8_04` put consecutive
+T8 rises at 513.8 ps and 1514.3 ps relative to the REF of `d8_03`. No rise
+fell in the allowed 980–1020 ps interval. Row 8 failed and the whole-run
+row-12 check passed. The startup CSV contains the original samples through
+4 ns, including the maximum. [Row verdicts](results/20270101T033715Z-ff-startup/record.md) ·
+[Startup samples](results/20270101T033715Z-ff-startup/startup.csv)
+
+`results/20261207T145221Z/`: reduced set, start state 5b (enable at 200 ns while the clock runs), 2 us, three fleet jobs (klt 0.10.0, ngspice 47, c7i.4xlarge spot; each unit 1459 to 1848 s). **Simulated, never measured; not a spec result.** Harness PASS. No corner locked at f0 (rows 1, 2 and 8 NOT all corners pass): the control voltage sat on the high rail at tt and cycled across most of the range at ff, and the delay never reached one period at ss. LOCK read low at the end of every run, consistent with row 8 failing (row 12 end-of-run pass). That run covered state 5b at f0 on three corners. The full grid spans 1,575 units.

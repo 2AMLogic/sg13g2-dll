@@ -449,7 +449,7 @@ c.sub("XT1", "inv_lv", A="TAPN", Y="td1", VDD="VDD", VSS="VSS")
 c.sub("XT2", "inv_lv", A="td1", Y="td2", VDD="VDD", VSS="VSS")
 c.sub("XT3", "inv_lv", A="td2", Y="td3", VDD="VDD", VSS="VSS")
 c.sub("XT4", "inv_lv", A="td3", Y="tapd", VDD="VDD", VSS="VSS")
-c.sub("XS1", "dffr_lv", D="TAPN", CK="refd", CLRB="VDD", Q="s1", QB="s1_n", VDD="VDD", VSS="VSS")
+c.sub("XS1", "dffr_lv", D="TAPN", CK="refd", CLRB="active", Q="s1", QB="s1_n", VDD="VDD", VSS="VSS")
 c.sub("XS2", "dffr_lv", D="tapd", CK="refd", CLRB="VDD", Q="s2", QB="s2_n", VDD="VDD", VSS="VSS")
 c.sub("XMOV", "vmov_cmp", VCTRL="VCTRL", STILL="still", VDD="VDD", VSS="VSS")
 c.sub("XGN", "nand3_lv", A1="s1", A2="s2_n", A3="still", Y="bad", VDD="VDD", VSS="VSS")
@@ -462,6 +462,14 @@ c.sub("XET", "edgedet", X="to", OUT="pt", VDD="VDD", VSS="VSS")
 c.sub("XLAT", "srlatch", S="pt", R="bad", Q="lockq", QB="lockqb", VDD="VDD", VSS="VSS")
 c.sub("XO1", "inv_lv", A="lockq", Y="lockn", VDD="VDD", VSS="VSS")
 c.sub("XO2", "inv2x_lv", A="lockn", Y="LOCK", VDD="VDD", VSS="VSS")
+# With REF static at either rail, the pull-up holds idle high. Clearing XS1
+# forces BAD, clearing the qualification counter and resetting the output latch.
+# Each REF rise pulls idle low. The MIM slows its return to VDD between edges.
+c.sub("XEDGE", "edgedet", X="REF", OUT="refpulse", VDD="VDD", VSS="VSS")
+c.mos("MACT", "n", "8u", L, D="idle", G="refpulse", S="VSS", B="VSS")
+c.res("RIDLE", "0.5u", "64u", "VDD", "idle")
+c.cap("CIDLE", "12u", "12u", "idle", "VDD")
+c.sub("XACT", "inv_lv", A="idle", Y="active", VDD="VDD", VSS="VSS")
 
 # -------------------------------------------------------------------- top level --
 # The assembly #58 asks for, from the blocks above and the hand-written delay_line.

@@ -15,8 +15,9 @@ which assembles them. `sim/` holds the PVT corner set, the PDK smoke and
 delay-sanity benches, and the row benches (false lock, lock range, lock
 time, jitter, phase, power) over a shared harness. `layout/` holds
 committed GDS files, each with accompanying DRC and LVS reports, including the
-full block (`layout/dll_top/dll_top.gds`). Layout, DRC, LVS and power delivery
-grade `met` on the decision 0031 layout. See the [signoff record](manifests/sg13g2-dll.signoff.json)
+full block (`layout/dll_top/dll_top.gds`). Layout and DRC grade `met`. LVS and
+power delivery are `unmet` because the layout predates the lock detector's
+start-up clear (#545, redraw in #553). See the [signoff record](manifests/sg13g2-dll.signoff.json)
 and [layout checks and deck coverage](layout/README.md). No recorded
 closed-loop simulation locks, on the schematic or on an extraction, and no
 simulation is yet recorded on the extraction of the current GDS.
