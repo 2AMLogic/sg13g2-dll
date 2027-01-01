@@ -1,10 +1,9 @@
 # Block manifest and tier-verdict record
 
 - `sg13g2-dll.json` — block manifest (`kind: analog`). The evidence map cites
-  items 1, 2, 3 (the `dll_top` DRC envelope), 10 and 11 (the
-  [supply ERC report](../layout/erc/dll_top_erc_report.json)). The drawn layout
-  predates the decision 0031 lock detector, so LVS against the current schematic
-  is pending: item 4 has no citation and item 11 lacks its LVS half.
+  items 1, 2, 3, 4, 10 and 11. The decision 0031 layout has a clean top-level
+  DRC report and matches the exported schematic. Item 11 cites that LVS
+  match and the [supply ERC report](../layout/erc/dll_top_erc_report.json).
   Evidence PRs add citations here and regenerate the record in the same diff.
 - `sg13g2-dll.signoff.json` — verdict of record, output of
   `klt signoff --manifest manifests/sg13g2-dll.json --format json`.
