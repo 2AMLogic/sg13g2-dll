@@ -1,10 +1,10 @@
 # layout/dll_top/extract
 
 `dll_top.pex.spice` is the lumped-RC extraction of `layout/dll_top/dll_top.gds`
-with decisions 0031 and 0032 and the #545 start-up clear. The [#553 build](../../runs/20270101T084155Z/record.md)
-reproduced GDS SHA-256 `01214816635e7a44a68c50929d5c8900ad40de2739cdd649042f185d83f3bb55`.
+with decisions 0031 and 0032, the #545 start-up clear and the corrected
+gate and implant margins in `inv_lv` and `edgedet`. The GDS SHA-256 is `74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4`.
 Two extractions on 2027-01-01 gave identical SPICE (SHA-256
-`3d6495500605a1806f803a051d4b5e32229076351ec9d893ba542ad8173c4eb3`).
+`e19df7cb88780414cfc437cd2cd08c7b3caf05347622f0c1a4bb6a601500c317`).
 Run from the repository root with klt `0.10.18.dev82+g1b0201aafd35`
 ([source commit](https://github.com/2AMLogic/klayout-tools/commit/1b0201aafd353215a59c3a2a264dd5ff9ef78ad9)),
 KLayout `0.30.14` and IHP SG13G2 v0.3.0 under `PDK_ROOT`.
@@ -24,8 +24,7 @@ and update `extracted_from` in `sim/mc-spacing/dut.json`.
 hash against the stream and this record.
 
 The extractor found 1,280 devices and 679 nets. Its 270 unconnected Metal1
-shapes match the pads of the 90 marked dummy MOS devices, as checked in
-the [build record](../../runs/20270101T084155Z/record.md).
+shapes match the pads of the 90 marked dummy MOS devices.
 It also flags resistance spreads from the lumped star approximation and
 keeps `vsubs` separate from VSS. Coupling includes only vertical overlap
 (2AMLogic/klayout-tools#9653). No simulation of this extraction is recorded.

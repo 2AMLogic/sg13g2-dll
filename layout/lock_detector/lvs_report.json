@@ -152,7 +152,7 @@
     "engine": "klayout",
     "engine_version": "0.30.14",
     "netgen_binary": null,
-    "layout_sha256": "87835450ac7724644ac02f6d47cda5f7c66b8a51854410492ddd5c5e398fba09",
+    "layout_sha256": "df72207b3983bd938588f4794a4a1c911931c107a0009ebb9b5dabdac7767dc9",
     "reference_sha256": "b9f7fd4234f479f854fdd256ba98db6c6d7cdfce45bfb17e7419896e145f0caa",
     "extracted_netlist": null
   },
@@ -166,7 +166,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:87835450ac7724644ac02f6d47cda5f7c66b8a51854410492ddd5c5e398fba09",
+      "content_hash": "sha256:df72207b3983bd938588f4794a4a1c911931c107a0009ebb9b5dabdac7767dc9",
       "role": "layout"
     },
     "klayout_version_mismatch": true
@@ -342,7 +342,7 @@
   ],
   "net_correspondence": [
     {
-      "layout": "\\$162",
+      "layout": "\\$159",
       "reference": "ACTIVE",
       "pin": false
     },
@@ -352,12 +352,12 @@
       "pin": false
     },
     {
-      "layout": "\\$180",
+      "layout": "\\$175",
       "reference": "C1_CKB",
       "pin": false
     },
     {
-      "layout": "\\$181",
+      "layout": "\\$176",
       "reference": "C1_DN",
       "pin": false
     },
@@ -372,12 +372,12 @@
       "pin": false
     },
     {
-      "layout": "\\$184",
+      "layout": "\\$179",
       "reference": "C1_QM",
       "pin": false
     },
     {
-      "layout": "\\$134",
+      "layout": "\\$135",
       "reference": "C1_QMB",
       "pin": false
     },
@@ -402,7 +402,7 @@
       "pin": false
     },
     {
-      "layout": "\\$183",
+      "layout": "\\$178",
       "reference": "C1_RM",
       "pin": false
     },
@@ -412,7 +412,7 @@
       "pin": false
     },
     {
-      "layout": "\\$185",
+      "layout": "\\$180",
       "reference": "C1_RS",
       "pin": false
     },
@@ -452,12 +452,12 @@
       "pin": false
     },
     {
-      "layout": "\\$188",
+      "layout": "\\$183",
       "reference": "C2_CKB",
       "pin": false
     },
     {
-      "layout": "\\$189",
+      "layout": "\\$184",
       "reference": "C2_DN",
       "pin": false
     },
@@ -472,12 +472,12 @@
       "pin": false
     },
     {
-      "layout": "\\$192",
+      "layout": "\\$186",
       "reference": "C2_QM",
       "pin": false
     },
     {
-      "layout": "\\$191",
+      "layout": "\\$136",
       "reference": "C2_QMB",
       "pin": false
     },
@@ -502,7 +502,7 @@
       "pin": false
     },
     {
-      "layout": "\\$190",
+      "layout": "\\$185",
       "reference": "C2_RM",
       "pin": false
     },
@@ -512,7 +512,7 @@
       "pin": false
     },
     {
-      "layout": "\\$193",
+      "layout": "\\$187",
       "reference": "C2_RS",
       "pin": false
     },
@@ -552,12 +552,12 @@
       "pin": false
     },
     {
-      "layout": "\\$196",
+      "layout": "\\$190",
       "reference": "C3_CKB",
       "pin": false
     },
     {
-      "layout": "\\$197",
+      "layout": "\\$191",
       "reference": "C3_DN",
       "pin": false
     },
@@ -572,12 +572,12 @@
       "pin": false
     },
     {
-      "layout": "\\$199",
+      "layout": "\\$193",
       "reference": "C3_QM",
       "pin": false
     },
     {
-      "layout": "\\$135",
+      "layout": "\\$137",
       "reference": "C3_QMB",
       "pin": false
     },
@@ -602,7 +602,7 @@
       "pin": false
     },
     {
-      "layout": "\\$198",
+      "layout": "\\$192",
       "reference": "C3_RM",
       "pin": false
     },
@@ -612,7 +612,7 @@
       "pin": false
     },
     {
-      "layout": "\\$200",
+      "layout": "\\$194",
       "reference": "C3_RS",
       "pin": false
     },
@@ -652,12 +652,12 @@
       "pin": false
     },
     {
-      "layout": "\\$202",
+      "layout": "\\$197",
       "reference": "C4_CKB",
       "pin": false
     },
     {
-      "layout": "\\$203",
+      "layout": "\\$198",
       "reference": "C4_DN",
       "pin": false
     },
@@ -672,12 +672,12 @@
       "pin": false
     },
     {
-      "layout": "\\$205",
+      "layout": "\\$201",
       "reference": "C4_QM",
       "pin": false
     },
     {
-      "layout": "\\$137",
+      "layout": "\\$200",
       "reference": "C4_QMB",
       "pin": false
     },
@@ -702,7 +702,7 @@
       "pin": false
     },
     {
-      "layout": "\\$204",
+      "layout": "\\$199",
       "reference": "C4_RM",
       "pin": false
     },
@@ -712,7 +712,7 @@
       "pin": false
     },
     {
-      "layout": "\\$206",
+      "layout": "\\$202",
       "reference": "C4_RS",
       "pin": false
     },
@@ -752,12 +752,12 @@
       "pin": false
     },
     {
-      "layout": "\\$209",
+      "layout": "\\$205",
       "reference": "C5_CKB",
       "pin": false
     },
     {
-      "layout": "\\$210",
+      "layout": "\\$206",
       "reference": "C5_DN",
       "pin": false
     },
@@ -772,7 +772,7 @@
       "pin": false
     },
     {
-      "layout": "\\$212",
+      "layout": "\\$208",
       "reference": "C5_QM",
       "pin": false
     },
@@ -802,7 +802,7 @@
       "pin": false
     },
     {
-      "layout": "\\$211",
+      "layout": "\\$207",
       "reference": "C5_RM",
       "pin": false
     },
@@ -812,7 +812,7 @@
       "pin": false
     },
     {
-      "layout": "\\$213",
+      "layout": "\\$209",
       "reference": "C5_RS",
       "pin": false
     },
@@ -852,12 +852,12 @@
       "pin": false
     },
     {
-      "layout": "\\$215",
+      "layout": "\\$212",
       "reference": "C6_CKB",
       "pin": false
     },
     {
-      "layout": "\\$216",
+      "layout": "\\$213",
       "reference": "C6_DN",
       "pin": false
     },
@@ -872,12 +872,12 @@
       "pin": false
     },
     {
-      "layout": "\\$219",
+      "layout": "\\$216",
       "reference": "C6_QM",
       "pin": false
     },
     {
-      "layout": "\\$218",
+      "layout": "\\$215",
       "reference": "C6_QMB",
       "pin": false
     },
@@ -902,7 +902,7 @@
       "pin": false
     },
     {
-      "layout": "\\$217",
+      "layout": "\\$214",
       "reference": "C6_RM",
       "pin": false
     },
@@ -912,7 +912,7 @@
       "pin": false
     },
     {
-      "layout": "\\$220",
+      "layout": "\\$217",
       "reference": "C6_RS",
       "pin": false
     },
@@ -952,12 +952,12 @@
       "pin": false
     },
     {
-      "layout": "\\$222",
+      "layout": "\\$220",
       "reference": "C7_CKB",
       "pin": false
     },
     {
-      "layout": "\\$223",
+      "layout": "\\$221",
       "reference": "C7_DN",
       "pin": false
     },
@@ -972,12 +972,12 @@
       "pin": false
     },
     {
-      "layout": "\\$225",
+      "layout": "\\$224",
       "reference": "C7_QM",
       "pin": false
     },
     {
-      "layout": "\\$141",
+      "layout": "\\$223",
       "reference": "C7_QMB",
       "pin": false
     },
@@ -1002,7 +1002,7 @@
       "pin": false
     },
     {
-      "layout": "\\$224",
+      "layout": "\\$222",
       "reference": "C7_RM",
       "pin": false
     },
@@ -1012,7 +1012,7 @@
       "pin": false
     },
     {
-      "layout": "\\$226",
+      "layout": "\\$225",
       "reference": "C7_RS",
       "pin": false
     },
@@ -1067,7 +1067,7 @@
       "pin": false
     },
     {
-      "layout": "\\$179",
+      "layout": "\\$174",
       "reference": "EDGE_N1_MID",
       "pin": false
     },
@@ -1092,7 +1092,7 @@
       "pin": false
     },
     {
-      "layout": "\\$228",
+      "layout": "\\$227",
       "reference": "ET_N1_MID",
       "pin": false
     },
@@ -1102,17 +1102,17 @@
       "pin": false
     },
     {
-      "layout": "\\$177",
+      "layout": "\\$173",
       "reference": "GN_M1",
       "pin": false
     },
     {
-      "layout": "\\$302",
+      "layout": "\\$301",
       "reference": "GN_M2",
       "pin": false
     },
     {
-      "layout": "\\$182",
+      "layout": "\\$177",
       "reference": "GOOD",
       "pin": false
     },
@@ -1122,12 +1122,12 @@
       "pin": false
     },
     {
-      "layout": "\\$230",
+      "layout": "\\$229",
       "reference": "LAT_NQB_MID",
       "pin": false
     },
     {
-      "layout": "\\$229",
+      "layout": "\\$228",
       "reference": "LAT_NQ_MID",
       "pin": false
     },
@@ -1302,7 +1302,7 @@
       "pin": false
     },
     {
-      "layout": "\\$291",
+      "layout": "\\$290",
       "reference": "MOV_STILL_P",
       "pin": false
     },
@@ -1357,67 +1357,67 @@
       "pin": false
     },
     {
-      "layout": "\\$187",
+      "layout": "\\$182",
       "reference": "Q1",
       "pin": false
     },
     {
-      "layout": "\\$195",
+      "layout": "\\$189",
       "reference": "Q2",
       "pin": false
     },
     {
-      "layout": "\\$201",
+      "layout": "\\$196",
       "reference": "Q3",
       "pin": false
     },
     {
-      "layout": "\\$208",
+      "layout": "\\$204",
       "reference": "Q4",
       "pin": false
     },
     {
-      "layout": "\\$214",
+      "layout": "\\$211",
       "reference": "Q5",
       "pin": false
     },
     {
-      "layout": "\\$221",
+      "layout": "\\$219",
       "reference": "Q6",
       "pin": false
     },
     {
-      "layout": "\\$186",
+      "layout": "\\$181",
       "reference": "QB1",
       "pin": false
     },
     {
-      "layout": "\\$194",
+      "layout": "\\$188",
       "reference": "QB2",
       "pin": false
     },
     {
-      "layout": "\\$136",
+      "layout": "\\$195",
       "reference": "QB3",
       "pin": false
     },
     {
-      "layout": "\\$207",
+      "layout": "\\$203",
       "reference": "QB4",
       "pin": false
     },
     {
-      "layout": "\\$139",
+      "layout": "\\$210",
       "reference": "QB5",
       "pin": false
     },
     {
-      "layout": "\\$140",
+      "layout": "\\$218",
       "reference": "QB6",
       "pin": false
     },
     {
-      "layout": "\\$227",
+      "layout": "\\$226",
       "reference": "QB7",
       "pin": false
     },
@@ -1432,7 +1432,7 @@
       "pin": true
     },
     {
-      "layout": "\\$158",
+      "layout": "\\$155",
       "reference": "REFD",
       "pin": false
     },
@@ -1442,22 +1442,22 @@
       "pin": false
     },
     {
-      "layout": "\\$168",
+      "layout": "\\$165",
       "reference": "S1",
       "pin": false
     },
     {
-      "layout": "\\$160",
+      "layout": "\\$157",
       "reference": "S1_CKB",
       "pin": false
     },
     {
-      "layout": "\\$161",
+      "layout": "\\$158",
       "reference": "S1_DN",
       "pin": false
     },
     {
-      "layout": "\\$167",
+      "layout": "\\$164",
       "reference": "S1_N",
       "pin": false
     },
@@ -1472,12 +1472,12 @@
       "pin": false
     },
     {
-      "layout": "\\$165",
+      "layout": "\\$162",
       "reference": "S1_QM",
       "pin": false
     },
     {
-      "layout": "\\$164",
+      "layout": "\\$161",
       "reference": "S1_QMB",
       "pin": false
     },
@@ -1502,7 +1502,7 @@
       "pin": false
     },
     {
-      "layout": "\\$163",
+      "layout": "\\$160",
       "reference": "S1_RM",
       "pin": false
     },
@@ -1512,7 +1512,7 @@
       "pin": false
     },
     {
-      "layout": "\\$166",
+      "layout": "\\$163",
       "reference": "S1_RS",
       "pin": false
     },
@@ -1522,7 +1522,7 @@
       "pin": false
     },
     {
-      "layout": "\\$300",
+      "layout": "\\$299",
       "reference": "S1_SM",
       "pin": false
     },
@@ -1552,22 +1552,22 @@
       "pin": false
     },
     {
-      "layout": "\\$176",
+      "layout": "\\$172",
       "reference": "S2",
       "pin": false
     },
     {
-      "layout": "\\$170",
+      "layout": "\\$167",
       "reference": "S2_CKB",
       "pin": false
     },
     {
-      "layout": "\\$171",
+      "layout": "\\$168",
       "reference": "S2_DN",
       "pin": false
     },
     {
-      "layout": "\\$175",
+      "layout": "\\$134",
       "reference": "S2_N",
       "pin": false
     },
@@ -1582,7 +1582,7 @@
       "pin": false
     },
     {
-      "layout": "\\$173",
+      "layout": "\\$170",
       "reference": "S2_QM",
       "pin": false
     },
@@ -1612,7 +1612,7 @@
       "pin": false
     },
     {
-      "layout": "\\$172",
+      "layout": "\\$169",
       "reference": "S2_RM",
       "pin": false
     },
@@ -1622,7 +1622,7 @@
       "pin": false
     },
     {
-      "layout": "\\$174",
+      "layout": "\\$171",
       "reference": "S2_RS",
       "pin": false
     },
@@ -1632,7 +1632,7 @@
       "pin": false
     },
     {
-      "layout": "\\$301",
+      "layout": "\\$300",
       "reference": "S2_SM",
       "pin": false
     },
@@ -1667,7 +1667,7 @@
       "pin": false
     },
     {
-      "layout": "\\$169",
+      "layout": "\\$166",
       "reference": "TAPD",
       "pin": false
     },

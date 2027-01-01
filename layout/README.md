@@ -114,8 +114,10 @@ Two ingredients per cell, both committed and re-runnable:
    tie has its own 0.03 µm implant enclosure (`pSD.c1`).
 
    The movement sensor enables `mos_endcaps` for its shared bias, matched
-   halves and digital output. The detector also enables it for `XMACT`.
-   When importing the pinned `mos_array` parts,
+   halves and digital output. The detector enables it for `XMACT`.
+   Since `Block.child` copies the finished leaf masks, `inv_lv` and
+   `edgedet` enable it in their own generators for every placement,
+   including `XACT` and `XEDGE`. On import of the pinned `mos_array` parts,
    `Cell.place` extends the full gate stripe 0.18 µm past each end of Activ
    (`Gat.c`) and gives the PFET implant a 0.30 µm margin (`pSD.i`). The
    gate length and the channel width stay fixed. These rules are tracked
@@ -371,9 +373,10 @@ the gate of `XMACT` (8 × 0.13 µm NMOS). The drain pulls `idle` down to VSS.
 
 The new nets use disjoint spans of the three tap-delay tracks. The
 detector grew from 873.13 to 920.45 µm wide and remains 44.52 µm high.
-The [wiring test](tests/test_lock_detector.py) traces both clears, the
-edge detector, transistor and passive connections through the GDS metal
-and vias. The movement sensor stream is byte-identical to the previous build.
+The [detector tests](tests/test_lock_detector.py) trace both clears and
+the start-up connections through the GDS metal and vias. They also check
+the gate extensions on all 15 start-up transistors and the implant margin
+on all seven PFETs. The movement sensor stream is unchanged.
 
 ## dll_top assembly (issue #367)
 
@@ -404,8 +407,8 @@ klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
 pins, including VDD and VSS by name. The request uses the `sg13g2` deck
 with `flatten_reference` and
 `anchor_top_level_pins` enabled (klt 0.8.0, KLayout 0.30.14). The report
-pins the GDS (`01214816…`) and schematic (`ef90428b…`). The detector report
-pins its GDS (`87835450…`) and schematic (`b9f7fd42…`). Run
+pins the GDS (`74339f50…`) and schematic (`ef90428b…`). The detector report
+pins its GDS (`df72207b…`) and schematic (`b9f7fd42…`). Run
 `../../scripts/klt.sh lvs --check lvs_report.json` in each cell directory
 to verify both hashes and the deck.
 
@@ -437,7 +440,7 @@ already flat when KLayout reads it from `vmov_cmp/lvs_reference.spice`.
 `klt drc --deck sg13g2` envelope of `dll_top.gds` (default `curated` engine;
 klt 0.8.0 via `scripts/klt.sh`): **`status: clean`**, 0 violations,
 `provenance.input.content_hash`
-`sha256:01214816635e7a44a68c50929d5c8900ad40de2739cdd649042f185d83f3bb55`
+`sha256:74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4`
 (the committed GDS), deck content hash
 `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`.
 `klt drc --check` accepts it (run from the repo root or `layout/dll_top/`),
@@ -618,10 +621,19 @@ the assembled `vmov_cmp`, including both bias rows. The layout tests check
 all 67 gate stripes including dummies, the PFET implants, the five functional
 bias channels and the dimensions, masks and contacts of all 21 resistors.
 The [sensor run](runs/20270101T053038Z/record.md) records the before and
-after counts. With the start-up clear, the [native comparison](runs/20270101T084155Z/record.md)
-found 238 markers in `lock_detector` and 2,914 in `dll_top`. Both sets match
-the pre-redraw streams by cell, rule, multiplicity and geometry. The table
-above reports the curated deck results.
+after counts.
+
+The [first start-up run](runs/20270101T084155Z/record.md) used deep mode,
+which counts a shared leaf's local errors once. Flat mode checks every
+placement and exposed 42 additional markers in `XACT` and `XEDGE`.
+After correcting the two leaves, both pass the native deck with density
+disabled. The detector and DLL still fail it. The cell table above gives
+the curated results.
+
+| Native IHP v0.3.0 with `--no_density` | Flat markers | Deep markers |
+| --- | ---: | ---: |
+| `lock_detector` | 1,284 | 196 |
+| `dll_top` | 4,298 | 2,758 |
 
 ### LVS references
 

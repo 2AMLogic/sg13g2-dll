@@ -13,9 +13,36 @@ LAYOUT = Path(__file__).resolve().parent.parent
 
 @unittest.skipIf(kdb is None, "klayout not installed")
 class StartUpClear(unittest.TestCase):
+    def setUp(self):
+        self.layout = kdb.Layout()
+        self.layout.read(str(LAYOUT / "lock_detector/lock_detector.gds"))
+        self.assertEqual(self.layout.dbu, 0.001)
+
+    def test_startup_gate_and_implant_margins(self):
+        # Block.child copies the leaf masks. Check the actual cells used
+        # by XACT and XEDGE as well as the directly placed XMACT.
+        def mask(cell, layer):
+            index = self.layout.layer(layer, 0)
+            return kdb.Region(cell.begin_shapes_rec(index)).merged()
+
+        for name, count, pcount in (("inv_lv", 2, 1), ("edgedet", 12, 6), ("xmact", 1, 0)):
+            with self.subTest(cell=name):
+                cell = self.layout.cell(name)
+                self.assertIsNotNone(cell)
+                poly = mask(cell, 5)
+                gates = mask(cell, 1) & poly
+                self.assertEqual(gates.count(), count)
+                # Identify PFETs by NWell, independently of the implant.
+                pfets = gates & mask(cell, 31)
+                self.assertEqual(pfets.count(), pcount)
+                with self.subTest(rule="Gat.c"):
+                    # Full gate width beyond both ends of Activ.
+                    self.assertTrue((gates.sized(0, 180, 2) - poly).is_empty())
+                with self.subTest(rule="pSD.i"):
+                    self.assertTrue((pfets.sized(300) - mask(cell, 14)).is_empty())
+
     def test_ref_activity_releases_only_the_first_sampler(self):
-        ly = kdb.Layout()
-        ly.read(str(LAYOUT / "lock_detector/lock_detector.gds"))
+        ly = self.layout
         top = ly.top_cell()
 
         # Block strips child labels. Recover the pin locations from the

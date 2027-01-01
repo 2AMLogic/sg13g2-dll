@@ -99,7 +99,7 @@
     "engine": "klayout",
     "engine_version": "0.30.14",
     "netgen_binary": null,
-    "layout_sha256": "f34e49f9b2b962b2749cf5345173e38e2043a5fd84f456e8a1c1e8bb900a9265",
+    "layout_sha256": "6997663f8c4b693318954b9ee0cad8c77ac4c807ab32da76668dd9ab6e6f7ce3",
     "reference_sha256": "218423053287320d97e41fea5fdc97328f6a08c061f8834ae768e3519714829d",
     "extracted_netlist": null
   },
@@ -113,7 +113,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:f34e49f9b2b962b2749cf5345173e38e2043a5fd84f456e8a1c1e8bb900a9265",
+      "content_hash": "sha256:6997663f8c4b693318954b9ee0cad8c77ac4c807ab32da76668dd9ab6e6f7ce3",
       "role": "layout"
     },
     "klayout_version_mismatch": true
@@ -174,17 +174,17 @@
       "pin": false
     },
     {
-      "layout": "\\$23",
+      "layout": "\\$31",
       "reference": "ED_DN_D1",
       "pin": false
     },
     {
-      "layout": "\\$31",
+      "layout": "\\$30",
       "reference": "ED_DN_D2",
       "pin": false
     },
     {
-      "layout": "\\$22",
+      "layout": "\\$29",
       "reference": "ED_DN_D3",
       "pin": false
     },
@@ -194,22 +194,22 @@
       "pin": false
     },
     {
-      "layout": "\\$29",
+      "layout": "\\$23",
       "reference": "ED_DN_NTMP",
       "pin": false
     },
     {
-      "layout": "\\$25",
+      "layout": "\\$24",
       "reference": "ED_UP_D1",
       "pin": false
     },
     {
-      "layout": "\\$26",
+      "layout": "\\$25",
       "reference": "ED_UP_D2",
       "pin": false
     },
     {
-      "layout": "\\$27",
+      "layout": "\\$26",
       "reference": "ED_UP_D3",
       "pin": false
     },
@@ -219,7 +219,7 @@
       "pin": false
     },
     {
-      "layout": "\\$28",
+      "layout": "\\$27",
       "reference": "ED_UP_NTMP",
       "pin": false
     },

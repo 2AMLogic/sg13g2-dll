@@ -274,9 +274,9 @@ class _Placed:
 class Cell:
     """One top cell: placed parts plus hand-drawn interconnect and labels.
 
-    `mos_endcaps` applies the IHP Gat.c and pSD.i margins to every MOS
-    footprint in this cell. Opt in per cell so the movement sensor redraw
-    leaves the other blocks' committed streams unchanged.
+    `mos_endcaps` applies the IHP Gat.c and pSD.i margins to MOS parts
+    imported by `place`. `Block.child` copies a finished stream, so each
+    leaf generator controls its own margins.
     """
 
     def __init__(self, name, *, mos_endcaps=False):
