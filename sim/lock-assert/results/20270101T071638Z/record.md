@@ -84,9 +84,30 @@ j−63 to j each pair with the T8 edge of the same index within 20 ps of 1 ns, a
 5 mV peak to peak over those 64 input cycles (its maximum and minimum are recorded in every cycle).
 The window ends where T8 edge j arrives. The first sustained qualifying window after the re-enable is
 the first from which the predicate holds at every later edge of the run. The deadline is 128 periods
-after its end. `LOCK` is read from its VDD/2 crossings and its level at 100 ps. It starts low at all
+after its end. `LOCK` is read from its VDD/2 crossings, in the directions the envelope records, checked
+against its level at 100 ps and the bench's sample at every 16th REF edge. It starts low at all
 three corners and falls within 1.6 ns of the re-enable at tt and ss, so each assertion is a rise from
 a low level.
+
+The assertion table's "first false window launched after it" is the window of REF edge 901, the first
+edge launched after the re-enable. It does not date the loss. Window 900 is false already: the
+re-enable falls inside input cycle 900 (899.05 to 900.05 ns), where VCTRL leaves lock for the rail, so
+the 5 mV clause fails. That window ends where T8 edge 900 arrives:
+
+| corner | VCTRL in cycle 900, min to max (V) | window 900 ends (ns) | window 901 ends (ns) |
+|---|---|---|---|
+| tt | 0.744093 to 0.931669 | 900.053 | 900.522 |
+| ss | 0.664226 to 0.814118 | 900.058 | 900.523 |
+| ff | 0.824318 to 1.034420 | 900.049 | 900.522 |
+
+The loss is therefore dated 0.47 ns earlier than the table's column. No assertion deadline depends on
+it: those count from the end of the first sustained window.
+
+Before it grades, `evaluate` refuses a run whose capture does not reach the planned stop (every REF
+edge, both enable edges, VCTRL's extremes in every cycle, every T8 arrival owed within tolerance), and
+envelopes that did not simulate this directory's own decks, DUT and three corners. A `LOCK` rise with
+no qualifying window in the preceding 128 cycles is graded premature. All six acquisitions here pass
+those checks, and none of their rises is premature.
 
 Sensor recovery is the last VDD/2 rise of `STILL`, after which it stays high to the end of the run.
 
@@ -110,7 +131,7 @@ Sensor recovery is the last VDD/2 rise of `STILL`, after which it stays high to 
 
 ### Mixed loop: assertion after the re-enable (times in ns)
 
-| corner | first false window | `LOCK` fall | first sustained window (edges) | window end | deadline | `LOCK` rise | verdict |
+| corner | first false window launched after it | `LOCK` fall | first sustained window (edges) | window end | deadline | `LOCK` rise | verdict |
 |---|---|---|---|---|---|---|---|
 | mos_tt/1.200V/27C | 900.522 | 901.065 | 962-1025 | 1025.058 | 1153.058 | 1157.451 | **LATE by 4.393 ns** |
 | mos_ss/1.080V/125C | 900.523 | 901.597 | 955-1018 | 1018.064 | 1146.064 | 1162.239 | **LATE by 16.175 ns** |

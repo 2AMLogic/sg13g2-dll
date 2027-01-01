@@ -29,9 +29,11 @@ them from the envelopes alone.
 
 Both are submitted by hand through ``klt sim`` with ``--report-out`` naming
 ``loop/f100.envelope.json`` and ``sensor/slew.envelope.json`` (README.md).
-``evaluate`` reads those two envelopes and the loop manifest, writes
-``timings.json`` (or ``--output NAME``, never replacing a file) and prints the
-tables of the record.
+``evaluate`` first checks that both envelopes simulated OUT_DIR's own decks, DUT
+and corners (``check_identity``) and that the capture reaches the planned stop
+(``check_coverage``), then writes ``timings.json`` (or ``--output NAME``, never
+replacing a file) and prints the tables of the record. It reads OUT_DIR alone,
+never the checkout's netlists, so an archived run replays after the design moves.
 
 Predicate, as ``spec/target-spec.md`` "Locked": at REF edge j the 64 edges
 j-63 .. j each pair with the T8 edge of the same index within 2 % of T of one
@@ -44,6 +46,7 @@ A probe on a mixed model, not a graded spec result.
 import argparse
 import hashlib
 import json
+import math
 import os
 import sys
 
@@ -67,6 +70,9 @@ LAG = 128
 SPAN_LIMIT = 5e-3
 RAIL_MARGIN = 0.05
 EDGE0 = 0.05e-9  # the testbench's 100 ps input edge crosses VDD/2 50 ps into the period
+EDGE_TOL = 1e-12  # the input is an ideal source; the per-cycle VCTRL cards are timed from its ideal edges
+ENABLE_TOL = 0.1e-9  # the testbench's 50 ps enable edges, twice over
+START_AT = 100e-12  # the START_LEVELS samples
 LAG_STEP = 16
 LOOP_TAG = "f100"
 DET = "xdut.xlock"
@@ -291,13 +297,83 @@ def level_at(start_high, times, t):
     return start_high ^ (sum(1 for x in times if x <= t) % 2 == 1)
 
 
-def events(start_high, times):
-    """[(time, "rise" | "fall")] of a two-level signal from its start level and crossing times."""
-    out, high = [], start_high
-    for t in times:
-        high = not high
-        out.append((t, "rise" if high else "fall"))
+def crossing_series(corner):
+    """{name: crossings} of one unit; a truncated or malformed series is refused."""
+    out = {}
+    for m in corner.get("measurements", []):
+        if "crossings" not in m:
+            continue
+        c = m["crossings"] or {}
+        where = f"{corner['corner_id']}: crossing series {m['name']}"
+        if c.get("truncated"):
+            raise ProbeError(f"{where} is truncated")
+        times, edges = c.get("times"), c.get("edges")
+        if times is None or edges is None or len(times) != len(edges):
+            raise ProbeError(f"{where} does not record a direction for every crossing")
+        if any(b <= a for a, b in zip(times, times[1:])):
+            raise ProbeError(f"{where} is not in time order")
+        out[m["name"]] = c
     return out
+
+
+def history(where, c, samples):
+    """(level before the first crossing, [(time, "rise" | "fall")]) from the recorded directions.
+
+    ``samples`` is [(time, high)], the levels sampled in the same run. Directions that do not
+    alternate, or a sample that contradicts them, mean the series is not the signal's history."""
+    evs = list(zip(c["times"], c["edges"]))
+    kinds = [kind for _, kind in evs]
+    if any(kind not in ("rise", "fall") for kind in kinds) or any(a == b for a, b in zip(kinds, kinds[1:])):
+        raise ProbeError(f"{where}: recorded crossing directions do not alternate")
+    start = kinds[0] == "fall" if kinds else samples[0][1]
+    for t, high in samples:
+        if level_at(start, c["times"], t) != high:
+            raise ProbeError(f"{where}: sampled {'high' if high else 'low'} at {t * 1e9:.3f} ns, "
+                             "against the recorded crossing directions")
+    return start, evs
+
+
+def value(corner, vals, name):
+    v = vals.get(name)
+    if v is None:
+        raise ProbeError(f"{corner['corner_id']}: measurement {name} is missing")
+    return v
+
+
+def check_coverage(where, cross, vhi, vlo, t_dis, t_re, run):
+    """Raise ProbeError unless the capture observed the whole run up to ``run``.
+
+    The assertion is graded against the planned stop, so every REF edge, both enable transitions,
+    VCTRL's extremes in every whole cycle, and every T8 arrival that a locked line owes by the stop
+    (REF edge k plus one period plus the tolerance) have to be there. A capture cut short, or a line
+    that stopped, would otherwise read as a predicate that holds "to the end"."""
+    missing = next((n for n, *_ in LOOP_SERIES if n not in cross), None)
+    if missing:
+        raise ProbeError(f"{where}: crossing series {missing} is missing")
+    t_ref, t_t8 = cross["t_ref"]["times"], cross["t_t8"]["times"]
+    for name in ("t_ref", "t_t8", "t_to"):
+        if any(kind != "rise" for kind in cross[name]["edges"]):
+            raise ProbeError(f"{where}: {name} holds a crossing that is not a rise")
+    due = math.floor((run - EDGE0) / PERIOD + 1e-6) + 1
+    bad = next((k for k in range(1, due + 1) if k > len(t_ref) or abs(t_ref[k - 1] - edge(k)) > EDGE_TOL), None)
+    if bad or len(t_ref) != due:
+        raise ProbeError(f"{where}: incomplete capture: REF edge {bad or due + 1} of {due} is not at its ideal time "
+                         f"({len(t_ref)} edges recorded)")
+    en = list(zip(cross["t_en"]["times"], cross["t_en"]["edges"]))
+    want = [(t_dis, "fall"), (t_re, "rise")]
+    if [kind for _, kind in en] != ["fall", "rise"] or any(abs(t - w) > ENABLE_TOL for (t, _), (w, _) in zip(en, want)):
+        raise ProbeError(f"{where}: incomplete capture: EN crossings {en} are not the disable and the re-enable")
+    cycles = int(round(run / PERIOD)) - 1
+    bad = next((k for k in range(1, cycles + 1) if k not in vhi or k not in vlo or vhi[k] < vlo[k]), None)
+    if bad:
+        raise ProbeError(f"{where}: incomplete capture: no VCTRL maximum and minimum for input cycle {bad} of {cycles}")
+    owed = sum(1 for t in t_ref if t + (1 + TOL) * PERIOD <= run)
+    if not owed <= len(t_t8) <= due:
+        raise ProbeError(f"{where}: {len(t_t8)} T8 arrivals, and {owed} to {due} fit a line within tolerance up to the stop: "
+                         "the capture is incomplete or the delay is out of tolerance at the stop")
+    late = next((k for k, (a, b) in enumerate(zip(t_ref, t_t8), 1) if b <= a), None)
+    if late:
+        raise ProbeError(f"{where}: T8 edge {late} arrives before REF edge {late} launches")
 
 
 def sustained_rise(evs, stop_high):
@@ -339,13 +415,49 @@ def first_sustained(win, j_from, j_to):
     return found
 
 
-def assertion(start_high, lock_events, t_first, t_end, deadline, stop):
+def unqualified_from(t, until, holds):
+    """First time in [t, until) at which the predicate held nowhere in the preceding 128 cycles, or
+    None. ``holds`` are the ends of every qualifying window, in time order."""
+    for h in holds:
+        if h > t:
+            break
+        t = max(t, h + LAG * PERIOD)
+    return t if t < until else None
+
+
+def has_own_hold(lock_events, t, t_from, holds):
+    """Whether a qualifying window ended in this acquisition (from ``t_from``), after the last fall of
+    ``LOCK`` and no later than its rise at ``t``: what the rise can be answering."""
+    fell = max((x for x, kind in lock_events if kind == "fall" and x < t), default=t_from)
+    return any(max(fell, t_from) < h <= t for h in holds)
+
+
+def premature_rises(lock_events, t_from, t_end, holds):
+    """Rises of ``LOCK`` from ``t_from`` on that row 12 does not allow: ``LOCK`` = 1 needs the predicate
+    to have held within the preceding 128 cycles. A rise on history from before a loss is premature
+    too when that history expires before the predicate holds again at ``t_end``."""
+    out = []
+    for i, (t, kind) in enumerate(lock_events):
+        if kind != "rise" or not t_from <= t < t_end:
+            continue
+        high_to = lock_events[i + 1][0] if i + 1 < len(lock_events) else math.inf
+        gap = unqualified_from(t, min(high_to, t_end), holds)
+        if gap is not None and (gap == t or not has_own_hold(lock_events, t, t_from, holds)):
+            out.append(t)
+    return out
+
+
+def assertion(start_high, lock_events, t_first, t_end, deadline, stop, holds, t_from=0.0):
     """Grade ``LOCK`` against one qualifying window (first edge at ``t_first``, ending at ``t_end``).
 
-    ``lock_events`` is every (time, "rise" | "fall") of the run and ``start_high`` the level before
-    the first. On time: high at the deadline on a rise that happened inside or after the window. A
-    ``LOCK`` that was already high when the window began shows no assertion at all, so it is
-    "not demonstrated", never a pass; so is a run that stops before the deadline."""
+    ``lock_events`` is every (time, "rise" | "fall") of the run, ``start_high`` the level before the
+    first, ``holds`` the end of every qualifying window of the run and ``t_from`` the start of the
+    acquisition being graded (power-up or the re-enable). On time: high at the deadline on a rise
+    that answers a completed window, with no premature rise before it. A rise with no qualifying
+    window in the preceding 128 cycles is "premature" (row 12: ``LOCK`` = 1 only if the predicate
+    held there), even when ``LOCK`` is high at the deadline. A ``LOCK`` that was already high when
+    the window began, or that rose on history from before the loss, shows no assertion at all, so it
+    is "not demonstrated", never a pass. A run that stops before the deadline is inconclusive."""
     out = {"window_end_ns": t_end * 1e9, "deadline_ns": deadline * 1e9}
     if deadline > stop:
         out.update(verdict="inconclusive", why="the run ends before the deadline")
@@ -356,9 +468,20 @@ def assertion(start_high, lock_events, t_first, t_end, deadline, stop):
             break
         level, since = kind == "rise", (t if kind == "rise" else None)
     out["lock_high_at_deadline"] = level
-    if level and (since is None or since < t_first):
+    early = premature_rises(lock_events, t_from, t_end, holds)
+    if early:
+        out["premature_rises_ns"] = [t * 1e9 for t in early]
+    if level and (since is None or since < t_from):
         out.update(verdict="not demonstrated", lock_rise_ns=None if since is None else since * 1e9,
                    why="LOCK was already high when the window began")
+    elif level and early:
+        out.update(verdict="premature", lock_rise_ns=early[0] * 1e9,
+                   why=f"LOCK rises at {early[0] * 1e9:.3f} ns with no qualifying window to assert on")
+    elif level and since < t_first:
+        out.update(verdict="not demonstrated", lock_rise_ns=since * 1e9, why="LOCK was already high when the window began")
+    elif level and not has_own_hold(lock_events, since, t_from, holds):
+        out.update(verdict="not demonstrated", lock_rise_ns=since * 1e9,
+                   why="LOCK rose on history from before the loss, before the predicate held again")
     elif level:
         out.update(verdict="on time", lock_rise_ns=since * 1e9, margin_ns=(deadline - since) * 1e9,
                    falls_after_rise=sum(1 for t, kind in lock_events if kind == "fall" and t > since))
@@ -376,29 +499,36 @@ def assertion(start_high, lock_events, t_first, t_end, deadline, stop):
 def loop_corner(corner, req, manifest):
     """Every timing fact of one mixed-loop unit, from its envelope measurements alone."""
     vals = evidence.mvals(corner)
-    cross = {m["name"]: (m.get("crossings") or {}) for m in corner.get("measurements", []) if "crossings" in m}
-    for name, c in cross.items():
-        if c.get("truncated"):
-            raise ProbeError(f"{corner['corner_id']}: crossing series {name} is truncated")
+    cross = crossing_series(corner)
     vdd = corner["supply_v"]["Vdd"]
     run = manifest["run_s"]
     st = dllbench.state_of(req, corner)
+    if st is None:
+        raise ProbeError(f"{corner['corner_id']}: the start-state sources match no state of the manifest")
     t_dis, t_re = st["ic"]["vtdis"] * 1e-9, st["ic"]["vtre"] * 1e-9
-    t_ref, t_t8 = cross["t_ref"]["times"], cross["t_t8"]["times"]
-    delays = {i + 1: t_t8[i] - t_ref[i] for i in range(min(len(t_ref), len(t_t8)))}
     vhi = {int(n[4:]): v for n, v in vals.items() if n.startswith("vhi_") and v is not None}
     vlo = {int(n[4:]): v for n, v in vals.items() if n.startswith("vlo_") and v is not None}
+    check_coverage(corner["corner_id"], cross, vhi, vlo, t_dis, t_re, run)
+    t_ref, t_t8 = cross["t_ref"]["times"], cross["t_t8"]["times"]
+    delays = {i + 1: t_t8[i] - t_ref[i] for i in range(len(t_t8))}
     win = windows(delays, vhi, vlo)
     j_last = max(win)
+    holds = [t_t8[j - 1] for j in sorted(win) if win[j][0]]
     sig = {}
     for name, level in LEVEL_OF.items():
-        start = vals[level] > vdd / 2
-        sig[name] = {"start_high": start, "events": events(start, cross[name]["times"])}
+        samples = [(START_AT, value(corner, vals, level) > vdd / 2)]
+        if name == "t_lock":  # the bench's own LOCK samples, a fraction of VDD at every 16th REF edge
+            samples += [(vals[f"te_{j}"], vals[f"ls_{j}"] > 0.5)
+                        for j in range(dllbench.SAMPLE_STEP, req["window"]["j_end"] + 1, dllbench.SAMPLE_STEP)
+                        if vals.get(f"te_{j}") is not None and vals.get(f"ls_{j}") is not None]
+        start, evs = history(f"{corner['corner_id']}: {name}", cross[name], samples)
+        sig[name] = {"start_high": start, "events": evs}
         sig[name]["end_high"] = level_at(start, cross[name]["times"], run)
     lock_ev = sig["t_lock"]["events"]
     t_to = cross["t_to"]["times"]
 
-    # re-enable: the first edge whose window breaks after the re-enable, then the first sustained one
+    # re-enable: the first edge launched after it whose window is false, then the first sustained one. The
+    # window of the cycle the re-enable falls in is false already; it ends at the T8 edge before that one.
     j_re = next(j for j in sorted(win) if t_ref[j - 1] >= t_re)
     j_break = next((j for j in sorted(win) if j >= j_re and not win[j][0]), None)
     j_q = first_sustained(win, (j_break or j_re) + 1, j_last) if j_break else None
@@ -473,12 +603,16 @@ def loop_corner(corner, req, manifest):
         re["qualifying"] = {"edge": j_q, "first_edge": j_q - WINDOW + 1, "start_ns": t_ref[j_q - WINDOW] * 1e9,
                             "first_true_edge_any": first_any, "worst_err_ps": win[j_q][1] * 1e12,
                             "span_mv": win[j_q][2] * 1e3}
-        re["assertion"] = assertion(sig["t_lock"]["start_high"], lock_ev, t_ref[j_q - WINDOW], t_end, t_end + LAG * PERIOD, run)
+        re["assertion"] = assertion(sig["t_lock"]["start_high"], lock_ev, t_ref[j_q - WINDOW], t_end,
+                                    t_end + LAG * PERIOD, run, holds, t_re)
         # what gated the count
         def last_rise_before(name, limit):
             rises = [t for t, kind in sig[name]["events"] if kind == "rise" and t_re <= t <= limit]
             return rises[-1] if rises else None
-        stop = (re["assertion"].get("lock_rise_ns") or run * 1e9) * 1e-9
+        rise_ns = re["assertion"].get("lock_rise_ns")
+        if rise_ns is not None and rise_ns * 1e-9 < t_re:
+            rise_ns = None  # LOCK never answered the re-enable: nothing of it gated a count
+        stop = run if rise_ns is None else rise_ns * 1e-9
         gate = {}
         for name in ("t_s1", "t_s2n", "t_still", "t_good"):
             t = last_rise_before(name, stop)
@@ -507,7 +641,7 @@ def loop_corner(corner, req, manifest):
             gate.update(phase_flags_true_ns=None, flags_low_at_end=low, last_two_flag_crossings_ns=[t * 1e9 for t in last])
         gate["still_after_window_end_ns"] = None if s is None else s - t_end * 1e9
         gate["still_after_5mV_settle_ns"] = None if s is None else s - within[0.005] * 1e9
-        gate["good_to_lock_ns"] = None if g is None or "lock_rise_ns" not in re["assertion"] else re["assertion"]["lock_rise_ns"] - g
+        gate["good_to_lock_ns"] = None if g is None or rise_ns is None else rise_ns - g
         gate["sensor_lag_mv"] = [[k, round(edge(k) * 1e9, 3)] + [round(x * 1e3, 4) for x in sensor_taps(vals, k)]
                                  for k in range(LAG_STEP, j_last + 1, LAG_STEP)
                                  if t_re - 40e-9 <= edge(k) <= t_re + 420e-9 and sensor_taps(vals, k) is not None]
@@ -521,7 +655,7 @@ def loop_corner(corner, req, manifest):
         t_end = t_t8[j_a - 1]
         acq["qualifying"] = {"edge": j_a, "start_ns": t_ref[j_a - WINDOW] * 1e9}
         acq["assertion"] = assertion(sig["t_lock"]["start_high"], [e for e in lock_ev if e[0] <= t_dis],
-                                     t_ref[j_a - WINDOW], t_end, t_end + LAG * PERIOD, t_dis)
+                                     t_ref[j_a - WINDOW], t_end, t_end + LAG * PERIOD, t_dis, holds)
         acq["vctrl_first_cycle_v"] = (vhi[1] + vlo[1]) / 2
     out["acquisition"] = acq
     out["lock_events_ns"] = [[round(t * 1e9, 4), kind] for t, kind in lock_ev]
@@ -533,19 +667,16 @@ def loop_corner(corner, req, manifest):
 
 def sensor_corner(corner):
     vals = evidence.mvals(corner)
-    cross = {m["name"]: (m.get("crossings") or {}) for m in corner.get("measurements", []) if "crossings" in m}
+    cross = crossing_series(corner)
     vdd = corner["supply_v"]["Vdd"]
     out = {"corner": corner["corner_id"], "job_id": corner.get("job_id"), "vdd": vdd, "cases": {}}
     for name, start, slew in SENSOR_CASES:
-        c = cross[f"t_still_{name}"]
-        if c.get("truncated"):
-            raise ProbeError(f"{corner['corner_id']}: t_still_{name} is truncated")
-        pre_high = vals[f"still_{name}_pre"] > vdd / 2
-        end_high = vals[f"still_{name}_end"] > vdd / 2
+        # the sample 1 ns before the stop is also the evidence that the capture reached it
+        pre_high = value(corner, vals, f"still_{name}_pre") > vdd / 2
+        end_high = value(corner, vals, f"still_{name}_end") > vdd / 2
         slew_end = None if slew is None else SLEW_START + slew
-        before = [t for t in c["times"] if t < SLEW_START]
-        start_high = pre_high ^ (len(before) % 2 == 1)
-        evs = events(start_high, c["times"])
+        _, evs = history(f"{corner['corner_id']}: t_still_{name}", cross[f"t_still_{name}"],
+                         [(SLEW_START - 1e-9, pre_high), (SENSOR_STOP - 1e-9, end_high)])
         after = [e for e in evs if e[0] >= SLEW_START]
         rec = sustained_rise(after, end_high)
         fact = {
@@ -580,6 +711,95 @@ def sensor_corner(corner):
     return out
 
 
+def _read(path):
+    with open(path, "rb") as fh:
+        return fh.read()
+
+
+def _sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def split_sources(staged, sources):
+    """The parts of a staged DUT, cut at line ends so that each hashes to its manifest identity.
+
+    ``staged`` is the archived file ``dllbench.stage_dut`` wrote: the sources one after the other.
+    Raises ProbeError when it is not exactly ``sources``."""
+    parts, lines, at = [], staged.splitlines(keepends=True), 0
+    for src in sources:
+        digest, start = hashlib.sha256(), at
+        while at < len(lines) and digest.hexdigest() != src["sha256"]:
+            digest.update(lines[at])
+            at += 1
+        if digest.hexdigest() != src["sha256"]:
+            raise ProbeError(f"the archived DUT does not contain {src['file']} at the manifest's sha256 {src['sha256']}")
+        parts.append(b"".join(lines[start:at]))
+    if at != len(lines):
+        raise ProbeError("the archived DUT holds more than the sources its manifest names")
+    return parts
+
+
+def check_simulated(name, env, deck, included=()):
+    """Raise ProbeError unless ENV records DECK, and the files it includes, as what was simulated.
+
+    The client's closure names the deck and its includes. Each fleet worker records its own closure;
+    it localises the include lines of a deck, so only a file without any keeps its hash there."""
+    sim = env.get("environment") or {}
+    want = {_sha(deck)} | {_sha(d) for d in included}
+    if sim.get("netlist_sha256") != _sha(deck):
+        raise ProbeError(f"{name}: the envelope did not simulate the archived deck")
+    if {c.get("sha256") for c in sim.get("netlist_closure") or []} != want:
+        raise ProbeError(f"{name}: the envelope's netlist closure is not the archived deck and DUT")
+    remote = sim.get("remote") or {}
+    for job in remote.get("fleet") or [remote]:
+        ran = job.get("runner_netlist_closure")
+        if ran is not None and not {_sha(d) for d in (included or (deck,))} <= {c.get("sha256") for c in ran}:
+            raise ProbeError(f"{name}: fleet job {job.get('job_id')} did not run the archived netlist")
+
+
+def check_points(name, env, request):
+    """Raise ProbeError unless ENV holds every process / supply / temperature of REQUEST exactly once."""
+    def point(process, unit):
+        return process, sorted(unit["supply_v"].items()), unit["temperature_c"]
+
+    want = sorted(point(u["process"]["name"], u) for u in request["corners"]["units"])
+    got = sorted(point(c["process"], c) for c in env.get("corners") or [])
+    if len(want) != 3 or got != want:
+        raise ProbeError(f"{name}: the envelope does not hold each of the 3 requested reduced-set corners exactly once")
+
+
+def check_identity(out_dir, manifest, env, senv):
+    """Raise ProbeError unless both envelopes simulated OUT_DIR's own decks, DUT and corners.
+
+    The result names the DUT from the manifest, so the manifest has to describe the netlists that
+    ran. Only files under OUT_DIR are read: the detector in the checkout moves on, an archived run
+    does not."""
+    loop, sensor = os.path.join(out_dir, "loop"), os.path.join(out_dir, "sensor")
+    deck = _read(os.path.join(loop, "decks", f"tb_{LOOP_TAG}.spice"))
+    includes = [line.split()[1] for line in deck.decode("utf-8").splitlines() if line.startswith(".include ")]
+    if len(includes) != 1:
+        raise ProbeError(f"loop/{LOOP_TAG}: the archived deck includes {includes}, expected the staged DUT alone")
+    dut = _read(os.path.join(loop, "decks", includes[0]))
+    check_simulated(f"loop/{LOOP_TAG}", env, deck, [dut])
+    sources = manifest["dut_netlists"]
+    detector = [part for part, src in zip(split_sources(dut, sources), sources)
+                if os.path.basename(src["file"]) == os.path.basename(DETECTOR)]
+    if len(detector) != 1:
+        raise ProbeError(f"loop/{LOOP_TAG}: the manifest does not name one {os.path.basename(DETECTOR)}")
+    sdeck = _read(os.path.join(sensor, "decks", "slew.spice"))
+    check_simulated("sensor/slew", senv, sdeck)
+    if not sdeck.startswith(detector[0]):
+        raise ProbeError("sensor/slew: the archived deck does not carry the loop's detector")
+
+    def cards(text):
+        return [line for line in text.splitlines() if line.strip() and not line.startswith("*")]
+
+    if cards(sdeck[len(detector[0]):].decode("utf-8")) != cards(sensor_body()):
+        raise ProbeError("sensor/slew: the archived deck does not carry the stimulus this tool grades")
+    check_points(f"loop/{LOOP_TAG}", env, evidence.load(os.path.join(loop, "requests", f"{LOOP_TAG}.request.json")))
+    check_points("sensor/slew", senv, evidence.load(os.path.join(sensor, "requests", "slew.request.json")))
+
+
 def _load_run(out_dir):
     loop = os.path.join(out_dir, "loop")
     manifest = evidence.load(os.path.join(loop, "manifest.json"))
@@ -592,8 +812,7 @@ def _load_run(out_dir):
         bad = [c["corner_id"] for c in e.get("corners", []) if c.get("status") == "error"]
         if bad:
             raise ProbeError(f"{name}: errored corners {bad}")
-        if len(e.get("corners", [])) != 3:
-            raise ProbeError(f"{name}: {len(e.get('corners', []))} corners, expected the 3 of the reduced set")
+    check_identity(out_dir, manifest, env, senv)
     return manifest, req, env, senv
 
 
@@ -607,6 +826,11 @@ def short(corner_id):
     if len(parts) == 3 and parts[1].startswith("Vdd="):
         return f"{parts[0]}/{parts[1][4:].split('_')[0]}V/{parts[2]}"
     return corner_id
+
+
+def premature_note(a):
+    early = a.get("premature_rises_ns")
+    return "; also premature at " + ", ".join(f"{t:.3f}" for t in early) + " ns" if early else ""
 
 
 def tables(result):
@@ -628,7 +852,7 @@ def tables(result):
                      f"{v['peak_below_rail_v'] * 1e3:.1f} | {v['within_50mV_of_final_ns']:.2f} | "
                      f"{v['within_5mV_of_final_ns']:.2f} | {v['final_v']:.4f} |")
     lines += ["", "### Mixed loop: assertion after the re-enable (times in ns)", "",
-              "| corner | first false window | `LOCK` fall | first sustained window (edges) | window end | deadline | `LOCK` rise | verdict |",
+              "| corner | first false window launched after it | `LOCK` fall | first sustained window (edges) | window end | deadline | `LOCK` rise | verdict |",
               "|---|---|---|---|---|---|---|---|"]
     for c in result["loop"]:
         r = c["reenable"]
@@ -642,8 +866,12 @@ def tables(result):
             verdict = f"**LATE by {a['late_by_ns']:.3f} ns**"
         elif a["verdict"] == "absent":
             verdict = "**ABSENT**: " + a["why"]
+        elif a["verdict"] == "premature":
+            verdict = "**PREMATURE**: " + a["why"]
         else:
             verdict = a["verdict"] + ": " + a["why"]
+        if a["verdict"] in ("late", "absent"):
+            verdict += premature_note(a)
         lines.append(f"| {c['corner']} | {_f(r['first_false_ns'])} | {_f(r['lock_fall_ns'])} | {q['first_edge']}-{q['edge']} | "
                      f"{a['window_end_ns']:.3f} | {a['deadline_ns']:.3f} | {_f(a.get('lock_rise_ns'))} | {verdict} |")
     lines += ["", "### Mixed loop: what gated the count (times in ns)", "",
@@ -689,7 +917,10 @@ def tables(result):
             lines.append(f"| {c['corner']} | - | {'high' if q['lock_start_high'] else 'low'} | none | - | - | no qualifying window |")
             continue
         verdict = {"on time": f"on time, {a.get('margin_ns', 0):.3f} ns early", "late": f"**LATE by {a.get('late_by_ns', 0):.3f} ns**",
-                   "absent": "**ABSENT** to the disable"}.get(a["verdict"], f"{a['verdict']}: {a.get('why')}")
+                   "absent": "**ABSENT** to the disable",
+                   "premature": f"**PREMATURE**: {a.get('why')}"}.get(a["verdict"], f"{a['verdict']}: {a.get('why')}")
+        if a["verdict"] in ("late", "absent"):
+            verdict += premature_note(a)
         lines.append(f"| {c['corner']} | {q['vctrl_first_cycle_v']:.4f} | {'high' if q['lock_start_high'] else 'low'} | "
                      f"{a['window_end_ns']:.3f} | {a['deadline_ns']:.3f} | {_f(a.get('lock_rise_ns'))} | {verdict} |")
     lines += ["", "### Sensor alone: `STILL` after a slew to the lock bias (times in ns)", "",

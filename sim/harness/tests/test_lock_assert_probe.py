@@ -8,6 +8,7 @@ nothing simulates.
 """
 
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -16,10 +17,12 @@ import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(os.path.dirname(HERE))
 BENCH = os.path.join(SIM, "lock-assert")
+ARCHIVE = os.path.join(BENCH, "results", "20270101T071638Z")
 NETLIST = os.path.join(SIM, "..", "design", "netlist", "lock_detector.spice")
 
 _SPEC = importlib.util.spec_from_file_location("lock_assert_probe", os.path.join(BENCH, "assert_probe.py"))
@@ -67,56 +70,129 @@ class Predicate(unittest.TestCase):
         self.assertIsNone(probe.first_sustained(probe.windows(*trace(400, bad_delay={399})), 151, 400))
 
 
+def cycles(a, b):
+    """Window ends at every whole nanosecond from a to b, in seconds."""
+    return [k * 1e-9 for k in range(a, b + 1)]
+
+
 class Assertion(unittest.TestCase):
-    def grade(self, events, start_high=False, stop=2000e-9):
-        return probe.assertion(start_high, events, 1000e-9, 1064e-9, 1192e-9, stop)
+    """One window from 1000 to 1064 ns with its deadline at 1192 ns, in an acquisition that starts at
+    900 ns. The predicate held up to 899 ns, and holds again from 1064 ns on."""
+
+    def grade(self, events, start_high=False, stop=2000e-9, holds=None):
+        holds = cycles(100, 899) + cycles(1064, 2000) if holds is None else holds
+        return probe.assertion(start_high, [(t * 1e-9, kind) for t, kind in events], 1000e-9, 1064e-9, 1192e-9, stop,
+                               holds, 900e-9)
 
     def test_rise_inside_the_deadline_is_on_time_with_its_margin(self):
-        a = self.grade([(950e-9, "fall"), (1150e-9, "rise")], start_high=True)
+        a = self.grade([(950, "fall"), (1150, "rise")], start_high=True)
         self.assertEqual(a["verdict"], "on time")
         self.assertAlmostEqual(a["margin_ns"], 42.0)
+        self.assertNotIn("premature_rises_ns", a)
 
     def test_rise_after_the_deadline_is_late_by_the_difference(self):
-        a = self.grade([(950e-9, "fall"), (1240e-9, "rise")], start_high=True)
+        a = self.grade([(950, "fall"), (1240, "rise")], start_high=True)
         self.assertEqual(a["verdict"], "late")
         self.assertAlmostEqual(a["late_by_ns"], 48.0)
 
     def test_low_through_the_end_of_the_run_is_absent(self):
-        a = self.grade([(950e-9, "fall")], start_high=True)
+        a = self.grade([(950, "fall")], start_high=True)
         self.assertEqual(a["verdict"], "absent")
         self.assertFalse(a["lock_high_at_deadline"])
 
     def test_a_level_that_was_already_high_demonstrates_nothing(self):
-        for events, start in (([], True), ([(400e-9, "rise")], False)):
+        for events, start in (([], True), ([(400, "rise")], False)):
             a = self.grade(events, start_high=start)
             self.assertEqual(a["verdict"], "not demonstrated")
 
     def test_a_run_that_stops_before_the_deadline_is_inconclusive(self):
-        a = self.grade([(950e-9, "fall")], start_high=True, stop=1190e-9)
+        a = self.grade([(950, "fall")], start_high=True, stop=1190e-9)
         self.assertEqual(a["verdict"], "inconclusive")
+
+    def test_a_rise_with_no_window_in_the_preceding_128_cycles_is_premature(self):
+        a = self.grade([(902, "fall"), (1040, "rise")], start_high=True)   # the last window ended 141 ns before
+        self.assertEqual(a["verdict"], "premature")
+        self.assertAlmostEqual(a["lock_rise_ns"], 1040.0)
+        self.assertNotIn("margin_ns", a)
+
+    def test_a_rise_on_old_history_is_premature_once_that_history_expires(self):
+        # allowed from 1010 to 899 + 128 = 1027 ns, then high with nothing behind it until 1064 ns
+        a = self.grade([(902, "fall"), (1010, "rise")], start_high=True)
+        self.assertEqual(a["verdict"], "premature")
+
+    def test_a_rise_on_old_history_that_does_not_expire_is_allowed_but_shows_no_assertion(self):
+        holds = cycles(100, 980) + cycles(1064, 2000)
+        a = self.grade([(985, "fall"), (1010, "rise")], start_high=True, holds=holds)
+        self.assertEqual(a["verdict"], "not demonstrated")
+        self.assertIn("before the predicate held again", a["why"])
+
+    def test_a_rise_that_answers_an_earlier_brief_hold_is_on_time(self):
+        holds = cycles(100, 899) + cycles(990, 999) + cycles(1064, 2000)
+        a = self.grade([(902, "fall"), (1010, "rise")], start_high=True, holds=holds)
+        self.assertEqual(a["verdict"], "on time")
+
+    def test_a_premature_pulse_denies_credit_to_a_later_rise_and_is_named_beside_a_late_one(self):
+        pulse = [(902, "fall"), (1040, "rise"), (1050, "fall")]
+        a = self.grade(pulse + [(1150, "rise")], start_high=True)
+        self.assertEqual(a["verdict"], "premature")
+        a = self.grade(pulse + [(1240, "rise")], start_high=True)
+        self.assertEqual(a["verdict"], "late")
+        self.assertEqual([round(t, 6) for t in a["premature_rises_ns"]], [1040.0])
 
 
 class Levels(unittest.TestCase):
-    def test_events_and_levels_follow_the_start_level(self):
-        times = [10e-9, 30e-9, 50e-9]
-        self.assertEqual([k for _, k in probe.events(True, times)], ["fall", "rise", "fall"])
-        self.assertTrue(probe.level_at(True, times, 40e-9))
-        self.assertFalse(probe.level_at(True, times, 60e-9))
+    TIMES = [10e-9, 30e-9, 50e-9]
+
+    def history(self, times, edges, samples):
+        return probe.history("x", {"times": times, "edges": edges}, samples)
+
+    def test_events_follow_the_recorded_directions(self):
+        start, evs = self.history(self.TIMES, ["fall", "rise", "fall"], [(20e-9, False), (40e-9, True)])
+        self.assertTrue(start)
+        self.assertEqual([k for _, k in evs], ["fall", "rise", "fall"])
+        self.assertTrue(probe.level_at(start, self.TIMES, 40e-9))
+        self.assertFalse(probe.level_at(start, self.TIMES, 60e-9))
+
+    def test_a_crossing_before_the_first_sample_does_not_invert_the_rest(self):
+        start, evs = self.history([0.05e-9, 30e-9], ["rise", "fall"], [(0.1e-9, True)])
+        self.assertFalse(start)
+        self.assertEqual(evs[-1], (30e-9, "fall"))
+
+    def test_the_sampled_level_stands_when_nothing_crosses(self):
+        self.assertEqual(self.history([], [], [(0.1e-9, True)]), (True, []))
+
+    def test_directions_that_contradict_a_sample_or_do_not_alternate_are_refused(self):
+        for edges, samples in ((["fall", "rise", "fall"], [(20e-9, True)]), (["fall", "fall", "rise"], [(1e-9, True)])):
+            with self.assertRaises(probe.ProbeError):
+                self.history(self.TIMES, edges, samples)
 
     def test_sustained_rise_needs_a_high_end_and_a_final_rise(self):
-        evs = probe.events(True, [10e-9, 30e-9])
-        self.assertEqual(probe.sustained_rise(evs, True), 30e-9)
-        self.assertIsNone(probe.sustained_rise(probe.events(True, [10e-9]), False))
+        self.assertEqual(probe.sustained_rise([(10e-9, "fall"), (30e-9, "rise")], True), 30e-9)
+        self.assertIsNone(probe.sustained_rise([(10e-9, "fall")], False))
         self.assertIsNone(probe.sustained_rise([], True))
 
 
-def synthetic_corner(lock_rise_ns, vdd=1.2, final=0.748, lock_start=0.0):
+def series(name, start_high, times):
+    """A crossing series as `klt sim` records it, alternating from `start_high`."""
+    edges = ["fall" if start_high ^ (i % 2 == 1) else "rise" for i in range(len(times))]
+    return {"name": name, "crossings": {"times": list(times), "edges": edges, "truncated": False}}
+
+
+def rises(name, times):
+    return {"name": name, "crossings": {"times": list(times), "edges": ["rise"] * len(times), "truncated": False}}
+
+
+def find(corner, name):
+    return next(m for m in corner["measurements"] if m["name"] == name)
+
+
+def synthetic_corner(lock_rise_ns, vdd=1.2, final=0.748, lock_start=False, lock_ns=None):
     """One envelope corner of a 2 us re-enable run with a known answer.
 
     VCTRL starts at VDD and approaches `final` with a 20 ns time constant, is held through the
     disable (800-900 ns), is reset to VDD at the re-enable and approaches `final` again. The T8
     delay is one period plus 1 ps per mV of VCTRL above `final`. LOCK rises at 250 ns, falls at
-    902 ns and rises again at `lock_rise_ns` (None: never)."""
+    902 ns and rises again at `lock_rise_ns` (None: never), or crosses at `lock_ns` from `lock_start`."""
     n = 2000
 
     def vc(t):
@@ -125,19 +201,22 @@ def synthetic_corner(lock_rise_ns, vdd=1.2, final=0.748, lock_start=0.0):
 
     t_ref = [probe.edge(k) for k in range(1, n + 1)]
     t_t8 = [t_ref[k - 1] + T - 1e-12 * (vc(t_ref[k - 1]) - final) * 1e3 for k in range(1, n)]
+    if lock_ns is None:
+        lock_ns = [250.0, 902.0] + ([lock_rise_ns] if lock_rise_ns else [])
+    lock = [t * 1e-9 for t in lock_ns]
     meas = [
-        {"name": "t_ref", "crossings": {"times": t_ref, "truncated": False}},
-        {"name": "t_t8", "crossings": {"times": t_t8, "truncated": False}},
-        {"name": "t_en", "crossings": {"times": [800e-9, 900e-9], "truncated": False}},
-        {"name": "t_lock", "crossings": {"times": [250e-9, 902e-9] + ([lock_rise_ns * 1e-9] if lock_rise_ns else []),
-                                         "truncated": False}},
-        {"name": "t_still", "crossings": {"times": [2e-9, 180e-9, 901e-9, 1150e-9], "truncated": False}},
-        {"name": "t_good", "crossings": {"times": [2e-9, 181e-9, 901e-9, 1151e-9], "truncated": False}},
-        {"name": "t_s1", "crossings": {"times": [901e-9, 905e-9], "truncated": False}},
-        {"name": "t_s2n", "crossings": {"times": [901e-9, 960e-9], "truncated": False}},
-        {"name": "t_to", "crossings": {"times": [245e-9, 1215e-9], "truncated": False}},
+        rises("t_ref", t_ref),
+        rises("t_t8", t_t8),
+        series("t_en", True, [800e-9, 900e-9]),
+        series("t_lock", lock_start, lock),
+        series("t_still", True, [2e-9, 180e-9, 901e-9, 1150e-9]),
+        series("t_good", True, [2e-9, 181e-9, 901e-9, 1151e-9]),
+        series("t_s1", True, [901e-9, 905e-9]),
+        series("t_s2n", True, [901e-9, 960e-9]),
+        rises("t_to", [245e-9, 1215e-9]),
     ]
-    vals = {"lock_t0": lock_start, "still_t0": vdd, "good_t0": vdd, "s1_t0": vdd, "s2n_t0": vdd}
+    vals = {"lock_t0": vdd * probe.level_at(lock_start, lock, 0.1e-9),
+            "still_t0": vdd, "good_t0": vdd, "s1_t0": vdd, "s2n_t0": vdd}
     for k in range(1, n):
         a, b = vc(probe.edge(k)), vc(probe.edge(k + 1))
         if probe.edge(k) < 900e-9 <= probe.edge(k + 1):
@@ -148,10 +227,9 @@ def synthetic_corner(lock_rise_ns, vdd=1.2, final=0.748, lock_start=0.0):
     j_end = 1998
     for j in range(16, j_end + 1, 16):
         vals[f"te_{j}"], vals[f"ds_{j}"] = t_ref[j - 1], t_t8[j - 1] - t_ref[j - 1]
-        lock = probe.level_at(lock_start > vdd / 2, meas[3]["crossings"]["times"], t_ref[j - 1])
-        vals[f"ls_{j}"] = 1.0 if lock else 0.0
+        vals[f"ls_{j}"] = float(probe.level_at(lock_start, lock, t_ref[j - 1]))
     vals.update(perr=0.0, vcpp=0.0, d8_64=T, rail_hi=vdd - final, rail_lo=final,
-                lock_end=1.0 if lock_rise_ns else 0.0)
+                lock_end=float(probe.level_at(lock_start, lock, 2e-6)))
     meas += [{"name": k, "value": v} for k, v in vals.items()]
     axes = {"vic": -1.0, "vton": -1.0, "vtdis": 800.0, "vtre": 900.0, "vtclk": -1.0}
     corner = {"corner_id": "synthetic", "supply_v": dict(axes, Vdd=vdd), "measurements": meas}
@@ -213,15 +291,83 @@ class LoopEvaluation(unittest.TestCase):
 
     def test_a_phase_flag_that_never_settles_is_reported_as_never(self):
         corner, req, manifest = synthetic_corner(None)
-        for m in corner["measurements"]:
-            if m["name"] == "t_s2n":      # one pulse per cycle to the end of the run
-                m["crossings"]["times"] = [901e-9] + [t for k in range(905, 2000) for t in (k * 1e-9 + 0.22e-9, k * 1e-9 + 0.35e-9)]
+        # one pulse per cycle to the end of the run
+        pulses = [t for k in range(905, 2000) for t in (k * 1e-9 + 0.22e-9, k * 1e-9 + 0.35e-9)]
+        find(corner, "t_s2n").update(series("t_s2n", True, [901e-9] + pulses))
         gate = probe.loop_corner(corner, req, manifest)["reenable"]["gating"]
         self.assertIsNone(gate["phase_flags_true_ns"])
         self.assertEqual(gate["flags_low_at_end"], ["s2n"])
         self.assertAlmostEqual(gate["last_two_flag_crossings_ns"][1], 1999.35)
         text = "\n".join(probe.tables({"loop": [probe.loop_corner(corner, req, manifest)], "sensor": []}))
         self.assertIn("**never**: `s2_n` low at the end", text)
+
+    def refused(self, corner_req_manifest, text):
+        with self.assertRaises(probe.ProbeError) as caught:
+            probe.loop_corner(*corner_req_manifest)
+        self.assertIn(text, str(caught.exception))
+
+    def test_a_capture_that_stops_before_the_deadline_is_refused_not_passed(self):
+        unit = synthetic_corner(1120.0)
+        corner = unit[0]
+        for m in corner["measurements"]:
+            if "crossings" in m:
+                keep = [i for i, t in enumerate(m["crossings"]["times"]) if t <= 1130e-9]
+                for key in ("times", "edges"):
+                    m["crossings"][key] = [m["crossings"][key][i] for i in keep]
+        corner["measurements"] = [m for m in corner["measurements"]
+                                  if not (m["name"][:4] in ("vhi_", "vlo_") and int(m["name"][4:]) > 1129)]
+        self.refused(unit, "REF edge 1131 of 2000")
+
+    def test_t8_arrivals_owed_by_the_stop_are_required(self):
+        for count in (1130, 1998):   # the line stops at edge 1130; only the last owed arrival is missing
+            unit = synthetic_corner(1120.0)
+            c = find(unit[0], "t_t8")["crossings"]
+            c["times"], c["edges"] = c["times"][:count], c["edges"][:count]
+            self.refused(unit, f"{count} T8 arrivals, and 1999 to 2000")
+
+    def test_a_missing_extreme_enable_edge_or_start_level_is_refused(self):
+        for name, text in (("vhi_1500", "input cycle 1500"), ("vlo_1999", "input cycle 1999"), ("lock_t0", "lock_t0 is missing")):
+            unit = synthetic_corner(1120.0)
+            find(unit[0], name)["value"] = None
+            self.refused(unit, text)
+        for times in ([800e-9], [800e-9, 905e-9]):
+            unit = synthetic_corner(1120.0)
+            find(unit[0], "t_en").update(series("t_en", True, times))
+            self.refused(unit, "disable and the re-enable")
+
+    def test_a_pin_that_crosses_before_the_first_sample_keeps_its_recorded_directions(self):
+        """Rise at 50 ps, fall at 250 ns, rise at 902 ns, fall at 1120 ns: low at the 1182.05 ns deadline."""
+        out = probe.loop_corner(*synthetic_corner(None, lock_ns=[0.05, 250.0, 902.0, 1120.0]))
+        a = out["reenable"]["assertion"]
+        self.assertFalse(a["lock_high_at_deadline"])
+        self.assertEqual(a["verdict"], "absent")
+        self.assertEqual([round(t, 6) for t in a["premature_rises_ns"]], [902.0])
+        self.assertIn("also premature at 902.000 ns", "\n".join(probe.tables({"loop": [out], "sensor": []})))
+
+    def test_lock_directions_are_checked_against_the_bench_samples(self):
+        unit = synthetic_corner(1120.0)
+        find(unit[0], "ls_1600")["value"] = 0.0
+        self.refused(unit, "sampled low at 1599.050 ns")
+
+    def test_a_pin_that_is_high_throughout_is_not_demonstrated(self):
+        out = probe.loop_corner(*synthetic_corner(None, lock_start=True, lock_ns=[]))
+        re = out["reenable"]
+        self.assertEqual(re["assertion"]["verdict"], "not demonstrated")
+        self.assertIsNone(re["assertion"]["lock_rise_ns"])
+        self.assertAlmostEqual(re["gating"]["good_last_rise_ns"], 1151.0)
+        self.assertIsNone(re["gating"]["good_to_lock_ns"])
+        self.assertEqual(out["acquisition"]["assertion"]["verdict"], "not demonstrated")
+        self.assertIn("not demonstrated: LOCK was already high", "\n".join(probe.tables({"loop": [out], "sensor": []})))
+
+    def test_a_rise_before_the_first_window_ends_is_premature(self):
+        """The first qualifying window ends at T8 edge 154, 154.05 ns."""
+        for rise, verdict in ((100.0, "premature"), (154.0, "premature"), (154.1, "on time")):
+            out = probe.loop_corner(*synthetic_corner(None, lock_ns=[rise, 902.0, 1120.0]))
+            self.assertEqual(out["acquisition"]["assertion"]["verdict"], verdict, rise)
+            self.assertEqual(out["reenable"]["assertion"]["verdict"], "on time")
+        out = probe.loop_corner(*synthetic_corner(None, lock_ns=[250.0, 902.0, 1040.0]))
+        self.assertEqual(out["reenable"]["assertion"]["verdict"], "premature")
+        self.assertIn("**PREMATURE**: LOCK rises at 1040.000 ns", "\n".join(probe.tables({"loop": [out], "sensor": []})))
 
     def test_corner_labels_drop_the_start_state_axes(self):
         self.assertEqual(probe.short("mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/-40C"),
@@ -235,7 +381,9 @@ class LoopEvaluation(unittest.TestCase):
         self.assertIn("991-1054", text)
 
 
-class Build(unittest.TestCase):
+class Made(unittest.TestCase):
+    """A request set that `make` wrote into a temporary directory."""
+
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.tmp)
@@ -254,6 +402,8 @@ class Build(unittest.TestCase):
         with open(os.path.join(self.out, *parts), encoding="utf-8") as fh:
             return json.load(fh)
 
+
+class Build(Made):
     def test_loop_request_is_the_reduced_set_on_the_reenable_state_for_2_us(self):
         req = self.load("loop", "requests", "f100.request.json")
         units = req["corners"]["units"]
@@ -335,6 +485,125 @@ class Build(unittest.TestCase):
 
     def test_make_refuses_an_existing_directory(self):
         self.assertEqual(self.make(), 2)
+
+
+def sensor_unit(unit):
+    """One sensor envelope corner: every slewed STILL drops 2 ns into the slew and is back at 600 ns."""
+    vdd = unit["supply_v"]["Vdd"]
+    meas = []
+    for name, start, slew in probe.SENSOR_CASES:
+        low_first = name == "low"
+        times = [] if slew is None else [600e-9] if low_first else [302e-9, 600e-9]
+        vals = {f"still_{name}_pre": 0.0 if low_first else vdd, f"still_{name}_end": vdd,
+                f"vc_{name}_pre": start * vdd, f"vc_{name}_end": probe.LOCK_FRAC * vdd}
+        vals.update({f"{q}_{name}_{tag}": 0.004 for q in ("lag", "thh", "thl") for tag in ("pre", "end")})
+        if name in probe.LADDER_CASES:
+            vals.update({f"lag_{name}_p{d:03d}": 0.01 for d in probe.LADDER_NS})
+        meas += [series(f"t_still_{name}", not low_first, times), series(f"t_good_{name}", not low_first, times)]
+        meas += [{"name": k, "value": v} for k, v in vals.items()]
+    return dict(unit, corner_id=unit["process"]["name"], process=unit["process"]["name"], measurements=meas)
+
+
+def sha(path):
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
+class Identity(Made):
+    """`evaluate` grades an envelope only against the decks, DUT and corners it simulated."""
+
+    def setUp(self):
+        super().setUp()
+        self.deck = os.path.join(self.out, "loop", "decks", "tb_f100.spice")
+        self.dut = os.path.join(self.out, "loop", "decks", "dut", "mixed_lock.spice")
+        self.slew = os.path.join(self.out, "sensor", "decks", "slew.spice")
+        loop = []
+        for u in self.load("loop", "requests", "f100.request.json")["corners"]["units"]:
+            corner = synthetic_corner(1120.0, vdd=u["supply_v"]["Vdd"])[0]
+            loop.append(dict(corner, corner_id=u["process"]["name"], process=u["process"]["name"],
+                             supply_v=u["supply_v"], temperature_c=u["temperature_c"]))
+        runner = [{"sha256": "0" * 64}, {"sha256": sha(self.dut)}]   # the worker rewrites the deck's include line
+        self.env = {"corners": loop, "environment": {
+            "netlist_sha256": sha(self.deck), "netlist_closure": [{"sha256": sha(self.deck)}, {"sha256": sha(self.dut)}],
+            "remote": {"fleet": [{"job_id": "j", "runner_netlist_closure": runner}]}}}
+        units = self.load("sensor", "requests", "slew.request.json")["corners"]["units"]
+        self.senv = {"corners": [sensor_unit(u) for u in units], "environment": {
+            "netlist_sha256": sha(self.slew), "netlist_closure": [{"sha256": sha(self.slew)}],
+            "remote": {"job_id": "s", "runner_netlist_closure": [{"sha256": sha(self.slew)}]}}}
+
+    def evaluate(self):
+        """(exit code, stderr) of an evaluation of the two envelopes as they stand."""
+        for env, parts in ((self.env, ("loop", "f100.envelope.json")), (self.senv, ("sensor", "slew.envelope.json"))):
+            with open(os.path.join(self.out, *parts), "w", encoding="utf-8") as fh:
+                json.dump(env, fh)
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            code = probe.main(["evaluate", self.out])
+        return code, err.getvalue()
+
+    def refused(self, text):
+        code, err = self.evaluate()
+        self.assertEqual(code, 2)
+        self.assertIn(text, err)
+        self.assertFalse(os.path.exists(os.path.join(self.out, "timings.json")))
+
+    def change_detector(self, *paths, manifest=True):
+        """Rebuild the named files, and the manifest, as `make` would on another detector export."""
+        with open(NETLIST, "rb") as fh:
+            old = fh.read()
+        new = b"* another export\n" + old
+        for path in paths:
+            with open(path, "rb") as fh:
+                data = fh.read()
+            with open(path, "wb") as fh:
+                fh.write(new + data[len(old):])
+        if manifest:
+            named = self.load("loop", "manifest.json")
+            named["dut_netlists"][0]["sha256"] = hashlib.sha256(new).hexdigest()
+            with open(os.path.join(self.out, "loop", "manifest.json"), "w", encoding="utf-8") as fh:
+                json.dump(named, fh)
+
+    def test_matching_envelopes_are_graded_whatever_the_checkout_holds(self):
+        with mock.patch.object(probe, "DETECTOR", os.path.join(self.tmp, "gone", "lock_detector.spice")), \
+                mock.patch.object(probe, "DUT", "gone"), mock.patch.object(probe, "CORNERS", "gone"):
+            self.assertEqual(self.evaluate(), (0, ""))
+
+    def test_envelopes_of_another_detector_are_refused(self):
+        self.change_detector(self.dut, self.slew)
+        self.refused("loop/f100: the envelope's netlist closure")
+
+    def test_a_manifest_that_names_another_detector_is_refused(self):
+        self.change_detector()
+        self.refused("does not contain design/netlist/lock_detector.spice")
+
+    def test_a_sensor_run_of_another_detector_is_refused(self):
+        self.change_detector(self.slew, manifest=False)
+        self.refused("sensor/slew: the envelope did not simulate the archived deck")
+        self.senv["environment"] = {"netlist_sha256": sha(self.slew), "netlist_closure": [{"sha256": sha(self.slew)}]}
+        self.refused("does not carry the loop's detector")
+
+    def test_a_worker_that_ran_another_netlist_is_refused(self):
+        self.env["environment"]["remote"]["fleet"][0]["runner_netlist_closure"] = [{"sha256": "0" * 64}]
+        self.refused("fleet job j did not run the archived netlist")
+
+    def test_each_requested_corner_must_appear_exactly_once(self):
+        for env in (self.env, self.senv):
+            kept = env["corners"]
+            for corners in (kept[:2], kept[:2] + kept[:1], kept + kept[:1]):
+                env["corners"] = corners
+                self.refused("exactly once")
+            env["corners"] = kept
+
+
+class Archive(unittest.TestCase):
+    def test_the_archived_run_still_grades_to_its_archived_timings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = os.path.join(tmp, "replay.json")
+            with contextlib.redirect_stdout(io.StringIO()) as text:
+                self.assertEqual(probe.main(["evaluate", ARCHIVE, "--output", dst]), 0)
+            self.assertEqual(sha(dst), sha(os.path.join(ARCHIVE, "timings.json")))
+        with open(os.path.join(ARCHIVE, "record.md"), encoding="utf-8") as fh:
+            self.assertIn(text.getvalue().strip(), fh.read())
 
 
 if __name__ == "__main__":

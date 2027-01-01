@@ -32,8 +32,29 @@ within 2 % of T of one period, and VCTRL moves less than 5 mV peak to peak over 
 (the maximum and minimum of VCTRL are read in every input cycle). The window ends at T8 edge j. The
 first sustained qualifying window after the re-enable is the first one from which the predicate holds
 to the end of the run; its deadline is 128 periods after its end. `LOCK` is read from its VDD/2
-crossings. A `LOCK` that is already high when the window begins, or a run that stops before the
-deadline, is reported as not demonstrating assertion, never as a pass.
+crossings, in the directions the envelope records, checked against the levels sampled in the same run.
+
+| verdict | when |
+|---|---|
+| on time | high at the deadline on a rise that answers a completed qualifying window |
+| late, absent | low at the deadline; rises later, or never |
+| premature | a rise with no qualifying window in the preceding 128 cycles, which row 12 forbids, even if `LOCK` is high at the deadline |
+| not demonstrated | already high when the window began, or raised on history from before the loss |
+| inconclusive | the deadline lies past the end of the run |
+
+"First false window launched after it" in the assertion table is the window of the first REF edge after
+the re-enable. The window of the cycle the re-enable falls in is false already and ends just before it.
+
+`evaluate` refuses (exit 2, nothing written) rather than grade:
+
+- a capture that does not reach the planned stop: a missing REF or enable edge, a cycle without VCTRL
+  extremes, or a T8 arrival that a line within tolerance owes by the stop. A line that is out of
+  tolerance at the stop can be refused here too; `dllbench.py grade` is what grades row 8;
+- crossing directions that do not alternate or contradict a sampled level;
+- envelopes that did not simulate the run directory's own decks and staged DUT, a manifest whose
+  `dut_netlists` are not the sources of that DUT, or a corner that is missing or repeated.
+
+Those checks read the run directory alone, so an archived run replays after the design has moved on.
 
 `dllbench.py grade` grades the same envelope with the bench's own cards: the predicate on the final
 64 cycles, the sampled lock time (16-cycle resolution, delay condition only) and `LOCK` at the first
