@@ -262,11 +262,16 @@ c.sub("XQB", "nand3_lv", A1="rs", A2="Q", A3="CLRB", Y="QB", VDD="VDD", VSS="VSS
 #   a_up = TAPN at REF rise, a_dn = TAPN at REF fall, b_up = TAPH at REF rise.
 # OVER = b_up & a_up & ~a_dn, true for d in (1.5 T, 2 T) (mod 2 T).
 c = add(Cell("win_det", "REF:i:l TAPN:i:l TAPH:i:l OVER:o:r VDD:io:t VSS:io:b",
-             "half-period window detector: OVER when tap N falls in the late half and tap N/2 has wrapped; b_up sampled by the issue #195 dffr_fast, a_up/a_dn keep dffr_lv"))
+             "half-period window detector: OVER when tap N falls in the late half and tap N/2 has wrapped; b_up sampled by the issue #195 dffr_fast on REF delayed by an inv_lv pair (issue #511), a_up/a_dn keep dffr_lv"))
 c.sub("XIREF", "inv_lv", A="REF", Y="refb", VDD="VDD", VSS="VSS")
 c.sub("XAUP", "dffr_lv", D="TAPN", CK="REF", CLRB="VDD", Q="a_up", QB="a_up_n", VDD="VDD", VSS="VSS")
 c.sub("XADN", "dffr_lv", D="TAPN", CK="refb", CLRB="VDD", Q="a_dn", QB="a_dn_n", VDD="VDD", VSS="VSS")
-c.sub("XBUP", "dffr_fast", D="TAPH", CK="REF", CLRB="VDD", Q="b_up", QB="b_up_n", VDD="VDD", VSS="VSS")
+# Issue #511 (spec/decisions/0032): the TAPH sample is taken one inv_lv pair
+# after the REF rise, which buys falling-TAPH setup lead at the pin. Only XBUP
+# uses the delayed clock; the two TAPN samplers stay on REF.
+c.sub("XCK1", "inv_lv", A="REF", Y="refd_n", VDD="VDD", VSS="VSS")
+c.sub("XCK2", "inv_lv", A="refd_n", Y="refd", VDD="VDD", VSS="VSS")
+c.sub("XBUP", "dffr_fast", D="TAPH", CK="refd", CLRB="VDD", Q="b_up", QB="b_up_n", VDD="VDD", VSS="VSS")
 c.sub("XNO", "nand3_lv", A1="b_up", A2="a_up", A3="a_dn_n", Y="over_n", VDD="VDD", VSS="VSS")
 c.sub("XIO", "inv_lv", A="over_n", Y="OVER", VDD="VDD", VSS="VSS")
 

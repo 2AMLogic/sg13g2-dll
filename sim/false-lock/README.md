@@ -72,8 +72,9 @@ Exit codes: 0 pass; 2 a grid over `BENCH_MAX_UNITS` (60) without `BENCH_CONFIRM_
 ## Results
 
 The #545 power-up diagnostic selected one `s5a_power_up` unit at 1 GHz,
-mos_ff / 1.32 V / −40 °C, without a VCTRL preset. The first sample of the
-assembled DLL had VCTRL at 1.31994 V and the loaded LOCK pin at 57 nV. The
+mos_ff / 1.32 V / −40 °C, without a VCTRL preset. The archived DLL netlist
+(`9d8997b6…`) predates the delayed TAPH sampling clock in decision 0032.
+The first sample had VCTRL at 1.31994 V and the loaded LOCK pin at 57 nV. The
 pin peaked at 0.354 µV in 2 µs (0.000000268022 of VDD) and never crossed
 half supply. The archived envelope puts consecutive T8 rises at 514.3 ps
 and 1514.0 ps relative to the first REF in the grading window. No rise

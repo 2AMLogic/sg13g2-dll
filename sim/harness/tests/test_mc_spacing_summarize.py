@@ -137,7 +137,7 @@ class Record(unittest.TestCase):
         self.assertEqual(text.count("| worst abs error vs T/8 | 0.10 | 0.058 | 0.033 .. 0.235 |"), 3)
         self.assertEqual(text.count("; locked: 4; not locked: 0"), 3)
         self.assertEqual(text.count("negative control: 2 identical draws, spread exactly 0 over all"), 3)
-        self.assertIn("T4 97.3, T5 9.6, T6 9.8, T7 9.9, T8 155.4 fF: the fan-out taps T4 and T8 carry 10.5x and 16.8x", text)
+        self.assertIn("T4 98.9, T5 9.6, T6 9.8, T7 9.9, T8 159.4 fF: the fan-out taps T4 and T8 carry 10.7x and 17.2x", text)
 
     def test_unlocked_draws_are_counted_listed_and_read(self):
         row = (PARKED,) + PARKED_VC
