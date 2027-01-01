@@ -35,7 +35,11 @@ of exactly 20 ps passes. A movement of exactly 5 mV fails. Row 8 also requires m
 clearance from both rails in the final window. The comparisons allow only floating-point
 rounding (at most 2e-9 ps and 1e-15 V).
 
-A T8 arrival observed in the last partial input cycle still counts in the final delay statistics
+The probe checks VCTRL over two intervals of 64 periods each. The last 64 complete input
+cycles cover 1935.050–1999.050 ns. `vcmin_stop` and `vcmax_stop` cover 1936–2000 ns,
+including the final partial cycle. The table reports the larger of the two ripples and the
+smallest clearance from each rail across both intervals. The JSON also gives each ripple
+separately. A T8 arrival observed in the last partial input cycle still counts in the final delay statistics
 and can disprove sustained lock. An arrival still in flight at the stop supplies no such evidence.
 The probe checks the direction of each `LOCK` crossing against the sampled levels. It also checks
 the first REF time, each sampled REF time and T8 delay, and the bench's final 64 delay cards
@@ -87,6 +91,9 @@ predicate before the re-enable. The sensor probe checks the `STILL` samples at
   lies outside the capture, uses a threshold other than the corner's VDD/2 or
   contradicts a sampled level, including `lock_end` at its card's own time. Rise and fall directions must alternate for each pin checked.
 - A timing card disagrees with its REF or T8 crossings.
+- Either stop-window card is missing or covers the wrong interval. Per-cycle extrema must
+  fit the bench and stop-window bounds wherever the cycle lies entirely inside the interval.
+  The bench's ripple and rail clearances must agree with its extrema within print precision.
 - The envelopes disagree with the archived decks or staged DUT, the manifest's `dut_netlists`
   disagree with that DUT, a corner is missing or repeated, or its ID disagrees with the
   recorded process, supply sources or temperature.
@@ -98,7 +105,10 @@ requires neither the original filesystem nor access to the fleet.
 `dllbench.py grade` grades the same envelope with the bench's own cards: the predicate on the final
 64 cycles, the sampled lock time (16-cycle resolution, delay condition only) and `LOCK` at the first
 sample at or after the sampled deadline, where a sample equal to the deadline within roundoff is due.
-`evaluate` prints both side by side and takes the sample from the bench's own rule. `grade` exits 1
+`evaluate` prints both side by side and takes the sample from the bench's own rule.
+`grade` verifies the REF samples against the staged clock start, period and edge indices.
+Once verified, the unrounded clock times keep six-digit printing from moving a deadline.
+`grade` exits 1
 without a row verdict for a failed simulation, a gap in a sample series, a missing rail clearance
 or an unusable measurement. A null is valid only for a card declared optional in the request
 and explicitly reported as `absent`, such as a tap delay when no edge arrived.
@@ -143,9 +153,12 @@ To regrade an archived run, pass a new `--output NAME`; `evaluate` never replace
 Simulated, mixed model, reduced set; see the record for tables, limits and replay.
 
 - [`results/20270101T071638Z/record.md`](results/20270101T071638Z/record.md) used the detector
-  at `becb418c`, before the #545 startup clear. Row 8 passes at all three corners. After the
-  re-enable `LOCK` rises 4.4 ns (tt) and 16.2 ns (ss) after the exact
-  128-cycle deadline, because `STILL` returns 129 and 141 ns after VCTRL is within 5 mV of final. At ff
+  at `becb418c`, before the #545 startup clear. Row 8 passed on completed launches at all three corners.
+  The original envelope lacks VCTRL coverage for the last 950 ps. Its byte-identical replay
+  preserves the historical timings and warns about that gap. All new captures require the
+  stop-window cards. The historical grade assumes lock persisted through the gap.
+  After re-enable `LOCK` rises 4.4 ns (tt) and 16.2 ns (ss) after the exact 128-cycle
+  deadline, because `STILL` returns 129 and 141 ns after VCTRL is within 5 mV of final. At ff
   `LOCK` never rises: `STILL` is back, but the phase flag `s2_n` never settles at the loop's 1004.25 ps
   delay. Alone, the sensor needs 223 to 262 ns to return `STILL` after a 1 ns rail-to-lock slew.
   The record's sensor stimulus ends at the **nominal** lock bias. At ss that is 0.6734 V,

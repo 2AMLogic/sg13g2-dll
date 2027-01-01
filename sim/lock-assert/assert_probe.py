@@ -21,7 +21,8 @@ them from the envelopes alone.
   1 GHz. On top of the bench's ``samples`` profile the request gets the
   history cards the exact predicate needs: VDD/2 crossings of REF, T8, EN,
   ``LOCK``, ``STILL``, ``good``, the two phase flags and the counter
-  time-out; the maximum and minimum of VCTRL in every input cycle; and the
+  time-out; the maximum and minimum of VCTRL in every input cycle and over
+  the final 64 periods through the stop; and the
   sensor's four tap nodes every 16 cycles (filter lag and thresholds).
 * ``sensor/`` -- ``vmov_cmp`` alone (five copies, one per stimulus, each loaded
   with the detector's own ``nand3_lv`` + ``inv_lv``): VCTRL held at a rail,
@@ -62,7 +63,7 @@ import evidence  # noqa: E402
 import gridspec  # noqa: E402
 from lock_history import (  # noqa: E402
     LOCK_LATENCY_CYCLES as LAG, VC_PP_MAX as SPAN_LIMIT, WINDOW, delay_error, missed_assertions, missed_releases,
-    predicate_windows, qualifying_runs, roundoff, unqualified_highs)
+    predicate_windows, qualifying_runs, ripple, roundoff, unqualified_highs)
 
 F0 = 1e9
 PERIOD = 1 / F0
@@ -73,6 +74,9 @@ ENABLE_TOL = 0.1e-9  # the testbench's 50 ps enable edges, twice over
 START_AT = 100e-12  # the START_LEVELS samples
 LAG_STEP = 16
 LOOP_TAG = "f100"
+# Only the original 20270101T071638Z loop envelope can replay without
+# stop-window extrema. Its last VCTRL card ends 950 ps before the stop.
+HISTORICAL_LOOP_SHA256 = "0ee3d1fb39c99700f5c31aaa1e16e6002f19d52f1c8e4707c8e53e56c02285cb"
 DET = "xdut.xlock"
 HALF = {"frac_of": "Vdd", "fraction": 0.5}
 LOOP_SERIES = (
@@ -133,6 +137,11 @@ def _card(name, text, unit="V"):
     return {"name": name, "unit": unit, "spice": f".meas tran {name} {text}"}
 
 
+def stop_cards(run):
+    interval = f"from={fnum(run - WINDOW * PERIOD)} to={fnum(run)}"
+    return [_card(f"vc{op}_stop", f"{op} v(vc) {interval}") for op in ("min", "max")]
+
+
 def loop_cards(run):
     """The history cards added to the bench's ``samples`` request."""
     cycles = int(round(run / PERIOD)) - 1
@@ -143,6 +152,7 @@ def loop_cards(run):
         lo, hi = fnum(edge(k)), fnum(edge(k + 1))
         out.append(_card(f"vhi_{k:04d}", f"max v(vc) from={lo} to={hi}"))
         out.append(_card(f"vlo_{k:04d}", f"min v(vc) from={lo} to={hi}"))
+    out.extend(stop_cards(run))
     for k in range(LAG_STEP, cycles + 1, LAG_STEP):
         at = fnum(edge(k))
         for node in SENSOR_NODES:
@@ -168,7 +178,8 @@ LOOP_COMMENT = (
     "Issue #554 diagnostic on the MIXED model (sim/lock-assert/dut.json): history cards added by "
     "sim/lock-assert/assert_probe.py after the dllbench build -- VDD/2 crossings of REF, T8, EN, LOCK and the "
     "detector's STILL, good, s1, s2_n and counter time-out; max and min of VCTRL in every input cycle "
-    "(vhi_k / vlo_k, cycle k from ideal REF edge k to k+1); the sensor's four tap nodes vsa, vsb, vsah and vsal "
+    "(vhi_k / vlo_k, cycle k from ideal REF edge k to k+1) and the last 64 periods through the stop "
+    "(vcmax_stop / vcmin_stop); the sensor's four tap nodes vsa, vsb, vsah and vsal "
     "every 16 cycles (filter lag vsa-vsb, thresholds vsah-vsa and vsa-vsal). Not a graded spec result. "
     "Submitted --wait-for-capacity 600."
 )
@@ -417,6 +428,45 @@ def check_delay_cards(corner, vals, t_ref, delays, j_end):
     check("perr", worst / PERIOD, roundoff(t_ref[-1]) / PERIOD)
 
 
+def check_voltage_cards(corner, vals, vhi, vlo, j_end, run, historical):
+    """Check redundant VCTRL observations before deciding which row 12 rule applies.
+
+    The bench window and the window ending at the stop both start between
+    REF edges. Only cycles wholly inside a window must fit its extrema.
+    """
+    where = corner["corner_id"]
+
+    def allowance(*readings):
+        return sum(map(dllbench.scalar_rounding, readings)) + roundoff(*readings)
+
+    def bounds(suffix, end):
+        start = end - WINDOW * PERIOD
+        low, high = (value(corner, vals, f"vc{op}{suffix}") for op in ("min", "max"))
+        if low > high:
+            raise ProbeError(f"{where}: vcmin{suffix} exceeds vcmax{suffix}")
+        for k in range(1, len(vlo) + 1):
+            if start <= edge(k) and edge(k + 1) <= end:
+                if low - vlo[k] > allowance(low, vlo[k]):
+                    raise ProbeError(f"{where}: vlo_{k:04d}={vlo[k]} below enclosing vcmin{suffix}={low}")
+                if vhi[k] - high > allowance(high, vhi[k]):
+                    raise ProbeError(f"{where}: vhi_{k:04d}={vhi[k]} above enclosing vcmax{suffix}={high}")
+        return low, high
+
+    low, high = bounds("", j_end * PERIOD)
+    # Include both straddling cycles when checking the converse. Together
+    # these cycles cover the bench interval, but not the capture stop.
+    covering = range(j_end - WINDOW, j_end + 1)
+    floor, ceiling = min(vlo[k] for k in covering), max(vhi[k] for k in covering)
+    if floor - low > allowance(floor, low) or high - ceiling > allowance(ceiling, high):
+        raise ProbeError(f"{where}: vcmin or vcmax outside the covering cycle extrema")
+    for name, expected, operands in (("rail_lo", low, (low,)), ("rail_hi", corner["supply_v"]["Vdd"] - high, (high,)),
+                                     ("vcpp", high - low, (high, low))):
+        measured = value(corner, vals, name)
+        if abs(measured - expected) > allowance(*operands, measured):
+            raise ProbeError(f"{where}: {name} disagrees with vcmin or vcmax")
+    return None if historical else bounds("_stop", run)
+
+
 def windows(t_ref, t_t8, vhi, vlo, disable, reenable):
     """Apply the harness's window rule to ordinal REF/T8 pairs and per-cycle cards."""
     def cycle_stats(j, a, b):
@@ -574,6 +624,7 @@ def loop_corner(corner, req, manifest):
     delays = {i + 1: t_t8[i] - t_ref[i] for i in range(len(t_t8))}
     j_end = req["window"]["j_end"]
     check_delay_cards(corner, vals, t_ref, delays, j_end)
+    stop_bounds = check_voltage_cards(corner, vals, vhi, vlo, j_end, run, req.get("historical", False))
     disable, reenable = cross["t_en"]["times"]
     win = windows(t_ref, t_t8, vhi, vlo, disable, reenable)
     j_last = max(win)
@@ -620,18 +671,25 @@ def loop_corner(corner, req, manifest):
         "samples_ns_v": [[round(edge(k) * 1e9, 3), round((vhi[k] + vlo[k]) / 2, 6)]
                          for k in sorted(vhi) if k_re - 2 <= k <= k_re + 120 and (k - k_re) % 4 == 0],
     }
-    # A partial cycle has no VCTRL cards and cannot qualify. Its T8 arrival,
-    # if observed, can still disprove lock through the stop.
+    # As in lock_history.final_predicate, use the worse of two 64-period
+    # ripples, not the span of their union. Any observed later T8 counts.
     tail = [delays[i] for i in range(j_last - WINDOW + 1, len(t_t8) + 1)]
     err = max(delay_error(a, b, PERIOD, TOL) for a, b in zip(t_ref[j_last - WINDOW:], t_t8[j_last - WINDOW:]))
-    ok = win[j_last].qualified_at is not None and err <= TOL * PERIOD
+    last = range(j_last - WINDOW + 1, j_last + 1)
+    low, high = min(vlo[k] for k in last), max(vhi[k] for k in last)
+    span = win[j_last].span
+    if stop_bounds is not None:
+        span = max(span, ripple(*stop_bounds))
+        low, high = min(low, stop_bounds[0]), max(high, stop_bounds[1])
+    ok = win[j_last].qualified_at is not None and err <= TOL * PERIOD and span < SPAN_LIMIT
     out["final_window"] = {
         "edge": j_last, "predicate": ok, "delay_mean_ps": sum(tail) / len(tail) * 1e12, "delay_min_ps": min(tail) * 1e12,
-        "delay_max_ps": max(tail) * 1e12, "worst_err_ps": err * 1e12, "ripple_mv": win[j_last].span * 1e3,
-        "clear_low_v": min(vlo[k] for k in range(j_last - WINDOW + 1, j_last + 1)),
-        "clear_high_v": vdd - max(vhi[k] for k in range(j_last - WINDOW + 1, j_last + 1)),
+        "delay_max_ps": max(tail) * 1e12, "worst_err_ps": err * 1e12, "ripple_mv": span * 1e3,
+        "clear_low_v": low, "clear_high_v": vdd - high,
     }
     final_window = out["final_window"]
+    if stop_bounds is not None:
+        final_window.update(launch_ripple_mv=win[j_last].span * 1e3, stop_ripple_mv=ripple(*stop_bounds) * 1e3)
     final_window["rails_clear"] = not dllbench.rail_parked(final_window["clear_low_v"], final_window["clear_high_v"])
     final_window["row8_pass"] = ok and final_window["rails_clear"]
     f = dllbench.grade_corner(manifest["profile"], req["period_s"], st, vals, manifest["tol"], j_end,
@@ -961,12 +1019,21 @@ def _load_run(out_dir):
     loop = os.path.join(out_dir, "loop")
     manifest = evidence.load(os.path.join(loop, "manifest.json"))
     request = evidence.load(os.path.join(loop, "requests", f"{LOOP_TAG}.request.json"))
-    req = dict(manifest["requests"][0], lock_end_s=sample_time(request, "lock_end"))
-    env = evidence.load(os.path.join(loop, f"{LOOP_TAG}.envelope.json"))
+    data = _read(os.path.join(loop, f"{LOOP_TAG}.envelope.json"))
+    env = json.loads(data)
+    historical = _sha(data) == HISTORICAL_LOOP_SHA256
+    req = dict(manifest["requests"][0], lock_end_s=sample_time(request, "lock_end"), historical=historical)
     senv = evidence.load(os.path.join(out_dir, "sensor", "slew.envelope.json"))
     check_results(f"loop/{LOOP_TAG}", env, request)
     check_results("sensor/slew", senv, evidence.load(os.path.join(out_dir, "sensor", "requests", "slew.request.json")))
     check_identity(out_dir, manifest, env, senv)
+    if historical:
+        print("Historical replay only: VCTRL extrema end at 1999.050 ns, 950 ps before the stop.", file=sys.stderr)
+    else:
+        cards = {m["name"]: m.get("spice") for m in request["measurements"]}
+        for m in stop_cards(manifest["run_s"]):
+            if cards.get(m["name"]) != m["spice"]:
+                raise ProbeError(f"{m['name']}: expected VCTRL extrema over the final {WINDOW} periods through the stop")
     return manifest, req, env, senv
 
 

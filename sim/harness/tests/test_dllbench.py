@@ -603,8 +603,9 @@ class LockRows(unittest.TestCase):
             v["lock_end"] = lock_end
         if lock_peak is not None:
             v["lock_peak"] = lock_peak
+        first = req.get("clock_start_s", 0.0) + 50e-12
         for j in range(16, j_end + 1, 16):
-            v[f"te_{j}"] = (j + 0.5) * req["period_s"]
+            v[f"te_{j}"] = first + (j - 1) * req["period_s"]
             v[f"ds_{j}"] = req["period_s"] if lock_at is not None and j >= lock_at else 0.5 * req["period_s"]
             if not drop_ls:
                 v[f"ls_{j}"] = 1.0 if lock_rise is not None and j >= lock_rise else 0.0
@@ -626,7 +627,7 @@ class LockRows(unittest.TestCase):
                 vals = self.corner_vals(req, **dict(kw, **(per_corner(i, st) if per_corner else {})))
                 meas = [{"name": k, "value": v} for k, v in vals.items()]
                 meas += [{"name": "ic_seen", "value": st["ic"]["vic"]},
-                         {"name": "tclk_edge", "value": max(st["ic"]["vtclk"], 0.0) * 1e-9}]
+                         {"name": "tclk_edge", "value": req["clock_start_s"] + 50e-12}]
                 meas += [{"name": f"{a}_seen", "value": st["ic"][a]} for a in dllbench.AXES[1:]]
                 corners.append({"corner_id": f"tt_27_1v20_{i}", "status": "pass",
                                 "supply_v": dict(st["ic"], Vdd=1.2), "measurements": meas})
@@ -665,6 +666,40 @@ class LockRows(unittest.TestCase):
             return status, fh.read()
 
     OVERFLOW = "overflow"
+
+    def test_a_broken_ref_train_cannot_move_the_due_sample_past_a_late_rise(self):
+        late = {"lock_rise": 304}
+        self.assertEqual(self.regrade(lambda corner: None, late)[0], 6)
+        # Duplicating the preceding timestamp and moving it just one cycle
+        # early both used to skip the low level at 288 for the high at 304.
+        for name, shift in (("te_288", -16), ("te_288", -1), ("te_160", 1), ("te_16", -1), ("tclk_edge", 0.1)):
+            def edit(corner):
+                vals = {m["name"]: m for m in corner["measurements"]}
+                if shift == -16:
+                    vals[name]["value"] = vals["te_272"]["value"]
+                else:
+                    vals[name]["value"] += shift * self.T
+
+            with self.subTest(name=name, shift=shift):
+                status, text = self.regrade(edit, late)
+                self.assertEqual(status, 1, text)
+                self.assertIn(name, text)
+                self.assertIn("NO VERDICT", text)
+                self.assertNotIn("all corners pass", text)
+
+    def test_six_digit_ref_times_do_not_skip_the_due_sample(self):
+        # At 900 MHz, the printed time of edge 288 is just below te_160 + 128 T.
+        period = 1 / 0.9e9
+        first = 50e-12
+        vals = self.corner_vals({"period_s": period, "window": {"j_end": 320}}, lock_at=160, lock_rise=304)
+        for name in vals:
+            if name.startswith("te_"):
+                vals[name] = float(f"{vals[name]:.6g}")
+        vals["tclk_edge"] = first
+        self.assertLess(vals["te_288"], vals["te_160"] + 128 * period)
+        self.assertIsNone(dllbench.normalize_sample_times(vals, period, 320, 0.0))
+        facts = dllbench.grade_corner("samples", period, {"ref_ns": 0.0}, vals, 0.02, 320)
+        self.assertIs(facts["lock_latency_ok"], False)
 
     def test_missing_observations_cannot_move_the_deadline_or_select_the_low_pin_rule(self):
         late, low = {"lock_rise": 304}, {"lock_rise": None, "lock_end": 0.0}
@@ -784,9 +819,9 @@ class LockRows(unittest.TestCase):
     def test_latency_helper_row8_pass_branch(self):
         st = {"ref_ns": 0.0}
         v = self.corner_vals({"period_s": self.T, "window": {"j_end": 320}}, lock_at=160, lock_rise=288)
-        f = lambda vals, lt=1.6e-7: dllbench.lock_latency_ok(self.T, st, vals, 320, True, lt)
+        f = lambda vals, lt=v["te_160"]: dllbench.lock_latency_ok(self.T, st, vals, 320, True, lt)
         self.assertTrue(f(v))
-        self.assertTrue(f(dict(v, ls_304=0.0), 160.5 * self.T))  # exact te == deadline
+        self.assertTrue(f(dict(v, ls_304=0.0)))  # exact te == deadline
         self.assertIsNone(f(v, None))                      # no lock time
         w = dict(v)
         w.pop("ls_288")                                    # missing value at the deadline

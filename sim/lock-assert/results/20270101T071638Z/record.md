@@ -16,7 +16,9 @@ corners of this model:
 | ss / 1.08 V / 125 °C | 1146.064 | 1162.239 | late by 16.175 ns |
 | ff / 1.32 V / −40 °C | 1165.054 | never | low from the deadline to the end of the run, 834.9 ns later |
 
-Row 8 passes at all three corners in the same run. Two different things hold `LOCK` back:
+Row 8 passed at all three corners over the completed launches. **The archive lacks VCTRL
+extrema for the last 950 ps.** The assertion results assume the loop remained locked
+through that gap. Two things hold `LOCK` back.
 
 1. **tt and ss: the movement sensor.** `STILL` returns 129.3 ns (tt) and 141.5 ns (ss) after VCTRL
    is within 5 mV of its final value, which is 67.2 and 77.5 ns after the first sustained qualifying
@@ -71,10 +73,11 @@ run holds two rail-to-lock excursions; the first is reported separately below. `
 harness's 20 fF. The model's line reaches one period at 0.6236 × VDD. That fraction is the model's,
 chosen so the ff excursion ends at the 0.823 V reported on PR #550; it is not `dll_top`'s lock bias.
 
-**Sensor.** VCTRL is held at the rail for 300 ns (initial settling; `STILL` does not cross VDD/2 in
-that time in any case), slewed linearly to 0.6235 × VDD (the same lock bias as the loop: 0.7482,
-0.6734 and 0.8230 V), then held to 1800 ns. Cases: `fast`, `w64`, `w256` from the VDD rail in 1, 64
-and 256 ns; `low` from the VSS rail in 1 ns; `hold` at the lock bias throughout (control). The
+**Sensor.** VCTRL is held at the rail for 300 ns, slewed linearly to the nominal lock bias
+of 0.6235 × VDD (0.7482, 0.6734 and 0.8230 V), then held to 1800 ns. At ss the simulated loop
+settles at 0.6643 V. `STILL` does not cross VDD/2 in the first 300 ns in any case.
+`fast`, `w64` and `w256` slew from the VDD rail in 1, 64 and 256 ns. `low` slews from the
+VSS rail in 1 ns and `hold` stays at the nominal lock bias throughout as a control. The
 observation interval after the slew ends is 1499, 1436 and 1244 ns for the 1, 64 and 256 ns slews.
 
 ## Method
@@ -84,7 +87,8 @@ observation interval after the slew ends is 1499, 1436 and 1244 ns for the 1, 64
 within 20 ps of 1 ns, and VCTRL must move less than 5 mV peak to peak over those cycles. The probe
 uses each cycle's maximum and minimum. Qualification waits for both REF rise j+1 and T8 rise j.
 T8 arrived last for the first qualifying window in all six acquisitions. Each such window began
-an uninterrupted run of qualifying windows through disable or the end of capture. The deadline
+an uninterrupted run of qualifying windows through the last complete cycle before disable
+or the end of capture. The deadline
 is 128 periods after qualification. The probe checks the directions of the `LOCK` crossings
 against its level at 100 ps and the bench's samples at every 16th REF edge and at 1997 ns. It starts low at all
 three corners and falls within 1.6 ns of the re-enable at tt and ss, so each assertion is a rise from
@@ -111,12 +115,17 @@ The first false window thus ends at REF 801 at tt and REF 802 at ss and ff. Addi
 gives **928.05 ns at tt and 929.05 ns at ss and ff**. At tt and ss `LOCK` falls before
 901.6 ns. At ff it was already low.
 
-Before it grades, `evaluate` refuses a run whose capture does not reach the planned stop (every REF
-edge, both enable edges, VCTRL's extremes in every cycle, every T8 arrival owed within tolerance), and
-envelopes that did not simulate this directory's own decks, DUT and three corners. A `LOCK` rise with
+The bench VCTRL cards cover 1933–1997 ns. The last 64 complete cycles cover
+1935.050–1999.050 ns. No VCTRL card covers 1999.050–2000 ns, so the tables cannot
+establish ripple or rail clearance through the stop. A late excursion could change the row 8
+verdict and require `LOCK` to stay low throughout under row 12. New requests also measure
+1936–2000 ns. Only the original loop envelope can replay without those cards.
+
+`evaluate` checks every REF edge, both enable edges, VCTRL extrema in every complete cycle,
+every T8 arrival owed within tolerance and the identity of the decks, DUT and three corners. A `LOCK` rise with
 no qualifying window in the preceding 128 cycles is graded premature, and `LOCK` is checked against
-row 12 over the whole capture, not only at the last window. All six acquisitions here pass the capture
-checks, none of their rises is premature, and the deadlines they miss are the ones in the tables.
+row 12 over the whole capture. The six acquisitions pass the original capture checks.
+None of the rises is premature. The tables give the missed deadlines.
 
 Sensor recovery is the last VDD/2 rise of `STILL` after which it stays high through 1800 ns. The
 probe checks the crossing history against the samples at 299 and 1799 ns.
@@ -212,8 +221,9 @@ probe checks the crossing history against the samples at 299 and 1799 ns.
 
 ## Reading the tables
 
-**Row 8.** The final 64-cycle window passes at all three corners: delay within 20 ps of one period,
-ripple under 1 mV, more than 0.4 V clear of both rails. The loop rests 4 to 14 ps long of one period.
+**Row 8.** In the last 64 complete cycles at all three corners the delay is within 20 ps of one
+period, ripple is under 1 mV and VCTRL stays more than 0.4 V clear of both rails.
+The loop rests 4 to 14 ps long of one period.
 That offset is the model's: its phase detector reads both clocks at fixed 0.45/0.75 V thresholds
 while the input has 100 ps edges. It is inferred from the model's equations, not separated by a run.
 
@@ -318,10 +328,9 @@ cmp "$s/timings-r2.json" "$replay/timings-r2.json"
 `evaluate` reproduces `timings-r2.json` byte for byte. It differs from the first grade,
 `timings.json`, only in the release fields described under Method. The original `dllbench.py` at `becb418c` also
 reproduces `loop/record.md` byte for byte. At `657f9f12` the only difference is the column heading
-"LOCK consistent at end", previously "LOCK consistent". To rerun the simulations, submit
-`loop/requests/f100.request.json` and `sensor/requests/slew.request.json` as
-`sim/lock-assert/README.md` shows; the requests name their decks by relative path and need
-`SG13G2_OSDI_DIR` on the worker as the harness does.
+"LOCK consistent at end", previously "LOCK consistent". For a new run, build fresh
+requests with `assert_probe.py make` as described in [the probe README](../../README.md).
+The archived loop request lacks the cards needed to check the final 950 ps.
 
 ## Files
 

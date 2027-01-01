@@ -61,7 +61,7 @@ import evidence  # noqa: E402
 import gridspec  # noqa: E402
 import lock_history  # noqa: E402
 from lock_history import LOCK_LATENCY_CYCLES, TAIL_CYCLES, VC_PP_MAX, WINDOW  # noqa: E402
-from waveform import clock_start_s  # noqa: E402
+from waveform import REF_RISE_OFFSET_S, clock_start_s  # noqa: E402
 
 DEFAULT_DUT = os.path.join(SIM, "dut", "dll_top.json")
 
@@ -606,6 +606,11 @@ def finite_value(vals, name):
     return value if type(value) in (int, float) and math.isfinite(value) else None
 
 
+def scalar_rounding(value):
+    """Half the last place of an ngspice scalar printed to six significant digits."""
+    return 0.5 * 10 ** (math.floor(math.log10(abs(value))) - 5) if value else 0.0
+
+
 def rail_parked(*margins):
     """Does any observed distance fail the strict rail clearance? Use both
     margins for roundoff because the high-side one comes from VDD - VCTRL."""
@@ -812,6 +817,32 @@ def absent_optional(m, optional):
     return m["name"] in optional and m.get("status") == "absent" and m.get("value") is None
 
 
+def normalize_sample_times(vals, period, j_end, start):
+    """Validate the ideal input train before using it for lock time and latency.
+
+    The deck prints the period in ns to nine significant digits. ngspice
+    reports each crossing to six. After checking the observed edge indices,
+    use their unrounded nominal times so independent rounding of two samples
+    cannot put the sample exactly 128 cycles later before its own deadline.
+    Return a fault instead of normalizing a conflicting series.
+    """
+    edges = range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP)
+    if not any(f"te_{j}" in vals for j in edges):
+        return None  # no timestamps at all is insufficient evidence
+    first = start + REF_RISE_OFFSET_S
+    deck_period = float(fnum(period * 1e9)) * 1e-9
+    times = {}
+    for j in (1, *edges):
+        name = "tclk_edge" if j == 1 else f"te_{j}"
+        measured = finite_value(vals, name)
+        expected = first + (j - 1) * deck_period
+        if measured is None or abs(measured - expected) > scalar_rounding(expected) + lock_history.roundoff(expected):
+            return f"{name}={measured} disagrees with REF edge {j} at {expected:g} s"
+        times[name] = first + (j - 1) * period
+    vals.update(times)
+    return None
+
+
 def optional_absence_only(env, cards, expected_corners):
     """Recognize klt's pass_partial for a complete run with absent optional cards."""
     corners = env.get("corners", [])
@@ -950,6 +981,11 @@ def grade(bench_dir, out):
             st = state_of(req, c)
             if st is None:
                 continue
+            if sample_series and not faults:
+                fault = normalize_sample_times(vals, req["period_s"], req["window"]["j_end"], clock_start_s(st["ic"]))
+                if fault:
+                    problems.append(f"{where}: {fault}")
+                    continue
             if grade_history:
                 f, history = history_corner(out, manifest, req, st, c, vals, remote)
                 if history != "pass":

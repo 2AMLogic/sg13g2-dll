@@ -261,7 +261,8 @@ def synthetic_corner(lock_rise_ns, vdd=1.2, final=0.748, lock_start=False, lock_
     vals.update(delay_cards(t_ref, t_t8, j_end))
     for j in range(16, j_end + 1, 16):
         vals[f"ls_{j}"] = float(probe.level_at(lock_start, lock, t_ref[j - 1]))
-    vals.update(vcpp=0.0, rail_hi=vdd - final, rail_lo=final,
+    vals.update(vcmin=final, vcmax=final, vcpp=0.0, rail_hi=vdd - final, rail_lo=final,
+                vcmin_stop=final, vcmax_stop=final,
                 lock_end=float(probe.level_at(lock_start, lock, LOCK_END_AT)))
     meas += [{"name": k, "value": v} for k, v in vals.items()]
     axes = {"vic": -1.0, "vton": -1.0, "vtdis": 800.0, "vtre": 900.0, "vtclk": -1.0}
@@ -372,7 +373,54 @@ class LoopEvaluation(unittest.TestCase):
             find(unit[0], "t_t8")["value"] = count
             self.refused(unit, f"{count} T8 arrivals, and 1999 to 2000")
 
-    def test_a_partial_cycle_can_disprove_lock_only_if_t8_arrives(self):
+    def test_vctrl_excursion_after_the_last_ref_breaks_lock_as_in_the_waveform(self):
+        unit = synthetic_corner(1120)
+        ref, t8 = (find(unit[0], n)["crossings"]["times"] for n in ("t_ref", "t_t8"))
+        times = [0, 1999.2e-9, 1999.45e-9, 1999.7e-9, 2e-6]
+        volts = [0.748, 0.748, 0.768, 0.748, 0.748]
+        wave = lock_history.final_predicate(ref, dict(zip(ref, t8)), t8, times, volts, T, 0.02)
+        self.assertFalse(wave["holds"])
+        self.assertAlmostEqual(wave["vctrl_pp_v"], 0)
+        find(unit[0], "vcmax_stop")["value"] = max(volts)
+        out = probe.loop_corner(*unit)
+        final = out["final_window"]
+        self.assertAlmostEqual(final["ripple_mv"], wave["vctrl_last_window_pp_v"] * 1e3)
+        self.assertFalse(final["predicate"])
+        self.assertFalse(final["row8_pass"])
+        self.assertNotIn("assertion", out["reenable"])
+        self.assertEqual(out["row12"]["verdict"], "violated")
+
+    def test_stop_window_enforces_both_rails_even_below_the_ripple_limit(self):
+        for final, name, voltage in ((0.052, "vcmin_stop", 0.05), (1.148, "vcmax_stop", 1.15)):
+            unit = synthetic_corner(1120, vdd=1.0 if final < 1 else 1.2, final=final)
+            find(unit[0], name)["value"] = voltage
+            window = probe.loop_corner(*unit)["final_window"]
+            self.assertTrue(window["predicate"])
+            self.assertFalse(window["rails_clear"])
+            self.assertFalse(window["row8_pass"])
+
+    def test_ripple_is_checked_separately_for_the_two_overlapping_windows(self):
+        # A dip before 1936 ns and a peak after 1999.05 ns are never in the same window.
+        unit = synthetic_corner(1120)
+        for name in ("vlo_1936", "vcmin", "rail_lo"):
+            find(unit[0], name)["value"] = 0.745
+        find(unit[0], "vcpp")["value"] = 0.003
+        find(unit[0], "vcmax_stop")["value"] = 0.752
+        window = probe.loop_corner(*unit)["final_window"]
+        self.assertAlmostEqual(window["ripple_mv"], 4)
+        self.assertTrue(window["row8_pass"])
+        find(unit[0], "vcmax_stop")["value"] = 0.753
+        self.assertFalse(probe.loop_corner(*unit)["final_window"]["row8_pass"])
+
+    def test_bench_extrema_allow_straddling_cycles_and_print_precision(self):
+        unit = synthetic_corner(1120)
+        # The two peaks can fall before 1933 ns and after 1997 ns respectively.
+        for name, voltage in (("vhi_1933", 0.84), ("vhi_1997", 0.751), ("vcmax_stop", 0.751),
+                              ("vhi_1980", 0.7480004)):
+            find(unit[0], name)["value"] = voltage
+        self.assertTrue(probe.loop_corner(*unit)["final_window"]["row8_pass"])
+
+    def test_the_last_partial_cycles_t8_arrival_can_disprove_lock(self):
         unit = synthetic_corner(1120)
         self.assertTrue(probe.loop_corner(*unit)["final_window"]["row8_pass"])
         t8 = find(unit[0], "t_t8")["crossings"]
@@ -579,6 +627,7 @@ class LoopEvaluation(unittest.TestCase):
                                (0.748, 0.753, False), (0.748, 0.753 - 1e-12, True)):
             unit = synthetic_corner(1120.0, final=final)
             find(unit[0], "vhi_1999")["value"] = top
+            find(unit[0], "vcmax_stop")["value"] = top
             self.assertIs(probe.loop_corner(*unit)["final_window"]["row8_pass"], ok, (final, top))
 
     def test_the_20_ps_limit_is_inclusive_whatever_the_rounding(self):
@@ -740,6 +789,13 @@ class Build(Made):
                      "vhi_0001", "vlo_1999", "vsa_0016", "vsal_1984", "lock_t0"):
             self.assertIn(name, names)
         self.assertNotIn("vhi_2000", names)
+
+    def test_vctrl_extrema_cover_the_64_periods_up_to_the_actual_stop(self):
+        request = self.load("loop", "requests", "f100.request.json")
+        for op in ("min", "max"):
+            name = f"vc{op}_stop"
+            self.assertEqual(find(request, name)["spice"],
+                             f".meas tran {name} {op} v(vc) from=1.936e-06 to=2e-06")
 
     def test_neither_deck_reaches_the_ngspice_par_limit(self):
         """ngspice aborts a file holding more than 99 par() calls; the first submission of the
@@ -967,6 +1023,41 @@ class Identity(Made):
         find(corner, "t_t8")["crossings"]["times"][1023] = 1.02409e-6
         self.refused("ds_1024")
 
+    def test_a_contradictory_voltage_cannot_change_the_row_12_rule(self):
+        ff = self.env["corners"][2]
+        # With LOCK low throughout, a spurious row 8 failure would excuse the missing assertion.
+        find(ff, "t_lock").update(series("t_lock", False, [], ff["supply_v"]["Vdd"]))
+        for m in ff["measurements"]:
+            if m["name"].startswith("ls_") or m["name"] == "lock_end":
+                m["value"] = 0
+        for name, voltage in (("vhi_1980", 0.84), ("vlo_1934", 0.70), ("vhi_1999", 0.76),
+                              ("vcpp", 0.01), ("rail_lo", 0.05), ("rail_hi", 0.05)):
+            with self.subTest(name=name):
+                card = find(ff, name)
+                saved, card["value"] = card["value"], voltage
+                self.refused(name)
+                card["value"] = saved
+        self.assertEqual(self.evaluate(), (0, ""))
+        self.assertEqual(self.load("timings.json")["loop"][2]["reenable"]["assertion"]["verdict"], "absent")
+
+    def test_a_new_capture_without_stop_extrema_cannot_grade(self):
+        path = os.path.join(self.out, "loop", "requests", "f100.request.json")
+        request = probe.evidence.load(path)
+        for obj in [request, *self.env["corners"]]:
+            obj["measurements"] = [m for m in obj["measurements"] if not m["name"].endswith("_stop")]
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(request, fh)
+        self.refused("stop")
+
+    def test_stop_cards_must_measure_to_the_stop(self):
+        path = os.path.join(self.out, "loop", "requests", "f100.request.json")
+        request = probe.evidence.load(path)
+        card = find(request, "vcmax_stop")
+        card["spice"] = card["spice"].replace("to=2e-06", "to=1.999e-06")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(request, fh)
+        self.refused("vcmax_stop")
+
     def test_each_scalar_time_and_delay_must_match_its_own_crossings(self):
         corner = self.env["corners"][0]
         for name in ("tclk_edge", "te_1072", "ds_16", "d8_01", "d8_64", "perr"):
@@ -1075,8 +1166,9 @@ class Archive(unittest.TestCase):
     def test_the_archived_run_still_grades_to_its_archived_timings(self):
         with tempfile.TemporaryDirectory() as tmp:
             dst = os.path.join(tmp, "replay.json")
-            with contextlib.redirect_stdout(io.StringIO()) as text:
+            with contextlib.redirect_stdout(io.StringIO()) as text, contextlib.redirect_stderr(io.StringIO()) as warning:
                 self.assertEqual(probe.main(["evaluate", ARCHIVE, "--output", dst]), 0)
+            self.assertIn("950 ps before the stop", warning.getvalue())
             self.assertEqual(sha(dst), sha(os.path.join(ARCHIVE, "timings-r2.json")))
         with open(os.path.join(ARCHIVE, "record.md"), encoding="utf-8") as fh:
             self.assertIn(text.getvalue().strip(), fh.read())
