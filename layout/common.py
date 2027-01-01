@@ -46,6 +46,9 @@ PSD = (14, 0)     # p+ implant for pfets and substrate ties
 M1 = (8, 0)
 VIA1 = (19, 0)
 M2 = (10, 0)
+M3, M4, M5 = (30, 0), (50, 0), (67, 0)
+VIA2, VIA3, VIA4 = (29, 0), (49, 0), (66, 0)
+TV1 = (125, 0)
 M2_TEXT = (10, 25)
 M5_TEXT = (67, 25)
 TM1_TEXT = (126, 25)
@@ -318,6 +321,35 @@ class Cell:
             trans = kdb.Trans(kdb.Trans.R0, U(ox), U(oy))
         self.top.insert(kdb.CellInstArray(cell.cell_index(), trans))
         return _Placed(part, ox, oy, flip)
+
+    def place_mim(self, cap, x, y_top, y_bottom):
+        """Place one cap_array unit and drop both plates onto Metal2 tracks.
+
+        Align the TopMetal1 port with y_top. At y_bottom extend the Metal5
+        plate to the left for a via stack outside the MIM. Return the two
+        x coordinates the caller's tracks must reach.
+        """
+        top = cap.ports["C0_TOP"]
+        bottom = cap.ports["C0_BOT"]
+        origin_y = y_top - top["y_um"]
+        if abs(y_bottom - (origin_y + bottom["y_um"])) + 0.6 > bottom["width_um"] / 2:
+            raise ValueError(f"{cap.name}: bottom track misses Metal5 plate")
+        self.place(cap, x, origin_y)
+
+        def stack(cx, cy):
+            for layer in (M4, M3):
+                self.rect(layer, cx - 0.25, cy - 0.25, cx + 0.25, cy + 0.25)
+            for layer in (VIA4, VIA3, VIA2):
+                self.rect(layer, cx - VIA / 2, cy - VIA / 2, cx + VIA / 2, cy + VIA / 2)
+
+        xt = x + top["x_um"]
+        self.rect(TV1, xt - 0.21, y_top - 0.21, xt + 0.21, y_top + 0.21)
+        self.rect(M5, xt - 0.5, y_top - 0.5, xt + 0.5, y_top + 0.5)
+        stack(xt, y_top)
+        xb = x + bottom["x_um"]
+        self.rect(M5, xb - 1.6, y_bottom - 0.6, xb + 0.5, y_bottom + 0.6)
+        stack(xb - 0.8, y_bottom)
+        return xt, xb - 0.8
 
     def check_mirror_pair(self, inst_a, inst_b, axis_x):
         """The matched-pair rule over a hand-planned pair of
@@ -1108,8 +1140,8 @@ class Block(Cell):
     towards the VSS rail's place, which stays under the lowest leaf.
     """
 
-    def __init__(self, name, pins, here):
-        super().__init__(name)
+    def __init__(self, name, pins, here, *, mos_endcaps=False):
+        super().__init__(name, mos_endcaps=mos_endcaps)
         self.pins = list(pins)
         self.here = here
         self.y_vdd = 0.0
