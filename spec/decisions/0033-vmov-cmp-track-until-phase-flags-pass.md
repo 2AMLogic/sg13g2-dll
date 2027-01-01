@@ -88,14 +88,18 @@ The unchanged sensor returned `STILL` at 1096.0 ns at ss, close to 1095.5 ns in 
 
 Subtracting the archived `STILL`-to-`LOCK` interval from each exact deadline gives the last
 column. If those intervals hold, the bypass helps tt but leaves ss about **24 to 32 ns late**,
-worse than the archived 16.2 ns miss. These estimates leave the full modified detector,
+worse than the archived 16.2 ns miss. The table's source gives no sample time for the lag near
+quiet. A [second EE run](https://github.com/2AMLogic/sg13g2-dll/pull/558#issuecomment-8279382787),
+also unarchived, read 11.4 to 12.4 mV at 963 ns at tt and agrees on `STILL`. Either value is inside
+the 41 mV allowance. These estimates leave the full modified detector,
 repeated openings and power-up unverified.
 
 ### What the implementing change has to show
 
 - For #557, compare the bypass with the #545 baseline in `sim/lock-assert` at all three reduced
   corners. Report either outcome. A remedy must raise `LOCK` by the exact deadline after both
-  re-enable and power-up wherever the phase flags settle, with no other row 12 violation.
+  re-enable and power-up wherever the phase flags settle, with no other row 12 violation. Archive
+  the sensor decks and envelopes of both, so that they replace the unarchived estimates above.
 - The 0031 criteria re-run unchanged (`sim/lock-detector-smoke` ramp, step and hold probes), plus a
   ramp that begins as the switch opens.
 - Record residual `vsa − vsb` at each opening and the step on `vsb` relative to the tap drop of

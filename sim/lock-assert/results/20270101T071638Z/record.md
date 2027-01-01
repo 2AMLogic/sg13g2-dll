@@ -86,7 +86,7 @@ uses each cycle's maximum and minimum. Qualification waits for both REF rise j+1
 T8 arrived last for the first qualifying window in all six acquisitions. Each such window began
 an uninterrupted run of qualifying windows through disable or the end of capture. The deadline
 is 128 periods after qualification. The probe checks the directions of the `LOCK` crossings
-against its level at 100 ps and the bench's sample at every 16th REF edge. It starts low at all
+against its level at 100 ps and the bench's samples at every 16th REF edge and at 1997 ns. It starts low at all
 three corners and falls within 1.6 ns of the re-enable at tt and ss, so each assertion is a rise from
 a low level.
 
@@ -101,8 +101,10 @@ limit. The two T8 arrivals are about 0.47 ns apart.
 | ss | 0.664226 to 0.814118 | 900.058 | 900.523 |
 | ff | 0.824318 to 1.034420 | 900.049 | 900.522 |
 
-Neither arrival starts the assertion clock. The `release_deadline_ns` field in the archive uses the
-second arrival as a reference for the re-enable excursion. The release check uses the end of
+Neither arrival starts the assertion clock. The first grade, `timings.json`, adds 128 cycles to the
+second arrival and calls the result `release_deadline_ns`. It is only a reference for the re-enable
+excursion, and the regrade `timings-r2.json` names it `excursion_reference_ns`. Its own
+`release_deadline_ns` is when release was due. The release check uses the end of
 the cycle interrupted by the recorded EN fall. REF edge 801 is at 800.050 ns. EN falls just
 before it at tt (800.049207 ns) and just after it at ss (800.050341 ns) and ff (800.050295 ns).
 The first false window thus ends at REF 801 at tt and REF 802 at ss and ff. Adding 128 cycles
@@ -309,11 +311,12 @@ s=sim/lock-assert/results/20270101T071638Z
 replay=$(mktemp -d)
 cp "$s/loop/manifest.json" "$s/loop/f100.envelope.json" "$replay/"
 python3 -I sim/harness/dllbench.py grade sim/lock-assert "$replay"    # exit 6
-python3 -I sim/lock-assert/assert_probe.py evaluate "$s" --output "$replay/timings.json"
-cmp "$s/timings.json" "$replay/timings.json"
+python3 -I sim/lock-assert/assert_probe.py evaluate "$s" --output "$replay/timings-r2.json"
+cmp "$s/timings-r2.json" "$replay/timings-r2.json"
 ```
 
-`evaluate` reproduces `timings.json` byte for byte. The original `dllbench.py` at `becb418c` also
+`evaluate` reproduces `timings-r2.json` byte for byte. It differs from the first grade,
+`timings.json`, only in the release fields described under Method. The original `dllbench.py` at `becb418c` also
 reproduces `loop/record.md` byte for byte. At `657f9f12` the only difference is the column heading
 "LOCK consistent at end", previously "LOCK consistent". To rerun the simulations, submit
 `loop/requests/f100.request.json` and `sensor/requests/slew.request.json` as
@@ -327,4 +330,5 @@ reproduces `loop/record.md` byte for byte. At `657f9f12` the only difference is 
   `artifacts/f100/` (per-corner decks as run, fleet receipts and run history).
 - `sensor/`: `decks/slew.spice`, `requests/slew.request.json`, `slew.envelope.json`, `slew.stderr`,
   `artifacts/slew/`.
-- `timings.json`: every number in the tables above, with the event lists behind them.
+- `timings-r2.json`: every number in the tables above, with the event lists behind them.
+- `timings.json`: the first grade of the same envelopes, kept as written.

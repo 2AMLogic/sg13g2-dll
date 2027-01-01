@@ -69,18 +69,20 @@ The count table gives the last rises up to `LOCK` (or capture end if absent). Th
 settling table looks through capture end, so a later dropout moves the settling time.
 
 "First false window launched after it" gives the T8 arrival for the first REF launch after
-re-enable. Its history includes disabled cycles. The sensor probe checks the `STILL` samples at
+re-enable. Its history includes disabled cycles. `excursion_reference_ns` adds 128 cycles to that
+arrival and is not a deadline. `release_deadline_ns` is: 128 cycles after the last loss of the
+predicate before the re-enable. The sensor probe checks the `STILL` samples at
 299 and 1799 ns against the crossings and follows the crossings through the 1800 ns stop.
 
 `evaluate` exits with code 2 and writes no result in these cases.
 
 - The capture lacks a REF or enable edge, a complete cycle's VCTRL extremes, or a T8 arrival
   that a line within tolerance owes by the stop.
-- The run or a corner is inconclusive, a diagnostic reports a fault, or a measurement is missing,
-  duplicated or unusable. A completed measurement that misses a declared limit remains a result.
+- The run or a corner is inconclusive, a diagnostic reports a fault, the simulator exited with an
+  error or on a signal, or a measurement is missing, duplicated or unusable. A completed measurement that misses a declared limit remains a result.
 - A recorded crossing count disagrees with the time or direction list, or a crossing
   lies outside the capture, uses a threshold other than the corner's VDD/2 or
-  contradicts a sampled level. Rise and fall directions must alternate for each pin checked.
+  contradicts a sampled level, including `lock_end` at its card's own time. Rise and fall directions must alternate for each pin checked.
 - The envelopes disagree with the archived decks or staged DUT, the manifest's `dut_netlists`
   disagree with that DUT, or a corner is missing or repeated.
 
@@ -90,7 +92,9 @@ requires neither the original filesystem nor access to the fleet.
 
 `dllbench.py grade` grades the same envelope with the bench's own cards: the predicate on the final
 64 cycles, the sampled lock time (16-cycle resolution, delay condition only) and `LOCK` at the first
-sample at or after the sampled deadline. `evaluate` prints both side by side.
+sample at or after the sampled deadline, where a sample equal to the deadline within roundoff is due.
+`evaluate` prints both side by side and takes the sample from the bench's own rule. `grade` exits 1
+without a row verdict if a value is not a finite number or the simulator failed.
 
 ## Running it
 

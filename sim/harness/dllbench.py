@@ -599,7 +599,9 @@ def state_of(manifest_req, corner):
 
 
 def finite_value(vals, name):
-    """A JSON number can overflow to infinity. Treat it like a missing observation."""
+    """The value, or None unless it is a finite number. `grade` reports a value that
+    is present but unusable as a fault: read as absent, it could move a deadline
+    or select the rule for a failing row 8."""
     value = vals.get(name)
     return value if type(value) in (int, float) and math.isfinite(value) else None
 
@@ -633,6 +635,23 @@ def lock_time(period, st, vals, tol, j_end):
     return tail - ref
 
 
+def latency_deadline(period, st, lock_time_s):
+    """Time (s) by which LOCK is due after the sampled lock time."""
+    return lock_time_s + st["ref_ns"] * 1e-9 + LOCK_LATENCY_CYCLES * period
+
+
+def deadline_sample(vals, j_end, deadline):
+    """(edge, time, LOCK or None) of the first timestamped sample at or after
+    `deadline`, or None. The deadline is a sum of sample times and periods, so
+    a sample that equals it to within roundoff is due."""
+    due = deadline - lock_history.roundoff(deadline)
+    for j in range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP):
+        te = finite_value(vals, f"te_{j}")
+        if te is not None and te >= due:
+            return j, te, finite_value(vals, f"ls_{j}")
+    return None
+
+
 def lock_latency_ok(period, st, vals, j_end, row8_pass, lock_time_s):
     """Row 12 from the ls_<j> LOCK samples (resolution SAMPLE_STEP cycles).
     A run that fails row 8 must read LOCK low at every sample. A run that
@@ -642,22 +661,15 @@ def lock_latency_ok(period, st, vals, j_end, row8_pass, lock_time_s):
     Three outcomes, like `lock_ok`: True (pass), False (a measured sample
     shows the wrong level) and None (insufficient evidence: a missing sample,
     no lock time, or no timestamped sample at or after the deadline)."""
-    samples = []
-    for j in range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP):
-        samples.append((finite_value(vals, f"te_{j}"), finite_value(vals, f"ls_{j}")))
     if not row8_pass:
-        if any(ls is not None and ls > 0.5 for _, ls in samples):
+        levels = [finite_value(vals, f"ls_{j}") for j in range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP)]
+        if any(ls is not None and ls > 0.5 for ls in levels):
             return False
-        if samples and all(ls is not None for _, ls in samples):
-            return True
-        return None
+        return True if levels and None not in levels else None
     if lock_time_s is None:
         return None
-    deadline = lock_time_s + st["ref_ns"] * 1e-9 + LOCK_LATENCY_CYCLES * period
-    for te, ls in samples:
-        if te is not None and te >= deadline:
-            return None if ls is None else ls > 0.5
-    return None
+    sample = deadline_sample(vals, j_end, latency_deadline(period, st, lock_time_s))
+    return None if sample is None or sample[2] is None else sample[2] > 0.5
 
 
 def limit_figures(profile):
@@ -884,10 +896,18 @@ def grade(bench_dir, out):
         problems += axis_problems(os.path.basename(path), env, req)
         remote = (env.get("environment") or {}).get("remote")
         for c in env.get("corners", []):
+            where = f"{os.path.basename(path)} {c.get('corner_id')}"
+            problems += [f"{where}: {failure}" for failure in evidence.engine_failures(c)]
             st = state_of(req, c)
             if st is None:
                 continue
             vals = evidence.mvals(c)
+            # An absent optional card is a result: that tap had no edge. A value
+            # that is not a finite number is no observation, so the row verdicts
+            # cannot stand on this envelope.
+            for name in [n for n, v in vals.items() if v is not None and finite_value(vals, n) is None]:
+                problems.append(f"{where}: {name}={vals[name]!r} is not a finite number")
+                vals[name] = None
             if grade_history:
                 f, history = history_corner(out, manifest, req, st, c, vals, remote)
                 if history != "pass":

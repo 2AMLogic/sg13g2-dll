@@ -550,7 +550,8 @@ def loop_corner(corner, req, manifest):
     sig = {}
     for name, level in LEVEL_OF.items():
         samples = [(START_AT, value(corner, vals, level) > vdd / 2)]
-        if name == "t_lock":  # the bench's own LOCK samples, a fraction of VDD at every 16th REF edge
+        if name == "t_lock":  # the bench's own LOCK samples, fractions of VDD: its end card and every 16th REF edge
+            samples.append((req["lock_end_s"], value(corner, vals, "lock_end") > 0.5))
             samples += [(vals[f"te_{j}"], vals[f"ls_{j}"] > 0.5)
                         for j in range(dllbench.SAMPLE_STEP, req["window"]["j_end"] + 1, dllbench.SAMPLE_STEP)
                         if vals.get(f"te_{j}") is not None and vals.get(f"ls_{j}") is not None]
@@ -606,7 +607,10 @@ def loop_corner(corner, req, manifest):
     final_window["row8_pass"] = ok and final_window["rails_clear"]
     f = dllbench.grade_corner(manifest["profile"], req["period_s"], st, vals, manifest["tol"], req["window"]["j_end"],
                               dllbench.lock_limit(manifest["f0_hz"]))
-    sampled_lock = None if f["lock_time_s"] is None else f["lock_time_s"] + st["ref_ns"] * 1e-9
+    sampled_lock = sampled_deadline = None
+    if f["lock_time_s"] is not None:
+        sampled_lock = f["lock_time_s"] + st["ref_ns"] * 1e-9
+        sampled_deadline = dllbench.latency_deadline(req["period_s"], st, f["lock_time_s"])
     out["bench_grade"] = {
         "row8_pass": f["row8_pass"], "perr": vals.get("perr"), "vcpp_mv": None if vals.get("vcpp") is None else vals["vcpp"] * 1e3,
         "d8_64_ps": None if vals.get("d8_64") is None else vals["d8_64"] * 1e12,
@@ -614,14 +618,12 @@ def loop_corner(corner, req, manifest):
         "lock_end_ok": f["lock_ok"], "lock_time_ns": None if f["lock_time_s"] is None else f["lock_time_s"] * 1e9,
         "lock_time_ok": f["lock_time_ok"], "lock_latency_ok": f["lock_latency_ok"],
         "sampled_lock_at_ns": None if sampled_lock is None else sampled_lock * 1e9,
-        "sampled_deadline_ns": None if sampled_lock is None else (sampled_lock + LAG * PERIOD) * 1e9,
+        "sampled_deadline_ns": None if sampled_deadline is None else sampled_deadline * 1e9,
     }
-    if sampled_lock is not None:
-        deadline_s = sampled_lock + LAG * PERIOD
-        j_s = next((j for j in range(dllbench.SAMPLE_STEP, req["window"]["j_end"] + 1, dllbench.SAMPLE_STEP)
-                    if vals.get(f"te_{j}") is not None and vals[f"te_{j}"] >= deadline_s), None)
-        out["bench_grade"].update(sample_edge=j_s, sample_ns=None if j_s is None else vals[f"te_{j_s}"] * 1e9,
-                                  sample_lock=None if j_s is None else vals.get(f"ls_{j_s}"))
+    if sampled_deadline is not None:
+        # the sample the bench graded, chosen by the bench's own rule
+        j_s, te_s, ls_s = dllbench.deadline_sample(vals, req["window"]["j_end"], sampled_deadline) or (None, None, None)
+        out["bench_grade"].update(sample_edge=j_s, sample_ns=None if te_s is None else te_s * 1e9, sample_lock=ls_s)
     # re-enable assertion
     # Keep the first false launch's T8 timestamp as a diagnostic. Only a
     # completed, qualifying window starts the assertion clock.
@@ -648,10 +650,12 @@ def loop_corner(corner, req, manifest):
         }
         return out
 
-    # Retain the archive's excursion reference. The release check itself
-    # uses the actual loss in qualifying_runs, not this post-enable arrival.
-    re["release_deadline_ns"] = (t_t8[j_re - 1] + LAG * PERIOD) * 1e9
     runs = qualifying_runs(sorted(win.items()), t_ref, run)
+    # Release is due 128 cycles after the last loss before the re-enable. The first
+    # launch after it only dates the excursion: lock was already lost by then.
+    losses = [loss for start, _, loss in runs if start < t_re]
+    re["release_deadline_ns"] = (losses[-1] + LAG * PERIOD) * 1e9 if losses else None
+    re["excursion_reference_ns"] = (t_t8[j_re - 1] + LAG * PERIOD) * 1e9
     # A passing final window guarantees a sustained run after re-enable.
     j_q = first_sustained(win, j_re, j_last)
     t_end = win[j_q].qualified_at
@@ -855,6 +859,9 @@ def check_results(name, env, request):
         where = f"{name} {corner['corner_id']}"
         if corner.get("status") not in ("pass", "fail"):
             raise ProbeError(f"{where}: status={corner.get('status')}")
+        failures = evidence.engine_failures(corner)
+        if failures:
+            raise ProbeError(f"{where}: {', '.join(failures)}")
         if {m["name"] for m in corner["measurements"]} != cards.keys():
             raise ProbeError(f"{where}: measurement names disagree with the request")
         missed = False
@@ -909,13 +916,23 @@ def check_identity(out_dir, manifest, env, senv):
         raise ProbeError("sensor/slew: the archived deck does not carry the stimulus this tool grades")
 
 
+def sample_time(request, name):
+    """Time (s) at which the archived ``find ... at=`` card NAME samples."""
+    spice = next(m["spice"] for m in request["measurements"] if m["name"] == name)
+    try:
+        return float(spice.rpartition(" at=")[2])
+    except ValueError:
+        raise ProbeError(f"{name}: the archived card does not name its sample time: {spice}") from None
+
+
 def _load_run(out_dir):
     loop = os.path.join(out_dir, "loop")
     manifest = evidence.load(os.path.join(loop, "manifest.json"))
-    req = manifest["requests"][0]
+    request = evidence.load(os.path.join(loop, "requests", f"{LOOP_TAG}.request.json"))
+    req = dict(manifest["requests"][0], lock_end_s=sample_time(request, "lock_end"))
     env = evidence.load(os.path.join(loop, f"{LOOP_TAG}.envelope.json"))
     senv = evidence.load(os.path.join(out_dir, "sensor", "slew.envelope.json"))
-    check_results(f"loop/{LOOP_TAG}", env, evidence.load(os.path.join(loop, "requests", f"{LOOP_TAG}.request.json")))
+    check_results(f"loop/{LOOP_TAG}", env, request)
     check_results("sensor/slew", senv, evidence.load(os.path.join(out_dir, "sensor", "requests", "slew.request.json")))
     check_identity(out_dir, manifest, env, senv)
     return manifest, req, env, senv

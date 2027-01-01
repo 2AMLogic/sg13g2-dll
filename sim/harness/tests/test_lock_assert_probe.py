@@ -31,6 +31,7 @@ _SPEC.loader.exec_module(probe)
 import lock_history  # noqa: E402  (the probe puts sim/harness on the path)
 
 T = probe.PERIOD
+LOCK_END_AT = 1997e-9   # the archived request's lock_end card, 3 ns before the stop
 
 
 def trace(n, bad_delay=(), step_at=None, step_v=0.0, disable=math.inf, reenable=math.inf):
@@ -239,11 +240,11 @@ def synthetic_corner(lock_rise_ns, vdd=1.2, final=0.748, lock_start=False, lock_
         vals[f"te_{j}"], vals[f"ds_{j}"] = t_ref[j - 1], t_t8[j - 1] - t_ref[j - 1]
         vals[f"ls_{j}"] = float(probe.level_at(lock_start, lock, t_ref[j - 1]))
     vals.update(perr=0.0, vcpp=0.0, d8_64=T, rail_hi=vdd - final, rail_lo=final,
-                lock_end=float(probe.level_at(lock_start, lock, 2e-6)))
+                lock_end=float(probe.level_at(lock_start, lock, LOCK_END_AT)))
     meas += [{"name": k, "value": v} for k, v in vals.items()]
     axes = {"vic": -1.0, "vton": -1.0, "vtdis": 800.0, "vtre": 900.0, "vtclk": -1.0}
     corner = {"corner_id": "synthetic", "supply_v": dict(axes, Vdd=vdd), "measurements": meas}
-    req = {"period_s": T, "window": {"j_end": j_end}, "states": [{"name": "s5c_reenable", "ic": axes, "ref_ns": 900.0}]}
+    req = {"period_s": T, "window": {"j_end": j_end}, "lock_end_s": LOCK_END_AT, "states": [{"name": "s5c_reenable", "ic": axes, "ref_ns": 900.0}]}
     manifest = {"run_s": 2e-6, "profile": "samples", "tol": 0.02, "f0_hz": 1e9}
     return corner, req, manifest
 
@@ -298,6 +299,16 @@ class LoopEvaluation(unittest.TestCase):
         self.assertAlmostEqual(grade["sampled_lock_at_ns"], 975.05, places=2)
         self.assertAlmostEqual(grade["sampled_deadline_ns"], 1103.05, places=2)
         self.assertFalse(grade["lock_latency_ok"])
+
+    def test_the_bench_grade_and_its_table_read_the_sample_that_is_due(self):
+        """LOCK is low at edge 1104 (1103.05 ns), where it is due, and high at edge 1120."""
+        for te_976, edge, ok in ((9.7505e-7, 1104, False), (9.7506e-7, 1120, True)):
+            unit = synthetic_corner(1110)
+            # The envelope's spelling puts the deadline one ulp above the sample that equals it.
+            find(unit[0], "te_976")["value"] = te_976
+            grade = probe.loop_corner(*unit)["bench_grade"]
+            self.assertEqual((grade["sample_edge"], grade["sample_lock"]), (edge, float(ok)))
+            self.assertIs(grade["lock_latency_ok"], ok)
 
     def test_a_phase_flag_that_never_settles_is_reported_as_never(self):
         corner, req, manifest = synthetic_corner(None)
@@ -461,6 +472,18 @@ class LoopEvaluation(unittest.TestCase):
             faults = self.faults(probe.loop_corner(*unit))
             release = next(f for f in faults if f["fault"] == "late release")
             self.assertEqual(release["deadline_ns"], deadline)
+            # The re-enable excursion is a reference, not when release is due.
+            re = probe.loop_corner(*unit)["reenable"]
+            self.assertAlmostEqual(re["release_deadline_ns"], deadline)
+            self.assertAlmostEqual(re["excursion_reference_ns"], re["first_false_ns"] + 128)
+
+    def test_release_deadline_follows_the_last_loss_before_the_reenable(self):
+        # A slip at edge 790 ends the run. Cycles 791 to 800 cannot fill another window before disable.
+        out = probe.loop_corner(*self.delay(synthetic_corner(1120), e790=40))
+        self.assertAlmostEqual(out["reenable"]["release_deadline_ns"], probe.edge(791) * 1e9 + 128)
+        # A delay outside tolerance up to the disable leaves nothing to release.
+        out = probe.loop_corner(*self.delay(synthetic_corner(None, lock_ns=[1120]), **{f"e{k}": 40 for k in range(40, 801, 40)}))
+        self.assertIsNone(out["reenable"]["release_deadline_ns"])
 
     def test_faults_are_reported_without_a_sustained_window_before_disable(self):
         unit = self.delay(synthetic_corner(None, lock_ns=[1120]), e790=40)
@@ -607,6 +630,17 @@ class LoopEvaluation(unittest.TestCase):
         unit = synthetic_corner(1120.0)
         find(unit[0], "ls_1600")["value"] = 0.0
         self.refused(unit, "sampled low at 1599.050 ns")
+
+    def test_the_end_card_is_checked_at_its_own_time(self):
+        for lock_ns, high in (([250, 902, 1120], 1.0), ([250, 902], 0.0)):
+            unit = synthetic_corner(None, lock_ns=lock_ns)
+            self.assertEqual(find(unit[0], "lock_end")["value"], high)
+            find(unit[0], "lock_end")["value"] = 1.0 - high
+            self.refused(unit, f"sampled {'low' if high else 'high'} at 1997.000 ns")
+        # A crossing between the card and the 2000 ns stop contradicts nothing.
+        for lock_ns, high in (([250, 902, 1120, 1998], True), ([250, 902, 1998], False)):
+            out = probe.loop_corner(*synthetic_corner(None, lock_ns=lock_ns))
+            self.assertEqual((out["bench_grade"]["lock_end"] > 0.5, out["lock_end_high"]), (high, not high))
 
     def test_a_pin_that_is_high_throughout_is_not_demonstrated(self):
         out = probe.loop_corner(*synthetic_corner(None, lock_start=True, lock_ns=[]))
@@ -887,6 +921,21 @@ class Identity(Made):
         self.env["corners"][1]["diagnostics"] = [{"severity": "error", "message": "solver failed"}]
         self.refused("solver failed")
 
+    def test_an_engine_failure_is_refused_whatever_the_corner_reports(self):
+        for env, name in ((self.env, "loop/f100"), (self.senv, "sensor/slew")):
+            corner = env["corners"][0]
+            corner["engine_exit_code"] = 1
+            self.refused(f"{name} mos_tt: engine_exit_code=1")
+            corner["engine_exit_code"] = 0
+            corner["engine_killed_by_signal"] = 9
+            self.refused(f"{name} mos_tt: killed by signal 9")
+            corner["engine_killed_by_signal"] = None
+        self.assertEqual(self.evaluate(), (0, ""))
+
+    def test_an_end_sample_that_contradicts_the_crossings_is_refused(self):
+        find(self.env["corners"][0], "lock_end")["value"] = 0.0
+        self.refused("sampled low at 1997.000 ns")
+
     def test_a_limit_miss_is_a_result(self):
         self.env.update(status="fail", failed=1, passed=2)
         corner = self.env["corners"][0]
@@ -977,9 +1026,19 @@ class Archive(unittest.TestCase):
             dst = os.path.join(tmp, "replay.json")
             with contextlib.redirect_stdout(io.StringIO()) as text:
                 self.assertEqual(probe.main(["evaluate", ARCHIVE, "--output", dst]), 0)
-            self.assertEqual(sha(dst), sha(os.path.join(ARCHIVE, "timings.json")))
+            self.assertEqual(sha(dst), sha(os.path.join(ARCHIVE, "timings-r2.json")))
         with open(os.path.join(ARCHIVE, "record.md"), encoding="utf-8") as fh:
             self.assertIn(text.getvalue().strip(), fh.read())
+
+    def test_the_regrade_differs_from_the_first_grade_in_the_release_fields_alone(self):
+        first, regrade = (probe.evidence.load(os.path.join(ARCHIVE, name)) for name in ("timings.json", "timings-r2.json"))
+        due = []
+        for old, new in zip(first["loop"], regrade["loop"], strict=True):
+            due.append(round(new["reenable"].pop("release_deadline_ns"), 6))
+            # The first grade called the re-enable excursion's reference a release deadline.
+            old["reenable"]["excursion_reference_ns"] = old["reenable"].pop("release_deadline_ns")
+        self.assertEqual(due, [928.05, 929.05, 929.05])
+        self.assertEqual(first, regrade)
 
 
 if __name__ == "__main__":

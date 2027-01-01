@@ -807,14 +807,10 @@ def _extract_bench_records(
                     c_faults.append(
                         f"{env_rel} {cid}: corner status={corner.get('status')!r}"
                     )
-                if corner.get("engine_exit_code") not in (None, 0):
-                    c_faults.append(
-                        f"{env_rel} {cid}: engine_exit_code={corner.get('engine_exit_code')}"
-                    )
-                if corner.get("engine_killed_by_signal") is not None:
-                    c_faults.append(
-                        f"{env_rel} {cid}: killed by signal {corner.get('engine_killed_by_signal')}"
-                    )
+                c_faults.extend(
+                    f"{env_rel} {cid}: {failure}"
+                    for failure in evidence.engine_failures(corner)
+                )
                 raw_values = evidence.mvals(corner)
                 vals = {
                     name: value

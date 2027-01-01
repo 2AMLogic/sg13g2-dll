@@ -649,21 +649,46 @@ class LockRows(unittest.TestCase):
         self.assertIn("row 7 on this DUT", text)
         self.assertNotIn("NOT all corners pass", text)
 
-    def test_an_overflowed_last_delay_cannot_pass_rows_7_and_12(self):
-        out = self.saved_run("lock-time", lock_at=160, lock_rise=288)
-        for req in evidence.load(os.path.join(out, "manifest.json"))["requests"]:
-            path = os.path.join(out, req["tag"] + ".envelope.json")
-            env = evidence.load(path)
-            samples = env["corners"][0]["measurements"]
-            last = next(m for m in reversed(samples) if m["name"].startswith("ds_"))
-            last["value"] = "overflow"
-            with open(path, "w", encoding="utf-8") as fh:
-                fh.write(json.dumps(env).replace('"overflow"', '1e400'))
-        self.assertEqual(dllbench.grade(os.path.join(SIM, "lock-time"), out), 6)
+    def regrade(self, edit, s1=None, **kw):
+        """(exit status, record.md) after `edit(corner)` changes the `s1_min_rail` corner of a
+        saved 1 GHz lock-time run, whose values there also follow `s1`. OVERFLOW becomes 1e400."""
+        out = self.saved_run("lock-time", lambda i, st: (s1 or {}) if st["name"] == "s1_min_rail" else {},
+                             lock_at=160, lock_rise=288, **kw)
+        req = next(r for r in evidence.load(os.path.join(out, "manifest.json"))["requests"] if r["tag"] == "f100")
+        path = os.path.join(out, "f100.envelope.json")
+        env = evidence.load(path)
+        edit(env["corners"][[st["name"] for st in req["states"]].index("s1_min_rail")])
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(env).replace(f'"{self.OVERFLOW}"', "1e400"))
+        status = dllbench.grade(os.path.join(SIM, "lock-time"), out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
-            text = fh.read()
-        self.assertRegex(text, r"row 7 .*NOT all corners pass")
-        self.assertIn(self.NO_EVID, self.latency_line(text))
+            return status, fh.read()
+
+    OVERFLOW = "overflow"
+
+    def test_a_nonfinite_value_is_a_fault_whatever_the_rest_shows(self):
+        """Read as absent, each value would hide the failure beside it: a later lock time moves the
+        deadline past a late rise, and an unproven rail clearance credits a pin that stays low."""
+        late, low = {"lock_rise": 304}, {"lock_rise": None, "lock_end": 0.0}
+        for name, s1 in (("te_288", late), ("rail_hi", low), ("ds_1984", {}), ("lock_end", {})):
+            def overflow(corner):
+                next(m for m in corner["measurements"] if m["name"] == name)["value"] = self.OVERFLOW
+
+            with self.subTest(name):
+                if s1:
+                    self.assertEqual(self.regrade(lambda corner: None, s1)[0], 6)
+                status, text = self.regrade(overflow, s1)
+                self.assertEqual(status, 1, text)
+                self.assertRegex(text, rf"{name}=inf is not a finite number")
+                self.assertNotIn("all corners pass", text)
+
+    def test_an_engine_failure_is_a_fault_whatever_the_corner_reports(self):
+        for fields, message in (({"engine_exit_code": 1}, "engine_exit_code=1"),
+                                ({"engine_killed_by_signal": 9}, "killed by signal 9")):
+            status, text = self.regrade(lambda corner: corner.update(fields))
+            self.assertEqual(status, 1, text)
+            self.assertIn(message, text)
+        self.assertEqual(self.regrade(lambda corner: corner.update(engine_exit_code=0, engine_killed_by_signal=None))[0], 0)
 
     def test_a_slow_lock_fails_row_7(self):
         # lock settles at cycle 1200: 1.2 us at 1 GHz, over the 1 us limit
@@ -742,6 +767,19 @@ class LockRows(unittest.TestCase):
         self.assertIsNone(f(v, 1e-6))                      # deadline beyond the window
         self.assertFalse(f(dict(v, ls_288=0.0)))
         self.assertIsNone(f(dict(v, ls_288=math.inf)))
+
+    def test_the_deadline_sample_allows_for_roundoff_only(self):
+        T = self.T
+        vals = {f"te_{j}": (j - 1) * T + 0.05 * T for j in range(16, 1999, 16)}
+        vals.update({f"ls_{j}": float(j > 1104) for j in range(16, 1999, 16)})
+        vals["te_1104"] = 1.10305e-6
+        st = {"ref_ns": 900.0}
+        deadline = dllbench.latency_deadline(T, st, 9.7505e-7 - 900e-9)
+        self.assertGreater(deadline, vals["te_1104"])      # by one ulp: the two are the same time
+        self.assertEqual(dllbench.deadline_sample(vals, 1998, deadline), (1104, 1.10305e-6, 0.0))
+        self.assertIs(dllbench.lock_latency_ok(T, st, vals, 1998, True, 9.7505e-7 - 900e-9), False)
+        # A sample 1 as early is before the deadline.
+        self.assertEqual(dllbench.deadline_sample(vals, 1998, deadline + 1e-18)[0], 1120)
 
     def test_latency_helper_row8_fail_branch(self):
         st = {"ref_ns": 0.0}

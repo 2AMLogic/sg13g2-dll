@@ -74,6 +74,14 @@ def corner_diagnostics(env, notice_severity=NOTICE_SEVERITY):
     return faults, notices
 
 
+def engine_failures(corner):
+    """Explicit simulator failures of one corner. A nonzero exit or a signal
+    leaves no usable result, whatever status or values the corner also reports."""
+    code, signal = corner.get("engine_exit_code"), corner.get("engine_killed_by_signal")
+    return ([f"engine_exit_code={code}"] if code not in (None, 0) else []) \
+        + ([f"killed by signal {signal}"] if signal is not None else [])
+
+
 def basic_problems(name, env, *, result_status=(), notice_severity=NOTICE_SEVERITY):
     """Envelope-level problems: error, non-pass status, and fault diagnostics.
 
