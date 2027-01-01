@@ -4,6 +4,7 @@
 """
 
 import json
+import math
 import os
 import re
 import shutil
@@ -557,6 +558,12 @@ class Grading(unittest.TestCase):
             del v[name]
             self.assertIsNone(f(v), name)
 
+    def test_nonfinite_samples_cannot_establish_lock_time(self):
+        for name in ("te_48", "ds_48", "perr"):
+            for value in (math.inf, -math.inf, math.nan):
+                vals = self.samples(48) | {name: value}
+                self.assertIsNone(dllbench.lock_time(self.T, self.st(), vals, 0.02, 48), (name, value))
+
     def test_lock_time_applies_its_tolerance_to_the_samples_and_the_final_window(self):
         f = lambda v, tol: dllbench.lock_time(self.T, {"ref_ns": 0.0}, v, tol, 48)
         vals = self.samples(48)
@@ -642,6 +649,22 @@ class LockRows(unittest.TestCase):
         self.assertIn("row 7 on this DUT", text)
         self.assertNotIn("NOT all corners pass", text)
 
+    def test_an_overflowed_last_delay_cannot_pass_rows_7_and_12(self):
+        out = self.saved_run("lock-time", lock_at=160, lock_rise=288)
+        for req in evidence.load(os.path.join(out, "manifest.json"))["requests"]:
+            path = os.path.join(out, req["tag"] + ".envelope.json")
+            env = evidence.load(path)
+            samples = env["corners"][0]["measurements"]
+            last = next(m for m in reversed(samples) if m["name"].startswith("ds_"))
+            last["value"] = "overflow"
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(json.dumps(env).replace('"overflow"', '1e400'))
+        self.assertEqual(dllbench.grade(os.path.join(SIM, "lock-time"), out), 6)
+        with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertRegex(text, r"row 7 .*NOT all corners pass")
+        self.assertIn(self.NO_EVID, self.latency_line(text))
+
     def test_a_slow_lock_fails_row_7(self):
         # lock settles at cycle 1200: 1.2 us at 1 GHz, over the 1 us limit
         status, text, _ = self.record("lock-time", lock_at=1200, lock_rise=1328)
@@ -718,6 +741,7 @@ class LockRows(unittest.TestCase):
         self.assertIsNone(f(w))
         self.assertIsNone(f(v, 1e-6))                      # deadline beyond the window
         self.assertFalse(f(dict(v, ls_288=0.0)))
+        self.assertIsNone(f(dict(v, ls_288=math.inf)))
 
     def test_latency_helper_row8_fail_branch(self):
         st = {"ref_ns": 0.0}
@@ -728,6 +752,7 @@ class LockRows(unittest.TestCase):
         w.pop("ls_32")
         self.assertIsNone(f(w))                            # a missing sample, no measured high
         self.assertFalse(f(dict(w, ls_64=1.0)))            # a measured high beats a missing sample
+        self.assertIsNone(f(dict(v, ls_32=math.nan)))
 
     def test_false_lock_bench_requires_whole_run_evidence_as_well_as_lock_end(self):
         # 45 start-state runs over the five frequencies, less the two presets

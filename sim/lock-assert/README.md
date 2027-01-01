@@ -31,14 +31,20 @@ pairs REF and T8 rises by index and uses the VCTRL extrema recorded for each inp
 no intermediate tap waveforms to trace an edge through the line. A window needs 64 consecutive
 cycles with EN high throughout, each delay within 2 % of one period, and less than 5 mV peak to
 peak across the window. Window j qualifies at the later of REF rise j+1 and T8 rise j. A delay error
-of exactly 20 ps passes and a movement of exactly 5 mV fails; the comparison ignores floating-point
-rounding only (at most 2e-9 ps and 1e-15 V).
+of exactly 20 ps passes. A movement of exactly 5 mV fails. Row 8 also requires more than 50 mV
+clearance from both rails in the final window. The comparisons allow only floating-point
+rounding (at most 2e-9 ps and 1e-15 V).
 
-The assertion deadline is 128 periods after the first qualifying window that holds through the
-end of the acquisition. A T8 arrival observed in the last partial input cycle still counts in
-the final delay statistics and can disprove sustained lock. An arrival still in flight at the
-stop supplies no such evidence. The probe checks the direction of each `LOCK` crossing against
-the sampled levels.
+A T8 arrival observed in the last partial input cycle still counts in the final delay statistics
+and can disprove sustained lock. An arrival still in flight at the stop supplies no such evidence.
+The probe checks the direction of each `LOCK` crossing against the sampled levels.
+
+**If row 8 fails**, row 12 requires `LOCK` low for the entire capture, including power-up and
+the disable. The corner's `row12` object reports `stayed low` or `violated` and lists every
+high interval in `row12_faults`. Neither acquisition owes an assertion.
+
+**If row 8 passes**, the assertion table shows the deadline 128 periods after the first
+qualifying window that holds through the end of each acquisition.
 
 | verdict | when |
 |---|---|
@@ -49,15 +55,18 @@ the sampled levels.
 | not demonstrated | already high when the window began, or raised on history from before the loss |
 | inconclusive | the deadline lies past the end of the run |
 
-Row 12 is checked over the whole capture with the interval rules of `lock_history.check_trace`, and
-every verdict lists the violations it does not itself state (`row12_faults` in `timings.json`):
+For these passing row-8 runs, the probe also applies the interval rules of
+`lock_history.check_trace` over the whole capture. Even an inconclusive deadline retains
+observed premature rises in `premature_rises_ns`. Other violations appear in `row12_faults`.
 
 - `LOCK` high with no qualifying window in the preceding 128 cycles, at any point of a high interval;
 - `LOCK` low at the deadline of an earlier run of windows that held that long, or falling while the
   predicate still holds after the deadline;
 - `LOCK` not fallen 128 cycles after a loss it was high for, even if the predicate holds again by then.
 
-They are also listed when no qualifying window holds through the end.
+This includes violations before disable even when no qualifying window persists until then.
+The count table gives the last rises up to `LOCK` (or capture end if absent). The phase
+settling table looks through capture end, so a later dropout moves the settling time.
 
 "First false window launched after it" gives the T8 arrival for the first REF launch after
 re-enable. Its history includes disabled cycles. The sensor probe checks the `STILL` samples at
@@ -69,12 +78,15 @@ re-enable. Its history includes disabled cycles. The sensor probe checks the `ST
   that a line within tolerance owes by the stop.
 - The run or a corner is inconclusive, a diagnostic reports a fault, or a measurement is missing,
   duplicated or unusable. A completed measurement that misses a declared limit remains a result.
-- A crossing lies outside the capture, uses a threshold other than the corner's VDD/2 or
+- A recorded crossing count disagrees with the time or direction list, or a crossing
+  lies outside the capture, uses a threshold other than the corner's VDD/2 or
   contradicts a sampled level. Rise and fall directions must alternate for each pin checked.
 - The envelopes disagree with the archived decks or staged DUT, the manifest's `dut_netlists`
   disagree with that DUT, or a corner is missing or repeated.
 
 Those checks read the run directory alone, so an archived run replays after the design has moved on.
+Absolute paths and batch identifiers in the fleet reports document the original run. Regrading
+requires neither the original filesystem nor access to the fleet.
 
 `dllbench.py grade` grades the same envelope with the bench's own cards: the predicate on the final
 64 cycles, the sampled lock time (16-cycle resolution, delay condition only) and `LOCK` at the first
@@ -125,5 +137,6 @@ Simulated, mixed model, reduced set; see the record for tables, limits and repla
   128-cycle deadline, because `STILL` returns 129 and 141 ns after VCTRL is within 5 mV of final. At ff
   `LOCK` never rises: `STILL` is back, but the phase flag `s2_n` never settles at the loop's 1004.25 ps
   delay. Alone, the sensor needs 223 to 262 ns to return `STILL` after a 1 ns rail-to-lock slew.
-  Decision [0033](../../spec/decisions/0033-vmov-cmp-track-until-phase-flags-pass.md) proposes the
-  sensor change (#557). The ff phase flag is #556.
+  Decision [0033](../../spec/decisions/0033-vmov-cmp-track-until-phase-flags-pass.md) proposes
+  testing a bypass against the #545 baseline (#557). The copy's limited discharge current makes
+  a miss likely at ss even with the bypass. The ff phase flag is #556.

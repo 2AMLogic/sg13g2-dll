@@ -2,6 +2,7 @@
 
 import gzip
 import json
+import math
 import sys
 import tempfile
 import unittest
@@ -97,6 +98,12 @@ class LockHistory(unittest.TestCase):
         self.assertGreater(abs(1.99903e-6 - 1.99805e-6 - 1e-9), 0.02 * 1e-9)
         for arrival, ok in ((1.99903e-6, True), (1.99907e-6, True), (1.99903e-6 - 1e-18, False), (1.99907e-6 + 1e-18, False)):
             self.assertIs(lock_history.delay_error(1.99805e-6, arrival, 1e-9, 0.02) <= 0.02 * 1e-9, ok, arrival)
+
+    def test_nonfinite_errors_cannot_snap_to_a_passing_limit(self):
+        for arrival in (math.inf, -math.inf, math.nan):
+            error = lock_history.delay_error(0.0, arrival, 1e-9, 0.02)
+            self.assertFalse(error <= 0.02 * 1e-9, arrival)
+        self.assertEqual(lock_history.snap(1., 0.02, math.inf), 1.)
 
     def test_final_predicate_uses_the_same_limits(self):
         """The reported figures agree with the verdict: dllbench compares them with the limits again."""

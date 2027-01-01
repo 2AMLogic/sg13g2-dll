@@ -598,6 +598,23 @@ def state_of(manifest_req, corner):
     return None
 
 
+def finite_value(vals, name):
+    """A JSON number can overflow to infinity. Treat it like a missing observation."""
+    value = vals.get(name)
+    return value if type(value) in (int, float) and math.isfinite(value) else None
+
+
+def rail_parked(*margins):
+    """Does any observed distance fail the strict rail clearance? Use both
+    margins for roundoff because the high-side one comes from VDD - VCTRL."""
+    return lock_history.snap(min(margins), RAIL_MARGIN, lock_history.roundoff(*margins)) <= RAIL_MARGIN
+
+
+def delay_in_range(delay, period, tol):
+    """The delay cards report a difference directly, without a launch time."""
+    return lock_history.delay_error(0.0, delay, period, tol) <= tol * period
+
+
 def lock_time(period, st, vals, tol, j_end):
     """First sampled time at which the predicate holds and keeps holding to the
     end, counted from the later of enable and the first input edge. Resolution
@@ -605,13 +622,13 @@ def lock_time(period, st, vals, tol, j_end):
     ref = st["ref_ns"] * 1e-9
     tail = None
     for j in reversed(range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP)):
-        te, ds = vals.get(f"te_{j}"), vals.get(f"ds_{j}")
-        settled = te is not None and ds is not None and lock_history.delay_error(0.0, ds, period, tol) <= tol * period
-        if not settled:
+        te, ds = finite_value(vals, f"te_{j}"), finite_value(vals, f"ds_{j}")
+        if te is None or ds is None or not delay_in_range(ds, period, tol):
             break
         if te >= ref:
             tail = te
-    if tail is None or vals.get("perr") is None or vals["perr"] > tol:
+    perr = finite_value(vals, "perr")
+    if tail is None or perr is None or perr > tol:
         return None
     return tail - ref
 
@@ -627,7 +644,7 @@ def lock_latency_ok(period, st, vals, j_end, row8_pass, lock_time_s):
     no lock time, or no timestamped sample at or after the deadline)."""
     samples = []
     for j in range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP):
-        samples.append((vals.get(f"te_{j}"), vals.get(f"ls_{j}")))
+        samples.append((finite_value(vals, f"te_{j}"), finite_value(vals, f"ls_{j}")))
     if not row8_pass:
         if any(ls is not None and ls > 0.5 for _, ls in samples):
             return False
@@ -656,15 +673,15 @@ def grade_corner(profile, period, st, vals, tol, j_end=None, limit=None):
     """Per-corner facts: predicate, delay in periods, rails, LOCK, lock time
     (row 7 against `limit` when given) and the row-12 LOCK latency."""
     f = {}
-    perr, vcpp = vals.get("perr"), vals.get("vcpp")
+    perr, vcpp = finite_value(vals, "perr"), finite_value(vals, "vcpp")
     f["locked"] = perr is not None and vcpp is not None and perr <= tol and vcpp < VC_PP_MAX
-    d = vals.get("d8_64")
+    d = finite_value(vals, "d8_64")
     f["delay_periods"] = None if d is None else round(d / period)
-    f["on_rail"] = (vals.get("rail_hi") is None or vals.get("rail_lo") is None
-                    or vals["rail_hi"] <= RAIL_MARGIN or vals["rail_lo"] <= RAIL_MARGIN)
+    lo, hi = finite_value(vals, "rail_lo"), finite_value(vals, "rail_hi")
+    f["on_rail"] = lo is None or hi is None or rail_parked(lo, hi)
     f["one_period"] = f["locked"] and f["delay_periods"] == 1
     f["row8_pass"] = f["one_period"] and not f["on_rail"]
-    lk = vals.get("lock_end")
+    lk = finite_value(vals, "lock_end")
     f["lock_ok"] = None if lk is None else (lk > 0.5) == f["row8_pass"]
     if profile == "samples":
         f["lock_time_s"] = lock_time(period, st, vals, tol, j_end) if f["locked"] else None

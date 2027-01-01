@@ -310,6 +310,9 @@ def crossing_series(corner, stop):
         times, edges = c.get("times"), c.get("edges")
         if not isinstance(times, list) or not isinstance(edges, list) or len(times) != len(edges):
             raise ProbeError(f"{where} does not record a direction for every crossing")
+        count = m.get("value")
+        if type(count) not in (int, float) or count != len(times):
+            raise ProbeError(f"{where} reports {count!r} crossings but records {len(times)}")
         if any(type(t) not in (int, float) or not 0 <= t <= stop for t in times):
             raise ProbeError(f"{where} has a time outside the capture")
         if any(b <= a for a, b in zip(times, times[1:])):
@@ -455,6 +458,8 @@ def row12_faults(highs, runs, lo, hi, stop, premature=(), graded=None):
 
 
 def fault_text(f):
+    if f["fault"] == "high in failing row 8 run":
+        return f"`LOCK` high from {f['from_ns']:.3f} to {f['to_ns']:.3f} ns"
     if f["fault"] == "unqualified high":
         return f"`LOCK` high from {f['from_ns']:.3f} to {f['to_ns']:.3f} ns with no qualifying window in the preceding {LAG} cycles"
     if f["fault"] == "late release":
@@ -488,6 +493,8 @@ def assertion(start_high, lock_events, t_first, t_end, deadline, stop, runs, t_f
     lock_events = [e for e in lock_events if e[0] <= stop]
     if faults:
         out["row12_faults"] = faults
+    if early:
+        out["premature_rises_ns"] = [t * 1e9 for t in early]
     if deadline > stop:
         out.update(verdict="inconclusive", why="the run ends before the deadline")
         return out
@@ -497,8 +504,6 @@ def assertion(start_high, lock_events, t_first, t_end, deadline, stop, runs, t_f
             break
         level, since = kind == "rise", (t if kind == "rise" else None)
     out["lock_high_at_deadline"] = level
-    if early:
-        out["premature_rises_ns"] = [t * 1e9 for t in early]
     if level and (since is None or since < t_from):
         out.update(verdict="not demonstrated", lock_rise_ns=None if since is None else since * 1e9,
                    why="LOCK was already high when the window began")
@@ -542,7 +547,6 @@ def loop_corner(corner, req, manifest):
     disable, reenable = cross["t_en"]["times"]
     win = windows(t_ref, t_t8, vhi, vlo, disable, reenable)
     j_last = max(win)
-    runs = qualifying_runs(sorted(win.items()), t_ref, run)
     sig = {}
     for name, level in LEVEL_OF.items():
         samples = [(START_AT, value(corner, vals, level) > vdd / 2)]
@@ -591,8 +595,6 @@ def loop_corner(corner, req, manifest):
     tail = [delays[i] for i in range(j_last - WINDOW + 1, len(t_t8) + 1)]
     err = max(delay_error(a, b, PERIOD, TOL) for a, b in zip(t_ref[j_last - WINDOW:], t_t8[j_last - WINDOW:]))
     ok = win[j_last].qualified_at is not None and err <= TOL * PERIOD
-    if runs and runs[-1][2] == run and not ok:
-        runs[-1] = (*runs[-1][:2], t_t8[-1])  # the partial cycle's arrival ends the last run
     out["final_window"] = {
         "edge": j_last, "predicate": ok, "delay_mean_ps": sum(tail) / len(tail) * 1e12, "delay_min_ps": min(tail) * 1e12,
         "delay_max_ps": max(tail) * 1e12, "worst_err_ps": err * 1e12, "ripple_mv": win[j_last].span * 1e3,
@@ -600,7 +602,7 @@ def loop_corner(corner, req, manifest):
         "clear_high_v": vdd - max(vhi[k] for k in range(j_last - WINDOW + 1, j_last + 1)),
     }
     final_window = out["final_window"]
-    final_window["rails_clear"] = min(final_window["clear_low_v"], final_window["clear_high_v"]) > dllbench.RAIL_MARGIN
+    final_window["rails_clear"] = not dllbench.rail_parked(final_window["clear_low_v"], final_window["clear_high_v"])
     final_window["row8_pass"] = ok and final_window["rails_clear"]
     f = dllbench.grade_corner(manifest["profile"], req["period_s"], st, vals, manifest["tol"], req["window"]["j_end"],
                               dllbench.lock_limit(manifest["f0_hz"]))
@@ -627,78 +629,94 @@ def loop_corner(corner, req, manifest):
           "first_false_ns": t_t8[j_re - 1] * 1e9}
     falls = [t for t, kind in lock_ev if kind == "fall" and t >= t_re]
     re["lock_fall_ns"] = falls[0] * 1e9 if falls else None
-    re["release_deadline_ns"] = (t_t8[j_re - 1] + LAG * PERIOD) * 1e9
-    j_q = first_sustained(win, j_re, j_last) if ok else None
-    if j_q is None:
-        re["qualifying"] = None
-        faults = row12_faults(highs, runs, t_dis, run, run)
-        if faults:
-            re["row12_faults"] = faults
-    else:
-        t_end = win[j_q].qualified_at
-        first_any = next(j for j in win if j >= j_re and win[j].qualified_at is not None)
-        re["qualifying"] = {"edge": j_q, "first_edge": j_q - WINDOW + 1, "start_ns": t_ref[j_q - WINDOW] * 1e9,
-                            "first_true_edge_any": first_any, "worst_err_ps": win[j_q].worst_error * 1e12,
-                            "span_mv": win[j_q].span * 1e3}
-        re["assertion"] = assertion(sig["t_lock"]["start_high"], lock_ev, t_ref[j_q - WINDOW], t_end,
-                                    t_end + LAG * PERIOD, run, runs, t_re, t_dis)
-        # what gated the count
-        def last_rise_before(name, limit):
-            rises = [t for t, kind in sig[name]["events"] if kind == "rise" and t_re <= t <= limit]
-            return rises[-1] if rises else None
-        rise_ns = re["assertion"].get("lock_rise_ns")
-        if rise_ns is not None and rise_ns * 1e-9 < t_re:
-            rise_ns = None  # LOCK never answered the re-enable: nothing of it gated a count
-        stop = run if rise_ns is None else rise_ns * 1e-9
-        gate = {}
-        for name in ("t_s1", "t_s2n", "t_still", "t_good"):
-            t = last_rise_before(name, stop)
-            gate[name[2:] + "_last_rise_ns"] = None if t is None else t * 1e9
-            gate[name[2:] + "_events_after_reenable"] = sum(1 for e in sig[name]["events"] if e[0] >= t_re)
-            gate[name[2:] + "_high_at_window_end"] = level_at(sig[name]["start_high"], cross[name]["times"], t_end)
-            gate[name[2:] + "_high_at_end"] = sig[name]["end_high"]
-        tos = [t for t in t_to if t >= t_re]
-        gate["to_rises_after_reenable_ns"] = [t * 1e9 for t in tos[:4]]
-        s = gate["still_last_rise_ns"]
-        g = gate["good_last_rise_ns"]
-        flags = ("s1", "s2n")
-        gate["phase_flags_high_at_end"] = gate["s1_high_at_end"] and gate["s2n_high_at_end"]
-        # Two flags that end high settled by LOCK's rise, unless one of them was still low there.
-        by_lock = gate["phase_flags_high_at_end"] and all(
-            level_at(sig["t_" + n]["start_high"], cross["t_" + n]["times"], stop) for n in flags)
-        flag_rises = {n: last_rise_before("t_" + n, stop if by_lock else run) for n in flags}
-        # High at the end with no rise since the re-enable: high ever since.
-        steady = [n for n in flags if gate[n + "_high_at_end"] and flag_rises[n] is None]
-        if steady:
-            gate["flags_high_since_reenable"] = steady
-        if gate["phase_flags_high_at_end"] and len(steady) == len(flags):
-            # No flag changed, so no delay marks the edge of the phase window.
-            gate.update(phase_flags_true_ns=t_re * 1e9, still_after_phase_flags_ns=None if s is None else s - t_re * 1e9)
-        elif gate["phase_flags_high_at_end"]:
-            # the flags are sampled on REF edge k, which is where T8 edge k-1 arrives
-            t_p = max(t * 1e9 for t in flag_rises.values() if t is not None) * 1e-9
-            k_p = min(max(int((t_p - EDGE0) / PERIOD) + 1, 2), j_last)
-            v_p = (vhi[k_p] + vlo[k_p]) / 2
-            gate.update(phase_flags_true_ns=t_p * 1e9, phase_flags_true_edge=k_p - 1,
-                        delay_when_flags_true_ps=delays[k_p - 1] * 1e12, delay_one_edge_earlier_ps=delays[k_p - 2] * 1e12,
-                        vctrl_at_phase_flags_v=v_p, vctrl_left_to_go_mv=(v_p - final) * 1e3,
-                        still_after_phase_flags_ns=None if s is None else s - t_p * 1e9)
-        else:
-            low = [n for n in flags if not gate[n + "_high_at_end"]]
-            last = [t for t, _ in sig["t_" + low[0]]["events"] if t >= t_re][-2:]
-            gate.update(phase_flags_true_ns=None, flags_low_at_end=low, last_two_flag_crossings_ns=[t * 1e9 for t in last])
-        gate["still_after_window_end_ns"] = None if s is None else s - t_end * 1e9
-        gate["still_after_5mV_settle_ns"] = None if s is None else s - within[0.005] * 1e9
-        gate["good_to_lock_ns"] = None if g is None or rise_ns is None else rise_ns - g
-        gate["sensor_lag_mv"] = [[k, round(edge(k) * 1e9, 3)] + [round(x * 1e3, 4) for x in sensor_taps(vals, k)]
-                                 for k in range(LAG_STEP, j_last + 1, LAG_STEP)
-                                 if t_re - 40e-9 <= edge(k) <= t_re + 420e-9 and sensor_taps(vals, k) is not None]
-        re["gating"] = gate
-    out["reenable"] = re
-    # first acquisition, from power-up to the disable: the same grading
     j_dis = max(j for j in win if max(t_ref[j], t_t8[j - 1]) <= disable)
-    j_a = first_sustained(win, WINDOW, j_dis)
     acq = {"last_edge_before_disable": j_dis, "lock_start_high": sig["t_lock"]["start_high"]}
+    out["reenable"], out["acquisition"] = re, acq
+    out["lock_events_ns"] = [[round(t * 1e9, 4), kind] for t, kind in lock_ev]
+    out["still_events_ns"] = [[round(t * 1e9, 4), kind] for t, kind in sig["t_still"]["events"]][:60]
+    out["good_events_ns"] = [[round(t * 1e9, 4), kind] for t, kind in sig["t_good"]["events"]][:60]
+    out["lock_end_high"] = sig["t_lock"]["end_high"]
+
+    # A failing row-8 run owes no assertion. Its single row-12 requirement
+    # covers the whole capture, even a high that straddles the disable.
+    if not final_window["row8_pass"]:
+        re["qualifying"] = None
+        out["row12"] = {
+            "verdict": "violated" if highs else "stayed low",
+            "row12_faults": [{"fault": "high in failing row 8 run", "from_ns": a * 1e9, "to_ns": b * 1e9}
+                             for a, b in highs],
+        }
+        return out
+
+    # Retain the archive's excursion reference. The release check itself
+    # uses the actual loss in qualifying_runs, not this post-enable arrival.
+    re["release_deadline_ns"] = (t_t8[j_re - 1] + LAG * PERIOD) * 1e9
+    runs = qualifying_runs(sorted(win.items()), t_ref, run)
+    # A passing final window guarantees a sustained run after re-enable.
+    j_q = first_sustained(win, j_re, j_last)
+    t_end = win[j_q].qualified_at
+    first_any = next(j for j in win if j >= j_re and win[j].qualified_at is not None)
+    re["qualifying"] = {"edge": j_q, "first_edge": j_q - WINDOW + 1, "start_ns": t_ref[j_q - WINDOW] * 1e9,
+                        "first_true_edge_any": first_any, "worst_err_ps": win[j_q].worst_error * 1e12,
+                        "span_mv": win[j_q].span * 1e3}
+    re["assertion"] = assertion(sig["t_lock"]["start_high"], lock_ev, t_ref[j_q - WINDOW], t_end,
+                                t_end + LAG * PERIOD, run, runs, t_re, t_dis)
+
+    # What gated the count up to LOCK, and when the flags settled for good.
+    def last_rise_before(name, limit):
+        rises = [t for t, kind in sig[name]["events"] if kind == "rise" and t_re <= t <= limit]
+        return rises[-1] if rises else None
+
+    rise_ns = re["assertion"].get("lock_rise_ns")
+    if rise_ns is not None and rise_ns * 1e-9 < t_re:
+        rise_ns = None  # LOCK never answered the re-enable: nothing of it gated a count
+    stop = run if rise_ns is None else rise_ns * 1e-9
+    gate = {}
+    for name in ("t_s1", "t_s2n", "t_still", "t_good"):
+        t = last_rise_before(name, stop)
+        gate[name[2:] + "_last_rise_ns"] = None if t is None else t * 1e9
+        gate[name[2:] + "_events_after_reenable"] = sum(1 for e in sig[name]["events"] if e[0] >= t_re)
+        gate[name[2:] + "_high_at_window_end"] = level_at(sig[name]["start_high"], cross[name]["times"], t_end)
+        gate[name[2:] + "_high_at_end"] = sig[name]["end_high"]
+    tos = [t for t in t_to if t >= t_re]
+    gate["to_rises_after_reenable_ns"] = [t * 1e9 for t in tos[:4]]
+    s = gate["still_last_rise_ns"]
+    g = gate["good_last_rise_ns"]
+    flags = ("s1", "s2n")
+    gate["phase_flags_high_at_end"] = gate["s1_high_at_end"] and gate["s2n_high_at_end"]
+    # The count above uses rises up to LOCK. Settling requires uninterrupted
+    # high through the stop, including any later drop and recovery.
+    flag_rises = {n: last_rise_before("t_" + n, run) for n in flags}
+    # High at the end with no rise since the re-enable: high ever since.
+    steady = [n for n in flags if gate[n + "_high_at_end"] and flag_rises[n] is None]
+    if steady:
+        gate["flags_high_since_reenable"] = steady
+    if gate["phase_flags_high_at_end"] and len(steady) == len(flags):
+        # No flag changed, so no delay marks the edge of the phase window.
+        gate.update(phase_flags_true_ns=t_re * 1e9, still_after_phase_flags_ns=None if s is None else s - t_re * 1e9)
+    elif gate["phase_flags_high_at_end"]:
+        # the flags are sampled on REF edge k, which is where T8 edge k-1 arrives
+        t_p = max(t * 1e9 for t in flag_rises.values() if t is not None) * 1e-9
+        k_p = min(max(int((t_p - EDGE0) / PERIOD) + 1, 2), j_last)
+        v_p = (vhi[k_p] + vlo[k_p]) / 2
+        gate.update(phase_flags_true_ns=t_p * 1e9, phase_flags_true_edge=k_p - 1,
+                    delay_when_flags_true_ps=delays[k_p - 1] * 1e12, delay_one_edge_earlier_ps=delays[k_p - 2] * 1e12,
+                    vctrl_at_phase_flags_v=v_p, vctrl_left_to_go_mv=(v_p - final) * 1e3,
+                    still_after_phase_flags_ns=None if s is None else s - t_p * 1e9)
+    else:
+        low = [n for n in flags if not gate[n + "_high_at_end"]]
+        last = [t for t, _ in sig["t_" + low[0]]["events"] if t >= t_re][-2:]
+        gate.update(phase_flags_true_ns=None, flags_low_at_end=low, last_two_flag_crossings_ns=[t * 1e9 for t in last])
+    gate["still_after_window_end_ns"] = None if s is None else s - t_end * 1e9
+    gate["still_after_5mV_settle_ns"] = None if s is None else s - within[0.005] * 1e9
+    gate["good_to_lock_ns"] = None if g is None or rise_ns is None else rise_ns - g
+    gate["sensor_lag_mv"] = [[k, round(edge(k) * 1e9, 3)] + [round(x * 1e3, 4) for x in sensor_taps(vals, k)]
+                             for k in range(LAG_STEP, j_last + 1, LAG_STEP)
+                             if t_re - 40e-9 <= edge(k) <= t_re + 420e-9 and sensor_taps(vals, k) is not None]
+    re["gating"] = gate
+
+    # first acquisition, from power-up to the disable: the same grading
+    j_a = first_sustained(win, WINDOW, j_dis)
     if j_a is not None:
         t_end = win[j_a].qualified_at
         acq["qualifying"] = {"edge": j_a, "start_ns": t_ref[j_a - WINDOW] * 1e9}
@@ -709,11 +727,6 @@ def loop_corner(corner, req, manifest):
         faults = row12_faults(highs, runs, 0.0, t_dis, run)
         if faults:
             acq["row12_faults"] = faults
-    out["acquisition"] = acq
-    out["lock_events_ns"] = [[round(t * 1e9, 4), kind] for t, kind in lock_ev]
-    out["still_events_ns"] = [[round(t * 1e9, 4), kind] for t, kind in sig["t_still"]["events"]][:60]
-    out["good_events_ns"] = [[round(t * 1e9, 4), kind] for t, kind in sig["t_good"]["events"]][:60]
-    out["lock_end_high"] = sig["t_lock"]["end_high"]
     return out
 
 
@@ -924,6 +937,13 @@ def fault_list(graded):
     return "; ".join(fault_text(f) for f in graded.get("row12_faults", ()))
 
 
+def failed_row8_text(corner):
+    grade = corner["row12"]
+    if grade["row12_faults"]:
+        return "**ROW 12 VIOLATED** (row 8 failed, whole run): " + fault_list(grade)
+    return "row 8 failed, `LOCK` stayed low throughout"
+
+
 def verdict_text(a, absent=None):
     """The table cell of one graded assertion: its verdict, then whatever else row 12 forbids.
     ``absent`` replaces the reason given for a LOCK that never rose."""
@@ -978,10 +998,9 @@ def tables(result):
     for c in result["loop"]:
         r = c["reenable"]
         q, a = r.get("qualifying"), r.get("assertion")
-        if not q:
-            faults = "; **also violated**: " + fault_list(r) if r.get("row12_faults") else ""
-            lines.append(f"| {c['corner']} | {_f(r['first_false_ns'])} | {_f(r['lock_fall_ns'])} | none | - | - | - | "
-                         f"no sustained qualifying window{faults} |")
+        if not c["final_window"]["row8_pass"]:
+            lines.append(f"| {c['corner']} | {_f(r['first_false_ns'])} | {_f(r['lock_fall_ns'])} | - | - | - | - | "
+                         f"{failed_row8_text(c)} |")
             continue
         lines.append(f"| {c['corner']} | {_f(r['first_false_ns'])} | {_f(r['lock_fall_ns'])} | {q['first_edge']}-{q['edge']} | "
                      f"{a['window_end_ns']:.3f} | {a['deadline_ns']:.3f} | {_f(a.get('lock_rise_ns'))} | {verdict_text(a)} |")
@@ -1032,6 +1051,10 @@ def tables(result):
     for c in result["loop"]:
         q = c["acquisition"]
         a = q.get("assertion")
+        if not c["final_window"]["row8_pass"]:
+            lines.append(f"| {c['corner']} | - | {'high' if q['lock_start_high'] else 'low'} | - | - | - | "
+                         f"{failed_row8_text(c)} |")
+            continue
         if not a:
             faults = "; **also violated**: " + fault_list(q) if q.get("row12_faults") else ""
             lines.append(f"| {c['corner']} | - | {'high' if q['lock_start_high'] else 'low'} | none | - | - | no qualifying window{faults} |")

@@ -570,6 +570,21 @@ class SyntheticLockedFixture(unittest.TestCase):
 
 
 class SyntheticNoLockAndFailureCases(unittest.TestCase):
+    def test_sample_and_rail_limits_match_the_bench(self):
+        st = make_state()
+        window = {"samples": True, "j_end": 16}
+        for delay, settled in ((980e-12, True), (980e-12 - 1e-18, False)):
+            vals = {"te_16": 16e-9, "ds_16": delay, "perr": 0}
+            self.assertIs(dllbench.lock_time(1e-9, st, vals, 0.02, 16) is not None, settled)
+            self.assertEqual(
+                coverage_report._lock_sample_evidence(vals, st, 1e-9, 0.02, window),
+                ([], not settled),
+            )
+        vals = phase_measurements(rail_lo=1.15, rail_hi=1.2 - 1.15)
+        facts = dllbench.grade_corner("phase", 1e-9, st, vals, 0.02)
+        self.assertFalse(facts["row8_pass"])
+        self.assertEqual(coverage_report._lock_predicate_failures(facts, vals, 0.02), ["on_rail"])
+
     def test_failed_acquisition_cannot_appear_as_zero_spacing_error(self):
         st = make_state("s1_min_rail")
         cases = [

@@ -48,7 +48,8 @@ def snap(x, limit, eps):
     0.690 - 0.685 is below 0.005 in floating point and 1999.03 - 1998.05 ns is
     below 980 ps. Snapping first lets every later < and <= treat the limit as
     the specification does: 5 mV excluded, 2 % of a period included."""
-    return limit if abs(x - limit) <= eps else x
+    # ulp(inf) is inf. An unbounded allowance would even make inf <= inf pass.
+    return limit if math.isfinite(eps) and abs(x - limit) <= eps else x
 
 
 def delay_error(launch, arrival, period, tol):

@@ -1,7 +1,7 @@
 # lock-assert record 20270101T071638Z (issue #554)
 
 **SIMULATED, never measured. Diagnostic on a MIXED MODEL at the reduced corner set: a behavioural
-loop around the committed transistor-level lock detector. Not a graded spec result; it does not
+loop around the pre-#545 transistor-level lock detector. Not a graded spec result; it does not
 satisfy T1 item 9 and no corner count here is the spec's.**
 
 ## Outcome
@@ -31,8 +31,8 @@ The sensor alone, after a 1 ns slew from the VDD rail to the lock bias, takes 23
 includes the ff excursion reported on PR #550 (1.32 V to 0.823 V).
 
 Decision record [`0033`](../../../../spec/decisions/0033-vmov-cmp-track-until-phase-flags-pass.md)
-proposes the circuit change for item 1; implementing it is #557. Item 2 is a separate finding,
-carried by #556.
+proposes testing a filter bypass for item 1 against the #545 baseline (#557). The bypass
+alone is expected to miss at ss. Item 2 is a separate finding, carried by #556.
 
 ## What ran
 
@@ -102,9 +102,12 @@ limit. The two T8 arrivals are about 0.47 ns apart.
 | ff | 0.824318 to 1.034420 | 900.049 | 900.522 |
 
 Neither arrival starts the assertion clock. The `release_deadline_ns` field in the archive uses the
-second arrival as a reference for the re-enable excursion. Release is checked from the loss itself,
-the end of the cycle that the disable interrupts (REF edge 801, 800.05 ns): `LOCK` owes a fall by
-928.05 ns, and at tt and ss it falls before 901.6 ns.
+second arrival as a reference for the re-enable excursion. The release check uses the end of
+the cycle interrupted by the recorded EN fall. REF edge 801 is at 800.050 ns. EN falls just
+before it at tt (800.049207 ns) and just after it at ss (800.050341 ns) and ff (800.050295 ns).
+The first false window thus ends at REF 801 at tt and REF 802 at ss and ff. Adding 128 cycles
+gives **928.05 ns at tt and 929.05 ns at ss and ff**. At tt and ss `LOCK` falls before
+901.6 ns. At ff it was already low.
 
 Before it grades, `evaluate` refuses a run whose capture does not reach the planned stop (every REF
 edge, both enable edges, VCTRL's extremes in every cycle, every T8 arrival owed within tolerance), and
@@ -272,7 +275,7 @@ followed leaves several hundred millivolts.
 - **The loop is a model.** Its slew (70 µA into 1 pF), settling, static phase offset and T8 edge are
   its own. How much lag the sensor carries when VCTRL goes quiet depends on how `dll_top` approaches
   lock, and `dll_top` does not lock at any reduced corner yet (`ROADMAP.md`). The lateness at tt and
-  ss and the delay at which ff rests are results about this model with the committed detector.
+  ss and the delay at which ff rests are results about this model with the pre-#545 detector.
 - **The loop uses no PDK device.** Process and temperature move the detector only.
 - **Three corners, typical passives, no mismatch, no extraction.** One lock bias per corner, 1 GHz.
 - **The ff phase boundary is not bracketed.** One operating delay per corner; no offset sweep.
