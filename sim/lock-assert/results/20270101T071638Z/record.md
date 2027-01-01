@@ -119,7 +119,9 @@ The bench VCTRL cards cover 1933–1997 ns. The last 64 complete cycles cover
 1935.050–1999.050 ns. No VCTRL card covers 1999.050–2000 ns, so the tables cannot
 establish ripple or rail clearance through the stop. A late excursion could change the row 8
 verdict and require `LOCK` to stay low throughout under row 12. New requests also measure
-1936–2000 ns. Only the original loop envelope can replay without those cards.
+1936–2000 ns. Only the original loop envelope can replay without those cards. New loop and sensor
+requests also record the last simulated time. Neither original envelope does: the requested stops and
+the decks as run are 2 µs and 1.8 µs, and ngspice exited normally.
 
 `evaluate` checks every REF edge, both enable edges, VCTRL extrema in every complete cycle,
 every T8 arrival owed within tolerance and the identity of the decks, DUT and three corners. A `LOCK` rise with

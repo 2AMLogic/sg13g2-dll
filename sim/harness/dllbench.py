@@ -903,6 +903,15 @@ def grade_values(corner, optional, sample_series):
     missing = {"rail_lo", "rail_hi"} - vals.keys()
     if sample_series and vals.get("perr") is not None and vals.get("d8_64") is None:
         faults.append("perr reported without its final delay d8_64")
+    # Edges are counted from the start of the run, so a tap that stops is absent
+    # from some edge to the end. An absence before a later arrival is a gap.
+    delays = [name for name in vals if sample_series and name.startswith("ds_")]
+    later = "d8_64" if vals.get("d8_64") is not None else None
+    for name in sorted(delays, key=lambda name: int(name[3:]), reverse=True):
+        if vals[name] is not None:
+            later = name
+        elif later:
+            faults.append(f"{name} has no delay, but {later} records a later edge of the same tap")
     for expected in sample_series:
         if not expected.isdisjoint(vals):
             missing.update(expected.difference(vals))

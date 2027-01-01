@@ -705,9 +705,6 @@ class LockRows(unittest.TestCase):
         late, low = {"lock_rise": 304}, {"lock_rise": None, "lock_end": 0.0}
         for name, s1 in (("te_288", late), ("ds_288", late), ("rail_hi", low), ("rail_lo", low), ("d8_64", low)):
             for defect in ("null", "omitted", "absent"):
-                if name == "ds_288" and defect == "absent":
-                    continue  # a declared optional card can report no edge
-
                 def edit(corner):
                     m = next(m for m in corner["measurements"] if m["name"] == name)
                     if defect == "omitted":
@@ -722,11 +719,33 @@ class LockRows(unittest.TestCase):
                     self.assertIn("NO VERDICT", text)
                     self.assertNotIn("all corners pass", text)
 
-    def test_only_an_explicitly_absent_optional_observation_can_be_null(self):
-        def absent(corner):
-            next(m for m in corner["measurements"] if m["name"] == "ds_16").update(status="absent", value=None)
+    def absent(self, *names):
+        """An edit that reports no edge for each of `names`."""
+        def edit(corner):
+            for m in corner["measurements"]:
+                if m["name"] in names:
+                    m.update(status="absent", value=None)
+        return edit
 
-        self.assertEqual(self.regrade(absent)[0], 0)
+    def test_a_tap_that_stops_is_absent_to_the_end_and_has_no_lock_time(self):
+        for first in (16, 1024):
+            silent = [f"ds_{j}" for j in range(first, 1998, 16)] + ["d8_63", "d8_64", "perr"]
+            status, text = self.regrade(self.absent(*silent))
+            self.assertEqual(status, 6, text)
+            self.assertIn("- harness: PASS", text)
+            self.assertRegex(text, r"row 7 .*NOT all corners pass")
+
+    def test_an_absent_delay_before_a_later_arrival_is_a_gap_and_cannot_move_the_deadline(self):
+        """Delay settles at edge 160 and LOCK rises at 304, late for edge 288. Without ds_272 the settled
+        run would start at 288 and the deadline would pass the rise."""
+        late = {"lock_rise": 304}
+        self.assertEqual(self.regrade(lambda corner: None, late)[0], 6)
+        for names, later in ((["ds_272"], "ds_288"), (["ds_16"], "ds_32"), (["ds_1968", "ds_1984"], "d8_64")):
+            with self.subTest(names=names):
+                status, text = self.regrade(self.absent(*names), late)
+                self.assertEqual(status, 1, text)
+                self.assertIn(f"{names[-1]} has no delay, but {later} records a later edge", text)
+                self.assertIn("NO VERDICT", text)
 
     def test_a_nonfinite_value_is_a_fault_whatever_the_rest_shows(self):
         """Read as absent, each value would hide the failure beside it: a later lock time moves the

@@ -262,7 +262,7 @@ def synthetic_corner(lock_rise_ns, vdd=1.2, final=0.748, lock_start=False, lock_
     for j in range(16, j_end + 1, 16):
         vals[f"ls_{j}"] = float(probe.level_at(lock_start, lock, t_ref[j - 1]))
     vals.update(vcmin=final, vcmax=final, vcpp=0.0, rail_hi=vdd - final, rail_lo=final,
-                vcmin_stop=final, vcmax_stop=final,
+                vcmin_stop=final, vcmax_stop=final, capture_end=2e-6,
                 lock_end=float(probe.level_at(lock_start, lock, LOCK_END_AT)))
     meas += [{"name": k, "value": v} for k, v in vals.items()]
     axes = {"vic": -1.0, "vton": -1.0, "vtdis": 800.0, "vtre": 900.0, "vtclk": -1.0}
@@ -325,15 +325,15 @@ class LoopEvaluation(unittest.TestCase):
 
     def test_the_bench_grade_and_its_table_read_the_sample_that_is_due(self):
         """LOCK is low at edge 1104 (1103.05 ns), where it is due, and high at edge 1120."""
-        for te_976, edge, ok in ((9.7505e-7, 1104, False), (9.750501e-7, 1120, True)):
+        # The envelope's spelling puts the deadline one ulp above the sample that equals it. A REF crossing
+        # 0.1 ps late is within print precision of its edge, so it does not postpone the deadline either.
+        for te_976 in (9.7505e-7, 9.750501e-7):
             unit = synthetic_corner(1110)
-            # The envelope's spelling puts the deadline one ulp above the sample that equals it.
-            # In the second case REF is genuinely 0.1 ps later.
             find(unit[0], "t_ref")["crossings"]["times"][975] = te_976
             refresh_delays(unit[0], unit[1]["window"]["j_end"])
             grade = probe.loop_corner(*unit)["bench_grade"]
-            self.assertEqual((grade["sample_edge"], grade["sample_lock"]), (edge, float(ok)))
-            self.assertIs(grade["lock_latency_ok"], ok)
+            self.assertEqual((grade["sample_edge"], grade["sample_lock"]), (1104, 0.0))
+            self.assertIs(grade["lock_latency_ok"], False)
 
     def test_a_phase_flag_that_never_settles_is_reported_as_never(self):
         corner, req, manifest = synthetic_corner(None)
@@ -797,6 +797,10 @@ class Build(Made):
             self.assertEqual(find(request, name)["spice"],
                              f".meas tran {name} {op} v(vc) from=1.936e-06 to=2e-06")
 
+    def test_both_requests_record_the_last_simulated_time(self):
+        for parts in (("loop", "requests", "f100.request.json"), ("sensor", "requests", "slew.request.json")):
+            self.assertEqual(find(self.load(*parts), "capture_end")["spice"], ".meas tran capture_end max time")
+
     def test_neither_deck_reaches_the_ngspice_par_limit(self):
         """ngspice aborts a file holding more than 99 par() calls; the first submission of the
         loop request did, with 377."""
@@ -875,6 +879,7 @@ def sensor_unit(unit):
             vals.update({f"lag_{name}_p{d:03d}": 0.01 for d in probe.LADDER_NS})
         meas += [series(f"t_still_{name}", not low_first, times, vdd), series(f"t_good_{name}", not low_first, times, vdd)]
         meas += [{"name": k, "value": v} for k, v in vals.items()]
+    meas.append({"name": "capture_end", "value": probe.SENSOR_STOP})
     return dict(unit, corner_id=unit["process"]["name"], process=unit["process"]["name"], measurements=meas)
 
 
@@ -1057,6 +1062,112 @@ class Identity(Made):
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(request, fh)
         self.refused("vcmax_stop")
+
+    LOOP_REQUEST = ("loop", "requests", "f100.request.json")
+    SENSOR_REQUEST = ("sensor", "requests", "slew.request.json")
+
+    def edit_request(self, parts, edit):
+        """Apply `edit(request)` to a saved request; returns the request as it was."""
+        path = os.path.join(self.out, *parts)
+        saved = self.load(*parts)
+        request = self.load(*parts)
+        edit(request)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(request, fh)
+        return saved
+
+    def test_a_request_for_a_shorter_run_is_refused(self):
+        """At 1999.1 ns every REF edge and owed T8 arrival is in, so the crossings cannot show the cut."""
+        def analysis(args, kind="tran"):
+            return lambda request: request.update(analysis={"kind": kind, "args": args})
+
+        for parts, name, cases in (
+                (self.LOOP_REQUEST, "loop/f100", ("5e-12 1.9991e-6 0 1e-11", "5e-12 2e-06 1e-09 1e-11", "5e-12")),
+                (self.SENSOR_REQUEST, "sensor/slew", ("50p 1799.1n 0 100p", "50p 1800n 10n 100p"))):
+            for args in cases:
+                with self.subTest(name=name, args=args):
+                    saved = self.edit_request(parts, analysis(args))
+                    self.refused(f"{name}: the requested analysis")
+                    self.edit_request(parts, lambda request: request.update(saved))
+        self.assertEqual(self.evaluate(), (0, ""))
+
+    def test_a_capture_that_ended_before_its_requested_stop_is_refused(self):
+        for env, name, end in ((self.env, "loop/f100", 1.9991e-6), (self.senv, "sensor/slew", 1.7991e-6)):
+            for corner in env["corners"]:
+                with self.subTest(corner=corner["corner_id"]):
+                    card = find(corner, "capture_end")
+                    saved, card["value"] = card["value"], end
+                    self.refused(f"{name} {corner['corner_id']}: incomplete capture")
+                    card["value"] = saved
+        self.assertEqual(self.evaluate(), (0, ""))
+
+    def test_a_new_capture_must_measure_its_end(self):
+        for parts, env in ((self.LOOP_REQUEST, self.env), (self.SENSOR_REQUEST, self.senv)):
+            with self.subTest(parts[0]):
+                def weaken(request):
+                    find(request, "capture_end")["spice"] = ".meas tran capture_end param='2e-6'"
+
+                def drop(obj):
+                    obj["measurements"] = [m for m in obj["measurements"] if m["name"] != "capture_end"]
+
+                saved = self.edit_request(parts, weaken)
+                self.refused("capture_end")
+                corners = [list(corner["measurements"]) for corner in env["corners"]]
+                self.edit_request(parts, lambda request: (request.update(saved), drop(request)))
+                for corner in env["corners"]:
+                    drop(corner)
+                self.refused("capture_end")
+                self.edit_request(parts, lambda request: request.update(saved))
+                for corner, measurements in zip(env["corners"], corners):
+                    corner["measurements"] = measurements
+        self.assertEqual(self.evaluate(), (0, ""))
+
+    def sampled_case(self, te_976, digits=None):
+        """LOCK rises at 1110 ns at tt, after the sample due at edge 1104, with REF edge 976 at `te_976`."""
+        req = self.load("loop", "manifest.json")["requests"][0]
+        for i, corner in enumerate(self.env["corners"]):
+            if i == 0:
+                new = {m["name"]: m for m in synthetic_corner(1110)[0]["measurements"]}
+                for m in corner["measurements"]:
+                    m.update(new.get(m["name"], {}))
+                find(corner, "t_ref")["crossings"]["times"][975] = te_976
+                refresh_delays(corner, req["window"]["j_end"])
+            for axis, seen in req["states"][0]["ic"].items():
+                find(corner, "ic_seen" if axis == "vic" else f"{axis}_seen")["value"] = seen
+            if digits:
+                for m in corner["measurements"]:
+                    if "crossings" not in m:
+                        m["value"] = float(f"{m['value']:.{digits}g}")
+
+    def grade(self):
+        """(exit status, record) of `dllbench.py grade` on the loop envelope that `evaluate` read."""
+        loop = os.path.join(self.out, "loop")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            status = probe.dllbench.grade(BENCH, loop)
+        with open(os.path.join(loop, "record.md"), encoding="utf-8") as fh:
+            return status, fh.read()
+
+    def test_both_commands_grade_the_same_sample(self):
+        for digits in (None, 6):
+            with self.subTest(digits=digits):
+                self.sampled_case(9.750501e-7, digits)
+                self.assertEqual(self.evaluate(), (0, ""))
+                os.rename(os.path.join(self.out, "timings.json"), os.path.join(self.out, f"timings-{digits}.json"))
+                tt, *rest = [c["bench_grade"] for c in self.load(f"timings-{digits}.json")["loop"]]
+                self.assertEqual((tt["sample_edge"], tt["sample_lock"], tt["lock_latency_ok"]), (1104, 0.0, False))
+                status, text = self.grade()
+                self.assertEqual(status, 6, text)
+                failing = 1 + sum(not c["lock_latency_ok"] for c in rest)
+                self.assertIn(f"{failing} corner(s) with the wrong LOCK timing", text)
+
+    def test_both_commands_refuse_a_ref_time_that_is_not_its_edge(self):
+        for digits in (None, 6):
+            with self.subTest(digits=digits):
+                self.sampled_case(9.750506e-7, digits)
+                self.refused("te_976")
+                status, text = self.grade()
+                self.assertEqual(status, 1, text)
+                self.assertIn("te_976", text)
 
     def test_each_scalar_time_and_delay_must_match_its_own_crossings(self):
         corner = self.env["corners"][0]

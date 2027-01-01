@@ -22,7 +22,7 @@ them from the envelopes alone.
   history cards the exact predicate needs: VDD/2 crossings of REF, T8, EN,
   ``LOCK``, ``STILL``, ``good``, the two phase flags and the counter
   time-out; the maximum and minimum of VCTRL in every input cycle and over
-  the final 64 periods through the stop; and the
+  the final 64 periods through the stop; the last simulated time; and the
   sensor's four tap nodes every 16 cycles (filter lag and thresholds).
 * ``sensor/`` -- ``vmov_cmp`` alone (five copies, one per stimulus, each loaded
   with the detector's own ``nand3_lv`` + ``inv_lv``): VCTRL held at a rail,
@@ -74,9 +74,11 @@ ENABLE_TOL = 0.1e-9  # the testbench's 50 ps enable edges, twice over
 START_AT = 100e-12  # the START_LEVELS samples
 LAG_STEP = 16
 LOOP_TAG = "f100"
-# Only the original 20270101T071638Z loop envelope can replay without
-# stop-window extrema. Its last VCTRL card ends 950 ps before the stop.
+# Only the two original 20270101T071638Z envelopes can replay without a measured
+# capture end. The loop envelope also lacks the stop-window extrema: its last
+# VCTRL card ends 950 ps before the stop.
 HISTORICAL_LOOP_SHA256 = "0ee3d1fb39c99700f5c31aaa1e16e6002f19d52f1c8e4707c8e53e56c02285cb"
+HISTORICAL_SENSOR_SHA256 = "142a1f61ce5314ef194fcbf2e4fd04d4a53fda33ff6e7d0ec2f8822d173d7539"
 DET = "xdut.xlock"
 HALF = {"frac_of": "Vdd", "fraction": 0.5}
 LOOP_SERIES = (
@@ -142,6 +144,12 @@ def stop_cards(run):
     return [_card(f"vc{op}_stop", f"{op} v(vc) {interval}") for op in ("min", "max")]
 
 
+def end_card():
+    """The last time the transient reached. ngspice clips the interval of a ``max`` or ``min`` card to
+    the samples it has and reports no error, so no other card shows a capture that stopped early."""
+    return _card("capture_end", "max time", "s")
+
+
 def loop_cards(run):
     """The history cards added to the bench's ``samples`` request."""
     cycles = int(round(run / PERIOD)) - 1
@@ -153,6 +161,7 @@ def loop_cards(run):
         out.append(_card(f"vhi_{k:04d}", f"max v(vc) from={lo} to={hi}"))
         out.append(_card(f"vlo_{k:04d}", f"min v(vc) from={lo} to={hi}"))
     out.extend(stop_cards(run))
+    out.append(end_card())
     for k in range(LAG_STEP, cycles + 1, LAG_STEP):
         at = fnum(edge(k))
         for node in SENSOR_NODES:
@@ -179,7 +188,7 @@ LOOP_COMMENT = (
     "sim/lock-assert/assert_probe.py after the dllbench build -- VDD/2 crossings of REF, T8, EN, LOCK and the "
     "detector's STILL, good, s1, s2_n and counter time-out; max and min of VCTRL in every input cycle "
     "(vhi_k / vlo_k, cycle k from ideal REF edge k to k+1) and the last 64 periods through the stop "
-    "(vcmax_stop / vcmin_stop); the sensor's four tap nodes vsa, vsb, vsah and vsal "
+    "(vcmax_stop / vcmin_stop); the last simulated time (capture_end); the sensor's four tap nodes vsa, vsb, vsah and vsal "
     "every 16 cycles (filter lag vsa-vsb, thresholds vsah-vsa and vsa-vsal). Not a graded spec result. "
     "Submitted --wait-for-capacity 600."
 )
@@ -240,6 +249,7 @@ def sensor_request(osdi_dir):
             for d in LADDER_NS:
                 at = _ns(SLEW_START + slew + d * 1e-9)
                 meas.append(_card(f"lag_{name}_p{d:03d}", f"find par('v({x}.vsa)-v({x}.vsb)') at={at}"))
+    meas.append(end_card())
     return {
         "_comment": [
             "vmov_cmp slew-recovery probe (issue #554): a diagnostic, NOT a graded spec result (the reduced set is",
@@ -248,7 +258,8 @@ def sensor_request(osdi_dir):
             f"VDD): rail held to {_ns(SLEW_START)}, linear slew to {LOCK_FRAC:g} x VDD, held to {_ns(SENSOR_STOP)}. Cases: "
             + "; ".join(f"{n} = {'no slew' if s is None else f'{a:g} -> {LOCK_FRAC:g} in {_ns(s)}'}" for n, a, s in SENSOR_CASES) + ".",
             "Capture = VDD/2 crossings of each STILL and of the `good` it gates; levels, filter lag (vsa-vsb) and the",
-            "two thresholds before the slew and at the end; the lag on a ladder after the 1 ns slews.",
+            "two thresholds before the slew and at the end; the lag on a ladder after the 1 ns slews; the last",
+            "simulated time.",
             "Submitted --backend batch --wait-for-capacity 600. Simulated, never measured.",
             "Regenerate: python3 -I sim/lock-assert/assert_probe.py make <new dir>",
         ],
@@ -692,7 +703,13 @@ def loop_corner(corner, req, manifest):
         final_window.update(launch_ripple_mv=win[j_last].span * 1e3, stop_ripple_mv=ripple(*stop_bounds) * 1e3)
     final_window["rails_clear"] = not dllbench.rail_parked(final_window["clear_low_v"], final_window["clear_high_v"])
     final_window["row8_pass"] = ok and final_window["rails_clear"]
-    f = dllbench.grade_corner(manifest["profile"], req["period_s"], st, vals, manifest["tol"], j_end,
+    # Grade the samples on the timestamps `dllbench.py grade` uses, after its own check of them.
+    # The exact predicate above keeps the recorded crossings.
+    sampled = dict(vals)
+    fault = dllbench.normalize_sample_times(sampled, req["period_s"], j_end, dllbench.clock_start_s(st["ic"]))
+    if fault:
+        raise ProbeError(f"{corner['corner_id']}: {fault}")
+    f = dllbench.grade_corner(manifest["profile"], req["period_s"], st, sampled, manifest["tol"], j_end,
                               dllbench.lock_limit(manifest["f0_hz"]))
     sampled_lock = sampled_deadline = None
     if f["lock_time_s"] is not None:
@@ -708,9 +725,9 @@ def loop_corner(corner, req, manifest):
         "sampled_deadline_ns": None if sampled_deadline is None else sampled_deadline * 1e9,
     }
     if sampled_deadline is not None:
-        # the sample the bench graded, chosen by the bench's own rule
-        j_s, te_s, ls_s = dllbench.deadline_sample(vals, j_end, sampled_deadline) or (None, None, None)
-        out["bench_grade"].update(sample_edge=j_s, sample_ns=None if te_s is None else te_s * 1e9, sample_lock=ls_s)
+        # the sample the bench graded, chosen by the bench's own rule, at the time the envelope records for it
+        j_s, _, ls_s = dllbench.deadline_sample(sampled, j_end, sampled_deadline) or (None, None, None)
+        out["bench_grade"].update(sample_edge=j_s, sample_ns=None if j_s is None else vals[f"te_{j_s}"] * 1e9, sample_lock=ls_s)
     # re-enable assertion
     # Keep the first false launch's T8 timestamp as a diagnostic. Only a
     # completed, qualifying window starts the assertion clock.
@@ -1015,6 +1032,28 @@ def sample_time(request, name):
         raise ProbeError(f"{name}: the archived card does not name its sample time: {spice}") from None
 
 
+def check_duration(name, env, request, stop, spelled, cards):
+    """Raise ProbeError unless REQUEST runs from 0 to STOP (written SPELLED) and every corner got there.
+
+    The grading takes STOP as the end of the capture. The duration is set in the request, outside the
+    deck's hash, so the envelope has to show it too: CARDS are the ones that depend on the stop, and
+    None stands for an original envelope, which recorded no capture end."""
+    analysis = request["analysis"]
+    if analysis.get("kind") != "tran" or analysis["args"].split()[1:3] != [spelled, "0"]:
+        raise ProbeError(f"{name}: the requested analysis {analysis} does not run from 0 to {spelled}")
+    if cards is None:
+        return
+    have = {m["name"]: m.get("spice") for m in request["measurements"]}
+    for m in cards:
+        if have.get(m["name"]) != m["spice"]:
+            raise ProbeError(f"{name}: {m['name']} does not measure up to the stop; expected {m['spice']}")
+    for corner in env["corners"]:
+        end = value(corner, evidence.mvals(corner), "capture_end")
+        if abs(end - stop) > dllbench.scalar_rounding(stop) + roundoff(stop):
+            raise ProbeError(f"{name} {corner['corner_id']}: incomplete capture: capture_end={end}, "
+                             f"but the graded stop is {spelled}")
+
+
 def _load_run(out_dir):
     loop = os.path.join(out_dir, "loop")
     manifest = evidence.load(os.path.join(loop, "manifest.json"))
@@ -1023,17 +1062,21 @@ def _load_run(out_dir):
     env = json.loads(data)
     historical = _sha(data) == HISTORICAL_LOOP_SHA256
     req = dict(manifest["requests"][0], lock_end_s=sample_time(request, "lock_end"), historical=historical)
-    senv = evidence.load(os.path.join(out_dir, "sensor", "slew.envelope.json"))
+    sdata = _read(os.path.join(out_dir, "sensor", "slew.envelope.json"))
+    senv = json.loads(sdata)
+    shistorical = _sha(sdata) == HISTORICAL_SENSOR_SHA256
+    srequest = evidence.load(os.path.join(out_dir, "sensor", "requests", "slew.request.json"))
     check_results(f"loop/{LOOP_TAG}", env, request)
-    check_results("sensor/slew", senv, evidence.load(os.path.join(out_dir, "sensor", "requests", "slew.request.json")))
+    check_results("sensor/slew", senv, srequest)
     check_identity(out_dir, manifest, env, senv)
+    run = manifest["run_s"]
+    check_duration(f"loop/{LOOP_TAG}", env, request, run, fnum(run), None if historical else [*stop_cards(run), end_card()])
+    check_duration("sensor/slew", senv, srequest, SENSOR_STOP, _ns(SENSOR_STOP), None if shistorical else [end_card()])
     if historical:
         print("Historical replay only: VCTRL extrema end at 1999.050 ns, 950 ps before the stop.", file=sys.stderr)
-    else:
-        cards = {m["name"]: m.get("spice") for m in request["measurements"]}
-        for m in stop_cards(manifest["run_s"]):
-            if cards.get(m["name"]) != m["spice"]:
-                raise ProbeError(f"{m['name']}: expected VCTRL extrema over the final {WINDOW} periods through the stop")
+    if shistorical:
+        print("Historical replay only: the sensor run recorded no capture end; its last samples are at 1799 ns, "
+              "1 ns before the requested stop.", file=sys.stderr)
     return manifest, req, env, senv
 
 

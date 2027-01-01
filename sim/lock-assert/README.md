@@ -90,7 +90,11 @@ predicate before the re-enable. The sensor probe checks the `STILL` samples at
 - A recorded crossing count disagrees with the time or direction list, or a crossing
   lies outside the capture, uses a threshold other than the corner's VDD/2 or
   contradicts a sampled level, including `lock_end` at its card's own time. Rise and fall directions must alternate for each pin checked.
-- A timing card disagrees with its REF or T8 crossings.
+- A timing card disagrees with its REF or T8 crossings, or a sampled REF time with the staged clock.
+- A request does not run from 0 to the stop that is graded (the loop's 2 µs, the sensor's 1.8 µs), or
+  `capture_end`, the last time the simulator reached, is missing or is not that stop. ngspice clips a
+  `max` or `min` interval to the samples it has without an error, so a shortened run would otherwise
+  hide an excursion.
 - Either stop-window card is missing or covers the wrong interval. Per-cycle extrema must
   fit the bench and stop-window bounds wherever the cycle lies entirely inside the interval.
   The bench's ripple and rail clearances must agree with its extrema within print precision.
@@ -106,12 +110,14 @@ requires neither the original filesystem nor access to the fleet.
 64 cycles, the sampled lock time (16-cycle resolution, delay condition only) and `LOCK` at the first
 sample at or after the sampled deadline, where a sample equal to the deadline within roundoff is due.
 `evaluate` prints both side by side and takes the sample from the bench's own rule.
-`grade` verifies the REF samples against the staged clock start, period and edge indices.
-Once verified, the unrounded clock times keep six-digit printing from moving a deadline.
+Both commands verify the REF samples against the staged clock start, period and edge indices.
+Once verified, the unrounded clock times keep six-digit printing from moving a deadline, so both
+grade the same sample. The exact predicate keeps the recorded crossings.
 `grade` exits 1
 without a row verdict for a failed simulation, a gap in a sample series, a missing rail clearance
 or an unusable measurement. A null is valid only for a card declared optional in the request
-and explicitly reported as `absent`, such as a tap delay when no edge arrived.
+and explicitly reported as `absent`, such as a tap delay when no edge arrived. Edges are counted from
+the start of the run, so an absent delay before a later recorded one is a gap, not a silent tap.
 
 ## Running it
 
@@ -157,8 +163,8 @@ Simulated, mixed model, reduced set; see the record for tables, limits and repla
 - [`results/20270101T071638Z/record.md`](results/20270101T071638Z/record.md) used the detector
   at `becb418c`, before the #545 startup clear. Row 8 passed on completed launches at all three corners.
   The original envelope lacks VCTRL coverage for the last 950 ps. Its byte-identical replay
-  preserves the historical timings and warns about that gap. All new captures require the
-  stop-window cards. The historical grade assumes lock persisted through the gap.
+  preserves the historical timings and warns about that gap. Neither original envelope records
+  its capture end. All new captures require the stop-window cards and `capture_end`. The historical grade assumes lock persisted through the gap.
   After re-enable `LOCK` rises 4.4 ns (tt) and 16.2 ns (ss) after the exact 128-cycle
   deadline, because `STILL` returns 129 and 141 ns after VCTRL is within 5 mV of final. At ff
   `LOCK` never rises: `STILL` is back, but the phase flag `s2_n` never settles at the loop's 1004.25 ps
