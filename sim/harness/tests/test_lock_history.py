@@ -14,6 +14,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import dllbench
 import lock_history
 
+SIM = Path(__file__).resolve().parents[2]
+# A --resume that harvested ten finished jobs and launched three new ones.
+HARVESTED = SIM / "supervisor-smoke/results/20261231T214338Z-taph-100ps-settle/out/settle/report.json"
+# Six jobs klt re-attached to: all resumed, all under their job directory.
+REATTACHED = SIM / "dll-top-smoke/results/20261230T062000Z-rest-ss-starts/baseline/f100.envelope.json"
+
 
 def locked_trace(period, stop, axes, steps=80, periods=1):
     """Ideal delay line. Centre REF crossings at the deck's 50 ps offset."""
@@ -46,6 +52,11 @@ def save_artifact(out, req, corner, wave, shard=None):
     corner["corner_id"] = f"{process}/{axes}V/{temp}C"
     directory = corner["corner_id"].replace("/", "_").replace("=", "").replace("-", "n").replace(".", "p")
     path = Path(out, "artifacts", req["tag"], shard or "", directory, "waveform.raw")
+    corner["artifacts"] = {"raw": str(path), "deck": str(path.with_name("corner.cir")),
+                           "log": str(path.with_name("ngspice.log")),
+                           "waveform": str(path.with_name("waveform.raw.json"))}
+    if wave is None:  # The paths alone, for a replay that must refuse them unread.
+        return path
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w") as f:
         print(f"No. Points: {len(wave['time'])}\nVariables:", file=f)
@@ -54,9 +65,6 @@ def save_artifact(out, req, corner, wave, shard=None):
         print("Values:", file=f)
         for i, point in enumerate(zip(*wave.values())):
             print(i, *point, file=f)
-    corner["artifacts"] = {"raw": str(path), "deck": str(path.with_name("corner.cir")),
-                           "log": str(path.with_name("ngspice.log")),
-                           "waveform": str(path.with_name("waveform.raw.json"))}
     return path
 
 
@@ -417,6 +425,154 @@ class LockHistory(unittest.TestCase):
             save_artifact(tmp, self.req, self.corner, self.wave)
             self.assertIn("unavailable LOCK history", dllbench.history_corner(*args, remote=fleet)[1])
             self.assertEqual(dllbench.history_corner(*args, remote=worker)[1], "pass")
+
+    def shard_run(self, tmp, *shards):
+        """One locked corner per (job, under its job directory, fleet[] flags) shard of one request."""
+        corners, fleet = [], []
+        for temp, (job, nested, flags) in zip((27, -40, 125), shards):
+            corner = dict(self.corner, temperature_c=temp, job_id=job)
+            save_artifact(tmp, self.req, corner, self.wave, shard=job if nested else None)
+            corners.append(corner)
+            fleet.append({"job_id": job, "corner_ids": [corner["corner_id"]], **flags})
+        return corners, {"fleet": fleet, "job_ids": [worker["job_id"] for worker in fleet]}
+
+    def history(self, tmp, corner, remote):
+        return dllbench.history_corner(tmp, self.manifest, self.req, {}, corner, dict(self.vals), remote=remote)[1]
+
+    @staticmethod
+    def without_corner_ids(remote):
+        """Earlier reports name the job on the corner only."""
+        return dict(remote, fleet=[{k: v for k, v in worker.items() if k != "corner_ids"} for worker in remote["fleet"]])
+
+    def test_resumed_shards_replay_from_both_layouts_of_one_envelope(self):
+        # klt --resume harvests a finished job into the corner directory and
+        # re-attaches to a running one under its job directory. A job the
+        # resuming run launched itself is not resumed.
+        resumed = {"resumed": True}
+        with tempfile.TemporaryDirectory() as tmp:
+            corners, remote = self.shard_run(
+                tmp, ("klt-sim-harvested", False, resumed), ("klt-sim-attached", True, resumed),
+                ("klt-sim-launched", True, {"resumed": False}))
+            for corner, shard in zip(corners, ((), ("klt-sim-attached",), ("klt-sim-launched",))):
+                for fleet in (remote, self.without_corner_ids(remote)):
+                    path = lock_history.waveform_path(tmp, "f100", corner, fleet)
+                    self.assertEqual(path, Path(corner["artifacts"]["raw"]))
+                    self.assertEqual(path.relative_to(tmp).parts[2:-2], shard)
+                self.assertEqual(self.history(tmp, corner, remote), "pass")
+            self.assertEqual(self.history(tmp, corners[0], self.without_corner_ids(remote)), "pass")
+            self.corner = corners[0]
+            status, record = self.grade_record(tmp, remote=remote)
+            self.assertEqual(status, 0, record)
+            self.assertIn("rows 1, 2, 8 on this DUT: all corners pass", record)
+            self.assertNotIn("unavailable LOCK history", record)
+
+    def test_the_envelope_not_the_disk_chooses_the_layout_of_a_resumed_shard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (flat,), remote = self.shard_run(tmp, ("klt-sim-123", False, {"resumed": True}))
+            nested = dict(flat)
+            save_artifact(tmp, self.req, nested, self.wave, shard="klt-sim-123")
+            for recorded, other in ((flat, nested), (nested, flat)):
+                kept, removed = Path(other["artifacts"]["raw"]), Path(recorded["artifacts"]["raw"])
+                self.assertEqual(lock_history.waveform_path(tmp, "f100", recorded, remote), removed)
+                self.assertEqual(self.history(tmp, recorded, remote), "pass")
+                data = removed.read_bytes()
+                removed.unlink()
+                self.assertTrue(kept.exists())
+                self.assertEqual(lock_history.waveform_path(tmp, "f100", recorded, remote), removed)
+                self.assertIn("unavailable LOCK history", self.history(tmp, recorded, remote))
+                removed.write_bytes(data)
+
+    def test_resumed_shard_still_binds_tag_corner_job_and_one_layout(self):
+        job, other = "klt-sim-123", "klt-sim-other"
+
+        def refused(tmp, corner, remote, artifacts=None, fleets=None, **change):
+            corner = dict(corner, **change, artifacts=artifacts or corner["artifacts"])
+            for fleet in fleets or (remote, self.without_corner_ids(remote)):
+                with self.assertRaises(ValueError):
+                    lock_history.waveform_path(tmp, "f100", corner, fleet)
+            self.assertIn("unavailable LOCK history", self.history(tmp, corner, remote))
+
+        for nested in (False, True):
+            with self.subTest(job_directory=nested), tempfile.TemporaryDirectory() as tmp:
+                (corner, peer), remote = self.shard_run(
+                    tmp, (job, nested, {"resumed": True}), (other, nested, {"resumed": True}))
+                self.assertEqual(self.history(tmp, corner, remote), "pass")
+                shard = job if nested else None
+
+                def paths(wave=None, shard=shard, tag="f100", **change):
+                    substitute = dict(corner, **change)
+                    save_artifact(tmp, dict(self.req, tag=tag), substitute, wave, shard=shard)
+                    return substitute["artifacts"]
+
+                # Another corner of the same job, and of the other one.
+                refused(tmp, corner, remote, paths(process="mos_ss"))
+                refused(tmp, corner, remote, peer["artifacts"])
+                refused(tmp, corner, remote, paths(tag="f050"))
+                # The other job's directory, and the other job named on the corner.
+                # Without corner_ids that name is the only record of the owner.
+                refused(tmp, corner, remote, paths(shard=other))
+                refused(tmp, corner, remote, fleets=[remote], job_id=other)
+                # Both layouts are open to this shard. One unit still uses one.
+                mixed = paths(self.wave, shard=None if nested else job)
+                self.assertEqual(self.history(tmp, dict(corner, artifacts=mixed), remote), "pass")
+                for name in mixed:
+                    refused(tmp, corner, remote, {**corner["artifacts"], name: mixed[name]})
+                    refused(tmp, corner, remote, {**mixed, name: corner["artifacts"][name]})
+
+    def test_only_a_resumed_shard_can_use_the_harvested_layout(self):
+        job = "klt-sim-123"
+        with tempfile.TemporaryDirectory() as tmp:
+            (flat,), remote = self.shard_run(tmp, (job, False, {"resumed": True}))
+            nested = dict(flat)
+            save_artifact(tmp, self.req, nested, self.wave, shard=job)
+            worker = remote["fleet"][0]
+            for flags in ({}, {"resumed": False}, {"resumed": None}, {"resumed": "true"}, {"resumed": 1}):
+                remote["fleet"] = [{"job_id": job, "corner_ids": worker["corner_ids"], **flags}]
+                for fleet in (remote, self.without_corner_ids(remote)):
+                    with self.subTest(fleet=fleet["fleet"]):
+                        with self.assertRaisesRegex(ValueError, "raw artifact path disagrees"):
+                            lock_history.waveform_path(tmp, "f100", flat, fleet)
+                        self.assertIn("unavailable LOCK history", self.history(tmp, flat, fleet))
+                        self.assertEqual(lock_history.waveform_path(tmp, "f100", nested, fleet),
+                                         Path(nested["artifacts"]["raw"]))
+            self.assertEqual(self.history(tmp, nested, remote), "pass")
+            # A second record of the same job that was not resumed withdraws the permission.
+            remote["fleet"] = [worker]
+            self.assertEqual(self.history(tmp, flat, remote), "pass")
+            remote["fleet"] = [worker, {"job_id": job, "corner_ids": [], "resumed": False}]
+            self.assertIn("unavailable LOCK history", self.history(tmp, flat, remote))
+
+    def test_archived_resumed_envelopes_use_the_layouts_their_shards_permit(self):
+        directory = str.maketrans({"/": "_", "=": None, "-": "n", ".": "p"})
+
+        def layouts_used(path):
+            """(resumed, "job" or "corner" directory) of each job, and the envelope."""
+            env = json.loads(path.read_text())
+            remote = env["environment"]["remote"]
+            resumed = {worker["job_id"]: worker["resumed"] for worker in remote["fleet"]}
+            used = {}
+            for corner in env["corners"]:
+                job = corner["job_id"]
+                layouts = lock_history.shard_layouts(corner, remote)
+                self.assertEqual(layouts, [(job,), ()] if resumed[job] else [(job,)])
+                for name in ("deck", "log"):
+                    parts = Path(corner["artifacts"][name]).parent.parts
+                    self.assertEqual(parts[-1], corner["corner_id"].translate(directory))
+                    shard = parts[-2:-1] if parts[-2] == job else ()
+                    self.assertIn(shard, layouts)
+                    kind = resumed[job], "job" if shard else "corner"
+                    self.assertEqual(used.setdefault(job, kind), kind)  # One layout per job.
+            return sorted(used.values()), env
+
+        kinds, _ = layouts_used(HARVESTED)
+        self.assertEqual(kinds, [(False, "job")] * 3 + [(True, "corner")] * 10)
+        kinds, env = layouts_used(REATTACHED)
+        self.assertEqual(kinds, [(True, "job")] * 6)
+        # This run kept its waveform paths: the recorded layout is the one returned.
+        corner = env["corners"][0]
+        rebased = lock_history.waveform_path("run", "f100", corner, env["environment"]["remote"])
+        self.assertEqual(rebased.parts, ("run", *Path(corner["artifacts"]["raw"]).parts[-5:]))
+        self.assertEqual(rebased.parts[3], corner["job_id"])
 
     def test_only_a_provable_miss_can_use_a_peak_without_the_capture(self):
         # Consecutive ordinal rises at 0.5T and 1.5T leave no rise near T.

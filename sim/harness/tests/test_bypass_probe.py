@@ -161,6 +161,13 @@ class Archive(unittest.TestCase):
             with gzip.open(archive, "wt", compresslevel=1) as stream:
                 stream.write(raw)
             wave = bp.read_wave(Path(tmp), "mos_tt", corner, {"environment": {}}, ["v(vc)"])
+            # klt --resume collects a job that had finished at this same path, without a job directory.
+            shard = {"job_id": "klt-sim-1", "corner_ids": [corner["corner_id"]], "resumed": True}
+            env = {"environment": {"remote": {"fleet": [shard]}}}
+            self.assertEqual(bp.read_wave(Path(tmp), "mos_tt", corner, env, ["v(vc)"]), wave)
+            shard["resumed"] = False
+            with self.assertRaisesRegex(ValueError, "raw artifact path disagrees"):
+                bp.read_wave(Path(tmp), "mos_tt", corner, env, ["v(vc)"])
         self.assertEqual(set(wave["v(vc)"]), {0.6643})
 
 

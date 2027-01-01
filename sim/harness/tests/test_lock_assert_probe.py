@@ -1271,6 +1271,37 @@ class Identity(Made):
         self.env["environment"]["remote"]["fleet"][0]["runner_netlist_closure"] = [{"sha256": "0" * 64}]
         self.refused("fleet job j did not run the archived netlist")
 
+    def resume(self, *lost):
+        """Record the loop as a run completed with --resume: one job harvested, one launched by the resuming run."""
+        sim = self.env["environment"]
+        sim["resume"] = {"resumed_corners": 2, "checkpoint_retained": False}
+        worker = sim["remote"]["fleet"][0]
+        sim["remote"]["fleet"] = [dict(worker, resumed=True), *lost, dict(worker, job_id="k", resumed=False)]
+
+    def test_a_run_completed_with_resume_is_graded(self):
+        # The probe reads the envelopes alone, so where klt collected a resumed shard does not concern it.
+        self.resume()
+        self.assertEqual(self.evaluate(), (0, ""))
+
+    def test_a_resumed_worker_that_ran_another_netlist_is_refused(self):
+        self.resume(None)
+        self.env["environment"]["remote"]["fleet"][-1]["runner_netlist_closure"] = [{"sha256": "0" * 64}]
+        self.refused("fleet job k did not run the archived netlist")
+
+    def test_a_lost_shard_is_refused_by_its_error_corner_not_by_a_traceback(self):
+        # klt keeps a null fleet[] slot for a lost shard and reports each of its units as an error corner.
+        self.resume(None)
+        corner = self.env["corners"][1]
+        kept = dict(corner)
+        corner.update(status="error", diagnostics=[{"severity": "error", "code": "lost_shard", "message": "shard lost: no capacity"}])
+        self.env.update(status="error", passed=2, errored=1)
+        self.refused("shard lost: no capacity")
+        # The slot alone records nothing that was graded.
+        corner.clear()
+        corner.update(kept)
+        self.env.update(status="pass", passed=3, errored=0)
+        self.assertEqual(self.evaluate(), (0, ""))
+
     def test_each_requested_corner_must_appear_exactly_once(self):
         for env in (self.env, self.senv):
             kept = env["corners"]

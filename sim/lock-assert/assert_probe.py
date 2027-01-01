@@ -944,7 +944,9 @@ def check_simulated(name, env, deck, included=()):
     """Raise ProbeError unless ENV records DECK, and the files it includes, as what was simulated.
 
     The client's closure names the deck and its includes. Each fleet worker records its own closure;
-    it localises the include lines of a deck, so only a file without any keeps its hash there."""
+    it localises the include lines of a deck, so only a file without any keeps its hash there.
+    klt keeps a null slot in ``fleet[]`` for a shard it lost. That slot records no closure, and the
+    shard's units are error corners, which ``check_results`` refuses."""
     sim = env.get("environment") or {}
     want = {_sha(deck)} | {_sha(d) for d in included}
     if sim.get("netlist_sha256") != _sha(deck):
@@ -952,7 +954,7 @@ def check_simulated(name, env, deck, included=()):
     if {c.get("sha256") for c in sim.get("netlist_closure") or []} != want:
         raise ProbeError(f"{name}: the envelope's netlist closure is not the archived deck and DUT")
     remote = sim.get("remote") or {}
-    for job in remote.get("fleet") or [remote]:
+    for job in filter(None, remote.get("fleet") or [remote]):
         ran = job.get("runner_netlist_closure")
         if ran is not None and not {_sha(d) for d in (included or (deck,))} <= {c.get("sha256") for c in ran}:
             raise ProbeError(f"{name}: fleet job {job.get('job_id')} did not run the archived netlist")

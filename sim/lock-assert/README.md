@@ -146,6 +146,24 @@ Both requests are multi-unit, so `klt sim` sends them to the batch fleet. The lo
 
 To regrade an archived run, pass a new `--output NAME`; `evaluate` never replaces a file.
 
+### A run completed with `--resume`
+
+A `klt sim` that stopped early, for example on a fleet capacity refusal, is finished by repeating
+the same command with `--resume`. `evaluate`, `dllbench.py grade` and the bypass experiment's
+`replay` and `report` accept the result. None of them needs the run to be a single submission.
+
+- `evaluate` reads the envelopes and follows no artifact path, so a resumed envelope grades like
+  any other. A `null` entry in `remote.fleet[]` is a shard `klt` lost. It names no worker to
+  check. `klt` reports that shard's units as `error` corners, and those end in exit 2.
+- `grade`, `replay` and `report` read each corner's waveform at the path its envelope recorded.
+  `klt` collects a job it launched or re-attached to under `artifacts/<tag>/<job>/<corner>/`.
+  A `--resume` harvests a job that had already finished into `artifacts/<tag>/<corner>/`.
+  One envelope can hold both layouts.
+- The second layout is accepted only for a corner whose `fleet[]` entry has `resumed: true`.
+  That flag permits it and does not imply it: a re-attached job is also `resumed`. The
+  envelope's paths select the layout, never the files on disk, and a corner's `raw`, `deck`,
+  `log` and `waveform` paths must share one. Another corner, tag or job is refused in either.
+
 ## Paired bypass experiment
 
 Issue #557 compares the 0035 export (`c1ad68d5…`, including the #545 start-up clear)

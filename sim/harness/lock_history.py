@@ -310,15 +310,25 @@ def check_trace(trace, period):
     return "pass"
 
 
-def artifact_shard(corner, remote):
-    """klt adds a job directory only for a split run. Older envelopes
-    sometimes record the corner-to-job association only in fleet[]."""
+def shard_layouts(corner, remote):
+    """The job directories klt can have collected this corner under, each as
+    the path components between the tag and the corner directory.
+
+    klt adds a job directory only for a split run. Older envelopes
+    sometimes record the corner-to-job association only in fleet[].
+
+    A shard taken up from an earlier submission (``resumed`` in its fleet[]
+    entry) has two layouts. klt re-attaches to a job under its directory, as
+    it launches one, but harvests a job that had already finished straight
+    into the corner directory (klayout-tools#12551). ``resumed`` therefore
+    permits the second layout without implying it, and one envelope can
+    hold both."""
     cid, job = corner["corner_id"], corner.get("job_id")
     if remote.get("job_id"):
         if ((job and job != remote["job_id"])
                 or ("corner_ids" in remote and cid not in remote["corner_ids"])):
             raise ValueError("corner disagrees with recorded job")
-        return ()
+        return [()]
     fleet = [worker for worker in remote.get("fleet") or [] if worker]
     if any("corner_ids" in worker for worker in fleet):
         owners = [worker["job_id"] for worker in fleet if cid in worker.get("corner_ids", [])]
@@ -329,11 +339,17 @@ def artifact_shard(corner, remote):
         raise ValueError("missing or unknown corner shard")
     if remote.get("job_ids") and job not in remote["job_ids"]:
         raise ValueError("corner shard missing from recorded jobs")
-    return (job,) if job else ()
+    if not job:
+        return [()]
+    resumed = [worker.get("resumed") is True for worker in fleet if worker["job_id"] == job]
+    return [(job,), ()] if resumed and all(resumed) else [(job,)]
 
 
 def waveform_path(out, tag, corner, remote):
-    """Validate the recorded artifact suffix before rebasing the checkout."""
+    """Validate the recorded artifact suffix before rebasing the checkout.
+
+    The paths the envelope recorded choose between the layouts of a resumed
+    shard. The files present under ``out`` never do."""
     artifacts = corner.get("artifacts") or {}
     if not artifacts.get("raw"):
         raise FileNotFoundError("missing LOCK history waveform")
@@ -342,12 +358,15 @@ def waveform_path(out, tag, corner, remote):
     if corner["corner_id"] != cid:
         raise ValueError("corner ID disagrees with process, supply or temperature")
     directory = cid.translate(str.maketrans({"/": "_", "=": None, "-": "n", ".": "p"}))
-    parent = ("artifacts", tag, *artifact_shard(corner, remote), directory)
-    for name in ("raw", "deck", "log", "waveform"):
-        if artifacts.get(name):
-            parts = Path(artifacts[name]).parent.parts
-            if parts[-len(parent):] != parent or ".." in parent:
-                raise ValueError(f"{name} artifact path disagrees with request, corner or shard")
+    layouts = [("artifacts", tag, *shard, directory) for shard in shard_layouts(corner, remote)]
+    recorded = {name: Path(artifacts[name]).parent.parts
+                for name in ("raw", "deck", "log", "waveform") if artifacts.get(name)}
+    # klt collects every file of a unit into one directory, so the waveform's
+    # layout binds the deck and log as well.
+    parent = next((p for p in layouts if recorded["raw"][-len(p):] == p), layouts[0])
+    for name, parts in recorded.items():
+        if parts[-len(parent):] != parent or ".." in parent:
+            raise ValueError(f"{name} artifact path disagrees with request, corner or shard")
     if Path(artifacts["raw"]).name != "waveform.raw":
         raise ValueError("invalid LOCK history waveform name")
     return Path(out).joinpath(*parent, "waveform.raw")
