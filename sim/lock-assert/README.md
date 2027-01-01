@@ -204,11 +204,14 @@ entries, all `ok` in `verify`, before the run is committed. The store is private
 needs a fleet host with `KLT_ARTIFACT_BROKER` set. Git ignores the waveforms and the
 optional `waveform.raw.json`.
 
-To regrade, restore the waveforms from the repo root, then write new reports. The
-probe reads either the raw file or its gzip copy. `evaluate` needs only the envelopes.
+To regrade, restore the waveforms from the repo root with a client that supports
+`klt artifact get --all`, such as
+[klayout-tools v0.10.15](https://github.com/2AMLogic/klayout-tools/blob/v0.10.15/docs/cli/artifact.md#restoring-a-whole-manifest---all).
+The staging client `0.9.2.dev111+g978f7464fae1` lacks `--all`. The probe reads
+either the raw file or its gzip copy. `evaluate` needs only the envelopes.
 
 ```bash
-run=sim/lock-assert/results/<run>
+run="sim/lock-assert/results/<run>"
 klt artifact get "$run/waveforms.manifest.json" --all -o .
 for side in control bypass; do
     python3 -I sim/lock-assert/assert_probe.py evaluate "$run/$side" --output NEW_NAME

@@ -64,6 +64,16 @@ class Pair(StagedPair):
             with self.assertRaises(ValueError):
                 bp.detectors(out)
 
+    def check_manifest_paths(self, side):
+        detector, wrapper = json.loads((side / "loop/manifest.json").read_text())["dut_netlists"]
+        # Only detectors outside the checkout have absolute paths.
+        self.assertEqual(Path(bp.probe.ROOT) / detector["file"], side.resolve() / "lock_detector.spice")
+        self.assertEqual(wrapper["file"], "sim/lock-assert/dll_mixed_loop.spice")
+
+    def test_archived_manifest_paths(self):
+        # Exercise repo-relative detector paths even when TMPDIR is outside the checkout.
+        for variant in bp.VARIANTS:
+            self.check_manifest_paths(STAGED / variant)
 
     def test_output_reached_through_a_symlink(self):
         # Loom workers symlink TMPDIR. The link is shallower than its target,
@@ -83,9 +93,7 @@ class Pair(StagedPair):
                 self.assertTrue((side / loop).samefile(wrapper))
                 self.assertEqual((side / "loop/decks/dut/mixed_lock.spice").read_bytes(),
                                  (side / detector).read_bytes() + wrapper.read_bytes())
-                sources = json.loads((side / "loop/manifest.json").read_text())["dut_netlists"]
-                self.assertEqual([s["file"] for s in sources],
-                                 [str(target / "pair" / variant / detector), "sim/lock-assert/dll_mixed_loop.spice"])
+                self.check_manifest_paths(side)
 
 
 class Traces(unittest.TestCase):
