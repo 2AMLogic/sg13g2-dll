@@ -198,6 +198,15 @@ The commands allow a completed limit miss (klt exit 3) and a failing bench grade
 Every envelope must pass the probe's evidence checks. Each replay unit has the
 loop's 3300 s bound.
 
+**When the fleet refuses a launch.** Each loop request is one fleet job per corner. A job the
+shared vCPU budget refuses stays staged, and `klt sim` exits 4 with `lost_shard` units once its
+capacity passes are spent. `evaluate`, `replay` and `report` refuse such a run. Repeat the same
+command with `--resume` and the same `-o` directory: it collects the finished jobs and launches
+only the staged ones. A resumed envelope records a harvested unit under
+`artifacts/<tag>/<corner>/`, which `lock_history.waveform_path` does not yet accept for a run of
+several jobs (#571), so `replay` and `report` currently need a run that completed in one
+submission. The [first live run](results/20270101T183116Z-bypass/record.md) stopped there.
+
 **Commit the manifest, not the waveforms.** A local 60 ns run scales to roughly
 60 MB gzipped per 2 µs unit, about 0.5 GB for all nine. The gzip copies go to the
 fleet [artifact store](https://github.com/2AMLogic/2am/blob/main/infra/artifact-store/README.md),
@@ -258,17 +267,31 @@ python3 -I sim/lock-assert/bypass_probe.py report "$run" --output NEW_NAME
 - **Other corners, mismatch or extraction.** Typical passives, the three reduced-set corners, no
   Monte Carlo (#323).
 - **Other biases or frequencies.** One nominal lock bias per corner, 1 GHz only.
-- **The latest sensor's assertion time.** The #554 archive predates both the #545 start-up clear
-  and the cascoded sensor of [0035](../../spec/decisions/0035-vmov-cmp-bias-flat-threshold.md).
-  `make` stages the checked-out detector. Keep the sensor revision and start-up circuit the
-  same on both sides of a bypass comparison.
+- **The latest sensor's assertion time at tt and ff.** The #554 archive predates both the #545
+  start-up clear and the cascoded sensor of
+  [0035](../../spec/decisions/0035-vmov-cmp-bias-flat-threshold.md). The first live #557 run
+  captured the 0035 control at ss and ff only, as a preview. `make` stages the checked-out detector.
+  Keep the sensor revision and start-up circuit the same on both sides of a bypass comparison.
 
 ## Results
 
 Simulated, mixed model, reduced set; see the record for tables, limits and replay.
 
+- [#557 first live run](results/20270101T183116Z-bypass/record.md) is **incomplete**, with no
+  decision on the bypass. The fleet's shared vCPU budget refused launches for the whole step:
+  four of six loop units (ss on both detectors, tt on the candidate, ff on the control) and both
+  nominal sensor sweeps ran, and no isolated replay. `evaluate` refuses
+  a run with a lost unit, so the record holds a per-unit preview made with the probe's own
+  per-unit functions. At ss, the one matched pair, both detectors are late in both acquisitions.
+  After the re-enable the control is 35.2 ns late and the candidate 50.2 ns: the closed switch
+  lets the copy follow the rail excursion up, and it is 40.9 mV behind at the last opening,
+  against 24.9 mV. From power-up they are 119.2 and 107.2 ns late: with the switch conducting
+  the copy falls at a current-limited 4.5 to 5.1 mV/ns while the reference tap falls at
+  22.5 mV/ns. At tt the candidate alone is 55.4 ns late from power-up and on time by 5.6 ns
+  after the re-enable; its control did not run. At ff the control's `s2_n`
+  never settles and `LOCK` never rises, as in #554; the candidate at ff did not run.
 - [#557 paired inputs](results/20270101T134232Z-bypass-staged/record.md) passed batch dry runs.
-  Submission failed before upload. The 0035 control and bypass remain ungraded.
+  Submission failed before upload.
 - [`results/20270101T071638Z/record.md`](results/20270101T071638Z/record.md) used the detector
   at `becb418c`, before the #545 startup clear. Row 8 passed on completed launches at all three corners.
   The original envelope lacks VCTRL coverage for the last 950 ps. Its byte-identical replay

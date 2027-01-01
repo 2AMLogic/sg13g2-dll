@@ -1,0 +1,98 @@
+{
+  "bucket_sha256": "2c3f2b42dde66472b1f25cc985dd7e3db6dc5aabf0d8e9d2d30f44044e72fe6b",
+  "dispatch_request_sha256": "d65d57f768881f1cf1818cf5537146850012d53c26d763d55cce56c4eec388fa",
+  "fingerprint": "21247bd097404e0fb07b9baff78e6b40b5f892343b9c5791cd49b6354d6602f4",
+  "fingerprint_keys_ngspice_init": true,
+  "fingerprint_scheme": 1,
+  "hosts": 3,
+  "jobs_prefix": "jobs",
+  "owner_record": "6eb3514c70f643999a1daf61c3eda5e4",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "schema_version": 1,
+  "shards": [
+    {
+      "collected_at": null,
+      "corner_recovery": {
+        "identity": "025433976fb79ec2c427cb942aeb739dfb1d6d77e160bb132e09fc15d6be458d",
+        "inputs_sha256": "81bad610f8b629e937393e209f3345e5d5b292f56ada3f1fbf6a0736cb6dfee6",
+        "request_sha256": "2901133097e79c8bdf0ab4d588299ce74e53fd19898c5c433cafc86597d4c565"
+      },
+      "index": 0,
+      "inputs_sha256": "d8003fb448e5d2397a11d0d0b32bcce21261aac150f900f5a1f1e93a6c48dac7",
+      "interrupted_at": null,
+      "job_id": "klt-sim-43dcfe2b44b518409679d70aaa8f",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2027-01-01T20:08:18.320442+00:00",
+      "launched_at": null,
+      "receipt_request": {
+        "attach_request_sha256": "d65d57f768881f1cf1818cf5537146850012d53c26d763d55cce56c4eec388fa",
+        "request_sha256": "d65d57f768881f1cf1818cf5537146850012d53c26d763d55cce56c4eec388fa",
+        "submitted_timeout_s": 3300.0,
+        "units_request_sha256": "e908f86b7956c17fe880b423e3fa4831065ce802f2ada213d91a9692685b8618"
+      },
+      "state": "launching",
+      "submitted_at": "2027-01-01T18:33:23.682244+00:00",
+      "units": [
+        "mos_ff/Vdd=1.320_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/-40C"
+      ],
+      "units_sha256": "69ce653f91574f998dea83353ab6532f3dae781e326a28cd8c32e32e3444fa48"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2027-01-01T19:22:02.571828+00:00",
+      "corner_recovery": {
+        "identity": "191c8263653b95f04f44a9a1e841cff8855c1861e19923e64f9cef3001cc4051",
+        "inputs_sha256": "81bad610f8b629e937393e209f3345e5d5b292f56ada3f1fbf6a0736cb6dfee6",
+        "request_sha256": "2901133097e79c8bdf0ab4d588299ce74e53fd19898c5c433cafc86597d4c565"
+      },
+      "index": 1,
+      "inputs_sha256": "a616bd8a8840247de16ac73cbb6c3d20f3bdc566bb8f49358c0881c62a61b0e6",
+      "interrupted_at": null,
+      "job_id": "klt-sim-43dcfe2b44b5184081c4d1190cc5",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2027-01-01T18:48:12.069618+00:00",
+      "launched_at": "2027-01-01T18:52:39.407896+00:00",
+      "receipt_request": {
+        "attach_request_sha256": "d65d57f768881f1cf1818cf5537146850012d53c26d763d55cce56c4eec388fa",
+        "request_sha256": "d65d57f768881f1cf1818cf5537146850012d53c26d763d55cce56c4eec388fa",
+        "submitted_timeout_s": 3300.0,
+        "units_request_sha256": "e908f86b7956c17fe880b423e3fa4831065ce802f2ada213d91a9692685b8618"
+      },
+      "state": "collected",
+      "submitted_at": "2027-01-01T18:33:24.269942+00:00",
+      "units": [
+        "mos_tt/Vdd=1.200_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/27C"
+      ],
+      "units_sha256": "7f8cd3e4331bca353806bdcaa258e2894f153a6dc0cc1c91d76207c3bc898baa"
+    },
+    {
+      "allocation_confirmed": true,
+      "collected_at": "2027-01-01T20:08:04.846721+00:00",
+      "corner_recovery": {
+        "identity": "0cdbb13798e7c4fc193cd3348423dcaa6f15d7d7d77456055bf51f2b07bd174d",
+        "inputs_sha256": "81bad610f8b629e937393e209f3345e5d5b292f56ada3f1fbf6a0736cb6dfee6",
+        "request_sha256": "2901133097e79c8bdf0ab4d588299ce74e53fd19898c5c433cafc86597d4c565"
+      },
+      "index": 2,
+      "inputs_sha256": "b9b847b16995f3e293c5d699ef17a92f97c532c5b99acc355ca7d29540804b04",
+      "interrupted_at": null,
+      "job_id": "klt-sim-43dcfe2b44b5184070507a528551",
+      "launch_outcome_unknown": null,
+      "launch_started_at": "2027-01-01T19:37:47.182182+00:00",
+      "launched_at": "2027-01-01T19:42:23.321764+00:00",
+      "receipt_request": {
+        "attach_request_sha256": "d65d57f768881f1cf1818cf5537146850012d53c26d763d55cce56c4eec388fa",
+        "request_sha256": "d65d57f768881f1cf1818cf5537146850012d53c26d763d55cce56c4eec388fa",
+        "submitted_timeout_s": 3300.0,
+        "units_request_sha256": "e908f86b7956c17fe880b423e3fa4831065ce802f2ada213d91a9692685b8618"
+      },
+      "state": "collected",
+      "submitted_at": "2027-01-01T18:33:23.972162+00:00",
+      "units": [
+        "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/125C"
+      ],
+      "units_sha256": "1ae69f94f57d09dedbdb1c96c765b3352cdaea9e3dbcf9a4e5664603a6342351"
+    }
+  ]
+}

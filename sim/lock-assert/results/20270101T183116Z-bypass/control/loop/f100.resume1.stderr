@@ -1,0 +1,15 @@
+klt sim: batch job klt-sim-103cbb232f538a0f8f162ee0751d: done
+klt sim: --resume harvested 1 already-completed unit(s) from 1 shard(s) of /home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-557/sim/lock-assert/results/20270101T183116Z-bypass/control/loop/artifacts/f100/batch-shards.json
+klt sim: notice: splitting 2 units into 2 batch jobs of at most 1 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt sim: shards 0/2 launched, 1 launching, 1 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: waiting for capacity: 2 of 2 shards pending, 1 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: waiting for capacity: 2 of 2 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: shards 0/2 launched, 0 launching, 2 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: waiting for capacity: 2 of 2 shards pending, 2 waiting on a launch (last refusal: batch_no_capacity, limit shared_vcpu_budget)
+klt sim: shards 1/2 launched, 0 launching, 1 pending, 0 collected; launch rate unknown, ETA unknown
+klt sim: batch job klt-sim-103cbb232f538a0f1bfa08be1b47 had been submitted but never launched; launched it
+klt sim: batch job klt-sim-103cbb232f538a0f1bfa08be1b47 state=no status.json yet elapsed=2s
+klt sim: interrupted; reporting the shards that finished and marking the rest lost (verifiable inputs can resume in the same outdir; launched jobs keep running -- see klt sim --cancel)
+klt sim: client terminated by SIGINT; job klt-sim-103cbb232f538a0f1e9d081d3cb8: The launcher is stopped. The job may or may not have launched: check klt sim --job-status klt-sim-103cbb232f538a0f1e9d081d3cb8, withdraw it with klt sim --cancel klt-sim-103cbb232f538a0f1e9d081d3cb8
+klt sim: 2 unit(s) never ran (lost or interrupted batch shard). For verifiable inputs, rerun with --resume and the same outdir to finish them (state: /home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-557/sim/lock-assert/results/20270101T183116Z-bypass/control/loop/artifacts/f100/batch-shards.json). Collect finished jobs with --attach /home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-557/sim/lock-assert/results/20270101T183116Z-bypass/control/loop/artifacts/f100/batch-shards.json --collect-partial.
+klt: warning: a worker on this batch run read no init file from the request or its home directory. Declare the needed lines in options.ngspice_init to make the request self-contained.

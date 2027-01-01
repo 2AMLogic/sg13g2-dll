@@ -120,6 +120,41 @@ repeated openings and power-up unverified.
   tap drops or loading the reference enough to shift the trip point. Sizing and verification
   remain open. Compare with the sampled-reference alternative below.
 
+### First live run (#557): incomplete, no decision
+
+The [first live run](../../sim/lock-assert/results/20270101T183116Z-bypass/record.md) of the paired
+experiment on the 0035 sensor did not finish. The batch fleet had no capacity for two of the six
+mixed-loop units or for the isolated sensor replays, so `assert_probe.py evaluate` and
+`bypass_probe.py report` have not graded it. **This record's status and decision are unchanged.**
+The run's per-unit preview (simulated, mixed model, the probe's per-unit functions without its
+envelope checks) replaces none of the estimates above, but it bears on them:
+
+- **ss, the one matched pair.** Both detectors are late in both acquisitions. After the
+  re-enable the control is 35.2 ns late and the bypass 50.2 ns; from power-up 119.2 and
+  107.2 ns. At the last opening the bypass copy is 40.9 mV from the reference tap, against
+  24.9 mV on the control at the same instant, and 43.6 against 30.8 mV at quiet. The estimate
+  above for the 0031 sensor was 33 to 43 mV at opening.
+- **The discharge limit on the 0035 sensor.** From power-up, with the switch conducting (220 to
+  772 µS), the copy falls at 4.5 to 5.1 mV/ns at ss and 5.4 to 5.6 mV/ns at tt with 7.5 to 9.7 µA
+  in the switch, at lags from 101 to 201 mV, while the reference tap falls at 22.5 to
+  22.8 mV/ns 5 ns into the run. A rate that does not follow the lag is a current limit. That
+  it is the `XMSB` sink is inferred; the sink's current was not saved. The copy is 169 mV (ss)
+  and 75 mV (tt) behind when the flags pass.
+- **The peak.** At ss the closed switch lets the copy rise at 9.2 mV/ns towards the rail
+  excursion of the re-enable, which the control's filter mostly rejects, and the copy then has
+  further to fall. At 920 ns it falls at 1.5 mV/ns while the reference tap falls at 5.1 mV/ns.
+- **tt, bypass only.** Late by 55.4 ns from power-up and on time by 5.6 ns after the re-enable.
+  The tt control did not run, so the effect of the switch at tt is not shown.
+- **Pulses.** Every low pulse of `s2_n` (34 and 33 at tt, 19 and 19 at ss) coincided with
+  conduction. None was suppressed, and the opening step on `vsb` stayed under 0.75 mV.
+- **ff, control only.** `s2_n` never settles and `LOCK` never rises, as in the #554 archive.
+  `STILL` returns 57.4 ns before the re-enable deadline. The bypass at ff did not run.
+
+A remedy has to be on time in both acquisitions at tt and ss. Three of the four bypass
+acquisitions captured are late. If the complete capture confirms them, the bypass alone is a
+miss and the comparison of a separate `XCL` driver with a sampled reference is owed here, with
+the current limit above as its starting point. That comparison is not made on a preview.
+
 ## Alternatives considered
 
 - **Shorter filter.** Conflicts with 0031's ramp criterion, as above.

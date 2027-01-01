@@ -1,0 +1,1540 @@
+{
+ "issue": 557,
+ "note": "SIMULATED, never measured. Sensor alone, nominal slews, TRACK low on the candidate. Sensor envelopes only: evaluate's check_identity was not run (no complete loop envelope).",
+ "sides": {
+  "control": {
+   "deck_sha256": "9f0e37b5a353df00b08e7629a0b7fef5835074d145199a5afeefae92ad926c25",
+   "sensor": [
+    {
+     "corner": "mos_tt/1.200V/27C",
+     "job_id": "klt-sim-b89e263da83a08f5acd1bb5a8f42",
+     "vdd": 1.2,
+     "cases": {
+      "fast": {
+       "from_v": 1.2,
+       "to_v": 0.7482,
+       "slew_ns": 1.0,
+       "slew_end_ns": 301.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         302.345,
+         "fall"
+        ],
+        [
+         561.942,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -2.03486e-05,
+       "lag_end_mv": -0.00042199399999999997,
+       "thh_pre_mv": 3.39427,
+       "thl_pre_mv": 3.39427,
+       "thh_end_mv": 3.263,
+       "thl_end_mv": 3.263,
+       "observed_after_slew_ns": 1499.0,
+       "class": "recovered",
+       "drop_ns": 302.34468141259697,
+       "recovery_ns": 561.9421907938324,
+       "recovery_after_slew_end_ns": 260.9421907938324,
+       "good_last_crossing_ns": 562.1044126716813,
+       "lag_ladder_mv": [
+        [
+         10,
+         -339.494
+        ],
+        [
+         20,
+         -286.698
+        ],
+        [
+         40,
+         -197.263
+        ],
+        [
+         60,
+         -132.811
+        ],
+        [
+         80,
+         -88.5113
+        ],
+        [
+         100,
+         -58.6672
+        ],
+        [
+         120,
+         -38.7684
+        ],
+        [
+         160,
+         -16.8817
+        ],
+        [
+         200,
+         -7.3831
+        ],
+        [
+         250,
+         -2.629
+        ],
+        [
+         300,
+         -0.9408
+        ],
+        [
+         400,
+         -0.1199
+        ]
+       ]
+      },
+      "w64": {
+       "from_v": 1.2,
+       "to_v": 0.7482,
+       "slew_ns": 64.0,
+       "slew_end_ns": 364.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         309.562,
+         "fall"
+        ],
+        [
+         592.217,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -2.0414099999999998e-05,
+       "lag_end_mv": -0.00042199100000000003,
+       "thh_pre_mv": 3.39427,
+       "thl_pre_mv": 3.39427,
+       "thh_end_mv": 3.263,
+       "thl_end_mv": 3.263,
+       "observed_after_slew_ns": 1436.0,
+       "class": "recovered",
+       "drop_ns": 309.56191285673304,
+       "recovery_ns": 592.2173562557458,
+       "recovery_after_slew_end_ns": 228.21735625574584,
+       "good_last_crossing_ns": 592.3811959292436
+      },
+      "w256": {
+       "from_v": 1.2,
+       "to_v": 0.7482,
+       "slew_ns": 256.0,
+       "slew_end_ns": 556.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         318.068,
+         "fall"
+        ],
+        [
+         729.032,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -2.04046e-05,
+       "lag_end_mv": -0.000422012,
+       "thh_pre_mv": 3.39427,
+       "thl_pre_mv": 3.39427,
+       "thh_end_mv": 3.263,
+       "thl_end_mv": 3.263,
+       "observed_after_slew_ns": 1243.9999999999998,
+       "class": "recovered",
+       "drop_ns": 318.06796734682825,
+       "recovery_ns": 729.0317121640936,
+       "recovery_after_slew_end_ns": 173.0317121640936,
+       "good_last_crossing_ns": 729.2009129397292
+      },
+      "low": {
+       "from_v": 0.0,
+       "to_v": 0.7482,
+       "slew_ns": 1.0,
+       "slew_end_ns": 301.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         301.228,
+         "fall"
+        ],
+        [
+         553.716,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -0.00126402,
+       "lag_end_mv": -0.00042200699999999996,
+       "thh_pre_mv": 0.00168082,
+       "thl_pre_mv": 0.00168082,
+       "thh_end_mv": 3.263,
+       "thl_end_mv": 3.263,
+       "observed_after_slew_ns": 1499.0,
+       "class": "recovered",
+       "drop_ns": 301.22794868415264,
+       "recovery_ns": 553.7159337879975,
+       "recovery_after_slew_end_ns": 252.71593378799759,
+       "good_last_crossing_ns": 553.8722614766376,
+       "lag_ladder_mv": [
+        [
+         10,
+         328.81
+        ],
+        [
+         20,
+         265.607
+        ],
+        [
+         40,
+         172.77
+        ],
+        [
+         60,
+         112.951
+        ],
+        [
+         80,
+         74.1653
+        ],
+        [
+         100,
+         48.8738
+        ],
+        [
+         120,
+         32.3036
+        ],
+        [
+         160,
+         14.1761
+        ],
+        [
+         200,
+         6.2243
+        ],
+        [
+         250,
+         2.2135
+        ],
+        [
+         300,
+         0.7991
+        ],
+        [
+         400,
+         0.1014
+        ]
+       ]
+      },
+      "hold": {
+       "from_v": 0.7482,
+       "to_v": 0.7482,
+       "slew_ns": null,
+       "slew_end_ns": null,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [],
+       "event_count": 0,
+       "lag_pre_mv": -0.00042204,
+       "lag_end_mv": -0.00042203900000000003,
+       "thh_pre_mv": 3.263,
+       "thl_pre_mv": 3.263,
+       "thh_end_mv": 3.263,
+       "thl_end_mv": 3.263,
+       "observed_after_slew_ns": null,
+       "class": "control: no drop"
+      }
+     }
+    },
+    {
+     "corner": "mos_ss/1.080V/125C",
+     "job_id": "klt-sim-b89e263da83a08f5acd1bb5a8f42",
+     "vdd": 1.08,
+     "cases": {
+      "fast": {
+       "from_v": 1.08,
+       "to_v": 0.67338,
+       "slew_ns": 1.0,
+       "slew_end_ns": 301.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         302.983,
+         "fall"
+        ],
+        [
+         588.42,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -1.01304e-05,
+       "lag_end_mv": -0.000140561,
+       "thh_pre_mv": 3.1069,
+       "thl_pre_mv": 3.1069,
+       "thh_end_mv": 2.95209,
+       "thl_end_mv": 2.95209,
+       "observed_after_slew_ns": 1499.0,
+       "class": "recovered",
+       "drop_ns": 302.9827855000653,
+       "recovery_ns": 588.4203048981253,
+       "recovery_after_slew_end_ns": 287.4203048981253,
+       "good_last_crossing_ns": 588.7124176577931,
+       "lag_ladder_mv": [
+        [
+         10,
+         -299.279
+        ],
+        [
+         20,
+         -255.648
+        ],
+        [
+         40,
+         -181.533
+        ],
+        [
+         60,
+         -126.734
+        ],
+        [
+         80,
+         -87.6536
+        ],
+        [
+         100,
+         -60.2886
+        ],
+        [
+         120,
+         -41.3276
+        ],
+        [
+         160,
+         -19.3242
+        ],
+        [
+         200,
+         -9.0474
+        ],
+        [
+         250,
+         -3.5104
+        ],
+        [
+         300,
+         -1.365
+        ],
+        [
+         400,
+         -0.206
+        ]
+       ]
+      },
+      "w64": {
+       "from_v": 1.08,
+       "to_v": 0.67338,
+       "slew_ns": 64.0,
+       "slew_end_ns": 364.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         311.554,
+         "fall"
+        ],
+        [
+         619.479,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -1.0186799999999999e-05,
+       "lag_end_mv": -0.000140559,
+       "thh_pre_mv": 3.1069,
+       "thl_pre_mv": 3.1069,
+       "thh_end_mv": 2.95209,
+       "thl_end_mv": 2.95209,
+       "observed_after_slew_ns": 1436.0,
+       "class": "recovered",
+       "drop_ns": 311.55367754627497,
+       "recovery_ns": 619.479460201206,
+       "recovery_after_slew_end_ns": 255.4794602012061,
+       "good_last_crossing_ns": 619.780418706211
+      },
+      "w256": {
+       "from_v": 1.08,
+       "to_v": 0.67338,
+       "slew_ns": 256.0,
+       "slew_end_ns": 556.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         321.31,
+         "fall"
+        ],
+        [
+         753.248,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -1.0144299999999999e-05,
+       "lag_end_mv": -0.00014056300000000002,
+       "thh_pre_mv": 3.1069,
+       "thl_pre_mv": 3.1069,
+       "thh_end_mv": 2.95209,
+       "thl_end_mv": 2.95209,
+       "observed_after_slew_ns": 1243.9999999999998,
+       "class": "recovered",
+       "drop_ns": 321.31021886624626,
+       "recovery_ns": 753.2481827710617,
+       "recovery_after_slew_end_ns": 197.2481827710617,
+       "good_last_crossing_ns": 753.5425101397
+      },
+      "low": {
+       "from_v": 0.0,
+       "to_v": 0.67338,
+       "slew_ns": 1.0,
+       "slew_end_ns": 301.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         301.611,
+         "fall"
+        ],
+        [
+         579.08,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -0.000415933,
+       "lag_end_mv": -0.000140555,
+       "thh_pre_mv": 0.0198738,
+       "thl_pre_mv": 0.0198738,
+       "thh_end_mv": 2.95209,
+       "thl_end_mv": 2.95209,
+       "observed_after_slew_ns": 1499.0,
+       "class": "recovered",
+       "drop_ns": 301.61121394119084,
+       "recovery_ns": 579.0803057847393,
+       "recovery_after_slew_end_ns": 278.08030578473927,
+       "good_last_crossing_ns": 579.3804393414483,
+       "lag_ladder_mv": [
+        [
+         10,
+         290.583
+        ],
+        [
+         20,
+         240.467
+        ],
+        [
+         40,
+         161.762
+        ],
+        [
+         60,
+         109.241
+        ],
+        [
+         80,
+         74.0968
+        ],
+        [
+         100,
+         50.4368
+        ],
+        [
+         120,
+         34.4303
+        ],
+        [
+         160,
+         16.1364
+        ],
+        [
+         200,
+         7.5821
+        ],
+        [
+         250,
+         2.9474
+        ],
+        [
+         300,
+         1.1412
+        ],
+        [
+         400,
+         0.1751
+        ]
+       ]
+      },
+      "hold": {
+       "from_v": 0.67338,
+       "to_v": 0.67338,
+       "slew_ns": null,
+       "slew_end_ns": null,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [],
+       "event_count": 0,
+       "lag_pre_mv": -0.000140551,
+       "lag_end_mv": -0.000140551,
+       "thh_pre_mv": 2.95209,
+       "thl_pre_mv": 2.95209,
+       "thh_end_mv": 2.95209,
+       "thl_end_mv": 2.95209,
+       "observed_after_slew_ns": null,
+       "class": "control: no drop"
+      }
+     }
+    },
+    {
+     "corner": "mos_ff/1.320V/-40C",
+     "job_id": "klt-sim-b89e263da83a08f5acd1bb5a8f42",
+     "vdd": 1.32,
+     "cases": {
+      "fast": {
+       "from_v": 1.32,
+       "to_v": 0.82302,
+       "slew_ns": 1.0,
+       "slew_end_ns": 301.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         301.925,
+         "fall"
+        ],
+        [
+         553.165,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -1.18872e-05,
+       "lag_end_mv": -0.0008933379999999999,
+       "thh_pre_mv": 3.45673,
+       "thl_pre_mv": 3.45673,
+       "thh_end_mv": 3.36777,
+       "thl_end_mv": 3.36777,
+       "observed_after_slew_ns": 1499.0,
+       "class": "recovered",
+       "drop_ns": 301.92461045428496,
+       "recovery_ns": 553.1651900946154,
+       "recovery_after_slew_end_ns": 252.16519009461535,
+       "good_last_crossing_ns": 553.2121566271197,
+       "lag_ladder_mv": [
+        [
+         10,
+         -383.52
+        ],
+        [
+         20,
+         -326.776
+        ],
+        [
+         40,
+         -223.807
+        ],
+        [
+         60,
+         -148.044
+        ],
+        [
+         80,
+         -96.6921
+        ],
+        [
+         100,
+         -62.7728
+        ],
+        [
+         120,
+         -40.6242
+        ],
+        [
+         160,
+         -16.9792
+        ],
+        [
+         200,
+         -7.1349
+        ],
+        [
+         250,
+         -2.4154
+        ],
+        [
+         300,
+         -0.822
+        ],
+        [
+         400,
+         -0.0956
+        ]
+       ]
+      },
+      "w64": {
+       "from_v": 1.32,
+       "to_v": 0.82302,
+       "slew_ns": 64.0,
+       "slew_end_ns": 364.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         307.606,
+         "fall"
+        ],
+        [
+         581.253,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -1.1890600000000001e-05,
+       "lag_end_mv": -0.000893307,
+       "thh_pre_mv": 3.45673,
+       "thl_pre_mv": 3.45673,
+       "thh_end_mv": 3.36777,
+       "thl_end_mv": 3.36777,
+       "observed_after_slew_ns": 1436.0,
+       "class": "recovered",
+       "drop_ns": 307.60567472842797,
+       "recovery_ns": 581.2529367746426,
+       "recovery_after_slew_end_ns": 217.25293677464268,
+       "good_last_crossing_ns": 581.3052405868973
+      },
+      "w256": {
+       "from_v": 1.32,
+       "to_v": 0.82302,
+       "slew_ns": 256.0,
+       "slew_end_ns": 556.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         314.468,
+         "fall"
+        ],
+        [
+         719.4,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -1.1861200000000001e-05,
+       "lag_end_mv": -0.000893329,
+       "thh_pre_mv": 3.45673,
+       "thl_pre_mv": 3.45673,
+       "thh_end_mv": 3.36777,
+       "thl_end_mv": 3.36777,
+       "observed_after_slew_ns": 1243.9999999999998,
+       "class": "recovered",
+       "drop_ns": 314.4677617006917,
+       "recovery_ns": 719.4001192911061,
+       "recovery_after_slew_end_ns": 163.40011929110605,
+       "good_last_crossing_ns": 719.49550452835
+      },
+      "low": {
+       "from_v": 0.0,
+       "to_v": 0.82302,
+       "slew_ns": 1.0,
+       "slew_end_ns": 301.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         300.982,
+         "fall"
+        ],
+        [
+         545.642,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -0.0029405300000000002,
+       "lag_end_mv": -0.0008933179999999999,
+       "thh_pre_mv": 0.00022939099999999999,
+       "thl_pre_mv": 0.00022939099999999999,
+       "thh_end_mv": 3.36777,
+       "thl_end_mv": 3.36777,
+       "observed_after_slew_ns": 1499.0,
+       "class": "recovered",
+       "drop_ns": 300.98245580767315,
+       "recovery_ns": 545.6418219091865,
+       "recovery_after_slew_end_ns": 244.64182190918652,
+       "good_last_crossing_ns": 545.703730810302,
+       "lag_ladder_mv": [
+        [
+         10,
+         384.117
+        ],
+        [
+         20,
+         306.65
+        ],
+        [
+         40,
+         195.688
+        ],
+        [
+         60,
+         125.523
+        ],
+        [
+         80,
+         80.8719
+        ],
+        [
+         100,
+         52.2997
+        ],
+        [
+         120,
+         33.9266
+        ],
+        [
+         160,
+         14.3267
+        ],
+        [
+         200,
+         6.0485
+        ],
+        [
+         250,
+         2.0427
+        ],
+        [
+         300,
+         0.7018
+        ],
+        [
+         400,
+         0.0802
+        ]
+       ]
+      },
+      "hold": {
+       "from_v": 0.82302,
+       "to_v": 0.82302,
+       "slew_ns": null,
+       "slew_end_ns": null,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [],
+       "event_count": 0,
+       "lag_pre_mv": -0.000893329,
+       "lag_end_mv": -0.000893323,
+       "thh_pre_mv": 3.36777,
+       "thl_pre_mv": 3.36777,
+       "thh_end_mv": 3.36777,
+       "thl_end_mv": 3.36777,
+       "observed_after_slew_ns": null,
+       "class": "control: no drop"
+      }
+     }
+    }
+   ]
+  },
+  "bypass": {
+   "deck_sha256": "1487bd448353e0a924cc0c6fb84e8d6ce0ffe2f80dee423709ca12d849e41fac",
+   "sensor": [
+    {
+     "corner": "mos_tt/1.200V/27C",
+     "job_id": "klt-sim-9f735f06cf9cf43ed220c555c9d2",
+     "vdd": 1.2,
+     "cases": {
+      "fast": {
+       "from_v": 1.2,
+       "to_v": 0.7482,
+       "slew_ns": 1.0,
+       "slew_end_ns": 301.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         302.343,
+         "fall"
+        ],
+        [
+         562.72,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -2.15181e-05,
+       "lag_end_mv": -0.00046889,
+       "thh_pre_mv": 3.39427,
+       "thl_pre_mv": 3.39427,
+       "thh_end_mv": 3.263,
+       "thl_end_mv": 3.263,
+       "observed_after_slew_ns": 1499.0,
+       "class": "recovered",
+       "drop_ns": 302.34287744136134,
+       "recovery_ns": 562.7196984440101,
+       "recovery_after_slew_end_ns": 261.71969844401013,
+       "good_last_crossing_ns": 562.8856004746247,
+       "lag_ladder_mv": [
+        [
+         10,
+         -340.083
+        ],
+        [
+         20,
+         -287.455
+        ],
+        [
+         40,
+         -198.08
+        ],
+        [
+         60,
+         -133.536
+        ],
+        [
+         80,
+         -89.1053
+        ],
+        [
+         100,
+         -59.1321
+        ],
+        [
+         120,
+         -39.1218
+        ],
+        [
+         160,
+         -17.0736
+        ],
+        [
+         200,
+         -7.4833
+        ],
+        [
+         250,
+         -2.6723
+        ],
+        [
+         300,
+         -0.9591
+        ],
+        [
+         400,
+         -0.1229
+        ]
+       ]
+      },
+      "w64": {
+       "from_v": 1.2,
+       "to_v": 0.7482,
+       "slew_ns": 64.0,
+       "slew_end_ns": 364.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         309.561,
+         "fall"
+        ],
+        [
+         592.915,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -2.15778e-05,
+       "lag_end_mv": -0.000468851,
+       "thh_pre_mv": 3.39427,
+       "thl_pre_mv": 3.39427,
+       "thh_end_mv": 3.263,
+       "thl_end_mv": 3.263,
+       "observed_after_slew_ns": 1436.0,
+       "class": "recovered",
+       "drop_ns": 309.56065837002166,
+       "recovery_ns": 592.9150913196879,
+       "recovery_after_slew_end_ns": 228.91509131968792,
+       "good_last_crossing_ns": 593.0767138944751
+      },
+      "w256": {
+       "from_v": 1.2,
+       "to_v": 0.7482,
+       "slew_ns": 256.0,
+       "slew_end_ns": 556.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         318.063,
+         "fall"
+        ],
+        [
+         729.617,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -2.15449e-05,
+       "lag_end_mv": -0.000468876,
+       "thh_pre_mv": 3.39427,
+       "thl_pre_mv": 3.39427,
+       "thh_end_mv": 3.263,
+       "thl_end_mv": 3.263,
+       "observed_after_slew_ns": 1243.9999999999998,
+       "class": "recovered",
+       "drop_ns": 318.0630338763256,
+       "recovery_ns": 729.6168791843285,
+       "recovery_after_slew_end_ns": 173.61687918432838,
+       "good_last_crossing_ns": 729.7812378731626
+      },
+      "low": {
+       "from_v": 0.0,
+       "to_v": 0.7482,
+       "slew_ns": 1.0,
+       "slew_end_ns": 301.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         301.229,
+         "fall"
+        ],
+        [
+         554.353,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -0.00141689,
+       "lag_end_mv": -0.000468853,
+       "thh_pre_mv": 0.00168082,
+       "thl_pre_mv": 0.00168082,
+       "thh_end_mv": 3.263,
+       "thl_end_mv": 3.263,
+       "observed_after_slew_ns": 1499.0,
+       "class": "recovered",
+       "drop_ns": 301.2286943933781,
+       "recovery_ns": 554.3529168379569,
+       "recovery_after_slew_end_ns": 253.3529168379568,
+       "good_last_crossing_ns": 554.5049149732329,
+       "lag_ladder_mv": [
+        [
+         10,
+         329.098
+        ],
+        [
+         20,
+         265.987
+        ],
+        [
+         40,
+         173.206
+        ],
+        [
+         60,
+         113.358
+        ],
+        [
+         80,
+         74.5115
+        ],
+        [
+         100,
+         49.1536
+        ],
+        [
+         120,
+         32.5226
+        ],
+        [
+         160,
+         14.3026
+        ],
+        [
+         200,
+         6.2935
+        ],
+        [
+         250,
+         2.245
+        ],
+        [
+         300,
+         0.8124
+        ],
+        [
+         400,
+         0.1037
+        ]
+       ]
+      },
+      "hold": {
+       "from_v": 0.7482,
+       "to_v": 0.7482,
+       "slew_ns": null,
+       "slew_end_ns": null,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [],
+       "event_count": 0,
+       "lag_pre_mv": -0.000468888,
+       "lag_end_mv": -0.00046887700000000003,
+       "thh_pre_mv": 3.263,
+       "thl_pre_mv": 3.263,
+       "thh_end_mv": 3.263,
+       "thl_end_mv": 3.263,
+       "observed_after_slew_ns": null,
+       "class": "control: no drop"
+      }
+     }
+    },
+    {
+     "corner": "mos_ss/1.080V/125C",
+     "job_id": "klt-sim-9f735f06cf9cf43ed220c555c9d2",
+     "vdd": 1.08,
+     "cases": {
+      "fast": {
+       "from_v": 1.08,
+       "to_v": 0.67338,
+       "slew_ns": 1.0,
+       "slew_end_ns": 301.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         302.982,
+         "fall"
+        ],
+        [
+         589.511,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -0.00520782,
+       "lag_end_mv": -0.0102214,
+       "thh_pre_mv": 3.1069,
+       "thl_pre_mv": 3.1069,
+       "thh_end_mv": 2.95209,
+       "thl_end_mv": 2.95209,
+       "observed_after_slew_ns": 1499.0,
+       "class": "recovered",
+       "drop_ns": 302.9818399338914,
+       "recovery_ns": 589.5108412226907,
+       "recovery_after_slew_end_ns": 288.5108412226908,
+       "good_last_crossing_ns": 589.8058209739698,
+       "lag_ladder_mv": [
+        [
+         10,
+         -299.769
+        ],
+        [
+         20,
+         -256.261
+        ],
+        [
+         40,
+         -182.219
+        ],
+        [
+         60,
+         -127.377
+        ],
+        [
+         80,
+         -88.2097
+        ],
+        [
+         100,
+         -60.7467
+        ],
+        [
+         120,
+         -41.6935
+        ],
+        [
+         160,
+         -19.5448
+        ],
+        [
+         200,
+         -9.1757
+        ],
+        [
+         250,
+         -3.576
+        ],
+        [
+         300,
+         -1.3995
+        ],
+        [
+         400,
+         -0.2211
+        ]
+       ]
+      },
+      "w64": {
+       "from_v": 1.08,
+       "to_v": 0.67338,
+       "slew_ns": 64.0,
+       "slew_end_ns": 364.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         311.55,
+         "fall"
+        ],
+        [
+         620.512,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -0.00520783,
+       "lag_end_mv": -0.0102214,
+       "thh_pre_mv": 3.1069,
+       "thl_pre_mv": 3.1069,
+       "thh_end_mv": 2.95209,
+       "thl_end_mv": 2.95209,
+       "observed_after_slew_ns": 1436.0,
+       "class": "recovered",
+       "drop_ns": 311.54982630086874,
+       "recovery_ns": 620.5122016351517,
+       "recovery_after_slew_end_ns": 256.5122016351517,
+       "good_last_crossing_ns": 620.8069545459291
+      },
+      "w256": {
+       "from_v": 1.08,
+       "to_v": 0.67338,
+       "slew_ns": 256.0,
+       "slew_end_ns": 556.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         321.296,
+         "fall"
+        ],
+        [
+         754.162,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -0.00520783,
+       "lag_end_mv": -0.0102214,
+       "thh_pre_mv": 3.1069,
+       "thl_pre_mv": 3.1069,
+       "thh_end_mv": 2.95209,
+       "thl_end_mv": 2.95209,
+       "observed_after_slew_ns": 1243.9999999999998,
+       "class": "recovered",
+       "drop_ns": 321.29607598420733,
+       "recovery_ns": 754.1620518440179,
+       "recovery_after_slew_end_ns": 198.16205184401787,
+       "good_last_crossing_ns": 754.4626924908184
+      },
+      "low": {
+       "from_v": 0.0,
+       "to_v": 0.67338,
+       "slew_ns": 1.0,
+       "slew_end_ns": 301.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         301.615,
+         "fall"
+        ],
+        [
+         579.611,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -0.0176065,
+       "lag_end_mv": -0.0102214,
+       "thh_pre_mv": 0.0198738,
+       "thl_pre_mv": 0.0198738,
+       "thh_end_mv": 2.95209,
+       "thl_end_mv": 2.95209,
+       "observed_after_slew_ns": 1499.0,
+       "class": "recovered",
+       "drop_ns": 301.61527521998715,
+       "recovery_ns": 579.6109075528526,
+       "recovery_after_slew_end_ns": 278.61090755285255,
+       "good_last_crossing_ns": 579.9042992133325,
+       "lag_ladder_mv": [
+        [
+         10,
+         290.839
+        ],
+        [
+         20,
+         240.81
+        ],
+        [
+         40,
+         162.164
+        ],
+        [
+         60,
+         109.625
+        ],
+        [
+         80,
+         74.4313
+        ],
+        [
+         100,
+         50.714
+        ],
+        [
+         120,
+         34.6522
+        ],
+        [
+         160,
+         16.269
+        ],
+        [
+         200,
+         7.6554
+        ],
+        [
+         250,
+         2.9777
+        ],
+        [
+         300,
+         1.1498
+        ],
+        [
+         400,
+         0.1688
+        ]
+       ]
+      },
+      "hold": {
+       "from_v": 0.67338,
+       "to_v": 0.67338,
+       "slew_ns": null,
+       "slew_end_ns": null,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [],
+       "event_count": 0,
+       "lag_pre_mv": -0.0102214,
+       "lag_end_mv": -0.0102214,
+       "thh_pre_mv": 2.95209,
+       "thl_pre_mv": 2.95209,
+       "thh_end_mv": 2.95209,
+       "thl_end_mv": 2.95209,
+       "observed_after_slew_ns": null,
+       "class": "control: no drop"
+      }
+     }
+    },
+    {
+     "corner": "mos_ff/1.320V/-40C",
+     "job_id": "klt-sim-9f735f06cf9cf43ed220c555c9d2",
+     "vdd": 1.32,
+     "cases": {
+      "fast": {
+       "from_v": 1.32,
+       "to_v": 0.82302,
+       "slew_ns": 1.0,
+       "slew_end_ns": 301.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         301.924,
+         "fall"
+        ],
+        [
+         553.916,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": 3.2536e-06,
+       "lag_end_mv": -0.0009867209999999999,
+       "thh_pre_mv": 3.45673,
+       "thl_pre_mv": 3.45673,
+       "thh_end_mv": 3.36777,
+       "thl_end_mv": 3.36777,
+       "observed_after_slew_ns": 1499.0,
+       "class": "recovered",
+       "drop_ns": 301.92366021680914,
+       "recovery_ns": 553.9156077791015,
+       "recovery_after_slew_end_ns": 252.9156077791015,
+       "good_last_crossing_ns": 554.0019876579972,
+       "lag_ladder_mv": [
+        [
+         10,
+         -384.143
+        ],
+        [
+         20,
+         -327.656
+        ],
+        [
+         40,
+         -224.829
+        ],
+        [
+         60,
+         -148.926
+        ],
+        [
+         80,
+         -97.3909
+        ],
+        [
+         100,
+         -63.303
+        ],
+        [
+         120,
+         -41.0157
+        ],
+        [
+         160,
+         -17.1807
+        ],
+        [
+         200,
+         -7.2352
+        ],
+        [
+         250,
+         -2.4552
+        ],
+        [
+         300,
+         -0.8382
+        ],
+        [
+         400,
+         -0.098
+        ]
+       ]
+      },
+      "w64": {
+       "from_v": 1.32,
+       "to_v": 0.82302,
+       "slew_ns": 64.0,
+       "slew_end_ns": 364.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         307.605,
+         "fall"
+        ],
+        [
+         581.898,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": 3.19615e-06,
+       "lag_end_mv": -0.000986678,
+       "thh_pre_mv": 3.45673,
+       "thl_pre_mv": 3.45673,
+       "thh_end_mv": 3.36777,
+       "thl_end_mv": 3.36777,
+       "observed_after_slew_ns": 1436.0,
+       "class": "recovered",
+       "drop_ns": 307.6047708574759,
+       "recovery_ns": 581.8978035392528,
+       "recovery_after_slew_end_ns": 217.8978035392528,
+       "good_last_crossing_ns": 581.9960560421163
+      },
+      "w256": {
+       "from_v": 1.32,
+       "to_v": 0.82302,
+       "slew_ns": 256.0,
+       "slew_end_ns": 556.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         314.464,
+         "fall"
+        ],
+        [
+         719.932,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": 3.30648e-06,
+       "lag_end_mv": -0.0009867180000000001,
+       "thh_pre_mv": 3.45673,
+       "thl_pre_mv": 3.45673,
+       "thh_end_mv": 3.36777,
+       "thl_end_mv": 3.36777,
+       "observed_after_slew_ns": 1243.9999999999998,
+       "class": "recovered",
+       "drop_ns": 314.46359418428347,
+       "recovery_ns": 719.9315615271827,
+       "recovery_after_slew_end_ns": 163.93156152718257,
+       "good_last_crossing_ns": 720.0032275458003
+      },
+      "low": {
+       "from_v": 0.0,
+       "to_v": 0.82302,
+       "slew_ns": 1.0,
+       "slew_end_ns": 301.0,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [
+        [
+         300.983,
+         "fall"
+        ],
+        [
+         546.232,
+         "rise"
+        ]
+       ],
+       "event_count": 2,
+       "lag_pre_mv": -0.00326265,
+       "lag_end_mv": -0.0009867,
+       "thh_pre_mv": 0.000229392,
+       "thl_pre_mv": 0.000229392,
+       "thh_end_mv": 3.36777,
+       "thl_end_mv": 3.36777,
+       "observed_after_slew_ns": 1499.0,
+       "class": "recovered",
+       "drop_ns": 300.9832353126977,
+       "recovery_ns": 546.2319565859648,
+       "recovery_after_slew_end_ns": 245.23195658596472,
+       "good_last_crossing_ns": 546.3028536663263,
+       "lag_ladder_mv": [
+        [
+         10,
+         384.435
+        ],
+        [
+         20,
+         307.074
+        ],
+        [
+         40,
+         196.172
+        ],
+        [
+         60,
+         125.968
+        ],
+        [
+         80,
+         81.2443
+        ],
+        [
+         100,
+         52.5954
+        ],
+        [
+         120,
+         34.1541
+        ],
+        [
+         160,
+         14.4536
+        ],
+        [
+         200,
+         6.1153
+        ],
+        [
+         250,
+         2.072
+        ],
+        [
+         300,
+         0.7133
+        ],
+        [
+         400,
+         0.0819
+        ]
+       ]
+      },
+      "hold": {
+       "from_v": 0.82302,
+       "to_v": 0.82302,
+       "slew_ns": null,
+       "slew_end_ns": null,
+       "still_before_slew": "high",
+       "still_at_end": "high",
+       "settling_events_ns": [],
+       "events_ns": [],
+       "event_count": 0,
+       "lag_pre_mv": -0.0009867180000000001,
+       "lag_end_mv": -0.0009867180000000001,
+       "thh_pre_mv": 3.36777,
+       "thl_pre_mv": 3.36777,
+       "thh_end_mv": 3.36777,
+       "thl_end_mv": 3.36777,
+       "observed_after_slew_ns": null,
+       "class": "control: no drop"
+      }
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+  "bench": "lock-assert",
+  "rows": [
+    7,
+    12
+  ],
+  "profile": "samples",
+  "f0_hz": 1000000000.0,
+  "run_s": 2e-06,
+  "tol": 0.02,
+  "dut": "mixed_lock",
+  "stand_in": true,
+  "supply_current": false,
+  "corners_per_state": 3,
+  "reduced_set": true,
+  "sections": [
+    {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+    },
+    {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+    }
+  ],
+  "timeout_s": 3300.0,
+  "tmax_s": 1e-11,
+  "dut_note": "MIXED MODEL, diagnostic only (#557), archived lock_detector.spice in dll_mixed_loop",
+  "dut_netlists": [
+    {
+      "file": "sim/lock-assert/results/20270101T183116Z-bypass/bypass/lock_detector.spice",
+      "sha256": "7f5ae20f7012ca1a302ef506417041a86df427f01a5f6a48c2f863ba011bbb44"
+    },
+    {
+      "file": "sim/lock-assert/dll_mixed_loop.spice",
+      "sha256": "367ff4c8f7ebbecb1671fabbaf112a65d95bb630f944e8d37296a9d0aca02c2a"
+    }
+  ],
+  "dut_extracted_from": null,
+  "requests": [
+    {
+      "tag": "f100",
+      "freq_hz": 1000000000.0,
+      "period_s": 1e-09,
+      "clock_start_s": 0.0,
+      "window": {
+        "j_end": 1997,
+        "samples": true
+      },
+      "states": [
+        {
+          "name": "s5c_reenable",
+          "ic": {
+            "vic": -1.0,
+            "vton": -1.0,
+            "vtdis": 800.0,
+            "vtre": 900.0,
+            "vtclk": -1.0
+          },
+          "ref_ns": 900.0
+        }
+      ],
+      "state_aliases": {}
+    }
+  ]
+}

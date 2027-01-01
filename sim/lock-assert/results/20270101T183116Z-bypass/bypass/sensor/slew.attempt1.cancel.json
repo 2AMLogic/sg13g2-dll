@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "job_id": "klt-sim-9f735f06cf9cf43e4f1d0a1faaed",
+  "state": "cancelled",
+  "bucket": "2am-batch-jobs-221082181346",
+  "region": "us-east-1",
+  "job_uri": "s3://2am-batch-jobs-221082181346/jobs/klt-sim-9f735f06cf9cf43e4f1d0a1faaed"
+}
