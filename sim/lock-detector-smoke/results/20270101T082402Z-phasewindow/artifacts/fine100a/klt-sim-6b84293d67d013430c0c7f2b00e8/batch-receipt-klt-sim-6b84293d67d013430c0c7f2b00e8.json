@@ -1,0 +1,32 @@
+{
+  "allocation_confirmed": true,
+  "attach_request_sha256": "82264c6a420322523c7bea053e74426d47711ad2753ded81cba0951e0c82aa0f",
+  "completed_at": "2027-01-01T09:23:15.088449+00:00",
+  "corner_ids": [
+    "mos_ss/1.080V/125C/params:e_ps=171,tap_edge_ps=100",
+    "mos_ss/1.080V/125C/params:e_ps=172,tap_edge_ps=100",
+    "mos_ss/1.080V/125C/params:e_ps=173,tap_edge_ps=100",
+    "mos_ss/1.080V/125C/params:e_ps=174,tap_edge_ps=100",
+    "mos_ss/1.080V/125C/params:e_ps=175,tap_edge_ps=100",
+    "mos_ss/1.080V/125C/params:e_ps=176,tap_edge_ps=100",
+    "mos_ss/1.080V/125C/params:e_ps=177,tap_edge_ps=100",
+    "mos_ss/1.080V/125C/params:e_ps=178,tap_edge_ps=100",
+    "mos_ss/1.080V/125C/params:e_ps=179,tap_edge_ps=100",
+    "mos_ff/1.320V/-40C/params:e_ps=-19,tap_edge_ps=100",
+    "mos_ff/1.320V/-40C/params:e_ps=-18,tap_edge_ps=100",
+    "mos_ff/1.320V/-40C/params:e_ps=-17,tap_edge_ps=100",
+    "mos_ff/1.320V/-40C/params:e_ps=-16,tap_edge_ps=100",
+    "mos_ff/1.320V/-40C/params:e_ps=-15,tap_edge_ps=100"
+  ],
+  "job_id": "klt-sim-6b84293d67d013430c0c7f2b00e8",
+  "jobs_prefix": "jobs",
+  "launched_at": "2027-01-01T09:19:29.396565+00:00",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sha256": "82264c6a420322523c7bea053e74426d47711ad2753ded81cba0951e0c82aa0f",
+  "state": "done",
+  "submitted_timeout_s": 1500,
+  "unit_count": 14,
+  "units_request_sha256": "82264c6a420322523c7bea053e74426d47711ad2753ded81cba0951e0c82aa0f",
+  "units_sha256": "06433c2d5b7d8d36809a0907eea44d5a139beda9f96942997954321f1c421f2f"
+}

@@ -419,16 +419,31 @@ drop (decision 0031). The counter and the low-pass are not scaled with frequency
 
 ## Not met / not established
 
-- **The delay window is gate-delay limited and far wider than 2 % of T.** An
-  exploratory sweep of the tap-N edge offset e (uncommitted, tt, 1 GHz, run in a
-  scratch directory, so it is a pointer, not evidence) accepted roughly
-  −30 ps ≲ e ≲ +100 ps (about 13 % of T, centred about +35 ps), against the
-  predicate's ±20 ps. The committed bench only shows that e = 0 is accepted and
-  e = +240 ps is rejected. So the clause "LOCK = 1 ⇒ the predicate held" is **not
-  met** if a sustained out-of-tolerance delay is accepted and LOCK is high
-  without a qualifying window in the preceding 128 cycles. A 40 ps window needs a
-  delay finer than an inverter; the likely fix is a window derived from the delay
-  cell itself or a calibrated offset. Not attempted here.
+- **The delay window is gate-delay limited, far wider than 2 % of T, and late.**
+  With the spec's 100 ps REF edge and a 30 ps TAPN edge, the simulated window
+  accepts a static error of 0 to +129 ps at tt, −15 to +186 ps at ss and +4 to
+  +89 ps at ff (reduced set, 1 GHz, boundaries bracketed to 1 ps), against the
+  predicate's ±20 ps. With a 100 ps TAPN edge it is −17 to +113, −34 to +171 and
+  −15 to +75 ps.
+  [Simulation record](../sim/lock-detector-smoke/results/20270101T082402Z-phasewindow/record.md)
+  In this schematic sweep two clauses of row 12 are therefore **not met**:
+  - "LOCK = 1 ⇒ the predicate held": a sustained error of up to +129 ps (tt),
+    +186 ps (ss) or +89 ps (ff) is accepted.
+  - "LOCK rises within 128 cycles after the predicate first holds": a static
+    −20 ps is rejected in five of the six corner and edge cases, and zero error
+    at ff with the 30 ps edge.
+
+  [Decision 0034](../spec/decisions/0034-lock-detector-phase-window-centre.md)
+  proposes delaying TAPN ahead of both samplers. At 1 GHz, covering ±20 ps with
+  10 ps of margin on each side for both TAPN edges would require shifting the
+  window earlier by 30 to 83 ps at tt, 15 to 141 ps at ss and 34 to 45 ps at ff
+  if its width stays fixed. The changed netlist still needs a sweep.
+
+  The simulated span at ss is 2.3 to 2.4 times the span at ff, so a window set
+  by inverter delays cannot be 40 ps wide at both. A window derived from the
+  delay cell itself or a calibrated offset remains to be tried. The record
+  supersedes the earlier uncommitted tt sweep with 30 ps edges on both clocks
+  (roughly −30 to +100 ps).
 - **Harmonic lock is not excluded by the detector.** The window cannot tell a
   delay of T from 2 T. The false-lock exclusion is the supervisor's (0005 / #53),
   and the "never 1 in a run that fails row 8" clause is therefore **not shown**;
