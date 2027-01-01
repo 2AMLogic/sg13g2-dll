@@ -74,5 +74,5 @@ detector in `sim/lock-detector-smoke/results/` (see the #539 records).
   and PolyRes masks unchecked. The [top-level assembly](../../layout/README.md#dll_top-assembly-issue-367)
   also passes curated DRC. Its LVS match and supply ERC report restored signoff items 4 and 11.
   The #545 start-up clear temporarily invalidated both grades. The
-  [#553 redraw](../../layout/runs/20270101T084155Z/record.md) restored them with the clear
+  [#553 redraw](../../layout/runs/20270101T091243Z/record.md) restored them with the clear
   included and brought the detector to 920.45 × 44.52 µm.

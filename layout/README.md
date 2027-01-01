@@ -1,6 +1,6 @@
 # layout — cell GDS with per-cell klt drc / klt lvs
 
-The [#553 build](runs/20270101T084155Z/record.md) reproduced all 26 streams.
+The [#553 build](runs/20270101T091243Z/record.md) reproduced all 26 streams.
 The lock detector and its `XLOCK` instance include the #545 start-up clear.
 Both pass curated DRC and match the schematic exports. The native IHP deck
 still reports [violations](#lock-detector-coverage).
@@ -626,9 +626,10 @@ after counts.
 The [first start-up run](runs/20270101T084155Z/record.md) used deep mode,
 which counts a shared leaf's local errors once. Flat mode checks every
 placement and exposed 42 additional markers in `XACT` and `XEDGE`.
-After correcting the two leaves, both pass the native deck with density
-disabled. The detector and DLL still fail it. The cell table above gives
-the curated results.
+Both corrected leaves pass the native deck with density disabled. The
+[repeat run](runs/20270101T091243Z/record.md#native-ihp-drc) found only
+pre-existing markers in the detector and DLL. Both still fail the native
+deck. The cell table above gives the curated results.
 
 | Native IHP v0.3.0 with `--no_density` | Flat markers | Deep markers |
 | --- | ---: | ---: |

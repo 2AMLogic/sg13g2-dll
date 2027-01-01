@@ -21,7 +21,7 @@ label-state view, not direction.
 
 Graded position: `manifests/sg13g2-dll.signoff.json` (klt 0.8.0, byte-compared
 in CI by `scripts/check-signoff.sh`) reads **6 of 11 T1 items met**. Tracker #6.
-The [2027-01-01 redraw](layout/runs/20270101T084155Z/record.md) includes the
+The [2027-01-01 redraw](layout/runs/20270101T091243Z/record.md) includes the
 #545 start-up clear and restores the LVS and structural power-delivery grades (#553).
 
 | T1 item | Grade | State on `main` |

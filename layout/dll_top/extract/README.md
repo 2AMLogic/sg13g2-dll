@@ -2,7 +2,9 @@
 
 `dll_top.pex.spice` is the lumped-RC extraction of `layout/dll_top/dll_top.gds`
 with decisions 0031 and 0032, the #545 start-up clear and the corrected
-gate and implant margins in `inv_lv` and `edgedet`. The GDS SHA-256 is `74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4`.
+gate and implant margins in `inv_lv` and `edgedet`. The
+[rebuild](../../runs/20270101T091243Z/record.md) reproduced GDS SHA-256
+`74339f50b69f84b13866d67bf505b1bf7045895d1eb66bd1dd6ad720666a8cc4`.
 Two extractions on 2027-01-01 gave identical SPICE (SHA-256
 `e19df7cb88780414cfc437cd2cd08c7b3caf05347622f0c1a4bb6a601500c317`).
 Run from the repository root with klt `0.10.18.dev82+g1b0201aafd35`
@@ -28,6 +30,14 @@ shapes match the pads of the 90 marked dummy MOS devices.
 It also flags resistance spreads from the lumped star approximation and
 keeps `vsubs` separate from VSS. Coupling includes only vertical overlap
 (2AMLogic/klayout-tools#9653). No simulation of this extraction is recorded.
+
+With the corrected masks, T8 has 159.623250 fF to AC ground
+(`CT8` to `vsubs` contributes 159.538547 fF and `Ccc_T8_VSS` adds
+0.084703 fF). The [first start-up extraction](../../runs/20270101T084155Z/record.md)
+had 159.439008 fF. T0 through T7 are unchanged. The
+[spacing summary](../../../sim/mc-spacing/summarize.py) reports T4 at
+98.9 fF and T8 at 159.6 fF, or 10.7 and 17.2 times the median of the
+other seven taps.
 
 ## Results for the earlier layout
 

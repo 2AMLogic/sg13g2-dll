@@ -1,7 +1,7 @@
 # Block manifest and tier-verdict record
 
 - `sg13g2-dll.json` — block manifest (`kind: analog`). The evidence map cites
-  items 1, 2, 3, 4, 10 and 11. The [redraw](../layout/runs/20270101T084155Z/record.md)
+  items 1, 2, 3, 4, 10 and 11. The [redraw](../layout/runs/20270101T091243Z/record.md)
   includes the #545 start-up clear. The layout attestation (2), curated DRC (3),
   [top-level LVS](../layout/dll_top/lvs_report.json) (4) and structural power
   delivery (11) all cite the same `dll_top.gds` hash. Item 11 pairs the
