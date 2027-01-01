@@ -4,7 +4,7 @@ T1 item 2, follow-up of #366).
 
 The lock detector (design/netlist/lock_detector.spice): a reference/tap
 delay pair, two sampling flops whose agreement (with the VCTRL-ripple sensor
-`vmov_cmp`) makes `bad`, an seven-stage ripple counter that runs while the
+`vmov_cmp`) makes `bad`, a seven-stage ripple counter that runs while the
 loop looks good, an edge detector and SR latch on the counter's carry, and
 the output buffer:
 

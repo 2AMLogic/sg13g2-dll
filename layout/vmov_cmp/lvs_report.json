@@ -22,7 +22,16 @@
     "flatten_reference": false,
     "netgen_setup": null,
     "parameter_tolerance": null,
-    "compare_parameters": null,
+    "compare_parameters": {
+      "rppd": [
+        "L",
+        "W"
+      ],
+      "cap_cmim": [
+        "A",
+        "P"
+      ]
+    },
     "power_connectivity": null,
     "anchor_top_level_pins": true,
     "strict_top_level_pin_count": false,
@@ -65,40 +74,30 @@
       "device_kind": "capacitor",
       "layout_devices": 1,
       "reference_devices": 1,
-      "compared": [],
+      "compared": [
+        "A",
+        "P"
+      ],
       "not_compared": [
         {
           "parameter": "C",
           "reason": "placeholder_value"
-        },
-        {
-          "parameter": "A",
-          "reason": "secondary"
-        },
-        {
-          "parameter": "P",
-          "reason": "secondary"
         }
       ]
     },
     {
       "class": "rppd",
       "device_kind": "resistor",
-      "layout_devices": 5,
-      "reference_devices": 5,
-      "compared": [],
+      "layout_devices": 21,
+      "reference_devices": 21,
+      "compared": [
+        "L",
+        "W"
+      ],
       "not_compared": [
         {
           "parameter": "R",
           "reason": "placeholder_value"
-        },
-        {
-          "parameter": "L",
-          "reason": "secondary"
-        },
-        {
-          "parameter": "W",
-          "reason": "secondary"
         },
         {
           "parameter": "A",
@@ -111,24 +110,25 @@
       ]
     }
   ],
-  "mismatch_count": 5,
+  "mismatch_count": 6,
   "error_count": 0,
   "category_counts": {
-    "device.geometry_not_compared": 2,
+    "device.geometry_not_compared": 1,
+    "device.parameter_excluded": 2,
     "device.placeholder_value": 2,
     "topology.top_level_pins_anchored": 1
   },
   "category_error_counts": {},
   "counts": {
     "nets": {
-      "layout": 24,
-      "reference": 24,
-      "matched": 24
+      "layout": 42,
+      "reference": 42,
+      "matched": 42
     },
     "devices": {
-      "layout": 36,
-      "reference": 36,
-      "matched": 36
+      "layout": 57,
+      "reference": 57,
+      "matched": 57
     },
     "pins": {
       "layout": 4,
@@ -151,8 +151,8 @@
     "engine": "klayout",
     "engine_version": "0.30.14",
     "netgen_binary": null,
-    "layout_sha256": "dbd3acb49d316ccd134de464d23227ef257219fabc58b2bf098efa5d6b3db074",
-    "reference_sha256": "9e1f8c747b24223852dbfa0e5dbe18810d0e1add259253b50d64233f64f07af0",
+    "layout_sha256": "32eac0e476262d45196f7324eb703416b5fefb094090194d8757c6eb52a6c48e",
+    "reference_sha256": "67f3553494732dfd7e6d60a1ce8871f2178d7652f65a76df127cc69895fe4f42",
     "extracted_netlist": null
   },
   "provenance": {
@@ -165,7 +165,7 @@
       "released": true
     },
     "input": {
-      "content_hash": "sha256:dbd3acb49d316ccd134de464d23227ef257219fabc58b2bf098efa5d6b3db074",
+      "content_hash": "sha256:32eac0e476262d45196f7324eb703416b5fefb094090194d8757c6eb52a6c48e",
       "role": "layout"
     },
     "klayout_version_mismatch": true
@@ -174,33 +174,7 @@
     {
       "category": "device.geometry_not_compared",
       "severity": "warning",
-      "description": "device class 'cap_cmim' is a capacitor class, whose ['A', 'P'] parameter(s) KLayout declares *secondary*: kdb.NetlistComparer compares primary parameters only, so none of them took part in this compare and each is NOT verified -- this capacitor's geometry could differ between the two sides by any amount and this run would still report 'match'. No parameter of this class was compared at all: the remaining parameter(s) were separately excluded from this run (see the device.placeholder_value/device.parameter_excluded entries), so the two sides were paired on topology alone. Name them in options.compare_parameters to compare them (see docs/cli/lvs.md, 'device.geometry_not_compared')",
-      "side": "both",
-      "net": null,
-      "device": {
-        "layout": null,
-        "reference": null,
-        "class": "cap_cmim"
-      },
-      "property": null,
-      "details": {
-        "device_kind": "capacitor",
-        "compared_parameters": [],
-        "not_compared_parameters": [
-          "A",
-          "P"
-        ],
-        "layout_devices": 1,
-        "reference_devices": 1
-      },
-      "circuit": null,
-      "instance": null,
-      "subcircuit": null
-    },
-    {
-      "category": "device.geometry_not_compared",
-      "severity": "warning",
-      "description": "device class 'rppd' is a resistor class, whose ['A', 'L', 'P', 'W'] parameter(s) KLayout declares *secondary*: kdb.NetlistComparer compares primary parameters only, so none of them took part in this compare and each is NOT verified -- this resistor's geometry could differ between the two sides by any amount and this run would still report 'match'. No parameter of this class was compared at all: the remaining parameter(s) were separately excluded from this run (see the device.placeholder_value/device.parameter_excluded entries), so the two sides were paired on topology alone. Name them in options.compare_parameters to compare them (see docs/cli/lvs.md, 'device.geometry_not_compared')",
+      "description": "device class 'rppd' is a resistor class, whose ['A', 'P'] parameter(s) KLayout declares *secondary*: kdb.NetlistComparer compares primary parameters only, so none of them took part in this compare and each is NOT verified -- this resistor's geometry could differ between the two sides by any amount and this run would still report 'match'. The compared parameter(s) were ['L', 'W']. Name them in options.compare_parameters to compare them (see docs/cli/lvs.md, 'device.geometry_not_compared')",
       "side": "both",
       "net": null,
       "device": {
@@ -211,15 +185,62 @@
       "property": null,
       "details": {
         "device_kind": "resistor",
-        "compared_parameters": [],
-        "not_compared_parameters": [
-          "A",
+        "compared_parameters": [
           "L",
-          "P",
           "W"
         ],
-        "layout_devices": 5,
-        "reference_devices": 5
+        "not_compared_parameters": [
+          "A",
+          "P"
+        ],
+        "layout_devices": 21,
+        "reference_devices": 21
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.parameter_excluded",
+      "severity": "warning",
+      "description": "options.compare_parameters scoped device class 'rppd' to compare only ['L', 'W'] -- 'R' was excluded from this compare and is NOT verified; a 'match' does not confirm the two sides agree on it (see docs/cli/lvs.md, 'device.parameter_excluded')",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "rppd"
+      },
+      "property": null,
+      "details": {
+        "parameter": "R",
+        "compared_parameters": [
+          "L",
+          "W"
+        ]
+      },
+      "circuit": null,
+      "instance": null,
+      "subcircuit": null
+    },
+    {
+      "category": "device.parameter_excluded",
+      "severity": "warning",
+      "description": "options.compare_parameters scoped device class 'cap_cmim' to compare only ['A', 'P'] -- 'C' was excluded from this compare and is NOT verified; a 'match' does not confirm the two sides agree on it (see docs/cli/lvs.md, 'device.parameter_excluded')",
+      "side": "both",
+      "net": null,
+      "device": {
+        "layout": null,
+        "reference": null,
+        "class": "cap_cmim"
+      },
+      "property": null,
+      "details": {
+        "parameter": "C",
+        "compared_parameters": [
+          "A",
+          "P"
+        ]
       },
       "circuit": null,
       "instance": null,
@@ -228,7 +249,7 @@
     {
       "category": "device.placeholder_value",
       "severity": "warning",
-      "description": "reference device class 'CAP_CMIM' was converted from a subcircuit call (request.reference.form: \"subckt-call\"), so its 'C' value is the literal 0 placeholder on all 1 reference instance(s) -- klt lvs has no PDK sheet-resistance/capacitance-per-area data to compute a real one. 'C' was therefore excluded from this compare on both sides (layout: 1 instance(s), C 6.032e-13) and the two sides were paired on topology alone -- that dimension of the compare is not independently verified. Supply a reference in the plain-element form carrying real 'C' values to compare it (see docs/cli/lvs.md, 'device.placeholder_value')",
+      "description": "reference device class 'CAP_CMIM' was converted from a subcircuit call (request.reference.form: \"subckt-call\"), so its 'C' value is the literal 0 placeholder on all 1 reference instance(s) -- klt lvs has no PDK sheet-resistance/capacitance-per-area data to compute a real one. 'C' was therefore excluded from this compare on both sides (layout: 1 instance(s), C 1.73944e-12) and the two sides were paired on topology alone -- that dimension of the compare is not independently verified. Supply a reference in the plain-element form carrying real 'C' values to compare it (see docs/cli/lvs.md, 'device.placeholder_value')",
       "side": "reference",
       "net": null,
       "device": {
@@ -243,7 +264,7 @@
         "reference_devices": 1,
         "layout_devices": 1,
         "layout_values": [
-          6.032e-13
+          1.73944e-12
         ]
       },
       "circuit": null,
@@ -253,7 +274,7 @@
     {
       "category": "device.placeholder_value",
       "severity": "warning",
-      "description": "reference device class 'RPPD' was converted from a subcircuit call (request.reference.form: \"subckt-call\"), so its 'R' value is the literal 0 placeholder on all 5 reference instance(s) -- klt lvs has no PDK sheet-resistance/capacitance-per-area data to compute a real one. 'R' was therefore excluded from this compare on both sides (layout: 5 instance(s), R 4250.671936758893) and the two sides were paired on topology alone -- that dimension of the compare is not independently verified. Supply a reference in the plain-element form carrying real 'R' values to compare it (see docs/cli/lvs.md, 'device.placeholder_value')",
+      "description": "reference device class 'RPPD' was converted from a subcircuit call (request.reference.form: \"subckt-call\"), so its 'R' value is the literal 0 placeholder on all 21 reference instance(s) -- klt lvs has no PDK sheet-resistance/capacitance-per-area data to compute a real one. 'R' was therefore excluded from this compare on both sides (layout: 21 instance(s), R 328.44930417495027..8361.343873517786) and the two sides were paired on topology alone -- that dimension of the compare is not independently verified. Supply a reference in the plain-element form carrying real 'R' values to compare it (see docs/cli/lvs.md, 'device.placeholder_value')",
       "side": "reference",
       "net": null,
       "device": {
@@ -265,10 +286,13 @@
       "details": {
         "parameter": "R",
         "device_kind": "resistor",
-        "reference_devices": 5,
-        "layout_devices": 5,
+        "reference_devices": 21,
+        "layout_devices": 21,
         "layout_values": [
-          4250.671936758893
+          328.44930417495027,
+          4250.671936758893,
+          4558.97233201581,
+          8361.343873517786
         ]
       },
       "circuit": null,
@@ -300,7 +324,7 @@
   ],
   "net_correspondence": [
     {
-      "layout": "\\$43",
+      "layout": "\\$52",
       "reference": "DA",
       "pin": false
     },
@@ -310,23 +334,43 @@
       "pin": false
     },
     {
-      "layout": "\\$117",
+      "layout": "\\$21",
+      "reference": "KG",
+      "pin": false
+    },
+    {
+      "layout": "\\$15",
+      "reference": "KP",
+      "pin": false
+    },
+    {
+      "layout": "\\$20",
+      "reference": "KS",
+      "pin": false
+    },
+    {
+      "layout": "\\$135",
       "reference": "LP1",
       "pin": false
     },
     {
-      "layout": "\\$118",
+      "layout": "\\$136",
       "reference": "LP2",
       "pin": false
     },
     {
-      "layout": "\\$119",
+      "layout": "\\$137",
       "reference": "LP3",
       "pin": false
     },
     {
-      "layout": "\\$120",
+      "layout": "\\$138",
       "reference": "LP4",
+      "pin": false
+    },
+    {
+      "layout": "\\$32",
+      "reference": "NBIAS",
       "pin": false
     },
     {
@@ -340,7 +384,7 @@
       "pin": false
     },
     {
-      "layout": "\\$50",
+      "layout": "\\$59",
       "reference": "RA",
       "pin": false
     },
@@ -350,12 +394,62 @@
       "pin": false
     },
     {
+      "layout": "\\$125",
+      "reference": "RK1",
+      "pin": false
+    },
+    {
+      "layout": "\\$126",
+      "reference": "RK2",
+      "pin": false
+    },
+    {
+      "layout": "\\$127",
+      "reference": "RK3",
+      "pin": false
+    },
+    {
+      "layout": "\\$128",
+      "reference": "RK4",
+      "pin": false
+    },
+    {
+      "layout": "\\$129",
+      "reference": "RK5",
+      "pin": false
+    },
+    {
+      "layout": "\\$130",
+      "reference": "RS1",
+      "pin": false
+    },
+    {
+      "layout": "\\$131",
+      "reference": "RS2",
+      "pin": false
+    },
+    {
+      "layout": "\\$132",
+      "reference": "RS3",
+      "pin": false
+    },
+    {
+      "layout": "\\$133",
+      "reference": "RS4",
+      "pin": false
+    },
+    {
+      "layout": "\\$134",
+      "reference": "RS5",
+      "pin": false
+    },
+    {
       "layout": "\\$1",
       "reference": "SA",
       "pin": false
     },
     {
-      "layout": "\\$13",
+      "layout": "\\$18",
       "reference": "SA_N",
       "pin": false
     },
@@ -365,7 +459,7 @@
       "pin": false
     },
     {
-      "layout": "\\$114",
+      "layout": "\\$19",
       "reference": "SB_N",
       "pin": false
     },
@@ -375,7 +469,7 @@
       "pin": true
     },
     {
-      "layout": "\\$115",
+      "layout": "\\$111",
       "reference": "STILL_P",
       "pin": false
     },
@@ -400,18 +494,38 @@
       "pin": true
     },
     {
-      "layout": "\\$7",
+      "layout": "\\$11",
       "reference": "VSA",
       "pin": false
     },
     {
-      "layout": "\\$36",
+      "layout": "\\$10",
+      "reference": "VSAH",
+      "pin": false
+    },
+    {
+      "layout": "\\$7",
+      "reference": "VSAL",
+      "pin": false
+    },
+    {
+      "layout": "\\$45",
       "reference": "VSB",
       "pin": false
     },
     {
-      "layout": "\\$10",
+      "layout": "\\$14",
       "reference": "VSB0",
+      "pin": false
+    },
+    {
+      "layout": "\\$13",
+      "reference": "VSBH",
+      "pin": false
+    },
+    {
+      "layout": "\\$12",
+      "reference": "VSBL",
       "pin": false
     },
     {

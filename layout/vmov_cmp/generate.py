@@ -192,7 +192,7 @@ c.top.insert(INST_A)
 c.top.insert(INST_B)
 
 # --- left/right extents ------------------------------------------------------------
-X_VL = G["left"] - 3.6            # vs link column of A; B's is the mirror image
+X_VL = G["left"] - 3.6            # column for A's high tap and, mirrored, B's midpoint
 X_VLB = mx(X_VL)
 X_LO = X_VL - 0.8
 PX0 = X_LO - 3.0                  # cell left edge: a Metal1-free margin
@@ -245,7 +245,7 @@ x_leaf = LEAF_X0 - dx0
 LEAF_X1 = dx1 + x_leaf
 LEAF_DY = -1.0 - dy_vss           # leaf VSS rail on the half's bottom VSS track
 Y_LVDD = dy_vdd + LEAF_DY
-assert Y_LVDD < Y_X["vsah"] - 1.0, Y_LVDD
+assert Y_LVDD < min(Y_X.values()) - 1.0, Y_LVDD
 
 src2 = kdb.Layout()
 src2.read(DIG_GDS)
@@ -267,7 +267,7 @@ c.vlink("STILL", LEAF_X1 - 1.55, dig.track_y["STILL"] + LEAF_DY, Y_X["STILL"])
 c.vlink("VDD", LEAF_X1 - 0.35, Y_LVDD, Y_X["VDD"])
 c.vlink("VSS", LEAF_X1 - 0.95, -1.0, Y_X["VSS"])
 
-# RK1..6 biases kg from VDD, RS1..6 senses ks against VSS. Keep the
+# RK1..6 feeds kg from VDD. RS1..6 connects ks to VSS. Keep the
 # strings side by side above the mirrored windows.
 rx = G["left"]
 resistor_x = {}
@@ -318,7 +318,7 @@ for i, (net, pads) in enumerate(bias_sd.items()):
             xs.append(part.pad_centre(unit, "g"))
         if net == "nbias":
             xs.append(G["ms_g"])
-        if net in ("kg", "ks"):
+        if net in resistor_x:
             xs.append(resistor_x[net])
         c.m2(net, Y_X[net], min(xs), max(xs))
 

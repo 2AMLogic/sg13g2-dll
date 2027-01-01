@@ -15,11 +15,9 @@ which assembles them. `sim/` holds the PVT corner set, the PDK smoke and
 delay-sanity benches, and the row benches (false lock, lock range, lock
 time, jitter, phase, power) over a shared harness. `layout/` holds
 committed GDS files, each with accompanying DRC and LVS reports, including the
-full block (`layout/dll_top/dll_top.gds`); layout and DRC are graded `met` in
-[`manifests/sg13g2-dll.signoff.json`](manifests/sg13g2-dll.signoff.json). LVS
-(item 4) and power delivery (item 11) are `unmet` there: the `vmov_cmp`,
-`lock_detector` and `dll_top` layouts draw the circuit from before decision 0031,
-and their redraw is tracked in #543. See [the layout records and deck coverage](layout/README.md). No recorded
+full block (`layout/dll_top/dll_top.gds`). Layout, DRC, LVS and power delivery
+grade `met` on the decision 0031 layout. See the [signoff record](manifests/sg13g2-dll.signoff.json)
+and [layout checks and deck coverage](layout/README.md). No recorded
 closed-loop simulation locks, on the schematic or on an extraction, and no
 simulation is yet recorded on the extraction of the current GDS.
 Performance figures come from simulation; [`ROADMAP.md`](ROADMAP.md) carries
@@ -94,8 +92,7 @@ Maturity ladder: spec ratified → loop architecture and false-lock argument
 recorded → schematic simulated across PVT → layout DRC/LVS-clean →
 post-layout re-verification → shuttle seat → measured silicon. **Current
 position: spec proposed, awaiting ratification (issue #41); the `dll_top`
-layout is committed and layout and DRC grade `met`, LVS is `unmet` until the
-redraw for decision 0031 (#543); no recorded
+layout matches the decision 0031 schematic and passes curated DRC. No recorded
 closed-loop simulation locks, on the schematic or on an extraction, and no
 simulation is yet recorded on the extraction of the committed GDS.**
 

@@ -1,6 +1,6 @@
 # layout/dll_top/extract
 
-`dll_top.pex.spice` is the lumped-RC extraction of the decision 0018 `layout/dll_top/dll_top.gds` (sha256 `f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155`). It was generated with klt `0.10.1.dev1554+g28e293d6a7a0`.
+`dll_top.pex.spice` is the lumped-RC extraction of the decision 0031 `layout/dll_top/dll_top.gds` (sha256 `49f235f5f25fb61834fc621844bb46caa76a934086178bcfab71c4a0048aca58`). It was generated with klt `0.10.1.dev1554+g28e293d6a7a0`.
 
 ```
 klt extract layout/dll_top/dll_top.gds --deck sg13g2 --top dll_top --parasitics --top-cell-pins \

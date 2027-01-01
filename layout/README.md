@@ -1,10 +1,5 @@
 # layout — cell GDS with per-cell klt drc / klt lvs
 
-**Stale against the schematic (issue #539, decision 0031).** `vmov_cmp`, `lock_detector` and
-`dll_top` draw the previous movement sensor and 8-stage counter. Their committed LVS envelopes
-record matches against that earlier netlist, not the current one; `layout/build.sh` is expected to
-fail LVS on these cells until they are redrawn.
-
 Three landings share this directory and one flow. Issue #190's deliverable,
 the repo's first physical layouts: `cp`, `cp_bias` and `loop_filter`, the
 three cells whose schematics the pending delay-tap ruling (#58) cannot
@@ -373,11 +368,11 @@ DRC/LVS). It was generated with released klt 0.10.0 (`uvx --from
 klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
 (0.8.0) grades it but cannot generate it.
 
-**LVS (T1 item 4, #27).** The decision 0018 `dll_top.gds` matches
-`design/netlist/dll_top.spice` on 673/673 nets, 1282/1282 devices and 15/15
+**LVS (T1 item 4, #27).** The decision 0031 `dll_top.gds` matches
+`design/netlist/dll_top.spice` on 669/669 nets, 1259/1259 devices and 15/15
 pins. The request uses the `sg13g2` deck with `flatten_reference` and
 `anchor_top_level_pins` enabled (klt 0.8.0, KLayout 0.30.14). The report
-pins the GDS (`f1eab597…`) and schematic (`e6f56cf7…`). From
+pins the GDS (`49f235f5…`) and schematic (`a6648f4d…`). From
 `layout/dll_top/`, run `../../scripts/klt.sh lvs --check lvs_report.json` to
 verify both hashes and the deck. Items 4 and 11 cite this report.
 
@@ -386,24 +381,19 @@ verify both hashes and the deck. Items 4 and 11 cite this report.
   ordinary compare, so the separate power check does not apply. No `mismatch`.
 - `body_verification.status` is `verified` with `device_count: 0` (nothing was
   body-checked by that block); body ties are covered only by the compare.
-- Warnings-only mismatches (6, none an error): 2x `device.placeholder_value`
-  (`rppd` R and `cap_cmim` C are placeholders, so those values were not
-  compared), 2x `device.geometry_not_compared` (`cap_cmim` A/P and `rppd`
-  L/W/A/P are secondary parameters KLayout does not compare: resistor and MiM
-  geometry could differ and still report `match`), 1x `topology.flattened`
-  (comparison is flat; hierarchy is not checked), 1x
-  `topology.top_level_pins_anchored` (the 15 boundary pins were paired by name
-  before comparing, so a permutation of `T0..T8` reports a mismatch; without
-  it two same-topology boundary nets are interchangeable and a swap compares
-  clean).
-
-This is an LVS verdict only, not DRC (#26, next section), extraction or phase grading.
+- The three redraw LVS requests explicitly compare `rppd` length and width
+  and `cap_cmim` area and perimeter. KLayout reports seven warnings at the
+  top level. `device.geometry_not_compared` covers the resistor's derived
+  area and perimeter. `device.placeholder_value` and
+  `device.parameter_excluded` cover R and C because the reference specifies
+  dimensions. `topology.flattened` records the flat comparison, and
+  `topology.top_level_pins_anchored` records the 15 boundary pins paired by name.
 
 **DRC (T1 item 3, #26).** `dll_top/drc_report.json` is the committed flat
 `klt drc --deck sg13g2` envelope of `dll_top.gds` (default `curated` engine;
 klt 0.8.0 via `scripts/klt.sh`): **`status: clean`**, 0 violations,
 `provenance.input.content_hash`
-`sha256:f1eab597adb34da2f1fab2e5c4e81b99b181c7ada58db081792a742c69423155`
+`sha256:49f235f5f25fb61834fc621844bb46caa76a934086178bcfab71c4a0048aca58`
 (the committed GDS), deck content hash
 `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`.
 `klt drc --check` accepts it (run from the repo root or `layout/dll_top/`),
@@ -544,7 +534,7 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `cp_bias` | 6 (3 nfet, 3 pfet) | **clean** (0 violations) | `cp_bias.spice` — **match**, nets 6/6, devices 6/6, pins 6/6 |
 | `cp` | 24 (12 nfet, 12 pfet) | **clean** (0 violations) | `cp.spice` (flattened) — **match**, nets 20/20, devices 24/24, pins 9/9 |
 | `inv_lv` | 2 | **clean** | `pfd.spice` `INV_LV` — **match**, 4/4 nets, 2/2 devices, 4/4 pins |
-| `vmov_cmp` | 36 (30 MOS, 5 `rppd`, 1 `cap_cmim`) | **clean** | `lock_detector.spice` `vmov_cmp`, flattened by `layout/flatref.py` (`lvs_reference.spice`) — **match**, nets 24/24, devices 36/36; halves A and B are one cell placed as drawn and mirrored (`matched.check_mirror_pair`); the MiM plates are stacked to Metal2; pins VCTRL/STILL/VDD/VSS on full-width Metal2 tracks, Metal1-free left margin (issue #377) |
+| `vmov_cmp` | 57 (35 MOS, 21 `rppd`, 1 `cap_cmim`) | **clean** | `lock_detector.spice` `vmov_cmp`, flattened by `layout/flatref.py` (`lvs_reference.spice`) — **match**, nets 42/42, devices 57/57; halves A and B are one cell placed as drawn and mirrored (`matched.check_mirror_pair`); the MiM plates are stacked to Metal2; pins VCTRL/STILL/VDD/VSS on full-width Metal2 tracks, Metal1-free left margin (issue #377) |
 | `inv2x_lv` | 2 | **clean** | `pfd.spice` `INV2X_LV` — **match**, 4/4, 2/2, 4/4 |
 | `inv4x_lv` | 2 | **clean** | `pfd.spice` `INV4X_LV` — **match**, 4/4, 2/2, 4/4 |
 | `nand2_lv` | 4 | **clean** | `pfd.spice` `NAND2_LV` — **match**, 6/6, 4/4, 5/5 |
@@ -559,7 +549,7 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `win_det` | 146 | **clean** | `lvs_reference.spice` **match**, 78/78 nets, 146/146 devices, 6/6 pins, with `dffr_fast` at `XBUP`. [Decision 0018](../spec/decisions/0018-win-det-taph-sampler-dffr-fast.md) |
 | `pfd` | 58 (2 × `edgedet`, 2 × `srlatch_buf`, `nand2x_lv`, `inv4x_lv`) | **clean** | `pfd.spice` (flattened) — **match**, 33/33, 58/58, 6/6 |
 | `supervisor` | 525 (`rail_cmp` with 24 `rppd`, `win_det` 146, `timeout_cnt` 220, `refmask` 52, `edgedet`, `srlatch`, `nand3_lv`, 2 × `nand2_lv`, 5 × `inv_lv`, `XMRST`) | **clean** | Flattened `supervisor.spice` **match**, 281/281 nets, 525/525 devices, 9/9 pins |
-| `lock_detector` | 524 (`vmov_cmp` 36, 10 × `dffr_lv` 44, 8 × `inv_lv` 2, `nand3_lv` 6, `edgedet` 12, `srlatch` 12, `inv2x_lv` 2) | **clean** | `lock_detector.spice` (flattened) — **match**, 270/270, 524/524, 6/6 |
+| `lock_detector` | 501 (`vmov_cmp` 57, 9 × `dffr_lv` 44, 8 × `inv_lv` 2, `nand3_lv` 6, `edgedet` 12, `srlatch` 12, `inv2x_lv` 2) | **clean** | `lock_detector.spice` (flattened) — **match**, 266/266, 501/501, 6/6 |
 | `tap_buffer` | 4 (2 nfet, 2 pfet; one nfet the hand-drawn 0.25 um unit) | **clean** | `delay_line.spice` `TAP_BUFFER` — **match**, 5/5, 4/4, 4/4 |
 | `delay_cell` | 8 (4 nfet, 4 pfet) | **clean** | `delay_line.spice` `DELAY_CELL` — **match**, 11/11, 8/8, 6/6 |
 | `delay_line` | 108 (9 × `delay_cell` 8, 9 × `tap_buffer` 4) | **clean** | `delay_line.spice` (flattened) — **match**, 77/77, 108/108, 14/14 |
@@ -750,9 +740,10 @@ duplicated:
 - [klayout-tools#9505 (comment)](https://github.com/2AMLogic/klayout-tools/issues/9505#issuecomment-7573699029)
   — `body_verification: verified` with `device_count: 0`.
 - [klayout-tools#2461 (comment)](https://github.com/2AMLogic/klayout-tools/issues/2461#issuecomment-7573699352)
-  — `rppd` / `cap_cmim` geometry is not compared; the warning's
-  `options.compare_parameters` remedy would not suffice under a
-  `subckt-call` reference, whose R/C are literal-0 placeholders.
+  — the default comparison omits passive geometry. The #543 requests opt
+  into `rppd` L/W and `cap_cmim` A/P. Changing the reference length of
+  XRTA from 1 to 5 µm or restoring XCL to 20 × 20 µm independently produces
+  a `device.property` mismatch in the `vmov_cmp` comparison.
 - [klayout-tools#5757 (comment)](https://github.com/2AMLogic/klayout-tools/issues/5757#issuecomment-7573699661)
   — `power_connectivity` is `unchecked` for `subckt-call` references, with
   no machine-readable reason.
