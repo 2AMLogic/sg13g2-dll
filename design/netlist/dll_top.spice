@@ -212,8 +212,7 @@ XC3 qb3 qb2 good q3 qb3 VDD VSS dffr_lv
 XC4 qb4 qb3 good q4 qb4 VDD VSS dffr_lv
 XC5 qb5 qb4 good q5 qb5 VDD VSS dffr_lv
 XC6 qb6 qb5 good q6 qb6 VDD VSS dffr_lv
-XC7 qb7 qb6 good q7 qb7 VDD VSS dffr_lv
-XC8 qb8 qb7 good to qb8 VDD VSS dffr_lv
+XC7 qb7 qb6 good to qb7 VDD VSS dffr_lv
 XET to pt VDD VSS edgedet
 XLAT pt bad lockq lockqb VDD VSS srlatch
 XO1 lockq lockn VDD VSS inv_lv
@@ -632,34 +631,55 @@ XQB rs Q CLRB QB VDD VSS nand3_lv
 *.opin STILL
 *.iopin VDD
 *.iopin VSS
-XMFA VDD VCTRL vsa VSS sg13_lv_nmos w=2u l=1u ng=1 m=1
-XMSA vsa VDD VSS VSS sg13_lv_nmos w=0.5u l=1u ng=1 m=1
-XMFB VDD VCTRL vsb0 VSS sg13_lv_nmos w=2u l=1u ng=1 m=1
-XMSB vsb0 VDD VSS VSS sg13_lv_nmos w=0.5u l=1u ng=1 m=1
+XMFA VDD VCTRL vsah VSS sg13_lv_nmos w=8u l=1u ng=1 m=1
+XRTA vsah vsa VSS rppd w=1u l=1u m=1 b=0
+XRBA vsa vsal VSS rppd w=1u l=1u m=1 b=0
+XMSA vsal nbias VSS VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+XMFB VDD VCTRL vsbh VSS sg13_lv_nmos w=8u l=1u ng=1 m=1
+XRTB vsbh vsb0 VSS rppd w=1u l=1u m=1 b=0
+XRBB vsb0 vsbl VSS rppd w=1u l=1u m=1 b=0
+XMSB vsbl nbias VSS VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+XRK1 VDD rk1 VSS rppd w=0.5u l=16u m=1 b=0
+XRK2 rk1 rk2 VSS rppd w=0.5u l=16u m=1 b=0
+XRK3 rk2 rk3 VSS rppd w=0.5u l=16u m=1 b=0
+XRK4 rk3 rk4 VSS rppd w=0.5u l=16u m=1 b=0
+XRK5 rk4 rk5 VSS rppd w=0.5u l=16u m=1 b=0
+XRK6 rk5 kg VSS rppd w=0.5u l=16u m=1 b=0
+XRS1 ks rs1 VSS rppd w=0.5u l=8.6u m=1 b=0
+XRS2 rs1 rs2 VSS rppd w=0.5u l=8.6u m=1 b=0
+XRS3 rs2 rs3 VSS rppd w=0.5u l=8.6u m=1 b=0
+XRS4 rs3 rs4 VSS rppd w=0.5u l=8.6u m=1 b=0
+XRS5 rs4 rs5 VSS rppd w=0.5u l=8.6u m=1 b=0
+XRS6 rs5 VSS VSS rppd w=0.5u l=8.6u m=1 b=0
+XMK1 kg ks VSS VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+XMK2 kp kg ks VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+XMKP1 kp kp VDD VDD sg13_lv_pmos w=8u l=2u ng=1 m=1
+XMKP2 nbias kp VDD VDD sg13_lv_pmos w=8u l=2u ng=1 m=1
+XMBD nbias nbias VSS VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
 XRL1 vsb0 lp1 VSS rppd w=0.5u l=8u m=1 b=0
 XRL2 lp1 lp2 VSS rppd w=0.5u l=8u m=1 b=0
 XRL3 lp2 lp3 VSS rppd w=0.5u l=8u m=1 b=0
 XRL4 lp3 lp4 VSS rppd w=0.5u l=8u m=1 b=0
 XRL5 lp4 vsb VSS rppd w=0.5u l=8u m=1 b=0
-XCL vsb VSS cap_cmim w=20u l=20u m=1
+XCL vsb VSS cap_cmim w=34u l=34u m=1
 XMTA tla VSS VDD VDD sg13_lv_pmos w=1.5u l=1u ng=1 m=1
 XMA1 da vsb tla VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
-XMA2 oa vsa tla VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMA2 oa vsah tla VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
 XMLA1 da da VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
 XMLA2 oa da VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
 XMQPAR ra ra VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
 XMQNAR ra da VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
 XMQPAS sa ra VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
-XMQNAS sa oa VSS VSS sg13_lv_nmos w=1.73u l=0.5u ng=1 m=1
+XMQNAS sa oa VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
 XMTB tlb VSS VDD VDD sg13_lv_pmos w=1.5u l=1u ng=1 m=1
-XMB1 db vsa tlb VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMB1 db vsal tlb VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
 XMB2 ob vsb tlb VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
 XMLB1 db db VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
 XMLB2 ob db VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
 XMQPBR rb rb VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
 XMQNBR rb db VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
 XMQPBS sb rb VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
-XMQNBS sb ob VSS VSS sg13_lv_nmos w=1.73u l=0.5u ng=1 m=1
+XMQNBS sb ob VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
 XISA sa sa_n VDD VSS inv_lv
 XISB sb sb_n VDD VSS inv_lv
 XMNORP1 still_p sa_n VDD VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1

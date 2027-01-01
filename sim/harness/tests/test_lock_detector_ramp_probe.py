@@ -9,11 +9,13 @@ evaluation on hand-computed cases; nothing simulates.
 """
 
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -87,7 +89,8 @@ def crossings(name, times, edges, **extra):
 
 
 def synthetic_envelope(case, lock_events, scalars=None):
-    """A corner-less envelope of one unit of `case`, as `klt sim` would report it.
+    """A reduced-set envelope of `case`, as `klt sim` would report it (the same readings in
+    every corner).
 
     REF and TAPN cross on the ideal grid; `lock_events` is a list of
     (edge index, "rise" / "fall") for `v(lock)` at half the supply.
@@ -119,14 +122,15 @@ def synthetic_envelope(case, lock_events, scalars=None):
         },
         "corners": [
             {
-                "corner_id": "mos_tt/1.200V/27C",
-                "process": "mos_tt",
-                "supply_v": {"Vdd": vdd},
-                "temperature_c": 27,
+                "corner_id": f"{process}/{supply:.3f}V/{temp}C",
+                "process": process,
+                "supply_v": {"Vdd": supply},
+                "temperature_c": temp,
                 "status": "pass",
                 "measurements": meas,
                 "diagnostics": [],
             }
+            for process, supply, temp in REDUCED_SET
         ],
     }
 
@@ -590,6 +594,18 @@ def fake_osdi(tmp):
     return osdi
 
 
+def record_deck_hashes(out, cases=tuple(probe.CASES)):
+    """Have each collected envelope record its archived deck's hash, as `klt sim` does."""
+    for case in cases:
+        path = os.path.join(out, f"{case}.envelope.json")
+        with open(path, encoding="utf-8") as fh:
+            env = json.load(fh)
+        with open(os.path.join(out, "decks", f"{case}.spice"), "rb") as fh:
+            env["environment"]["netlist_sha256"] = hashlib.sha256(fh.read()).hexdigest()
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(env, fh)
+
+
 class MakeAndEvaluate(unittest.TestCase):
     def make(self, out, osdi):
         """Run `make` for `out` from an unrelated directory, with its output silenced."""
@@ -666,6 +682,87 @@ class MakeAndEvaluate(unittest.TestCase):
                 return probe.main()
         finally:
             sys.argv = saved
+
+    def staged_run(self, tmp, vbase="0.600", cases=("up6", "dn6")):
+        """A collected run of `cases` whose envelopes record their own deck's hash."""
+        out = os.path.join(tmp, f"run-{vbase}")
+        osdi = os.path.join(tmp, "osdi")
+        if not os.path.isdir(osdi):
+            fake_osdi(tmp)
+        select = ["--vbase", vbase, "--cases", *cases]
+        self.assertEqual(self.cli("make", out, "--osdi-dir", osdi, *select), 0)
+        for case in cases:
+            env = synthetic_envelope(case, [(129, "rise")])
+            with open(
+                os.path.join(out, f"{case}.envelope.json"), "w", encoding="utf-8"
+            ) as fh:
+                json.dump(env, fh)
+        record_deck_hashes(out, cases)
+        return out, select
+
+    def assert_rejected(self, out, select):
+        self.assertEqual(self.cli("evaluate", out, *select), 2)
+        self.assertFalse(os.path.exists(os.path.join(out, "timings.json")))
+
+    def test_evaluate_rejects_an_envelope_of_another_bias(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out, select = self.staged_run(tmp, "0.895")
+            other, _ = self.staged_run(tmp, "0.600")
+            for case in ("up6", "dn6"):
+                name = f"{case}.envelope.json"
+                shutil.copy(os.path.join(other, name), os.path.join(out, name))
+            self.assert_rejected(out, select)
+
+    def test_evaluate_rejects_a_deck_of_another_bias_or_case(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out, _ = self.staged_run(tmp, "0.600")
+            self.assert_rejected(out, ["--vbase", "0.895", "--cases", "up6", "dn6"])
+            for sub, suffix in (("decks", "spice"), (".", "envelope.json")):
+                shutil.copy(
+                    os.path.join(out, sub, f"dn6.{suffix}"),
+                    os.path.join(out, sub, f"up6.{suffix}"),
+                )
+            self.assert_rejected(out, ["--cases", "up6"])
+
+    def test_evaluate_rejects_a_missing_or_repeated_corner(self):
+        def drop(c):
+            del c[2]
+
+        def repeat(c):
+            c.append(c[0])
+
+        def replace(c):
+            c[2] = c[0]
+
+        for mutate in (drop, repeat, replace):
+            with self.subTest(mutate.__name__), tempfile.TemporaryDirectory() as tmp:
+                out, select = self.staged_run(tmp)
+                path = os.path.join(out, "dn6.envelope.json")
+                with open(path, encoding="utf-8") as fh:
+                    env = json.load(fh)
+                mutate(env["corners"])
+                with open(path, "w", encoding="utf-8") as fh:
+                    json.dump(env, fh)
+                self.assert_rejected(out, select)
+
+    def test_a_subset_replay_never_replaces_an_earlier_result(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out, select = self.staged_run(tmp)
+            self.assertEqual(self.cli("evaluate", out, *select), 0)
+            path = os.path.join(out, "timings.json")
+            with open(path, "rb") as fh:
+                original = fh.read()
+            self.assertEqual(self.cli("evaluate", out, "--cases", "up6"), 2)
+            with open(path, "rb") as fh:
+                self.assertEqual(fh.read(), original)
+            self.assertEqual(
+                self.cli("evaluate", out, "--cases", "up6", "--output", "replay.json"),
+                0,
+            )
+            with open(path, "rb") as fh:
+                self.assertEqual(fh.read(), original)
+            with open(os.path.join(out, "replay.json"), encoding="utf-8") as fh:
+                self.assertEqual(len(json.load(fh)["units"]), 3)
 
     def test_collect_moves_each_member_report_to_its_envelope(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -755,11 +852,12 @@ class MakeAndEvaluate(unittest.TestCase):
             self.make(out, fake_osdi(tmp))
             self.stage(out, envelopes)
             self.assertEqual(self.cli("collect", out), 0)
+            record_deck_hashes(out)
             self.assertEqual(self.cli("evaluate", out), 0)
             with open(os.path.join(out, "timings.json"), encoding="utf-8") as fh:
                 timings = json.load(fh)
             got = {(t["case"], t["corner_id"]): t for t in timings["units"]}
-            self.assertEqual(len(got), 5)
+            self.assertEqual(len(got), 15)
             self.assertEqual(
                 got[("flat", "mos_tt/1.200V/27C")]["release"]["class"], "held"
             )
@@ -797,6 +895,7 @@ class MakeAndEvaluate(unittest.TestCase):
             self.make(out, fake_osdi(tmp))
             self.stage(out, envelopes)
             self.assertEqual(self.cli("collect", out), 0)
+            record_deck_hashes(out)
             self.assertEqual(self.cli("evaluate", out), 1)
             with open(os.path.join(out, "timings.json"), encoding="utf-8") as fh:
                 timings = json.load(fh)

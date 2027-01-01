@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """lock-detector slow-ramp probe (issue #320): make its decks and requests, evaluate its envelopes.
 
-    ramp_probe.py make OUT_DIR [--osdi-dir DIR]
+    ramp_probe.py make OUT_DIR [--osdi-dir DIR] [--vbase V] [--cases CASE ...]
     ramp_probe.py collect OUT_DIR
-    ramp_probe.py evaluate OUT_DIR
+    ramp_probe.py evaluate OUT_DIR [--vbase V] [--cases CASE ...] [--output NAME]
+
+``--vbase`` moves the quiet VCTRL baseline (default 0.600 V) and ``--cases`` selects a subset; pass
+the same values to every step of one run.
 
 Row 12's lock predicate needs less than 5 mV peak to peak on VCTRL over 64
-consecutive input cycles. The ``vmov_cmp`` sensor compares VCTRL through a
-low-pass of about 10 ns, so it sees only slope x tau of a slow ramp. This tool
+consecutive input cycles. The ``vmov_cmp`` sensor compares VCTRL with a
+low-passed copy, so it sees at most slope x tau of a slow ramp (about 10 ns at
+issue #320; lengthened by issue #539, decision 0031). This tool
 builds the diagnostic that measures what the sensor does with one, and grades
 the result against the predicate itself.
 
@@ -30,7 +34,10 @@ was run.
 report did not come back).
 
 ``evaluate`` reads OUT_DIR's decks and ``<case>.envelope.json`` and writes
-``timings.json``: at every REF rising crossing with 64 periods of history it
+``timings.json`` (or ``--output NAME``). It first rejects the whole run (exit 2), writing nothing,
+if the result file already exists, or unless each selected deck carries that case's stimulus at
+``--vbase``, its envelope's simulated deck hash is that deck's, and the envelope has each
+reduced-set process / supply / temperature exactly once. The result: at every REF rising crossing with 64 periods of history it
 takes max minus min of the deck's VCTRL over those periods, finds the first
 and last edge where that span is at least 5 mV, counts 128 cycles from the
 first, and classifies the 50 %-of-supply crossings of ``lock`` as an on-time,
@@ -73,7 +80,8 @@ RAMP_END = 600e-9
 TSTOP = 800e-9
 SERIES_FROM = 296
 MID_RAMP_EDGE = 480
-VBASE = 0.600
+DEFAULT_VBASE = 0.600
+VBASE = DEFAULT_VBASE
 CASES = {"flat": 0.0, "up4": 4e-3, "dn4": -4e-3, "up6": 6e-3, "dn6": -6e-3}
 OSDI = ("psp103", "psp103_nqs", "r3_cmc", "mosvar")
 HALF = {"frac_of": "Vdd", "fraction": 0.5}
@@ -214,7 +222,7 @@ def body(case):
             "* Deck = design/netlist/lock_detector.spice (the committed export) + this body.",
             "* 1 GHz (T = 1 ns). REF and TAPN swing 0 .. v(vdd) (issue #336) and TAPN is REF",
             "* delayed by exactly one period, so the phase clause of the predicate holds throughout.",
-            "* VCTRL is an ideal source: quiet at 0.600 V for 0-300 ns (baseline), a linear ramp of",
+            f"* VCTRL is an ideal source: quiet at {VBASE:.3f} V for 0-300 ns (baseline), a linear ramp of",
             f"* {CASES[case] * 1e3:+g} mV per 64 cycles from 300 to 600 ns ({points[2][1]:.6f} V at 600 ns), then",
             "* that value held flat to 800 ns. LOCK drives 20 fF. Rolling 64-cycle VCTRL span at each",
             _span_note(points),
@@ -335,7 +343,7 @@ def request(case, osdi_dir):
             "spec result (sim/corners.json: the reduced set is never a recorded result) and NOT the",
             "tt smoke gate. Deck = design/netlist/lock_detector.spice (the committed export; the",
             f"envelope's netlist_identity) + the body of decks/{case}.spice: TAPN one period behind REF at",
-            "1 GHz on rail-scaled clocks, VCTRL quiet at 0.600 V for 300 ns, then a linear ramp of",
+            f"1 GHz on rail-scaled clocks, VCTRL quiet at {VBASE:.3f} V for 300 ns, then a linear ramp of",
             f"{CASES[case] * 1e3:+g} mV per 64 cycles to 600 ns, then flat to 800 ns. LOCK drives 20 fF.",
             "Capture = 50 %-of-Vdd crossings of REF, TAPN, STILL, good, to and LOCK. Gates derived from",
             "row 12, not spec numbers: the baseline is acquired (a LOCK rise and no fall before 300 ns);",
@@ -364,7 +372,7 @@ def request(case, osdi_dir):
     }
 
 
-def make(out_dir, osdi_dir):
+def make(out_dir, osdi_dir, names=tuple(CASES)):
     models = [os.path.join(osdi_dir, name + ".osdi") for name in OSDI]
     missing = next((m for m in models if not os.path.isfile(m)), None)
     if missing:
@@ -384,7 +392,7 @@ def make(out_dir, osdi_dir):
         netlist = fh.read()
     os.makedirs(os.path.join(out_dir, "decks"))
     os.makedirs(os.path.join(out_dir, "requests"))
-    for case in CASES:
+    for case in names:
         with open(
             os.path.join(out_dir, "decks", f"{case}.spice"), "w", encoding="utf-8"
         ) as fh:
@@ -397,12 +405,12 @@ def make(out_dir, osdi_dir):
             json.dump(request(case, osdi_dir), fh, indent=2)
             fh.write("\n")
     digest = hashlib.sha256(netlist.encode("utf-8")).hexdigest()
-    print(f"ramp_probe.py: wrote {len(CASES)} decks and requests to {out_dir}")
+    print(f"ramp_probe.py: wrote {len(names)} decks and requests to {out_dir}")
     print(f"ramp_probe.py: netlist {NETLIST} sha256 {digest}")
     return 0
 
 
-def collect(out_dir):
+def collect(out_dir, names=tuple(CASES)):
     """Move each member's ``artifacts/<case>/report.json`` up to ``<case>.envelope.json``.
 
     A klt 0.9.x client leaves the report under ``artifacts/<case>.request/``; both spellings are
@@ -420,9 +428,9 @@ def collect(out_dir):
             ),
             os.path.join(out_dir, "artifacts", c, "report.json"),
         )
-        for c in CASES
+        for c in names
     }
-    targets = {c: os.path.join(out_dir, f"{c}.envelope.json") for c in CASES}
+    targets = {c: os.path.join(out_dir, f"{c}.envelope.json") for c in names}
     taken = [c for c, dst in targets.items() if os.path.exists(dst)]
     if taken:
         print(
@@ -594,20 +602,56 @@ def evaluate_unit(points, corner):
     return unit
 
 
-def evaluate(out_dir):
-    """Grade every ``<case>.envelope.json`` under OUT_DIR into OUT_DIR/timings.json."""
+def check_envelope(case, env, deck):
+    """Raise ValueError unless ENV is CASE's reduced-set run of DECK at this ``VBASE``.
+
+    DECK is the archived deck's bytes: it must end with the stimulus of the requested case and
+    baseline, ENV must record its hash as the simulated netlist, and every reduced-set process /
+    supply / temperature must appear exactly once.
+    """
+    if not deck.decode("utf-8").endswith(body(case)):
+        raise ValueError(
+            f"{case}: archived deck does not carry this case's stimulus at {VBASE:.3f} V"
+        )
+    sim = env.get("environment") or {}
+    if sim.get("netlist_sha256") != hashlib.sha256(deck).hexdigest():
+        raise ValueError(f"{case}: envelope did not simulate the case's archived deck")
+
+    def point(process, unit):
+        return (process, unit["supply_v"]["Vdd"], unit["temperature_c"])
+
+    expected = sorted(point(u["process"]["name"], u) for u in corners())
+    actual = sorted(point(c["process"], c) for c in env.get("corners") or [])
+    if actual != expected:
+        raise ValueError(
+            f"{case}: envelope does not have each reduced-set corner exactly once"
+        )
+
+
+def evaluate(out_dir, names=tuple(CASES), output="timings.json"):
+    """Grade every selected ``<case>.envelope.json`` under OUT_DIR into OUT_DIR/OUTPUT.
+
+    Every case passes ``check_envelope`` before anything is written, and an existing OUTPUT is
+    never replaced (FileExistsError).
+    """
+    target = os.path.join(out_dir, output)
+    if os.path.lexists(target):
+        raise FileExistsError(f"{target} exists; results are append-only (use --output)")
     units = []
     cases = {}
-    for case, slope in CASES.items():
-        with open(
-            os.path.join(out_dir, "decks", f"{case}.spice"), encoding="utf-8"
-        ) as fh:
-            line = next(l for l in fh if l.startswith("Vctrl vctrl"))
-        points = parse_pwl(line)
+    for case in names:
+        slope = CASES[case]
+        with open(os.path.join(out_dir, "decks", f"{case}.spice"), "rb") as fh:
+            deck = fh.read()
         with open(
             os.path.join(out_dir, f"{case}.envelope.json"), encoding="utf-8"
         ) as fh:
             env = json.load(fh)
+        check_envelope(case, env, deck)
+        line = next(
+            l for l in deck.decode("utf-8").splitlines() if l.startswith("Vctrl vctrl")
+        )
+        points = parse_pwl(line)
         remote = (env.get("environment") or {}).get("remote") or {}
         cases[case] = {
             "slope_v_per_window": slope,
@@ -637,7 +681,7 @@ def evaluate(out_dir):
         "cases": cases,
         "units": units,
     }
-    with open(os.path.join(out_dir, "timings.json"), "w", encoding="utf-8") as fh:
+    with open(target, "x", encoding="utf-8") as fh:
         json.dump(timings, fh, indent=1, sort_keys=True)
         fh.write("\n")
     return timings
@@ -699,7 +743,16 @@ def main(argv=None):
     c.add_argument("out_dir")
     e = sub.add_parser("evaluate", help="grade OUT_DIR's envelopes into timings.json")
     e.add_argument("out_dir")
+    e.add_argument(
+        "--output", default="timings.json", help="new result file name in OUT_DIR"
+    )
+    for p in (m, c, e):
+        p.add_argument("--cases", nargs="+", choices=list(CASES), default=list(CASES))
+    for p in (m, e):
+        p.add_argument("--vbase", type=float, default=DEFAULT_VBASE)
     args = ap.parse_args(argv)
+    global VBASE
+    VBASE = getattr(args, "vbase", DEFAULT_VBASE)
     if args.cmd == "make":
         if not args.osdi_dir:
             print(
@@ -707,10 +760,14 @@ def main(argv=None):
                 file=sys.stderr,
             )
             return 3
-        return make(args.out_dir, args.osdi_dir)
+        return make(args.out_dir, args.osdi_dir, args.cases)
     if args.cmd == "collect":
-        return collect(args.out_dir)
-    timings = evaluate(args.out_dir)
+        return collect(args.out_dir, args.cases)
+    try:
+        timings = evaluate(args.out_dir, args.cases, args.output)
+    except (FileExistsError, KeyError, TypeError, ValueError) as err:
+        print(f"ramp_probe.py: FAIL -- evidence rejected: {err}", file=sys.stderr)
+        return 2
     print("\n".join(summary(timings)))
     return 1 if any("error" in u for u in timings["units"]) else 0
 

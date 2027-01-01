@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 2,
+  "max_in_flight": 2,
+  "submitted": 2,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/requests/overdelay_tt.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-936421be119e4a632faffbc75738",
+      "job_ids": [
+        "klt-sim-936421be119e4a632faffbc75738"
+      ],
+      "report": "sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/out/overdelay_tt/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-936421be119e4a632faffbc75738",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/requests/overdelay_ff.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-8be87d2022b8b62ec09dee414242",
+      "job_ids": [
+        "klt-sim-8be87d2022b8b62ec09dee414242"
+      ],
+      "report": "sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/out/overdelay_ff/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-8be87d2022b8b62ec09dee414242",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

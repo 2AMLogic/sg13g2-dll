@@ -1,0 +1,1044 @@
+{
+  "schema_version": 4,
+  "netlist": {
+    "path": "sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/decks/setup_tapbuf.spice",
+    "scope": "repo"
+  },
+  "status": "pass",
+  "corner_count": 4,
+  "passed": 4,
+  "failed": 0,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {
+      "dc_homotopy_recovery": 4
+    },
+    "by_severity": {
+      "info": 4
+    },
+    "corners_with_diagnostics": 4
+  },
+  "metrics": {
+    "sim__corner__count": 4,
+    "sim__corner__passed_count": 4,
+    "sim__corner__failed_count": 0,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+      "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+      "probe": "ok",
+      "reason": null,
+      "binary_kind": "binary",
+      "launcher_target": null,
+      "launcher_target_sha256": null
+    },
+    "ngspice_init": {
+      "source": "runner",
+      "lines": null,
+      "sha256": null,
+      "observed": {
+        "source": "thread_pin",
+        "lines": [
+          "set num_threads=1"
+        ],
+        "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+      }
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "model_library_closure": null,
+    "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+    "models_lib_sha256_scope": "client",
+    "netlist_sha256": "60d5e1e7259a30b9d1ec0744cedd02a72a60281d0971b9db32d8322aeb480b78",
+    "netlist_sha256_scope": "staged",
+    "netlist_closure": [
+      {
+        "path": "sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/decks/setup_tapbuf.spice",
+        "scope": "repo",
+        "sha256": "60d5e1e7259a30b9d1ec0744cedd02a72a60281d0971b9db32d8322aeb480b78"
+      }
+    ],
+    "netlist_closure_scope": "staged",
+    "request_identity": "sha256:dffae52b49a6d845c8e4202c14acb11f43c90ff06e982d7818774336891b8208",
+    "netlist_identity": "sha256:86eefa2a9fc272f1ec1aa00f33420bd0755214e475931a5c823fbd67f5840061",
+    "netlist_source": "schematic",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "build": {
+          "status": "unavailable",
+          "reason": "no_manifest"
+        }
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "build": {
+          "status": "unavailable",
+          "reason": "no_manifest"
+        }
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "build": {
+          "status": "unavailable",
+          "reason": "no_manifest"
+        }
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "build": {
+          "status": "unavailable",
+          "reason": "no_manifest"
+        }
+      }
+    ],
+    "staged_model_inputs": [
+      {
+        "name": "cornerMOSlv.lib",
+        "field": "models.lib",
+        "kind": "library",
+        "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+        "rewritten": true,
+        "source_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "psp103.osdi",
+        "field": "options.osdi_preload[0]",
+        "kind": "osdi",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+        "rewritten": false,
+        "source_sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "field": "options.osdi_preload[1]",
+        "kind": "osdi",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+        "rewritten": false,
+        "source_sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "field": "options.osdi_preload[2]",
+        "kind": "osdi",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+        "rewritten": false,
+        "source_sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      },
+      {
+        "name": "mosvar.osdi",
+        "field": "options.osdi_preload[3]",
+        "kind": "osdi",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+        "rewritten": false,
+        "source_sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      },
+      {
+        "name": "sg13g2_moslv_mod.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332",
+        "rewritten": true,
+        "source_sha256": "124c48af28aee8f4788170b50dbb4d798e7d830c6bb37516f749e16f676fa9db",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_moslv_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e",
+        "rewritten": false,
+        "source_sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+      },
+      {
+        "name": "sg13g2_moslv_mod_mismatch.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b",
+        "rewritten": true,
+        "source_sha256": "67672ffa1f224294a90270f687d11b804a24dbf268071c5cd98923ab1b3e2f84",
+        "transform": "include-path-rewrite"
+      },
+      {
+        "name": "sg13g2_moslv_stat.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52",
+        "rewritten": false,
+        "source_sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+      },
+      {
+        "name": "sg13g2_moslv_parm.lib",
+        "field": "models.lib",
+        "kind": "dependency",
+        "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e",
+        "rewritten": false,
+        "source_sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+      }
+    ],
+    "remote": {
+      "provider": "aws-batch-fleet",
+      "job_id": "klt-sim-8677b9ab309a9ccc2e091e9f9d7d",
+      "capacity": "spot",
+      "image_profile": "sim",
+      "region": "us-east-1",
+      "instance_type": "c6i.4xlarge",
+      "lifecycle": "spot",
+      "spot": true,
+      "state": "done",
+      "exit_code": "0",
+      "concurrency": "1",
+      "physical_cores": "8",
+      "elapsed_seconds": 37,
+      "client_submitted_at": "2027-01-01T01:10:49.541855Z",
+      "client_launched_at": "2027-01-01T01:13:57.839893Z",
+      "client_status_terminal_at": "2027-01-01T01:15:02.376757Z",
+      "client_collected_at": "2027-01-01T01:15:03.644902Z",
+      "capacity_wait": {
+        "requested_s": 600.0,
+        "source": "flag",
+        "waited_s": 0.0,
+        "attempts": 0
+      },
+      "requested_max_workers": null,
+      "worker_max_workers": 8,
+      "runner_netlist_closure": [
+        {
+          "sha256": "60d5e1e7259a30b9d1ec0744cedd02a72a60281d0971b9db32d8322aeb480b78"
+        }
+      ],
+      "netlist_closure_verified_by": "worker",
+      "runner_klt_version": "0.10.9",
+      "client_klt_version": "0.10.18.dev66+g347c12aa5569",
+      "runner_compatibility": "match",
+      "runner_request_features": {
+        "required": [
+          "options.osdi_preload",
+          "options.stage_model_inputs"
+        ],
+        "missing": [],
+        "status": "supported"
+      },
+      "worker_environment": {
+        "capture": "ok",
+        "simulator": {
+          "requested_binary": "ngspice",
+          "binary_source": "PATH",
+          "selected_path": "/usr/local/bin/ngspice",
+          "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******\n",
+          "version_probe": "ok",
+          "binary_sha256": "8b94cdad49b3cf0e3ff5ce20421ac44e9051e6aa4f1756d1d6144542ac3aaa3c",
+          "binary_kind": "binary"
+        },
+        "pdk": {
+          "variant": "ihp-sg13g2",
+          "root": "/opt/pdk",
+          "stamp_scheme": "store-version-sha256",
+          "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49",
+          "stamp_text": "store:0.3.0",
+          "models_staged": true,
+          "stamp_scope": "image",
+          "install": {
+            "sha256": "db6e037261ae9fa06b4c4e55f68e11ade71d1adf43c3a02e9c8be6bedd415342",
+            "version": "0.3.0",
+            "via": null,
+            "synced": null
+          },
+          "store_layout": "flat"
+        },
+        "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+        "omp_num_threads": null,
+        "image_manifest": null,
+        "model_inputs": [
+          {
+            "name": "cornerMOSlv.lib",
+            "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+          },
+          {
+            "name": "psp103.osdi",
+            "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+          },
+          {
+            "name": "psp103_nqs.osdi",
+            "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+          },
+          {
+            "name": "r3_cmc.osdi",
+            "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+          },
+          {
+            "name": "mosvar.osdi",
+            "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+          },
+          {
+            "name": "sg13g2_moslv_mod.lib",
+            "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+          },
+          {
+            "name": "sg13g2_moslv_mismatch.lib",
+            "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+          },
+          {
+            "name": "sg13g2_moslv_mod_mismatch.lib",
+            "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+          },
+          {
+            "name": "sg13g2_moslv_stat.lib",
+            "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+          },
+          {
+            "name": "sg13g2_moslv_parm.lib",
+            "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+          }
+        ],
+        "model_inputs_closure": {
+          "count": 10,
+          "sha256": "17db0c591856eacf4cec4dbf071d3cff8447297d8a04be0aef092a47b765de36"
+        },
+        "diagnostics": [
+          "pdk stamp unreadable: FileNotFoundError"
+        ],
+        "pdk_stamp_comparison": {
+          "basis": "staged_model_inputs",
+          "client_stamp": {
+            "variant": "ihp-sg13g2",
+            "stamp_scheme": "store-version-sha256",
+            "stamp_sha256": "550613537fc488f3b372af74a4001879f012c8465b816f1b85c6d3446b2cfb49"
+          },
+          "status": "match"
+        },
+        "ngspice_init": {
+          "source": "thread_pin",
+          "lines": [
+            "set num_threads=1"
+          ],
+          "sha256": "sha256:2ef8c1ce0b4d65b62053c99e75b2bad1d1158582c6ca6cfc19b1e255c84ecfbc"
+        },
+        "threads_per_worker": 1,
+        "engine_build_comparison": {
+          "status": "mismatch",
+          "warning": "the worker's ngspice --version banner differs from the local binary's; build options (e.g. FFT linkage) may differ, so results derived from them can differ from a local run",
+          "digest": "mismatch"
+        }
+      },
+      "runner_model_inputs": [
+        {
+          "name": "cornerMOSlv.lib",
+          "sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72"
+        },
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+        },
+        {
+          "name": "r3_cmc.osdi",
+          "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+        },
+        {
+          "name": "sg13g2_moslv_mod.lib",
+          "sha256": "0aa1a5630a7c8fb8ae896c57c475954ff5885c4831311f8cd9c9e64d6cbb8332"
+        },
+        {
+          "name": "sg13g2_moslv_mismatch.lib",
+          "sha256": "2d3251e2d42eadb0f8af152a4915fdc60a68bceb95a2d17a52f90cfb34b7e63e"
+        },
+        {
+          "name": "sg13g2_moslv_mod_mismatch.lib",
+          "sha256": "28f681005831113ad5377f1b867d8869b78f329a7f52aa821ff56aa1e648b68b"
+        },
+        {
+          "name": "sg13g2_moslv_stat.lib",
+          "sha256": "7f4cf8df714e327348ba3975a2630e9d7dd7ae1a7a88817df4890e82745f0f52"
+        },
+        {
+          "name": "sg13g2_moslv_parm.lib",
+          "sha256": "cbf10b8453a18bb70b8ad0d6e40faa0937338e699b5460947a94900db6c92a6e"
+        }
+      ],
+      "runner_model_library_closure": null,
+      "runner_model_library_closure_status": "unreported",
+      "runner_models_lib_sha256": "07f15f24b990ab9eff8e1000457ad180a5199b48fc17217ac3572bdcdfbf5f72",
+      "runner_corner_section_libs": null,
+      "runner_osdi_preload": [
+        {
+          "name": "psp103.osdi",
+          "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796",
+          "build": {
+            "status": "unavailable",
+            "reason": "not_reported"
+          }
+        },
+        {
+          "name": "psp103_nqs.osdi",
+          "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d",
+          "build": {
+            "status": "unavailable",
+            "reason": "not_reported"
+          }
+        },
+        {
+          "name": "r3_cmc.osdi",
+          "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350",
+          "build": {
+            "status": "unavailable",
+            "reason": "not_reported"
+          }
+        },
+        {
+          "name": "mosvar.osdi",
+          "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41",
+          "build": {
+            "status": "unavailable",
+            "reason": "not_reported"
+          }
+        }
+      ],
+      "corner_ids": [
+        "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "mos_ss/VLEAD=0.152_Vdd=1.080V/125C",
+        "mos_ss/VLEAD=0.153_Vdd=1.080V/125C",
+        "mos_ss/VLEAD=0.154_Vdd=1.080V/125C"
+      ],
+      "job_ceiling": {
+        "basis": "conservative_serial_bound",
+        "unit_count": 4,
+        "job_unit_count": 4,
+        "per_unit_timeout_s": 30,
+        "overhead_s": 120.0,
+        "job_bound_s": 240.0,
+        "max_job_seconds": 3600.0,
+        "max_job_seconds_source": "fleet_config",
+        "exceeds_ceiling": false,
+        "check": "warn",
+        "max_units_per_job": 116,
+        "recommended_hosts": 1,
+        "image_profile": "sim",
+        "split": false,
+        "effective_hosts": 1
+      },
+      "models_lib_comparison": {
+        "status": "not_comparable",
+        "reason": "models_staged"
+      }
+    },
+    "engine_host": "worker",
+    "client_engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Mon Dec  7 11:16:27 UTC 2026\n******",
+      "binary_sha256": "39ca1adb826660324c3626f72bd946ec40704f0f3fc8e243c623f76e24b3eee2",
+      "probe": "ok",
+      "reason": null,
+      "binary_kind": "launcher",
+      "launcher_target": null,
+      "launcher_target_sha256": "b53a1e335ff21d2f323fcc433dc74e6d3f28f8e1004ed3525c8511c3cf784c9e"
+    },
+    "backend": {
+      "resolved": "batch",
+      "source": "flag",
+      "requested": "batch"
+    },
+    "timeout_preflight_warning": "options.timeout_s (30s) looks implausible for a tran analysis with ~3e+03 timepoints (1p step, 3n window) -- even 50 timepoints/s (a generous floor, not a real engine-rate estimate) would need 60s per corner. This is only a coarse, advisory pre-grid heuristic -- it does not block the sweep, and a plausible-looking budget can still turn out to be too short in practice."
+  },
+  "coverage": {
+    "corners_simulated": 4,
+    "measurements_declared": 6,
+    "measurements_with_limits": 0,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "measurement:[0,\"mos_ss/VLEAD=0.151_Vdd=1.080V/125C\",\"bup_end\"]/observation",
+      "measurement:[0,\"mos_ss/VLEAD=0.151_Vdd=1.080V/125C\",\"bup_max\"]/observation",
+      "measurement:[0,\"mos_ss/VLEAD=0.151_Vdd=1.080V/125C\",\"over_pk\"]/observation",
+      "measurement:[0,\"mos_ss/VLEAD=0.151_Vdd=1.080V/125C\",\"t_ref_r2\"]/observation",
+      "measurement:[0,\"mos_ss/VLEAD=0.151_Vdd=1.080V/125C\",\"t_refd_r2\"]/observation",
+      "measurement:[0,\"mos_ss/VLEAD=0.151_Vdd=1.080V/125C\",\"t_taph_f\"]/observation",
+      "measurement:[1,\"mos_ss/VLEAD=0.152_Vdd=1.080V/125C\",\"bup_end\"]/observation",
+      "measurement:[1,\"mos_ss/VLEAD=0.152_Vdd=1.080V/125C\",\"bup_max\"]/observation",
+      "measurement:[1,\"mos_ss/VLEAD=0.152_Vdd=1.080V/125C\",\"over_pk\"]/observation",
+      "measurement:[1,\"mos_ss/VLEAD=0.152_Vdd=1.080V/125C\",\"t_ref_r2\"]/observation",
+      "measurement:[1,\"mos_ss/VLEAD=0.152_Vdd=1.080V/125C\",\"t_refd_r2\"]/observation",
+      "measurement:[1,\"mos_ss/VLEAD=0.152_Vdd=1.080V/125C\",\"t_taph_f\"]/observation",
+      "measurement:[2,\"mos_ss/VLEAD=0.153_Vdd=1.080V/125C\",\"bup_end\"]/observation",
+      "measurement:[2,\"mos_ss/VLEAD=0.153_Vdd=1.080V/125C\",\"bup_max\"]/observation",
+      "measurement:[2,\"mos_ss/VLEAD=0.153_Vdd=1.080V/125C\",\"over_pk\"]/observation",
+      "measurement:[2,\"mos_ss/VLEAD=0.153_Vdd=1.080V/125C\",\"t_ref_r2\"]/observation",
+      "measurement:[2,\"mos_ss/VLEAD=0.153_Vdd=1.080V/125C\",\"t_refd_r2\"]/observation",
+      "measurement:[2,\"mos_ss/VLEAD=0.153_Vdd=1.080V/125C\",\"t_taph_f\"]/observation",
+      "measurement:[3,\"mos_ss/VLEAD=0.154_Vdd=1.080V/125C\",\"bup_end\"]/observation",
+      "measurement:[3,\"mos_ss/VLEAD=0.154_Vdd=1.080V/125C\",\"bup_max\"]/observation",
+      "measurement:[3,\"mos_ss/VLEAD=0.154_Vdd=1.080V/125C\",\"over_pk\"]/observation",
+      "measurement:[3,\"mos_ss/VLEAD=0.154_Vdd=1.080V/125C\",\"t_ref_r2\"]/observation",
+      "measurement:[3,\"mos_ss/VLEAD=0.154_Vdd=1.080V/125C\",\"t_refd_r2\"]/observation",
+      "measurement:[3,\"mos_ss/VLEAD=0.154_Vdd=1.080V/125C\",\"t_taph_f\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"mos_ss/VLEAD=0.151_Vdd=1.080V/125C\",\"bup_end\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/VLEAD=0.151_Vdd=1.080V/125C\",\"bup_max\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/VLEAD=0.151_Vdd=1.080V/125C\",\"over_pk\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/VLEAD=0.151_Vdd=1.080V/125C\",\"t_ref_r2\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/VLEAD=0.151_Vdd=1.080V/125C\",\"t_refd_r2\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ss/VLEAD=0.151_Vdd=1.080V/125C\",\"t_taph_f\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_ss/VLEAD=0.152_Vdd=1.080V/125C\",\"bup_end\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_ss/VLEAD=0.152_Vdd=1.080V/125C\",\"bup_max\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_ss/VLEAD=0.152_Vdd=1.080V/125C\",\"over_pk\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_ss/VLEAD=0.152_Vdd=1.080V/125C\",\"t_ref_r2\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_ss/VLEAD=0.152_Vdd=1.080V/125C\",\"t_refd_r2\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[1,\"mos_ss/VLEAD=0.152_Vdd=1.080V/125C\",\"t_taph_f\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_ss/VLEAD=0.153_Vdd=1.080V/125C\",\"bup_end\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_ss/VLEAD=0.153_Vdd=1.080V/125C\",\"bup_max\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_ss/VLEAD=0.153_Vdd=1.080V/125C\",\"over_pk\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_ss/VLEAD=0.153_Vdd=1.080V/125C\",\"t_ref_r2\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_ss/VLEAD=0.153_Vdd=1.080V/125C\",\"t_refd_r2\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[2,\"mos_ss/VLEAD=0.153_Vdd=1.080V/125C\",\"t_taph_f\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/VLEAD=0.154_Vdd=1.080V/125C\",\"bup_end\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/VLEAD=0.154_Vdd=1.080V/125C\",\"bup_max\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/VLEAD=0.154_Vdd=1.080V/125C\",\"over_pk\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/VLEAD=0.154_Vdd=1.080V/125C\",\"t_ref_r2\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/VLEAD=0.154_Vdd=1.080V/125C\",\"t_refd_r2\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[3,\"mos_ss/VLEAD=0.154_Vdd=1.080V/125C\",\"t_taph_f\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.10.18.dev66+g347c12aa5569",
+    "klt_git_commit": "347c12aa5569b3c741cbaedbc20a8543da12c30c",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@347c12aa5569b3c741cbaedbc20a8543da12c30c",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "search root: ~/share/pdk",
+      "version": "fetched:0.3.0",
+      "install": {
+        "sha256": "b3943b5757f106b62bf54d3477f76e4ea6deed9ff3e9772dab598e03b9f4b863",
+        "version": "0.3.0",
+        "via": "artifact-broker",
+        "synced": "2026-12-26T06:20:24Z"
+      },
+      "store_layout": "flat"
+    },
+    "deck": {
+      "name": "cornerMOSlv.lib",
+      "content_hash": "sha256:03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:60d5e1e7259a30b9d1ec0744cedd02a72a60281d0971b9db32d8322aeb480b78",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "t_ref_r2",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "value": 1.515e-09,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "value": 1.515e-09
+      },
+      "max": {
+        "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "value": 1.515e-09
+      }
+    },
+    {
+      "name": "t_taph_f",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "value": 1.52926e-09,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/VLEAD=0.154_Vdd=1.080V/125C",
+        "value": 1.52621e-09
+      },
+      "max": {
+        "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "value": 1.52926e-09
+      }
+    },
+    {
+      "name": "bup_end",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "value": 1.07235,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/VLEAD=0.154_Vdd=1.080V/125C",
+        "value": 1.07204
+      },
+      "max": {
+        "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "value": 1.07235
+      }
+    },
+    {
+      "name": "bup_max",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "value": 1.0971,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/VLEAD=0.154_Vdd=1.080V/125C",
+        "value": 1.09549
+      },
+      "max": {
+        "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "value": 1.0971
+      }
+    },
+    {
+      "name": "over_pk",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "value": 1.08007,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/VLEAD=0.154_Vdd=1.080V/125C",
+        "value": 1.08006
+      },
+      "max": {
+        "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "value": 1.08007
+      }
+    },
+    {
+      "name": "t_refd_r2",
+      "unit": "s",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "value": 1.6001e-09,
+        "margin": null
+      },
+      "min": {
+        "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+        "value": 1.6001e-09
+      },
+      "max": {
+        "corner_id": "mos_ss/VLEAD=0.153_Vdd=1.080V/125C",
+        "value": 1.60011e-09
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "mos_ss/VLEAD=0.151_Vdd=1.080V/125C",
+      "process": "mos_ss",
+      "supply_v": {
+        "Vdd": 1.08,
+        "VLEAD": 0.151
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 5.525,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "t_ref_r2",
+          "value": 1.515e-09,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_taph_f",
+          "value": 1.52926e-09,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "bup_end",
+          "value": 1.07235,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "bup_max",
+          "value": 1.0971,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "over_pk",
+          "value": 1.08007,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_refd_r2",
+          "value": 1.6001e-09,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-511/sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/out/fine_ss/mos_ss_VLEAD0p151_Vdd1p080V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-511/sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/out/fine_ss/mos_ss_VLEAD0p151_Vdd1p080V_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-8677b9ab309a9ccc2e091e9f9d7d"
+    },
+    {
+      "corner_id": "mos_ss/VLEAD=0.152_Vdd=1.080V/125C",
+      "process": "mos_ss",
+      "supply_v": {
+        "Vdd": 1.08,
+        "VLEAD": 0.152
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 5.526,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "t_ref_r2",
+          "value": 1.515e-09,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_taph_f",
+          "value": 1.52824e-09,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "bup_end",
+          "value": 1.07234,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "bup_max",
+          "value": 1.09706,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "over_pk",
+          "value": 1.08007,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_refd_r2",
+          "value": 1.6001e-09,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-511/sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/out/fine_ss/mos_ss_VLEAD0p152_Vdd1p080V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-511/sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/out/fine_ss/mos_ss_VLEAD0p152_Vdd1p080V_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-8677b9ab309a9ccc2e091e9f9d7d"
+    },
+    {
+      "corner_id": "mos_ss/VLEAD=0.153_Vdd=1.080V/125C",
+      "process": "mos_ss",
+      "supply_v": {
+        "Vdd": 1.08,
+        "VLEAD": 0.153
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 5.475,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "t_ref_r2",
+          "value": 1.515e-09,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_taph_f",
+          "value": 1.52722e-09,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "bup_end",
+          "value": 1.07232,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "bup_max",
+          "value": 1.09696,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "over_pk",
+          "value": 1.08007,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_refd_r2",
+          "value": 1.60011e-09,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-511/sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/out/fine_ss/mos_ss_VLEAD0p153_Vdd1p080V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-511/sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/out/fine_ss/mos_ss_VLEAD0p153_Vdd1p080V_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-8677b9ab309a9ccc2e091e9f9d7d"
+    },
+    {
+      "corner_id": "mos_ss/VLEAD=0.154_Vdd=1.080V/125C",
+      "process": "mos_ss",
+      "supply_v": {
+        "Vdd": 1.08,
+        "VLEAD": 0.154
+      },
+      "temperature_c": 125,
+      "status": "pass",
+      "runtime_s": 5.475,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "t_ref_r2",
+          "value": 1.515e-09,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_taph_f",
+          "value": 1.52621e-09,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "bup_end",
+          "value": 1.07204,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "bup_max",
+          "value": 1.09549,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "over_pk",
+          "value": 1.08006,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "t_refd_r2",
+          "value": 1.60011e-09,
+          "unit": "s",
+          "status": "pass",
+          "margin": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "dc_homotopy_recovery",
+          "recovered_via": "dynamic_gmin_stepping",
+          "message": "DC operating point recovered via dynamic gmin stepping"
+        }
+      ],
+      "artifacts": {
+        "log": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-511/sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/out/fine_ss/mos_ss_VLEAD0p154_Vdd1p080V_125C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-511/sim/supervisor-smoke/results/20270101T004258Z-taph-delayed-clock/out/fine_ss/mos_ss_VLEAD0p154_Vdd1p080V_125C/corner.cir"
+      },
+      "monte_carlo": null,
+      "job_id": "klt-sim-8677b9ab309a9ccc2e091e9f9d7d"
+    }
+  ]
+}

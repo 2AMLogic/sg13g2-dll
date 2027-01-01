@@ -1,0 +1,181 @@
+
+== Nominal falling-TAPH setup. Pin lead = REF 50 % rise - TAPH 50 % fall (ps); b_up scored at 2.4 ns against half rail
+  setup_ss: 53 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-2d21ccb153b5bacef8fc7b828a15
+  fine_ss: 4 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-8677b9ab309a9ccc2e091e9f9d7d
+  setup_tt: 53 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-953419d56d826d9a560aefc0631f
+  fine_tt: 4 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-07e4d045157d8b22c4eda0798392
+  setup_ff: 53 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-af4cf4598f2cceb3c74a88a32c29
+  fine_ff: 4 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-6fd9744090b69fc442073ffa8a6e
+  setup_sf: 53 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-8a6c023a61fb9ed8a803e66509e7
+  fine_sf: 4 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-6fe23b6a0c2f7f5bd4391c5497d2
+
+corner  PVT                        last stale-high  first low  width  margin to 100 ps  points  pin-lead range        REF->refd 50 % rise  first-low lead to refd rise
+ss      mos_ss / 1.080 V / 125 C            -11.21     -10.19   1.02            110.19      57  -125.94 to 141.63      85.1 to  85.1          74.9 to  74.9
+tt      mos_tt / 1.200 V / 27 C              -9.00      -8.00   1.00            108.00      57   -70.95 to 190.07      56.1 to  56.2          48.1 to  48.2
+ff      mos_ff / 1.320 V / -40 C             -9.15      -8.15   1.00            108.15      57   -35.18 to 224.97      39.7 to  39.7          31.5 to  31.5
+sf      mos_sf / 1.080 V / 125 C            -15.24     -14.24   1.00            114.24      57   -87.28 to 175.89      69.0 to  69.0          54.8 to  54.8
+
+refd is the delayed sampling clock (win_det.XCK2 output); its 50 % rise is the effective sampling edge. It is read in the fine_* units only.
+first-low lead to refd rise = first-low pin lead + REF->refd delay.
+
+All listed captures are monotonic in pin lead (every stale-high point lies below every low point).
+100 ps classification (the two sampled pin leads nearest 100 ps, settled b_up):
+  ss: 97.70 ps -> -0.15 mV (low), 103.07 ps -> -0.15 mV (low); over all low captures max b_up 42.0 mV, max OVER 0.55 mV; half rail 540 mV -> captures low at 100 ps
+  tt: 99.14 ps -> -0.01 mV (low), 104.16 ps -> -0.01 mV (low); over all low captures max b_up 17.0 mV, max OVER 0.72 mV; half rail 600 mV -> captures low at 100 ps
+  ff: 99.85 ps -> 0.05 mV (low), 104.85 ps -> 0.05 mV (low); over all low captures max b_up 25.1 mV, max OVER 0.89 mV; half rail 660 mV -> captures low at 100 ps
+  sf: 98.73 ps -> 0.10 mV (low), 103.84 ps -> 0.10 mV (low); over all low captures max b_up 42.3 mV, max OVER 0.65 mV; half rail 540 mV -> captures low at 100 ps
+
+== ss MOS mismatch (mos_ss_mismatch / 1.080 V / 125 C), 32 draws, seed 20261211, vary mismatch, seed_scope shared
+  mc_ss: 608 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-e5ac9297b54783a0584281cc0ccd, klt-sim-e5ac9297b54783a07bf396898468
+  one build for all shards (8b94cdad49b3): no cross-build pooling. Source leads per draw: [19]; seeds identical across the leads of each draw.
+
+      ------------- this run (changed DUT) -------------   --- archived #509 baseline ---
+draw  last high  first low  width  at 100 ps  100 - first low   last high  first low  at 100 ps   first low moved by
+   0     -10.49      -7.44   3.05  pass                107.44       96.90      99.89  pass                    107.33
+   1     -19.35     -16.30   3.05  pass                116.30       96.66      99.61  pass                    115.91
+   2      -4.87      -1.82   3.05  pass                101.82      102.46     107.72  fail                    109.54
+   3     -13.83     -10.78   3.05  pass                110.78       90.82      95.07  pass                    105.85
+   4      -7.25      -4.20   3.05  pass                104.20      100.42     105.78  fail                    109.98
+   5     -14.26     -11.22   3.04  pass                111.22      102.20     107.49  fail                    118.71
+   6     -10.08      -7.03   3.05  pass                107.03      101.61     102.25  fail                    109.28
+   7      -9.10      -6.05   3.05  pass                106.05       97.43      98.13  pass                    104.18
+   8      -7.71      -4.66   3.05  pass                104.66      103.19     104.49  fail                    109.15
+   9      -3.10      -0.05   3.05  pass                100.05       95.63      99.89  pass                     99.94
+  10      -8.16      -5.11   3.05  pass                105.11      100.65     101.35  fail                    106.46
+  11     -14.56     -11.51   3.05  pass                111.51       97.45      99.55  pass                    111.06
+  12      -6.28      -3.22   3.06  pass                103.22      100.89     101.34  fail                    104.56
+  13      -6.93      -3.87   3.06  pass                103.87      101.86     103.97  fail                    107.84
+  14     -10.89      -7.83   3.06  pass                107.83      100.10     100.56  fail                    108.39
+  15     -11.38      -8.33   3.05  pass                108.33       99.53      99.90  pass                    108.23
+  16     -11.03      -7.97   3.06  pass                107.97       98.01      98.66  pass                    106.63
+  17     -13.33     -10.28   3.05  pass                110.28       88.69      92.95  pass                    103.23
+  18     -18.19     -15.14   3.05  pass                115.14       98.58      99.89  pass                    115.03
+  19     -15.98     -12.93   3.05  pass                112.93      101.95     104.05  fail                    116.98
+  20     -17.89     -14.84   3.05  pass                114.84      103.37     103.41  fail                    118.25
+  21      -8.48      -5.43   3.05  pass                105.43       99.90      99.97  pass                    105.40
+  22     -16.11     -13.05   3.06  pass                113.05      100.10     102.41  fail                    115.46
+  23     -10.02      -6.97   3.05  pass                106.97      100.68     106.04  fail                    113.01
+  24      -1.16       1.89   3.05  pass                 98.11      100.35     101.66  fail                     99.77
+  25     -11.29      -8.24   3.05  pass                108.24      104.14     106.26  fail                    114.50
+  26     -14.27     -11.22   3.05  pass                111.22       89.59      92.51  pass                    103.73
+  27     -15.06     -12.01   3.05  pass                112.01       96.98      99.10  pass                    111.11
+  28     -15.77     -12.71   3.06  pass                112.71       94.75      96.92  pass                    109.63
+  29     -15.81     -12.76   3.05  pass                112.76       91.55      94.55  pass                    107.31
+  30     -24.06     -21.01   3.05  pass                121.01      101.02     102.31  fail                    123.32
+  31      -9.69      -6.64   3.05  pass                106.64       99.19      99.90  pass                    106.54
+
+At 100 ps, 32 draws: 0 fail, 32 pass, 0 unresolved (archived baseline: 16 fail, 16 pass). A simulated sample count, not a yield.
+first-low pin lead over the 32 draws: min -21.01, median -8.11, max 1.89, mean -8.71, sample sigma 4.97 ps; largest last stale-high -1.16 ps
+smallest margin 100 - first low: 98.11 ps (draw 24); bracket widths 3.04 to 3.06 ps; first-low shift against the archive 99.77 to 123.32 ps
+units sampled at pin leads of 86.61 to 113.26 ps: 128, stale high among them: 0
+REF->refd 50 % rise over all units: 82.0 to 87.9 ps
+
+== Rising TAPH. Offset = TAPH 50 % rise - REF 50 % rise at the pins (ps); b_up scored at 2.4 ns
+  rise_ss: 42 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-759e115406f3b750a96cd6f7ff1d
+  rise_tt: 42 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-5d58bfe48e6a058817948d2e0668
+  rise_ff: 42 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-8e750e9b3952c9f787838756e4cc
+
+corner  latest captured high  first not captured  tested range       points  pin step      late rises settling low: peak b_up  peak OVER  half rail
+ss                     34.84               44.82  -125.45 to 283.38      42   9.75-10.08                           16.1 mV    0.54 mV     540 mV
+tt                     31.23               41.21  -188.77 to 220.81      42   9.73-10.22                           11.1 mV    0.70 mV     600 mV
+ff                     17.76               27.73  -222.25 to 187.33      42   9.70-10.22                           14.3 mV    0.87 mV     660 mV
+
+== Periodic bench, one delay d per unit (d in T = 1 ns). H = min over 12-20 ns above half rail, L = max below, M = neither
+  nearlock_ss: 42 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-d062ae8a9caa362b160cc80e684a
+   ss near lock: 42 delays, 0.80 to 1.20 T and the 1.80 T control
+      bup : L 0.80-1.06, H 1.07-1.80
+      aup : H 0.80-0.95, L 0.96-1.20, H 1.80
+      adnn: H 0.80-0.99, L 1.00-1.20, H 1.80
+      over: L 0.80-1.20, H 1.80
+      set : L 0.80-1.20, H 1.80
+      rst : L 0.80-1.20, H 1.80
+  overdelay_ss: 17 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-caa92a97a2827d43ff3a2b191492
+   ss over-delay: 17 delays, 1.25 to 2.05 T
+      bup : H 1.25-2.05
+      aup : L 1.25-1.30, M 1.35, H 1.40-1.95, L 2.00-2.05
+      adnn: L 1.25-1.45, M 1.50-1.55, H 1.60-1.95, L 2.00-2.05
+      over: L 1.25-1.50, M 1.55, H 1.60-1.95, L 2.00-2.05
+      set : L 1.25-1.50, M 1.55, H 1.60-1.95, L 2.00-2.05
+      rst : L 1.25-1.50, M 1.55, H 1.60-1.95, L 2.00-2.05
+  nearlock_tt: 42 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-7a791181b89e45868554b193c7d2
+   tt near lock: 42 delays, 0.80 to 1.20 T and the 1.80 T control
+      bup : L 0.80-1.04, H 1.05-1.80
+      aup : H 0.80-0.97, L 0.98-1.20, H 1.80
+      adnn: H 0.80-0.99, L 1.00-1.20, H 1.80
+      over: L 0.80-1.20, H 1.80
+      set : L 0.80-1.20, H 1.80
+      rst : L 0.80-1.20, H 1.80
+  overdelay_tt: 17 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-936421be119e4a632faffbc75738
+   tt over-delay: 17 delays, 1.25 to 2.05 T
+      bup : H 1.25-2.05
+      aup : L 1.25-1.40, H 1.45-1.95, L 2.00-2.05
+      adnn: L 1.25-1.45, M 1.50, H 1.55-1.95, L 2.00-2.05
+      over: L 1.25-1.50, H 1.55-1.95, L 2.00-2.05
+      set : L 1.25-1.50, H 1.55-1.95, L 2.00-2.05
+      rst : L 1.25-1.50, H 1.55-1.95, L 2.00-2.05
+  nearlock_ff: 42 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-cc7e579281454289a8af3df60c0c
+   ff near lock: 42 delays, 0.80 to 1.20 T and the 1.80 T control
+      bup : L 0.80-1.02, H 1.03-1.80
+      aup : H 0.80-0.98, L 0.99-1.20, H 1.80
+      adnn: H 0.80-0.99, L 1.00-1.20, H 1.80
+      over: L 0.80-1.20, H 1.80
+      set : L 0.80-1.20, H 1.80
+      rst : L 0.80-1.20, H 1.80
+  overdelay_ff: 17 units, report status pass, ngspice build(s) 8b94cdad49b3, capacity wait requested [600.0] s, job(s) klt-sim-8be87d2022b8b62ec09dee414242
+   ff over-delay: 17 delays, 1.25 to 2.05 T
+      bup : H 1.25-2.05
+      aup : L 1.25-1.40, M 1.45, H 1.50-1.95, L 2.00-2.05
+      adnn: L 1.25-1.45, M 1.50, H 1.55-1.95, L 2.00-2.05
+      over: L 1.25-1.50, H 1.55-1.95, L 2.00-2.05
+      set : L 1.25-1.50, H 1.55-1.95, L 2.00-2.05
+      rst : L 1.25-1.50, H 1.55-1.95, L 2.00-2.05
+
+== ss ordered phase sweep (the archived 20261210T201000Z-near-lock bench on the changed DUT), one local unit
+  sweep-local-3660.envelope.json: report status pass, backend local, ngspice 39ca1adb8266 (launcher target b53a1e335ff2), runtime 1574.138 s, 365 of 365 readings
+    30 plateaus: 0.800 0.820 0.840 0.845 0.850 0.855 0.860 0.865 0.870 0.875 0.880 0.885 0.890 0.895 0.900 0.905 0.910 0.915 0.920 0.925 0.930 0.935 0.940 0.945 0.950 0.955 0.960 0.980 1.000 1.800
+    d/T    b_up a_up a_dn_n OVER set RST   RST min (V)  RST max (V)
+    0.800  L    H    H      L    L   L        -0.00043      0.00041
+    0.820  L    H    H      L    L   L        -0.00045      0.00036
+    0.840  L    H    H      L    L   L        -0.00045      0.00036
+    0.845  L    H    H      L    L   L        -0.00045      0.00036
+    0.850  L    H    H      L    L   L        -0.00045      0.00036
+    0.855  L    H    H      L    L   L        -0.00045      0.00036
+    0.860  L    H    H      L    L   L        -0.00045      0.00036
+    0.865  L    H    H      L    L   L        -0.00045      0.00036
+    0.870  L    H    H      L    L   L        -0.00045      0.00036
+    0.875  L    H    H      L    L   L        -0.00045      0.00036
+    0.880  L    H    H      L    L   L        -0.00045      0.00036
+    0.885  L    H    H      L    L   L        -0.00045      0.00036
+    0.890  L    H    H      L    L   L        -0.00045      0.00036
+    0.895  L    H    H      L    L   L        -0.00045      0.00036
+    0.900  L    H    H      L    L   L        -0.00045      0.00036
+    0.905  L    H    H      L    L   L        -0.00045      0.00036
+    0.910  L    H    H      L    L   L        -0.00045      0.00036
+    0.915  L    H    H      L    L   L        -0.00045      0.00036
+    0.920  L    H    H      L    L   L        -0.00045      0.00036
+    0.925  L    H    H      L    L   L        -0.00045      0.00036
+    0.930  L    H    H      L    L   L        -0.00045      0.00036
+    0.935  L    H    H      L    L   L        -0.00045      0.00036
+    0.940  L    H    H      L    L   L        -0.00045      0.00036
+    0.945  L    H    H      L    L   L        -0.00045      0.00036
+    0.950  L    H    H      L    L   L        -0.00045      0.00036
+    0.955  L    L    H      L    L   L        -0.00045      0.00036
+    0.960  L    L    H      L    L   L        -0.00045      0.00036
+    0.980  L    L    H      L    L   L        -0.00045      0.00036
+    1.000  L    L    L      L    L   L        -0.00045      0.00036
+    1.800  H    H    H      H    H   H         1.07982      1.08015
+  sweep-local-timeout.envelope.json: report status error, backend local, ngspice 39ca1adb8266 (launcher target b53a1e335ff2), runtime 1800.043 s, 0 of 365 readings
+    UNGRADED (unit did not complete)
+
+== tt smoke gates (sim/supervisor-smoke/run.sh, tt / 1.200 V / 27 C, local single unit)
+  report status pass, unit tt/1.200V/27C status pass, deck sha256 167f91767287
+    t_release0      3.549170e-09 s  pass
+    t_over          2.599500e-08 s  pass
+    t_release_over  5.139400e-08 s  pass
+    t_timeout       7.855150e-08 s  pass
+    d_mask0         1.025910e-09 s  pass
+    d_mask_timeout  9.508380e-10 s  pass
+
+== Ungraded (missing or failed units and requests)
+  ss-ordered/sweep-local-timeout.envelope.json: unit did not complete (0 of 365 readings)
+  out/overdelay_tt-unlaunched: job klt-sim-936421be119e4a6386873efd619f (17 units) was staged, receipt state 'launching', never launched and never collected

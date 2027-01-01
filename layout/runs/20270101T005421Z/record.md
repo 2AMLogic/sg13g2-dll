@@ -39,3 +39,9 @@ delay_cell gds=1ab9bd1060ac11b973e717f1323ec5a3ce548350ad957f130b1db1373c2ca356 
 delay_line gds=fcb656ecba6755b6e136849bb16861ea8641d22b22244c399a027a9095013ca6 drc=clean lvs=match
 vbp_gen gds=f11c3948a590f15f6689b11a2ce7467479bd6d849eb7bdcd8632620f19057b25 drc=clean lvs=match
 dll_top gds=174e59be71b699aff42544bd684fe4de2e350cd9ae7317f1df0fbbb12a055628 drc=clean lvs=match
+
+Note (issue #511): this run was made on the #511 working tree at that HEAD, before `main`'s
+decision 0031 lock detector was merged in. Commit `959d2d1` of the #511 branch holds that tree.
+The `vmov_cmp`, `lock_detector` and `dll_top` LVS verdicts above are therefore against the
+netlists of that tree, not the merged ones (redraw: #543). `win_det` and `supervisor` are
+unaffected by the merge: `design/netlist/supervisor.spice` is byte-identical.

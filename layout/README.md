@@ -1,5 +1,11 @@
 # layout — cell GDS with per-cell klt drc / klt lvs
 
+**Stale against the schematic (issue #539, decision 0031).** `vmov_cmp`, `lock_detector` and
+`dll_top` draw the previous movement sensor and 8-stage counter. Their committed LVS envelopes
+record matches against that earlier netlist, not the current one; `layout/build.sh` is expected to
+fail LVS on these cells until they are redrawn. `win_det` and `supervisor` are current: they and
+`dll_top` draw the decision 0032 clock pair (issue #511).
+
 Three landings share this directory and one flow. Issue #190's deliverable,
 the repo's first physical layouts: `cp`, `cp_bias` and `loop_filter`, the
 three cells whose schematics the pending delay-tap ruling (#58) cannot
@@ -120,7 +126,7 @@ layout/build.sh --record
 ```
 
 The `win_det` generator draws the decision 0018 `dffr_fast` at `XBUP`, the
-decision 0031 `inv_lv` pair on its clock and the two `dffr_lv` samplers at
+decision 0032 `inv_lv` pair on its clock and the two `dffr_lv` samplers at
 `XAUP` and `XADN`. It also derives the flat
 LVS reference from the committed `supervisor.spice`.
 
@@ -369,13 +375,16 @@ DRC/LVS). It was generated with released klt 0.10.0 (`uvx --from
 klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
 (0.8.0) grades it but cannot generate it.
 
-**LVS (T1 item 4, #27).** The decision 0031 `dll_top.gds` matches
-`design/netlist/dll_top.spice` on 675/675 nets, 1286/1286 devices and 15/15
-pins. The request uses the `sg13g2` deck with `flatten_reference` and
-`anchor_top_level_pins` enabled (klt 0.8.0, KLayout 0.30.14). The report
-pins the GDS (`174e59be…`) and schematic (`15f48be5…`). From
-`layout/dll_top/`, run `../../scripts/klt.sh lvs --check lvs_report.json` to
-verify both hashes and the deck. Items 4 and 11 cite this report.
+**LVS (T1 item 4, #27): not current.** The committed `dll_top.gds`
+(`174e59be…`) draws the decision 0032 `win_det` and the lock detector from
+before decision 0031. Its report records a match on 675/675 nets, 1286/1286
+devices and 15/15 pins against the `dll_top.spice` of that state (`15f48be5…`:
+[run record](runs/20270101T005421Z/record.md), commit `959d2d1` of the #511
+branch), not against the current export. From `layout/dll_top/`,
+`../../scripts/klt.sh lvs --check lvs_report.json` therefore fails on the
+schematic hash, and no manifest item cites the report until the redraw
+(#543). The request uses the `sg13g2` deck with `flatten_reference` and
+`anchor_top_level_pins` enabled (klt 0.8.0, KLayout 0.30.14).
 
 - `power_connectivity.status` is `unchecked` (not `verified`): the
   `subckt-call` reference carries its own supply pins and they take part in the
@@ -552,7 +561,7 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `dffr_lv` | 44 | **clean** | `lvs_reference.spice` — **match**, 27/27, 44/44, 7/7 |
 | `timeout_cnt` | 220 | **clean** | `lvs_reference.spice` — **match**, 114/114, 220/220, 5/5 |
 | `refmask` | 52 | **clean** | `lvs_reference.spice` — **match**, 30/30, 52/52, 5/5 |
-| `win_det` | 150 | **clean** | `lvs_reference.spice` **match**, 80/80 nets, 150/150 devices, 6/6 pins, with `dffr_fast` at `XBUP` clocked through an `inv_lv` pair. [Decision 0031](../spec/decisions/0031-win-det-taph-delayed-sampling-clock.md) |
+| `win_det` | 150 | **clean** | `lvs_reference.spice` **match**, 80/80 nets, 150/150 devices, 6/6 pins, with `dffr_fast` at `XBUP` clocked through an `inv_lv` pair. [Decision 0032](../spec/decisions/0032-win-det-taph-delayed-sampling-clock.md) |
 | `pfd` | 58 (2 × `edgedet`, 2 × `srlatch_buf`, `nand2x_lv`, `inv4x_lv`) | **clean** | `pfd.spice` (flattened) — **match**, 33/33, 58/58, 6/6 |
 | `supervisor` | 529 (`rail_cmp` with 24 `rppd`, `win_det` 150, `timeout_cnt` 220, `refmask` 52, `edgedet`, `srlatch`, `nand3_lv`, 2 × `nand2_lv`, 5 × `inv_lv`, `XMRST`) | **clean** | Flattened `supervisor.spice` **match**, 283/283 nets, 529/529 devices, 9/9 pins |
 | `lock_detector` | 524 (`vmov_cmp` 36, 10 × `dffr_lv` 44, 8 × `inv_lv` 2, `nand3_lv` 6, `edgedet` 12, `srlatch` 12, `inv2x_lv` 2) | **clean** | `lock_detector.spice` (flattened) — **match**, 270/270, 524/524, 6/6 |

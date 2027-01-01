@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 4,
+  "max_in_flight": 4,
+  "submitted": 4,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "requests/up4.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-dffb397132ae9794cf87e6b29b6d",
+      "job_ids": [
+        "klt-sim-dffb397132ae9794cf87e6b29b6d"
+      ],
+      "report": "artifacts-retry/up4/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-dffb397132ae9794cf87e6b29b6d",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "requests/up6.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-88203f9a189795ac696e959206f7",
+      "job_ids": [
+        "klt-sim-88203f9a189795ac696e959206f7"
+      ],
+      "report": "artifacts-retry/up6/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-88203f9a189795ac696e959206f7",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "requests/up_1000.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-050d524634c0037db9a245260aa1",
+      "job_ids": [
+        "klt-sim-050d524634c0037db9a245260aa1"
+      ],
+      "report": "artifacts-retry/up_1000/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-050d524634c0037db9a245260aa1",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "requests/dn_0850.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-98ec9b1c955699c5f4e8b9ba07ae",
+      "job_ids": [
+        "klt-sim-98ec9b1c955699c5f4e8b9ba07ae"
+      ],
+      "report": "artifacts-retry/dn_0850/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-98ec9b1c955699c5f4e8b9ba07ae",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

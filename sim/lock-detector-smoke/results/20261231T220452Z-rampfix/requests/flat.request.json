@@ -1,0 +1,311 @@
+{
+  "_comment": [
+    "lock-detector slow-ramp probe, case flat (issue #320): a diagnostic, NOT a graded",
+    "spec result (sim/corners.json: the reduced set is never a recorded result) and NOT the",
+    "tt smoke gate. Deck = design/netlist/lock_detector.spice (the committed export; the",
+    "envelope's netlist_identity) + the body of decks/flat.spice: TAPN one period behind REF at",
+    "1 GHz on rail-scaled clocks, VCTRL quiet at 0.600 V for 300 ns, then a linear ramp of",
+    "+0 mV per 64 cycles to 600 ns, then flat to 800 ns. LOCK drives 20 fF.",
+    "Capture = 50 %-of-Vdd crossings of REF, TAPN, STILL, good, to and LOCK. Gates derived from",
+    "row 12, not spec numbers: the baseline is acquired (a LOCK rise and no fall before 300 ns);",
+    "a ramp whose rolling 64-cycle VCTRL span stays below 5 mV releases nothing (no LOCK fall from 300 ns to the end).",
+    "The vmax_e*/vmin_e* pairs read the window's max and min of v(vctrl) at the edges that",
+    "bracket each 5 mV crossing; the level cards read STILL, good and LOCK inside the ramp.",
+    "Submitted --backend batch --wait-for-capacity 600. Simulated, never measured.",
+    "Regenerate: python3 -I sim/lock-detector-smoke/ramp_probe.py make <new dir>"
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/flat.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "20p 800n"
+  },
+  "measurements": [
+    {
+      "name": "t_ref",
+      "crossings": {
+        "signal": "v(ref)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "rise",
+        "max": 4000
+      }
+    },
+    {
+      "name": "t_tapn",
+      "crossings": {
+        "signal": "v(tapn)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "rise",
+        "max": 4000
+      }
+    },
+    {
+      "name": "t_still",
+      "crossings": {
+        "signal": "v(xdut.still)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 4000
+      }
+    },
+    {
+      "name": "t_good",
+      "crossings": {
+        "signal": "v(xdut.good)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 4000
+      }
+    },
+    {
+      "name": "t_to",
+      "crossings": {
+        "signal": "v(xdut.to)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "rise",
+        "max": 4000
+      }
+    },
+    {
+      "name": "t_lock",
+      "crossings": {
+        "signal": "v(lock)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 4000
+      }
+    },
+    {
+      "name": "t_lock_rise_base",
+      "crossings": {
+        "signal": "v(lock)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "rise",
+        "to": "300n",
+        "max": 10
+      },
+      "limits": {
+        "min": 1
+      }
+    },
+    {
+      "name": "t_lock_fall_base",
+      "crossings": {
+        "signal": "v(lock)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "fall",
+        "to": "300n",
+        "max": 10
+      },
+      "limits": {
+        "max": 0
+      }
+    },
+    {
+      "name": "t_lock_fall_unexpected",
+      "crossings": {
+        "signal": "v(lock)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "fall",
+        "from": "300n",
+        "to": "800n",
+        "max": 100
+      },
+      "limits": {
+        "max": 0
+      }
+    },
+    {
+      "name": "vmax_e480",
+      "unit": "V",
+      "spice": ".meas tran vmax_e480 max v(vctrl) from=416.515n to=480.515n"
+    },
+    {
+      "name": "vmin_e480",
+      "unit": "V",
+      "spice": ".meas tran vmin_e480 min v(vctrl) from=416.515n to=480.515n"
+    },
+    {
+      "name": "lock_at_base_end",
+      "unit": "V",
+      "spice": ".meas tran lock_at_base_end find v(lock) at=299.9n"
+    },
+    {
+      "name": "still_at_base_end",
+      "unit": "V",
+      "spice": ".meas tran still_at_base_end find v(xdut.still) at=299.9n"
+    },
+    {
+      "name": "still_min_ramp",
+      "unit": "V",
+      "spice": ".meas tran still_min_ramp min v(xdut.still) from=300n to=600n"
+    },
+    {
+      "name": "good_min_ramp",
+      "unit": "V",
+      "spice": ".meas tran good_min_ramp min v(xdut.good) from=300n to=600n"
+    },
+    {
+      "name": "lock_min_ramp",
+      "unit": "V",
+      "spice": ".meas tran lock_min_ramp min v(lock) from=300n to=600n"
+    },
+    {
+      "name": "lock_max_ramp",
+      "unit": "V",
+      "spice": ".meas tran lock_max_ramp max v(lock) from=300n to=600n"
+    },
+    {
+      "name": "still_min_hold",
+      "unit": "V",
+      "spice": ".meas tran still_min_hold min v(xdut.still) from=600n to=800n"
+    },
+    {
+      "name": "lock_min_hold",
+      "unit": "V",
+      "spice": ".meas tran lock_min_hold min v(lock) from=600n to=800n"
+    },
+    {
+      "name": "lock_max_hold",
+      "unit": "V",
+      "spice": ".meas tran lock_max_hold max v(lock) from=600n to=800n"
+    },
+    {
+      "name": "lock_at_end",
+      "unit": "V",
+      "spice": ".meas tran lock_at_end find v(lock) at=799.9n"
+    },
+    {
+      "name": "still_at_end",
+      "unit": "V",
+      "spice": ".meas tran still_at_end find v(xdut.still) at=799.9n"
+    },
+    {
+      "name": "vctrl_min_run",
+      "unit": "V",
+      "spice": ".meas tran vctrl_min_run min v(vctrl) from=0 to=800n"
+    },
+    {
+      "name": "vctrl_max_run",
+      "unit": "V",
+      "spice": ".meas tran vctrl_max_run max v(vctrl) from=0 to=800n"
+    },
+    {
+      "name": "lag_max_ramp",
+      "unit": "V",
+      "spice": ".meas tran lag_max_ramp max par('v(xdut.xmov.vsa)-v(xdut.xmov.vsb)') from=364n to=599n"
+    },
+    {
+      "name": "lag_min_ramp",
+      "unit": "V",
+      "spice": ".meas tran lag_min_ramp min par('v(xdut.xmov.vsa)-v(xdut.xmov.vsb)') from=364n to=599n"
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/home/ubuntu/share/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 1800
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_tt",
+          "sections": [
+            "mos_tt",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 27,
+        "supply_v": {
+          "Vdd": 1.2
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08
+        }
+      },
+      {
+        "process": {
+          "name": "mos_ff",
+          "sections": [
+            "mos_ff",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": -40,
+        "supply_v": {
+          "Vdd": 1.32
+        }
+      }
+    ]
+  }
+}

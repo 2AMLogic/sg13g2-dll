@@ -1,5 +1,5 @@
 v {xschem version=3.4.8RC file_version=1.3
-lock_detector -- lock detector: tap-N edge window and VCTRL stillness must hold 128 REF cycles; LOCK drops on the first failing sample
+lock_detector -- lock detector: tap-N edge window and VCTRL stillness must hold 64 REF cycles; LOCK drops on the first failing sample
 }
 G {}
 K {}
@@ -121,40 +121,32 @@ C {dffr_lv.sym} 600 660 0 0 {name=XC7}
 C {lab_pin.sym} 540 640 0 0 {name=l95 lab=qb7}
 C {lab_pin.sym} 540 660 0 0 {name=l96 lab=qb6}
 C {lab_pin.sym} 540 680 0 0 {name=l97 lab=good}
-C {lab_pin.sym} 660 650 0 0 {name=l98 lab=q7}
+C {lab_pin.sym} 660 650 0 0 {name=l98 lab=to}
 C {lab_pin.sym} 660 670 0 0 {name=l99 lab=qb7}
 C {lab_pin.sym} 600 610 0 0 {name=l100 lab=VDD}
 C {lab_pin.sym} 600 710 0 0 {name=l101 lab=VSS}
-C {dffr_lv.sym} 900 660 0 0 {name=XC8}
-C {lab_pin.sym} 840 640 0 0 {name=l102 lab=qb8}
-C {lab_pin.sym} 840 660 0 0 {name=l103 lab=qb7}
-C {lab_pin.sym} 840 680 0 0 {name=l104 lab=good}
-C {lab_pin.sym} 960 650 0 0 {name=l105 lab=to}
-C {lab_pin.sym} 960 670 0 0 {name=l106 lab=qb8}
-C {lab_pin.sym} 900 610 0 0 {name=l107 lab=VDD}
-C {lab_pin.sym} 900 710 0 0 {name=l108 lab=VSS}
-C {edgedet.sym} 1200 660 0 0 {name=XET}
-C {lab_pin.sym} 1140 660 0 0 {name=l109 lab=to}
-C {lab_pin.sym} 1260 660 0 0 {name=l110 lab=pt}
-C {lab_pin.sym} 1200 620 0 0 {name=l111 lab=VDD}
-C {lab_pin.sym} 1200 700 0 0 {name=l112 lab=VSS}
-C {srlatch.sym} 0 880 0 0 {name=XLAT}
-C {lab_pin.sym} -60 870 0 0 {name=l113 lab=pt}
-C {lab_pin.sym} -60 890 0 0 {name=l114 lab=bad}
-C {lab_pin.sym} 60 870 0 0 {name=l115 lab=lockq}
-C {lab_pin.sym} 60 890 0 0 {name=l116 lab=lockqb}
-C {lab_pin.sym} 0 840 0 0 {name=l117 lab=VDD}
-C {lab_pin.sym} 0 920 0 0 {name=l118 lab=VSS}
-C {inv_lv.sym} 300 880 0 0 {name=XO1}
-C {lab_pin.sym} 240 880 0 0 {name=l119 lab=lockq}
-C {lab_pin.sym} 360 880 0 0 {name=l120 lab=lockn}
-C {lab_pin.sym} 300 840 0 0 {name=l121 lab=VDD}
-C {lab_pin.sym} 300 920 0 0 {name=l122 lab=VSS}
-C {inv2x_lv.sym} 600 880 0 0 {name=XO2}
-C {lab_pin.sym} 540 880 0 0 {name=l123 lab=lockn}
-C {lab_pin.sym} 660 880 0 0 {name=l124 lab=LOCK}
-C {lab_pin.sym} 600 840 0 0 {name=l125 lab=VDD}
-C {lab_pin.sym} 600 920 0 0 {name=l126 lab=VSS}
+C {edgedet.sym} 900 660 0 0 {name=XET}
+C {lab_pin.sym} 840 660 0 0 {name=l102 lab=to}
+C {lab_pin.sym} 960 660 0 0 {name=l103 lab=pt}
+C {lab_pin.sym} 900 620 0 0 {name=l104 lab=VDD}
+C {lab_pin.sym} 900 700 0 0 {name=l105 lab=VSS}
+C {srlatch.sym} 1200 660 0 0 {name=XLAT}
+C {lab_pin.sym} 1140 650 0 0 {name=l106 lab=pt}
+C {lab_pin.sym} 1140 670 0 0 {name=l107 lab=bad}
+C {lab_pin.sym} 1260 650 0 0 {name=l108 lab=lockq}
+C {lab_pin.sym} 1260 670 0 0 {name=l109 lab=lockqb}
+C {lab_pin.sym} 1200 620 0 0 {name=l110 lab=VDD}
+C {lab_pin.sym} 1200 700 0 0 {name=l111 lab=VSS}
+C {inv_lv.sym} 0 880 0 0 {name=XO1}
+C {lab_pin.sym} -60 880 0 0 {name=l112 lab=lockq}
+C {lab_pin.sym} 60 880 0 0 {name=l113 lab=lockn}
+C {lab_pin.sym} 0 840 0 0 {name=l114 lab=VDD}
+C {lab_pin.sym} 0 920 0 0 {name=l115 lab=VSS}
+C {inv2x_lv.sym} 300 880 0 0 {name=XO2}
+C {lab_pin.sym} 240 880 0 0 {name=l116 lab=lockn}
+C {lab_pin.sym} 360 880 0 0 {name=l117 lab=LOCK}
+C {lab_pin.sym} 300 840 0 0 {name=l118 lab=VDD}
+C {lab_pin.sym} 300 920 0 0 {name=l119 lab=VSS}
 C {ipin.sym} -400 -300 0 0 {name=p1 lab=REF}
 C {ipin.sym} -400 -260 0 0 {name=p2 lab=TAPN}
 C {ipin.sym} -400 -220 0 0 {name=p3 lab=VCTRL}
