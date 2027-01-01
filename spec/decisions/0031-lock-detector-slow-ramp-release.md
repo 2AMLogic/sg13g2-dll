@@ -68,7 +68,7 @@ detector in `sim/lock-detector-smoke/results/` (see the #539 records).
   sinks also changed and a counter stage was removed, and the #539 records do not measure supply
   current. The direction and size of the net change are not established. The followers and the MIM
   capacitor are larger. The redrawn `lock_detector` GDS bounding box is
-  871.01 × 44.52 µm (previously 884.80 × 45.14 µm).
+  873.13 × 44.52 µm (previously 884.80 × 45.14 µm).
 - **Layout verification (#543).** The redrawn sensor, seven-stage counter and top-level assembly pass
   curated DRC and match their schematic exports. The top-level LVS and supply ERC reports restore
   signoff items 4 and 11. [Layout results](../../layout/README.md#dll_top-assembly-issue-367)

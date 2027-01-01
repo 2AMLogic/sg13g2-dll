@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import klayout.db as kdb  # noqa: E402
 
 from common import (Cell, Leaf, Part, U, inv, mos_part, write_flat_reference,  # noqa: E402
-                    M1, W1, VIA)
+                    M1, VIA)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "vmov_cmp.gds")
@@ -90,9 +90,11 @@ TOPG = {
 
 
 def resistor_string(name, count, length, width=0.5):
+    # klayout-tools#9799 corrected the SG13G2 pSD and SalBlock masks and
+    # contact spacing. Use the fixed generator for every sensor resistor.
     return Part(name, "res_array",
                 {"num": count, "dummy": 0, "flavor": "rppd", "length_um": length,
-                 "width_um": width, "series": True}, HERE)
+                 "width_um": width, "series": True}, HERE, klt_version="0.10.9")
 
 
 def half():
@@ -120,6 +122,7 @@ def half():
     # so the asymmetric OTA/RC connections start outside the matched window.
     threshold = resistor_string("vm_threshold", 2, 1.0, 1.0)
     rx = B[0].bbox()[0] - 4.0 - threshold.bbox["x1"]
+    left = rx + threshold.bbox["x0"]
     c.place(threshold, rx, 0.0)
     hi = rx + threshold.ports["R0_A"]["x_um"]
     lo = rx + threshold.ports["R1_B"]["x_um"]
@@ -134,7 +137,7 @@ def half():
             xp = taps[net]
             c.vrun(net, xp, Y_B[net], threshold.ports["R0_A"]["y_um"])
             c.via(net, xp, Y_B[net])
-            xs.extend((rx, xp))
+            xs.extend((left, xp))
         if net == "VSS":
             xs.append(B[0].bbox()[0] - 1.9)  # first substrate tap centre
         if net == "VDD":   # the well-tie island right of the last pfet block
@@ -161,7 +164,7 @@ def half():
         "mf_g": B[0].pad_centre(0, "g"), "ms_g": B[1].pad_centre(0, "g"),
         "mt_g": B[2].pad_centre(0, "g"),
         "p_g": B[3].pad_centre(0, "g"), "q_g": B[3].pad_centre(1, "g"),
-        "left": rx,
+        "left": left,
     }
     path = os.path.join(PARTS, "vm_half.gds")
     c.write(path)
@@ -269,18 +272,19 @@ c.vlink("VSS", LEAF_X1 - 0.95, -1.0, Y_X["VSS"])
 
 # RK1..6 feeds kg from VDD. RS1..6 connects ks to VSS. Keep the
 # strings side by side above the mirrored windows.
-rx = G["left"]
+left = G["left"]
 resistor_x = {}
 for name, length, first, last in (("vm_rk", 16.0, "VDD", "kg"),
                                   ("vm_rs", 8.6, "ks", "VSS")):
     r = resistor_string(name, 6, length)
-    c.place(r, rx, Y_LAD)
+    rx = left - r.bbox["x0"]
+    placed = c.place(r, rx, Y_LAD)
     for net, port in ((first, r.ports["R0_A"]), (last, r.ports["R5_B"])):
         xp = rx + port["x_um"]
         resistor_x[net] = xp
         c.vrun(net, xp, Y_X[net], Y_LAD + port["y_um"])
         c.via(net, xp, Y_X[net])
-    rx += r.bbox["x1"] + 2.0
+    left = placed.bbox()[2] + 2.0
 
 # --- Shared sink bias. MK1, MK2 and MBD form one NMOS row, MKP1/MKP2
 # one PMOS mirror. Gates rise to the upper tracks, S/D pads drop below.
@@ -326,14 +330,14 @@ for i, (net, pads) in enumerate(bias_sd.items()):
 RES = resistor_string("vm_res", 5, 8.0)
 CAP = Part("vm_cap", "cap_array", {"num": 1, "plate_w_um": 34.0, "plate_h_um": 34.0},
            HERE)
-X_A = X_VLB + 3.0                                  # R0.A pad
-X_LAD = X_A - RES.ports["R0_A"]["x_um"]
-X_B = X_LAD + RES.ports["R4_B"]["x_um"]            # R4.B pad
-c.place(RES, X_LAD - RES.bbox["x0"], Y_LAD)
-for net, xp in (("vsb0", X_A), ("vsb", X_B)):
-    yt = Y_X[net]
-    c._m1(net, xp - W1 / 2, yt - 0.15, xp + W1 / 2, Y_LAD + 0.30)
-    c.via(net, xp, yt)
+res_a, res_b = RES.ports["R0_A"], RES.ports["R4_B"]
+X_A = X_VLB + 3.0
+X_LAD = X_A - res_a["x_um"]
+X_B = X_LAD + res_b["x_um"]
+c.place(RES, X_LAD, Y_LAD)
+for net, xp, port in (("vsb0", X_A, res_a), ("vsb", X_B, res_b)):
+    c.vrun(net, xp, Y_X[net], Y_LAD + port["y_um"])
+    c.via(net, xp, Y_X[net])
 
 CAP_OX = max(X_B, bp.bbox()[2] + 1.75) + 4.0
 cap_port = CAP.ports["C0_TOP"]

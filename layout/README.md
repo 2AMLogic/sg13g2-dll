@@ -67,9 +67,12 @@ figure.
 
 Two ingredients per cell, both committed and re-runnable:
 
-1. **Device footprints: `klt gen`** (pinned `klt 0.8.0` via `scripts/klt.sh`,
-   PDK `ihp-sg13g2` per `sim/pdk.json`). Every `sg13_lv_*` MOS is a
-   `mos_array` block (matched units, dummy columns each end where the cell
+1. **Device footprints: `klt gen`** (PDK `ihp-sg13g2` per `sim/pdk.json`).
+   Generators use `klt 0.8.0` via `scripts/klt.sh`. The movement sensor's
+   `res_array` uses `klayout-tools==0.10.9`, which includes the SG13G2
+   resistor mask and contact-spacing fix (klayout-tools#9799).
+   Every `sg13_lv_*` MOS is a `mos_array` block (matched units and dummy
+   columns at each end where the cell
    has an in-cell match, `gate_contact` so gates land on Metal1 pads), but
    for the one unit below the generator's width floor, drawn by hand in the
    same frame (`NarrowPart`, under Delay line); the
@@ -372,7 +375,7 @@ klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
 `design/netlist/dll_top.spice` on 669/669 nets, 1259/1259 devices and 15/15
 pins. The request uses the `sg13g2` deck with `flatten_reference` and
 `anchor_top_level_pins` enabled (klt 0.8.0, KLayout 0.30.14). The report
-pins the GDS (`49f235f5…`) and schematic (`a6648f4d…`). From
+pins the GDS (`a00b05e4…`) and schematic (`a6648f4d…`). From
 `layout/dll_top/`, run `../../scripts/klt.sh lvs --check lvs_report.json` to
 verify both hashes and the deck. Items 4 and 11 cite this report.
 
@@ -393,7 +396,7 @@ verify both hashes and the deck. Items 4 and 11 cite this report.
 `klt drc --deck sg13g2` envelope of `dll_top.gds` (default `curated` engine;
 klt 0.8.0 via `scripts/klt.sh`): **`status: clean`**, 0 violations,
 `provenance.input.content_hash`
-`sha256:49f235f5f25fb61834fc621844bb46caa76a934086178bcfab71c4a0048aca58`
+`sha256:a00b05e452185a9e58b1952155f28d1ec5c832d8b1d5d2a3a9d4e3bfb509043d`
 (the committed GDS), deck content hash
 `sha256:1c95db40596afc5412e216009bcf0b775d1d74895b32738447eccbc76336dd15`.
 `klt drc --check` accepts it (run from the repo root or `layout/dll_top/`),
@@ -554,6 +557,13 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `delay_cell` | 8 (4 nfet, 4 pfet) | **clean** | `delay_line.spice` `DELAY_CELL` — **match**, 11/11, 8/8, 6/6 |
 | `delay_line` | 108 (9 × `delay_cell` 8, 9 × `tap_buffer` 4) | **clean** | `delay_line.spice` (flattened) — **match**, 77/77, 108/108, 14/14 |
 | `vbp_gen` | 36 (`MNB`, 5 × `rppd` 190/95 um, 2 × `vbp_ota` of 13 MOS, 1 `rppd`, 1 `cap_cmim`) | **clean** | `vbp_gen.spice` (flattened, `lvs_reference.spice`) — **match**, 16/16, 36/36, 4/4; the MiM plates are stacked to Metal2 (issue #411) |
+
+The movement sensor's threshold, bias and low-pass resistor strings also
+pass the IHP v0.3.0 DRC runner with `--no_density`. The assembled
+`vmov_cmp` has zero markers for `pSD.n`, `Rppd.b`, `Sal.c` and `Sal.e`.
+Its native deck still reports 67 `Act.c`, 185 `Gat.c` and 60 `pSD.i`
+markers, the same counts as before the resistor fix. The layout unit tests
+check the dimensions, masks and end contacts of all 21 drawn resistors.
 
 LVS counts are matching nets / devices / pins from each envelope's original
 run. LVS references are schematic netlists read directly

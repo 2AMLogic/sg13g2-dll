@@ -70,11 +70,14 @@ def klt_env():
     return env
 
 
-def run_klt(args):
+def run_klt(args, *, version=None):
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    command = [os.path.join(root, "scripts", "klt.sh")]
+    if version is not None:
+        command = ["uvx", "--from", f"klayout-tools=={version}", "klt"]
     return subprocess.run(
-        [os.path.join(root, "scripts", "klt.sh")] + args,
-        capture_output=True, text=True, env=klt_env(), check=True).stdout
+        command + args, capture_output=True, text=True,
+        env=klt_env(), check=True).stdout
 
 
 def _parse_json(stdout):
@@ -84,7 +87,7 @@ def _parse_json(stdout):
 class Part:
     """One `klt gen` device block: its report plus derived pad geometry."""
 
-    def __init__(self, name, generator, params, cell_dir):
+    def __init__(self, name, generator, params, cell_dir, *, klt_version=None):
         self.name = name
         parts = os.path.join(cell_dir, "parts")
         os.makedirs(parts, exist_ok=True)
@@ -94,7 +97,7 @@ class Part:
                           "--params", json.dumps(params),
                           "--cell-name", name,
                           "-o", self.gds,
-                          "--format", "json"])
+                          "--format", "json"], version=klt_version)
         report = _parse_json(stdout)
         with open(report_path, "w") as fh:
             json.dump(report, fh, indent=1, sort_keys=True)
