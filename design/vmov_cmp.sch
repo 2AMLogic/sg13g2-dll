@@ -1,169 +1,242 @@
 v {xschem version=3.4.8RC file_version=1.3
-vmov_cmp -- VCTRL movement sensor: STILL = 1 while |VCTRL - lowpass(VCTRL)| is below the replica-referenced threshold
+vmov_cmp -- VCTRL movement sensor: STILL = 1 while lowpass(copy) lies within +-I*R of the direct copy
 }
 G {}
 K {}
 V {}
 S {}
 E {}
-C {sg13g2_pr/sg13_lv_nmos.sym} 0 0 0 0 {name=MFA model=sg13_lv_nmos w=2u l=1u ng=1 m=1 spiceprefix=X}
+C {sg13g2_pr/sg13_lv_nmos.sym} 0 0 0 0 {name=MFA model=sg13_lv_nmos w=8u l=1u ng=1 m=1 spiceprefix=X}
 C {lab_pin.sym} 20 -30 0 0 {name=l1 lab=VDD}
 C {lab_pin.sym} -20 0 0 0 {name=l2 lab=VCTRL}
-C {lab_pin.sym} 20 30 0 0 {name=l3 lab=vsa}
+C {lab_pin.sym} 20 30 0 0 {name=l3 lab=vsah}
 C {lab_pin.sym} 20 0 0 0 {name=l4 lab=VSS}
-C {sg13g2_pr/sg13_lv_nmos.sym} 300 0 0 0 {name=MSA model=sg13_lv_nmos w=0.5u l=1u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 320 -30 0 0 {name=l5 lab=vsa}
-C {lab_pin.sym} 280 0 0 0 {name=l6 lab=VDD}
-C {lab_pin.sym} 320 30 0 0 {name=l7 lab=VSS}
-C {lab_pin.sym} 320 0 0 0 {name=l8 lab=VSS}
-C {sg13g2_pr/sg13_lv_nmos.sym} 600 0 0 0 {name=MFB model=sg13_lv_nmos w=2u l=1u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 620 -30 0 0 {name=l9 lab=VDD}
-C {lab_pin.sym} 580 0 0 0 {name=l10 lab=VCTRL}
-C {lab_pin.sym} 620 30 0 0 {name=l11 lab=vsb0}
-C {lab_pin.sym} 620 0 0 0 {name=l12 lab=VSS}
-C {sg13g2_pr/sg13_lv_nmos.sym} 900 0 0 0 {name=MSB model=sg13_lv_nmos w=0.5u l=1u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 920 -30 0 0 {name=l13 lab=vsb0}
-C {lab_pin.sym} 880 0 0 0 {name=l14 lab=VDD}
-C {lab_pin.sym} 920 30 0 0 {name=l15 lab=VSS}
-C {lab_pin.sym} 920 0 0 0 {name=l16 lab=VSS}
-C {sg13g2_pr/rppd.sym} 1200 0 0 0 {name=RL1 model=rppd w=0.5u l=8u body=VSS b=0 m=1 spiceprefix=X}
-C {lab_pin.sym} 1200 -30 0 0 {name=l17 lab=vsb0}
-C {lab_pin.sym} 1200 30 0 0 {name=l18 lab=lp1}
-C {sg13g2_pr/rppd.sym} 0 220 0 0 {name=RL2 model=rppd w=0.5u l=8u body=VSS b=0 m=1 spiceprefix=X}
-C {lab_pin.sym} 0 190 0 0 {name=l19 lab=lp1}
-C {lab_pin.sym} 0 250 0 0 {name=l20 lab=lp2}
-C {sg13g2_pr/rppd.sym} 300 220 0 0 {name=RL3 model=rppd w=0.5u l=8u body=VSS b=0 m=1 spiceprefix=X}
-C {lab_pin.sym} 300 190 0 0 {name=l21 lab=lp2}
-C {lab_pin.sym} 300 250 0 0 {name=l22 lab=lp3}
-C {sg13g2_pr/rppd.sym} 600 220 0 0 {name=RL4 model=rppd w=0.5u l=8u body=VSS b=0 m=1 spiceprefix=X}
-C {lab_pin.sym} 600 190 0 0 {name=l23 lab=lp3}
-C {lab_pin.sym} 600 250 0 0 {name=l24 lab=lp4}
-C {sg13g2_pr/rppd.sym} 900 220 0 0 {name=RL5 model=rppd w=0.5u l=8u body=VSS b=0 m=1 spiceprefix=X}
-C {lab_pin.sym} 900 190 0 0 {name=l25 lab=lp4}
-C {lab_pin.sym} 900 250 0 0 {name=l26 lab=vsb}
-C {sg13g2_pr/cap_cmim.sym} 1200 220 0 0 {name=CL model=cap_cmim w=20u l=20u m=1 spiceprefix=X}
-C {lab_pin.sym} 1200 190 0 0 {name=l27 lab=vsb}
-C {lab_pin.sym} 1200 250 0 0 {name=l28 lab=VSS}
-C {sg13g2_pr/sg13_lv_pmos.sym} 0 440 0 0 {name=MTA model=sg13_lv_pmos w=1.5u l=1u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 20 470 0 0 {name=l29 lab=tla}
-C {lab_pin.sym} -20 440 0 0 {name=l30 lab=VSS}
-C {lab_pin.sym} 20 410 0 0 {name=l31 lab=VDD}
-C {lab_pin.sym} 20 440 0 0 {name=l32 lab=VDD}
-C {sg13g2_pr/sg13_lv_pmos.sym} 300 440 0 0 {name=MA1 model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 320 470 0 0 {name=l33 lab=da}
-C {lab_pin.sym} 280 440 0 0 {name=l34 lab=vsb}
-C {lab_pin.sym} 320 410 0 0 {name=l35 lab=tla}
-C {lab_pin.sym} 320 440 0 0 {name=l36 lab=VDD}
-C {sg13g2_pr/sg13_lv_pmos.sym} 600 440 0 0 {name=MA2 model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 620 470 0 0 {name=l37 lab=oa}
-C {lab_pin.sym} 580 440 0 0 {name=l38 lab=vsa}
-C {lab_pin.sym} 620 410 0 0 {name=l39 lab=tla}
-C {lab_pin.sym} 620 440 0 0 {name=l40 lab=VDD}
-C {sg13g2_pr/sg13_lv_nmos.sym} 900 440 0 0 {name=MLA1 model=sg13_lv_nmos w=1u l=0.5u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 920 410 0 0 {name=l41 lab=da}
-C {lab_pin.sym} 880 440 0 0 {name=l42 lab=da}
-C {lab_pin.sym} 920 470 0 0 {name=l43 lab=VSS}
-C {lab_pin.sym} 920 440 0 0 {name=l44 lab=VSS}
-C {sg13g2_pr/sg13_lv_nmos.sym} 1200 440 0 0 {name=MLA2 model=sg13_lv_nmos w=1u l=0.5u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 1220 410 0 0 {name=l45 lab=oa}
-C {lab_pin.sym} 1180 440 0 0 {name=l46 lab=da}
-C {lab_pin.sym} 1220 470 0 0 {name=l47 lab=VSS}
-C {lab_pin.sym} 1220 440 0 0 {name=l48 lab=VSS}
-C {sg13g2_pr/sg13_lv_pmos.sym} 0 660 0 0 {name=MQPAR model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 20 690 0 0 {name=l49 lab=ra}
-C {lab_pin.sym} -20 660 0 0 {name=l50 lab=ra}
-C {lab_pin.sym} 20 630 0 0 {name=l51 lab=VDD}
-C {lab_pin.sym} 20 660 0 0 {name=l52 lab=VDD}
-C {sg13g2_pr/sg13_lv_nmos.sym} 300 660 0 0 {name=MQNAR model=sg13_lv_nmos w=2u l=0.5u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 320 630 0 0 {name=l53 lab=ra}
-C {lab_pin.sym} 280 660 0 0 {name=l54 lab=da}
-C {lab_pin.sym} 320 690 0 0 {name=l55 lab=VSS}
-C {lab_pin.sym} 320 660 0 0 {name=l56 lab=VSS}
-C {sg13g2_pr/sg13_lv_pmos.sym} 600 660 0 0 {name=MQPAS model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 620 690 0 0 {name=l57 lab=sa}
-C {lab_pin.sym} 580 660 0 0 {name=l58 lab=ra}
-C {lab_pin.sym} 620 630 0 0 {name=l59 lab=VDD}
-C {lab_pin.sym} 620 660 0 0 {name=l60 lab=VDD}
-C {sg13g2_pr/sg13_lv_nmos.sym} 900 660 0 0 {name=MQNAS model=sg13_lv_nmos w=1.73u l=0.5u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 920 630 0 0 {name=l61 lab=sa}
-C {lab_pin.sym} 880 660 0 0 {name=l62 lab=oa}
-C {lab_pin.sym} 920 690 0 0 {name=l63 lab=VSS}
-C {lab_pin.sym} 920 660 0 0 {name=l64 lab=VSS}
-C {sg13g2_pr/sg13_lv_pmos.sym} 1200 660 0 0 {name=MTB model=sg13_lv_pmos w=1.5u l=1u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 1220 690 0 0 {name=l65 lab=tlb}
-C {lab_pin.sym} 1180 660 0 0 {name=l66 lab=VSS}
-C {lab_pin.sym} 1220 630 0 0 {name=l67 lab=VDD}
-C {lab_pin.sym} 1220 660 0 0 {name=l68 lab=VDD}
-C {sg13g2_pr/sg13_lv_pmos.sym} 0 880 0 0 {name=MB1 model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 20 910 0 0 {name=l69 lab=db}
-C {lab_pin.sym} -20 880 0 0 {name=l70 lab=vsa}
-C {lab_pin.sym} 20 850 0 0 {name=l71 lab=tlb}
-C {lab_pin.sym} 20 880 0 0 {name=l72 lab=VDD}
-C {sg13g2_pr/sg13_lv_pmos.sym} 300 880 0 0 {name=MB2 model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 320 910 0 0 {name=l73 lab=ob}
-C {lab_pin.sym} 280 880 0 0 {name=l74 lab=vsb}
-C {lab_pin.sym} 320 850 0 0 {name=l75 lab=tlb}
-C {lab_pin.sym} 320 880 0 0 {name=l76 lab=VDD}
-C {sg13g2_pr/sg13_lv_nmos.sym} 600 880 0 0 {name=MLB1 model=sg13_lv_nmos w=1u l=0.5u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 620 850 0 0 {name=l77 lab=db}
-C {lab_pin.sym} 580 880 0 0 {name=l78 lab=db}
-C {lab_pin.sym} 620 910 0 0 {name=l79 lab=VSS}
-C {lab_pin.sym} 620 880 0 0 {name=l80 lab=VSS}
-C {sg13g2_pr/sg13_lv_nmos.sym} 900 880 0 0 {name=MLB2 model=sg13_lv_nmos w=1u l=0.5u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 920 850 0 0 {name=l81 lab=ob}
-C {lab_pin.sym} 880 880 0 0 {name=l82 lab=db}
-C {lab_pin.sym} 920 910 0 0 {name=l83 lab=VSS}
-C {lab_pin.sym} 920 880 0 0 {name=l84 lab=VSS}
-C {sg13g2_pr/sg13_lv_pmos.sym} 1200 880 0 0 {name=MQPBR model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 1220 910 0 0 {name=l85 lab=rb}
-C {lab_pin.sym} 1180 880 0 0 {name=l86 lab=rb}
-C {lab_pin.sym} 1220 850 0 0 {name=l87 lab=VDD}
-C {lab_pin.sym} 1220 880 0 0 {name=l88 lab=VDD}
-C {sg13g2_pr/sg13_lv_nmos.sym} 0 1100 0 0 {name=MQNBR model=sg13_lv_nmos w=2u l=0.5u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 20 1070 0 0 {name=l89 lab=rb}
-C {lab_pin.sym} -20 1100 0 0 {name=l90 lab=db}
-C {lab_pin.sym} 20 1130 0 0 {name=l91 lab=VSS}
-C {lab_pin.sym} 20 1100 0 0 {name=l92 lab=VSS}
-C {sg13g2_pr/sg13_lv_pmos.sym} 300 1100 0 0 {name=MQPBS model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 320 1130 0 0 {name=l93 lab=sb}
-C {lab_pin.sym} 280 1100 0 0 {name=l94 lab=rb}
-C {lab_pin.sym} 320 1070 0 0 {name=l95 lab=VDD}
-C {lab_pin.sym} 320 1100 0 0 {name=l96 lab=VDD}
-C {sg13g2_pr/sg13_lv_nmos.sym} 600 1100 0 0 {name=MQNBS model=sg13_lv_nmos w=1.73u l=0.5u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 620 1070 0 0 {name=l97 lab=sb}
-C {lab_pin.sym} 580 1100 0 0 {name=l98 lab=ob}
-C {lab_pin.sym} 620 1130 0 0 {name=l99 lab=VSS}
-C {lab_pin.sym} 620 1100 0 0 {name=l100 lab=VSS}
-C {inv_lv.sym} 900 1100 0 0 {name=XISA}
-C {lab_pin.sym} 840 1100 0 0 {name=l101 lab=sa}
-C {lab_pin.sym} 960 1100 0 0 {name=l102 lab=sa_n}
-C {lab_pin.sym} 900 1060 0 0 {name=l103 lab=VDD}
-C {lab_pin.sym} 900 1140 0 0 {name=l104 lab=VSS}
-C {inv_lv.sym} 1200 1100 0 0 {name=XISB}
-C {lab_pin.sym} 1140 1100 0 0 {name=l105 lab=sb}
-C {lab_pin.sym} 1260 1100 0 0 {name=l106 lab=sb_n}
-C {lab_pin.sym} 1200 1060 0 0 {name=l107 lab=VDD}
-C {lab_pin.sym} 1200 1140 0 0 {name=l108 lab=VSS}
-C {sg13g2_pr/sg13_lv_pmos.sym} 0 1320 0 0 {name=MNORP1 model=sg13_lv_pmos w=2u l=0.13u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 20 1350 0 0 {name=l109 lab=still_p}
-C {lab_pin.sym} -20 1320 0 0 {name=l110 lab=sa_n}
-C {lab_pin.sym} 20 1290 0 0 {name=l111 lab=VDD}
-C {lab_pin.sym} 20 1320 0 0 {name=l112 lab=VDD}
-C {sg13g2_pr/sg13_lv_pmos.sym} 300 1320 0 0 {name=MNORP2 model=sg13_lv_pmos w=2u l=0.13u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 320 1350 0 0 {name=l113 lab=STILL}
-C {lab_pin.sym} 280 1320 0 0 {name=l114 lab=sb_n}
-C {lab_pin.sym} 320 1290 0 0 {name=l115 lab=still_p}
-C {lab_pin.sym} 320 1320 0 0 {name=l116 lab=VDD}
-C {sg13g2_pr/sg13_lv_nmos.sym} 600 1320 0 0 {name=MNORN1 model=sg13_lv_nmos w=1u l=0.13u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 620 1290 0 0 {name=l117 lab=STILL}
-C {lab_pin.sym} 580 1320 0 0 {name=l118 lab=sa_n}
-C {lab_pin.sym} 620 1350 0 0 {name=l119 lab=VSS}
-C {lab_pin.sym} 620 1320 0 0 {name=l120 lab=VSS}
-C {sg13g2_pr/sg13_lv_nmos.sym} 900 1320 0 0 {name=MNORN2 model=sg13_lv_nmos w=1u l=0.13u ng=1 m=1 spiceprefix=X}
-C {lab_pin.sym} 920 1290 0 0 {name=l121 lab=STILL}
-C {lab_pin.sym} 880 1320 0 0 {name=l122 lab=sb_n}
-C {lab_pin.sym} 920 1350 0 0 {name=l123 lab=VSS}
-C {lab_pin.sym} 920 1320 0 0 {name=l124 lab=VSS}
+C {sg13g2_pr/rppd.sym} 300 0 0 0 {name=RTA model=rppd w=1u l=1u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 300 -30 0 0 {name=l5 lab=vsah}
+C {lab_pin.sym} 300 30 0 0 {name=l6 lab=vsa}
+C {sg13g2_pr/rppd.sym} 600 0 0 0 {name=RBA model=rppd w=1u l=1u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 600 -30 0 0 {name=l7 lab=vsa}
+C {lab_pin.sym} 600 30 0 0 {name=l8 lab=vsal}
+C {sg13g2_pr/sg13_lv_nmos.sym} 900 0 0 0 {name=MSA model=sg13_lv_nmos w=8u l=2u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 920 -30 0 0 {name=l9 lab=vsal}
+C {lab_pin.sym} 880 0 0 0 {name=l10 lab=nbias}
+C {lab_pin.sym} 920 30 0 0 {name=l11 lab=VSS}
+C {lab_pin.sym} 920 0 0 0 {name=l12 lab=VSS}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1200 0 0 0 {name=MFB model=sg13_lv_nmos w=8u l=1u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 1220 -30 0 0 {name=l13 lab=VDD}
+C {lab_pin.sym} 1180 0 0 0 {name=l14 lab=VCTRL}
+C {lab_pin.sym} 1220 30 0 0 {name=l15 lab=vsbh}
+C {lab_pin.sym} 1220 0 0 0 {name=l16 lab=VSS}
+C {sg13g2_pr/rppd.sym} 0 220 0 0 {name=RTB model=rppd w=1u l=1u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 0 190 0 0 {name=l17 lab=vsbh}
+C {lab_pin.sym} 0 250 0 0 {name=l18 lab=vsb0}
+C {sg13g2_pr/rppd.sym} 300 220 0 0 {name=RBB model=rppd w=1u l=1u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 300 190 0 0 {name=l19 lab=vsb0}
+C {lab_pin.sym} 300 250 0 0 {name=l20 lab=vsbl}
+C {sg13g2_pr/sg13_lv_nmos.sym} 600 220 0 0 {name=MSB model=sg13_lv_nmos w=8u l=2u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 620 190 0 0 {name=l21 lab=vsbl}
+C {lab_pin.sym} 580 220 0 0 {name=l22 lab=nbias}
+C {lab_pin.sym} 620 250 0 0 {name=l23 lab=VSS}
+C {lab_pin.sym} 620 220 0 0 {name=l24 lab=VSS}
+C {sg13g2_pr/rppd.sym} 900 220 0 0 {name=RK1 model=rppd w=0.5u l=16u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 900 190 0 0 {name=l25 lab=VDD}
+C {lab_pin.sym} 900 250 0 0 {name=l26 lab=rk1}
+C {sg13g2_pr/rppd.sym} 1200 220 0 0 {name=RK2 model=rppd w=0.5u l=16u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 1200 190 0 0 {name=l27 lab=rk1}
+C {lab_pin.sym} 1200 250 0 0 {name=l28 lab=rk2}
+C {sg13g2_pr/rppd.sym} 0 440 0 0 {name=RK3 model=rppd w=0.5u l=16u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 0 410 0 0 {name=l29 lab=rk2}
+C {lab_pin.sym} 0 470 0 0 {name=l30 lab=rk3}
+C {sg13g2_pr/rppd.sym} 300 440 0 0 {name=RK4 model=rppd w=0.5u l=16u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 300 410 0 0 {name=l31 lab=rk3}
+C {lab_pin.sym} 300 470 0 0 {name=l32 lab=rk4}
+C {sg13g2_pr/rppd.sym} 600 440 0 0 {name=RK5 model=rppd w=0.5u l=16u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 600 410 0 0 {name=l33 lab=rk4}
+C {lab_pin.sym} 600 470 0 0 {name=l34 lab=rk5}
+C {sg13g2_pr/rppd.sym} 900 440 0 0 {name=RK6 model=rppd w=0.5u l=16u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 900 410 0 0 {name=l35 lab=rk5}
+C {lab_pin.sym} 900 470 0 0 {name=l36 lab=kg}
+C {sg13g2_pr/rppd.sym} 1200 440 0 0 {name=RS1 model=rppd w=0.5u l=8.6u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 1200 410 0 0 {name=l37 lab=ks}
+C {lab_pin.sym} 1200 470 0 0 {name=l38 lab=rs1}
+C {sg13g2_pr/rppd.sym} 0 660 0 0 {name=RS2 model=rppd w=0.5u l=8.6u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 0 630 0 0 {name=l39 lab=rs1}
+C {lab_pin.sym} 0 690 0 0 {name=l40 lab=rs2}
+C {sg13g2_pr/rppd.sym} 300 660 0 0 {name=RS3 model=rppd w=0.5u l=8.6u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 300 630 0 0 {name=l41 lab=rs2}
+C {lab_pin.sym} 300 690 0 0 {name=l42 lab=rs3}
+C {sg13g2_pr/rppd.sym} 600 660 0 0 {name=RS4 model=rppd w=0.5u l=8.6u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 600 630 0 0 {name=l43 lab=rs3}
+C {lab_pin.sym} 600 690 0 0 {name=l44 lab=rs4}
+C {sg13g2_pr/rppd.sym} 900 660 0 0 {name=RS5 model=rppd w=0.5u l=8.6u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 900 630 0 0 {name=l45 lab=rs4}
+C {lab_pin.sym} 900 690 0 0 {name=l46 lab=rs5}
+C {sg13g2_pr/rppd.sym} 1200 660 0 0 {name=RS6 model=rppd w=0.5u l=8.6u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 1200 630 0 0 {name=l47 lab=rs5}
+C {lab_pin.sym} 1200 690 0 0 {name=l48 lab=VSS}
+C {sg13g2_pr/sg13_lv_nmos.sym} 0 880 0 0 {name=MK1 model=sg13_lv_nmos w=8u l=2u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 20 850 0 0 {name=l49 lab=kg}
+C {lab_pin.sym} -20 880 0 0 {name=l50 lab=ks}
+C {lab_pin.sym} 20 910 0 0 {name=l51 lab=VSS}
+C {lab_pin.sym} 20 880 0 0 {name=l52 lab=VSS}
+C {sg13g2_pr/sg13_lv_nmos.sym} 300 880 0 0 {name=MK2 model=sg13_lv_nmos w=8u l=2u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 320 850 0 0 {name=l53 lab=kp}
+C {lab_pin.sym} 280 880 0 0 {name=l54 lab=kg}
+C {lab_pin.sym} 320 910 0 0 {name=l55 lab=ks}
+C {lab_pin.sym} 320 880 0 0 {name=l56 lab=VSS}
+C {sg13g2_pr/sg13_lv_pmos.sym} 600 880 0 0 {name=MKP1 model=sg13_lv_pmos w=8u l=2u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 620 910 0 0 {name=l57 lab=kp}
+C {lab_pin.sym} 580 880 0 0 {name=l58 lab=kp}
+C {lab_pin.sym} 620 850 0 0 {name=l59 lab=VDD}
+C {lab_pin.sym} 620 880 0 0 {name=l60 lab=VDD}
+C {sg13g2_pr/sg13_lv_pmos.sym} 900 880 0 0 {name=MKP2 model=sg13_lv_pmos w=8u l=2u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 920 910 0 0 {name=l61 lab=nbias}
+C {lab_pin.sym} 880 880 0 0 {name=l62 lab=kp}
+C {lab_pin.sym} 920 850 0 0 {name=l63 lab=VDD}
+C {lab_pin.sym} 920 880 0 0 {name=l64 lab=VDD}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1200 880 0 0 {name=MBD model=sg13_lv_nmos w=8u l=2u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 1220 850 0 0 {name=l65 lab=nbias}
+C {lab_pin.sym} 1180 880 0 0 {name=l66 lab=nbias}
+C {lab_pin.sym} 1220 910 0 0 {name=l67 lab=VSS}
+C {lab_pin.sym} 1220 880 0 0 {name=l68 lab=VSS}
+C {sg13g2_pr/rppd.sym} 0 1100 0 0 {name=RL1 model=rppd w=0.5u l=8u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 0 1070 0 0 {name=l69 lab=vsb0}
+C {lab_pin.sym} 0 1130 0 0 {name=l70 lab=lp1}
+C {sg13g2_pr/rppd.sym} 300 1100 0 0 {name=RL2 model=rppd w=0.5u l=8u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 300 1070 0 0 {name=l71 lab=lp1}
+C {lab_pin.sym} 300 1130 0 0 {name=l72 lab=lp2}
+C {sg13g2_pr/rppd.sym} 600 1100 0 0 {name=RL3 model=rppd w=0.5u l=8u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 600 1070 0 0 {name=l73 lab=lp2}
+C {lab_pin.sym} 600 1130 0 0 {name=l74 lab=lp3}
+C {sg13g2_pr/rppd.sym} 900 1100 0 0 {name=RL4 model=rppd w=0.5u l=8u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 900 1070 0 0 {name=l75 lab=lp3}
+C {lab_pin.sym} 900 1130 0 0 {name=l76 lab=lp4}
+C {sg13g2_pr/rppd.sym} 1200 1100 0 0 {name=RL5 model=rppd w=0.5u l=8u body=VSS b=0 m=1 spiceprefix=X}
+C {lab_pin.sym} 1200 1070 0 0 {name=l77 lab=lp4}
+C {lab_pin.sym} 1200 1130 0 0 {name=l78 lab=vsb}
+C {sg13g2_pr/cap_cmim.sym} 0 1320 0 0 {name=CL model=cap_cmim w=34u l=34u m=1 spiceprefix=X}
+C {lab_pin.sym} 0 1290 0 0 {name=l79 lab=vsb}
+C {lab_pin.sym} 0 1350 0 0 {name=l80 lab=VSS}
+C {sg13g2_pr/sg13_lv_pmos.sym} 300 1320 0 0 {name=MTA model=sg13_lv_pmos w=1.5u l=1u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 320 1350 0 0 {name=l81 lab=tla}
+C {lab_pin.sym} 280 1320 0 0 {name=l82 lab=VSS}
+C {lab_pin.sym} 320 1290 0 0 {name=l83 lab=VDD}
+C {lab_pin.sym} 320 1320 0 0 {name=l84 lab=VDD}
+C {sg13g2_pr/sg13_lv_pmos.sym} 600 1320 0 0 {name=MA1 model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 620 1350 0 0 {name=l85 lab=da}
+C {lab_pin.sym} 580 1320 0 0 {name=l86 lab=vsb}
+C {lab_pin.sym} 620 1290 0 0 {name=l87 lab=tla}
+C {lab_pin.sym} 620 1320 0 0 {name=l88 lab=VDD}
+C {sg13g2_pr/sg13_lv_pmos.sym} 900 1320 0 0 {name=MA2 model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 920 1350 0 0 {name=l89 lab=oa}
+C {lab_pin.sym} 880 1320 0 0 {name=l90 lab=vsah}
+C {lab_pin.sym} 920 1290 0 0 {name=l91 lab=tla}
+C {lab_pin.sym} 920 1320 0 0 {name=l92 lab=VDD}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1200 1320 0 0 {name=MLA1 model=sg13_lv_nmos w=1u l=0.5u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 1220 1290 0 0 {name=l93 lab=da}
+C {lab_pin.sym} 1180 1320 0 0 {name=l94 lab=da}
+C {lab_pin.sym} 1220 1350 0 0 {name=l95 lab=VSS}
+C {lab_pin.sym} 1220 1320 0 0 {name=l96 lab=VSS}
+C {sg13g2_pr/sg13_lv_nmos.sym} 0 1540 0 0 {name=MLA2 model=sg13_lv_nmos w=1u l=0.5u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 20 1510 0 0 {name=l97 lab=oa}
+C {lab_pin.sym} -20 1540 0 0 {name=l98 lab=da}
+C {lab_pin.sym} 20 1570 0 0 {name=l99 lab=VSS}
+C {lab_pin.sym} 20 1540 0 0 {name=l100 lab=VSS}
+C {sg13g2_pr/sg13_lv_pmos.sym} 300 1540 0 0 {name=MQPAR model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 320 1570 0 0 {name=l101 lab=ra}
+C {lab_pin.sym} 280 1540 0 0 {name=l102 lab=ra}
+C {lab_pin.sym} 320 1510 0 0 {name=l103 lab=VDD}
+C {lab_pin.sym} 320 1540 0 0 {name=l104 lab=VDD}
+C {sg13g2_pr/sg13_lv_nmos.sym} 600 1540 0 0 {name=MQNAR model=sg13_lv_nmos w=2u l=0.5u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 620 1510 0 0 {name=l105 lab=ra}
+C {lab_pin.sym} 580 1540 0 0 {name=l106 lab=da}
+C {lab_pin.sym} 620 1570 0 0 {name=l107 lab=VSS}
+C {lab_pin.sym} 620 1540 0 0 {name=l108 lab=VSS}
+C {sg13g2_pr/sg13_lv_pmos.sym} 900 1540 0 0 {name=MQPAS model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 920 1570 0 0 {name=l109 lab=sa}
+C {lab_pin.sym} 880 1540 0 0 {name=l110 lab=ra}
+C {lab_pin.sym} 920 1510 0 0 {name=l111 lab=VDD}
+C {lab_pin.sym} 920 1540 0 0 {name=l112 lab=VDD}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1200 1540 0 0 {name=MQNAS model=sg13_lv_nmos w=2u l=0.5u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 1220 1510 0 0 {name=l113 lab=sa}
+C {lab_pin.sym} 1180 1540 0 0 {name=l114 lab=oa}
+C {lab_pin.sym} 1220 1570 0 0 {name=l115 lab=VSS}
+C {lab_pin.sym} 1220 1540 0 0 {name=l116 lab=VSS}
+C {sg13g2_pr/sg13_lv_pmos.sym} 0 1760 0 0 {name=MTB model=sg13_lv_pmos w=1.5u l=1u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 20 1790 0 0 {name=l117 lab=tlb}
+C {lab_pin.sym} -20 1760 0 0 {name=l118 lab=VSS}
+C {lab_pin.sym} 20 1730 0 0 {name=l119 lab=VDD}
+C {lab_pin.sym} 20 1760 0 0 {name=l120 lab=VDD}
+C {sg13g2_pr/sg13_lv_pmos.sym} 300 1760 0 0 {name=MB1 model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 320 1790 0 0 {name=l121 lab=db}
+C {lab_pin.sym} 280 1760 0 0 {name=l122 lab=vsal}
+C {lab_pin.sym} 320 1730 0 0 {name=l123 lab=tlb}
+C {lab_pin.sym} 320 1760 0 0 {name=l124 lab=VDD}
+C {sg13g2_pr/sg13_lv_pmos.sym} 600 1760 0 0 {name=MB2 model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 620 1790 0 0 {name=l125 lab=ob}
+C {lab_pin.sym} 580 1760 0 0 {name=l126 lab=vsb}
+C {lab_pin.sym} 620 1730 0 0 {name=l127 lab=tlb}
+C {lab_pin.sym} 620 1760 0 0 {name=l128 lab=VDD}
+C {sg13g2_pr/sg13_lv_nmos.sym} 900 1760 0 0 {name=MLB1 model=sg13_lv_nmos w=1u l=0.5u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 920 1730 0 0 {name=l129 lab=db}
+C {lab_pin.sym} 880 1760 0 0 {name=l130 lab=db}
+C {lab_pin.sym} 920 1790 0 0 {name=l131 lab=VSS}
+C {lab_pin.sym} 920 1760 0 0 {name=l132 lab=VSS}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1200 1760 0 0 {name=MLB2 model=sg13_lv_nmos w=1u l=0.5u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 1220 1730 0 0 {name=l133 lab=ob}
+C {lab_pin.sym} 1180 1760 0 0 {name=l134 lab=db}
+C {lab_pin.sym} 1220 1790 0 0 {name=l135 lab=VSS}
+C {lab_pin.sym} 1220 1760 0 0 {name=l136 lab=VSS}
+C {sg13g2_pr/sg13_lv_pmos.sym} 0 1980 0 0 {name=MQPBR model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 20 2010 0 0 {name=l137 lab=rb}
+C {lab_pin.sym} -20 1980 0 0 {name=l138 lab=rb}
+C {lab_pin.sym} 20 1950 0 0 {name=l139 lab=VDD}
+C {lab_pin.sym} 20 1980 0 0 {name=l140 lab=VDD}
+C {sg13g2_pr/sg13_lv_nmos.sym} 300 1980 0 0 {name=MQNBR model=sg13_lv_nmos w=2u l=0.5u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 320 1950 0 0 {name=l141 lab=rb}
+C {lab_pin.sym} 280 1980 0 0 {name=l142 lab=db}
+C {lab_pin.sym} 320 2010 0 0 {name=l143 lab=VSS}
+C {lab_pin.sym} 320 1980 0 0 {name=l144 lab=VSS}
+C {sg13g2_pr/sg13_lv_pmos.sym} 600 1980 0 0 {name=MQPBS model=sg13_lv_pmos w=4u l=1u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 620 2010 0 0 {name=l145 lab=sb}
+C {lab_pin.sym} 580 1980 0 0 {name=l146 lab=rb}
+C {lab_pin.sym} 620 1950 0 0 {name=l147 lab=VDD}
+C {lab_pin.sym} 620 1980 0 0 {name=l148 lab=VDD}
+C {sg13g2_pr/sg13_lv_nmos.sym} 900 1980 0 0 {name=MQNBS model=sg13_lv_nmos w=2u l=0.5u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 920 1950 0 0 {name=l149 lab=sb}
+C {lab_pin.sym} 880 1980 0 0 {name=l150 lab=ob}
+C {lab_pin.sym} 920 2010 0 0 {name=l151 lab=VSS}
+C {lab_pin.sym} 920 1980 0 0 {name=l152 lab=VSS}
+C {inv_lv.sym} 1200 1980 0 0 {name=XISA}
+C {lab_pin.sym} 1140 1980 0 0 {name=l153 lab=sa}
+C {lab_pin.sym} 1260 1980 0 0 {name=l154 lab=sa_n}
+C {lab_pin.sym} 1200 1940 0 0 {name=l155 lab=VDD}
+C {lab_pin.sym} 1200 2020 0 0 {name=l156 lab=VSS}
+C {inv_lv.sym} 0 2200 0 0 {name=XISB}
+C {lab_pin.sym} -60 2200 0 0 {name=l157 lab=sb}
+C {lab_pin.sym} 60 2200 0 0 {name=l158 lab=sb_n}
+C {lab_pin.sym} 0 2160 0 0 {name=l159 lab=VDD}
+C {lab_pin.sym} 0 2240 0 0 {name=l160 lab=VSS}
+C {sg13g2_pr/sg13_lv_pmos.sym} 300 2200 0 0 {name=MNORP1 model=sg13_lv_pmos w=2u l=0.13u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 320 2230 0 0 {name=l161 lab=still_p}
+C {lab_pin.sym} 280 2200 0 0 {name=l162 lab=sa_n}
+C {lab_pin.sym} 320 2170 0 0 {name=l163 lab=VDD}
+C {lab_pin.sym} 320 2200 0 0 {name=l164 lab=VDD}
+C {sg13g2_pr/sg13_lv_pmos.sym} 600 2200 0 0 {name=MNORP2 model=sg13_lv_pmos w=2u l=0.13u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 620 2230 0 0 {name=l165 lab=STILL}
+C {lab_pin.sym} 580 2200 0 0 {name=l166 lab=sb_n}
+C {lab_pin.sym} 620 2170 0 0 {name=l167 lab=still_p}
+C {lab_pin.sym} 620 2200 0 0 {name=l168 lab=VDD}
+C {sg13g2_pr/sg13_lv_nmos.sym} 900 2200 0 0 {name=MNORN1 model=sg13_lv_nmos w=1u l=0.13u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 920 2170 0 0 {name=l169 lab=STILL}
+C {lab_pin.sym} 880 2200 0 0 {name=l170 lab=sa_n}
+C {lab_pin.sym} 920 2230 0 0 {name=l171 lab=VSS}
+C {lab_pin.sym} 920 2200 0 0 {name=l172 lab=VSS}
+C {sg13g2_pr/sg13_lv_nmos.sym} 1200 2200 0 0 {name=MNORN2 model=sg13_lv_nmos w=1u l=0.13u ng=1 m=1 spiceprefix=X}
+C {lab_pin.sym} 1220 2170 0 0 {name=l173 lab=STILL}
+C {lab_pin.sym} 1180 2200 0 0 {name=l174 lab=sb_n}
+C {lab_pin.sym} 1220 2230 0 0 {name=l175 lab=VSS}
+C {lab_pin.sym} 1220 2200 0 0 {name=l176 lab=VSS}
 C {ipin.sym} -400 -300 0 0 {name=p1 lab=VCTRL}
 C {opin.sym} -400 -260 0 0 {name=p2 lab=STILL}
 C {iopin.sym} -400 -220 0 0 {name=p3 lab=VDD}

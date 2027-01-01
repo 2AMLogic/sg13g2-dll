@@ -153,7 +153,8 @@ submitted text citing 2AMLogic/klayout-tools#6997 as blocking tail-current repor
   estimates 1.42–1.90 mV at the OTA inputs for the #346 tt fast-step bracket (3 mV held, 4 mV dropped).
   Flat and ±4 mV release nothing. At ss on the rising ramp `STILL` sags to
   11.8 mV below the rail without moving `good`. Decks, requests, envelopes and `timings.json` come from `ramp_probe.py` here
-  (`make`, `collect`, `evaluate`).
+  (`make`, `collect`, `evaluate`). `evaluate` never replaces a result: to replay an archived
+  directory, pass that run's `--vbase` and `--cases` and a new `--output NAME`.
 
 All are probes at the reduced-set corner points, not graded results (#323). Simulated, never measured.
 
@@ -265,3 +266,19 @@ the old reader, so it does not establish the direction or size of the timing cha
 corrected-clock ss timing for the replica sensor is **unverified**. The archived comparison stays relevant because
 #196 asks for the original #145 stimulus. The issue #320 probe above observes its ss assertion (132.961 ns on a quiet
 baseline); ss release and re-acquisition remain unverified.
+
+## Slow-ramp repair (issue #539, decision 0031)
+
+The movement sensor, its filter and the count (now 64) changed. Three records, all
+full-detector `klt sim` batch runs, diagnostic only (the first two at the reduced set):
+
+- `results/*-rampfix/`: the five #320 ramp stimuli (`ramp_probe.py`) and the isolated
+  ±3 mV steps (`hold_probe.py`). The steps hold after acquisition in 18 of 18 units; 16 of 18 pass
+  overall, because `up_0895` and `dn_0895` at ff start with `LOCK` high before any qualifying window.
+  That start-up behaviour is left to row 12's start-state grading in the row 8 runs.
+- `results/*-ramp0895/`: the ±6 mV ramps repeated at 0.895 V, which records the
+  remaining bias dependence.
+- `results/*-smoke-batch/`: the `run.sh` smoke deck on the batch fleet. It covers the single nominal
+  tt corner only, not the reduced set.
+
+Earlier records, and the timings quoted from them above, belong to the previous circuit.
