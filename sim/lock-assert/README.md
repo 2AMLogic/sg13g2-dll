@@ -37,7 +37,10 @@ rounding (at most 2e-9 ps and 1e-15 V).
 
 A T8 arrival observed in the last partial input cycle still counts in the final delay statistics
 and can disprove sustained lock. An arrival still in flight at the stop supplies no such evidence.
-The probe checks the direction of each `LOCK` crossing against the sampled levels.
+The probe checks the direction of each `LOCK` crossing against the sampled levels. It also checks
+the first REF time, each sampled REF time and T8 delay, and the bench's final 64 delay cards
+and their maximum errors against the crossings of the same index. These checks accept the
+six significant digits printed by ngspice. The exact predicate uses the full crossing times.
 
 **If row 8 fails**, row 12 requires `LOCK` low for the entire capture, including power-up and
 the disable. The corner's `row12` object reports `stayed low` or `violated` and lists every
@@ -83,8 +86,10 @@ predicate before the re-enable. The sensor probe checks the `STILL` samples at
 - A recorded crossing count disagrees with the time or direction list, or a crossing
   lies outside the capture, uses a threshold other than the corner's VDD/2 or
   contradicts a sampled level, including `lock_end` at its card's own time. Rise and fall directions must alternate for each pin checked.
+- A timing card disagrees with its REF or T8 crossings.
 - The envelopes disagree with the archived decks or staged DUT, the manifest's `dut_netlists`
-  disagree with that DUT, or a corner is missing or repeated.
+  disagree with that DUT, a corner is missing or repeated, or its ID disagrees with the
+  recorded process, supply sources or temperature.
 
 Those checks read the run directory alone, so an archived run replays after the design has moved on.
 Absolute paths and batch identifiers in the fleet reports document the original run. Regrading
@@ -94,7 +99,9 @@ requires neither the original filesystem nor access to the fleet.
 64 cycles, the sampled lock time (16-cycle resolution, delay condition only) and `LOCK` at the first
 sample at or after the sampled deadline, where a sample equal to the deadline within roundoff is due.
 `evaluate` prints both side by side and takes the sample from the bench's own rule. `grade` exits 1
-without a row verdict if a value is not a finite number or the simulator failed.
+without a row verdict for a failed simulation, a gap in a sample series, a missing rail clearance
+or an unusable measurement. A null is valid only for a card declared optional in the request
+and explicitly reported as `absent`, such as a tap delay when no edge arrived.
 
 ## Running it
 
@@ -141,6 +148,8 @@ Simulated, mixed model, reduced set; see the record for tables, limits and repla
   128-cycle deadline, because `STILL` returns 129 and 141 ns after VCTRL is within 5 mV of final. At ff
   `LOCK` never rises: `STILL` is back, but the phase flag `s2_n` never settles at the loop's 1004.25 ps
   delay. Alone, the sensor needs 223 to 262 ns to return `STILL` after a 1 ns rail-to-lock slew.
+  The record's sensor stimulus ends at the **nominal** lock bias. At ss that is 0.6734 V,
+  while the simulated loop settles at 0.6643 V.
   Decision [0033](../../spec/decisions/0033-vmov-cmp-track-until-phase-flags-pass.md) proposes
   testing a bypass against the #545 baseline (#557). The copy's limited discharge current makes
   a miss likely at ss even with the bypass. The ff phase flag is covered separately in

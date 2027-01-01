@@ -227,6 +227,16 @@ def _valid_id(c):
     return isinstance(cid, str) and bool(cid)
 
 
+def pvt_id(corner):
+    """klt leaves a single supply unlabelled and sorts multiple sources by name."""
+    supply = corner["supply_v"]
+    if len(supply) == 1:
+        axes = f"{next(iter(supply.values())):.3f}"
+    else:
+        axes = "_".join(f"{k}={v:.3f}" for k, v in sorted(supply.items()))
+    return f"{corner['process']}/{axes}V/{corner['temperature_c']:g}C"
+
+
 def check_sample_ids(name, env):
     """Every sample in the `corners` array carries a nonempty, unique `corner_id`.
 

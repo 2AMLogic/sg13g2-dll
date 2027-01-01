@@ -389,6 +389,34 @@ def sustained_rise(evs, stop_high):
     return evs[-1][0] if evs[-1][1] == "rise" else None
 
 
+def check_delay_cards(corner, vals, t_ref, delays, j_end):
+    """Check the bench's ordinal REF/T8 observations against the same VDD/2 crossings.
+
+    The bench's final window ends at j_end, before the last complete cycle used
+    by the exact predicate. The two lock times can legitimately differ.
+    """
+    if type(j_end) is not int or not WINDOW <= j_end <= len(delays):
+        raise ProbeError(f"{corner['corner_id']}: invalid final delay window ending at {j_end}")
+
+    def check(name, expected, eps=roundoff(t_ref[-1])):
+        measured = value(corner, vals, name)
+        # ngspice prints six significant digits. Also accept full precision,
+        # allowing for roundoff in the subtraction of two crossing times.
+        if measured != float(f"{expected:.6g}") and abs(measured - expected) > eps:
+            raise ProbeError(f"{corner['corner_id']}: {name}={measured} disagrees with crossings ({expected})")
+
+    check("tclk_edge", t_ref[0])
+    for j in range(dllbench.SAMPLE_STEP, j_end + 1, dllbench.SAMPLE_STEP):
+        check(f"te_{j}", t_ref[j - 1])
+        check(f"ds_{j}", delays[j])
+    worst = 0.0
+    for n, j in enumerate(range(j_end - WINDOW + 1, j_end + 1), 1):
+        check(f"d8_{n:02d}", delays[j])
+        worst = max(worst, abs(delays[j] - PERIOD))
+        check(f"c_{n:02d}", worst)
+    check("perr", worst / PERIOD, roundoff(t_ref[-1]) / PERIOD)
+
+
 def windows(t_ref, t_t8, vhi, vlo, disable, reenable):
     """Apply the harness's window rule to ordinal REF/T8 pairs and per-cycle cards."""
     def cycle_stats(j, a, b):
@@ -544,6 +572,8 @@ def loop_corner(corner, req, manifest):
     check_coverage(corner["corner_id"], cross, vhi, vlo, t_dis, t_re, run)
     t_ref, t_t8 = cross["t_ref"]["times"], cross["t_t8"]["times"]
     delays = {i + 1: t_t8[i] - t_ref[i] for i in range(len(t_t8))}
+    j_end = req["window"]["j_end"]
+    check_delay_cards(corner, vals, t_ref, delays, j_end)
     disable, reenable = cross["t_en"]["times"]
     win = windows(t_ref, t_t8, vhi, vlo, disable, reenable)
     j_last = max(win)
@@ -552,9 +582,8 @@ def loop_corner(corner, req, manifest):
         samples = [(START_AT, value(corner, vals, level) > vdd / 2)]
         if name == "t_lock":  # the bench's own LOCK samples, fractions of VDD: its end card and every 16th REF edge
             samples.append((req["lock_end_s"], value(corner, vals, "lock_end") > 0.5))
-            samples += [(vals[f"te_{j}"], vals[f"ls_{j}"] > 0.5)
-                        for j in range(dllbench.SAMPLE_STEP, req["window"]["j_end"] + 1, dllbench.SAMPLE_STEP)
-                        if vals.get(f"te_{j}") is not None and vals.get(f"ls_{j}") is not None]
+            samples += [(t_ref[j - 1], value(corner, vals, f"ls_{j}") > 0.5)
+                        for j in range(dllbench.SAMPLE_STEP, j_end + 1, dllbench.SAMPLE_STEP)]
         start, evs = history(f"{corner['corner_id']}: {name}", cross[name], samples)
         sig[name] = {"start_high": start, "events": evs}
         sig[name]["end_high"] = level_at(start, cross[name]["times"], run)
@@ -605,7 +634,7 @@ def loop_corner(corner, req, manifest):
     final_window = out["final_window"]
     final_window["rails_clear"] = not dllbench.rail_parked(final_window["clear_low_v"], final_window["clear_high_v"])
     final_window["row8_pass"] = ok and final_window["rails_clear"]
-    f = dllbench.grade_corner(manifest["profile"], req["period_s"], st, vals, manifest["tol"], req["window"]["j_end"],
+    f = dllbench.grade_corner(manifest["profile"], req["period_s"], st, vals, manifest["tol"], j_end,
                               dllbench.lock_limit(manifest["f0_hz"]))
     sampled_lock = sampled_deadline = None
     if f["lock_time_s"] is not None:
@@ -622,7 +651,7 @@ def loop_corner(corner, req, manifest):
     }
     if sampled_deadline is not None:
         # the sample the bench graded, chosen by the bench's own rule
-        j_s, te_s, ls_s = dllbench.deadline_sample(vals, req["window"]["j_end"], sampled_deadline) or (None, None, None)
+        j_s, te_s, ls_s = dllbench.deadline_sample(vals, j_end, sampled_deadline) or (None, None, None)
         out["bench_grade"].update(sample_edge=j_s, sample_ns=None if te_s is None else te_s * 1e9, sample_lock=ls_s)
     # re-enable assertion
     # Keep the first false launch's T8 timestamp as a diagnostic. Only a
@@ -857,6 +886,9 @@ def check_results(name, env, request):
     failed = 0
     for corner in env["corners"]:
         where = f"{name} {corner['corner_id']}"
+        expected = evidence.pvt_id(corner)
+        if corner["corner_id"] != expected:
+            raise ProbeError(f"{where}: corner ID disagrees with process, supply or temperature (expected {expected})")
         if corner.get("status") not in ("pass", "fail"):
             raise ProbeError(f"{where}: status={corner.get('status')}")
         failures = evidence.engine_failures(corner)

@@ -807,6 +807,11 @@ def corner_table(profile, corners):
     return out
 
 
+def absent_optional(m, optional):
+    """An explicit no-edge result on a card that permits it."""
+    return m["name"] in optional and m.get("status") == "absent" and m.get("value") is None
+
+
 def optional_absence_only(env, cards, expected_corners):
     """Recognize klt's pass_partial for a complete run with absent optional cards."""
     corners = env.get("corners", [])
@@ -835,10 +840,44 @@ def optional_absence_only(env, cards, expected_corners):
         for m in measurements:
             if m.get("status") == "pass" and m.get("value") is not None:
                 continue
-            if m["name"] not in optional or m.get("status") != "absent" or m.get("value") is not None:
+            if not absent_optional(m, optional):
                 return False
             found_absence = True
     return found_absence
+
+
+def grade_values(corner, optional, sample_series):
+    """Return displayable values and faults, retaining status until absence is checked.
+
+    Only a card declared optional can report no edge. A null marked pass,
+    even on such a card, says nothing about whether an edge occurred.
+    """
+    vals, faults = {}, []
+    for m in corner.get("measurements", []):
+        name = m["name"]
+        if name in vals:
+            faults.append(f"duplicate measurement {name}")
+        if absent_optional(m, optional):
+            vals[name] = None
+            continue
+        vals[name] = finite_value(m, "value")
+        if vals[name] is None:
+            faults.append(f"{name}={m.get('value')!r} is not a finite number")
+        elif m.get("status", "pass") not in ("pass", "fail"):
+            faults.append(f"{name} status={m['status']}")
+
+    # A missing clearance would select the low-LOCK rule. A hole in a
+    # series could move the settled suffix or skip the deadline. A run
+    # without a series at all still grades as insufficient evidence.
+    missing = {"rail_lo", "rail_hi"} - vals.keys()
+    if sample_series and vals.get("perr") is not None and vals.get("d8_64") is None:
+        faults.append("perr reported without its final delay d8_64")
+    for expected in sample_series:
+        if not expected.isdisjoint(vals):
+            missing.update(expected.difference(vals))
+    if missing:
+        faults.append(f"missing measurements: {', '.join(sorted(missing))}")
+    return vals, faults
 
 
 def grade(bench_dir, out):
@@ -883,31 +922,34 @@ def grade(bench_dir, out):
         # point by source stepping, an optional measurement that was absent --
         # is quoted as a notice, never a fault (evidence.NOTICE_SEVERITY).
         results = ("fail",)
+        rpath = os.path.join(out, "requests", f"{req['tag']}.request.json")
+        cards = evidence.load(rpath)["measurements"] if os.path.isfile(rpath) else []
+        optional = {card["name"] for card in cards if card.get("optional")}
         if env.get("status") == "pass_partial":
-            rpath = os.path.join(out, "requests", f"{req['tag']}.request.json")
             expected = manifest_corners(manifest) * len(req["states"])
-            if os.path.isfile(rpath) and optional_absence_only(env, evidence.load(rpath)["measurements"], expected):
+            if cards and optional_absence_only(env, cards, expected):
                 results = ("fail", "pass_partial")
         problems += evidence.basic_problems(os.path.basename(path), env, result_status=results,
                                             notice_severity=evidence.NOTICE_SEVERITY)
         if "error" in env:
             continue
         notices += evidence.diagnostic_notices(os.path.basename(path), env)
-        problems += axis_problems(os.path.basename(path), env, req)
+        sample_series = []
+        if manifest["profile"] == "samples":
+            edges = range(SAMPLE_STEP, req["window"]["j_end"] + 1, SAMPLE_STEP)
+            sample_series = [{f"{prefix}_{j}" for j in edges} for prefix in ("te", "ds", "ls")]
         remote = (env.get("environment") or {}).get("remote")
+        invalid = False
         for c in env.get("corners", []):
             where = f"{os.path.basename(path)} {c.get('corner_id')}"
             problems += [f"{where}: {failure}" for failure in evidence.engine_failures(c)]
+            vals, faults = grade_values(c, optional, sample_series)
+            if faults:
+                invalid = True
+                problems += [f"{where}: {fault}" for fault in faults]
             st = state_of(req, c)
             if st is None:
                 continue
-            vals = evidence.mvals(c)
-            # An absent optional card is a result: that tap had no edge. A value
-            # that is not a finite number is no observation, so the row verdicts
-            # cannot stand on this envelope.
-            for name in [n for n, v in vals.items() if v is not None and finite_value(vals, n) is None]:
-                problems.append(f"{where}: {name}={vals[name]!r} is not a finite number")
-                vals[name] = None
             if grade_history:
                 f, history = history_corner(out, manifest, req, st, c, vals, remote)
                 if history != "pass":
@@ -948,6 +990,9 @@ def grade(bench_dir, out):
                 r7_bad += not f["lock_time_ok"]
                 r12_lat_bad += f["lock_latency_ok"] is False
                 r12_lat_absent += f["lock_latency_ok"] is None
+        # Axis readback does arithmetic on the raw measurements.
+        if not invalid:
+            problems += axis_problems(os.path.basename(path), env, req)
     standin = manifest["stand_in"]
     lines += [f"# {manifest['bench']} bench record", "", "SIMULATED results, never measured.", ""]
     if standin:

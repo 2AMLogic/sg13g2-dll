@@ -666,6 +666,33 @@ class LockRows(unittest.TestCase):
 
     OVERFLOW = "overflow"
 
+    def test_missing_observations_cannot_move_the_deadline_or_select_the_low_pin_rule(self):
+        late, low = {"lock_rise": 304}, {"lock_rise": None, "lock_end": 0.0}
+        for name, s1 in (("te_288", late), ("ds_288", late), ("rail_hi", low), ("rail_lo", low), ("d8_64", low)):
+            for defect in ("null", "omitted", "absent"):
+                if name == "ds_288" and defect == "absent":
+                    continue  # a declared optional card can report no edge
+
+                def edit(corner):
+                    m = next(m for m in corner["measurements"] if m["name"] == name)
+                    if defect == "omitted":
+                        corner["measurements"].remove(m)
+                    else:
+                        m.update(status="pass" if defect == "null" else "absent", value=None)
+
+                with self.subTest(name=name, defect=defect):
+                    status, text = self.regrade(edit, s1)
+                    self.assertEqual(status, 1)
+                    self.assertIn(name, text)
+                    self.assertIn("NO VERDICT", text)
+                    self.assertNotIn("all corners pass", text)
+
+    def test_only_an_explicitly_absent_optional_observation_can_be_null(self):
+        def absent(corner):
+            next(m for m in corner["measurements"] if m["name"] == "ds_16").update(status="absent", value=None)
+
+        self.assertEqual(self.regrade(absent)[0], 0)
+
     def test_a_nonfinite_value_is_a_fault_whatever_the_rest_shows(self):
         """Read as absent, each value would hide the failure beside it: a later lock time moves the
         deadline past a late rise, and an unproven rail clearance credits a pin that stays low."""

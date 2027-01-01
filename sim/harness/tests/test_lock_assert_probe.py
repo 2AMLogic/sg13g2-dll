@@ -197,6 +197,28 @@ def find(corner, name):
     return next(m for m in corner["measurements"] if m["name"] == name)
 
 
+def delay_cards(ref, t8, j_end):
+    """Scalar observations of the same launches as the crossing series."""
+    vals = {"tclk_edge": ref[0]}
+    for j in range(16, j_end + 1, 16):
+        vals[f"te_{j}"], vals[f"ds_{j}"] = ref[j - 1], t8[j - 1] - ref[j - 1]
+    worst = 0.0
+    for n, i in enumerate(range(j_end - 64, j_end), 1):
+        vals[f"d8_{n:02d}"] = t8[i] - ref[i]
+        worst = max(worst, abs(t8[i] - ref[i] - T))
+        vals[f"c_{n:02d}"] = worst
+    vals["perr"] = worst / T
+    return vals
+
+
+def refresh_delays(corner, j_end):
+    ref, t8 = (find(corner, name)["crossings"]["times"] for name in ("t_ref", "t_t8"))
+    cards = delay_cards(ref, t8, j_end)
+    for m in corner["measurements"]:
+        if m["name"] in cards:
+            m["value"] = cards[m["name"]]
+
+
 def synthetic_corner(lock_rise_ns, vdd=1.2, final=0.748, lock_start=False, lock_ns=None):
     """One envelope corner of a 2 us re-enable run with a known answer.
 
@@ -235,11 +257,11 @@ def synthetic_corner(lock_rise_ns, vdd=1.2, final=0.748, lock_start=False, lock_
         vals[f"vhi_{k:04d}"], vals[f"vlo_{k:04d}"] = max(a, b), min(a, b)
     for k in range(16, n, 16):
         vals.update({f"vsa_{k:04d}": 0.4, f"vsb_{k:04d}": 0.4, f"vsah_{k:04d}": 0.404, f"vsal_{k:04d}": 0.396})
-    j_end = 1998
+    j_end = probe.dllbench.window_end(T, 2e-6)
+    vals.update(delay_cards(t_ref, t_t8, j_end))
     for j in range(16, j_end + 1, 16):
-        vals[f"te_{j}"], vals[f"ds_{j}"] = t_ref[j - 1], t_t8[j - 1] - t_ref[j - 1]
         vals[f"ls_{j}"] = float(probe.level_at(lock_start, lock, t_ref[j - 1]))
-    vals.update(perr=0.0, vcpp=0.0, d8_64=T, rail_hi=vdd - final, rail_lo=final,
+    vals.update(vcpp=0.0, rail_hi=vdd - final, rail_lo=final,
                 lock_end=float(probe.level_at(lock_start, lock, LOCK_END_AT)))
     meas += [{"name": k, "value": v} for k, v in vals.items()]
     axes = {"vic": -1.0, "vton": -1.0, "vtdis": 800.0, "vtre": 900.0, "vtclk": -1.0}
@@ -302,10 +324,12 @@ class LoopEvaluation(unittest.TestCase):
 
     def test_the_bench_grade_and_its_table_read_the_sample_that_is_due(self):
         """LOCK is low at edge 1104 (1103.05 ns), where it is due, and high at edge 1120."""
-        for te_976, edge, ok in ((9.7505e-7, 1104, False), (9.7506e-7, 1120, True)):
+        for te_976, edge, ok in ((9.7505e-7, 1104, False), (9.750501e-7, 1120, True)):
             unit = synthetic_corner(1110)
             # The envelope's spelling puts the deadline one ulp above the sample that equals it.
-            find(unit[0], "te_976")["value"] = te_976
+            # In the second case REF is genuinely 0.1 ps later.
+            find(unit[0], "t_ref")["crossings"]["times"][975] = te_976
+            refresh_delays(unit[0], unit[1]["window"]["j_end"])
             grade = probe.loop_corner(*unit)["bench_grade"]
             self.assertEqual((grade["sample_edge"], grade["sample_lock"]), (edge, float(ok)))
             self.assertIs(grade["lock_latency_ok"], ok)
@@ -395,6 +419,7 @@ class LoopEvaluation(unittest.TestCase):
         times = find(unit[0], "t_t8")["crossings"]["times"]
         for name, ps in edges.items():
             times[int(name[1:]) - 1] = probe.edge(int(name[1:]) + 1) + ps * 1e-12
+        refresh_delays(unit[0], unit[1]["window"]["j_end"])
         return unit
 
     def rendered(self, out):
@@ -856,7 +881,7 @@ class Identity(Made):
             present = set(probe.evidence.mvals(corner))
             corner["measurements"].extend({"name": m["name"], "value": 0.0}
                                           for m in req["measurements"] if m["name"] not in present)
-            loop.append(dict(corner, corner_id=u["process"]["name"], process=u["process"]["name"],
+            loop.append(dict(corner, process=u["process"]["name"],
                              supply_v=u["supply_v"], temperature_c=u["temperature_c"]))
         runner = [{"sha256": "0" * 64}, {"sha256": sha(self.dut)}]   # the worker rewrites the deck's include line
         self.env = {"corners": loop, "environment": {
@@ -869,6 +894,7 @@ class Identity(Made):
         for env in (self.env, self.senv):
             env.update(status="pass", corner_count=3, passed=3, failed=0, errored=0, inconclusive=0)
             for corner in env["corners"]:
+                corner["corner_id"] = probe.evidence.pvt_id(corner)
                 corner["status"] = "pass"
                 for m in corner["measurements"]:
                     m["status"] = "pass"
@@ -916,7 +942,7 @@ class Identity(Made):
         self.senv["status"] = "pass"
         corner = self.senv["corners"][0]
         corner["status"] = "inconclusive"
-        self.refused("mos_tt: status=inconclusive")
+        self.refused("mos_tt/1.200V/27C: status=inconclusive")
         corner["status"] = "pass"
         self.env["corners"][1]["diagnostics"] = [{"severity": "error", "message": "solver failed"}]
         self.refused("solver failed")
@@ -925,10 +951,10 @@ class Identity(Made):
         for env, name in ((self.env, "loop/f100"), (self.senv, "sensor/slew")):
             corner = env["corners"][0]
             corner["engine_exit_code"] = 1
-            self.refused(f"{name} mos_tt: engine_exit_code=1")
+            self.refused(f"{name} {corner['corner_id']}: engine_exit_code=1")
             corner["engine_exit_code"] = 0
             corner["engine_killed_by_signal"] = 9
-            self.refused(f"{name} mos_tt: killed by signal 9")
+            self.refused(f"{name} {corner['corner_id']}: killed by signal 9")
             corner["engine_killed_by_signal"] = None
         self.assertEqual(self.evaluate(), (0, ""))
 
@@ -936,11 +962,36 @@ class Identity(Made):
         find(self.env["corners"][0], "lock_end")["value"] = 0.0
         self.refused("sampled low at 1997.000 ns")
 
+    def test_a_contradictory_t8_arrival_cannot_postpone_qualification(self):
+        corner = self.env["corners"][0]
+        find(corner, "t_t8")["crossings"]["times"][1023] = 1.02409e-6
+        self.refused("ds_1024")
+
+    def test_each_scalar_time_and_delay_must_match_its_own_crossings(self):
+        corner = self.env["corners"][0]
+        for name in ("tclk_edge", "te_1072", "ds_16", "d8_01", "d8_64", "perr"):
+            with self.subTest(name=name):
+                card = find(corner, name)
+                saved = card["value"]
+                card["value"] += 0.03 if name == "perr" else 10e-12
+                self.refused(name)
+                card["value"] = saved
+
+    def test_swapped_corner_ids_are_refused_in_both_envelopes(self):
+        for env in (self.env, self.senv):
+            tt, ss, _ = env["corners"]
+            tt["corner_id"], ss["corner_id"] = ss["corner_id"], tt["corner_id"]
+            self.refused("corner ID")
+            tt["corner_id"], ss["corner_id"] = ss["corner_id"], tt["corner_id"]
+
     def test_a_limit_miss_is_a_result(self):
         self.env.update(status="fail", failed=1, passed=2)
         corner = self.env["corners"][0]
         corner["status"] = "fail"
-        find(corner, "perr").update(value=0.03, status="fail")
+        j = self.load("loop", "manifest.json")["requests"][0]["window"]["j_end"]
+        find(corner, "t_t8")["crossings"]["times"][j - 1] = probe.edge(j) + 1.03 * T
+        refresh_delays(corner, j)
+        find(corner, "perr")["status"] = "fail"
         self.assertEqual(self.evaluate(), (0, ""))
         self.assertFalse(self.load("timings.json")["loop"][0]["bench_grade"]["row8_pass"])
 

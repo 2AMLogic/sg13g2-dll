@@ -97,7 +97,9 @@ repeated openings and power-up unverified.
 ### What the implementing change has to show
 
 - For #557, compare the bypass with the #545 baseline in `sim/lock-assert` at all three reduced
-  corners. Report either outcome. A remedy must raise `LOCK` by the exact deadline after both
+  corners. Use the loop's actual VCTRL trajectory for the sensor comparison. At ss the
+  sensor-alone slew ends at the nominal bias of 0.6734 V and the loop settles at 0.6643 V.
+  Report either outcome. A remedy must raise `LOCK` by the exact deadline after both
   re-enable and power-up wherever the phase flags settle, with no other row 12 violation. Archive
   the sensor decks and envelopes of both, so that they replace the unarchived estimates above.
 - The 0031 criteria re-run unchanged (`sim/lock-detector-smoke` ramp, step and hold probes), plus a
@@ -105,7 +107,8 @@ repeated openings and power-up unverified.
 - Record residual `vsa − vsb` at each opening and the step on `vsb` relative to the tap drop of
   3.5 to 4.2 mV. Compare the lag when VCTRL goes quiet with the estimated allowance, especially
   the 26 mV at ss. Near the edge of the phase window `s2_n` made 33 (tt) and 20 (ss) excursions
-  across VDD/2 before it settled, so the switch will open more than once per acquisition.
+  across VDD/2 before it settled. Gate delay and switch capacitance may suppress short pulses.
+  Record switch conduction to determine which excursions actually interrupt tracking.
 - If discharge still limits ss, evaluate a separate driver for `XCL` that tracks the reference
   tap only during bypass. It must sink the required current without changing the steady-state
   tap drops or loading the reference enough to shift the trip point. Sizing and verification

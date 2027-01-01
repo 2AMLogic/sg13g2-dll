@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
 
+import evidence
 from waveform import (REF_TOL_S, check_grid, check_ref_train, check_supply, check_waveform_start,
                       crossings, read_waveform, sample, segment, trace_arrivals)
 
@@ -337,10 +338,7 @@ def waveform_path(out, tag, corner, remote):
     if not artifacts.get("raw"):
         raise FileNotFoundError("missing LOCK history waveform")
 
-    # The row bench sweeps multiple sources. klt sorts their names, prints
-    # three decimal places and makes the resulting PVT ID filesystem-safe.
-    axes = "_".join(f"{k}={v:.3f}" for k, v in sorted(corner["supply_v"].items()))
-    cid = f"{corner['process']}/{axes}V/{corner['temperature_c']:g}C"
+    cid = evidence.pvt_id(corner)
     if corner["corner_id"] != cid:
         raise ValueError("corner ID disagrees with process, supply or temperature")
     directory = cid.translate(str.maketrans({"/": "_", "=": None, "-": "n", ".": "p"}))
