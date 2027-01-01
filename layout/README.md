@@ -389,18 +389,29 @@ pins the GDS (`29d4750b…`) and schematic (`a03d633d…`). From
 `layout/dll_top/`, run `../../scripts/klt.sh lvs --check lvs_report.json` to
 verify both hashes and the deck. Items 4 and 11 cite this report.
 
-- `power_connectivity.status` is `unchecked` (not `verified`): the
-  `subckt-call` reference carries its own supply pins and they take part in the
-  ordinary compare, so the separate power check does not apply. No `mismatch`.
-- `body_verification.status` is `verified` with `device_count: 0` (nothing was
-  body-checked by that block); body ties are covered only by the compare.
-- The three redraw LVS requests explicitly compare `rppd` length and width
-  and `cap_cmim` area and perimeter. KLayout reports seven warnings at the
-  top level. `device.geometry_not_compared` covers the resistor's derived
-  area and perimeter. `device.placeholder_value` and
-  `device.parameter_excluded` cover R and C because the reference specifies
-  dimensions. `topology.flattened` records the flat comparison, and
-  `topology.top_level_pins_anchored` records the 15 boundary pins paired by name.
+For `vmov_cmp`, `lock_detector` and `dll_top`, `power_connectivity.status`
+is `unchecked`. The `subckt-call` references carry their own supply pins,
+which participate in the ordinary comparison. The separate power check
+does not apply. All three reports give `body_verification.status` as
+`verified` with `device_count: 0`, so that check examined no devices.
+
+**LVS warnings for decision 0031.** All three KLayout comparisons check
+`rppd` length and width and `cap_cmim` area and perimeter. Each reports
+five passive warnings. One `device.geometry_not_compared` covers the
+resistor's derived area and perimeter. R and C are placeholders in the
+converted reference, so each gets one `device.placeholder_value` and one
+`device.parameter_excluded` warning. LVS does not verify their values.
+
+| LVS report | Pins anchored by name | Passive warnings | `topology.flattened` warnings | Total warnings |
+| --- | ---: | ---: | ---: | ---: |
+| [`vmov_cmp`](vmov_cmp/lvs_report.json) | 4 | 5 | 0 | 6 |
+| [`lock_detector`](lock_detector/lvs_report.json) | 6 | 5 | 1 | 7 |
+| [`dll_top`](dll_top/lvs_report.json) | 15 | 5 | 1 | 7 |
+
+Each total includes one `topology.top_level_pins_anchored` warning for
+all the pins in that row. KLayout flattens the `lock_detector` and
+`dll_top` references before comparison. The `vmov_cmp` reference is
+already flat when KLayout reads it from `vmov_cmp/lvs_reference.spice`.
 
 **DRC (T1 item 3, #26).** `dll_top/drc_report.json` is the committed flat
 `klt drc --deck sg13g2` envelope of `dll_top.gds` (default `curated` engine;
@@ -414,13 +425,13 @@ and `layout/build.sh` refreshes it and requires `clean`. It is a checked
 verdict of a curated rule subset, not a foundry signoff and not measured. No
 waivers were used and the deck was not edited. The 25 per-cell envelopes
 (`layout/<cell>/drc_report.json`, all `clean`) are the sub-cell evidence;
-`build.sh` regenerates each against its committed GDS. Quoted verbatim from
-the envelope's `coverage` block (T1 item 3 disclosure):
+`build.sh` regenerates each against its committed GDS. The following
+coverage fields come from the [`dll_top` report](dll_top/drc_report.json).
 
 - `layers_in_stream_without_rules`: `28/0`, `50/25`, `99/50`, `111/0`,
   `128/0`, `129/0`. These are drawn in the stream and no curated rule reads
-  them; `28/0`, `111/0` and `128/0` come from the ladder resistor (as in the
-  `supervisor` disclosure above) and `99/50` is the dummy-device marker.
+  them. The resistors use `28/0`, `111/0` and `128/0`. Metal4 pin labels
+  use `50/25` and the dummy-device marker uses `99/50`.
   Nothing drawn on any of them is DRC-checked.
 - `rules_skipped`: `topmetal1.enclosing.topvia2.1`,
   `topmetal2.enclosing.topvia2.1`, `topmetal2.space.1`, `topmetal2.width.1`,
@@ -431,9 +442,9 @@ the envelope's `coverage` block (T1 item 3 disclosure):
   example the envelope's `unmodeled_rules`: latch-up `LU.*` and pad `Pad.*`)
   is not checked, and `unchecked_rules` records the net-aware `NW.b1`, so
   "clean" holds only inside this scope.
-- The envelope records `provenance.klayout_version_mismatch: true` (klayout
-  0.30.14 resolved by the pinned klt, against the 0.30.13 the wiring pass
-  uses); the verdict is as the pinned klt produced it.
+- All three reports record `provenance.klayout_version_mismatch: true`.
+  The pinned klt resolved KLayout 0.30.14 and reports 0.30.12 as its tested
+  version. The separate wiring pass uses 0.30.13.
 
 `klt signoff --manifest manifests/sg13g2-dll.json` (klt 0.8.0, no 0.10.0 split
 needed for this item) grades item 3 `met`; the manifest cites the envelope
@@ -475,9 +486,13 @@ SG13G2 stack (GatPoly, Metal1-5, TopMetal1 and their cuts) and two ties: n+
   body to span two *declared* supplies: this cap spans `VCTRL` and `VSS`, and
   only `VDD`/`VSS` are declared, so declaring these layers changes nothing here
   (verified: `erc_status: clean`, 0 findings, VDD 1/1, VSS 1/1 with both
-  declared). The ties check taps exist and reach the named net; it does not size
-  the supply drops, which are single narrow verticals (see the dll_top wiring
-  note above). Structural evidence only, no simulation.
+  declared). The check does not size the supply drops.
+- **Separate [`rail_cmp` follow-up](https://github.com/2AMLogic/sg13g2-dll/pull/548#issuecomment-8274451023).**
+  Counting labelled islands does not prove that every substrate tap reaches VSS.
+  In [`rail_cmp`](rail_cmp/generate.py) the first tap's Via1 at (−1.90, −1.00) µm
+  lacks Metal2 coverage (`M2.c1`). This also occurs on the merge base
+  (`03d0cc89`). The repair needs to extend the VSS track to that tap and
+  verify that all three taps reach VSS.
 
 **Per-cell pin anchoring (#422).** All 26 `layout/<cell>/lvs_request.json`
 set `options.anchor_top_level_pins: true`. Each report records
@@ -547,7 +562,7 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `cp_bias` | 6 (3 nfet, 3 pfet) | **clean** (0 violations) | `cp_bias.spice` — **match**, nets 6/6, devices 6/6, pins 6/6 |
 | `cp` | 24 (12 nfet, 12 pfet) | **clean** (0 violations) | `cp.spice` (flattened) — **match**, nets 20/20, devices 24/24, pins 9/9 |
 | `inv_lv` | 2 | **clean** | `pfd.spice` `INV_LV` — **match**, 4/4 nets, 2/2 devices, 4/4 pins |
-| `vmov_cmp` | 57 (35 MOS, 21 `rppd`, 1 `cap_cmim`) | **clean** | `lock_detector.spice` `vmov_cmp`, flattened by `layout/flatref.py` (`lvs_reference.spice`) — **match**, nets 42/42, devices 57/57; halves A and B are one cell placed as drawn and mirrored (`matched.check_mirror_pair`); the MiM plates are stacked to Metal2; pins VCTRL/STILL/VDD/VSS on full-width Metal2 tracks, Metal1-free left margin (issue #377) |
+| `vmov_cmp` | 57 (35 MOS, 21 `rppd`, 1 `cap_cmim`) | [**clean**](#lock-detector-coverage) | `lock_detector.spice` `vmov_cmp`, flattened by `layout/flatref.py` (`lvs_reference.spice`) — **match**, 42/42 nets, 57/57 devices, 4/4 pins. Halves A and B are mirrored instances of one cell (`matched.check_mirror_pair`). The MiM plates connect down to Metal2. VCTRL/STILL/VDD/VSS use full-width Metal2 tracks with a Metal1-free left margin (issue #377). |
 | `inv2x_lv` | 2 | **clean** | `pfd.spice` `INV2X_LV` — **match**, 4/4, 2/2, 4/4 |
 | `inv4x_lv` | 2 | **clean** | `pfd.spice` `INV4X_LV` — **match**, 4/4, 2/2, 4/4 |
 | `nand2_lv` | 4 | **clean** | `pfd.spice` `NAND2_LV` — **match**, 6/6, 4/4, 5/5 |
@@ -562,11 +577,25 @@ here (not in `reuse.lock.json`, whose entries track *topology* reuse from
 | `win_det` | 150 | **clean** | `lvs_reference.spice` **match**, 80/80 nets, 150/150 devices, 6/6 pins, with `dffr_fast` at `XBUP` clocked through an `inv_lv` pair. [Decision 0032](../spec/decisions/0032-win-det-taph-delayed-sampling-clock.md) |
 | `pfd` | 58 (2 × `edgedet`, 2 × `srlatch_buf`, `nand2x_lv`, `inv4x_lv`) | **clean** | `pfd.spice` (flattened) — **match**, 33/33, 58/58, 6/6 |
 | `supervisor` | 529 (`rail_cmp` with 24 `rppd`, `win_det` 150, `timeout_cnt` 220, `refmask` 52, `edgedet`, `srlatch`, `nand3_lv`, 2 × `nand2_lv`, 5 × `inv_lv`, `XMRST`) | **clean** | Flattened `supervisor.spice` **match**, 283/283 nets, 529/529 devices, 9/9 pins |
-| `lock_detector` | 501 (`vmov_cmp` 57, 9 × `dffr_lv` 44, 8 × `inv_lv` 2, `nand3_lv` 6, `edgedet` 12, `srlatch` 12, `inv2x_lv` 2) | **clean** | `lock_detector.spice` (flattened) — **match**, 266/266, 501/501, 6/6 |
+| `lock_detector` | 501 (`vmov_cmp` 57, 9 × `dffr_lv` 44, 8 × `inv_lv` 2, `nand3_lv` 6, `edgedet` 12, `srlatch` 12, `inv2x_lv` 2) | [**clean**](#lock-detector-coverage) | `lock_detector.spice` (flattened) — **match**, 266/266, 501/501, 6/6 |
 | `tap_buffer` | 4 (2 nfet, 2 pfet; one nfet the hand-drawn 0.25 um unit) | **clean** | `delay_line.spice` `TAP_BUFFER` — **match**, 5/5, 4/4, 4/4 |
 | `delay_cell` | 8 (4 nfet, 4 pfet) | **clean** | `delay_line.spice` `DELAY_CELL` — **match**, 11/11, 8/8, 6/6 |
 | `delay_line` | 108 (9 × `delay_cell` 8, 9 × `tap_buffer` 4) | **clean** | `delay_line.spice` (flattened) — **match**, 77/77, 108/108, 14/14 |
 | `vbp_gen` | 36 (`MNB`, 5 × `rppd` 190/95 um, 2 × `vbp_ota` of 13 MOS, 1 `rppd`, 1 `cap_cmim`) | **clean** | `vbp_gen.spice` (flattened, `lvs_reference.spice`) — **match**, 16/16, 36/36, 4/4; the MiM plates are stacked to Metal2 (issue #411) |
+
+### Lock detector coverage
+
+The curated DRC reports for [`vmov_cmp`](vmov_cmp/drc_report.json) and
+[`lock_detector`](lock_detector/drc_report.json) both list
+`10/25`, `28/0`, `99/50`, `111/0`, `128/0`, `129/0` under
+`coverage.layers_in_stream_without_rules`. Both subcells label pins on
+Metal2 (`10/25`). The assembly labels them on Metal4 (`50/25`). No curated
+rule checks the resistors' SalBlock (`28/0`) or PolyRes (`128/0`) masks.
+
+Both reports share the deck hash, six `coverage.rules_skipped` entries
+and full `coverage.deck_scope` listed in the
+[`dll_top` DRC disclosure](#dll_top-assembly-issue-367). The same section
+lists the LVS warnings for each cell.
 
 The IHP v0.3.0 DRC runner with `--no_density` reports zero markers on
 the assembled `vmov_cmp`, including both bias rows. The layout tests check
@@ -576,6 +605,8 @@ The [sensor run](runs/20270101T053038Z/record.md) records the before and
 after counts. The [combined DLL](runs/20270101T053903Z/record.md) still
 has 2,914 native markers outside the sensor, all present on the merge
 base. The table above reports the curated deck results.
+
+### LVS references
 
 LVS counts are matching nets / devices / pins from each envelope's original
 run. LVS references are schematic netlists read directly
@@ -658,10 +689,10 @@ above, not by the generator.
 documented, expected value for a `subckt-call` reference, whose netlist
 carries its own power/ground pins and nets that take part in the ordinary
 compare ("this check exists to cover the signal-only `gate-level-verilog`
-form"). No power connectivity is left unverified by this.
+form").
 
-**LVS `body_verification.status`**: `verified` on every cell — the
-drawn p+/n+ body-tie islands resolve every MOS body to a named rail.
+**LVS `body_verification.status`** reads `verified` with `device_count: 0`
+on every cell. This field gives no independent evidence of body ties.
 
 **Disclosures of the #366 cells** (identical in all fourteen reports): DRC
 `coverage.layers_in_stream_without_rules` is `10/25` only (the pin labels;
