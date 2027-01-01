@@ -123,9 +123,11 @@ repeated openings and power-up unverified.
 ### First live run (#557): incomplete, no decision
 
 The [first live run](../../sim/lock-assert/results/20270101T183116Z-bypass/record.md) of the paired
-experiment on the 0035 sensor did not finish. The batch fleet had no capacity for two of the six
-mixed-loop units or for the isolated sensor replays, so `assert_probe.py evaluate` and
-`bypass_probe.py report` have not graded it. **This record's status and decision are unchanged.**
+experiment on the 0035 sensor did not finish. Four of six mixed-loop units were collected.
+After capacity refusals and interrupted retries, launch remains unconfirmed for the tt control
+and ff bypass. The isolated sensor replays require all six captures and were never submitted.
+`assert_probe.py evaluate` and `bypass_probe.py report` have not graded the run.
+**This record's status and decision are unchanged.**
 The run's per-unit preview (simulated, mixed model, the probe's per-unit functions without its
 envelope checks) replaces none of the estimates above, but it bears on them:
 
@@ -144,11 +146,12 @@ envelope checks) replaces none of the estimates above, but it bears on them:
   excursion of the re-enable, which the control's filter mostly rejects, and the copy then has
   further to fall. At 920 ns it falls at 1.5 mV/ns while the reference tap falls at 5.1 mV/ns.
 - **tt, bypass only.** Late by 55.4 ns from power-up and on time by 5.6 ns after the re-enable.
-  The tt control did not run, so the effect of the switch at tt is not shown.
-- **Pulses.** Every low pulse of `s2_n` (34 and 33 at tt, 19 and 19 at ss) coincided with
-  conduction. None was suppressed, and the opening step on `vsb` stayed under 0.75 mV.
+  Without the control capture the effect of the switch at tt remains unknown.
+- **Pulses.** Every `s2_n` low pulse overlapped conduction. At tt, 23 of 34 pulses at
+  power-up and 29 of 33 after re-enable had a new closure. At ss the counts were 11 of 19
+  and 17 of 19. The opening step on `vsb` stayed under 0.75 mV.
 - **ff, control only.** `s2_n` never settles and `LOCK` never rises, as in the #554 archive.
-  `STILL` returns 57.4 ns before the re-enable deadline. The bypass at ff did not run.
+  `STILL` returns 57.4 ns before the re-enable deadline.
 
 A remedy has to be on time in both acquisitions at tt and ss. Three of the four bypass
 acquisitions captured are late. If the complete capture confirms them, the bypass alone is a

@@ -470,8 +470,8 @@ drop (decisions 0031 and 0035). The counter and the low-pass are not scaled with
   keep the #545 clear and the 0035 sensor on both sides. Only the experimental deck
   adds a phase-controlled transmission gate across the five resistors.
   The [first live run](../sim/lock-assert/results/20270101T183116Z-bypass/record.md) is
-  incomplete for want of fleet capacity, so there is **no bypass verdict and no change to the
-  schematic**. Its per-unit preview (simulated, mixed model, not the graded comparison) shows:
+  incomplete, so there is **no bypass verdict and no change to the schematic**.
+  The per-unit preview covers four simulated mixed-loop units at reduced corners.
   - **ss, the one matched pair, 0035 sensor.** The unmodified detector is late by 119.2 ns from
     power-up and 35.2 ns after the re-enable. With the bypass it is late by 107.2 and 50.2 ns.
   - **The copy's fall is current-limited while the switch conducts.** From power-up it falls at
@@ -481,11 +481,13 @@ drop (decisions 0031 and 0035). The counter and the low-pass are not scaled with
     After the re-enable the closed switch lets it follow the rail peak up, and it is 40.9 mV
     behind at the last opening at ss, against 24.9 mV without the switch.
   - **tt, candidate only.** Late by 55.4 ns from power-up, on time by 5.6 ns after the
-    re-enable. The tt control did not run.
+    re-enable. The tt control capture is missing.
   - **ff, control only.** `s2_n` never settles (2126 crossings after the re-enable) and `LOCK`
     never rises, as on the 0031 sensor. `STILL` returns 57.4 ns before the re-enable deadline,
     less than the 65 to 66 ns the count takes at the other corners.
-  - **Every `s2_n` low pulse toggles the switch**, once per input cycle near the window edge.
+  - **Every `s2_n` low pulse overlapped conduction.** At tt power-up, 23 of 34 pulses had
+    a new closure. The switch stayed closed through the 29.330–30.306 ns pulse and first
+    opened at 38.401 ns.
   - **Sensor alone.** `STILL` is high with VCTRL at the VSS rail on the 0035 sensor, where the
     0031 sensor read low, so `good` at that rail rests on the phase flags. Not tested further here.
 

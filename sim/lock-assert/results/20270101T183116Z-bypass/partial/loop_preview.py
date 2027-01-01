@@ -13,12 +13,12 @@ this applies their own per-unit functions to each collected corner instead:
 - `bypass_probe.loop_wave` and `observations`, for a corner whose candidate waveform is
   present: the waveform is checked against the envelope's tap samples and flag crossings,
   then sampled at every switch opening and at quiet. A corner with only one side gets
-  that side alone. Only the waveform path lookup is replaced (see `read_wave` below).
+  that side alone. See `waveform_env` for how the resumed jobs are identified.
 - `tracking` (here): the candidate's copy at fixed times while its switch conducts.
 
 Not run: evaluate's envelope-level checks (three units, deck and DUT identity, model
-sections, capture duration) and the isolated sensor replays. Each side's envelope is
-`loop/f100.envelope.json`, or `loop/f100.partial.envelope.json.gz` as archived.
+sections, capture duration) and the isolated sensor replays. Only the archived
+`loop/f100.partial.envelope.json.gz` on each side belongs to this preview.
 """
 import gzip
 import json
@@ -30,52 +30,40 @@ sys.path.insert(0, str(REPO / "sim/lock-assert"))
 sys.path.insert(0, str(REPO / "sim/harness"))
 import assert_probe as probe  # noqa: E402
 import bypass_probe as bp  # noqa: E402
+import lock_history  # noqa: E402
 
 LABEL = {"mos_tt": "tt / 1.20 V / 27 °C", "mos_ss": "ss / 1.08 V / 125 °C", "mos_ff": "ff / 1.32 V / −40 °C"}
 PHASES = (("acquisition", "power-up"), ("reenable", "re-enable"))
 
 
 def envelope(loop):
-    path = loop / "f100.envelope.json"
-    if path.exists():
-        return json.loads(path.read_text())
-    path = loop / "f100.partial.envelope.json.gz"
-    if not path.exists():
-        return None
-    with gzip.open(path, "rt") as stream:
+    with gzip.open(loop / "f100.partial.envelope.json.gz", "rt") as stream:
         return json.load(stream)
 
 
-def read_wave(directory, tag, corner, env, signals):
-    """bypass_probe.read_wave for either artifact layout of this run.
+def waveform_env(corner, env):
+    """Bind the corner to its fleet job before using the probe's waveform reader.
 
-    The first submission keeps a unit under artifacts/<tag>/<job>/<corner>/. `klt sim --resume`
-    harvests it into artifacts/<tag>/<corner>/ and the resumed envelope records that path, which
-    lock_history.waveform_path refuses for a run of several jobs. Accept exactly those two
-    shapes, for this corner's own directory name and job.
+    A harvested job (#571) has the single-job layout artifacts/f100/<corner>/.
+    Give waveform_path the owning worker's metadata for that layout only.
+    It checks the PVT, tag, directory and filename in both layouts.
     """
-    cid = probe.evidence.pvt_id(corner)
-    if corner["corner_id"] != cid:
-        raise ValueError("corner ID disagrees with process, supply or temperature")
-    name = cid.translate(str.maketrans({"/": "_", "=": None, "-": "n", ".": "p"}))
-    raw = Path(corner["artifacts"]["raw"])
-    parts, job = raw.parent.parts, corner.get("job_id")
-    if parts[-3:] == ("artifacts", tag, name):
-        rel = parts[-3:]
-    elif job and parts[-4:] == ("artifacts", tag, job, name):
-        rel = parts[-4:]
-    else:
-        raise ValueError("raw artifact path disagrees with request, corner or shard")
-    if raw.name != "waveform.raw":
-        raise ValueError("invalid waveform name")
-    path = Path(directory).joinpath(*rel, "waveform.raw")
-    with (path.open("rb") if path.exists() else gzip.open(path.with_suffix(".raw.gz"), "rb")) as stream:
-        wave = bp.waveform.read_waveform(stream, ["time", *signals])
-    bp.waveform.check_grid(wave, bp.RUN, 10e-12)
-    return wave
-
-
-bp.read_wave = read_wave
+    remote = env["environment"]["remote"]
+    job = corner.get("job_id")
+    if not job or lock_history.artifact_shard(corner, remote) != (job,):
+        raise ValueError("expected a recorded fleet job for this corner")
+    artifacts = corner["artifacts"]
+    parent = Path(artifacts["raw"]).parent
+    for name in ("deck", "log", "waveform", "values"):
+        if artifacts.get(name) and Path(artifacts[name]).parent != parent:
+            raise ValueError(f"{name} and raw artifacts have different directories")
+    if parent.parent.name != probe.LOOP_TAG:
+        return env
+    for worker in remote.get("fleet", []):
+        if (worker and worker["job_id"] == job and corner["corner_id"] in worker.get("corner_ids", [])
+                and worker.get("resumed") is True):
+            return {"environment": {"remote": worker}}
+    raise ValueError("flat artifact directory requires a resumed job for this corner")
 
 
 TRACK_AT_NS = (5, 10, 20, 30, 40, 50, 60, 905, 910, 920, 930, 940, 950, 960)
@@ -128,9 +116,6 @@ def main(run, output):
         manifest = probe.evidence.load(str(loop / "manifest.json"))
         request = probe.evidence.load(str(loop / "requests/f100.request.json"))
         env = envs[variant] = envelope(loop)
-        if env is None:
-            report.setdefault("sides_without_envelope", []).append(variant)
-            continue
         req = dict(manifest["requests"][0], lock_end_s=probe.sample_time(request, "lock_end"), historical=False)
         for corner in env["corners"]:
             tag = corner["process"]
@@ -148,7 +133,7 @@ def main(run, output):
         corners = entry.pop("_corner", {})
         if "bypass" not in corners:
             continue
-        waves = {v: bp.loop_wave(run, v, c, envs[v]) for v, c in corners.items()}
+        waves = {v: bp.loop_wave(run, v, c, waveform_env(c, envs[v])) for v, c in corners.items()}
         trace = bp.observations(waves, corners["bypass"]["supply_v"]["Vdd"])
         trace["allowance_0031_mv"] = {"mos_tt": 41, "mos_ss": 26}.get(tag)
         if trace["allowance_0031_mv"] is not None:
@@ -227,8 +212,8 @@ def main(run, output):
                          sum(1 for p in pulses if p["s1_also_low"]),
                          f(max((p["peak_gds_us"] for p in pulses), default=None), 0),
                          f(max((p["peak_abs_ids_ua"] for p in pulses), default=None), 1)])
-        table(["interval", "conducting intervals", "first closes (ns)", "last opens (ns)", "`s2_n` low pulses",
-               "closed the switch", "switch already on", "no conduction", "`s1` also low", "peak gds (µS)",
+        table(["interval", "conducting intervals", "first interval starts (ns)", "last opens (ns)", "`s2_n` low pulses",
+               "with a new closure", "already on at start", "no conduction", "`s1` also low", "peak gds (µS)",
                "peak abs ids (µA)"], rows)
         print(f"### {LABEL[tag]}: the candidate's copy while its switch conducts\n")
         table(["t (ns)", "VCTRL (V)", "`vsa − vsb` (mV)", "`vsb0 − vsb` (mV)", "`vsb` slew (mV/ns)", "`vsa` slew (mV/ns)",

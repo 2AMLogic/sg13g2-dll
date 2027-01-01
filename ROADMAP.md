@@ -138,8 +138,8 @@ an extraction.
    after its 128-cycle deadline and never rose at ff, where a phase flag did
    not settle. Decision 0033 proposes testing a filter bypass (#557).
    Its [first live run](sim/lock-assert/results/20270101T183116Z-bypass/record.md)
-   is incomplete and decides nothing: the batch fleet had no capacity for
-   two of the six mixed-loop units or for the isolated sensor replays.
+   is incomplete and leaves the bypass undecided. Four of six mixed-loop units
+   were collected. The isolated sensor replays need all six and were never submitted.
    A per-unit preview of the one matched pair, ss on the 0035 sensor, has both
    detectors late in both acquisitions, and the bypass later than the control
    after the re-enable (50.2 against 35.2 ns; simulated, mixed model). The

@@ -16,20 +16,24 @@ No simulator ran on the submitting host.
 
 | part | side | corner | fleet job | submitted | launched | collected | state at the end of the step |
 |---|---|---|---|---|---|---|---|
-| loop | control | tt / 1.20 V / 27 °C | `klt-sim-103cbb232f538a0f1e9d081d3cb8` | 18:33:06 | - | - | **never launched**: every launch refused for capacity; staged, fleet status `pending` |
+| loop | control | tt / 1.20 V / 27 °C | `klt-sim-103cbb232f538a0f1e9d081d3cb8` | 18:33:06 | unknown | - | **uncollected**, launch unconfirmed |
 | loop | control | ss / 1.08 V / 125 °C | `klt-sim-103cbb232f538a0f8f162ee0751d` | 18:33:06 | 18:44:28 | 19:11:31 | collected |
 | loop | control | ff / 1.32 V / −40 °C | `klt-sim-103cbb232f538a0f1bfa08be1b47` | 18:33:05 | 20:10:44 | 20:38:19 | collected |
 | loop | bypass | tt / 1.20 V / 27 °C | `klt-sim-43dcfe2b44b5184081c4d1190cc5` | 18:33:24 | 18:52:39 | 19:22:02 | collected |
 | loop | bypass | ss / 1.08 V / 125 °C | `klt-sim-43dcfe2b44b5184070507a528551` | 18:33:23 | 19:42:23 | 20:08:04 | collected |
-| loop | bypass | ff / 1.32 V / −40 °C | `klt-sim-43dcfe2b44b518409679d70aaa8f` | 18:33:23 | - | - | **never launched**: every launch refused for capacity; staged, fleet status `pending` |
+| loop | bypass | ff / 1.32 V / −40 °C | `klt-sim-43dcfe2b44b518409679d70aaa8f` | 18:33:23 | unknown | - | **uncollected**, launch unconfirmed |
 | sensor | control | all three | `klt-sim-b89e263da83a08f5acd1bb5a8f42` | 18:33:05 | 18:49:41 | 18:50:23 | collected, status pass, 3 of 3 corners; unit run times 31.9, 31.1, 31.4 s |
 | sensor | bypass | all three | `klt-sim-9f735f06cf9cf43ed220c555c9d2` | 19:03:05 | 19:08:08 | 19:09:11 | collected, status pass, 3 of 3 corners; unit run times 34.9, 34.5, 34.2 s |
 
-Times are UTC on 2027-01-01. The fleet's shared vCPU budget (`BATCH_MAX_VCPU=1024`, shared with
-other sweeps) refused launches from the first submission at 18:33 to the end of the step
-("Submission history"). That leaves both nominal sensor sweeps, one matched pair of loop units at
-ss, the candidate alone at tt and the control alone at ff. The control at tt and the candidate at
-ff never launched, and no replay was submitted.
+Times are UTC on 2027-01-01. The fleet repeatedly refused launches under its shared vCPU budget
+(`BATCH_MAX_VCPU=1024`). Both nominal sensor sweeps finished. The collected loops cover one
+matched pair at ss, the candidate alone at tt and the control alone at ff.
+
+For the tt control and ff candidate, the last attempts ended with the client interrupted.
+Both `*/loop/artifacts/f100/batch-shards.json` files still show `launching` with no `launched_at`.
+The [control](control/loop/f100.resume1.stderr) and [candidate](bypass/loop/f100.resume1.stderr)
+logs explicitly leave those launches uncertain. The isolated sensor replays need all six loop
+captures, so none was submitted.
 
 `assert_probe.py evaluate` and `bypass_probe.py replay` refuse a run with a lost unit, so this
 directory has no `timings.json`, `loop-trace.json` or `comparison.json`. The loop numbers below
@@ -92,20 +96,23 @@ copy falls at 5.4 to 5.6 mV/ns with 9.0 to 9.7 µA in the switch from 5 to 30 ns
 to 201 mV, while `vsa` falls at 22.8 mV/ns 5 ns into the run. It is 75.2 mV behind at the last
 opening and 74.8 mV at quiet, 33.8 mV beyond
 the 41 mV estimate. After the re-enable it is on time by 5.6 ns with 17.9 mV at the last opening
-and 18.3 mV at quiet. **The tt control did not
-run**, so this run cannot say whether the switch helped at tt. The #554 figure of 4.4 ns late
-belongs to the 0031 sensor.
+and 18.3 mV at quiet. Without the tt control capture we cannot say whether the switch helped
+at tt. The #554 figure of 4.4 ns late belongs to the 0031 sensor.
 
 ### Switch conduction
 
-Every low pulse of `s2_n` coincided with conduction: it closed the switch or found it closed
-(34 and 33 pulses at tt, 19 and 19 at ss, power-up and re-enable). None was suppressed by gate
-delay or switch capacitance. While `s2_n` toggles near the edge of the phase window the switch
-opens and closes once per input cycle: 24 and 29 conducting intervals at tt, 12 and 17 at ss.
-`s1` was also low during two pulses after power-up and one after the re-enable at each corner,
-where attribution to `s2_n` alone is ambiguous. Over ±50 ps around an opening `vsb` moves by at
-most 0.65 mV (tt) and 0.74 mV (ss), underlying slew included, beside tap drops of 2.85 to
-3.32 mV.
+Every `s2_n` low pulse overlapped conduction. At tt a new closure occurred for 23 of 34 pulses
+at power-up and 29 of 33 after re-enable. At ss the counts were 11 of 19 and 17 of 19.
+For example, at tt the switch conducted continuously from startup to 38.401 ns, including
+the entire 29.330–30.306 ns pulse. That pulse has `already_on: true` and an empty `close_ns`
+in [the event list](partial/loop-preview.json).
+
+The tables count new closures through one cycle after the low pulse ends, stopping at the
+next low. A switch already on at the start can open and close again in that interval.
+Two power-up pulses at tt and one at ss count in both columns. At each corner `s1` was also
+low in two power-up intervals and one re-enable interval, so attribution to `s2_n` alone is
+ambiguous there. Over ±50 ps around an opening `vsb` moves by at most 0.65 mV (tt) and
+0.74 mV (ss), underlying slew included, beside tap drops of 2.85 to 3.32 mV.
 
 ### ff / 1.32 V / −40 °C, the control alone
 
@@ -118,8 +125,7 @@ the other corners.
 
 Assertion at ff on the 0035 control is therefore **not demonstrated**, for the phase-window reason
 #554 reported and #556 and decision 0034 carry. That the sensor alone would have left too little
-time for the count is an estimate from those two intervals, not a run. The candidate at ff did not
-run.
+time for the count is an estimate from those two intervals. The ff candidate capture is missing.
 
 ### Nominal sensor sweeps, complete on both sides
 
@@ -179,14 +185,13 @@ the probe's timing diagnostic, the first solver point after the last VCTRL excur
 `check_simulated` on each sensor envelope and then `sensor_corner`. `check_identity` needs the
 loop envelope and was not run.
 
-**One tool gap met on the way.** `klt sim --resume` harvests a finished unit into
-`artifacts/f100/<corner>/`, and the resumed envelope records that path. The first submission
-kept it under `artifacts/f100/<job>/<corner>/`. `lock_history.waveform_path` accepts only the
-second shape for a run of several jobs, so `bypass_probe.py` refuses the waveform of a resumed
-run ("raw artifact path disagrees with request, corner or shard", #571). The preview replaces
-that lookup alone and accepts exactly those two shapes for the corner's own directory and job.
-The candidate's archived report is a resumed one. The control's came from
-`klt sim --attach <batch-shards.json> --collect-partial`, which keeps the first shape.
+**Waveform paths.** The control's `--attach ... --collect-partial` report records
+`artifacts/f100/<job>/<corner>/`. The candidate's `--resume` report records harvested units
+under `artifacts/f100/<corner>/`, a layout the probe rejects for a fleet of jobs (#571).
+The preview checks the corner's job against the fleet with `lock_history.artifact_shard`
+and requires the raw file and its companions to share a directory. Only for a harvested
+path whose owning job reports `resumed: true` does it pass that job's metadata to the
+probe's single-job path check. Both layouts use the probe's waveform reader.
 
 ## Limits
 
@@ -222,13 +227,13 @@ klt `0.10.9` (`runner_compatibility: match`), ngspice 47, spot `c7i.4xlarge` for
   client ended at 19:54:25 with exit 4 (`f100.attempt1.stderr`). `klt sim --resume` at 19:54:48
   harvested ss and retried both. ff launched at 20:10:44, 28 s before that client was stopped for
   its report, ran on in the fleet and was collected at 20:38:19 with `klt sim --attach
-  <batch-shards.json> --collect-partial`, which launches nothing (`f100.collect.stderr`). tt was
-  never launched.
+  <batch-shards.json> --collect-partial`, which launches nothing (`f100.collect.stderr`).
+  The client was interrupted during the tt launch attempt.
 - **Loop, candidate.** tt launched at 18:52:39 (collected 19:22:02) and ss at 19:42:23. The
   submitting session's own 90 minute limit stopped the client at 20:02 before ss finished
   (`f100.attempt1.stderr`); the fleet job ran on. `--resume` at 20:07:30 harvested tt and ss
-  (collected 20:08:04). That client was then stopped for its report. ff was never launched.
-- No batch job was launched for the isolated replays, which need all six loop captures.
+  (collected 20:08:04). That client was interrupted during the ff launch attempt.
+- No isolated replay was submitted because two of the six required loop captures were missing.
 
 Simulator notices: `dc_homotopy_recovery` (info, the operating point was found by gmin stepping)
 at every collected unit, and at tt of the control sensor deck a `singular_matrix` warning on
@@ -286,7 +291,7 @@ Printed by `partial/loop_preview.py` and `partial/sensor_preview.py`.
 
 ### tt / 1.20 V / 27 °C: switch conduction on the candidate (50 µS threshold)
 
-| interval | conducting intervals | first closes (ns) | last opens (ns) | `s2_n` low pulses | closed the switch | switch already on | no conduction | `s1` also low | peak gds (µS) | peak abs ids (µA) |
+| interval | conducting intervals | first interval starts (ns) | last opens (ns) | `s2_n` low pulses | with a new closure | already on at start | no conduction | `s1` also low | peak gds (µS) | peak abs ids (µA) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | power-up | 24 | 0.000 | 61.353 | 34 | 23 | 13 | 0 | 2 | 860 | 23.6 |
 | disabled | 0 | - | - | 0 | 0 | 0 | 0 | 0 | - | - |
@@ -328,7 +333,7 @@ and its absolute `vsb` step 0.004 to 0.647 mV.
 
 ### ss / 1.08 V / 125 °C: switch conduction on the candidate (50 µS threshold)
 
-| interval | conducting intervals | first closes (ns) | last opens (ns) | `s2_n` low pulses | closed the switch | switch already on | no conduction | `s1` also low | peak gds (µS) | peak abs ids (µA) |
+| interval | conducting intervals | first interval starts (ns) | last opens (ns) | `s2_n` low pulses | with a new closure | already on at start | no conduction | `s1` also low | peak gds (µS) | peak abs ids (µA) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | power-up | 12 | 0.000 | 36.550 | 19 | 11 | 9 | 0 | 2 | 477 | 15.9 |
 | disabled | 0 | - | - | 0 | 0 | 0 | 0 | 0 | - | - |
@@ -436,51 +441,26 @@ and its absolute `vsb` step 0.072 to 0.740 mV.
 | mos_ff/1.320V/-40C | `fast` | -384.14 | -327.66 | -224.83 | -148.93 | -97.39 | -63.30 | -41.02 | -17.18 | -7.24 | -2.46 | -0.84 | -0.10 | -0.001 | 3.37 / 3.37 |
 | mos_ff/1.320V/-40C | `low` | 384.44 | 307.07 | 196.17 | 125.97 | 81.24 | 52.60 | 34.15 | 14.45 | 6.12 | 2.07 | 0.71 | 0.08 | -0.001 | 3.37 / 3.37 |
 
-## Finishing the run
+## Completing #557
 
-Still owed for #557: the control at tt and the candidate at ff, then `dllbench.py grade`,
-`evaluate`, `replay`, the three replay
-grids, `report` and the nine-entry waveform manifest. Two ways to get there, both from the
-repository root on a batch-capable host.
+Use the [paired experiment instructions](../../README.md#paired-bypass-experiment) on a
+batch-capable host with a **fresh timestamped directory**. Repeat both sides, including the
+four loop units collected here. Publish the grades, all three isolated replays, the comparison
+and the verified nine-entry waveform manifest together in that new directory.
 
-**A fresh directory** needs nothing but fleet capacity: follow the
-[probe README](../../README.md#paired-bypass-experiment) with a new output path. The units
-collected here run again.
-
-**Resuming this directory** keeps them. It needs the pinned PDK under `/home/ubuntu/share/pdk`
-(the requests name that path), the fleet jobs still in the job bucket (objects expire after
-30 days) and, for `replay` and `report`, the harness change in #571.
-
-```bash
-set -eu
-source sim/harness/env.sh
-sim/check-pins.sh
-bench=sim/lock-assert
-out="$bench/results/20270101T183116Z-bypass"
-klt artifact get "$out/waveforms.manifest.json" --all -o .    # the collected units' waveforms
-
-for side in control bypass; do
-    dir="$out/$side/loop"
-    klt sim "$dir/requests/f100.request.json" --backend batch --wait-for-capacity 600 --resume \
-        --format json -o "$dir/artifacts/f100" --report-out "$dir/f100.envelope.json" \
-        > /dev/null 2> "$dir/f100.resume2.stderr" || test "$?" -eq 3
-    python3 -I sim/harness/dllbench.py grade "$bench" "$dir" || test "$?" -eq 6
-    python3 -I "$bench/assert_probe.py" evaluate "$out/$side"
-done
-```
-
-`klt sim` exits 4 while a launch is still refused; repeat the resume. It collects every unit
-whose fleet job finished, polls one still running and launches a staged job under the id the
-shard map records. `batch-shards.json`, `batch-run-history.json` and `checkpoint.json` are klt's
-state for these submissions and change when one is resumed. The evidence of this step is in the
-other files listed below, which a resume does not write to. Whether `evaluate` accepts a resumed
-envelope is not established (#571).
+Leave this partial run [append-only](../../../README.md). Resuming in place would rewrite
+the archived shard maps, run histories and checkpoints.
 
 ## Regenerating the preview
 
-From the repository root, with the three waveforms restored:
+From the root of a clean checkout, restore the four waveforms with `KLT_ARTIFACT_BROKER`
+set and a [client supporting `--all`](../../README.md#paired-bypass-experiment). The loop
+preview reads three waveforms (both sides at ss and the candidate at tt). It always reads
+the two archived `f100.partial.envelope.json.gz` files, even if a later
+`f100.envelope.json` is present.
 
 ```bash
+set -eu
 run=sim/lock-assert/results/20270101T183116Z-bypass
 klt artifact get "$run/waveforms.manifest.json" --all -o .
 tmp=$(mktemp -d)
@@ -490,7 +470,7 @@ cmp "$run/partial/loop-preview.json" "$tmp/loop-preview.json"
 cmp "$run/partial/sensor-nominal.json" "$tmp/sensor-nominal.json"
 ```
 
-The sensor preview needs no waveform. Neither needs a simulator or the fleet.
+The sensor preview needs no waveform. After the download both previews run offline.
 
 ## Files
 
@@ -500,7 +480,7 @@ The sensor preview needs no waveform. Neither needs a simulator or the fleet.
   `bypass/sensor/slew.attempt{1,2}.*`: the two refused submissions of the same request
   (stderr, gzipped error envelope, cancel receipt).
 - `*/loop/f100.partial.envelope.json.gz`: each side's last `klt sim` report, with `lost_shard`
-  for the units that did not run. `f100.attempt1.stderr` and `f100.resume1.stderr`: the client
+  for the uncollected units. `f100.attempt1.stderr` and `f100.resume1.stderr`: the client
   logs. `artifacts/f100/`: klt's shard map, run history and checkpoint, the fleet receipts and
   each collected unit's deck as run, in both layouts described under "Method".
 - `partial/loop_preview.py`, `partial/loop-preview.json`: the per-unit preview, every number in
