@@ -89,6 +89,29 @@ class LockHistory(unittest.TestCase):
     def grade(self):
         return lock_history.check_trace(self.analyse(), self.period)
 
+    def test_limits_hold_whatever_the_rounding(self):
+        """5 mV is excluded and 2 % of a period included, on both sides of the representation error."""
+        self.assertLess(0.690 - 0.685, 5e-3)
+        for low, high, ok in ((0.685, 0.690, False), (0.685, 0.690 - 1e-12, True), (0.6, 0.605, False), (0.748, 0.753, False)):
+            self.assertIs(lock_history.ripple(low, high) < lock_history.VC_PP_MAX, ok, (low, high))
+        self.assertGreater(abs(1.99903e-6 - 1.99805e-6 - 1e-9), 0.02 * 1e-9)
+        for arrival, ok in ((1.99903e-6, True), (1.99907e-6, True), (1.99903e-6 - 1e-18, False), (1.99907e-6 + 1e-18, False)):
+            self.assertIs(lock_history.delay_error(1.99805e-6, arrival, 1e-9, 0.02) <= 0.02 * 1e-9, ok, arrival)
+
+    def test_final_predicate_uses_the_same_limits(self):
+        """The reported figures agree with the verdict: dllbench compares them with the limits again."""
+        n = 100
+        ref = [5e-11 + k * 1e-9 for k in range(n)]
+        t = [k * 1e-9 for k in range(n + 1)]
+        for late, top, ok in ((20e-12, 0.6, True), (20e-12 + 1e-18, 0.6, False), (-20e-12, 0.6, True),
+                              (0, 0.690, False), (0, 0.690 - 1e-12, True)):
+            arrivals = {r: r + 1e-9 + (late if k == 80 else 0) for k, r in enumerate(ref[:-1])}
+            low = 0.685 if top > 0.6 else 0.6
+            vc = [top if k == 80 else low for k in range(n + 1)]
+            final = lock_history.final_predicate(ref, arrivals, sorted(arrivals.values()), t, vc, 1e-9, 0.02)
+            self.assertIs(final["holds"], ok, (late, top))
+            self.assertIs(final["perr"] <= 0.02 and final["vctrl_pp_v"] < lock_history.VC_PP_MAX, ok, (late, top))
+
     def test_timely_acquisition(self):
         self.assertEqual(self.grade(), "pass")
 

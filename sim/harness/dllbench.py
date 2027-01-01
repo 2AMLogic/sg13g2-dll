@@ -606,7 +606,7 @@ def lock_time(period, st, vals, tol, j_end):
     tail = None
     for j in reversed(range(SAMPLE_STEP, j_end + 1, SAMPLE_STEP)):
         te, ds = vals.get(f"te_{j}"), vals.get(f"ds_{j}")
-        settled = te is not None and ds is not None and abs(ds - period) <= tol * period
+        settled = te is not None and ds is not None and lock_history.delay_error(0.0, ds, period, tol) <= tol * period
         if not settled:
             break
         if te >= ref:

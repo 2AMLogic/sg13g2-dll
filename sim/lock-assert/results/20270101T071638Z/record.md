@@ -102,13 +102,16 @@ limit. The two T8 arrivals are about 0.47 ns apart.
 | ff | 0.824318 to 1.034420 | 900.049 | 900.522 |
 
 Neither arrival starts the assertion clock. The `release_deadline_ns` field in the archive uses the
-second arrival as a reference for the re-enable excursion. This probe does not grade release.
+second arrival as a reference for the re-enable excursion. Release is checked from the loss itself,
+the end of the cycle that the disable interrupts (REF edge 801, 800.05 ns): `LOCK` owes a fall by
+928.05 ns, and at tt and ss it falls before 901.6 ns.
 
 Before it grades, `evaluate` refuses a run whose capture does not reach the planned stop (every REF
 edge, both enable edges, VCTRL's extremes in every cycle, every T8 arrival owed within tolerance), and
 envelopes that did not simulate this directory's own decks, DUT and three corners. A `LOCK` rise with
-no qualifying window in the preceding 128 cycles is graded premature. All six acquisitions here pass
-those checks, and none of their rises is premature.
+no qualifying window in the preceding 128 cycles is graded premature, and `LOCK` is checked against
+row 12 over the whole capture, not only at the last window. All six acquisitions here pass the capture
+checks, none of their rises is premature, and the deadlines they miss are the ones in the tables.
 
 Sensor recovery is the last VDD/2 rise of `STILL` after which it stays high through 1800 ns. The
 probe checks the crossing history against the samples at 299 and 1799 ns.

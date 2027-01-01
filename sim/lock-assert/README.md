@@ -30,7 +30,9 @@ The sensor cases are `fast`, `w64` and `w256` (VDD rail to the lock bias in 1, 6
 pairs REF and T8 rises by index and uses the VCTRL extrema recorded for each input cycle. It has
 no intermediate tap waveforms to trace an edge through the line. A window needs 64 consecutive
 cycles with EN high throughout, each delay within 2 % of one period, and less than 5 mV peak to
-peak across the window. Window j qualifies at the later of REF rise j+1 and T8 rise j.
+peak across the window. Window j qualifies at the later of REF rise j+1 and T8 rise j. A delay error
+of exactly 20 ps passes and a movement of exactly 5 mV fails; the comparison ignores floating-point
+rounding only (at most 2e-9 ps and 1e-15 V).
 
 The assertion deadline is 128 periods after the first qualifying window that holds through the
 end of the acquisition. A T8 arrival observed in the last partial input cycle still counts in
@@ -40,11 +42,22 @@ the sampled levels.
 
 | verdict | when |
 |---|---|
-| on time | high at the deadline on a rise that answers a completed qualifying window |
+| on time | high at the deadline on a rise that answers a completed qualifying window, with no other row 12 violation in that acquisition |
+| violated | the same rise, but row 12 is broken elsewhere in the acquisition; its margin is still printed |
 | late, absent | low at the deadline; rises later, or never |
 | premature | a rise with no qualifying window in the preceding 128 cycles, which row 12 forbids, even if `LOCK` is high at the deadline |
 | not demonstrated | already high when the window began, or raised on history from before the loss |
 | inconclusive | the deadline lies past the end of the run |
+
+Row 12 is checked over the whole capture with the interval rules of `lock_history.check_trace`, and
+every verdict lists the violations it does not itself state (`row12_faults` in `timings.json`):
+
+- `LOCK` high with no qualifying window in the preceding 128 cycles, at any point of a high interval;
+- `LOCK` low at the deadline of an earlier run of windows that held that long, or falling while the
+  predicate still holds after the deadline;
+- `LOCK` not fallen 128 cycles after a loss it was high for, even if the predicate holds again by then.
+
+They are also listed when no qualifying window holds through the end.
 
 "First false window launched after it" gives the T8 arrival for the first REF launch after
 re-enable. Its history includes disabled cycles. The sensor probe checks the `STILL` samples at

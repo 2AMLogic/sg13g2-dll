@@ -28,6 +28,7 @@ NETLIST = os.path.join(SIM, "..", "design", "netlist", "lock_detector.spice")
 _SPEC = importlib.util.spec_from_file_location("lock_assert_probe", os.path.join(BENCH, "assert_probe.py"))
 probe = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(probe)
+import lock_history  # noqa: E402  (the probe puts sim/harness on the path)
 
 T = probe.PERIOD
 
@@ -77,19 +78,19 @@ class Predicate(unittest.TestCase):
         self.assertIsNone(probe.first_sustained(trace(400, bad_delay={399}), 151, 400))
 
 
-def cycles(a, b):
-    """Window ends at every whole nanosecond from a to b, in seconds."""
-    return [k * 1e-9 for k in range(a, b + 1)]
+def run_of(a, b, loss=None):
+    """A qualifying run: windows end at every whole nanosecond from a to b, and the next one fails."""
+    return (a * 1e-9, b * 1e-9, (b + 1 if loss is None else loss) * 1e-9)
 
 
 class Assertion(unittest.TestCase):
     """One window from 1000 to 1064 ns with its deadline at 1192 ns, in an acquisition that starts at
     900 ns. The predicate held up to 899 ns, and holds again from 1064 ns on."""
 
-    def grade(self, events, start_high=False, stop=2000e-9, holds=None):
-        holds = cycles(100, 899) + cycles(1064, 2000) if holds is None else holds
+    def grade(self, events, start_high=False, stop=2000e-9, runs=None):
+        runs = [run_of(100, 899), run_of(1064, 2000, 2000)] if runs is None else runs
         return probe.assertion(start_high, [(t * 1e-9, kind) for t, kind in events], 1000e-9, 1064e-9, 1192e-9, stop,
-                               holds, 900e-9)
+                               runs, 900e-9)
 
     def test_rise_inside_the_deadline_is_on_time_with_its_margin(self):
         a = self.grade([(950, "fall"), (1150, "rise")], start_high=True)
@@ -128,14 +129,14 @@ class Assertion(unittest.TestCase):
         self.assertEqual(a["verdict"], "premature")
 
     def test_a_rise_on_old_history_that_does_not_expire_is_allowed_but_shows_no_assertion(self):
-        holds = cycles(100, 980) + cycles(1064, 2000)
-        a = self.grade([(985, "fall"), (1010, "rise")], start_high=True, holds=holds)
+        runs = [run_of(100, 980), run_of(1064, 2000, 2000)]
+        a = self.grade([(985, "fall"), (1010, "rise")], start_high=True, runs=runs)
         self.assertEqual(a["verdict"], "not demonstrated")
         self.assertIn("before the predicate held again", a["why"])
 
     def test_a_rise_that_answers_an_earlier_brief_hold_is_on_time(self):
-        holds = cycles(100, 899) + cycles(990, 999) + cycles(1064, 2000)
-        a = self.grade([(902, "fall"), (1010, "rise")], start_high=True, holds=holds)
+        runs = [run_of(100, 899), run_of(990, 999), run_of(1064, 2000, 2000)]
+        a = self.grade([(902, "fall"), (1010, "rise")], start_high=True, runs=runs)
         self.assertEqual(a["verdict"], "on time")
 
     def test_a_premature_pulse_denies_credit_to_a_later_rise_and_is_named_beside_a_late_one(self):
@@ -372,6 +373,151 @@ class LoopEvaluation(unittest.TestCase):
                 end = j + 0.05 + max(0, delay_ps) / 1000
                 self.assertAlmostEqual(a["window_end_ns"], end)
                 self.assertAlmostEqual(a["deadline_ns"], end + 128)
+
+    def delay(self, unit, **edges):
+        """Place T8 edge j `ps` after REF edge j+1, for each j given as e1060=40."""
+        times = find(unit[0], "t_t8")["crossings"]["times"]
+        for name, ps in edges.items():
+            times[int(name[1:]) - 1] = probe.edge(int(name[1:]) + 1) + ps * 1e-12
+        return unit
+
+    def rendered(self, out):
+        return "\n".join(probe.tables({"loop": [out], "sensor": []}))
+
+    def faults(self, out, phase="reenable"):
+        return [{k: v if isinstance(v, str) or v is None else round(v, 3) for k, v in f.items()}
+                for f in (out[phase].get("assertion") or out[phase]).get("row12_faults", [])]
+
+    def test_history_that_expires_while_lock_is_high_is_not_on_time(self):
+        """Windows qualify from 1054.05 to 1059.05 ns and again from 1188.05 ns. The lookback
+        ends at 1187.05 ns with LOCK high, so the last nanosecond has nothing behind it."""
+        unit = self.delay(synthetic_corner(1130.0), e1060=40, e1124=40)
+        out = probe.loop_corner(*unit)
+        a = out["reenable"]["assertion"]
+        self.assertEqual(a["verdict"], "violated")
+        self.assertAlmostEqual(a["margin_ns"], 186.05)     # the sustained window's margin stays visible
+        self.assertEqual(self.faults(out), [{"fault": "unqualified high", "from_ns": 1187.05, "to_ns": 1188.05}])
+        self.assertIn("**ROW 12 VIOLATED**: `LOCK` high from 1187.050 to 1188.050 ns", self.rendered(out))
+        self.assertIn("is 186.050 ns early", self.rendered(out))
+        # A fall at the expiry and a new rise at the next qualification leave no gap.
+        for fall, verdict in ((1187.05, "on time"), (1187.06, "violated")):
+            unit = self.delay(synthetic_corner(None, lock_ns=[250, 902, 1130, fall, 1188.05]), e1060=40, e1124=40)
+            self.assertEqual(probe.loop_corner(*unit)["reenable"]["assertion"]["verdict"], verdict, fall)
+
+    def test_an_earlier_missed_deadline_is_flagged_beside_the_sustained_window(self):
+        """One late T8 edge 1200 ends a run that held past its 1182.05 ns deadline."""
+        for rise, missed in ((1380.0, True), (1120.0, False)):
+            unit = synthetic_corner(None, lock_ns=[250, 902, rise] if missed else [250, 902, 1120, 1201, 1380])
+            out = probe.loop_corner(*self.delay(unit, e1200=40))
+            a = out["reenable"]["assertion"]
+            self.assertAlmostEqual(a["window_end_ns"], 1264.05)
+            self.assertAlmostEqual(a["deadline_ns"], 1392.05)
+            self.assertAlmostEqual(a["margin_ns"], 12.05)
+            self.assertEqual(a["verdict"], "violated" if missed else "on time")
+            self.assertEqual(self.faults(out), [{"fault": "missed deadline", "deadline_ns": 1182.05,
+                                                 "window_end_ns": 1054.05, "held_to_ns": 1199.05}] if missed else [])
+        # A run lost before its own deadline owed no assertion.
+        out = probe.loop_corner(*self.delay(synthetic_corner(1300.0), e1180=40))
+        self.assertEqual(out["reenable"]["assertion"]["verdict"], "on time")
+
+    def test_a_fall_while_the_predicate_holds_is_not_on_time(self):
+        for lock in ([250, 902, 1120, 1300], [250, 902, 1120, 1300, 1310]):
+            out = probe.loop_corner(*synthetic_corner(None, lock_ns=lock))
+            self.assertEqual(out["reenable"]["assertion"]["verdict"], "violated")
+            self.assertEqual(self.faults(out), [{"fault": "early release", "fall_ns": 1300.0, "held_to_ns": 2000.0}])
+        out = probe.loop_corner(*synthetic_corner(None, lock_ns=[250, 500, 501, 902, 1120]))
+        self.assertEqual(out["acquisition"]["assertion"]["verdict"], "violated")
+        self.assertEqual(out["reenable"]["assertion"]["verdict"], "on time")
+
+    def test_requalification_does_not_excuse_a_missed_release(self):
+        """T8 edge 1200 is late, so the loss is at 1200.05 ns and LOCK owes a fall by 1328.05 ns."""
+        for fall, late in ((1328.05, False), (1328.06, True)):
+            unit = synthetic_corner(None, lock_ns=[250, 902, 1120, fall, 1340])
+            out = probe.loop_corner(*self.delay(unit, e1200=40))
+            self.assertEqual(out["reenable"]["assertion"]["verdict"], "violated" if late else "on time", fall)
+            self.assertEqual([f["fault"] for f in self.faults(out)], ["late release"] * late)
+        out = probe.loop_corner(*self.delay(synthetic_corner(1120.0), e1200=40))
+        self.assertIn("`LOCK` never falls after the loss at 1200.050 ns, deadline 1328.050 ns", self.rendered(out))
+
+    def test_lock_held_from_before_the_reenable_is_dated_after_it(self):
+        out = probe.loop_corner(*synthetic_corner(None, lock_ns=[250.0]))
+        self.assertEqual(out["acquisition"]["assertion"]["verdict"], "on time")
+        self.assertEqual(out["reenable"]["assertion"]["verdict"], "not demonstrated")
+        self.assertEqual(self.faults(out), [
+            {"fault": "unqualified high", "from_ns": 927.05, "to_ns": 1054.05},
+            {"fault": "late release", "loss_ns": 800.05, "deadline_ns": 928.05, "fall_ns": None}])
+        self.assertIn("not demonstrated: LOCK was already high when the window began; **also violated**", self.rendered(out))
+
+    def test_faults_are_reported_without_a_sustained_window(self):
+        unit = self.delay(synthetic_corner(None), e1990=40)
+        out = probe.loop_corner(*unit)
+        self.assertIsNone(out["reenable"]["qualifying"])
+        self.assertEqual([f["fault"] for f in self.faults(out)], ["missed deadline"])
+        self.assertIn("no sustained qualifying window; **also violated**: `LOCK` low at the 1182.050 ns deadline",
+                      self.rendered(out))
+
+    def test_the_probe_and_the_waveform_harness_agree_on_the_same_history(self):
+        """Both apply the same interval rules: a passing verdict here is a passing trace there."""
+        for rise, edges in ((1130.0, {"e1060": 40, "e1124": 40}), (1380.0, {"e1200": 40}), (1120.0, {}), (1216.0, {})):
+            unit = self.delay(synthetic_corner(rise), **edges)
+            a = probe.loop_corner(*unit)["reenable"]["assertion"]
+            t_ref, t_t8 = (find(unit[0], n)["crossings"]["times"] for n in ("t_ref", "t_t8"))
+            vals = probe.evidence.mvals(unit[0])
+            vhi, vlo = ({int(n[4:]): v for n, v in vals.items() if n.startswith(p)} for p in ("vhi_", "vlo_"))
+            win = probe.windows(t_ref, t_t8, vhi, vlo, 800e-9, 900e-9)
+            lock = find(unit[0], "t_lock")["crossings"]
+            highs = probe.high_spans(False, list(zip(lock["times"], lock["edges"])), 2e-6)
+            trace = lock_history.Trace(0, T, 0, 0, 0, 1, probe.qualifying_runs(sorted(win.items()), t_ref, 2e-6),
+                                       highs, 2e-6, False)
+            self.assertEqual(a["verdict"] == "on time", lock_history.check_trace(trace, T) == "pass", (rise, edges))
+
+    def test_the_5_mV_limit_is_exclusive_whatever_the_rounding(self):
+        # 0.690 - 0.685 = 4.999999999999893 mV in floating point.
+        for final, top, ok in ((0.685, 0.690, False), (0.685, 0.690 - 1e-12, True), (0.685, 0.690 + 1e-12, False),
+                               (0.748, 0.753, False), (0.748, 0.753 - 1e-12, True)):
+            unit = synthetic_corner(1120.0, final=final)
+            find(unit[0], "vhi_1999")["value"] = top
+            self.assertIs(probe.loop_corner(*unit)["final_window"]["row8_pass"], ok, (final, top))
+
+    def test_the_20_ps_limit_is_inclusive_whatever_the_rounding(self):
+        # 1999.03 - 1998.05 ns is below 980 ps in floating point.
+        for t8, ok in ((1.99903e-6, True), (1.99907e-6, True), (1.99903e-6 - 1e-18, False), (1.99903e-6 + 1e-18, True),
+                       (1.99907e-6 - 1e-18, True), (1.99907e-6 + 1e-18, False)):
+            unit = synthetic_corner(1120.0)
+            find(unit[0], "t_ref")["crossings"]["times"][1998] = 1.99805e-6
+            find(unit[0], "t_t8")["crossings"]["times"][1998] = t8
+            out = probe.loop_corner(*unit)
+            self.assertIs(out["final_window"]["row8_pass"], ok, t8)
+            self.assertEqual(out["reenable"]["qualifying"] is not None, ok)
+
+    def test_a_flag_with_no_crossing_is_high_since_the_reenable_not_never(self):
+        unit = synthetic_corner(1120.0)
+        find(unit[0], "t_s1").update(series("t_s1", True, []))
+        out = probe.loop_corner(*unit)
+        gate = out["reenable"]["gating"]
+        self.assertAlmostEqual(gate["phase_flags_true_ns"], 960.0)
+        self.assertEqual(gate["flags_high_since_reenable"], ["s1"])
+        self.assertNotIn("flags_low_at_end", gate)
+        self.assertIn("| 960.000 (`s1` high since before the re-enable) |", self.rendered(out))
+        self.assertIn("| high, no rise | 960.000 |", self.rendered(out))
+        self.assertNotIn("never", self.rendered(out))
+        # Neither flag moves: no delay marks the edge of the phase window.
+        find(unit[0], "t_s2n").update(series("t_s2n", True, []))
+        out = probe.loop_corner(*unit)
+        gate = out["reenable"]["gating"]
+        self.assertAlmostEqual(gate["phase_flags_true_ns"], 900.0)
+        self.assertNotIn("delay_when_flags_true_ps", gate)
+        self.assertIn("| 900.000 (`s1`, `s2_n` high since before the re-enable) | - | - | - |", self.rendered(out))
+
+    def test_a_flag_that_ends_low_is_never_and_names_its_own_crossings(self):
+        for times, start, text in (([], False, "`s1` never crossed VDD/2 after the re-enable"),
+                                   ([901e-9], True, "`s1` crossed VDD/2 1 times after the re-enable, last 901.000")):
+            unit = synthetic_corner(1120.0)
+            find(unit[0], "t_s1").update(series("t_s1", start, times))
+            find(unit[0], "s1_t0")["value"] = 1.2 * start
+            out = probe.loop_corner(*unit)
+            self.assertEqual(out["reenable"]["gating"]["flags_low_at_end"], ["s1"])
+            self.assertIn(f"**never**: `s1` low at the end; {text}", self.rendered(out))
 
     def test_a_missing_extreme_enable_edge_or_start_level_is_refused(self):
         for name, text in (("vhi_1500", "input cycle 1500"), ("vlo_1999", "input cycle 1999"), ("lock_t0", "lock_t0 is missing")):

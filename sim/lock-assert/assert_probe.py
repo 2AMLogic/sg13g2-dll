@@ -60,7 +60,9 @@ sys.path.insert(0, os.path.join(SIM, "harness"))
 import dllbench  # noqa: E402
 import evidence  # noqa: E402
 import gridspec  # noqa: E402
-from lock_history import LOCK_LATENCY_CYCLES as LAG, VC_PP_MAX as SPAN_LIMIT, WINDOW, predicate_windows  # noqa: E402
+from lock_history import (  # noqa: E402
+    LOCK_LATENCY_CYCLES as LAG, VC_PP_MAX as SPAN_LIMIT, WINDOW, delay_error, missed_assertions, missed_releases,
+    predicate_windows, qualifying_runs, roundoff, unqualified_highs)
 
 F0 = 1e9
 PERIOD = 1 / F0
@@ -403,60 +405,98 @@ def first_sustained(win, j_from, j_to):
     return found
 
 
-def unqualified_from(t, until, holds):
-    """First time in [t, until) at which the predicate held nowhere in the preceding 128 cycles, or
-    None. ``holds`` are the ends of every qualifying window, in time order."""
-    for h in holds:
-        if h > t:
-            break
-        t = max(t, h + LAG * PERIOD)
-    return t if t < until else None
+def high_spans(start_high, events, stop):
+    """(rise, fall) of each interval in which the signal is high, from time 0 to ``stop``."""
+    ends = ([(0.0, "rise")] if start_high else []) + events
+    return [(t, ends[i + 1][0] if i + 1 < len(ends) else stop) for i, (t, kind) in enumerate(ends) if kind == "rise"]
 
 
-def has_own_hold(lock_events, t, t_from, holds):
-    """Whether a qualifying window ended in this acquisition (from ``t_from``), after the last fall of
-    ``LOCK`` and no later than its rise at ``t``: what the rise can be answering."""
-    fell = max((x for x, kind in lock_events if kind == "fall" and x < t), default=t_from)
-    return any(max(fell, t_from) < h <= t for h in holds)
+def has_own_hold(highs, rise, runs, t_from):
+    """Whether the predicate held in this acquisition (from ``t_from``), after the last fall of ``LOCK``
+    and no later than its rise at ``rise``: what the rise can be answering."""
+    since = max([t_from] + [b for _, b in highs if b <= rise])
+    return any(start <= rise + roundoff(rise) and last > since for start, last, _ in runs)
 
 
-def premature_rises(lock_events, t_from, t_end, holds):
+def premature_rises(highs, runs, t_from, t_end, stop):
     """Rises of ``LOCK`` from ``t_from`` on that row 12 does not allow: ``LOCK`` = 1 needs the predicate
     to have held within the preceding 128 cycles. A rise on history from before a loss is premature
-    too when that history expires before the predicate holds again at ``t_end``."""
-    out = []
-    for i, (t, kind) in enumerate(lock_events):
-        if kind != "rise" or not t_from <= t < t_end:
-            continue
-        high_to = lock_events[i + 1][0] if i + 1 < len(lock_events) else math.inf
-        gap = unqualified_from(t, min(high_to, t_end), holds)
-        if gap is not None and (gap == t or not has_own_hold(lock_events, t, t_from, holds)):
-            out.append(t)
-    return out
+    too when that history expires before the predicate holds again."""
+    gaps = unqualified_highs(highs, runs, LAG * PERIOD, stop)
+    return sorted({rise for rise, _, a, _ in gaps
+                   if t_from <= rise < t_end and (a == rise or not has_own_hold(highs, rise, runs, t_from))})
 
 
-def assertion(start_high, lock_events, t_first, t_end, deadline, stop, holds, t_from=0.0):
+def row12_faults(highs, runs, lo, hi, stop, premature=(), graded=None):
+    """What row 12 forbids from ``lo`` to ``hi``, apart from the ``premature`` rises and a missed deadline
+    of the ``graded`` run (named by its first window), which the verdict states itself.
+
+    The interval rules are the waveform harness's own (``lock_history.check_trace``), over every high
+    interval and every qualifying run of the whole capture up to ``stop``, so that the verdict on one
+    run hides no other violation. Each one is dated by when it happens, not by the loss or the window
+    behind it: ``LOCK`` held past a release deadline may have been raised before the disable."""
+    lag, eps, faults = LAG * PERIOD, roundoff(stop), []
+    for rise, _, a, b in unqualified_highs(highs, runs, lag, stop):
+        a, b = max(a, lo), min(b, hi)
+        if a < b and rise not in premature:
+            faults.append({"fault": "unqualified high", "from_ns": a * 1e9, "to_ns": b * 1e9})
+    for loss, deadline, fall in missed_releases(highs, runs, lag, stop):
+        if lo <= deadline < hi and fall > deadline + eps:
+            faults.append({"fault": "late release", "loss_ns": loss * 1e9, "deadline_ns": deadline * 1e9,
+                           "fall_ns": None if fall == stop else fall * 1e9})
+    for start, deadline, end in missed_assertions(highs, runs, lag, stop):
+        low = not any(a <= deadline + eps and deadline < b for a, b in highs)
+        if low and start != graded and lo <= deadline < hi:
+            faults.append({"fault": "missed deadline", "deadline_ns": deadline * 1e9,
+                           "window_end_ns": start * 1e9, "held_to_ns": end * 1e9})
+        faults += [{"fault": "early release", "fall_ns": b * 1e9, "held_to_ns": end * 1e9}
+                   for _, b in highs if deadline < b < end - eps and lo <= b < hi]
+    return faults
+
+
+def fault_text(f):
+    if f["fault"] == "unqualified high":
+        return f"`LOCK` high from {f['from_ns']:.3f} to {f['to_ns']:.3f} ns with no qualifying window in the preceding {LAG} cycles"
+    if f["fault"] == "late release":
+        fall = "never falls" if f["fall_ns"] is None else f"falls at {f['fall_ns']:.3f} ns"
+        return f"`LOCK` {fall} after the loss at {f['loss_ns']:.3f} ns, deadline {f['deadline_ns']:.3f} ns"
+    if f["fault"] == "missed deadline":
+        return (f"`LOCK` low at the {f['deadline_ns']:.3f} ns deadline of the windows that hold from "
+                f"{f['window_end_ns']:.3f} to {f['held_to_ns']:.3f} ns")
+    return f"`LOCK` falls at {f['fall_ns']:.3f} ns while the predicate holds to {f['held_to_ns']:.3f} ns"
+
+
+def assertion(start_high, lock_events, t_first, t_end, deadline, stop, runs, t_from=0.0, faults_from=None, run=None):
     """Grade ``LOCK`` against one qualifying window (first edge at ``t_first``, ending at ``t_end``).
 
-    ``lock_events`` is every (time, "rise" | "fall") of the run, ``start_high`` the level before the
-    first, ``holds`` the end of every qualifying window of the run and ``t_from`` the start of the
-    acquisition being graded (power-up or the re-enable). On time: high at the deadline on a rise
-    that answers a completed window, with no premature rise before it. A rise with no qualifying
-    window in the preceding 128 cycles is "premature" (row 12: ``LOCK`` = 1 only if the predicate
-    held there), even when ``LOCK`` is high at the deadline. A ``LOCK`` that was already high when
-    the window began, or that rose on history from before the loss, shows no assertion at all, so it
-    is "not demonstrated", never a pass. A run that stops before the deadline is inconclusive."""
+    ``lock_events`` is every (time, "rise" | "fall") of the capture, which ends at ``run`` (default
+    ``stop``, the end of the graded acquisition), ``start_high`` the level before the first, ``runs`` the
+    (first window end, last window end, loss) of every qualifying run and ``t_from`` the start of the
+    acquisition (power-up or the re-enable). On time: high at the deadline on a rise that answers a
+    completed window, with no other violation of row 12 from ``faults_from`` (default ``t_from``) to
+    ``stop``; with one it is "violated", and the margin stays beside it. A rise with no qualifying
+    window in the preceding 128 cycles is "premature" (row 12: ``LOCK`` = 1 only if the predicate held
+    there), even when ``LOCK`` is high at the deadline. A ``LOCK`` that was already high when the window
+    began, or that rose on history from before the loss, shows no assertion at all, so it is "not
+    demonstrated", never a pass. A run that stops before the deadline is inconclusive. Every verdict
+    carries the other violations as ``row12_faults``."""
     out = {"window_end_ns": t_end * 1e9, "deadline_ns": deadline * 1e9}
+    run = stop if run is None else run
+    highs = high_spans(start_high, lock_events, run)
+    early = premature_rises(highs, runs, t_from, t_end, run)
+    faults = row12_faults(highs, runs, t_from if faults_from is None else faults_from, stop, run, early, t_end)
+    lock_events = [e for e in lock_events if e[0] <= stop]
+    if faults:
+        out["row12_faults"] = faults
     if deadline > stop:
         out.update(verdict="inconclusive", why="the run ends before the deadline")
         return out
     level, since = start_high, None
     for t, kind in lock_events:
-        if t > deadline:
+        if t > deadline + roundoff(deadline):
             break
         level, since = kind == "rise", (t if kind == "rise" else None)
     out["lock_high_at_deadline"] = level
-    early = premature_rises(lock_events, t_from, t_end, holds)
     if early:
         out["premature_rises_ns"] = [t * 1e9 for t in early]
     if level and (since is None or since < t_from):
@@ -467,11 +507,11 @@ def assertion(start_high, lock_events, t_first, t_end, deadline, stop, holds, t_
                    why=f"LOCK rises at {early[0] * 1e9:.3f} ns with no qualifying window to assert on")
     elif level and since < t_first:
         out.update(verdict="not demonstrated", lock_rise_ns=since * 1e9, why="LOCK was already high when the window began")
-    elif level and not has_own_hold(lock_events, since, t_from, holds):
+    elif level and not has_own_hold(highs, since, runs, t_from):
         out.update(verdict="not demonstrated", lock_rise_ns=since * 1e9,
                    why="LOCK rose on history from before the loss, before the predicate held again")
     elif level:
-        out.update(verdict="on time", lock_rise_ns=since * 1e9, margin_ns=(deadline - since) * 1e9,
+        out.update(verdict="violated" if faults else "on time", lock_rise_ns=since * 1e9, margin_ns=(deadline - since) * 1e9,
                    falls_after_rise=sum(1 for t, kind in lock_events if kind == "fall" and t > since))
     else:
         later = [t for t, kind in lock_events if kind == "rise" and t > deadline]
@@ -502,7 +542,7 @@ def loop_corner(corner, req, manifest):
     disable, reenable = cross["t_en"]["times"]
     win = windows(t_ref, t_t8, vhi, vlo, disable, reenable)
     j_last = max(win)
-    holds = [w.qualified_at for w in win.values() if w.qualified_at is not None]
+    runs = qualifying_runs(sorted(win.items()), t_ref, run)
     sig = {}
     for name, level in LEVEL_OF.items():
         samples = [(START_AT, value(corner, vals, level) > vdd / 2)]
@@ -514,6 +554,7 @@ def loop_corner(corner, req, manifest):
         sig[name] = {"start_high": start, "events": evs}
         sig[name]["end_high"] = level_at(start, cross[name]["times"], run)
     lock_ev = sig["t_lock"]["events"]
+    highs = high_spans(sig["t_lock"]["start_high"], lock_ev, run)
     t_to = cross["t_to"]["times"]
 
     # The first launch after re-enable still has disabled cycles in its history.
@@ -548,8 +589,10 @@ def loop_corner(corner, req, manifest):
     # A partial cycle has no VCTRL cards and cannot qualify. Its T8 arrival,
     # if observed, can still disprove lock through the stop.
     tail = [delays[i] for i in range(j_last - WINDOW + 1, len(t_t8) + 1)]
-    err = max(abs(d - PERIOD) for d in tail)
+    err = max(delay_error(a, b, PERIOD, TOL) for a, b in zip(t_ref[j_last - WINDOW:], t_t8[j_last - WINDOW:]))
     ok = win[j_last].qualified_at is not None and err <= TOL * PERIOD
+    if runs and runs[-1][2] == run and not ok:
+        runs[-1] = (*runs[-1][:2], t_t8[-1])  # the partial cycle's arrival ends the last run
     out["final_window"] = {
         "edge": j_last, "predicate": ok, "delay_mean_ps": sum(tail) / len(tail) * 1e12, "delay_min_ps": min(tail) * 1e12,
         "delay_max_ps": max(tail) * 1e12, "worst_err_ps": err * 1e12, "ripple_mv": win[j_last].span * 1e3,
@@ -588,6 +631,9 @@ def loop_corner(corner, req, manifest):
     j_q = first_sustained(win, j_re, j_last) if ok else None
     if j_q is None:
         re["qualifying"] = None
+        faults = row12_faults(highs, runs, t_dis, run, run)
+        if faults:
+            re["row12_faults"] = faults
     else:
         t_end = win[j_q].qualified_at
         first_any = next(j for j in win if j >= j_re and win[j].qualified_at is not None)
@@ -595,7 +641,7 @@ def loop_corner(corner, req, manifest):
                             "first_true_edge_any": first_any, "worst_err_ps": win[j_q].worst_error * 1e12,
                             "span_mv": win[j_q].span * 1e3}
         re["assertion"] = assertion(sig["t_lock"]["start_high"], lock_ev, t_ref[j_q - WINDOW], t_end,
-                                    t_end + LAG * PERIOD, run, holds, t_re)
+                                    t_end + LAG * PERIOD, run, runs, t_re, t_dis)
         # what gated the count
         def last_rise_before(name, limit):
             rises = [t for t, kind in sig[name]["events"] if kind == "rise" and t_re <= t <= limit]
@@ -615,11 +661,22 @@ def loop_corner(corner, req, manifest):
         gate["to_rises_after_reenable_ns"] = [t * 1e9 for t in tos[:4]]
         s = gate["still_last_rise_ns"]
         g = gate["good_last_rise_ns"]
-        flags = [gate["s1_last_rise_ns"], gate["s2n_last_rise_ns"]]
+        flags = ("s1", "s2n")
         gate["phase_flags_high_at_end"] = gate["s1_high_at_end"] and gate["s2n_high_at_end"]
-        if None not in flags and gate["phase_flags_high_at_end"]:
+        # Two flags that end high settled by LOCK's rise, unless one of them was still low there.
+        by_lock = gate["phase_flags_high_at_end"] and all(
+            level_at(sig["t_" + n]["start_high"], cross["t_" + n]["times"], stop) for n in flags)
+        flag_rises = {n: last_rise_before("t_" + n, stop if by_lock else run) for n in flags}
+        # High at the end with no rise since the re-enable: high ever since.
+        steady = [n for n in flags if gate[n + "_high_at_end"] and flag_rises[n] is None]
+        if steady:
+            gate["flags_high_since_reenable"] = steady
+        if gate["phase_flags_high_at_end"] and len(steady) == len(flags):
+            # No flag changed, so no delay marks the edge of the phase window.
+            gate.update(phase_flags_true_ns=t_re * 1e9, still_after_phase_flags_ns=None if s is None else s - t_re * 1e9)
+        elif gate["phase_flags_high_at_end"]:
             # the flags are sampled on REF edge k, which is where T8 edge k-1 arrives
-            t_p = max(flags) * 1e-9
+            t_p = max(t * 1e9 for t in flag_rises.values() if t is not None) * 1e-9
             k_p = min(max(int((t_p - EDGE0) / PERIOD) + 1, 2), j_last)
             v_p = (vhi[k_p] + vlo[k_p]) / 2
             gate.update(phase_flags_true_ns=t_p * 1e9, phase_flags_true_edge=k_p - 1,
@@ -627,8 +684,8 @@ def loop_corner(corner, req, manifest):
                         vctrl_at_phase_flags_v=v_p, vctrl_left_to_go_mv=(v_p - final) * 1e3,
                         still_after_phase_flags_ns=None if s is None else s - t_p * 1e9)
         else:
-            low = [n for n in ("s1", "s2n") if not gate[n + "_high_at_end"]]
-            last = [t for t, _ in sig["t_" + (low[0] if low else "s2n")]["events"]][-2:]
+            low = [n for n in flags if not gate[n + "_high_at_end"]]
+            last = [t for t, _ in sig["t_" + low[0]]["events"] if t >= t_re][-2:]
             gate.update(phase_flags_true_ns=None, flags_low_at_end=low, last_two_flag_crossings_ns=[t * 1e9 for t in last])
         gate["still_after_window_end_ns"] = None if s is None else s - t_end * 1e9
         gate["still_after_5mV_settle_ns"] = None if s is None else s - within[0.005] * 1e9
@@ -645,9 +702,13 @@ def loop_corner(corner, req, manifest):
     if j_a is not None:
         t_end = win[j_a].qualified_at
         acq["qualifying"] = {"edge": j_a, "start_ns": t_ref[j_a - WINDOW] * 1e9}
-        acq["assertion"] = assertion(sig["t_lock"]["start_high"], [e for e in lock_ev if e[0] <= t_dis],
-                                     t_ref[j_a - WINDOW], t_end, t_end + LAG * PERIOD, t_dis, holds)
+        acq["assertion"] = assertion(sig["t_lock"]["start_high"], lock_ev, t_ref[j_a - WINDOW], t_end,
+                                     t_end + LAG * PERIOD, t_dis, runs, run=run)
         acq["vctrl_first_cycle_v"] = (vhi[1] + vlo[1]) / 2
+    else:
+        faults = row12_faults(highs, runs, 0.0, t_dis, run)
+        if faults:
+            acq["row12_faults"] = faults
     out["acquisition"] = acq
     out["lock_events_ns"] = [[round(t * 1e9, 4), kind] for t, kind in lock_ev]
     out["still_events_ns"] = [[round(t * 1e9, 4), kind] for t, kind in sig["t_still"]["events"]][:60]
@@ -859,9 +920,38 @@ def short(corner_id):
     return corner_id
 
 
-def premature_note(a):
+def fault_list(graded):
+    return "; ".join(fault_text(f) for f in graded.get("row12_faults", ()))
+
+
+def verdict_text(a, absent=None):
+    """The table cell of one graded assertion: its verdict, then whatever else row 12 forbids.
+    ``absent`` replaces the reason given for a LOCK that never rose."""
+    verdict, faults = a["verdict"], fault_list(a)
+    if verdict == "on time":
+        return f"on time, {a['margin_ns']:.3f} ns early"
+    if verdict == "violated":
+        return f"**ROW 12 VIOLATED**: {faults}; the rise for the sustained window is {a['margin_ns']:.3f} ns early"
+    if verdict == "late":
+        text = f"**LATE by {a['late_by_ns']:.3f} ns**"
+    elif verdict == "absent" and absent:
+        text = f"**ABSENT** {absent}"
+    elif verdict in ("absent", "premature"):
+        text = f"**{verdict.upper()}**: {a['why']}"
+    else:
+        text = f"{verdict}: {a['why']}"
     early = a.get("premature_rises_ns")
-    return "; also premature at " + ", ".join(f"{t:.3f}" for t in early) + " ns" if early else ""
+    if early and verdict != "premature":
+        text += "; also premature at " + ", ".join(f"{t:.3f}" for t in early) + " ns"
+    return text + (f"; **also violated**: {faults}" if faults else "")
+
+
+def flag_rise(gate, name):
+    return "high, no rise" if name in gate.get("flags_high_since_reenable", ()) else _f(gate[name + "_last_rise_ns"])
+
+
+def flag_names(names):
+    return ", ".join(f"`{n.replace('s2n', 's2_n')}`" for n in names)
 
 
 def tables(result):
@@ -889,22 +979,12 @@ def tables(result):
         r = c["reenable"]
         q, a = r.get("qualifying"), r.get("assertion")
         if not q:
-            lines.append(f"| {c['corner']} | {_f(r['first_false_ns'])} | {_f(r['lock_fall_ns'])} | none | - | - | - | no sustained qualifying window |")
+            faults = "; **also violated**: " + fault_list(r) if r.get("row12_faults") else ""
+            lines.append(f"| {c['corner']} | {_f(r['first_false_ns'])} | {_f(r['lock_fall_ns'])} | none | - | - | - | "
+                         f"no sustained qualifying window{faults} |")
             continue
-        if a["verdict"] == "on time":
-            verdict = f"on time, {a['margin_ns']:.3f} ns early"
-        elif a["verdict"] == "late":
-            verdict = f"**LATE by {a['late_by_ns']:.3f} ns**"
-        elif a["verdict"] == "absent":
-            verdict = "**ABSENT**: " + a["why"]
-        elif a["verdict"] == "premature":
-            verdict = "**PREMATURE**: " + a["why"]
-        else:
-            verdict = a["verdict"] + ": " + a["why"]
-        if a["verdict"] in ("late", "absent"):
-            verdict += premature_note(a)
         lines.append(f"| {c['corner']} | {_f(r['first_false_ns'])} | {_f(r['lock_fall_ns'])} | {q['first_edge']}-{q['edge']} | "
-                     f"{a['window_end_ns']:.3f} | {a['deadline_ns']:.3f} | {_f(a.get('lock_rise_ns'))} | {verdict} |")
+                     f"{a['window_end_ns']:.3f} | {a['deadline_ns']:.3f} | {_f(a.get('lock_rise_ns'))} | {verdict_text(a)} |")
     lines += ["", "### Mixed loop: what gated the count (times in ns)", "",
               "| corner | `s1` last rise | `s2_n` last rise | `STILL` last rise | after 5 mV settle | after window end | `good` last rise | first time-outs | `good` to `LOCK` |",
               "|---|---|---|---|---|---|---|---|---|"]
@@ -912,7 +992,7 @@ def tables(result):
         g = c["reenable"].get("gating")
         if not g:
             continue
-        lines.append(f"| {c['corner']} | {_f(g['s1_last_rise_ns'])} | {_f(g['s2n_last_rise_ns'])} | {_f(g['still_last_rise_ns'])} | "
+        lines.append(f"| {c['corner']} | {flag_rise(g, 's1')} | {flag_rise(g, 's2n')} | {_f(g['still_last_rise_ns'])} | "
                      f"{_f(g['still_after_5mV_settle_ns'])} | {_f(g['still_after_window_end_ns'])} | {_f(g['good_last_rise_ns'])} | "
                      f"{', '.join(f'{t:.3f}' for t in g['to_rises_after_reenable_ns'][:2]) or '-'} | {_f(g['good_to_lock_ns'])} |")
     lines += ["", "### Mixed loop: when the phase flags `s1` and `s2_n` settled after the re-enable (times in ns)", "",
@@ -921,15 +1001,23 @@ def tables(result):
     for c in result["loop"]:
         g = c["reenable"].get("gating") or {}
         final_ps = f"{c['final_window']['delay_mean_ps']:.2f}"
+        steady = g.get("flags_high_since_reenable", [])
+        note = f" ({flag_names(steady)} high since before the re-enable)" if steady else ""
         if g.get("phase_flags_true_ns") is not None:
-            lines.append(f"| {c['corner']} | {g['phase_flags_true_ns']:.3f} | {g['delay_when_flags_true_ps']:.2f} / "
-                         f"{g['delay_one_edge_earlier_ps']:.2f} | {g['vctrl_at_phase_flags_v']:.4f} | "
-                         f"{g['vctrl_left_to_go_mv']:.1f} | {_f(g['still_after_phase_flags_ns'])} | {final_ps} |")
+            if "phase_flags_true_edge" in g:
+                then = (f"{g['delay_when_flags_true_ps']:.2f} / {g['delay_one_edge_earlier_ps']:.2f} | "
+                        f"{g['vctrl_at_phase_flags_v']:.4f} | {g['vctrl_left_to_go_mv']:.1f}")
+            else:
+                then = "- | - | -"
+            lines.append(f"| {c['corner']} | {g['phase_flags_true_ns']:.3f}{note} | {then} | "
+                         f"{_f(g['still_after_phase_flags_ns'])} | {final_ps} |")
         elif g:
-            n = g["s2n_events_after_reenable"]
+            low = g["flags_low_at_end"]
+            n = g[low[0] + "_events_after_reenable"]
             pulse = " to ".join(f"{t:.3f}" for t in g["last_two_flag_crossings_ns"])
-            lines.append(f"| {c['corner']} | **never**: `{'`, `'.join(x.replace('s2n', 's2_n') for x in g['flags_low_at_end'])}` low at the end; "
-                         f"`s2_n` crossed VDD/2 {n} times after the re-enable, last {pulse} | - | - | - | - | {final_ps} |")
+            crossed = f"crossed VDD/2 {n} times after the re-enable, last {pulse}" if n else "never crossed VDD/2 after the re-enable"
+            lines.append(f"| {c['corner']} | **never**: {flag_names(low)} low at the end; "
+                         f"{flag_names(low[:1])} {crossed}{note} | - | - | - | - | {final_ps} |")
     lines += ["", "### Mixed loop: the bench's sampled grade beside the exact one (times in ns)", "",
               "| corner | row 8 | sampled lock at | sampled deadline | graded sample | `LOCK` there | latency | end of run | exact window end | exact deadline |",
               "|---|---|---|---|---|---|---|---|---|---|"]
@@ -945,15 +1033,11 @@ def tables(result):
         q = c["acquisition"]
         a = q.get("assertion")
         if not a:
-            lines.append(f"| {c['corner']} | - | {'high' if q['lock_start_high'] else 'low'} | none | - | - | no qualifying window |")
+            faults = "; **also violated**: " + fault_list(q) if q.get("row12_faults") else ""
+            lines.append(f"| {c['corner']} | - | {'high' if q['lock_start_high'] else 'low'} | none | - | - | no qualifying window{faults} |")
             continue
-        verdict = {"on time": f"on time, {a.get('margin_ns', 0):.3f} ns early", "late": f"**LATE by {a.get('late_by_ns', 0):.3f} ns**",
-                   "absent": "**ABSENT** to the disable",
-                   "premature": f"**PREMATURE**: {a.get('why')}"}.get(a["verdict"], f"{a['verdict']}: {a.get('why')}")
-        if a["verdict"] in ("late", "absent"):
-            verdict += premature_note(a)
         lines.append(f"| {c['corner']} | {q['vctrl_first_cycle_v']:.4f} | {'high' if q['lock_start_high'] else 'low'} | "
-                     f"{a['window_end_ns']:.3f} | {a['deadline_ns']:.3f} | {_f(a.get('lock_rise_ns'))} | {verdict} |")
+                     f"{a['window_end_ns']:.3f} | {a['deadline_ns']:.3f} | {_f(a.get('lock_rise_ns'))} | {verdict_text(a, 'to the disable')} |")
     lines += ["", "### Sensor alone: `STILL` after a slew to the lock bias (times in ns)", "",
               "| corner | case | VCTRL from -> to (V) | slew | `STILL` before | drop | sustained recovery | after slew end | observed after slew | class |",
               "|---|---|---|---|---|---|---|---|---|---|"]

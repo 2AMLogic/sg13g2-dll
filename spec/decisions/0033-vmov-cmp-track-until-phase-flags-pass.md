@@ -17,6 +17,9 @@ from the VDD rail to lock (simulated, mixed model, three reduced corners; a diag
 result). After the re-enable, `LOCK` rises 4.4 ns (tt) and 16.2 ns (ss) after the deadline that row 12
 sets, 128 cycles after the first sustained qualifying window. From power-up in the same run it is
 63.4 and 97.2 ns late. At ff it never rises, for a different reason (see "Not decided here").
+The detector in that run is the export from before #545 (sha256 `ee52940f…`), in which the clear
+input of the phase flop `XS1` is tied to VDD. The current one drives it from `active`, and #557's
+re-run has to use that start-up circuit.
 
 The timing at tt and ss is the sensor's:
 
@@ -47,8 +50,9 @@ Stop the filtered copy from recording the excursion, instead of waiting for it t
    with an ideal switch, `XMFB` and `XMSB` need time to charge or discharge `XCL`.
 2. **Closed while a phase flag fails.** `lock_detector` closes the switch whenever `s1` or `s2_n`
    is low and opens it when both are high.
-3. **Nothing else changes.** With the switch open the sensor is the 0031 sensor: same tap drops, same
-   filter, same 64-cycle count.
+3. **Nothing else changes.** With the switch open the sensor is the 0031 sensor in steady state: same
+   tap drops, same filter, same 64-cycle count. Just after it opens, `XCL` starts from a different
+   charge than 0031's probes gave it, so the response to a ramp that begins at the opening is not shown.
 
 While a phase flag is low, `bad` is already high (`bad = nand3(s1, s2_n, still)`), so `STILL` is not
 consulted then and the bypass removes no release path. Release on VCTRL movement while both flags
@@ -67,7 +71,8 @@ between this loop model and `dll_top`. Acceptance requires a re-run.
 
 - `sim/lock-assert` re-run on the changed netlist: `LOCK` rises before the exact deadline after the
   re-enable and after power-up, at every corner where the phase flags settle.
-- The 0031 criteria re-run unchanged (`sim/lock-detector-smoke` ramp, step and hold probes).
+- The 0031 criteria re-run unchanged (`sim/lock-detector-smoke` ramp, step and hold probes), plus a
+  ramp that begins as the switch opens.
 - Record residual `vsa − vsb` at each opening and the step on `vsb` relative to the tap drop of
   3.5 to 4.2 mV. Compare the lag when VCTRL goes quiet with the estimated allowance, especially
   the 26 mV at ss. Near the edge of the phase window `s2_n` made 33 (tt) and 20 (ss) excursions
