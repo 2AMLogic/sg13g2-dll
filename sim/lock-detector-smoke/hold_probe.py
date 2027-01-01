@@ -11,20 +11,31 @@ each polarity is applied in both phases. TAPN is REF delayed by one period and
 LOCK drives 20 fF. The rolling 64-cycle VCTRL span never exceeds 3 mV, so the
 row-12 predicate holds at every edge with a full history.
 
-``evaluate`` reads ``<case>.envelope.json`` and writes ``hold-timings.json``. A
-unit passes when the largest span is below 5 mV, the tap delay is within 2 % of
-a period on every cycle, LOCK rises by the first true window (REF edge 64) plus
-128 cycles, never falls afterwards, and is high at the end. A fall in the first
-10 ns, before LOCK has risen, is the latch clearing its power-up state; the
-request's own ``t_lock_fall_any`` gate counts it and reports ``fail``.
+``evaluate`` reads ``<case>.envelope.json`` and writes ``hold-timings.json``
+(or ``--output NAME``). It first rejects the whole run, writing nothing, unless
+every case has each reduced-set process / supply / temperature exactly once, the
+envelope's simulated deck hash is that of the case's own archived deck, every
+requested measurement ran and every crossing series is complete. The only
+failed gate accepted into grading is ``t_lock_fall_any``, which is graded here.
+
+Each unit then has three verdicts, and passes only with all of them:
+
+- ``startup_pass``: LOCK is low before its first rise, so it is never high
+  without a qualifying window behind it.
+- ``acquisition_pass``: the first rise is no earlier than the first true window
+  (REF edge 64) and no later than that plus 128 cycles.
+- ``hold_pass``: the largest span is below 5 mV, the tap delay is within 2 % of
+  a period on every cycle, and LOCK, once risen, never falls and ends high.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import sys
 
 import ramp_probe as rp
+from step_probe import finite_number, reduced_corners
 
 STEP = 3e-3
 T_QUAL = 30e-9
@@ -144,20 +155,32 @@ def evaluate_unit(case, corner):
     err = max(abs(t - r - rp.PERIOD) for t, r in zip(t_tapn, t_ref))
     phase_ok = len(t_tapn) >= EDGE_COUNT - 1 and err <= rp.PHASE_TOL * rp.PERIOD
     lock = crossings("t_lock")
-    rise = next((t for t, e in lock if e == "rise"), None)
-    # A fall before the first rise is the latch leaving its DC operating point,
-    # not a release; it is recorded separately.
-    falls = [t for t, e in lock if e == "fall" and rise is not None and t > rise]
-    early = [t for t, e in lock if e == "fall" and (rise is None or t < rise)]
-    deadline = t_ref[rp.WINDOW + rp.LAG]
     end = (meas.get("lock_at_end") or {}).get("value")
     supply = corner.get("supply_v")
     supply = supply.get("Vdd") if isinstance(supply, dict) else supply
     high = end is not None and supply is not None and end > 0.5 * supply
+    # With no crossing at all LOCK has sat at its end level throughout; otherwise
+    # a first crossing that falls means it started high.
+    initially_high = lock[0][1] == "fall" if lock else high
+    rise = next((t for t, e in lock if e == "rise"), None)
+    falls = [t for t, e in lock if e == "fall" and rise is not None and t > rise]
+    early = [t for t, e in lock if e == "fall" and (rise is None or t < rise)]
+    first_true = t_ref[rp.WINDOW]
+    deadline = t_ref[rp.WINDOW + rp.LAG]
+    startup_ok = not initially_high
+    acquired = rise is not None and first_true <= rise <= deadline
+    held = bool(
+        span < rp.SPAN_LIMIT
+        and phase_ok
+        and rise is not None
+        and not falls
+        and high
+    )
     return {
         "span_max_v": span,
         "phase_err_max_s": err,
-        "first_true_s": t_ref[rp.WINDOW],
+        "first_true_s": first_true,
+        "lock_initially_high": initially_high,
         "lock_rise_s": rise,
         "rise_deadline_s": deadline,
         "lock_falls_s": falls,
@@ -165,25 +188,71 @@ def evaluate_unit(case, corner):
         "lock_at_end_v": end,
         "good_events_s": [[t, e] for t, e in crossings("t_good")],
         "still_events_s": [[t, e] for t, e in crossings("t_still")],
-        "pass": bool(
-            span < rp.SPAN_LIMIT
-            and phase_ok
-            and rise is not None
-            and rise <= deadline
-            and not falls
-            and all(t < 10e-9 for t in early)
-            and high
-        ),
+        "startup_pass": startup_ok,
+        "acquisition_pass": acquired,
+        "hold_pass": held,
+        "pass": startup_ok and acquired and held,
     }
 
 
-def evaluate(out_dir):
+def check_series(label, reading):
+    """A crossing series must be complete and agree with its own count."""
+    crossings = reading.get("crossings")
+    if not isinstance(crossings, dict) or crossings.get("truncated") is not False:
+        raise ValueError(f"{label}: missing or truncated crossing data")
+    times, edges = crossings.get("times"), crossings.get("edges")
+    if (
+        not isinstance(times, list)
+        or not isinstance(edges, list)
+        or not len(times) == len(edges) == reading.get("value")
+        or not all(finite_number(t) for t in times)
+        or times != sorted(times)
+        or not set(edges) <= {"rise", "fall"}
+    ):
+        raise ValueError(f"{label}: invalid crossing times, directions or count")
+
+
+def check_envelope(case, env, deck):
+    """Raise ValueError unless ENV is a complete reduced-set run of CASE on DECK."""
+    if not deck.decode().endswith(body(case)):
+        raise ValueError(f"{case}: archived deck does not carry this case's stimulus")
+    sim = env.get("environment") or {}
+    if sim.get("netlist_sha256") != hashlib.sha256(deck).hexdigest():
+        raise ValueError(f"{case}: envelope did not simulate the case's archived deck")
+    if env.get("status") not in ("pass", "fail") or env.get("errored") != 0 or env.get("inconclusive") != 0:
+        raise ValueError(f"{case}: engine execution was not successful")
+    cards = {m["name"]: m for m in request(case, "")["measurements"]}
+    for corner in reduced_corners(env):
+        label = f"{case} {corner.get('corner_id')}"
+        if corner.get("status") not in ("pass", "fail"):
+            raise ValueError(f"{label}: corner status is {corner.get('status')!r}")
+        readings = corner.get("measurements") or []
+        if sorted(m.get("name", "") for m in readings) != sorted(cards):
+            raise ValueError(f"{label}: missing, repeated or unexpected measurements")
+        for m in readings:
+            name = m["name"]
+            allowed = ("pass", "fail") if name == "t_lock_fall_any" else ("pass",)
+            if m.get("status") not in allowed or not finite_number(m.get("value")):
+                raise ValueError(f"{label}: {name} did not produce a usable reading")
+            if "crossings" in cards[name]:
+                check_series(f"{label}: {name}", m)
+        by_name = {m["name"]: m for m in readings}
+        edges = by_name["t_lock"]["crossings"]["edges"]
+        supply = corner["supply_v"]["Vdd"]
+        high = by_name["lock_at_end"]["value"] > 0.5 * supply
+        if edges and (edges[-1] == "rise") != high:
+            raise ValueError(f"{label}: LOCK series disagrees with its end level")
+
+
+def evaluate(out_dir, output="hold-timings.json"):
     units = []
     for case in CASES:
         with open(os.path.join(out_dir, f"{case}.envelope.json"), encoding="utf-8") as fh:
             env = json.load(fh)
+        with open(os.path.join(out_dir, "decks", f"{case}.spice"), "rb") as fh:
+            check_envelope(case, env, fh.read())
         job = ((env.get("environment") or {}).get("remote") or {}).get("job_id")
-        for corner in env.get("corners", []):
+        for corner in env["corners"]:
             units.append(
                 {
                     "case": case,
@@ -192,19 +261,23 @@ def evaluate(out_dir):
                     **evaluate_unit(case, corner),
                 }
             )
-    with open(os.path.join(out_dir, "hold-timings.json"), "x", encoding="utf-8") as fh:
+    with open(os.path.join(out_dir, output), "x", encoding="utf-8") as fh:
         json.dump({"issue": 539, "units": units}, fh, indent=1, sort_keys=True)
         fh.write("\n")
+
+    def word(ok):
+        return "pass" if ok else "FAIL"
+
     for u in units:
         rise = u.get("lock_rise_s")
         print(
             f"| {u['case']} | {u['corner_id']} | {u.get('span_max_v', 0) * 1e3:.3f} mV | "
             f"{'none' if rise is None else f'{rise * 1e9:.3f} ns'} | "
             f"{u.get('rise_deadline_s', 0) * 1e9:.3f} ns | {len(u.get('lock_falls_s', []))} | "
-            f"{'pass' if u['pass'] else 'FAIL'} |"
+            f"{word(u.get('startup_pass'))} | {word(u.get('acquisition_pass'))} | "
+            f"{word(u.get('hold_pass'))} | {word(u['pass'])} |"
         )
-    complete = len(units) == 3 * len(CASES)
-    return 0 if complete and all(u["pass"] for u in units) else 1
+    return 0 if all(u["pass"] for u in units) else 1
 
 
 def main(argv=None):
@@ -212,9 +285,14 @@ def main(argv=None):
     ap.add_argument("cmd", choices=("make", "evaluate"))
     ap.add_argument("out_dir")
     ap.add_argument("--osdi-dir", default=os.environ.get("SG13G2_OSDI_DIR"))
+    ap.add_argument("--output", default="hold-timings.json", help="evaluate: result file name")
     args = ap.parse_args(argv)
     if args.cmd == "evaluate":
-        return evaluate(args.out_dir)
+        try:
+            return evaluate(args.out_dir, args.output)
+        except (KeyError, TypeError, ValueError) as err:
+            print(f"hold_probe: evidence rejected: {err}", file=sys.stderr)
+            return 2
     if not args.osdi_dir:
         ap.error("no OSDI directory (--osdi-dir or SG13G2_OSDI_DIR)")
     return make(args.out_dir, args.osdi_dir)

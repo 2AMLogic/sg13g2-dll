@@ -45,33 +45,38 @@ The predicate is true again from edge 611 (611.515 ns) on the ±6 mV runs.
 
 ## In-span step cases (times in ns)
 
-All 18 units pass. The first true window is edge 64 (64.515 ns).
+Post-acquisition hold: 18 of 18 units pass. Acquisition (first rise between edge 64 at 64.515 ns and the
+deadline): 18 of 18. Start-up: **16 of 18**. `up_0895` and `dn_0895` at ff start with `LOCK` high, which
+no qualifying window supports, so both units **fail** overall.
 
-| case | corner | largest span (mV) | first true | `LOCK` rise | deadline | falls after rise | falls before rise | verdict |
-|---|---|---|---|---|---|---|---|---|
-| `up_0850` | mos_tt/1.200V/27C | 3.000 | 64.515 | 66.906 | 192.515 | 0 | none | pass |
-| `up_0850` | mos_ss/1.080V/125C | 3.000 | 64.515 | 68.689 | 192.515 | 0 | none | pass |
-| `up_0850` | mos_ff/1.320V/-40C | 3.000 | 64.515 | 66.440 | 192.515 | 0 | none | pass |
-| `dn_0850` | mos_tt/1.200V/27C | 3.000 | 64.515 | 66.906 | 192.515 | 0 | none | pass |
-| `dn_0850` | mos_ss/1.080V/125C | 3.000 | 64.515 | 68.689 | 192.515 | 0 | none | pass |
-| `dn_0850` | mos_ff/1.320V/-40C | 3.000 | 64.515 | 66.440 | 192.515 | 0 | none | pass |
-| `up_0895` | mos_tt/1.200V/27C | 3.000 | 64.515 | 66.906 | 192.515 | 0 | none | pass |
-| `up_0895` | mos_ss/1.080V/125C | 3.000 | 64.515 | 68.689 | 192.515 | 0 | none | pass |
-| `up_0895` | mos_ff/1.320V/-40C | 3.000 | 64.515 | 66.440 | 192.515 | 0 | 0.915 | pass |
-| `dn_0895` | mos_tt/1.200V/27C | 3.000 | 64.515 | 66.906 | 192.515 | 0 | none | pass |
-| `dn_0895` | mos_ss/1.080V/125C | 3.000 | 64.515 | 68.689 | 192.515 | 0 | none | pass |
-| `dn_0895` | mos_ff/1.320V/-40C | 3.000 | 64.515 | 66.440 | 192.515 | 0 | 0.915 | pass |
-| `up_1000` | mos_tt/1.200V/27C | 3.000 | 64.515 | 66.906 | 192.515 | 0 | none | pass |
-| `up_1000` | mos_ss/1.080V/125C | 3.000 | 64.515 | 68.689 | 192.515 | 0 | none | pass |
-| `up_1000` | mos_ff/1.320V/-40C | 3.000 | 64.515 | 66.440 | 192.515 | 0 | none | pass |
-| `dn_1000` | mos_tt/1.200V/27C | 3.000 | 64.515 | 66.906 | 192.515 | 0 | none | pass |
-| `dn_1000` | mos_ss/1.080V/125C | 3.000 | 64.515 | 68.689 | 192.515 | 0 | none | pass |
-| `dn_1000` | mos_ff/1.320V/-40C | 3.000 | 64.515 | 66.440 | 192.515 | 0 | none | pass |
+| case | corner | largest span (mV) | `LOCK` rise | deadline | falls after rise | falls before rise | start-up | acquisition | hold | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `up_0850` | mos_tt/1.200V/27C | 3.000 | 66.906 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `up_0850` | mos_ss/1.080V/125C | 3.000 | 68.689 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `up_0850` | mos_ff/1.320V/-40C | 3.000 | 66.440 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `dn_0850` | mos_tt/1.200V/27C | 3.000 | 66.906 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `dn_0850` | mos_ss/1.080V/125C | 3.000 | 68.689 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `dn_0850` | mos_ff/1.320V/-40C | 3.000 | 66.440 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `up_0895` | mos_tt/1.200V/27C | 3.000 | 66.906 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `up_0895` | mos_ss/1.080V/125C | 3.000 | 68.689 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `up_0895` | mos_ff/1.320V/-40C | 3.000 | 66.440 | 192.515 | 0 | 0.915 | **FAIL** | pass | pass | **FAIL** |
+| `dn_0895` | mos_tt/1.200V/27C | 3.000 | 66.906 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `dn_0895` | mos_ss/1.080V/125C | 3.000 | 68.689 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `dn_0895` | mos_ff/1.320V/-40C | 3.000 | 66.440 | 192.515 | 0 | 0.915 | **FAIL** | pass | pass | **FAIL** |
+| `up_1000` | mos_tt/1.200V/27C | 3.000 | 66.906 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `up_1000` | mos_ss/1.080V/125C | 3.000 | 68.689 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `up_1000` | mos_ff/1.320V/-40C | 3.000 | 66.440 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `dn_1000` | mos_tt/1.200V/27C | 3.000 | 66.906 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `dn_1000` | mos_ss/1.080V/125C | 3.000 | 68.689 | 192.515 | 0 | none | pass | pass | pass | pass |
+| `dn_1000` | mos_ff/1.320V/-40C | 3.000 | 66.440 | 192.515 | 0 | none | pass | pass | pass | pass |
 
-`up_0895` and `dn_0895` report envelope status `fail` at ff: the request gate `t_lock_fall_any` counts
-one fall at 0.915 ns. `LOCK` is high at the DC operating point there and the latch clears in the first
-nanosecond, before qualification starts. `hold_probe.py` lists it under "falls before rise" and counts
-releases only after the rise.
+In the two failing traces `LOCK` is above half-supply at the first measured REF edge and falls at
+0.915 ns; the request gate `t_lock_fall_any` also reports their envelopes as `fail`. This record does not
+establish why the latch starts high. Start-state behaviour belongs to row 12's grading in the row 8 runs.
+
+`hold-timings-regrade.json` (`hold_probe.py evaluate <dir> --output hold-timings-regrade.json`) is the
+grading of record. It regrades the same envelopes and supersedes `hold-timings.json`, kept as written,
+whose grader ignored an early-high `LOCK` and did not check evidence identity or completeness.
 
 ## What this does not show
 

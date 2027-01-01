@@ -41,17 +41,21 @@ detector in `sim/lock-detector-smoke/results/` (see the #539 records).
 
 ## Costs and limits
 
-- **Bias dependence remains.** The threshold rises with VCTRL by roughly a quarter from 0.6 to 1.0 V.
-  The ramp criteria are verified at 0.600 V only. At 0.895 V, ±6 mV
-  ramps release at ss and are still missed at tt and ff (the `…-ramp0895` record). Row 12 applies at whatever voltage the loop locks at, so this is open (#346).
+- **Bias dependence remains.** The ramp criteria are verified at 0.600 V only. At 0.895 V, ±6 mV
+  ramps release at ss and are still missed at tt and ff (the `…-ramp0895` record). The trip threshold
+  has not been bracketed at any bias, so the size of the shift is not established. The ±3 mV steps at
+  1.000 V show a hold point only. Row 12 applies at whatever voltage the loop locks at, so this is open
+  (#346).
 - **The margins are narrow.** The band between "holds a 4 mV ramp at ss" and "releases a 6 mV ramp at
   ff" is a few percent of τ or of the threshold. Local mismatch, resistor and capacitor corners and
   extraction are not covered here (#323) and can be expected to exceed it.
 - **Fast steps.** A step appears at its full size and decays with τ. The sensor holds ±3 mV. The older
   "drops at ±5 mV" bracket (0019) is no longer established: sensor-only exploration saw ±6 mV dropped at
   all three corners, and 5 mV was not swept.
-- **Frequency.** τ and the counter are not scaled. At 500 MHz, τ and the 64-cycle window differ by
-  2×, so the ramp threshold in mV per 64 cycles halves; rows at other frequencies are not verified.
+- **Frequency.** τ and the counter are not scaled. The filter lag of a sustained ramp of A per 64
+  cycles approaches A·f_REF·τ/64. At 500 MHz the same A therefore gives half the lag, and the A needed
+  to reach a fixed trip threshold approximately doubles (in mV per 64 cycles). This is a first-order
+  prediction: 500 MHz was not simulated, and rows at other frequencies are not verified.
 - **Current and area** increase (bias branches, larger followers, larger capacitor). Not optimised.
 - **Layout is stale.** `layout/vmov_cmp`, `layout/lock_detector` and `layout/dll_top` draw the previous
   circuit. The `dll_top` LVS citation is withdrawn from the manifest until they are redrawn.

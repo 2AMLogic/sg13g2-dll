@@ -269,11 +269,15 @@ baseline); ss release and re-acquisition remain unverified.
 ## Slow-ramp repair (issue #539, decision 0031)
 
 The movement sensor, its filter and the count (now 64) changed. Three records, all
-full-detector `klt sim` batch runs at the reduced set, diagnostic only:
+full-detector `klt sim` batch runs, diagnostic only (the first two at the reduced set):
 
 - `results/*-rampfix/`: the five #320 ramp stimuli (`ramp_probe.py`) and the isolated
-  ±3 mV steps (`hold_probe.py`).
+  ±3 mV steps (`hold_probe.py`). The steps hold after acquisition in 18 of 18 units; 16 of 18 pass
+  overall, because `up_0895` and `dn_0895` at ff start with `LOCK` high before any qualifying window.
+  That start-up behaviour is left to row 12's start-state grading in the row 8 runs.
 - `results/*-ramp0895/`: the ±6 mV ramps repeated at 0.895 V, which records the
   remaining bias dependence.
+- `results/*-smoke-batch/`: the `run.sh` smoke deck on the batch fleet. It covers the single nominal
+  tt corner only, not the reduced set.
 
 Earlier records, and the timings quoted from them above, belong to the previous circuit.
