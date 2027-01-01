@@ -1,0 +1,8 @@
+klt: batch job klt-sim-a1736a05cf55378cc510250f62d5 submitting to s3://<bucket>/jobs/klt-sim-a1736a05cf55378cc510250f62d5
+klt sim: batch job klt-sim-a1736a05cf55378cc510250f62d5 (requests-retry/thr.request.json): submitted
+klt sim: batch job klt-sim-a1736a05cf55378cc510250f62d5 launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-a1736a05cf55378cc510250f62d5`
+klt sim: batch job klt-sim-a1736a05cf55378cc510250f62d5 (requests-retry/thr.request.json): running
+klt sim: batch job klt-sim-a1736a05cf55378cc510250f62d5 state=running elapsed=3s
+klt sim: batch job klt-sim-a1736a05cf55378cc510250f62d5 (requests-retry/thr.request.json): done
+klt sim: warning: batch job bound 5520s (options.timeout_s 1800s x 3 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and units without completion records are reported batch_job_timeout. Set request.remote.hosts to at least 3 to run one job per shard of at most 1 units, each within the ceiling, or set request.batch.max_units_per_job (--max-units-per-job) to at most 1
+klt sim: warning: batch job bound 5520s (options.timeout_s 1800s x 3 units + 120s; a conservative fully-serial upper bound, not a runtime estimate) exceeds the fleet's whole-job ceiling of 3600s (max_job_seconds from fleet_config); a job still running at the ceiling is killed and units without completion records are reported batch_job_timeout. Set request.remote.hosts to at least 3 to run one job per shard of at most 1 units, each within the ceiling, or set request.batch.max_units_per_job (--max-units-per-job) to at most 1

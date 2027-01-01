@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "request_count": 6,
+  "max_in_flight": 3,
+  "submitted": 3,
+  "refused": 3,
+  "refused_codes": [
+    "batch_launch_unknown"
+  ],
+  "requests": [
+    {
+      "index": 0,
+      "request": "requests/up_0850.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: batch-fleet-provision.sh launch timed out after 900.0s. Job klt-sim-14b1b9f2a8a2b38d7cc272d58f43 may still start. Set the per-launch limit with batch.launch_timeout_s in the testbench JSON. Check `klt sim requests/up_0850.request.json --job-status klt-sim-14b1b9f2a8a2b38d7cc272d58f43`, collect with `klt sim requests/up_0850.request.json --attach klt-sim-14b1b9f2a8a2b38d7cc272d58f43 --backend batch --hosts 1 --capacity-retries 3 -o artifacts/up_0850`, or cancel with `klt sim requests/up_0850.request.json --cancel klt-sim-14b1b9f2a8a2b38d7cc272d58f43`. Without a matching receipt or shard map, `--resume` can submit a new job.",
+        "code": "batch_launch_unknown",
+        "job_id": "klt-sim-14b1b9f2a8a2b38d7cc272d58f43"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-14b1b9f2a8a2b38d7cc272d58f43",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "requests/dn_0850.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: batch-fleet-provision.sh launch timed out after 900.0s. Job klt-sim-ce304820c263fcda9aa5b36f6d69 may still start. Set the per-launch limit with batch.launch_timeout_s in the testbench JSON. Check `klt sim requests/dn_0850.request.json --job-status klt-sim-ce304820c263fcda9aa5b36f6d69`, collect with `klt sim requests/dn_0850.request.json --attach klt-sim-ce304820c263fcda9aa5b36f6d69 --backend batch --hosts 1 --capacity-retries 3 -o artifacts/dn_0850`, or cancel with `klt sim requests/dn_0850.request.json --cancel klt-sim-ce304820c263fcda9aa5b36f6d69`. Without a matching receipt or shard map, `--resume` can submit a new job.",
+        "code": "batch_launch_unknown",
+        "job_id": "klt-sim-ce304820c263fcda9aa5b36f6d69"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-ce304820c263fcda9aa5b36f6d69",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "requests/up_0895.request.json",
+      "status": "error",
+      "exit_code": 1,
+      "job_id": null,
+      "job_ids": [],
+      "report": null,
+      "error": {
+        "message": "batch backend failed: batch-fleet-provision.sh launch timed out after 900.0s. Job klt-sim-3887bc3f89d1c7ef74e5abdcfaad may still start. Set the per-launch limit with batch.launch_timeout_s in the testbench JSON. Check `klt sim requests/up_0895.request.json --job-status klt-sim-3887bc3f89d1c7ef74e5abdcfaad`, collect with `klt sim requests/up_0895.request.json --attach klt-sim-3887bc3f89d1c7ef74e5abdcfaad --backend batch --hosts 1 --capacity-retries 3 -o artifacts/up_0895`, or cancel with `klt sim requests/up_0895.request.json --cancel klt-sim-3887bc3f89d1c7ef74e5abdcfaad`. Without a matching receipt or shard map, `--resume` can submit a new job.",
+        "code": "batch_launch_unknown",
+        "job_id": "klt-sim-3887bc3f89d1c7ef74e5abdcfaad"
+      },
+      "shards": [
+        {
+          "job_id": "klt-sim-3887bc3f89d1c7ef74e5abdcfaad",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "requests/dn_0895.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-586d5dcaa46f778e9a6d84e39a35",
+      "job_ids": [
+        "klt-sim-586d5dcaa46f778e9a6d84e39a35"
+      ],
+      "report": "artifacts/dn_0895/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-586d5dcaa46f778e9a6d84e39a35",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "request": "requests/up_1000.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-1fd9c148713985637da4c2ca08e3",
+      "job_ids": [
+        "klt-sim-1fd9c148713985637da4c2ca08e3"
+      ],
+      "report": "artifacts/up_1000/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-1fd9c148713985637da4c2ca08e3",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "request": "requests/dn_1000.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-2fd39b9ceaa4c343ac63637f88d7",
+      "job_ids": [
+        "klt-sim-2fd39b9ceaa4c343ac63637f88d7"
+      ],
+      "report": "artifacts/dn_1000/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-2fd39b9ceaa4c343ac63637f88d7",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

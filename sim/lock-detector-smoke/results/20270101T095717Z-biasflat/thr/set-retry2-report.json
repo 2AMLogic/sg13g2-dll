@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 1,
+  "max_in_flight": 1,
+  "submitted": 1,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "requests-retry/thr.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-a1736a05cf55378cc510250f62d5",
+      "job_ids": [
+        "klt-sim-a1736a05cf55378cc510250f62d5"
+      ],
+      "report": "artifacts-retry2/thr/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-a1736a05cf55378cc510250f62d5",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

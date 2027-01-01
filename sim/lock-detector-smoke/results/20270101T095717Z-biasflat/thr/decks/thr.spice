@@ -1,0 +1,185 @@
+* vmov_cmp trip-threshold probe (issue #542). Not a design.
+* Each vmov_<name> is the vmov_cmp of the named export with its R-C low-pass replaced
+* by vsb = vsb0 + v(del); del is swept. One copy per VCTRL bias. STILL is unloaded.
+* Simulated, never measured.
+* DUT before: duts/before.lock_detector.spice sha256 b9f7fd4234f479f854fdd256ba98db6c6d7cdfce45bfb17e7419896e145f0caa
+.subckt vmov_before VCTRL STILL VDD VSS vsah vsa vsal del
+*.ipin VCTRL
+*.opin STILL
+*.iopin VDD
+*.iopin VSS
+XMFA VDD VCTRL vsah VSS sg13_lv_nmos w=8u l=1u ng=1 m=1
+XRTA vsah vsa VSS rppd w=1u l=1u m=1 b=0
+XRBA vsa vsal VSS rppd w=1u l=1u m=1 b=0
+XMSA vsal nbias VSS VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+XMFB VDD VCTRL vsbh VSS sg13_lv_nmos w=8u l=1u ng=1 m=1
+XRTB vsbh vsb0 VSS rppd w=1u l=1u m=1 b=0
+XRBB vsb0 vsbl VSS rppd w=1u l=1u m=1 b=0
+XMSB vsbl nbias VSS VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+XRK1 VDD rk1 VSS rppd w=0.5u l=16u m=1 b=0
+XRK2 rk1 rk2 VSS rppd w=0.5u l=16u m=1 b=0
+XRK3 rk2 rk3 VSS rppd w=0.5u l=16u m=1 b=0
+XRK4 rk3 rk4 VSS rppd w=0.5u l=16u m=1 b=0
+XRK5 rk4 rk5 VSS rppd w=0.5u l=16u m=1 b=0
+XRK6 rk5 kg VSS rppd w=0.5u l=16u m=1 b=0
+XRS1 ks rs1 VSS rppd w=0.5u l=8.6u m=1 b=0
+XRS2 rs1 rs2 VSS rppd w=0.5u l=8.6u m=1 b=0
+XRS3 rs2 rs3 VSS rppd w=0.5u l=8.6u m=1 b=0
+XRS4 rs3 rs4 VSS rppd w=0.5u l=8.6u m=1 b=0
+XRS5 rs4 rs5 VSS rppd w=0.5u l=8.6u m=1 b=0
+XRS6 rs5 VSS VSS rppd w=0.5u l=8.6u m=1 b=0
+XMK1 kg ks VSS VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+XMK2 kp kg ks VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+XMKP1 kp kp VDD VDD sg13_lv_pmos w=8u l=2u ng=1 m=1
+XMKP2 nbias kp VDD VDD sg13_lv_pmos w=8u l=2u ng=1 m=1
+XMBD nbias nbias VSS VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+Edel vsb vsb0 del 0 1
+XMTA tla VSS VDD VDD sg13_lv_pmos w=1.5u l=1u ng=1 m=1
+XMA1 da vsb tla VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMA2 oa vsah tla VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMLA1 da da VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMLA2 oa da VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMQPAR ra ra VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNAR ra da VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XMQPAS sa ra VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNAS sa oa VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XMTB tlb VSS VDD VDD sg13_lv_pmos w=1.5u l=1u ng=1 m=1
+XMB1 db vsal tlb VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMB2 ob vsb tlb VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMLB1 db db VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMLB2 ob db VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMQPBR rb rb VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNBR rb db VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XMQPBS sb rb VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNBS sb ob VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XISA sa sa_n VDD VSS inv_lv
+XISB sb sb_n VDD VSS inv_lv
+XMNORP1 still_p sa_n VDD VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNORP2 STILL sb_n still_p VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNORN1 STILL sa_n VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMNORN2 STILL sb_n VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+.ends
+* DUT after: duts/after.lock_detector.spice sha256 c1ad68d5953903b20fda0420dc20ef8ce7f1cee137d36af8633785e18936416c
+.subckt vmov_after VCTRL STILL VDD VSS vsah vsa vsal del
+*.ipin VCTRL
+*.opin STILL
+*.iopin VDD
+*.iopin VSS
+XMFA VDD VCTRL vsah VSS sg13_lv_nmos w=8u l=1u ng=1 m=1
+XRTA vsah vsa VSS rppd w=1u l=1u m=1 b=0
+XRBA vsa vsal VSS rppd w=1u l=1u m=1 b=0
+XMSA xa nbias VSS VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+XMCA vsal nc xa VSS sg13_lv_nmos w=8u l=0.5u ng=1 m=1
+XMFB VDD VCTRL vsbh VSS sg13_lv_nmos w=8u l=1u ng=1 m=1
+XRTB vsbh vsb0 VSS rppd w=1u l=1u m=1 b=0
+XRBB vsb0 vsbl VSS rppd w=1u l=1u m=1 b=0
+XMSB xb nbias VSS VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+XMCB vsbl nc xb VSS sg13_lv_nmos w=8u l=0.5u ng=1 m=1
+XRK1 VDD rk1 VSS rppd w=0.5u l=16u m=1 b=0
+XRK2 rk1 rk2 VSS rppd w=0.5u l=16u m=1 b=0
+XRK3 rk2 rk3 VSS rppd w=0.5u l=16u m=1 b=0
+XRK4 rk3 rk4 VSS rppd w=0.5u l=16u m=1 b=0
+XRK5 rk4 rk5 VSS rppd w=0.5u l=16u m=1 b=0
+XRK6 rk5 kg VSS rppd w=0.5u l=16u m=1 b=0
+XRS1 ks rs1 VSS rppd w=0.5u l=10.2u m=1 b=0
+XRS2 rs1 rs2 VSS rppd w=0.5u l=10.2u m=1 b=0
+XRS3 rs2 rs3 VSS rppd w=0.5u l=10.2u m=1 b=0
+XRS4 rs3 rs4 VSS rppd w=0.5u l=10.2u m=1 b=0
+XRS5 rs4 rs5 VSS rppd w=0.5u l=10.2u m=1 b=0
+XRS6 rs5 VSS VSS rppd w=0.5u l=10.2u m=1 b=0
+XMK1 kg ks VSS VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+XMK2 kp kg ks VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+XMKP1 kp kp VDD VDD sg13_lv_pmos w=8u l=2u ng=1 m=1
+XMKP2 nc kp VDD VDD sg13_lv_pmos w=8u l=2u ng=1 m=1
+XRC nc nbias VSS rppd w=0.5u l=15u m=1 b=0
+XMBC nbias nc xd VSS sg13_lv_nmos w=8u l=0.5u ng=1 m=1
+XMBD xd nbias VSS VSS sg13_lv_nmos w=8u l=2u ng=1 m=1
+Edel vsb vsb0 del 0 1
+XMTA tla VSS VDD VDD sg13_lv_pmos w=1.5u l=1u ng=1 m=1
+XMA1 da vsb tla VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMA2 oa vsah tla VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMLA1 da da VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMLA2 oa da VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMQPAR ra ra VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNAR ra da VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XMQPAS sa ra VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNAS sa oa VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XMXPA sa_n sa VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMXNA sa_n da VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XMTB tlb VSS VDD VDD sg13_lv_pmos w=1.5u l=1u ng=1 m=1
+XMB1 db vsal tlb VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMB2 ob vsb tlb VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMLB1 db db VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMLB2 ob db VSS VSS sg13_lv_nmos w=1u l=0.5u ng=1 m=1
+XMQPBR rb rb VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNBR rb db VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XMQPBS sb rb VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMQNBS sb ob VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XMXPB sb_n sb VDD VDD sg13_lv_pmos w=4u l=1u ng=1 m=1
+XMXNB sb_n db VSS VSS sg13_lv_nmos w=2u l=0.5u ng=1 m=1
+XMNORP1 still_p sa_n VDD VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNORP2 STILL sb_n still_p VDD sg13_lv_pmos w=2u l=0.13u ng=1 m=1
+XMNORN1 STILL sa_n VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+XMNORN2 STILL sb_n VSS VSS sg13_lv_nmos w=1u l=0.13u ng=1 m=1
+.ends
+.subckt inv_lv A Y VDD VSS
+*.ipin A
+*.opin Y
+*.iopin VDD
+*.iopin VSS
+XMP Y A VDD VDD sg13_lv_pmos w=1u l=0.13u ng=1 m=1
+XMN Y A VSS VSS sg13_lv_nmos w=0.5u l=0.13u ng=1 m=1
+.ends
+Vdd vdd 0 1.2
+Vdel del 0 0
+Bhalf half 0 V = 0.5*v(vdd)
+Vc_before_0600 c_before_0600 0 0.600
+Xbefore_0600 c_before_0600 st_before_0600 vdd 0 h_before_0600 m_before_0600 l_before_0600 del vmov_before
+Bx_before_0600 x_before_0600 0 V = v(st_before_0600) - v(half)
+Bt_before_0600 dt_before_0600 0 V = v(h_before_0600) - v(m_before_0600)
+Bb_before_0600 db_before_0600 0 V = v(m_before_0600) - v(l_before_0600)
+Vc_before_0750 c_before_0750 0 0.750
+Xbefore_0750 c_before_0750 st_before_0750 vdd 0 h_before_0750 m_before_0750 l_before_0750 del vmov_before
+Bx_before_0750 x_before_0750 0 V = v(st_before_0750) - v(half)
+Bt_before_0750 dt_before_0750 0 V = v(h_before_0750) - v(m_before_0750)
+Bb_before_0750 db_before_0750 0 V = v(m_before_0750) - v(l_before_0750)
+Vc_before_0850 c_before_0850 0 0.850
+Xbefore_0850 c_before_0850 st_before_0850 vdd 0 h_before_0850 m_before_0850 l_before_0850 del vmov_before
+Bx_before_0850 x_before_0850 0 V = v(st_before_0850) - v(half)
+Bt_before_0850 dt_before_0850 0 V = v(h_before_0850) - v(m_before_0850)
+Bb_before_0850 db_before_0850 0 V = v(m_before_0850) - v(l_before_0850)
+Vc_before_0895 c_before_0895 0 0.895
+Xbefore_0895 c_before_0895 st_before_0895 vdd 0 h_before_0895 m_before_0895 l_before_0895 del vmov_before
+Bx_before_0895 x_before_0895 0 V = v(st_before_0895) - v(half)
+Bt_before_0895 dt_before_0895 0 V = v(h_before_0895) - v(m_before_0895)
+Bb_before_0895 db_before_0895 0 V = v(m_before_0895) - v(l_before_0895)
+Vc_before_1000 c_before_1000 0 1.000
+Xbefore_1000 c_before_1000 st_before_1000 vdd 0 h_before_1000 m_before_1000 l_before_1000 del vmov_before
+Bx_before_1000 x_before_1000 0 V = v(st_before_1000) - v(half)
+Bt_before_1000 dt_before_1000 0 V = v(h_before_1000) - v(m_before_1000)
+Bb_before_1000 db_before_1000 0 V = v(m_before_1000) - v(l_before_1000)
+Vc_after_0600 c_after_0600 0 0.600
+Xafter_0600 c_after_0600 st_after_0600 vdd 0 h_after_0600 m_after_0600 l_after_0600 del vmov_after
+Bx_after_0600 x_after_0600 0 V = v(st_after_0600) - v(half)
+Bt_after_0600 dt_after_0600 0 V = v(h_after_0600) - v(m_after_0600)
+Bb_after_0600 db_after_0600 0 V = v(m_after_0600) - v(l_after_0600)
+Vc_after_0750 c_after_0750 0 0.750
+Xafter_0750 c_after_0750 st_after_0750 vdd 0 h_after_0750 m_after_0750 l_after_0750 del vmov_after
+Bx_after_0750 x_after_0750 0 V = v(st_after_0750) - v(half)
+Bt_after_0750 dt_after_0750 0 V = v(h_after_0750) - v(m_after_0750)
+Bb_after_0750 db_after_0750 0 V = v(m_after_0750) - v(l_after_0750)
+Vc_after_0850 c_after_0850 0 0.850
+Xafter_0850 c_after_0850 st_after_0850 vdd 0 h_after_0850 m_after_0850 l_after_0850 del vmov_after
+Bx_after_0850 x_after_0850 0 V = v(st_after_0850) - v(half)
+Bt_after_0850 dt_after_0850 0 V = v(h_after_0850) - v(m_after_0850)
+Bb_after_0850 db_after_0850 0 V = v(m_after_0850) - v(l_after_0850)
+Vc_after_0895 c_after_0895 0 0.895
+Xafter_0895 c_after_0895 st_after_0895 vdd 0 h_after_0895 m_after_0895 l_after_0895 del vmov_after
+Bx_after_0895 x_after_0895 0 V = v(st_after_0895) - v(half)
+Bt_after_0895 dt_after_0895 0 V = v(h_after_0895) - v(m_after_0895)
+Bb_after_0895 db_after_0895 0 V = v(m_after_0895) - v(l_after_0895)
+Vc_after_1000 c_after_1000 0 1.000
+Xafter_1000 c_after_1000 st_after_1000 vdd 0 h_after_1000 m_after_1000 l_after_1000 del vmov_after
+Bx_after_1000 x_after_1000 0 V = v(st_after_1000) - v(half)
+Bt_after_1000 dt_after_1000 0 V = v(h_after_1000) - v(m_after_1000)
+Bb_after_1000 db_after_1000 0 V = v(m_after_1000) - v(l_after_1000)

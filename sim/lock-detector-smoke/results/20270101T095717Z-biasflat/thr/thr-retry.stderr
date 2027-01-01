@@ -1,0 +1,15 @@
+klt: batch job klt-sim-a1736a05cf55378c448240e58933 submitting to s3://<bucket>/jobs/klt-sim-a1736a05cf55378c448240e58933
+klt sim: batch job klt-sim-a1736a05cf55378c448240e58933: submitted
+klt sim: waiting for capacity: job klt-sim-a1736a05cf55378c448240e58933: launch refused [batch_no_capacity] -- batch-fleet-provision.sh launch failed (exit 75): error: 368 vCPU already running + 608 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 256 vCPU held by 8 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=1024, and only 0 type(s) fit the -208 vCPU left (floor 2) — the spot quota is shared with ci-spot (batch-fleet.md §vCPU budget) (image profile sim: shared vCPU budget exceeded); attempt 1, 187s of 600s capacity wait left
+klt sim: batch job klt-sim-a1736a05cf55378c448240e58933: launch refused [batch_no_capacity] -- capacity wait budget of 600s exhausted; batch job klt-sim-a1736a05cf55378c448240e58933 left submitted, not launched and not withdrawn by this client -- as far as it observed the job remains queued (pending) and may still hold a launch reservation; check it with klt sim '<request>' --job-status klt-sim-a1736a05cf55378c448240e58933; cancel it with klt sim '<request>' --cancel klt-sim-a1736a05cf55378c448240e58933 (replace <request> with the original request file path)
+{
+  "schema_version": 1,
+  "error": {
+    "command": "sim",
+    "message": "batch backend failed: batch-fleet-provision.sh launch failed (exit 75): error: 368 vCPU already running + 672 vCPU in flight (launches admitted but not yet in the inventory, 2am#9936) + 96 vCPU held by 3 other launch(es) with unconfirmed admission, counted here (2am#10327) + 1 instance(s) of up to 32 vCPU exceeds BATCH_MAX_VCPU=1024, and only 0 type(s) fit the -112 vCPU left (floor 2) \u2014 the spot quota is shared with ci-spot (batch-fleet.md \u00a7vCPU budget) (image profile sim: shared vCPU budget exceeded) (capacity wait budget of 600s exhausted after 2 launch attempt(s))",
+    "code": "batch_no_capacity",
+    "image_profile": "sim",
+    "limit": "shared_vcpu_budget",
+    "pool_error_counts": {}
+  }
+}

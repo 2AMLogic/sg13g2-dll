@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 4,
+  "max_in_flight": 2,
+  "submitted": 4,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "requests-retry/flat.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-4f210c6ae99b5305d91369ece65d",
+      "job_ids": [
+        "klt-sim-4f210c6ae99b5305d91369ece65d"
+      ],
+      "report": "artifacts-retry/flat/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-4f210c6ae99b5305f41fab51bf30",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-4f210c6ae99b5305d91369ece65d",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 1
+    },
+    {
+      "index": 1,
+      "request": "requests-retry/up4.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-6dbba1b0ce30af867802775c653f",
+      "job_ids": [
+        "klt-sim-6dbba1b0ce30af867802775c653f"
+      ],
+      "report": "artifacts-retry/up4/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-6dbba1b0ce30af867802775c653f",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "request": "requests-retry/dn4.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-8bb4c1db9418fcc0d405d4327019",
+      "job_ids": [
+        "klt-sim-8bb4c1db9418fcc0d405d4327019"
+      ],
+      "report": "artifacts-retry/dn4/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-8bb4c1db9418fcc0d405d4327019",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "request": "requests-retry/up6.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-0ce3f2edc68c06c2720a23d646ef",
+      "job_ids": [
+        "klt-sim-0ce3f2edc68c06c2720a23d646ef"
+      ],
+      "report": "artifacts-retry/up6/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-0ce3f2edc68c06c2720a23d646ef",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    }
+  ]
+}

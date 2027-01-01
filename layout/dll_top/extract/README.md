@@ -39,6 +39,9 @@ had 159.439008 fF. T0 through T7 are unchanged. The
 98.9 fF and T8 at 159.6 fF, or 10.7 and 17.2 times the median of the
 other seven taps.
 
+The extraction draws the lock detector's movement sensor as it was before the
+#542 changes (decision 0035), so it does not represent the current schematic.
+
 ## Results for the earlier layout
 
 The following simulations used the pre-0018 GDS at `56a7984` (sha256 `8e55164aef4d275807f4b3a4f8d6f66fb0f35636252406cf8bf9f9c643aae244`). All four 1 GHz closed-loop draws on that extraction failed the final-window lock predicate after 2 µs from start state 1. T8 followed REF by 3561 ps in the two ss controls, 1635 ps in the tt probe and 1285 ps in the ff probe. [ss control](../../../sim/mc-spacing/results/20261210T100000Z/record.md) · [tt and ff probes](../../../sim/mc-spacing/results/20261210T110242Z/record.md)

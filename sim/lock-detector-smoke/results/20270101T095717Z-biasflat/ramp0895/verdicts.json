@@ -1,0 +1,861 @@
+{
+ "issue": 542,
+ "predicate": {
+  "lag_cycles": 128,
+  "phase_tol": 0.02,
+  "span_limit_v": 0.005,
+  "window_cycles": 64
+ },
+ "units": [
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "flat",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "holds": true,
+    "lookback": true,
+    "phase": true,
+    "starts_low": true
+   },
+   "corner_id": "mos_tt/1.200V/27C",
+   "deck_sha256": "ec1128490fa3faf61fbe1f3de653a99a2ef5f68acea41cca0f804caefca6dbeb",
+   "first_false_edge": null,
+   "first_false_s": null,
+   "first_recovered_true_edge": null,
+   "first_recovered_true_s": null,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-c080cf2f9aeaa0aed9ae81f9f87d",
+   "last_false_edge": null,
+   "last_false_s": null,
+   "lock_at_end_v": 1.2,
+   "lock_events_s": [
+    [
+     6.790617351075486e-08,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.790617351075486e-08,
+   "lock_high_s": [
+    [
+     6.790617351075486e-08,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": null,
+   "recovery_deadline_s": null,
+   "recovery_s": null,
+   "release_class": "held",
+   "release_deadline_s": null,
+   "release_s": null,
+   "span_max_v": 0.0,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "flat",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "holds": true,
+    "lookback": true,
+    "phase": true,
+    "starts_low": true
+   },
+   "corner_id": "mos_ss/1.080V/125C",
+   "deck_sha256": "ec1128490fa3faf61fbe1f3de653a99a2ef5f68acea41cca0f804caefca6dbeb",
+   "first_false_edge": null,
+   "first_false_s": null,
+   "first_recovered_true_edge": null,
+   "first_recovered_true_s": null,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-c080cf2f9aeaa0aed9ae81f9f87d",
+   "last_false_edge": null,
+   "last_false_s": null,
+   "lock_at_end_v": 1.08,
+   "lock_events_s": [
+    [
+     6.969048323966995e-08,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.969048323966995e-08,
+   "lock_high_s": [
+    [
+     6.969048323966995e-08,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": null,
+   "recovery_deadline_s": null,
+   "recovery_s": null,
+   "release_class": "held",
+   "release_deadline_s": null,
+   "release_s": null,
+   "span_max_v": 0.0,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "flat",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "holds": true,
+    "lookback": true,
+    "phase": true,
+    "starts_low": true
+   },
+   "corner_id": "mos_ff/1.320V/-40C",
+   "deck_sha256": "ec1128490fa3faf61fbe1f3de653a99a2ef5f68acea41cca0f804caefca6dbeb",
+   "first_false_edge": null,
+   "first_false_s": null,
+   "first_recovered_true_edge": null,
+   "first_recovered_true_s": null,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-c080cf2f9aeaa0aed9ae81f9f87d",
+   "last_false_edge": null,
+   "last_false_s": null,
+   "lock_at_end_v": 1.32,
+   "lock_events_s": [
+    [
+     6.744004269972827e-08,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.744004269972827e-08,
+   "lock_high_s": [
+    [
+     6.744004269972827e-08,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": null,
+   "recovery_deadline_s": null,
+   "recovery_s": null,
+   "release_class": "held",
+   "release_deadline_s": null,
+   "release_s": null,
+   "span_max_v": 0.0,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "up4",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "holds": true,
+    "lookback": true,
+    "phase": true,
+    "starts_low": true
+   },
+   "corner_id": "mos_tt/1.200V/27C",
+   "deck_sha256": "7626be839e34b0c03e86469a4b197b6fcc5a5e9c354b1b592842eda649baebcb",
+   "first_false_edge": null,
+   "first_false_s": null,
+   "first_recovered_true_edge": null,
+   "first_recovered_true_s": null,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-bdfe921b115fcb950d0d3c2fa22b",
+   "last_false_edge": null,
+   "last_false_s": null,
+   "lock_at_end_v": 1.2,
+   "lock_events_s": [
+    [
+     6.790617351075486e-08,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.790617351075486e-08,
+   "lock_high_s": [
+    [
+     6.790617351075486e-08,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": null,
+   "recovery_deadline_s": null,
+   "recovery_s": null,
+   "release_class": "held",
+   "release_deadline_s": null,
+   "release_s": null,
+   "span_max_v": 0.0040000000000000036,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "up4",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "holds": true,
+    "lookback": true,
+    "phase": true,
+    "starts_low": true
+   },
+   "corner_id": "mos_ss/1.080V/125C",
+   "deck_sha256": "7626be839e34b0c03e86469a4b197b6fcc5a5e9c354b1b592842eda649baebcb",
+   "first_false_edge": null,
+   "first_false_s": null,
+   "first_recovered_true_edge": null,
+   "first_recovered_true_s": null,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-bdfe921b115fcb950d0d3c2fa22b",
+   "last_false_edge": null,
+   "last_false_s": null,
+   "lock_at_end_v": 1.08,
+   "lock_events_s": [
+    [
+     6.969048323966995e-08,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.969048323966995e-08,
+   "lock_high_s": [
+    [
+     6.969048323966995e-08,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": null,
+   "recovery_deadline_s": null,
+   "recovery_s": null,
+   "release_class": "held",
+   "release_deadline_s": null,
+   "release_s": null,
+   "span_max_v": 0.0040000000000000036,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "up4",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "holds": true,
+    "lookback": true,
+    "phase": true,
+    "starts_low": true
+   },
+   "corner_id": "mos_ff/1.320V/-40C",
+   "deck_sha256": "7626be839e34b0c03e86469a4b197b6fcc5a5e9c354b1b592842eda649baebcb",
+   "first_false_edge": null,
+   "first_false_s": null,
+   "first_recovered_true_edge": null,
+   "first_recovered_true_s": null,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-bdfe921b115fcb950d0d3c2fa22b",
+   "last_false_edge": null,
+   "last_false_s": null,
+   "lock_at_end_v": 1.32,
+   "lock_events_s": [
+    [
+     6.744004269972827e-08,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.744004269972827e-08,
+   "lock_high_s": [
+    [
+     6.744004269972827e-08,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": null,
+   "recovery_deadline_s": null,
+   "recovery_s": null,
+   "release_class": "held",
+   "release_deadline_s": null,
+   "release_s": null,
+   "span_max_v": 0.0040000000000000036,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "dn4",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "holds": true,
+    "lookback": true,
+    "phase": true,
+    "starts_low": true
+   },
+   "corner_id": "mos_tt/1.200V/27C",
+   "deck_sha256": "8148c2f960c37e3c804327ef0a4eaa2f14e6befc99a3e669fafce6d04f50644a",
+   "first_false_edge": null,
+   "first_false_s": null,
+   "first_recovered_true_edge": null,
+   "first_recovered_true_s": null,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-148854b493180a4be8cc8c858977",
+   "last_false_edge": null,
+   "last_false_s": null,
+   "lock_at_end_v": 1.2,
+   "lock_events_s": [
+    [
+     6.790617351075486e-08,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.790617351075486e-08,
+   "lock_high_s": [
+    [
+     6.790617351075486e-08,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": null,
+   "recovery_deadline_s": null,
+   "recovery_s": null,
+   "release_class": "held",
+   "release_deadline_s": null,
+   "release_s": null,
+   "span_max_v": 0.004000000000000115,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "dn4",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "holds": true,
+    "lookback": true,
+    "phase": true,
+    "starts_low": true
+   },
+   "corner_id": "mos_ss/1.080V/125C",
+   "deck_sha256": "8148c2f960c37e3c804327ef0a4eaa2f14e6befc99a3e669fafce6d04f50644a",
+   "first_false_edge": null,
+   "first_false_s": null,
+   "first_recovered_true_edge": null,
+   "first_recovered_true_s": null,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-148854b493180a4be8cc8c858977",
+   "last_false_edge": null,
+   "last_false_s": null,
+   "lock_at_end_v": 1.08,
+   "lock_events_s": [
+    [
+     6.969048323966995e-08,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.969048323966995e-08,
+   "lock_high_s": [
+    [
+     6.969048323966995e-08,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": null,
+   "recovery_deadline_s": null,
+   "recovery_s": null,
+   "release_class": "held",
+   "release_deadline_s": null,
+   "release_s": null,
+   "span_max_v": 0.004000000000000115,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "dn4",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "holds": true,
+    "lookback": true,
+    "phase": true,
+    "starts_low": true
+   },
+   "corner_id": "mos_ff/1.320V/-40C",
+   "deck_sha256": "8148c2f960c37e3c804327ef0a4eaa2f14e6befc99a3e669fafce6d04f50644a",
+   "first_false_edge": null,
+   "first_false_s": null,
+   "first_recovered_true_edge": null,
+   "first_recovered_true_s": null,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-148854b493180a4be8cc8c858977",
+   "last_false_edge": null,
+   "last_false_s": null,
+   "lock_at_end_v": 1.32,
+   "lock_events_s": [
+    [
+     6.744004269972827e-08,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.744004269972827e-08,
+   "lock_high_s": [
+    [
+     6.744004269972827e-08,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": null,
+   "recovery_deadline_s": null,
+   "recovery_s": null,
+   "release_class": "held",
+   "release_deadline_s": null,
+   "release_s": null,
+   "span_max_v": 0.004000000000000115,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "up6",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "lookback": true,
+    "phase": true,
+    "recovery": true,
+    "release": true,
+    "starts_low": true,
+    "stays_low": true
+   },
+   "corner_id": "mos_tt/1.200V/27C",
+   "deck_sha256": "eced6ebd63d66b52e9283ac905b6f2f35081cf7b7a46ca696fad361660f8a7c9",
+   "first_false_edge": 353,
+   "first_false_s": 3.53515e-07,
+   "first_recovered_true_edge": 611,
+   "first_recovered_true_s": 6.115150000000001e-07,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-36c9645792f06f1ecff9bbcd1161",
+   "last_false_edge": 610,
+   "last_false_s": 6.105150000000001e-07,
+   "lock_at_end_v": 1.2,
+   "lock_events_s": [
+    [
+     6.790617351075486e-08,
+     "rise"
+    ],
+    [
+     4.610663676892479e-07,
+     "fall"
+    ],
+    [
+     6.989073764892194e-07,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.790617351075486e-08,
+   "lock_high_s": [
+    [
+     6.790617351075486e-08,
+     4.610663676892479e-07
+    ],
+    [
+     6.989073764892194e-07,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": "on-time",
+   "recovery_deadline_s": 7.395150000000001e-07,
+   "recovery_s": 6.989073764892194e-07,
+   "release_class": "on-time",
+   "release_deadline_s": 4.815150000000001e-07,
+   "release_s": 4.610663676892479e-07,
+   "span_max_v": 0.006000000000000005,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "up6",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "lookback": true,
+    "phase": true,
+    "recovery": true,
+    "release": true,
+    "starts_low": true,
+    "stays_low": true
+   },
+   "corner_id": "mos_ss/1.080V/125C",
+   "deck_sha256": "eced6ebd63d66b52e9283ac905b6f2f35081cf7b7a46ca696fad361660f8a7c9",
+   "first_false_edge": 353,
+   "first_false_s": 3.53515e-07,
+   "first_recovered_true_edge": 611,
+   "first_recovered_true_s": 6.115150000000001e-07,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-36c9645792f06f1ecff9bbcd1161",
+   "last_false_edge": 610,
+   "last_false_s": 6.105150000000001e-07,
+   "lock_at_end_v": 1.08,
+   "lock_events_s": [
+    [
+     6.969048323966995e-08,
+     "rise"
+    ],
+    [
+     4.4801563528482256e-07,
+     "fall"
+    ],
+    [
+     7.256905588900604e-07,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.969048323966995e-08,
+   "lock_high_s": [
+    [
+     6.969048323966995e-08,
+     4.4801563528482256e-07
+    ],
+    [
+     7.256905588900604e-07,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": "on-time",
+   "recovery_deadline_s": 7.395150000000001e-07,
+   "recovery_s": 7.256905588900604e-07,
+   "release_class": "on-time",
+   "release_deadline_s": 4.815150000000001e-07,
+   "release_s": 4.4801563528482256e-07,
+   "span_max_v": 0.006000000000000005,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "up6",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "lookback": true,
+    "phase": true,
+    "recovery": true,
+    "release": true,
+    "starts_low": true,
+    "stays_low": true
+   },
+   "corner_id": "mos_ff/1.320V/-40C",
+   "deck_sha256": "eced6ebd63d66b52e9283ac905b6f2f35081cf7b7a46ca696fad361660f8a7c9",
+   "first_false_edge": 353,
+   "first_false_s": 3.53515e-07,
+   "first_recovered_true_edge": 611,
+   "first_recovered_true_s": 6.115150000000001e-07,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-36c9645792f06f1ecff9bbcd1161",
+   "last_false_edge": 610,
+   "last_false_s": 6.105150000000001e-07,
+   "lock_at_end_v": 1.32,
+   "lock_events_s": [
+    [
+     6.744004269972827e-08,
+     "rise"
+    ],
+    [
+     4.6427414163025694e-07,
+     "fall"
+    ],
+    [
+     6.87440838456213e-07,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.744004269972827e-08,
+   "lock_high_s": [
+    [
+     6.744004269972827e-08,
+     4.6427414163025694e-07
+    ],
+    [
+     6.87440838456213e-07,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": "on-time",
+   "recovery_deadline_s": 7.395150000000001e-07,
+   "recovery_s": 6.87440838456213e-07,
+   "release_class": "on-time",
+   "release_deadline_s": 4.815150000000001e-07,
+   "release_s": 4.6427414163025694e-07,
+   "span_max_v": 0.006000000000000005,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "dn6",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "lookback": true,
+    "phase": true,
+    "recovery": true,
+    "release": true,
+    "starts_low": true,
+    "stays_low": true
+   },
+   "corner_id": "mos_tt/1.200V/27C",
+   "deck_sha256": "929c16281430c0f736c91acab7fce212fc07a36c75418c035189f3323eef626b",
+   "first_false_edge": 353,
+   "first_false_s": 3.53515e-07,
+   "first_recovered_true_edge": 611,
+   "first_recovered_true_s": 6.115150000000001e-07,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-0a36eccdf195166694e2ec77cbc5",
+   "last_false_edge": 610,
+   "last_false_s": 6.105150000000001e-07,
+   "lock_at_end_v": 1.2,
+   "lock_events_s": [
+    [
+     6.790617351075486e-08,
+     "rise"
+    ],
+    [
+     4.5628073488996875e-07,
+     "fall"
+    ],
+    [
+     6.969073760130587e-07,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.790617351075486e-08,
+   "lock_high_s": [
+    [
+     6.790617351075486e-08,
+     4.5628073488996875e-07
+    ],
+    [
+     6.969073760130587e-07,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": "on-time",
+   "recovery_deadline_s": 7.395150000000001e-07,
+   "recovery_s": 6.969073760130587e-07,
+   "release_class": "on-time",
+   "release_deadline_s": 4.815150000000001e-07,
+   "release_s": 4.5628073488996875e-07,
+   "span_max_v": 0.006000000000000116,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "dn6",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "lookback": true,
+    "phase": true,
+    "recovery": true,
+    "release": true,
+    "starts_low": true,
+    "stays_low": true
+   },
+   "corner_id": "mos_ss/1.080V/125C",
+   "deck_sha256": "929c16281430c0f736c91acab7fce212fc07a36c75418c035189f3323eef626b",
+   "first_false_edge": 353,
+   "first_false_s": 3.53515e-07,
+   "first_recovered_true_edge": 611,
+   "first_recovered_true_s": 6.115150000000001e-07,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-0a36eccdf195166694e2ec77cbc5",
+   "last_false_edge": 610,
+   "last_false_s": 6.105150000000001e-07,
+   "lock_at_end_v": 1.08,
+   "lock_events_s": [
+    [
+     6.969048323966995e-08,
+     "rise"
+    ],
+    [
+     4.425958110403878e-07,
+     "fall"
+    ],
+    [
+     7.21690556536839e-07,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.969048323966995e-08,
+   "lock_high_s": [
+    [
+     6.969048323966995e-08,
+     4.425958110403878e-07
+    ],
+    [
+     7.21690556536839e-07,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": "on-time",
+   "recovery_deadline_s": 7.395150000000001e-07,
+   "recovery_s": 7.21690556536839e-07,
+   "release_class": "on-time",
+   "release_deadline_s": 4.815150000000001e-07,
+   "release_s": 4.425958110403878e-07,
+   "span_max_v": 0.006000000000000116,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  },
+  {
+   "acquisition_deadline_s": 1.92515e-07,
+   "case": "dn6",
+   "checks": {
+    "acquisition": true,
+    "ends_high": true,
+    "high_before_stimulus": true,
+    "lookback": true,
+    "phase": true,
+    "recovery": true,
+    "release": true,
+    "starts_low": true,
+    "stays_low": true
+   },
+   "corner_id": "mos_ff/1.320V/-40C",
+   "deck_sha256": "929c16281430c0f736c91acab7fce212fc07a36c75418c035189f3323eef626b",
+   "first_false_edge": 353,
+   "first_false_s": 3.53515e-07,
+   "first_recovered_true_edge": 611,
+   "first_recovered_true_s": 6.115150000000001e-07,
+   "first_true_edge": 64,
+   "first_true_s": 6.4515e-08,
+   "job_id": "klt-sim-0a36eccdf195166694e2ec77cbc5",
+   "last_false_edge": 610,
+   "last_false_s": 6.105150000000001e-07,
+   "lock_at_end_v": 1.32,
+   "lock_events_s": [
+    [
+     6.744004269972827e-08,
+     "rise"
+    ],
+    [
+     4.604919034101866e-07,
+     "fall"
+    ],
+    [
+     6.86440838372295e-07,
+     "rise"
+    ]
+   ],
+   "lock_first_rise_s": 6.744004269972827e-08,
+   "lock_high_s": [
+    [
+     6.744004269972827e-08,
+     4.604919034101866e-07
+    ],
+    [
+     6.86440838372295e-07,
+     8e-07
+    ]
+   ],
+   "lock_starts_high": false,
+   "lookback_uncovered_s": [],
+   "phase_err_max_s": 1.2800619979258103e-22,
+   "reasserted_during_violation_s": [],
+   "recovery_class": "on-time",
+   "recovery_deadline_s": 7.395150000000001e-07,
+   "recovery_s": 6.86440838372295e-07,
+   "release_class": "on-time",
+   "release_deadline_s": 4.815150000000001e-07,
+   "release_s": 4.604919034101866e-07,
+   "span_max_v": 0.006000000000000116,
+   "vbase_v": 0.895,
+   "verdict": "pass"
+  }
+ ],
+ "vbase_v": 0.895
+}

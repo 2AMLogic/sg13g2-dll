@@ -2,8 +2,21 @@
 
 The [#553 build](runs/20270101T091243Z/record.md) reproduced all 26 streams.
 The lock detector and its `XLOCK` instance include the #545 start-up clear.
-Both pass curated DRC and match the schematic exports. The native IHP deck
+Both pass curated DRC and matched the schematic exports of that build; #542
+has since changed `vmov_cmp` (next paragraph). The native IHP deck
 still reports [violations](#lock-detector-coverage).
+
+**Stale against the schematic (#542).** `vmov_cmp`, and with it `lock_detector`
+and `dll_top`, draw the decision 0031 sensor. The schematic now cascodes the two
+follower sinks and the bias reference leg (`MCA`, `MCB`, `MBC`, `RC`), replaces the
+two flag inverters with replica stages (`MXPA`, `MXNA`, `MXPB`, `MXNB`) and
+lengthens `RS` from 8.6 to 10.2 µm
+([decision 0035](../spec/decisions/0035-vmov-cmp-bias-flat-threshold.md)). The
+committed LVS reports of these three cells compare against the netlists of the
+#553 build, and `vmov_cmp`'s against `vmov_cmp/lvs_reference.spice`, the flat copy
+of the earlier sensor. No LVS against the current exports is archived, and
+`layout/build.sh` was not run on them. The top-level LVS citation is withdrawn
+from the manifest until `vmov_cmp` is redrawn with these devices (#562).
 
 Three landings share this directory and one flow. Issue #190's deliverable,
 the repo's first physical layouts: `cp`, `cp_bias` and `loop_filter`, the

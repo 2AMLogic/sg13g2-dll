@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "request_count": 3,
+  "max_in_flight": 2,
+  "submitted": 3,
+  "refused": 0,
+  "refused_codes": [],
+  "requests": [
+    {
+      "index": 0,
+      "request": "requests-retry/up_0850.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-14b1b9f2a8a2b38d0c354adf6dd0",
+      "job_ids": [
+        "klt-sim-14b1b9f2a8a2b38d0c354adf6dd0"
+      ],
+      "report": "artifacts-retry/up_0850/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-14b1b9f2a8a2b38d0c354adf6dd0",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "request": "requests-retry/dn_0850.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-ce304820c263fcdaee443db8f802",
+      "job_ids": [
+        "klt-sim-ce304820c263fcdaee443db8f802"
+      ],
+      "report": "artifacts-retry/dn_0850/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-ce304820c263fcda010b39a5afaf",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-ce304820c263fcda3e96df5b33dc",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-ce304820c263fcdaee443db8f802",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 2
+    },
+    {
+      "index": 2,
+      "request": "requests-retry/up_0895.request.json",
+      "status": "pass",
+      "exit_code": 0,
+      "job_id": "klt-sim-3887bc3f89d1c7ef24ebcd5c9b9c",
+      "job_ids": [
+        "klt-sim-3887bc3f89d1c7ef24ebcd5c9b9c"
+      ],
+      "report": "artifacts-retry/up_0895/report.json",
+      "error": null,
+      "shards": [
+        {
+          "job_id": "klt-sim-3887bc3f89d1c7efd80f59a15e5d",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-3887bc3f89d1c7ef9f830e7a5da2",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-3887bc3f89d1c7ef79aa437a0267",
+          "last_state": "pending",
+          "interrupted_observations": 0
+        },
+        {
+          "job_id": "klt-sim-3887bc3f89d1c7ef24ebcd5c9b9c",
+          "last_state": "done",
+          "interrupted_observations": 0
+        }
+      ],
+      "capacity_retries": 3
+    }
+  ]
+}
