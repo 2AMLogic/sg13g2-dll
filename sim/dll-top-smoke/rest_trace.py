@@ -5,24 +5,19 @@ import csv
 import gzip
 import json
 import math
+import sys
 from bisect import bisect_left, bisect_right
 from itertools import pairwise
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "harness"))
+from waveform import crossings, read_waveform, sample
 
 T = 1e-9
 HALF = 0.54
 TOP = "xdut.xdut."
 SUP = TOP + "xsup."
 CURRENT = "i(@r.xdut.xdut.xlf.xc1.r1[i])"
-
-
-def crossings(t, v, level, rising=True):
-    out = []
-    for i in range(1, len(v)):
-        a, b = v[i - 1], v[i]
-        if (a < level <= b) if rising else (a >= level > b):
-            out.append(t[i - 1] + (level - a) / (b - a) * (t[i] - t[i - 1]))
-    return out
 
 
 def trace_arrivals(ref, taps, period):
@@ -61,37 +56,9 @@ def follow(ref, taps, period=T):
     return [(r, end - r) for r, end in arrivals.items()], losses
 
 
-def read_waveform(stream):
-    """Read the vectors of an ASCII ngspice raw file from a binary stream."""
-    names = []
-    for line in stream:
-        if line.startswith(b"Values:"):
-            break
-        fields = line.split()
-        if len(fields) == 3 and fields[0].isdigit():
-            names.append(fields[1].decode())
-    else:
-        raise ValueError("missing waveform values")
-
-    tokens = stream.read().split()
-    width = 1 + len(names)  # Each time point begins with its ordinal.
-    if not names or len(tokens) % width:
-        raise ValueError("incomplete waveform vectors")
-    return {name: list(map(float, tokens[i + 1 :: width])) for i, name in enumerate(names)}
-
-
 def load(path):
     with open(path, "rb") as stream:
         return read_waveform(stream)
-
-
-def sample(t, wave, when):
-    if when < t[0] or when > t[-1]:
-        raise ValueError("sample outside the saved waveform")
-    i = bisect_left(t, when)
-    if t[i] == when:
-        return wave[i]
-    return wave[i - 1] + (wave[i] - wave[i - 1]) * (when - t[i - 1]) / (t[i] - t[i - 1])
 
 
 def segment(t, wave, a, b):

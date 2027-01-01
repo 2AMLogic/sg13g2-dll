@@ -1,0 +1,873 @@
+{
+  "schema_version": 3,
+  "netlist": {
+    "path": "sim/lock-detector-smoke/results/20270101T033816Z-startup/decks/before.spice",
+    "scope": "repo"
+  },
+  "status": "fail",
+  "corner_count": 1,
+  "passed": 0,
+  "failed": 1,
+  "errored": 0,
+  "inconclusive": 0,
+  "diagnostic_counts": {
+    "by_code": {},
+    "by_severity": {},
+    "corners_with_diagnostics": 0
+  },
+  "metrics": {
+    "sim__corner__count": 1,
+    "sim__corner__passed_count": 0,
+    "sim__corner__failed_count": 1,
+    "sim__corner__errored_count": 0,
+    "sim__corner__inconclusive_count": 0
+  },
+  "environment": {
+    "engine": "ngspice",
+    "engine_version": "47",
+    "ngspice_binary": "/usr/local/bin/ngspice",
+    "engine_build": {
+      "version_banner": "******\n** ngspice-47 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2026, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Sat Dec 26 16:39:28 UTC 2026\n******",
+      "binary_sha256": "ac0358a190b4e7349223b0d49eb2e090a5a832275146ff7fa679e878e9ad39eb",
+      "probe": "ok",
+      "reason": null
+    },
+    "models_lib": {
+      "path": null,
+      "scope": "external"
+    },
+    "models_lib_sha256": "03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+    "models_lib_sha256_scope": "local",
+    "netlist_sha256": "cd239a61d4ffa8df909eab1094a5567d073c1e434243e959551bc265839f6525",
+    "threads_per_worker": 1,
+    "netlist_closure": [
+      {
+        "path": "sim/lock-detector-smoke/results/20270101T033816Z-startup/decks/before.spice",
+        "scope": "repo",
+        "sha256": "cd239a61d4ffa8df909eab1094a5567d073c1e434243e959551bc265839f6525"
+      }
+    ],
+    "netlist_identity": "sha256:f38b6854da390a911327c7cf65298e075ba8555e8e6ac9802f12821cc3c9c997",
+    "netlist_source": "schematic",
+    "osdi_preload": [
+      {
+        "name": "psp103.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "2e4299c4683997e26469410dc1ab36b02ced924b1ac0972d6c4eae360e1fc796"
+      },
+      {
+        "name": "psp103_nqs.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "839b164483205601c09032951f6c41d3580f15e506dc40a7202950d3afbdfc7d"
+      },
+      {
+        "name": "r3_cmc.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "4fead17bc2e9cbfe3df6f106e9dbd6f2cdcd48c002af9c56c2ca0b0712fce350"
+      },
+      {
+        "name": "mosvar.osdi",
+        "path": null,
+        "scope": "external",
+        "sha256": "25e64a374ab523dbfeb7ffed75dcb8b086ee10f06120a9074bd68b92d7b0fb41"
+      }
+    ],
+    "corner_section_libs": [
+      {
+        "name": "cornerRES.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "2c18502104146804444a567abfe7d00520752bf75426809f9d79f40198fe9c1e"
+      },
+      {
+        "name": "cornerCAP.lib",
+        "path": null,
+        "scope": "external",
+        "sha256": "4fc4a0f17ca2aef66ca38c2d2e7cead3307b69508d304ed073129565ec1c3e56"
+      }
+    ],
+    "engine_host": "local",
+    "backend": {
+      "resolved": "local",
+      "source": "flag",
+      "requested": "local"
+    }
+  },
+  "coverage": {
+    "corners_simulated": 1,
+    "measurements_declared": 15,
+    "measurements_with_limits": 1,
+    "unrecognized_limit_keys": [],
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "limit:[0,\"mos_ff/1.320V/-40C\",\"lock_max_first64\",\"max\"]",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_bad\"]/observation",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_good\"]/observation",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_lock\"]/observation",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_lockq\"]/observation",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_pt\"]/observation",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_s1\"]/observation",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_s2_n\"]/observation",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_still\"]/observation",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_to\"]/observation",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"t_good\"]/observation",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"t_lock\"]/observation",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"t_ref\"]/observation",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"t_tapn\"]/observation",
+      "measurement:[0,\"mos_ff/1.320V/-40C\",\"t_to\"]/observation"
+    ],
+    "skipped": [],
+    "inapplicable": [
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_bad\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_good\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_lock\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_lockq\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_pt\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_s1\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_s2_n\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_still\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"start_to\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"t_good\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"t_lock\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"t_ref\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"t_tapn\"]/limits",
+        "reason": "characterization_without_limits"
+      },
+      {
+        "id": "measurement:[0,\"mos_ff/1.320V/-40C\",\"t_to\"]/limits",
+        "reason": "characterization_without_limits"
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": []
+  },
+  "provenance": {
+    "klt_version": "0.9.2.dev111+g978f7464fae1",
+    "klt_git_commit": "978f7464fae1eb23946929da55afd088736602ae",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@978f7464fae1eb23946929da55afd088736602ae",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "ihp-sg13g2",
+      "source": "PDK_ROOT environment variable",
+      "version": "fetched:0.3.0"
+    },
+    "deck": {
+      "name": "cornerMOSlv.lib",
+      "content_hash": "sha256:03d505847c880d233b341be115a1e5460edf4d8e9b3e8a7df791a52fa4455d67",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:cd239a61d4ffa8df909eab1094a5567d073c1e434243e959551bc265839f6525",
+      "role": "netlist"
+    }
+  },
+  "measurements": [
+    {
+      "name": "t_ref",
+      "unit": null,
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 80,
+        "margin": null
+      }
+    },
+    {
+      "name": "t_tapn",
+      "unit": null,
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 79,
+        "margin": null
+      }
+    },
+    {
+      "name": "t_good",
+      "unit": null,
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 2,
+        "margin": null
+      }
+    },
+    {
+      "name": "t_to",
+      "unit": null,
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 1,
+        "margin": null
+      }
+    },
+    {
+      "name": "t_lock",
+      "unit": null,
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 2,
+        "margin": null
+      }
+    },
+    {
+      "name": "start_s1",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 1.32,
+        "margin": null
+      }
+    },
+    {
+      "name": "start_s2_n",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 1.32,
+        "margin": null
+      }
+    },
+    {
+      "name": "start_still",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 1.32,
+        "margin": null
+      }
+    },
+    {
+      "name": "start_good",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 1.31999,
+        "margin": null
+      }
+    },
+    {
+      "name": "start_bad",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 5.25858e-07,
+        "margin": null
+      }
+    },
+    {
+      "name": "start_pt",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 1.09304e-07,
+        "margin": null
+      }
+    },
+    {
+      "name": "start_to",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 3.60654e-07,
+        "margin": null
+      }
+    },
+    {
+      "name": "start_lockq",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 1.32,
+        "margin": null
+      }
+    },
+    {
+      "name": "start_lock",
+      "unit": "V",
+      "limits": null,
+      "status": "pass",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 1.32,
+        "margin": null
+      }
+    },
+    {
+      "name": "lock_max_first64",
+      "unit": "V",
+      "limits": {
+        "max": 0.66
+      },
+      "status": "fail",
+      "worst_case": {
+        "corner_id": "mos_ff/1.320V/-40C",
+        "value": 1.34985,
+        "margin": -0.68985
+      }
+    }
+  ],
+  "corners": [
+    {
+      "corner_id": "mos_ff/1.320V/-40C",
+      "process": "mos_ff",
+      "supply_v": {
+        "Vdd": 1.32
+      },
+      "temperature_c": -40,
+      "status": "fail",
+      "runtime_s": 62.073,
+      "peak_rss_bytes": 124354560,
+      "engine_exit_code": 0,
+      "engine_killed_by_signal": null,
+      "measurements": [
+        {
+          "name": "t_ref",
+          "value": 80,
+          "unit": null,
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              5.150000000000001e-10,
+              1.515e-09,
+              2.5149999999999997e-09,
+              3.5150000000000004e-09,
+              4.515e-09,
+              5.515000000000001e-09,
+              6.515e-09,
+              7.515000000000001e-09,
+              8.515e-09,
+              9.515000000000001e-09,
+              1.0514999999999999e-08,
+              1.1515e-08,
+              1.2515e-08,
+              1.3514999999999997e-08,
+              1.4515e-08,
+              1.5515000000000004e-08,
+              1.6515000000000003e-08,
+              1.7515000000000002e-08,
+              1.8515000000000004e-08,
+              1.9515000000000003e-08,
+              2.0515000000000002e-08,
+              2.1515000000000004e-08,
+              2.2515000000000003e-08,
+              2.3515000000000002e-08,
+              2.4515000000000005e-08,
+              2.5515000000000004e-08,
+              2.6515e-08,
+              2.7515000000000002e-08,
+              2.8515000000000004e-08,
+              2.9515000000000003e-08,
+              3.0515e-08,
+              3.1514999999999995e-08,
+              3.2515e-08,
+              3.3515e-08,
+              3.4514999999999995e-08,
+              3.5515000000000004e-08,
+              3.6515000000000006e-08,
+              3.7514999999999995e-08,
+              3.8515000000000004e-08,
+              3.951500000000001e-08,
+              4.0514999999999996e-08,
+              4.1515e-08,
+              4.251500000000001e-08,
+              4.3514999999999996e-08,
+              4.4515e-08,
+              4.551500000000001e-08,
+              4.6514999999999997e-08,
+              4.7515e-08,
+              4.8515e-08,
+              4.9515e-08,
+              5.0515e-08,
+              5.1514999999999995e-08,
+              5.2515e-08,
+              5.3515000000000006e-08,
+              5.4514999999999995e-08,
+              5.5515e-08,
+              5.651500000000001e-08,
+              5.7514999999999996e-08,
+              5.8515e-08,
+              5.951500000000001e-08,
+              6.051500000000001e-08,
+              6.1515e-08,
+              6.2515e-08,
+              6.351500000000001e-08,
+              6.4515e-08,
+              6.5515e-08,
+              6.651500000000001e-08,
+              6.7515e-08,
+              6.8515e-08,
+              6.951500000000001e-08,
+              7.0515e-08,
+              7.1515e-08,
+              7.251500000000001e-08,
+              7.351500000000001e-08,
+              7.4515e-08,
+              7.551500000000001e-08,
+              7.651500000000001e-08,
+              7.7515e-08,
+              7.851500000000001e-08,
+              7.951500000000001e-08
+            ],
+            "edges": [
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.66
+          }
+        },
+        {
+          "name": "t_tapn",
+          "value": 79,
+          "unit": null,
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              1.515e-09,
+              2.5149999999999997e-09,
+              3.5150000000000004e-09,
+              4.515e-09,
+              5.515000000000001e-09,
+              6.514999999999999e-09,
+              7.515000000000001e-09,
+              8.515e-09,
+              9.515000000000001e-09,
+              1.0515e-08,
+              1.1515e-08,
+              1.2515e-08,
+              1.3514999999999999e-08,
+              1.4515e-08,
+              1.5515e-08,
+              1.6515000000000003e-08,
+              1.7515000000000002e-08,
+              1.8515e-08,
+              1.9515000000000003e-08,
+              2.0515000000000002e-08,
+              2.1515e-08,
+              2.2515000000000003e-08,
+              2.3515000000000002e-08,
+              2.4515e-08,
+              2.5515000000000004e-08,
+              2.6515e-08,
+              2.7515000000000002e-08,
+              2.8515e-08,
+              2.9515000000000003e-08,
+              3.0515e-08,
+              3.1515e-08,
+              3.2515e-08,
+              3.3515e-08,
+              3.4515e-08,
+              3.5515000000000004e-08,
+              3.6515000000000006e-08,
+              3.7515e-08,
+              3.8515000000000004e-08,
+              3.951500000000001e-08,
+              4.0515e-08,
+              4.1515e-08,
+              4.251500000000001e-08,
+              4.3515e-08,
+              4.4515e-08,
+              4.551500000000001e-08,
+              4.6515e-08,
+              4.7515e-08,
+              4.8515e-08,
+              4.9515000000000004e-08,
+              5.0515e-08,
+              5.1515e-08,
+              5.2515e-08,
+              5.3515000000000006e-08,
+              5.4515e-08,
+              5.5515e-08,
+              5.651500000000001e-08,
+              5.7515e-08,
+              5.8515e-08,
+              5.951500000000001e-08,
+              6.051500000000001e-08,
+              6.1515e-08,
+              6.2515e-08,
+              6.3515e-08,
+              6.4515e-08,
+              6.5515e-08,
+              6.6515e-08,
+              6.7515e-08,
+              6.8515e-08,
+              6.9515e-08,
+              7.0515e-08,
+              7.1515e-08,
+              7.2515e-08,
+              7.351500000000001e-08,
+              7.4515e-08,
+              7.5515e-08,
+              7.651500000000001e-08,
+              7.7515e-08,
+              7.8515e-08,
+              7.951500000000001e-08
+            ],
+            "edges": [
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise",
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.66
+          }
+        },
+        {
+          "name": "t_good",
+          "value": 2,
+          "unit": null,
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              1.0468100619877546e-09,
+              1.943554705028365e-09
+            ],
+            "edges": [
+              "fall",
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.66
+          }
+        },
+        {
+          "name": "t_to",
+          "value": 1,
+          "unit": null,
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              6.626119242429305e-08
+            ],
+            "edges": [
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.66
+          }
+        },
+        {
+          "name": "t_lock",
+          "value": 2,
+          "unit": null,
+          "status": "pass",
+          "margin": null,
+          "crossings": {
+            "times": [
+              9.145455034422083e-10,
+              6.644007583613199e-08
+            ],
+            "edges": [
+              "fall",
+              "rise"
+            ],
+            "truncated": false,
+            "level": 0.66
+          }
+        },
+        {
+          "name": "start_s1",
+          "value": 1.32,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "start_s2_n",
+          "value": 1.32,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "start_still",
+          "value": 1.32,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "start_good",
+          "value": 1.31999,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "start_bad",
+          "value": 5.25858e-07,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "start_pt",
+          "value": 1.09304e-07,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "start_to",
+          "value": 3.60654e-07,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "start_lockq",
+          "value": 1.32,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "start_lock",
+          "value": 1.32,
+          "unit": "V",
+          "status": "pass",
+          "margin": null
+        },
+        {
+          "name": "lock_max_first64",
+          "value": 1.34985,
+          "unit": "V",
+          "status": "fail",
+          "margin": -0.68985
+        }
+      ],
+      "diagnostics": [],
+      "artifacts": {
+        "log": "/workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-545/sim/lock-detector-smoke/results/20270101T033816Z-startup/artifacts/before/mos_ff_1p320V_n40C/ngspice.log",
+        "raw": null,
+        "waveform": null,
+        "deck": "/workspace/work/2amlogic-sg13g2-dll-3fabe10d/.loom/worktrees/2amlogic-sg13g2-dll-3fabe10d/issue-545/sim/lock-detector-smoke/results/20270101T033816Z-startup/artifacts/before/mos_ff_1p320V_n40C/corner.cir"
+      },
+      "monte_carlo": null
+    }
+  ]
+}

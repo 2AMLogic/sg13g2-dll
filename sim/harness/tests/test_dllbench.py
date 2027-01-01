@@ -16,10 +16,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HARNESS = os.path.dirname(HERE)
 SIM = os.path.dirname(HARNESS)
 ROOT = os.path.dirname(SIM)
+sys.path.insert(0, HERE)
 sys.path.insert(0, HARNESS)
 
 import dllbench  # noqa: E402
 import evidence  # noqa: E402
+from test_lock_history import passing_artifact
 
 BENCHES = ("phase", "lock-time", "false-lock", "power")
 DUT = os.path.join(SIM, "standin", "dut.json")
@@ -492,6 +494,11 @@ class Grading(unittest.TestCase):
         self.assertTrue(f["on_rail"])
         self.assertFalse(f["row8_pass"])
 
+    def test_row8_strict_boundaries_select_the_never_high_rule(self):
+        for boundary in ({"vcpp": 0.005}, {"rail_lo": 0.050}, {"rail_hi": 0.050}):
+            f = dllbench.grade_corner("predicate", self.T, self.st(), self.vals(**boundary), 0.02)
+            self.assertFalse(f["row8_pass"], boundary)
+
     def test_lock_time_needs_settled_tail(self):
         j_end = dllbench.window_end(self.T, dllbench.run_length(1e9))
         vals = self.samples(j_end, lock_at=400)
@@ -554,7 +561,7 @@ class LockRows(unittest.TestCase):
         man = evidence.load(os.path.join(out, "manifest.json"))
         return sum(len(r["states"]) for r in man["requests"])
 
-    def corner_vals(self, req, lock_at, lock_rise, perr=0.001, d8=None, lock_end=1.0, drop_ls=False):
+    def corner_vals(self, req, lock_at, lock_rise, perr=0.001, d8=None, lock_end=1.0, drop_ls=False, lock_peak=None):
         """Sampled values: delay settles at cycle `lock_at`, LOCK rises at
         cycle `lock_rise` (None: never)."""
         j_end = req["window"]["j_end"]
@@ -562,6 +569,8 @@ class LockRows(unittest.TestCase):
              "rail_hi": 0.3, "rail_lo": 0.4}
         if lock_end is not None:
             v["lock_end"] = lock_end
+        if lock_peak is not None:
+            v["lock_peak"] = lock_peak
         for j in range(16, j_end + 1, 16):
             v[f"te_{j}"] = (j + 0.5) * req["period_s"]
             v[f"ds_{j}"] = req["period_s"] if lock_at is not None and j >= lock_at else 0.5 * req["period_s"]
@@ -695,14 +704,15 @@ class LockRows(unittest.TestCase):
         self.assertIsNone(f(w))                            # a missing sample, no measured high
         self.assertFalse(f(dict(w, ls_64=1.0)))            # a measured high beats a missing sample
 
-    def test_false_lock_bench_grades_end_of_run_and_says_latency_is_not_graded(self):
+    def test_false_lock_bench_requires_whole_run_evidence_as_well_as_lock_end(self):
         # 45 start-state runs over the five frequencies, less the two presets
         # that coincide with another state's on the stand-in (see
         # test_coinciding_presets_run_once_and_are_named): 43
         status, text, n = self.record("false-lock", lock_at=160, lock_rise=160, lock_end=0.0)
         self.assertEqual(status, 6, text)
         self.assertIn("- harness: PASS", text)
-        self.assertRegex(text, r"row 12 128-cycle LOCK latency on this DUT: NOT GRADED")
+        self.assertRegex(text, r"row 12 whole-run LOCK history .*NOT all corners pass")
+        self.assertIn("missing whole-run LOCK maximum", text)
         self.assertEqual(self.end_of_run_line(text),
                          f"{self.END_OF_RUN}NOT all corners pass ({n} {self.INCONSISTENT}; a result, not a harness fault)")
 
@@ -713,6 +723,14 @@ class LockRows(unittest.TestCase):
         line = self.end_of_run_line(text)
         self.assertEqual(line, f"{self.END_OF_RUN}NOT all corners pass ({n} {self.ABSENT}; a result, not a harness fault)")
         self.assertNotIn("inconsistent", line)
+
+    def test_failing_row8_grades_whole_run_peak_even_if_every_sample_reads_low(self):
+        for peak, expected in ((1.0, "NOT all corners pass"), (0.1, "all corners pass")):
+            rc, text, _ = self.record("false-lock", lock_at=None, perr=0.5, lock_rise=None,
+                                      lock_end=0.0, lock_peak=peak)
+            self.assertEqual(rc, 6, text)
+            self.assertIn(self.END_OF_RUN + "all corners pass", text)
+            self.assertIn("128-cycle assertion deadline on this DUT: " + expected, text)
 
     def test_missing_and_inconsistent_lock_are_counted_apart(self):
         status, text, n = self.record("false-lock", lock_at=160, lock_rise=160,
@@ -775,6 +793,9 @@ class HarnessArity(unittest.TestCase):
                 continue  # a request none of the restricted states fall in
             ran += 1
             env = ic_envelope([ic_corner(f"tt_27_1v2_{st['name']}", st, **over) for st in use])
+            if bench == "false-lock":
+                for corner in env["corners"]:
+                    passing_artifact(out, req, corner)
             with open(os.path.join(out, f"{req['tag']}.envelope.json"), "w", encoding="utf-8") as fh:
                 json.dump(env, fh)
         self.assertTrue(ran, f"{bench} declares none of {states}")

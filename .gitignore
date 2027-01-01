@@ -15,6 +15,8 @@ sim/*/results/*/artifacts/**/.spiceinit
 # klt sim scratch of a split run: each shard's own report.json, merged into
 # the request's <tag>.envelope.json (the report of record).
 sim/*/results/*/artifacts/**/report.json
+# Row 12 replays the solver samples (waveform.raw or its archived gzip copy).
+sim/false-lock/results/*/artifacts/**/waveform.raw.json
 # synthesis / P&R scratch
 flow/build/
 # local klt install, created by the setup script

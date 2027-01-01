@@ -59,7 +59,9 @@ class NearLockStartsTest(unittest.TestCase):
                     self.assertEqual(info["freq_hz"], frequency)
                     request = json.loads((out / "requests" / f"{group}.request.json").read_text())
                     self.assertEqual(len(request["corners"]["units"]), count)
-                    self.assertEqual(len(request["measurements"]), 141)
+                    self.assertEqual(len(request["measurements"]), 142)
+                    peak = next(m for m in request["measurements"] if m["name"] == "lock_peak")
+                    self.assertEqual(peak["spice"], ".meas tran lock_peak max v(lockn) from=0 to=2e-06")
                     self.assertEqual(request["options"]["save_vectors"], near_lock_starts.SAVE_VECTORS)
                     states.extend(s["name"] for s in info["states"])
                 aliases = groups[tag]["state_aliases"]

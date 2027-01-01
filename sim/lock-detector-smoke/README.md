@@ -282,3 +282,11 @@ full-detector `klt sim` batch runs, diagnostic only (the first two at the reduce
   tt corner only, not the reduced set.
 
 Earlier records, and the timings quoted from them above, belong to the previous circuit.
+
+## Initial LOCK state (#545)
+
+The start-up record probes the set and reset inputs of the output latch at
+time zero, the maximum on the loaded pin through the first 64 cycles, and
+all subsequent half-rail crossings. It includes the original detector, the
+four reported ff stimuli on the revised detector and a static-high clock
+pause and restart control. [Simulation record](results/20270101T033816Z-startup/record.md)

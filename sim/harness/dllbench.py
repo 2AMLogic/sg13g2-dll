@@ -9,7 +9,7 @@ returned envelopes against `spec/target-spec.md`.
   dllbench.py build BENCH_DIR OUT [--dut sim/dut/dll_top.json] [--f0 HZ] [--tol 0.02] [--reduced-set]
   dllbench.py check OUT                    # structural check of a built bench, no simulator
   dllbench.py units OUT                    # "<units> <per-unit bound in s or ->" of a built bench
-  dllbench.py grade BENCH_DIR OUT          # reads OUT/manifest.json + OUT/<tag>.envelope.json
+  dllbench.py grade BENCH_DIR OUT          # reads the manifest, envelopes and required waveforms in OUT
   dllbench.py rows                         # the spec rows, from spec/target-spec.md
 
 The DUT is a descriptor (sim/dut/dll_top.json: the item-1 netlist behind its
@@ -29,6 +29,8 @@ supply; the deck normalises every measured node by Vdd):
     edges, so a delay of 2 T reads as 2 T.
   * Locked predicate (spec "Locked"): |d_8,n - T| <= tol*T for all 64 cycles
     and the control voltage moves < 5 mV over them.
+  * Row 12 in a row-8 run uses the loaded pin's whole-run maximum and, for
+    a passing row-8 corner, the solver samples from the first transient point.
   * "profile" selects the extra measurements: `predicate` (rows 2, 8, 12),
     `samples` (row 7: every 16th cycle for the lock time), `phase` (rows 3-5),
     `power` (row 10). The `power` profile grades `pavg` against the column's
@@ -56,20 +58,18 @@ sys.path.insert(0, HERE)
 
 import evidence  # noqa: E402
 import gridspec  # noqa: E402
+import lock_history  # noqa: E402
+from lock_history import LOCK_LATENCY_CYCLES, VC_PP_MAX, WINDOW  # noqa: E402
 
 DEFAULT_DUT = os.path.join(SIM, "dut", "dll_top.json")
 
 # Spec "Locked": a graded run lasts 2 x the column's lock-time limit (row 7).
 # Column f0 (Hz) -> lock-time limit (s): 1 GHz target 1 us, 500 MHz fallback 5 us, 2 GHz stretch 1 us.
 LOCK_LIMIT = {1e9: 1e-6, 5e8: 5e-6, 2e9: 1e-6}
-WINDOW = 64
-# Spec row 12: LOCK asserts within this many input cycles of lock.
-LOCK_LATENCY_CYCLES = 128
 # The window ends TAIL_CYCLES input cycles before the end of the run so that the
 # tap-N edge paired with the last input edge (one period later) is inside the run.
 TAIL_CYCLES = 2
 SAMPLE_STEP = 16
-VC_PP_MAX = 5e-3
 RAIL_MARGIN = 0.05
 TAPS = 9  # tap0 .. tap8
 AXES = ("vic", "vton", "vtdis", "vtre", "vtclk")
@@ -532,12 +532,16 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
             rtag = tag if tclk_s == 0 else f"{tag}c{int(round(tclk_s * 1e9))}"
             axes = [a for _, a in members]
             cards = measurements(cfg["profile"], period, tol, pmax_mw, run, supply_current, tclk_s)
+            capture = list(save_vectors or [])
+            if 8 in cfg["rows"] and 12 in cfg["rows"]:
+                cards.append(meas("lock_peak", f"max v(lockn) from=0 to={fnum(run)}", ""))
+                capture.extend(v for v in lock_history.VECTORS if v not in capture)
             base = base_request(f"../{deck_rel}", cards, list(BENCH_COMMENT), run, osdi_dir, timeout_s, tmax,
                                 netlist_source=dut.get("netlist_source", "schematic"))
             base_path = os.path.join(out, "base", f"{rtag}.base.request.json")
             gridspec.write_request(base, base_path)
-            if save_vectors is not None:
-                base["options"].update(waveforms=True, save_vectors=save_vectors)
+            if capture or save_vectors is not None:
+                base["options"].update(waveforms=True, save_vectors=capture)
             if mc:
                 # Monte Carlo bench (issue #173): one request per named corner, each
                 # drawing the mismatch section of that corner's process, plus its
@@ -653,11 +657,11 @@ def grade_corner(profile, period, st, vals, tol, j_end=None, limit=None):
     (row 7 against `limit` when given) and the row-12 LOCK latency."""
     f = {}
     perr, vcpp = vals.get("perr"), vals.get("vcpp")
-    f["locked"] = perr is not None and vcpp is not None and perr <= tol and vcpp <= VC_PP_MAX
+    f["locked"] = perr is not None and vcpp is not None and perr <= tol and vcpp < VC_PP_MAX
     d = vals.get("d8_64")
     f["delay_periods"] = None if d is None else round(d / period)
     f["on_rail"] = (vals.get("rail_hi") is None or vals.get("rail_lo") is None
-                    or vals["rail_hi"] < RAIL_MARGIN or vals["rail_lo"] < RAIL_MARGIN)
+                    or vals["rail_hi"] <= RAIL_MARGIN or vals["rail_lo"] <= RAIL_MARGIN)
     f["one_period"] = f["locked"] and f["delay_periods"] == 1
     f["row8_pass"] = f["one_period"] and not f["on_rail"]
     lk = vals.get("lock_end")
@@ -775,12 +779,10 @@ def optional_absence_only(env, cards, expected_corners):
 
 
 def grade(bench_dir, out):
-    """Grade the run saved in `out` by its manifest and envelopes alone: the
-    bench named in the record heading and the rows that get a verdict are the
-    ones the manifest recorded, so another bench directory, or a bench.json
-    edited since the run, cannot change the verdict on the same evidence
-    (issue #252). `bench_dir` is accepted only to keep `grade BENCH_DIR OUT`
-    working; it is not read."""
+    """Grade the saved manifest, envelopes and any required LOCK waveforms.
+    The manifest fixes the bench name and rows so edits to bench.json cannot
+    change the verdict on the same evidence (#252). The CLI retains the
+    bench_dir argument for compatibility."""
     manifest = evidence.load(os.path.join(out, "manifest.json"))
     tol = manifest["tol"]
     problems, items, lines, notices = [], [], [], []
@@ -791,6 +793,8 @@ def grade(bench_dir, out):
     over, unlocked = {"power": 0, "phase": 0}, {"power": 0, "phase": 0}
     own = {"power": {"pavg"}, "phase": {"sterr", *(f"sperr{k}" for k in range(TAPS - 1))}}
     r7_bad = r12_end_bad = r12_end_absent = r12_lat_bad = r12_lat_absent = 0
+    history_misses = []
+    grade_history = 8 in manifest["rows"] and 12 in manifest["rows"]
     # Corners where a limit-bearing figure is absent. klt does not evaluate a
     # limit on an absent optional measurement, so nothing else notices: the
     # corner reads "pass" with the predicate never evaluated.
@@ -832,6 +836,11 @@ def grade(bench_dir, out):
                 continue
             vals = evidence.mvals(c)
             f = grade_corner(manifest["profile"], req["period_s"], st, vals, tol, req["window"]["j_end"], limit)
+            if grade_history:
+                history = lock_history.verdict(out, req["tag"], c, vals, f["row8_pass"], req["period_s"],
+                                               tol, manifest["run_s"])
+                if history != "pass":
+                    history_misses.append(f"{req['tag']}/{st['name']} {c['corner_id']}: {history}")
             corners.append((req["tag"], st["name"], req["period_s"], c, vals, f))
             absent_limits = [n for n in limit_figures(manifest["profile"]) if vals.get(n) is None]
             if absent_limits:
@@ -887,7 +896,7 @@ def grade(bench_dir, out):
     if aliases:
         lines += ["- start-state presets that coincide on this DUT (each run once): "
                   + ", ".join(f"`{a}` = `{b}`" for a, b in aliases), ""]
-    lines += ["| request | start state | corners | locked | exactly 1 T | row-8 pass | LOCK consistent | delay != 1 T | lock time max (s) | no lock time |",
+    lines += ["| request | start state | corners | locked | exactly 1 T | row-8 pass | LOCK consistent at end | delay != 1 T | lock time max (s) | no lock time |",
               "|---|---|---|---|---|---|---|---|---|---|"]
     for (tag, name), s in sorted(summary.items()):
         lt = "-" if s["lock_time_max"] is None else f"{s['lock_time_max']:.4g}"
@@ -917,7 +926,9 @@ def grade(bench_dir, out):
                for _, env in items if "error" not in env]
     rows = list(manifest["rows"])
     sampled = manifest["profile"] == "samples"
-    rows_ok = (not problems and not any(failing) and not unevaluated and not (7 in rows and sampled and r7_bad)
+    row8_misses = sum(s["n"] - s["row8"] for s in summary.values()) if 8 in rows else 0
+    rows_ok = (not problems and not any(failing) and not unevaluated and not row8_misses and not history_misses
+               and not (7 in rows and sampled and r7_bad)
                and not (12 in rows and (r12_end_bad or r12_end_absent or r12_lat_bad or r12_lat_absent)))
     graded = rows_graded(manifest)
 
@@ -932,7 +943,7 @@ def grade(bench_dir, out):
         if not graded:
             rows_verdict = ("NOT GRADED on this DUT -- it does not declare `supply_current: true`, so the deck's "
                             "v(pw) is identically zero: `pavg` carries no limit and is recorded, not graded")
-        elif not problems and not any(failing) and not unevaluated:
+        elif not problems and not any(failing) and not unevaluated and not row8_misses:
             rows_verdict = "all corners pass"
         elif problems:
             # a fault outranks the row verdict: an errored corner, an unreadable
@@ -942,6 +953,8 @@ def grade(bench_dir, out):
             rows_verdict = "NO VERDICT -- a harness fault above outranks the row limits"
         else:
             why = []
+            if row8_misses and not unevaluated:
+                why.append(f"{row8_misses} corner(s) failed row 8")
             if over.get(manifest["profile"]):
                 what = "the power limit" if manifest["profile"] == "power" else "a phase-spacing or static-phase limit"
                 why.append(f"{over[manifest['profile']]} corner(s) over {what}")
@@ -970,6 +983,10 @@ def grade(bench_dir, out):
             end_why.append(f"{r12_end_absent} corner(s) with no lock_end measurement")
         end = result(r12_end_bad + r12_end_absent, ", ".join(end_why))
         row_lines.append(f"- row 12 end-of-run LOCK on this DUT: {end}")
+        if grade_history:
+            row_lines.append("- row 12 whole-run LOCK history and 128-cycle assertion deadline on this DUT: "
+                             + result(history_misses, f"{len(history_misses)} corner(s) failed or lack evidence"))
+            row_lines.extend(f"  - {miss}" for miss in history_misses)
         if sampled:
             lat_why = []
             if r12_lat_bad:
@@ -981,7 +998,7 @@ def grade(bench_dir, out):
                              "resolution; LOCK low at every sample of a run failing row 8, high at the first sample "
                              f"at or after lock time + {LOCK_LATENCY_CYCLES} cycles of a passing run): "
                              + result(r12_lat_bad + r12_lat_absent, ", ".join(lat_why)))
-        else:
+        elif not grade_history:
             row_lines.append(f"- row 12 {LOCK_LATENCY_CYCLES}-cycle LOCK latency on this DUT: NOT GRADED -- this bench "
                              "takes no ls_* samples; sim/lock-time grades it")
     lines += ["", "## Verdict", "",

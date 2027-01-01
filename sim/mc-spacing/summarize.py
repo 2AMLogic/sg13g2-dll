@@ -99,8 +99,8 @@ def unlocked_why(vals, tol):
         parts.append(f"perr {100 * vals['perr']:.2f} % > {100 * tol:.0f} %")
     if vals.get("vcpp") is None:
         parts.append("vc pp absent")
-    elif vals["vcpp"] > dllbench.VC_PP_MAX:
-        parts.append(f"vc pp {vals['vcpp'] * 1e3:.2f} mV > {dllbench.VC_PP_MAX * 1e3:.0f} mV")
+    elif vals["vcpp"] >= dllbench.VC_PP_MAX:
+        parts.append(f"vc pp {vals['vcpp'] * 1e3:.2f} mV >= {dllbench.VC_PP_MAX * 1e3:.0f} mV")
     return ", ".join(parts)
 
 
