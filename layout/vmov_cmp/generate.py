@@ -100,7 +100,7 @@ def resistor_string(name, count, length, width=0.5):
 def half():
     """The one matched plan. Returns (cell, geometry) with geometry the x
     positions the top level wires to (all in the half's own frame)."""
-    c = Cell("vm_half")
+    c = Cell("vm_half", mos_endcaps=True)
     blk, col = [], {}
     cur = 0.0
     for k, (name, fl, w, l, cols) in enumerate(SPEC):
@@ -180,7 +180,7 @@ def mx(x):
     return 2 * AXIS - x
 
 
-c = Cell("vmov_cmp")
+c = Cell("vmov_cmp", mos_endcaps=True)
 src = kdb.Layout()
 src.read(HALF_GDS)
 stop = src.top_cell()
@@ -227,7 +227,7 @@ c.vlink("sa", xs_sa, Y_B["s"], Y_X["sa"])
 c.vlink("sb", xs_sb, Y_B["s"], Y_X["sb"])
 
 # --- digital leaf -----------------------------------------------------------------
-dig = Leaf("vm_dig", ["sa", "sb", "STILL", "VDD", "VSS"], HERE)
+dig = Leaf("vm_dig", ["sa", "sb", "STILL", "VDD", "VSS"], HERE, mos_endcaps=True)
 x = 0.0
 x = inv(dig, x, "sa", "sa_n", "XISA")
 x = inv(dig, x, "sb", "sb_n", "XISB")
