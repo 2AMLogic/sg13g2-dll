@@ -139,4 +139,5 @@ Simulated, mixed model, reduced set; see the record for tables, limits and repla
   delay. Alone, the sensor needs 223 to 262 ns to return `STILL` after a 1 ns rail-to-lock slew.
   Decision [0033](../../spec/decisions/0033-vmov-cmp-track-until-phase-flags-pass.md) proposes
   testing a bypass against the #545 baseline (#557). The copy's limited discharge current makes
-  a miss likely at ss even with the bypass. The ff phase flag is #556.
+  a miss likely at ss even with the bypass. The ff phase flag is covered separately in
+  [0034](../../spec/decisions/0034-lock-detector-phase-window-centre.md) (#556).

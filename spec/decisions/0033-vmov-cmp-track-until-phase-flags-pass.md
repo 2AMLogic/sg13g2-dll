@@ -135,9 +135,10 @@ repeated openings and power-up unverified.
 
 - **The ff result.** At ff `STILL` was back 49.6 ns after the window ended, which by estimate would
   have met the deadline. `LOCK` stayed low because `s2_n` kept crossing VDD/2 every cycle with the loop
-  at a delay of 1004.25 ps, inside the predicate's ±20 ps. That is a question about the detector's
-  phase window with a 100 ps input edge, it needs its own probe (#556), and the bypass does not
-  address it.
-  The bypass control also depends on `s2_n`, so that question comes first at ff.
+  at a delay of 1004.25 ps, inside the predicate's ±20 ps. The separate #556 sweep
+  ([0034](0034-lock-detector-phase-window-centre.md)) found the ff early boundary between
+  +3 and +4 ps with a 100 ps REF edge and a linear 30 ps TAPN edge on the #545 detector.
+  Its stimulus and detector differ from this mixed loop, so that bracket cannot establish
+  the boundary here. The bypass depends on `s2_n` and cannot correct the phase window.
 - The start-up state of `LOCK` (#545), the trip spread (#323) and the bias dependence of the ramp
   release (#542).

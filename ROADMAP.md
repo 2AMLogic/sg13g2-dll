@@ -125,7 +125,8 @@ an extraction.
    settle ([record](sim/lock-assert/results/20270101T071638Z/record.md)).
    Decision 0033 proposes testing a sensor bypass against the #545 baseline
    (#557). The copy discharges too slowly to expect the bypass alone to meet
-   the ss deadline. The phase flag at ff is #556.
+   the ss deadline. The separate phase-window sweep (#556) led to the proposed
+   timing change in decision 0034.
 
 ## Next
 
