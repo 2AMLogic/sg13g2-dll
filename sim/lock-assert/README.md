@@ -143,6 +143,84 @@ Both requests are multi-unit, so `klt sim` sends them to the batch fleet. The lo
 
 To regrade an archived run, pass a new `--output NAME`; `evaluate` never replaces a file.
 
+## Paired bypass experiment
+
+Issue #557 compares the 0035 export (`c1ad68d5…`, including the #545 start-up clear)
+with the same detector plus the switch proposed in decision 0033. The bench adds a
+`nand2_lv` on `s1` and `s2_n`. Its output `TRACK` drives a 2 µm NMOS and an
+`inv_lv` drives a 4 µm PMOS in parallel, both 0.13 µm long, between `vsb0` and
+`vsb`. Either low flag requests tracking. `STILL` has no path to the switch.
+These are trial widths. No design export changes. The five original sensor
+slews remain as controls with the candidate's `TRACK` held low.
+
+Run from the repo root on a [batch-capable host](https://github.com/2AMLogic/2am/issues/9410)
+with the pinned PDK, OSDI devices and `batch-runner-submit` profile. Use a fresh directory
+so the model paths identify the submitting host. Keep all six loop waveforms and
+three sensor replay waveforms under their original artifact paths.
+
+```bash
+set -eu
+source sim/harness/env.sh
+sim/check-pins.sh
+bench=sim/lock-assert
+out="$bench/results/$(date -u +%Y%m%dT%H%M%SZ)-bypass"
+python3 -I "$bench/bypass_probe.py" make "$out"
+
+run_lock_grid() {
+    local dir=$1 tag=$2
+    klt sim "$dir/requests/$tag.request.json" --backend batch --wait-for-capacity 600 \
+        --format json -o "$dir/artifacts/$tag" --report-out "$dir/$tag.envelope.json" \
+        > /dev/null 2> "$dir/$tag.stderr" || test "$?" -eq 3
+}
+for side in control bypass; do
+    python3 -I sim/harness/dllbench.py check "$out/$side/loop"
+    run_lock_grid "$out/$side/loop" f100
+    run_lock_grid "$out/$side/sensor" slew
+    python3 -I sim/harness/dllbench.py grade "$bench" "$out/$side/loop" || test "$?" -eq 6
+    python3 -I "$bench/assert_probe.py" evaluate "$out/$side"
+done
+python3 -I "$bench/bypass_probe.py" replay "$out"
+for tag in mos_tt mos_ss mos_ff; do
+    run_lock_grid "$out/replay" "$tag"
+done
+python3 -I "$bench/bypass_probe.py" report "$out"
+find "$out" -type f -name waveform.raw -exec gzip -kn {} +
+```
+
+The commands allow a completed limit miss (klt exit 3) and a failing bench grade (exit 6).
+Every envelope must pass the probe's evidence checks. To regrade, run `evaluate` on
+each side and `report` on the pair, each with `--output NEW_NAME`. Archive
+`waveform.raw.gz` for each unit that saved waveforms. The probe reads either the
+raw file or its gzip copy. The optional `waveform.raw.json` is unnecessary.
+
+### Reading the comparison
+
+- Each side's `timings.json` uses the exact window and deadline above. `loop-trace.json`
+  adds the signed margin (deadline minus rise), the phase and `STILL` edges at each
+  acquisition, and the switch observations. An absent rise has no margin. Check both
+  acquisitions and all `row12_faults`. At ff, inspect the final flag edges even if
+  both flags finish high. If they keep toggling, the bypass result there is undemonstrated.
+- A conducting interval starts when the sum of the two PSP channel output conductances
+  reaches 50 µS (a 20 kΩ incremental path). It ends on the downward crossing.
+  This diagnostic convention distinguishes conduction from a logic pulse and avoids
+  counting gate displacement current. `s2_n_low` lists the low intervals, whether the
+  switch was already conducting, new closures, peak conductance and peak sum of absolute
+  channel currents. Allow up to one period after the pulse for propagation, stopping
+  at the next low. A concurrent low on `s1` makes attribution to `s2_n` alone ambiguous.
+- Both loop waveforms are sampled at each opening and each acquisition's quiet time
+  on either side. Quiet means the first solver point after the last excursion more than
+  5 mV from the last VCTRL sample in that acquisition. This timing diagnostic leaves
+  the Locked predicate unchanged. The signed lag is `vsa − vsb`. The `vsb` step is
+  the change over ±50 ps around the event, clipped at adjacent switch transitions.
+  It includes the underlying slew. Compare it with both tap drops. Headroom is the
+  **0031 estimate** (41 mV tt, 26 mV ss) minus absolute lag, never a 0035 pass limit.
+- `replay` builds one isolated sensor deck per corner. Each sensor sees its loop's
+  VCTRL, the candidate also sees the recorded analog `TRACK`, and a third copy
+  (`matched`) runs the unmodified sensor on the candidate's VCTRL. The piecewise
+  linear sources keep solver points to within 10 µV on VCTRL and 1 mV on `TRACK`.
+  `report` regenerates those decks from the loop captures, checks the actual replay
+  inputs and adds isolated tap readings and `STILL` transitions to `comparison.json`.
+
 ## What it does not show
 
 - **The block.** The loop's slew rate and settling are the behavioural model's (70 µA into 1 pF). How
@@ -151,7 +229,7 @@ To regrade an archived run, pass a new `--output NAME`; `evaluate` never replace
 - **Other corners, mismatch or extraction.** Typical passives, the three reduced-set corners, no
   Monte Carlo (#323).
 - **Other biases or frequencies.** One nominal lock bias per corner, 1 GHz only.
-- **The latest sensor's assertion time.** The archive predates both the #545 start-up clear
+- **The latest sensor's assertion time.** The #554 archive predates both the #545 start-up clear
   and the cascoded sensor of [0035](../../spec/decisions/0035-vmov-cmp-bias-flat-threshold.md).
   `make` stages the checked-out detector. Keep the sensor revision and start-up circuit the
   same on both sides of a bypass comparison.
@@ -160,6 +238,8 @@ To regrade an archived run, pass a new `--output NAME`; `evaluate` never replace
 
 Simulated, mixed model, reduced set; see the record for tables, limits and replay.
 
+- [#557 paired inputs](results/20270101T134232Z-bypass-staged/record.md) passed batch dry runs.
+  Submission failed before upload. The 0035 control and bypass remain ungraded.
 - [`results/20270101T071638Z/record.md`](results/20270101T071638Z/record.md) used the detector
   at `becb418c`, before the #545 startup clear. Row 8 passed on completed launches at all three corners.
   The original envelope lacks VCTRL coverage for the last 950 ps. Its byte-identical replay

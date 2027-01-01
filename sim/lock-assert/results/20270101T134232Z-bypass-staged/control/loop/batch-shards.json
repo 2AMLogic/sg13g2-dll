@@ -1,0 +1,40 @@
+{
+  "fingerprint": "4c00aeacadcbbe3cb5fade59739781f8fff4c62aff777e34042379cc0a1340b2",
+  "hosts": 3,
+  "jobs_prefix": "jobs",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "schema_version": 1,
+  "shards": [
+    {
+      "collected_at": null,
+      "index": 0,
+      "job_id": "klt-sim-6a722f58300f",
+      "launch_started_at": null,
+      "launched_at": null,
+      "state": "pending",
+      "submitted_at": null,
+      "units_sha256": "7f8cd3e4331bca353806bdcaa258e2894f153a6dc0cc1c91d76207c3bc898baa"
+    },
+    {
+      "collected_at": null,
+      "index": 1,
+      "job_id": "klt-sim-d2526bd980c1",
+      "launch_started_at": null,
+      "launched_at": null,
+      "state": "pending",
+      "submitted_at": null,
+      "units_sha256": "1ae69f94f57d09dedbdb1c96c765b3352cdaea9e3dbcf9a4e5664603a6342351"
+    },
+    {
+      "collected_at": null,
+      "index": 2,
+      "job_id": "klt-sim-2163d50cbb86",
+      "launch_started_at": null,
+      "launched_at": null,
+      "state": "pending",
+      "submitted_at": null,
+      "units_sha256": "69ce653f91574f998dea83353ab6532f3dae781e326a28cd8c32e32e3444fa48"
+    }
+  ]
+}

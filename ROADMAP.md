@@ -135,7 +135,9 @@ an extraction.
    on the 0031 sensor before #545, `LOCK` rose 4.4 ns (tt) and 16.2 ns (ss)
    after its 128-cycle deadline and never rose at ff, where a phase flag did
    not settle. Decision 0033 proposes testing a filter bypass (#557).
-   The 0035 sensor has yet to run this probe. The separate phase-window
+   The [0035 control and bypass](sim/lock-assert/results/20270101T134232Z-bypass-staged/record.md)
+   passed request validation. Submission stopped before upload. Both mixed-loop runs
+   and the isolated sensor replays still need a batch-capable host. The separate phase-window
    sweep (#556) led to the proposed timing change in decision 0034.
 
 ## Next

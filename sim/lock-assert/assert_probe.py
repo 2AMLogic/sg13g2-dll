@@ -190,7 +190,7 @@ LOOP_COMMENT = (
     "(vhi_k / vlo_k, cycle k from ideal REF edge k to k+1) and the last 64 periods through the stop "
     "(vcmax_stop / vcmin_stop); the last simulated time (capture_end); the sensor's four tap nodes vsa, vsb, vsah and vsal "
     "every 16 cycles (filter lag vsa-vsb, thresholds vsah-vsa and vsa-vsal). Not a graded spec result. "
-    "Submitted --wait-for-capacity 600."
+    "Submit with --wait-for-capacity 600."
 )
 
 
@@ -205,12 +205,14 @@ def sensor_pwl(start, slew):
     return f"PWL(0 {start:g} {_ns(SLEW_START)} {start:g} {_ns(end)} {LOCK_FRAC:g} {_ns(SENSOR_STOP)} {LOCK_FRAC:g})"
 
 
-def sensor_body():
+def sensor_body(track=False):
+    # The nominal slews exercise the pole. Keep the optional bypass open.
+    pin = "0 " if track else ""
     lines = [
         "",
         "",
         "* vmov_cmp slew-recovery probe body (issue #554). Not a design.",
-        "* Deck = design/netlist/lock_detector.spice (the committed export, for its vmov_cmp, nand3_lv and",
+        "* Deck = lock_detector.spice (for its vmov_cmp, nand3_lv and",
         "* inv_lv) + this body: five copies of vmov_cmp, one per VCTRL stimulus. Each STILL drives what it",
         "* drives in the detector: input A3 of a nand3_lv whose other inputs are enabled, then an inv_lv",
         "* (the detector's `bad` and `good`). VCTRL is an ideal source, a fraction of the corner's own VDD:",
@@ -225,7 +227,7 @@ def sensor_body():
             f"* case {name}: {what}",
             f"Vf_{name} f_{name} 0 {sensor_pwl(start, slew)}",
             f"Bv_{name} vc_{name} 0 V = v(vdd)*v(f_{name})",
-            f"X{name} vc_{name} still_{name} vdd 0 vmov_cmp",
+            f"X{name} vc_{name} still_{name} {pin}vdd 0 vmov_cmp",
             f"Xg_{name} vdd vdd still_{name} bad_{name} vdd 0 nand3_lv",
             f"Xi_{name} bad_{name} good_{name} vdd 0 inv_lv",
         ]
@@ -279,7 +281,10 @@ def sensor_request(osdi_dir):
     }
 
 
-def make(out_dir, osdi_dir):
+TRACK_SIGNATURE = b".subckt vmov_cmp VCTRL STILL TRACK VDD VSS"
+
+
+def make(out_dir, osdi_dir, *, detector=None, save_vectors=None):
     if os.path.exists(out_dir):
         raise ProbeError(f"{out_dir} exists; results are append-only")
     missing = next((m for m in (os.path.join(osdi_dir, n + ".osdi") for n in OSDI) if not os.path.isfile(m)), None)
@@ -287,26 +292,42 @@ def make(out_dir, osdi_dir):
         raise ProbeError(f"OSDI model {missing} is missing; set --osdi-dir or SG13G2_OSDI_DIR")
     os.makedirs(out_dir)
     loop = os.path.join(out_dir, "loop")
-    dllbench.build(HERE, loop, DUT, F0, TOL, 5.0, osdi_dir, reduced=True)
+    dut_path, path = DUT, DETECTOR
+    if detector is not None:
+        # Keep the comparison wholly inside the new run. dllbench hashes
+        # both sources while staging the same wrapper for either detector.
+        path = os.path.join(out_dir, "lock_detector.spice")
+        with open(path, "xb") as fh:
+            fh.write(detector)
+        dut = evidence.load(DUT)
+        dut.pop("_comment", None)
+        dut["netlist"] = ["lock_detector.spice", os.path.relpath(os.path.join(HERE, dut["netlist"][1]), out_dir)]
+        dut["note"] = "MIXED MODEL, diagnostic only (#557), archived lock_detector.spice in dll_mixed_loop"
+        dut_path = os.path.join(out_dir, "dut.json")
+        gridspec.write_request(dut, dut_path)
+    dllbench.build(HERE, loop, dut_path, F0, TOL, 5.0, osdi_dir, reduced=True, save_vectors=save_vectors)
     req_path = os.path.join(loop, "requests", f"{LOOP_TAG}.request.json")
     req = evidence.load(req_path)
     req["_comment"] = list(req.get("_comment") or []) + [LOOP_COMMENT]
     req["measurements"] += loop_cards(dllbench.run_length(F0))
     sreq = sensor_request(osdi_dir)
+    if detector is not None:
+        req["backend"] = sreq["backend"] = "batch"
+        req["_comment"].append("#557 paired diagnostic, archived detector plus solver waveform capture.")
+        sreq["_comment"] = ["#557 nominal slews on the archived detector. TRACK, if present, is held low."]
     for name, r in ((LOOP_TAG, req), ("slew", sreq)):
         if par_calls(r) > PAR_LIMIT:
             raise ProbeError(f"{name}: {par_calls(r)} par() calls; ngspice aborts a deck above {PAR_LIMIT}")
     gridspec.write_request(req, req_path)
     sensor = os.path.join(out_dir, "sensor")
     os.makedirs(os.path.join(sensor, "decks"))
-    with open(DETECTOR, encoding="utf-8") as fh:
-        netlist = fh.read()
-    with open(os.path.join(sensor, "decks", "slew.spice"), "w", encoding="utf-8") as fh:
-        fh.write(netlist + sensor_body())
+    netlist = _read(path)
+    with open(os.path.join(sensor, "decks", "slew.spice"), "wb") as fh:
+        fh.write(netlist + sensor_body(TRACK_SIGNATURE in netlist.splitlines()).encode())
     gridspec.write_request(sreq, os.path.join(sensor, "requests", "slew.request.json"))
-    digest = hashlib.sha256(netlist.encode("utf-8")).hexdigest()
+    digest = _sha(netlist)
     print(f"assert_probe.py: wrote {loop} and {sensor}")
-    print(f"assert_probe.py: detector {os.path.relpath(DETECTOR, ROOT)} sha256 {digest}")
+    print(f"assert_probe.py: detector {os.path.relpath(path, ROOT)} sha256 {digest}")
     return 0
 
 
@@ -933,18 +954,18 @@ def check_simulated(name, env, deck, included=()):
             raise ProbeError(f"{name}: fleet job {job.get('job_id')} did not run the archived netlist")
 
 
-def check_points(name, env, request):
+def check_points(name, env, request, expected_units=3):
     """Raise ProbeError unless ENV holds every process / supply / temperature of REQUEST exactly once."""
     def point(process, unit):
         return process, sorted(unit["supply_v"].items()), unit["temperature_c"]
 
     want = sorted(point(u["process"]["name"], u) for u in request["corners"]["units"])
     got = sorted(point(c["process"], c) for c in env.get("corners") or [])
-    if len(want) != 3 or got != want:
-        raise ProbeError(f"{name}: the envelope does not hold each of the 3 requested reduced-set corners exactly once")
+    if len(want) != expected_units or got != want:
+        raise ProbeError(f"{name}: the envelope does not hold each of the {expected_units} requested reduced-set corners exactly once")
 
 
-def check_results(name, env, request):
+def check_results(name, env, request, *, expected_units=3):
     """Accept limit misses only when the underlying observations are usable."""
     problems = evidence.basic_problems(name, env, result_status=("fail",))
     if problems:
@@ -952,7 +973,7 @@ def check_results(name, env, request):
     for diagnostic in env.get("diagnostics", []):
         if diagnostic.get("severity") not in evidence.NOTICE_SEVERITY:
             raise ProbeError(f"{name}: {diagnostic.get('message')}")
-    check_points(name, env, request)
+    check_points(name, env, request, expected_units)
     problems = evidence.check_sample_ids(name, env) + evidence.check_measurement_names(name, env)
     if problems:
         raise ProbeError("; ".join(problems))
@@ -1019,7 +1040,8 @@ def check_identity(out_dir, manifest, env, senv):
     def cards(text):
         return [line for line in text.splitlines() if line.strip() and not line.startswith("*")]
 
-    if cards(sdeck[len(detector[0]):].decode("utf-8")) != cards(sensor_body()):
+    expected = sensor_body(TRACK_SIGNATURE in detector[0].splitlines())
+    if cards(sdeck[len(detector[0]):].decode("utf-8")) != cards(expected):
         raise ProbeError("sensor/slew: the archived deck does not carry the stimulus this tool grades")
 
 
@@ -1248,7 +1270,8 @@ def evaluate(out_dir, output):
     dst = os.path.join(out_dir, output)
     manifest, req, env, senv = _load_run(out_dir)
     result = {
-        "issue": 554, "note": "SIMULATED, never measured. Mixed model, diagnostic; reduced set, not a spec result.",
+        "issue": 557 if "#557" in (manifest.get("dut_note") or "") else 554,
+        "note": "SIMULATED, never measured. Mixed model, diagnostic; reduced set, not a spec result.",
         "dut": manifest["dut_netlists"], "period_s": PERIOD, "window_cycles": WINDOW, "lag_cycles": LAG,
         "tol": TOL, "span_limit_v": SPAN_LIMIT,
         "loop": [loop_corner(c, req, manifest) for c in env["corners"]],

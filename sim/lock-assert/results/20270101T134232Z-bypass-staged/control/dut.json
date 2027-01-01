@@ -1,0 +1,52 @@
+{
+  "name": "mixed_lock",
+  "stand_in": true,
+  "note": "MIXED MODEL, diagnostic only (#557), archived lock_detector.spice in dll_mixed_loop",
+  "netlist": [
+    "lock_detector.spice",
+    "../../../dll_mixed_loop.spice"
+  ],
+  "subckt": "dll_mixed_loop",
+  "ports": [
+    "vdd",
+    "in",
+    "en",
+    "tap0",
+    "tap1",
+    "tap2",
+    "tap3",
+    "tap4",
+    "tap5",
+    "tap6",
+    "tap7",
+    "tap8",
+    "lock",
+    "vc"
+  ],
+  "delay_law": {
+    "points": [
+      [
+        0.0,
+        2.2e-09
+      ],
+      [
+        1.0,
+        4.96e-10
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "lib": "libs.tech/ngspice/models/cornerRES.lib",
+      "section": "res_typ"
+    },
+    {
+      "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+      "section": "cap_typ"
+    }
+  ],
+  "supply_current": false,
+  "tmax_s": 1e-11,
+  "timeout_run_s": 2e-06,
+  "timeout_s": 3300
+}
