@@ -1,6 +1,7 @@
 """Issue #557, mixed loop comparison. No simulator or PDK required."""
 
 import contextlib
+import gzip
 import io
 import json
 import sys
@@ -64,6 +65,29 @@ class Pair(StagedPair):
                 bp.detectors(out)
 
 
+    def test_output_reached_through_a_symlink(self):
+        # Loom workers symlink TMPDIR. The link is shallower than its target,
+        # so ".." steps counted on the typed path end in the wrong directory.
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            base = Path(tmp).resolve()
+            for name in bp.probe.OSDI:
+                (base / f"{name}.osdi").touch()
+            target = base / "a/b/c/d"
+            target.mkdir(parents=True)
+            (base / "link").symlink_to(target, target_is_directory=True)
+            bp.make(base / "link/pair", str(base))
+            wrapper = BENCH / "dll_mixed_loop.spice"
+            for variant in bp.VARIANTS:
+                side = base / "link/pair" / variant
+                detector, loop = json.loads((side / "dut.json").read_text())["netlist"]
+                self.assertTrue((side / loop).samefile(wrapper))
+                self.assertEqual((side / "loop/decks/dut/mixed_lock.spice").read_bytes(),
+                                 (side / detector).read_bytes() + wrapper.read_bytes())
+                sources = json.loads((side / "loop/manifest.json").read_text())["dut_netlists"]
+                self.assertEqual([s["file"] for s in sources],
+                                 [str(target / "pair" / variant / detector), "sim/lock-assert/dll_mixed_loop.spice"])
+
+
 class Traces(unittest.TestCase):
     def test_step_is_signed_and_at_the_conductance_crossing(self):
         wave = {"time": [0, 1, 2], "v(m.vsa)": [0.4] * 3, "v(m.vsb)": [0.415, 0.412, 0.410],
@@ -112,6 +136,24 @@ class Traces(unittest.TestCase):
         x, y = zip(*knots)
         for when, actual in zip(t, v):
             self.assertAlmostEqual(waveform.sample(x, y, when), actual, delta=1e-5)
+
+
+class Archive(unittest.TestCase):
+    def test_restored_gzip_waveform_is_enough_to_regrade(self):
+        corner = {"process": "mos_tt", "temperature_c": 27, "supply_v": {"Vdd": 1.2}}
+        corner["corner_id"] = bp.probe.evidence.pvt_id(corner)
+        suffix = "artifacts/mos_tt/mos_tt_1p200V_27C/waveform.raw"
+        corner["artifacts"] = {"raw": f"/submitting/host/{suffix}"}
+        steps = round(bp.RUN / 10e-12)
+        raw = f"Variables:\n 0 time time\n 1 v(vc) voltage\nNo. Points: {steps + 1}\nValues:\n"
+        raw += "".join(f"{i} {i * 10e-12!r}\n 0.6643\n" for i in range(steps + 1))
+        with tempfile.TemporaryDirectory() as tmp:
+            archive = Path(tmp) / f"{suffix}.gz"
+            archive.parent.mkdir(parents=True)
+            with gzip.open(archive, "wt", compresslevel=1) as stream:
+                stream.write(raw)
+            wave = bp.read_wave(Path(tmp), "mos_tt", corner, {"environment": {}}, ["v(vc)"])
+        self.assertEqual(set(wave["v(vc)"]), {0.6643})
 
 
 class Replay(StagedPair):

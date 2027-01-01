@@ -155,8 +155,8 @@ slews remain as controls with the candidate's `TRACK` held low.
 
 Run from the repo root on a [batch-capable host](https://github.com/2AMLogic/2am/issues/9410)
 with the pinned PDK, OSDI devices and `batch-runner-submit` profile. Use a fresh directory
-so the model paths identify the submitting host. Keep all six loop waveforms and
-three sensor replay waveforms under their original artifact paths.
+so the model paths identify the submitting host. `report` reads the six loop and
+three sensor replay waveforms at their original artifact paths.
 
 ```bash
 set -eu
@@ -184,14 +184,37 @@ for tag in mos_tt mos_ss mos_ff; do
     run_lock_grid "$out/replay" "$tag"
 done
 python3 -I "$bench/bypass_probe.py" report "$out"
+
 find "$out" -type f -name waveform.raw -exec gzip -kn {} +
+find "$out" -type f -name waveform.raw.gz \
+    -exec klt artifact put --manifest "$out/waveforms.manifest.json" {} +
+klt artifact verify "$out/waveforms.manifest.json"
 ```
 
 The commands allow a completed limit miss (klt exit 3) and a failing bench grade (exit 6).
-Every envelope must pass the probe's evidence checks. To regrade, run `evaluate` on
-each side and `report` on the pair, each with `--output NEW_NAME`. Archive
-`waveform.raw.gz` for each unit that saved waveforms. The probe reads either the
-raw file or its gzip copy. The optional `waveform.raw.json` is unnecessary.
+Every envelope must pass the probe's evidence checks. Each replay unit has the
+loop's 3300 s bound.
+
+**Commit the manifest, not the waveforms.** A local 60 ns run scales to roughly
+60 MB gzipped per 2 µs unit, about 0.5 GB for all nine. The gzip copies go to the
+fleet [artifact store](https://github.com/2AMLogic/2am/blob/main/infra/artifact-store/README.md),
+which does not expire evidence by age. The batch job bucket deletes its copies after
+30 days. `waveforms.manifest.json` names each object by SHA-256. It must list nine
+entries, all `ok` in `verify`, before the run is committed. The store is private and
+needs a fleet host with `KLT_ARTIFACT_BROKER` set. Git ignores the waveforms and the
+optional `waveform.raw.json`.
+
+To regrade, restore the waveforms from the repo root, then write new reports. The
+probe reads either the raw file or its gzip copy. `evaluate` needs only the envelopes.
+
+```bash
+run=sim/lock-assert/results/<run>
+klt artifact get "$run/waveforms.manifest.json" --all -o .
+for side in control bypass; do
+    python3 -I sim/lock-assert/assert_probe.py evaluate "$run/$side" --output NEW_NAME
+done
+python3 -I sim/lock-assert/bypass_probe.py report "$run" --output NEW_NAME
+```
 
 ### Reading the comparison
 

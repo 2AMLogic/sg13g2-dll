@@ -363,9 +363,11 @@ def netlist_identities(files):
     for path in files:
         with open(path, "rb") as fh:
             digest = hashlib.sha256(fh.read()).hexdigest()
-        rel = os.path.relpath(os.path.abspath(path), os.path.abspath(ROOT))
+        # realpath, not abspath: collapsing ".." after a symlink names another file.
+        real = os.path.realpath(path)
+        rel = os.path.relpath(real, os.path.realpath(ROOT))
         if rel.startswith(".."):
-            rel = os.path.abspath(path)  # a descriptor built outside the repo (tests)
+            rel = real  # a descriptor built outside the repo (tests)
         out.append({"file": rel.replace(os.sep, "/"), "sha256": digest})
     return out
 

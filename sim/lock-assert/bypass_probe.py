@@ -251,7 +251,7 @@ def sensor_request(unit, osdi):
                   probe._card(f"start_{name}", f"find v(still_{name}) at=100p")]
     req = probe.dllbench.base_request(f"../decks/{tag}.spice", cards,
                                       ["#557 sensor replay, simulated mixed-model inputs, diagnostic only."],
-                                      RUN, osdi, timeout_s=2400)
+                                      RUN, osdi, timeout_s=3300)
     signals = [f"v(x{s}.{n})" for s in SENSORS for n in probe.SENSOR_NODES]
     signals.extend(f"v({node})" for node, *_ in INPUTS)
     req["options"].update(waveforms=True, save_vectors=signals)

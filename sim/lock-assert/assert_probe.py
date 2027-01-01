@@ -301,7 +301,10 @@ def make(out_dir, osdi_dir, *, detector=None, save_vectors=None):
             fh.write(detector)
         dut = evidence.load(DUT)
         dut.pop("_comment", None)
-        dut["netlist"] = ["lock_detector.spice", os.path.relpath(os.path.join(HERE, dut["netlist"][1]), out_dir)]
+        # Count ".." between real paths: the kernel resolves each one from a
+        # symlink's target, not from the path as typed.
+        wrapper = os.path.realpath(os.path.join(HERE, dut["netlist"][1]))
+        dut["netlist"] = ["lock_detector.spice", os.path.relpath(wrapper, os.path.realpath(out_dir))]
         dut["note"] = "MIXED MODEL, diagnostic only (#557), archived lock_detector.spice in dll_mixed_loop"
         dut_path = os.path.join(out_dir, "dut.json")
         gridspec.write_request(dut, dut_path)
