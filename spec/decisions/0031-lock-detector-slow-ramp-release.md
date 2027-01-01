@@ -14,7 +14,7 @@
 `vmov_cmp` compared VCTRL with a copy through a low-pass of about 10 ns, so a ramp of ±6 mV per 64
 cycles presented only 0.64–0.82 mV and `LOCK` never released (#320).
 
-## Why a slower filter alone is not enough
+## Why the threshold and filter were changed together
 
 A linear ramp appears at the comparator as slope × τ, so τ must be of the order of the 64-cycle window
 for a 6 mV ramp to exceed a threshold that a 3 mV step and a 4 mV ramp do not. That leaves a narrow
@@ -50,7 +50,7 @@ detector in `sim/lock-detector-smoke/results/` (see the #539 records).
   rises with VCTRL is the inferred cause; the probes do not separate it from OTA offset or reader trip
   point, and the trip threshold has not been bracketed at any bias. The ±3 mV steps at 1.000 V show a
   hold point only. Row 12 applies at whatever voltage the loop locks at, so this is open
-  (#346).
+  (#542).
 - **The margin is unmeasured.** At 0.600 V the detector holds ±4 mV ramps and releases ±6 mV ramps.
   Neither τ nor the trip threshold was swept to failure, so the tolerance to passive variation, local
   mismatch and extraction is unknown (#323).
@@ -64,6 +64,9 @@ detector in `sim/lock-detector-smoke/results/` (see the #539 records).
   cycles approaches A·f_REF·τ/64. At 500 MHz the same A therefore gives half the lag, and the A needed
   to reach a fixed trip threshold approximately doubles (in mV per 64 cycles). This is a first-order
   prediction: 500 MHz was not simulated, and rows at other frequencies are not verified.
-- **Current and area** increase (bias branches, larger followers, larger capacitor). Not optimised.
+- **Supply current is open; some devices grew.** The new bias branches draw current, but the follower
+  sinks also changed and a counter stage was removed, and the #539 records do not measure supply
+  current. The direction and size of the net change are not established. The followers and the MIM
+  capacitor are larger; the block's total layout area is unmeasured until the redraw. Not optimised.
 - **Layout is stale.** `layout/vmov_cmp`, `layout/lock_detector` and `layout/dll_top` draw the previous
   circuit. The `dll_top` LVS citation is withdrawn from the manifest until they are redrawn.
