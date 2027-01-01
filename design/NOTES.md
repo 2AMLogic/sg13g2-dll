@@ -467,6 +467,10 @@ drop (decisions 0031 and 0035). The counter and the low-pass are not scaled with
   boundary with this loop's T8 waveform remains unknown. Decision 0033 proposes testing a
   filter bypass (#557). The discharge estimate at ss applies to the 0031 sensor.
   Assertion after this excursion remains unverified on the cascoded 0035 sensor.
+  The [paired inputs](../sim/lock-assert/results/20270101T134232Z-bypass-staged/record.md)
+  keep the #545 clear and the 0035 sensor on both sides. Only the experimental deck
+  adds a phase-controlled transmission gate across the five resistors. No batch job
+  launched, so there is no bypass verdict or change to the schematic.
 - **Movement threshold by VCTRL bias (previous circuit).** Before #196 the diode-side PMOS input devices were
   3.59 µm wide against 4.00 µm for their partners (0.41 µm difference). A sizing experiment
   reported a change from never flagging to always flagging over about 0.1 µm.

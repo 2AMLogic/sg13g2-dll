@@ -1,0 +1,4 @@
+klt sim: notice: splitting 3 units into 3 batch jobs of at most 1 units each (request.batch.job_ceiling_check / max_units_per_job)
+klt: batch job klt-sim-d2526bd980c1 submitting to s3://<bucket>/jobs/klt-sim-d2526bd980c1
+klt: batch job klt-sim-2163d50cbb86 submitting to s3://<bucket>/jobs/klt-sim-2163d50cbb86
+klt: batch job klt-sim-6a722f58300f submitting to s3://<bucket>/jobs/klt-sim-6a722f58300f

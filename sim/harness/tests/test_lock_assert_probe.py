@@ -1076,6 +1076,13 @@ class Identity(Made):
             json.dump(request, fh)
         return saved
 
+    def test_correct_section_names_in_another_mos_library_are_refused(self):
+        def change_library(request):
+            request["models"]["lib"] = "libs.tech/ngspice/models/cornerMOShv.lib"
+
+        self.edit_request(self.SENSOR_REQUEST, change_library)
+        self.refused("sensor/slew: expected the SG13G2 LV MOS library")
+
     def test_a_request_for_a_shorter_run_is_refused(self):
         """At 1999.1 ns every REF edge and owed T8 arrival is in, so the crossings cannot show the cut."""
         def analysis(args, kind="tran"):

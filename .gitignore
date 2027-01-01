@@ -17,6 +17,12 @@ sim/*/results/*/artifacts/**/.spiceinit
 sim/*/results/*/artifacts/**/report.json
 # Row 12 replays the solver samples (waveform.raw or its archived gzip copy).
 sim/false-lock/results/*/artifacts/**/waveform.raw.json
+# sim/lock-assert nests artifacts/ below each part of a run. Its waveforms are
+# in the artifact store, named by the run's committed waveforms.manifest.json.
+sim/lock-assert/results/**/artifacts/**/waveform.raw.gz
+sim/lock-assert/results/**/artifacts/**/waveform.raw.json
+sim/lock-assert/results/**/artifacts/**/report.json
+sim/lock-assert/results/**/artifacts/**/.spiceinit
 # synthesis / P&R scratch
 flow/build/
 # local klt install, created by the setup script
