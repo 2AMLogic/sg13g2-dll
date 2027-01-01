@@ -6,10 +6,39 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 
 ## Archives
 
+- [2026-11](work_log/WORK_LOG_2026-11.md)
 - [2026-10](work_log/WORK_LOG_2026-10.md)
+
+### 2027-01-01
+
+- **PR #569**: chore(loom): resync installed Loom to v0.20.217
+- **PR #567**: test(sim): stage the 0035 LOCK bypass comparison and sensor replay
+- **PR #565**: Redraw vmov_cmp for the decision 0035 sensor and restore top-level LVS (#562)
+- **PR #558**: Row 12: LOCK asserts late after a rail-to-lock VCTRL excursion in a mixed-model probe (#554)
+- **PR #563**: vmov_cmp: make the movement threshold flat over VCTRL so ±6 mV ramps release at 0.895 V (#542)
+- **PR #559**: Draw the lock detector start-up clear and restore DLL LVS and power evidence
+- **PR #560**: Bracket the lock detector's phase window with the 100 ps REF edge (#556)
+- **PR #550**: Hold LOCK low until the detector qualifies the input clock
+- **PR #548**: Redraw the decision 0031 lock detector and restore DLL signoff evidence
+- **PR #551**: win_det: sample TAPH on a delayed clock so ss captures at the 100 ps lead (#511)
+- **PR #544**: fix(lock-detector): release LOCK on slow VCTRL ramps (row 12, ADR 0019)
+- **Issue #562** (closed): Redraw vmov_cmp for the decision 0035 sensor and restore top-level LVS
+- **Issue #554** (closed): Row 12: vmov_cmp may settle too slowly after a large VCTRL slew to assert LOCK within 128 cycles
+- **Issue #542** (closed): Row 12: ±6 mV slow ramps at VCTRL = 0.895 V are still missed at tt and ff (decision 0031)
+- **Issue #553** (closed): Layout: redraw lock_detector and dll_top with the #545 start-up clear
+- **Issue #556** (closed): Row 12: bracket lock_detector's phase window with the spec's 100 ps input edge
+- **Issue #545** (closed): lock_detector: LOCK can start high before any qualifying window (ff, VCTRL 0.895 V)
+- **Issue #543** (closed): Layout: redraw vmov_cmp, lock_detector and dll_top for the decision 0031 lock detector
+- **Issue #511** (closed): win_det: change the TAPH sampling path so ss captures at the 100 ps lead
+- **Issue #539** (closed): Row 12: LOCK release misses the 128-cycle deadline on slow VCTRL ramps (ADR 0019)
 
 ### 2026-12-31
 
+- **PR #541**: sim: settle win_det ss mismatch count at the 100 ps TAPH lead (16 fail / 16 pass)
+- **PR #354**: test(sim): repeat the five-bias step probe on the #340 vmov_cmp
+- **PR #512**: sim: win_det TAPH 100 ps lead: nominal ss fails; mismatch 14 fail / 9 pass / 9 unresolved; decision 0029
+- **PR #537**: sim: partial endpoint collection at 0.8 GHz (1 of 42 units graded)
+- **PR #535**: feat(sim): stage and trace row-8 acquisition at the frequency endpoints
 - **PR #517**: test: independent ss rest-state starts and front-detector disposition (#481)
 - **PR #498**: test(sim): bound the supervisor near-lock false reset across row 2's lock range
 - **PR #524**: layout: build sub-cells and dll_top through one loop and reuse each verified GDS hash
@@ -20,6 +49,9 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #526**: Remove redundant mirror check and unused layout generator code
 - **PR #525**: Stage row-8 acquisition requests with waveform capture in one pass
 - **PR #523**: sim: build open-loop delay requests without generating closed-loop measurements
+- **Issue #509** (closed): win_det: settle TAPH setup at the 100 ps lead (nominal ss capture and ss mismatch fail count)
+- **Issue #364** (closed): Remove the per-archive vmov_cmp step-probe script pair: keep one tool at bench level, as ramp_probe.py does
+- **Issue #346** (closed): Repeat #276 bias-step probe on the #340 vmov_cmp interface
 - **Issue #481** (closed): ss rest states uncorrected: supervisor silent above 2 T, and the loop holds VCTRL against the 0008 sign argument
 - **Issue #478** (closed): Supervisor near-lock exposure at 0.8 f0 and 1.2 f0: bound the false-reset interval across row 2's lock range
 - **Issue #515** (closed): Build sub-cells and dll_top through one loop and reuse each verified GDS hash
@@ -507,11 +539,4 @@ Chronological record of merged PRs and closed issues. Maintained by the Guide ro
 - **PR #56**: docs: record delay-line sanity bench and propose one-stage tap fallback
 - **Issue #53** (closed): Draw the false-lock supervisor (0005 parts 1 and 3, 0008 first-REF-edge mask) and export it
 - **PR #55**: feat: draw false-lock supervisor with start-up REF mask and smoke bench
-
-### 2026-11-01
-
-- **Issue #49** (closed): sim: align dllbench run length and predicate window with the revised spec (PR #42)
-- **PR #52**: feat(harness): derive bench run length per column from lock-time limit
-- **PR #42**: docs: install two-key ratification trees and propose spec ratification (0009)
-- **PR #51**: Bump Repo Skills 0.24.7 -> 0.25.1
 
