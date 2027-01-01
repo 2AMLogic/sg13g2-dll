@@ -1,15 +1,34 @@
 # layout/dll_top/extract
 
-`dll_top.pex.spice` is the lumped-RC extraction of `layout/dll_top/dll_top.gds` for decisions 0031 and 0032 (sha256 `29d4750b0eea93b60770855335b72af9ef1bc1f508af73f248cb5811b92c1961`). The command below regenerates it byte for byte with klt `0.10.18.dev82+g1b0201aafd35` ([source commit](https://github.com/2AMLogic/klayout-tools/commit/1b0201aafd353215a59c3a2a264dd5ff9ef78ad9)) and KLayout `0.30.14` (checked 2027-01-01).
+`dll_top.pex.spice` is the lumped-RC extraction of `layout/dll_top/dll_top.gds`
+with decisions 0031 and 0032 and the #545 start-up clear. The [#553 build](../../runs/20270101T084155Z/record.md)
+reproduced GDS SHA-256 `01214816635e7a44a68c50929d5c8900ad40de2739cdd649042f185d83f3bb55`.
+Two extractions on 2027-01-01 gave identical SPICE (SHA-256
+`3d6495500605a1806f803a051d4b5e32229076351ec9d893ba542ad8173c4eb3`).
+Run from the repository root with klt `0.10.18.dev82+g1b0201aafd35`
+([source commit](https://github.com/2AMLogic/klayout-tools/commit/1b0201aafd353215a59c3a2a264dd5ff9ef78ad9)),
+KLayout `0.30.14` and IHP SG13G2 v0.3.0 under `PDK_ROOT`.
 
 ```
 klt extract layout/dll_top/dll_top.gds --deck sg13g2 --top dll_top --parasitics --top-cell-pins \
-    --pins VDD,REF,EN,T0,T1,T2,T3,T4,T5,T6,T7,T8,LOCK,VCTRL,VSS --pdk ihp-sg13g2 --pdk-root $PDK_ROOT -o layout/dll_top/extract/dll_top.pex.spice --backend local
+    --pins VDD,REF,EN,T0,T1,T2,T3,T4,T5,T6,T7,T8,LOCK,VCTRL,VSS --pdk ihp-sg13g2 \
+    --pdk-root "$PDK_ROOT" -o layout/dll_top/extract/dll_top.pex.spice --backend local
 ```
 
-Without `--pdk` the devices come out as bare `nfet`/`pfet` models ngspice cannot bind; with it they are `sg13_lv_nmos`/`sg13_lv_pmos`, as in the schematic export. Ports, in `--pins` order: `VDD REF EN T0..T8 LOCK VCTRL VSS`, the order of `design/netlist/dll_top.spice`, so `sim/dut/dll_top_bench.spice` wraps it unchanged. The wrap is positional and `klt lvs` pairs by connectivity, not pin position, so LVS cannot catch a reordered header: without `--pins` the header order is extractor-owned (it was `EN LOCK REF T0..T8 VCTRL VDD VSS`, which miswired the bench). Keep `--pins` on every re-extraction and check the `.SUBCKT dll_top` line against the schematic export. Vertical-overlap coupling only: no lateral coupling is modelled on the sg13g2 deck (2AMLogic/klayout-tools#9653). Re-extract, and re-cite the hash, if the GDS changes (#416): `sim/mc-spacing/dut.json` carries it as `extracted_from`, and `sim/harness/tests/test_dllbench_mc.py` holds that hash to the committed stream and to this record.
+Keep `--pdk` for the `sg13_lv_nmos` and `sg13_lv_pmos` models that ngspice
+can bind. Keep `--pins` because `sim/dut/dll_top_bench.spice` connects
+positionally and LVS cannot catch a reordered header. All 15 ports match
+`design/netlist/dll_top.spice` in order. After any GDS change, re-extract
+and update `extracted_from` in `sim/mc-spacing/dut.json`.
+`sim/harness/tests/test_dllbench_mc.py` checks the port order and the GDS
+hash against the stream and this record.
 
-No simulation of this extraction is recorded. Its lock detector lacks the #545 start-up clear, so it does not represent the current schematic until the redraw (#553).
+The extractor found 1,280 devices and 679 nets. Its 270 unconnected Metal1
+shapes match the pads of the 90 marked dummy MOS devices, as checked in
+the [build record](../../runs/20270101T084155Z/record.md).
+It also flags resistance spreads from the lumped star approximation and
+keeps `vsubs` separate from VSS. Coupling includes only vertical overlap
+(2AMLogic/klayout-tools#9653). No simulation of this extraction is recorded.
 
 ## Results for the earlier layout
 

@@ -388,10 +388,10 @@ MIM between `idle` and VDD slows its recharge between edges. Once `active`
 rises, the two phase samples and the movement sensor can start the usual
 64-cycle qualification. A sufficiently long clock pause rearms the clear.
 The edge detector adds gate load to REF, and VDD supplies recharge current
-through `RIDLE` while REF runs. The resistor,
-capacitor, edge detector and buffer also need placement in the layout redraw
-(#553). The DC argument assumes a settled supply and a static clock before
-start. The start-up simulations and their supply, clock and load conditions
+through `RIDLE` while REF runs. The [layout redraw](../layout/runs/20270101T084155Z/record.md)
+includes the start-up circuit (#553). The DC argument assumes a settled
+supply and a static clock before start. The start-up simulations and
+their supply, clock and load conditions
 are in the [#545 record](../sim/lock-detector-smoke/results/20270101T033816Z-startup/record.md).
 
 ## Row-12 clause to circuit
