@@ -119,12 +119,13 @@ an extraction.
    (`sim/lock-detector-smoke/results/20261205T162028Z-rampprobe/record.md`).
    Decision 0019 leaves a detector change, verified against the same ramps
    and controls, open.
-   Assertion is open as well (#554): in a mixed-model probe, after VCTRL
+   Assertion is open as well (#554). In a mixed-model probe before #545, after VCTRL
    returned from the VDD rail, `LOCK` rose 4.4 ns (tt) and 16.2 ns (ss) after
    its 128-cycle deadline and never rose at ff, where a phase flag did not
    settle ([record](sim/lock-assert/results/20270101T071638Z/record.md)).
-   Decision 0033 (proposed) names the sensor change; it is not implemented
-   (#557). The phase flag at ff is #556.
+   Decision 0033 proposes testing a sensor bypass against the #545 baseline
+   (#557). The copy discharges too slowly to expect the bypass alone to meet
+   the ss deadline. The phase flag at ff is #556.
 
 ## Next
 

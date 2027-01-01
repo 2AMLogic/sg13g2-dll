@@ -1,4 +1,4 @@
-# 0033 — `vmov_cmp`'s filtered copy should track VCTRL until the phase flags pass
+# 0033 — Test a phase-controlled bypass in `vmov_cmp` and bound the copy's discharge time
 
 - **Status**: proposed — issue #554. Relaxes no `spec/` row and redefines nothing in row 12: the lock
   predicate, both 128-cycle bounds and the 20 fF `LOCK` load are untouched. This record changes no
@@ -12,14 +12,14 @@
 
 ## Problem
 
-The #554 probe puts the committed `lock_detector` in a behavioural loop at 1 GHz and sends VCTRL
+The #554 probe puts the pre-#545 `lock_detector` in a behavioural loop at 1 GHz and sends VCTRL
 from the VDD rail to lock (simulated, mixed model, three reduced corners; a diagnostic, not a graded
 result). After the re-enable, `LOCK` rises 4.4 ns (tt) and 16.2 ns (ss) after the deadline that row 12
 sets, 128 cycles after the first sustained qualifying window. From power-up in the same run it is
 63.4 and 97.2 ns late. At ff it never rises, for a different reason (see "Not decided here").
-The detector in that run is the export from before #545 (sha256 `ee52940f…`), in which the clear
-input of the phase flop `XS1` is tied to VDD. The current one drives it from `active`, and #557's
-re-run has to use that start-up circuit.
+That export (sha256 `ee52940f…`) ties the clear input of phase flop `XS1` to VDD. The #545 export
+(`b9f7fd42…`) drives it from `active`. Both contain the same `vmov_cmp`. Use the #545 start-up
+circuit in both the baseline and the modified detector in #557.
 
 The timing at tt and ss is the sensor's:
 
@@ -43,40 +43,69 @@ here; this is the first-order argument, not a demonstrated impossibility.
 
 ## Decision (proposed)
 
-Stop the filtered copy from recording the excursion, instead of waiting for it to forget.
+Test whether bypassing the filter resistors during acquisition reduces the lag of the copy.
+**The bypass alone is expected to miss at ss.** Use it as a comparison in #557, with an
+unmodified control. A change that helps tt but makes ss later cannot close the assertion issue.
 
 1. **A bypass across the filter resistors.** In `vmov_cmp`, add a switch between `vsb0` and `vsb`,
    across `XRL1` to `XRL5`. Closing it bypasses the resistors. Zero lag is an idealization. Even
    with an ideal switch, `XMFB` and `XMSB` need time to charge or discharge `XCL`.
 2. **Closed while a phase flag fails.** `lock_detector` closes the switch whenever `s1` or `s2_n`
    is low and opens it when both are high.
-3. **Nothing else changes.** With the switch open the sensor is the 0031 sensor in steady state: same
-   tap drops, same filter, same 64-cycle count. Just after it opens, `XCL` starts from a different
+3. **Preserve the steady state.** With the switch open, keep the 0031 sensor's
+   tap drops, filter and 64-cycle count. Just after it opens, `XCL` starts from a different
    charge than 0031's probes gave it, so the response to a ramp that begins at the opening is not shown.
 
-While a phase flag is low, `bad` is already high (`bad = nand3(s1, s2_n, still)`), so `STILL` is not
-consulted then and the bypass removes no release path. Release on VCTRL movement while both flags
-pass is the 0031 behaviour, unchanged.
+While a phase flag is low, `bad` is already high (`bad = nand3(s1, s2_n, still)`), so the counter
+cannot advance. After opening, the charge on `XCL` affects both assertion and release.
 
-### What it should do to the timing (first-order estimates, not simulated)
+### Discharge limit and expected timing
 
-In #554 the midpoint of the VCTRL extrema in the cycle when both flags settled was 6.5 mV above
-final at tt and 22.1 mV above final at ss. This remaining travel estimates the lag carried into
-qualification assuming perfect tracking until the switch opens. The actual lag is `vsa − vsb`.
-With the fitted poles, 126 ns absorbs about 41 mV at tt and 26 mV at ss from the moment VCTRL
-goes quiet. The ss estimate leaves little room for residual lag, switch injection or differences
-between this loop model and `dll_top`. Acceptance requires a re-run.
+In the [#554 archive](../../sim/lock-assert/results/20270101T071638Z/record.md), VCTRL still has
+6.5 mV to travel at tt and 22.1 mV at ss when both flags settle. The recovery budget applies to
+the **tap lag** `|vsa − vsb|` when VCTRL goes quiet. With a single pole, 126 ns allows about
+`trip × exp(126 ns / τ)`, or 41 mV at tt and 26 mV at ss. VCTRL travel alone cannot establish
+this lag, even with a perfect switch.
+
+Shorting `XRL1` through `XRL5` leaves the 34 × 34 µm MIM capacitor `XCL` discharging through
+`XRBB` and the `XMSB` sink. Even with `XMFB` off, the falling slew is limited to about
+`I(XMSB) / C(XCL)`. The [EE review of #558](https://github.com/2AMLogic/sg13g2-dll/pull/558#issuecomment-8278946265)
+estimates 3 mV/ns at ss. In the archived ss loop, VCTRL's cycle maximum falls 341 mV in 20 ns
+(`vhi_0901` to `vhi_0921`). Even the reference tap `vsa` falls from 0.476059 V to 0.387941 V
+between samples 912 and 928. Over those 16 ns the copy could fall only about 48 mV at that
+rate, roughly 40 mV short of the tap's change. The initial charge matters. Closing the switch
+can charge the copy towards the brief peak that the original filter largely rejects.
+
+The reviewer simulated the sensor with the archived VCTRL history and a 1–10 Ω switch without
+charge injection. It closed before re-enable or 3 ns after, and opened at the recorded flag
+settling time. These are **unarchived sensor simulations**. They approximate a single opening.
+The unchanged sensor returned `STILL` at 1096.0 ns at ss, close to 1095.5 ns in the archive.
+
+| Corner | Lag at opening (mV) | Lag near quiet (mV) | `STILL` with bypass (ns) | Latest estimated `STILL` (ns) |
+|---|---|---|---|---|
+| tt | 11–12 | 15–17 | 1053.8–1057.3 | 1087.9 |
+| ss | 33–43 | 36–43 | 1103.7–1111.5 | 1079.4 |
+
+Subtracting the archived `STILL`-to-`LOCK` interval from each exact deadline gives the last
+column. If those intervals hold, the bypass helps tt but leaves ss about **24 to 32 ns late**,
+worse than the archived 16.2 ns miss. These estimates leave the full modified detector,
+repeated openings and power-up unverified.
 
 ### What the implementing change has to show
 
-- `sim/lock-assert` re-run on the changed netlist: `LOCK` rises before the exact deadline after the
-  re-enable and after power-up, at every corner where the phase flags settle.
+- For #557, compare the bypass with the #545 baseline in `sim/lock-assert` at all three reduced
+  corners. Report either outcome. A remedy must raise `LOCK` by the exact deadline after both
+  re-enable and power-up wherever the phase flags settle, with no other row 12 violation.
 - The 0031 criteria re-run unchanged (`sim/lock-detector-smoke` ramp, step and hold probes), plus a
   ramp that begins as the switch opens.
 - Record residual `vsa − vsb` at each opening and the step on `vsb` relative to the tap drop of
   3.5 to 4.2 mV. Compare the lag when VCTRL goes quiet with the estimated allowance, especially
   the 26 mV at ss. Near the edge of the phase window `s2_n` made 33 (tt) and 20 (ss) excursions
   across VDD/2 before it settled, so the switch will open more than once per acquisition.
+- If discharge still limits ss, evaluate a separate driver for `XCL` that tracks the reference
+  tap only during bypass. It must sink the required current without changing the steady-state
+  tap drops or loading the reference enough to shift the trip point. Sizing and verification
+  remain open. Compare with the sampled-reference alternative below.
 
 ## Alternatives considered
 

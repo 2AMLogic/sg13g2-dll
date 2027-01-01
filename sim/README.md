@@ -249,4 +249,4 @@ both at the reduced corner set through `klt sim` on the batch fleet. `assert_pro
 requests and grades the exact predicate from REF/T8 crossings and the per-cycle VCTRL span.
 A diagnostic on a mixed model, not a graded result. See `sim/lock-assert/README.md`.
 
-- In the mixed-model run, `LOCK` rose 4.4 ns (tt) and 16.2 ns (ss) after the exact deadline and never rose at ff, where a phase flag did not settle (#556); row 8 passed at all three. [Record](lock-assert/results/20270101T071638Z/record.md) · [decision 0033](../spec/decisions/0033-vmov-cmp-track-until-phase-flags-pass.md)
+- In the mixed-model run with the pre-#545 detector, `LOCK` rose 4.4 ns (tt) and 16.2 ns (ss) after the exact deadline and never rose at ff, where a phase flag did not settle (#556). Row 8 passed at all three. [Record](lock-assert/results/20270101T071638Z/record.md) · [decision 0033](../spec/decisions/0033-vmov-cmp-track-until-phase-flags-pass.md)
