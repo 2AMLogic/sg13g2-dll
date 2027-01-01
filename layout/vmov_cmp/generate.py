@@ -2,23 +2,12 @@
 """Generate vmov_cmp.gds -- layout of the lock detector's VCTRL-ripple sensor
 (design/netlist/lock_detector.spice `vmov_cmp`, issue #377, slice of #366).
 
-vmov_cmp = two NMOS source followers (A reads VCTRL, B reads it through a
-5-unit `rppd` low-pass with a 20 x 20 um `cap_cmim`), two PMOS-input OTAs
-with replica readers, two `inv_lv` and a NOR that makes STILL.
-
-    half A, half B   one plan, `half()`: follower MF + load MS, OTA tail MT,
-                     input pair M1/M2, mirror load ML1/ML2, replica reader
-                     QPR/QNR and QPS/QNS.  It is drawn ONCE (a child cell)
-                     and placed twice: as drawn (A) and as its mirror image
-                     about a vertical axis (B).  `Cell.check_mirror_pair`
-                     checks placements and drawn shapes.  The halves differ only in
-                     what the top level ties to their pins: the input pair
-                     is cross-wired (A: M1 gate = vsb, M2 gate = vsa; B: M1
-                     gate = vsa, M2 gate = vsb), MF.S of B is vsb0.
-    digital          two inv_lv (sa_n, sb_n) and the NOR, one `common.Leaf`
-    RC               one `klt gen res_array` row of 5 rppd (series) and one
-                     `klt gen cap_array` 20 x 20 um MiM unit, its two plates
-                     stacked down to Metal2 (Via4/Metal4/Via3/Metal3/Via2)
+Decision 0031 compares the filtered middle tap of follower B against the
+two ends of follower A's threshold string. Both halves use the same cell
+(follower, two 1 x 1 um rppd units, sink, balanced OTA and ratio-1 reader).
+Cell.check_mirror_pair checks the placements and every drawn layer in the
+two windows. The shared Vgs-referenced bias, five-unit low-pass, 34 x 34 um
+MiM, two output inverters and NOR are wired outside the matched halves.
 
 Routing model (layout/common.py): every horizontal run is a Metal2 track at
 a net-unique y; every vertical connection is a Metal1 stub or channel run;
@@ -55,20 +44,21 @@ VIA2, VIA3, VIA4 = (29, 0), (49, 0), (66, 0)
 TV1 = (125, 0)
 
 # --- half cell: bottom band (S/D nets) and top band (gate nets) ---------------------
-BOTTOM = ["VSS", "VDD", "vs", "tl", "d", "o", "r", "s"]
+BOTTOM = ["VSS", "VDD", "hi", "mid", "lo", "tl", "d", "o", "r", "s"]
 Y_B = {n: -1.0 - 0.8 * k for k, n in enumerate(BOTTOM)}
-TOP = ["p", "q", "d", "o", "r", "VCTRL", "VDD", "VSS"]
-Y_T = {n: 6.0 + 0.8 * k for k, n in enumerate(TOP)}
+TOP = ["p", "q", "d", "o", "r", "VCTRL", "nbias", "VSS"]
+Y_T = {n: 10.0 + 0.8 * k for k, n in enumerate(TOP)}
 CH_PITCH = 0.8
 MIN_GAP = 4.5
 # channel columns per gap (after block index)
 GAPS = {1: ["VDD", "VSS"], 4: ["d", "o"], 5: ["r"]}
 
 # --- top level: tracks above the half's top band ------------------------------------
-TOPLVL = ["vsa", "sa", "sb", "STILL", "VCTRL", "VDD", "VSS", "vsb0", "vsb"]
-Y_X = {n: 12.8 + 0.8 * k for k, n in enumerate(TOPLVL)}
+# The block aligns to VDD. Put it first so its VSS rail clears the bottom band.
+TOPLVL = ["VDD", "vsah", "vsal", "sa", "sb", "STILL", "VCTRL", "VSS",
+          "nbias", "kp", "kg", "ks", "vsb0", "vsb"]
+Y_X = {n: 16.8 + 0.8 * k for k, n in enumerate(TOPLVL)}
 Y_LAD = Y_X["vsb"] + 1.3          # ladder row (pads at Y_LAD .. +0.5)
-UNIT_PITCH = 9.34
 
 
 def mos(name, flavor, w, l, cols):
@@ -76,27 +66,33 @@ def mos(name, flavor, w, l, cols):
 
 
 # name, flavor, w, l, cols
-SPEC = [("vm_mf", "nfet", 2.0, 1.0, 1), ("vm_ms", "nfet", 0.5, 1.0, 1),
+SPEC = [("vm_mf", "nfet", 8.0, 1.0, 1), ("vm_ms", "nfet", 8.0, 2.0, 1),
         ("vm_mt", "pfet", 1.5, 1.0, 1), ("vm_m12", "pfet", 4.0, 1.0, 2),
         ("vm_ml", "nfet", 1.0, 0.5, 2), ("vm_qp", "pfet", 4.0, 1.0, 2),
-        ("vm_qnr", "nfet", 2.0, 0.5, 1), ("vm_qns", "nfet", 1.73, 0.5, 1)]
+        ("vm_qn", "nfet", 2.0, 0.5, 2)]
 
 # bottom S/D stubs: net -> (block, unit, terminal)
 BOT = {
-    "VSS": [(1, 0, "s"), (4, 0, "s"), (4, 1, "s"), (6, 0, "s"), (7, 0, "s")],
+    "VSS": [(1, 0, "s"), (4, 0, "s"), (4, 1, "s"), (6, 0, "s"), (6, 1, "s")],
     "VDD": [(0, 0, "d"), (2, 0, "s"), (5, 0, "s"), (5, 1, "s")],
-    "vs": [(0, 0, "s"), (1, 0, "d")],
+    "hi": [(0, 0, "s")], "mid": [], "lo": [(1, 0, "d")],
     "tl": [(2, 0, "d"), (3, 0, "s"), (3, 1, "s")],
     "d": [(3, 0, "d"), (4, 0, "d")],
     "o": [(3, 1, "d"), (4, 1, "d")],
     "r": [(5, 0, "d"), (6, 0, "d")],
-    "s": [(5, 1, "d"), (7, 0, "d")],
+    "s": [(5, 1, "d"), (6, 1, "d")],
 }
 TOPG = {
-    "VCTRL": [(0, 0)], "VDD": [(1, 0)], "VSS": [(2, 0)],
+    "VCTRL": [(0, 0)], "nbias": [(1, 0)], "VSS": [(2, 0)],
     "p": [(3, 0)], "q": [(3, 1)],
-    "d": [(4, 0), (4, 1), (6, 0)], "o": [(7, 0)], "r": [(5, 0), (5, 1)],
+    "d": [(4, 0), (4, 1), (6, 0)], "o": [(6, 1)], "r": [(5, 0), (5, 1)],
 }
+
+
+def resistor_string(name, count, length, width=0.5):
+    return Part(name, "res_array",
+                {"num": count, "dummy": 0, "flavor": "rppd", "length_um": length,
+                 "width_um": width, "series": True}, HERE)
 
 
 def half():
@@ -115,16 +111,32 @@ def half():
         for j, net in enumerate(GAPS.get(k, [])):
             col[net] = gs + CH_PITCH * j
             nxt = max(nxt, col[net] + 2.5)
-        if SPEC[k][1] == "pfet":
-            nxt = max(nxt, bb[2] + 4.5)
+        if k == 5:  # separate the r link from the substrate tap beside vm_qn
+            nxt += 1.0
         cur = nxt
     B = blk
+    # The threshold pair sits beside the follower. Its series link is
+    # centred between the two end ports. Bring all three taps to the edge
+    # so the asymmetric OTA/RC connections start outside the matched window.
+    threshold = resistor_string("vm_threshold", 2, 1.0, 1.0)
+    rx = B[0].bbox()[0] - 4.0 - threshold.bbox["x1"]
+    c.place(threshold, rx, 0.0)
+    hi = rx + threshold.ports["R0_A"]["x_um"]
+    lo = rx + threshold.ports["R1_B"]["x_um"]
+    taps = {"hi": hi, "mid": (hi + lo) / 2, "lo": lo}
     for net, items in BOT.items():
         for b, i, t in items:
             c.stub_sd_dn(net, B[b], i, t, Y_B[net])
         xs = [B[b].pad_centre(i, t) for b, i, t in items]
         if net in col:
             xs.append(col[net])
+        if net in taps:
+            xp = taps[net]
+            c.vrun(net, xp, Y_B[net], threshold.ports["R0_A"]["y_um"])
+            c.via(net, xp, Y_B[net])
+            xs.extend((rx, xp))
+        if net == "VSS":
+            xs.append(B[0].bbox()[0] - 1.9)  # first substrate tap centre
         if net == "VDD":   # the well-tie island right of the last pfet block
             xs.append(B[5].bbox()[2] + 0.75)
         c.m2(net, Y_B[net], min(xs), max(xs))
@@ -135,21 +147,21 @@ def half():
         if net in col:
             xs.append(col[net])
         c.m2(net, Y_T[net], min(xs), max(xs))
-    for net in ("VDD", "VSS", "d", "o", "r"):
+    for net in ("VSS", "d", "o", "r"):
         c.vlink(net, col[net], Y_B[net], Y_T[net])
     # body ties
     for k in (2, 3, 5):
         c.well_tie(B[k], "VDD", Y_B["VDD"])
-    for k in (0, 4, 7):
+    for k in (0, 4, 6):
         c.psub_tap(B[k].bbox()[0] - 2.2, -0.5, "VSS", Y_B["VSS"])
     geo = {
-        "right": B[7].bbox()[2],
-        "vs_x": B[0].pad_centre(0, "s"),
-        "s_x": B[7].pad_centre(0, "d"),
+        "right": B[6].bbox()[2],
+        "vdd_x": col["VDD"],
+        "s_x": B[6].pad_centre(1, "d"),
         "mf_g": B[0].pad_centre(0, "g"), "ms_g": B[1].pad_centre(0, "g"),
         "mt_g": B[2].pad_centre(0, "g"),
         "p_g": B[3].pad_centre(0, "g"), "q_g": B[3].pad_centre(1, "g"),
-        "left": B[0].bbox()[0],
+        "left": rx,
     }
     path = os.path.join(PARTS, "vm_half.gds")
     c.write(path)
@@ -182,26 +194,29 @@ c.top.insert(INST_B)
 # --- left/right extents ------------------------------------------------------------
 X_VL = G["left"] - 3.6            # vs link column of A; B's is the mirror image
 X_VLB = mx(X_VL)
-PX0 = X_VL - 3.0                  # cell left edge: a Metal1-free margin
+X_LO = X_VL - 0.8
+PX0 = X_LO - 3.0                  # cell left edge: a Metal1-free margin
 
 # --- gate/source links to the top-level tracks -----------------------------------
 xs_sa = AXIS - 2.0
 xs_sb = mx(xs_sa)
-# VCTRL: MF gate of both halves, VDD (MS gate) and VSS (MT gate) of both halves
 for x_of in (lambda x: x, mx):
     c.vlink("VCTRL", x_of(G["mf_g"]), Y_T["VCTRL"], Y_X["VCTRL"])
-    c.vlink("VDD", x_of(G["ms_g"]), Y_T["VDD"], Y_X["VDD"])
+    c.vlink("nbias", x_of(G["ms_g"]), Y_T["nbias"], Y_X["nbias"])
+    c.vlink("VDD", x_of(G["vdd_x"]), Y_B["VDD"], Y_X["VDD"])
     c.vlink("VSS", x_of(G["mt_g"]), Y_T["VSS"], Y_X["VSS"])
-# input pair, cross-wired: vsa = A.q + B.p (+ A's follower source), vsb = A.p + B.q
-c.vlink("vsa", G["q_g"], Y_T["q"], Y_X["vsa"])
-c.vlink("vsa", mx(G["p_g"]), Y_T["p"], Y_X["vsa"])
+
+# A.q senses A's high tap, B.p senses A's low tap. A.p and B.q both
+# sense the low-pass output. Only B's middle tap drives the filter.
+for net, tap, x_edge, x_link in (("vsah", "hi", G["left"], X_VL),
+                                 ("vsal", "lo", G["left"], X_LO),
+                                 ("vsb0", "mid", mx(G["left"]), X_VLB)):
+    c.m2(net, Y_B[tap], x_edge, x_link)
+    c.vlink(net, x_link, Y_B[tap], Y_X[net])
+c.vlink("vsah", G["q_g"], Y_T["q"], Y_X["vsah"])
+c.vlink("vsal", mx(G["p_g"]), Y_T["p"], Y_X["vsal"])
 c.vlink("vsb", G["p_g"], Y_T["p"], Y_X["vsb"])
 c.vlink("vsb", mx(G["q_g"]), Y_T["q"], Y_X["vsb"])
-# follower sources: A -> vsa, B -> vsb0
-c.m2("vs", Y_B["vs"], X_VL, G["vs_x"])
-c.m2("vs", Y_B["vs"], mx(G["vs_x"]), X_VLB)
-c.vlink("vsa", X_VL, Y_B["vs"], Y_X["vsa"])
-c.vlink("vsb0", X_VLB, Y_B["vs"], Y_X["vsb0"])
 # replica reader outputs -> the digital leaf
 c.m2("s", Y_B["s"], G["s_x"], xs_sa)
 c.m2("s", Y_B["s"], xs_sb, mx(G["s_x"]))
@@ -230,7 +245,7 @@ x_leaf = LEAF_X0 - dx0
 LEAF_X1 = dx1 + x_leaf
 LEAF_DY = -1.0 - dy_vss           # leaf VSS rail on the half's bottom VSS track
 Y_LVDD = dy_vdd + LEAF_DY
-assert Y_LVDD < Y_X["vsa"] - 1.0, Y_LVDD
+assert Y_LVDD < Y_X["vsah"] - 1.0, Y_LVDD
 
 src2 = kdb.Layout()
 src2.read(DIG_GDS)
@@ -252,11 +267,64 @@ c.vlink("STILL", LEAF_X1 - 1.55, dig.track_y["STILL"] + LEAF_DY, Y_X["STILL"])
 c.vlink("VDD", LEAF_X1 - 0.35, Y_LVDD, Y_X["VDD"])
 c.vlink("VSS", LEAF_X1 - 0.95, -1.0, Y_X["VSS"])
 
-# --- RC: 5 rppd in series and the 20 x 20 um MiM --------------------------------------
-RES = Part("vm_res", "res_array",
-           {"num": 5, "dummy": 0, "flavor": "rppd", "length_um": 8.0,
-            "width_um": 0.5, "series": True}, HERE)
-CAP = Part("vm_cap", "cap_array", {"num": 1, "plate_w_um": 20.0, "plate_h_um": 20.0},
+# RK1..6 biases kg from VDD, RS1..6 senses ks against VSS. Keep the
+# strings side by side above the mirrored windows.
+rx = G["left"]
+resistor_x = {}
+for name, length, first, last in (("vm_rk", 16.0, "VDD", "kg"),
+                                  ("vm_rs", 8.6, "ks", "VSS")):
+    r = resistor_string(name, 6, length)
+    c.place(r, rx, Y_LAD)
+    for net, port in ((first, r.ports["R0_A"]), (last, r.ports["R5_B"])):
+        xp = rx + port["x_um"]
+        resistor_x[net] = xp
+        c.vrun(net, xp, Y_X[net], Y_LAD + port["y_um"])
+        c.via(net, xp, Y_X[net])
+    rx += r.bbox["x1"] + 2.0
+
+# --- Shared sink bias. MK1, MK2 and MBD form one NMOS row, MKP1/MKP2
+# one PMOS mirror. Gates rise to the upper tracks, S/D pads drop below.
+bn_part = mos("vm_bias_n", "nfet", 8.0, 2.0, 3)
+bp_part = mos("vm_bias_p", "pfet", 8.0, 2.0, 2)
+bn = c.place(bn_part, LEAF_X1 + 5.0 - bn_part.bbox["x0"], 0.0)
+bp = c.place(bp_part, bn.bbox()[2] + 7.0 - bp_part.bbox["x0"], 0.0)
+bias_gate = {"ks": [(bn, 0)], "kg": [(bn, 1)], "kp": [(bp, 0), (bp, 1)],
+             "nbias": [(bn, 2)]}
+bias_sd = {"VSS": [(bn, 0, "s"), (bn, 2, "s")], "VDD": [(bp, 0, "s"), (bp, 1, "s")],
+           "ks": [(bn, 1, "s")], "kg": [(bn, 0, "d")],
+           "kp": [(bn, 1, "d"), (bp, 0, "d")], "nbias": [(bn, 2, "d"), (bp, 1, "d")]}
+for i, (net, pads) in enumerate(bias_sd.items()):
+    y = -1.0 - 0.8 * i
+    xc = bn.bbox()[2] + 1.0 + 0.8 * i
+    xs = [xc]
+    for part, unit, term in pads:
+        c.stub_sd_dn(net, part, unit, term, y)
+        xs.append(part.pad_centre(unit, term))
+    if net == "VDD":
+        c.well_tie(bp, net, y)
+        xs.append(bp.bbox()[2] + 0.75)
+    if net == "VSS":
+        tap = bn.bbox()[0] - 2.2
+        c.psub_tap(tap, -0.5, net, y)
+        xs.append(tap + 0.3)
+    c.m2(net, y, min(xs), max(xs))
+    c.vlink(net, xc, y, Y_X[net])
+    # Rails have full-width upper tracks. The four bias nets also reach
+    # the gates, resistor ends and, for nbias, both follower sinks.
+    if net in bias_gate:
+        xs = [xc]
+        for part, unit in bias_gate[net]:
+            c.stub_g_up(net, part, unit, Y_X[net])
+            xs.append(part.pad_centre(unit, "g"))
+        if net == "nbias":
+            xs.append(G["ms_g"])
+        if net in ("kg", "ks"):
+            xs.append(resistor_x[net])
+        c.m2(net, Y_X[net], min(xs), max(xs))
+
+# --- Low-pass filter from B's middle tap to both OTAs.
+RES = resistor_string("vm_res", 5, 8.0)
+CAP = Part("vm_cap", "cap_array", {"num": 1, "plate_w_um": 34.0, "plate_h_um": 34.0},
            HERE)
 X_A = X_VLB + 3.0                                  # R0.A pad
 X_LAD = X_A - RES.ports["R0_A"]["x_um"]
@@ -267,19 +335,12 @@ for net, xp in (("vsb0", X_A), ("vsb", X_B)):
     c._m1(net, xp - W1 / 2, yt - 0.15, xp + W1 / 2, Y_LAD + 0.30)
     c.via(net, xp, yt)
 
-CAP_OX = max(X_B, LEAF_X1) + 4.0
-CAP_OY = Y_X["vsb"] - 22.1
-CAP_X = CAP_OX + 10.6                    # top-plate stack x
-VSS_X, VSS_Y = CAP_OX - 0.8, -1.0   # bottom-plate stack, on the bottom VSS track
-cap_cell = c.ly.create_cell("vm_cap")
-cs = kdb.Layout()
-cs.read(CAP.gds)
-ctop = cs.top_cell()
-ctop.flatten(-1, True)
-for li in cs.layer_indexes():
-    cap_cell.shapes(c.ly.layer(cs.get_info(li))).insert(ctop.shapes(li))
-c.top.insert(kdb.CellInstArray(cap_cell.cell_index(),
-                               kdb.Trans(kdb.Trans.R0, U(CAP_OX), U(CAP_OY))))
+CAP_OX = max(X_B, bp.bbox()[2] + 1.75) + 4.0
+cap_port = CAP.ports["C0_TOP"]
+CAP_OY = Y_X["vsb"] - cap_port["y_um"]
+CAP_X = CAP_OX + cap_port["x_um"]
+VSS_X, VSS_Y = CAP_OX - 0.8, Y_B["VSS"]
+c.place(CAP, CAP_OX, CAP_OY)
 
 
 def stack(x, y):
@@ -291,19 +352,20 @@ def stack(x, y):
 
 
 # top plate (TopMetal1 strip) -> TopVia1 -> own Metal5 pad -> stack -> vsb track
-Y_TV = CAP_OY + 22.52
+Y_TV = Y_X["vsb"]
 c.rect(TV1, CAP_X - 0.21, Y_TV - 0.21, CAP_X + 0.21, Y_TV + 0.21)
-c.rect(M5, CAP_X - 0.6, CAP_OY + 21.85, CAP_X + 0.6, CAP_OY + 22.95)
-stack(CAP_X, CAP_OY + 22.1)  # vsb
+c.rect(M5, CAP_X - 0.5, Y_TV - 0.5, CAP_X + 0.5, Y_TV + 0.5)
+stack(CAP_X, Y_TV)
 # bottom plate (Metal5) -> tab -> stack -> bottom VSS track
 c.rect(M5, CAP_OX - 1.6, VSS_Y - 0.6, CAP_OX + 0.5, VSS_Y + 0.6)
 stack(VSS_X, VSS_Y)  # VSS
 
 # --- Metal2 tracks of the top level ------------------------------------------------
-PX1 = CAP_OX + 21.2 + 3.0
+PX1 = CAP_OX + CAP.bbox["x1"] + 3.0
 for net in ("VCTRL", "STILL", "VDD", "VSS"):
     c.m2(net, Y_X[net], PX0 + 0.3, PX1 - 0.3)
-c.m2("vsa", Y_X["vsa"], X_VL, mx(G["p_g"]))
+c.m2("vsah", Y_X["vsah"], X_VL, G["q_g"])
+c.m2("vsal", Y_X["vsal"], X_LO, mx(G["p_g"]))
 c.m2("sa", Y_X["sa"], xs_sa, LEAF_X0 + 0.35)
 c.m2("sb", Y_X["sb"], xs_sb, LEAF_X0 + 0.95)
 c.m2("vsb0", Y_X["vsb0"], X_VLB, X_A)

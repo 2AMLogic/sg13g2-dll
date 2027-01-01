@@ -4,7 +4,7 @@ T1 item 2, follow-up of #366).
 
 The lock detector (design/netlist/lock_detector.spice): a reference/tap
 delay pair, two sampling flops whose agreement (with the VCTRL-ripple sensor
-`vmov_cmp`) makes `bad`, an eight-stage ripple counter that runs while the
+`vmov_cmp`) makes `bad`, an seven-stage ripple counter that runs while the
 loop looks good, an edge detector and SR latch on the counter's carry, and
 the output buffer:
 
@@ -12,7 +12,7 @@ the output buffer:
     XS1 XS2   sampling dffr_lv (CLRB tied to VDD)
     XMOV      vmov_cmp, STILL from VCTRL ripple
     XGN XGI   nand3_lv + inv_lv: bad -> good
-    XC1..XC8  ripple counter, dffr_lv (QB feeds D and the next CK)
+    XC1..XC7  ripple counter, dffr_lv (QB feeds D and the next CK)
     XET       edgedet on the carry `to`
     XLAT      srlatch; XO1 inv_lv; XO2 inv2x_lv -> LOCK
 
@@ -26,9 +26,9 @@ in one VDD-aligned row exactly as the PFD and supervisor are. Notes:
   by a Metal1 run in its VSS riser column.
 - XS1/XS2 `CLRB` are supply ties (Block.connect to "VDD"): one stub to the
   block's VDD rail.
-- XC8 has five connected terminals (D and QB share qb8, Q drives XET): its
+- XC7 has five connected terminals (D and QB share qb7, Q drives XET): its
   fifth stub takes the leaf's spare access column (common.SPARE_X).
-- q1..q7, s1_n and s2 are single-pin nets in the schematic and are left
+- q1..q6, s1_n and s2 are single-pin nets in the schematic and are left
   unconnected (as the PFD's up_qb / dn_qb are). klt lvs extracts flat, so
   the request flattens the reference.
 
@@ -45,7 +45,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from common import CHILD_GAP, DBU, W1, Block, Cell, leaf_info  # noqa: E402
+from common import CHILD_GAP, CLEAR_M2, DBU, W1, W2, Block, Cell, leaf_info  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "lock_detector.gds")
@@ -71,7 +71,8 @@ place("dffr_lv", "XS1")
 place("dffr_lv", "XS2")
 place("nand3_lv", "XGN")
 place("inv_lv", "XGI")
-for k in range(1, 9):
+COUNTER_STAGES = range(1, 8)
+for k in COUNTER_STAGES:
     place("dffr_lv", f"XC{k}")
 place("edgedet", "XET")
 place("srlatch", "XLAT")
@@ -97,11 +98,11 @@ c.connect("VDD", (I["XS1"], "CLRB"), (I["XS2"], "CLRB"))
 c.connect("s1", (I["XS1"], "Q"), (I["XGN"], "A1"))
 c.connect("s2_n", (I["XS2"], "QB"), (I["XGN"], "A2"))
 c.connect("bad", (I["XGN"], "Y"), (I["XGI"], "A"), (I["XLAT"], "R"))
-c.connect("good", (I["XGI"], "Y"), *[(I[f"XC{k}"], "CLRB") for k in range(1, 9)])
-for k in range(1, 9):
+c.connect("good", (I["XGI"], "Y"), *[(I[f"XC{k}"], "CLRB") for k in COUNTER_STAGES])
+for k in COUNTER_STAGES:
     c.connect(f"qb{k}", (I[f"XC{k}"], "D"), (I[f"XC{k}"], "QB"),
-              *([(I[f"XC{k + 1}"], "CK")] if k < 8 else []))
-c.connect("to", (I["XC8"], "Q"), (I["XET"], "X"))
+              *([(I[f"XC{k + 1}"], "CK")] if k < COUNTER_STAGES[-1] else []))
+c.connect("to", (I[f"XC{COUNTER_STAGES[-1]}"], "Q"), (I["XET"], "X"))
 c.connect("pt", (I["XET"], "OUT"), (I["XLAT"], "S"))
 c.connect("lockq", (I["XLAT"], "Q"), (I["XO1"], "A"))
 c.connect("lockn", (I["XO1"], "Y"), (I["XO2"], "A"))
@@ -110,8 +111,9 @@ c.connect("still", (xmov, "STILL"), (I["XGN"], "A3"))
 c.connect("VCTRL", (xmov, "VCTRL"))
 
 c.build()
+assert c.y_vss + W2 / 2 + CLEAR_M2 <= xmov.dy * DBU + mv.y0, "block VSS overlaps vmov_cmp"
 
-# vmov_cmp's VSS track (child y 17.6, above its VDD track) down to the
+# vmov_cmp's VSS track (above its VDD track) down to the
 # block's VSS rail through its Metal1-free VSS riser column.
 xr = xmov.block_x(mv.x0 + 2.15)
 y_top = xmov.pin_y("VSS")
