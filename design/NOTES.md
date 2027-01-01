@@ -417,6 +417,16 @@ drop (decision 0031). The counter and the low-pass are not scaled with frequency
 - **Movement sensor after #539.** See decision 0031 "Costs and limits": unmeasured margin,
   bias-dependent release (a threshold rising with VCTRL is the inferred cause), and no mismatch or
   passive-corner coverage.
+- **Assertion after a rail-to-lock excursion (#554).** Not met in the mixed-model probe
+  [`sim/lock-assert/results/20270101T071638Z`](../sim/lock-assert/results/20270101T071638Z/record.md)
+  (behavioural loop, committed detector, reduced corners; a diagnostic). `LOCK` rose 4.4 ns (tt) and
+  16.2 ns (ss) after the 128-cycle deadline because the sensor's filtered copy was still catching up,
+  and alone the sensor needs 223 to 262 ns to return `STILL` after a 1 ns slew from the VDD rail.
+  `STILL` is low with VCTRL at the VSS rail. At ff `LOCK` never rose: `s2_n` crossed VDD/2 every cycle
+  with the loop resting at 1004.25 ps, REF on 100 ps edges and a behavioural T8 edge. By inference
+  from those crossings the early edge of the phase window sat inside the predicate's ±20 ps there; it
+  has not been bracketed with the spec's input edge (#556). Decision 0033 proposes the sensor change
+  (#557, not implemented).
 - **Movement threshold by VCTRL bias (previous circuit).** Before #196 the diode-side PMOS input devices were
   3.59 µm wide against 4.00 µm for their partners (0.41 µm difference). A sizing experiment
   reported a change from never flagging to always flagging over about 0.1 µm.

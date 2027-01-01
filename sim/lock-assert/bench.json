@@ -1,0 +1,17 @@
+{
+  "bench": "lock-assert",
+  "rows": [
+    7,
+    12
+  ],
+  "profile": "samples",
+  "freq_scales": [
+    1.0
+  ],
+  "start_states": [
+    "s5c_reenable"
+  ],
+  "reduced_states": [
+    "s5c_reenable"
+  ]
+}

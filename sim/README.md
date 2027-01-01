@@ -239,3 +239,14 @@ A diagnostic, not a graded result. See `sim/dll-top-smoke/README.md` and `design
 
 - All four post-layout draws in the adjacent-tap spacing bench (#173) failed the lock predicate after 2 µs from start state 1 at 1 GHz. The two ss controls and the tt and ff probes gave final-window REF-to-T8 delays of 3561, 1635 and 1285 ps at ss, tt and ff, respectively. [ss control](mc-spacing/results/20261210T100000Z/record.md) · [tt and ff probes](mc-spacing/results/20261210T110242Z/record.md)
 - In the nominal open-loop sweep, seven VCTRL settings per corner yielded minimum measured REF-to-T8 delays of 3561, 1635 and 1072 ps at ss, tt and ff. The sampled extracted delays all exceeded 1 ns. The schematic minima were 1174, 749 and 510 ps, with samples bracketing 1 ns at tt and ff. [Delay range](mc-spacing/results/20261210T125800Z/record.md)
+
+## `LOCK` assertion probe (`sim/lock-assert/`)
+
+Does the committed lock detector raise the loaded `LOCK` pin within row 12's 128 cycles after VCTRL
+has travelled from a rail to lock (issue #554)? A behavioural loop around the transistor-level
+`lock_detector` (1 GHz, 2 µs, disable and re-enable) and `vmov_cmp` alone after a rail-to-lock slew,
+both at the reduced corner set through `klt sim` on the batch fleet. `assert_probe.py` builds the
+requests and grades the exact predicate from REF/T8 crossings and the per-cycle VCTRL span.
+A diagnostic on a mixed model, not a graded result. See `sim/lock-assert/README.md`.
+
+- In the mixed-model run, `LOCK` rose 4.4 ns (tt) and 16.2 ns (ss) after the exact deadline and never rose at ff, where a phase flag did not settle (#556); row 8 passed at all three. [Record](lock-assert/results/20270101T071638Z/record.md) · [decision 0033](../spec/decisions/0033-vmov-cmp-track-until-phase-flags-pass.md)

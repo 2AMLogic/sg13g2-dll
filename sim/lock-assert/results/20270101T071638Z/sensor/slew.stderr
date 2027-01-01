@@ -1,0 +1,7 @@
+klt: batch job klt-sim-0b3f201d8e8889bd5903b9014ebd submitting to s3://<bucket>/jobs/klt-sim-0b3f201d8e8889bd5903b9014ebd
+klt sim: batch job klt-sim-0b3f201d8e8889bd5903b9014ebd: submitted
+klt sim: batch job klt-sim-0b3f201d8e8889bd5903b9014ebd launched; re-attach with `klt sim <request> --backend batch --attach klt-sim-0b3f201d8e8889bd5903b9014ebd`
+klt sim: batch job klt-sim-0b3f201d8e8889bd5903b9014ebd state=no status.json yet elapsed=1s
+klt sim: batch job klt-sim-0b3f201d8e8889bd5903b9014ebd: running
+klt sim: batch job klt-sim-0b3f201d8e8889bd5903b9014ebd state=running elapsed=32s
+klt sim: batch job klt-sim-0b3f201d8e8889bd5903b9014ebd: done

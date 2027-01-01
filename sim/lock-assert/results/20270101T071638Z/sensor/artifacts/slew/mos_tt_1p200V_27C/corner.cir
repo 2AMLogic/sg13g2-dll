@@ -1,0 +1,112 @@
+* klt sim -- generated corner deck, do not edit
+.lib /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/inputs/cornerMOSlv.lib mos_tt
+.lib /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/inputs/cornerRES.lib res_typ
+.lib /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/inputs/cornerCAP.lib cap_typ
+.include /home/ubuntu/GitHub/sg13g2-dll/.loom/worktrees/issue-554/sim/lock-assert/results/20270101T071638Z/sensor/decks/slew.spice
+.temp 27
+.meas tran still_fast_pre find v(still_fast) at=299n
+.meas tran vc_fast_pre find v(vc_fast) at=299n
+.meas tran lag_fast_pre find par('v(xfast.vsa)-v(xfast.vsb)') at=299n
+.meas tran thh_fast_pre find par('v(xfast.vsah)-v(xfast.vsa)') at=299n
+.meas tran thl_fast_pre find par('v(xfast.vsa)-v(xfast.vsal)') at=299n
+.meas tran still_fast_end find v(still_fast) at=1799n
+.meas tran vc_fast_end find v(vc_fast) at=1799n
+.meas tran lag_fast_end find par('v(xfast.vsa)-v(xfast.vsb)') at=1799n
+.meas tran thh_fast_end find par('v(xfast.vsah)-v(xfast.vsa)') at=1799n
+.meas tran thl_fast_end find par('v(xfast.vsa)-v(xfast.vsal)') at=1799n
+.meas tran lag_fast_p010 find par('v(xfast.vsa)-v(xfast.vsb)') at=311n
+.meas tran lag_fast_p020 find par('v(xfast.vsa)-v(xfast.vsb)') at=321n
+.meas tran lag_fast_p040 find par('v(xfast.vsa)-v(xfast.vsb)') at=341n
+.meas tran lag_fast_p060 find par('v(xfast.vsa)-v(xfast.vsb)') at=361n
+.meas tran lag_fast_p080 find par('v(xfast.vsa)-v(xfast.vsb)') at=381n
+.meas tran lag_fast_p100 find par('v(xfast.vsa)-v(xfast.vsb)') at=401n
+.meas tran lag_fast_p120 find par('v(xfast.vsa)-v(xfast.vsb)') at=421n
+.meas tran lag_fast_p160 find par('v(xfast.vsa)-v(xfast.vsb)') at=461n
+.meas tran lag_fast_p200 find par('v(xfast.vsa)-v(xfast.vsb)') at=501n
+.meas tran lag_fast_p250 find par('v(xfast.vsa)-v(xfast.vsb)') at=551n
+.meas tran lag_fast_p300 find par('v(xfast.vsa)-v(xfast.vsb)') at=601n
+.meas tran lag_fast_p400 find par('v(xfast.vsa)-v(xfast.vsb)') at=701n
+.meas tran still_w64_pre find v(still_w64) at=299n
+.meas tran vc_w64_pre find v(vc_w64) at=299n
+.meas tran lag_w64_pre find par('v(xw64.vsa)-v(xw64.vsb)') at=299n
+.meas tran thh_w64_pre find par('v(xw64.vsah)-v(xw64.vsa)') at=299n
+.meas tran thl_w64_pre find par('v(xw64.vsa)-v(xw64.vsal)') at=299n
+.meas tran still_w64_end find v(still_w64) at=1799n
+.meas tran vc_w64_end find v(vc_w64) at=1799n
+.meas tran lag_w64_end find par('v(xw64.vsa)-v(xw64.vsb)') at=1799n
+.meas tran thh_w64_end find par('v(xw64.vsah)-v(xw64.vsa)') at=1799n
+.meas tran thl_w64_end find par('v(xw64.vsa)-v(xw64.vsal)') at=1799n
+.meas tran still_w256_pre find v(still_w256) at=299n
+.meas tran vc_w256_pre find v(vc_w256) at=299n
+.meas tran lag_w256_pre find par('v(xw256.vsa)-v(xw256.vsb)') at=299n
+.meas tran thh_w256_pre find par('v(xw256.vsah)-v(xw256.vsa)') at=299n
+.meas tran thl_w256_pre find par('v(xw256.vsa)-v(xw256.vsal)') at=299n
+.meas tran still_w256_end find v(still_w256) at=1799n
+.meas tran vc_w256_end find v(vc_w256) at=1799n
+.meas tran lag_w256_end find par('v(xw256.vsa)-v(xw256.vsb)') at=1799n
+.meas tran thh_w256_end find par('v(xw256.vsah)-v(xw256.vsa)') at=1799n
+.meas tran thl_w256_end find par('v(xw256.vsa)-v(xw256.vsal)') at=1799n
+.meas tran still_low_pre find v(still_low) at=299n
+.meas tran vc_low_pre find v(vc_low) at=299n
+.meas tran lag_low_pre find par('v(xlow.vsa)-v(xlow.vsb)') at=299n
+.meas tran thh_low_pre find par('v(xlow.vsah)-v(xlow.vsa)') at=299n
+.meas tran thl_low_pre find par('v(xlow.vsa)-v(xlow.vsal)') at=299n
+.meas tran still_low_end find v(still_low) at=1799n
+.meas tran vc_low_end find v(vc_low) at=1799n
+.meas tran lag_low_end find par('v(xlow.vsa)-v(xlow.vsb)') at=1799n
+.meas tran thh_low_end find par('v(xlow.vsah)-v(xlow.vsa)') at=1799n
+.meas tran thl_low_end find par('v(xlow.vsa)-v(xlow.vsal)') at=1799n
+.meas tran lag_low_p010 find par('v(xlow.vsa)-v(xlow.vsb)') at=311n
+.meas tran lag_low_p020 find par('v(xlow.vsa)-v(xlow.vsb)') at=321n
+.meas tran lag_low_p040 find par('v(xlow.vsa)-v(xlow.vsb)') at=341n
+.meas tran lag_low_p060 find par('v(xlow.vsa)-v(xlow.vsb)') at=361n
+.meas tran lag_low_p080 find par('v(xlow.vsa)-v(xlow.vsb)') at=381n
+.meas tran lag_low_p100 find par('v(xlow.vsa)-v(xlow.vsb)') at=401n
+.meas tran lag_low_p120 find par('v(xlow.vsa)-v(xlow.vsb)') at=421n
+.meas tran lag_low_p160 find par('v(xlow.vsa)-v(xlow.vsb)') at=461n
+.meas tran lag_low_p200 find par('v(xlow.vsa)-v(xlow.vsb)') at=501n
+.meas tran lag_low_p250 find par('v(xlow.vsa)-v(xlow.vsb)') at=551n
+.meas tran lag_low_p300 find par('v(xlow.vsa)-v(xlow.vsb)') at=601n
+.meas tran lag_low_p400 find par('v(xlow.vsa)-v(xlow.vsb)') at=701n
+.meas tran still_hold_pre find v(still_hold) at=299n
+.meas tran vc_hold_pre find v(vc_hold) at=299n
+.meas tran lag_hold_pre find par('v(xhold.vsa)-v(xhold.vsb)') at=299n
+.meas tran thh_hold_pre find par('v(xhold.vsah)-v(xhold.vsa)') at=299n
+.meas tran thl_hold_pre find par('v(xhold.vsa)-v(xhold.vsal)') at=299n
+.meas tran still_hold_end find v(still_hold) at=1799n
+.meas tran vc_hold_end find v(vc_hold) at=1799n
+.meas tran lag_hold_end find par('v(xhold.vsa)-v(xhold.vsb)') at=1799n
+.meas tran thh_hold_end find par('v(xhold.vsah)-v(xhold.vsa)') at=1799n
+.meas tran thl_hold_end find par('v(xhold.vsa)-v(xhold.vsal)') at=1799n
+.control
+pre_osdi /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/inputs/psp103.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/inputs/psp103_nqs.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/inputs/r3_cmc.osdi
+pre_osdi /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/inputs/mosvar.osdi
+save all
+alter Vdd=1.2
+set filetype=ascii
+tran 50p 1800n 0 100p
+let __klt_xing_0 = v(still_fast)
+write /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/outputs/artifacts/mos_tt_1p200V_27C/crossings_0.raw __klt_xing_0
+let __klt_xing_1 = v(good_fast)
+write /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/outputs/artifacts/mos_tt_1p200V_27C/crossings_1.raw __klt_xing_1
+let __klt_xing_2 = v(still_w64)
+write /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/outputs/artifacts/mos_tt_1p200V_27C/crossings_2.raw __klt_xing_2
+let __klt_xing_3 = v(good_w64)
+write /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/outputs/artifacts/mos_tt_1p200V_27C/crossings_3.raw __klt_xing_3
+let __klt_xing_4 = v(still_w256)
+write /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/outputs/artifacts/mos_tt_1p200V_27C/crossings_4.raw __klt_xing_4
+let __klt_xing_5 = v(good_w256)
+write /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/outputs/artifacts/mos_tt_1p200V_27C/crossings_5.raw __klt_xing_5
+let __klt_xing_6 = v(still_low)
+write /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/outputs/artifacts/mos_tt_1p200V_27C/crossings_6.raw __klt_xing_6
+let __klt_xing_7 = v(good_low)
+write /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/outputs/artifacts/mos_tt_1p200V_27C/crossings_7.raw __klt_xing_7
+let __klt_xing_8 = v(still_hold)
+write /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/outputs/artifacts/mos_tt_1p200V_27C/crossings_8.raw __klt_xing_8
+let __klt_xing_9 = v(good_hold)
+write /var/tmp/eda-job-klt-sim-0b3f201d8e8889bd5903b9014ebd/outputs/artifacts/mos_tt_1p200V_27C/crossings_9.raw __klt_xing_9
+quit
+.endc
+.end

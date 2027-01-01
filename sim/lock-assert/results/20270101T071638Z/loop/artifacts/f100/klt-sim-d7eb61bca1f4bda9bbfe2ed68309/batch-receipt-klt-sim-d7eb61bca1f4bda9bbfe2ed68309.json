@@ -1,0 +1,19 @@
+{
+  "allocation_confirmed": true,
+  "attach_request_sha256": "12d558741adacff79a9647b27506c4a5c4e009a44d199ea2d8b11d4c9d33a3e2",
+  "completed_at": "2027-01-01T07:48:31.587957+00:00",
+  "corner_ids": [
+    "mos_ss/Vdd=1.080_vic=-1.000_vtclk=-1.000_vtdis=800.000_vton=-1.000_vtre=900.000V/125C"
+  ],
+  "job_id": "klt-sim-d7eb61bca1f4bda9bbfe2ed68309",
+  "jobs_prefix": "jobs",
+  "launched_at": "2027-01-01T07:21:41.814121+00:00",
+  "profile": "batch-runner-submit",
+  "region": "us-east-1",
+  "request_sha256": "12d558741adacff79a9647b27506c4a5c4e009a44d199ea2d8b11d4c9d33a3e2",
+  "state": "done",
+  "submitted_timeout_s": 3300.0,
+  "unit_count": 1,
+  "units_request_sha256": "ed84e2f74b4cf7a649e5059197fa0b52ab32771448ae3c090c528fa774cdc6a4",
+  "units_sha256": "1ae69f94f57d09dedbdb1c96c765b3352cdaea9e3dbcf9a4e5664603a6342351"
+}

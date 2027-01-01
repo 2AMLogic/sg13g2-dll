@@ -1,0 +1,87 @@
+# sim/lock-assert
+
+Diagnostic for row 12's assertion deadline (issue #554): does the committed transistor-level lock
+detector raise the loaded `LOCK` pin within 128 input cycles of the Locked predicate first holding,
+after VCTRL has travelled from a rail to its lock value?
+
+**A probe on a mixed model at the reduced corner set. Not a graded spec result, and it does not
+satisfy T1 item 9.** Simulated, never measured.
+
+## What runs
+
+| part | DUT | stimulus | request |
+|---|---|---|---|
+| `loop/` | `dut.json`: the behavioural loop `dll_mixed_loop.spice` around the committed `design/netlist/lock_detector.spice`, which alone drives `LOCK` into 20 fF | `s5c_reenable`: enabled from power-up, disabled at 800 ns, re-enabled at 900 ns; 1 GHz, 2 µs | a `dllbench.py build --reduced-set` of this directory (`samples` profile, rows 7 and 12) plus history cards |
+| `sensor/` | `vmov_cmp` alone, five copies, each loaded with the detector's `nand3_lv` and `inv_lv` | VCTRL held at a rail for 300 ns, slewed linearly to 0.6235 × VDD, held to 1.8 µs | one deck, the three reduced-set corners |
+
+The loop is derived from `sim/standin/dll_standin.spice`; the header of `dll_mixed_loop.spice` lists
+every difference. Its control voltage has `dll_top`'s polarity (VCTRL high is the short-delay end), and
+each enable rising edge ties VCTRL to VDD, so the re-enable is a rail-to-lock excursion. The line
+reaches one period at 0.6236 × VDD: 0.823 V at 1.32 V, which is the excursion end reported on PR #550,
+0.748 V at 1.20 V and 0.673 V at 1.08 V. That fraction is the loop model's, not `dll_top`'s lock bias
+at each corner. The loop uses no PDK device, so process and temperature move the detector only.
+
+The sensor cases are `fast`, `w64` and `w256` (VDD rail to the lock bias in 1, 64 and 256 ns), `low`
+(VSS rail to the lock bias in 1 ns) and `hold` (no slew, the control).
+
+## Grading
+
+`assert_probe.py evaluate` applies the predicate of `spec/target-spec.md` "Locked" at every REF edge,
+from the envelope alone: the 64 edges up to edge j each pair with the T8 edge of the same index
+within 2 % of T of one period, and VCTRL moves less than 5 mV peak to peak over those 64 cycles
+(the maximum and minimum of VCTRL are read in every input cycle). The window ends at T8 edge j. The
+first sustained qualifying window after the re-enable is the first one from which the predicate holds
+to the end of the run; its deadline is 128 periods after its end. `LOCK` is read from its VDD/2
+crossings. A `LOCK` that is already high when the window begins, or a run that stops before the
+deadline, is reported as not demonstrating assertion, never as a pass.
+
+`dllbench.py grade` grades the same envelope with the bench's own cards: the predicate on the final
+64 cycles, the sampled lock time (16-cycle resolution, delay condition only) and `LOCK` at the first
+sample at or after the sampled deadline. `evaluate` prints both side by side.
+
+## Running it
+
+No simulator runs on the submitting host. From the repository root, with the pinned PDK and OSDI
+models installed (`sim/README.md`) and a fleet-enabled `klt`:
+
+```bash
+source sim/harness/env.sh
+out=sim/lock-assert/results/$(date -u +%Y%m%dT%H%M%SZ)
+python3 -I sim/lock-assert/assert_probe.py make "$out" --osdi-dir "$SG13G2_OSDI_DIR"
+python3 -I sim/harness/dllbench.py check "$out/loop"
+klt sim "$out/sensor/requests/slew.request.json" --wait-for-capacity 600 --format json \
+    -o "$out/sensor/artifacts/slew" --report-out "$out/sensor/slew.envelope.json" 2> "$out/sensor/slew.stderr"
+klt sim "$out/loop/requests/f100.request.json" --wait-for-capacity 600 --format json \
+    -o "$out/loop/artifacts/f100" --report-out "$out/loop/f100.envelope.json" 2> "$out/loop/f100.stderr"
+python3 -I sim/harness/dllbench.py grade sim/lock-assert "$out/loop"    # writes loop/record.md
+python3 -I sim/lock-assert/assert_probe.py evaluate "$out"              # writes timings.json, prints the tables
+```
+
+Both requests are multi-unit, so `klt sim` sends them to the batch fleet. The loop request carries a
+3300 s per-unit bound and is split into one fleet job per corner; one unit ran 1535 to 1606 s.
+`dllbench.py grade` exits 6 when a row has no pass verdict, which is a result, not a fault.
+
+To regrade an archived run, pass a new `--output NAME`; `evaluate` never replaces a file.
+
+## What it does not show
+
+- **The block.** The loop's slew rate and settling are the behavioural model's (70 µA into 1 pF). How
+  fast `dll_top` approaches lock decides how much lag the sensor has left when VCTRL goes quiet, and
+  `dll_top` does not lock at any reduced corner yet (`ROADMAP.md`).
+- **Other corners, mismatch or extraction.** Typical passives, the three reduced-set corners, no
+  Monte Carlo (#323).
+- **Other biases or frequencies.** One lock bias per corner, 1 GHz only (#542 owns the bias dependence
+  of the ramp release).
+- **The start state.** `LOCK` at power-up is #545's.
+
+## Results
+
+Simulated, mixed model, reduced set; see the record for tables, limits and replay.
+
+- [`results/20270101T071638Z/record.md`](results/20270101T071638Z/record.md): row 8 passes at all
+  three corners. After the re-enable `LOCK` rises 4.4 ns (tt) and 16.2 ns (ss) after the exact
+  128-cycle deadline, because `STILL` returns 129 and 141 ns after VCTRL is within 5 mV of final. At ff
+  `LOCK` never rises: `STILL` is back, but the phase flag `s2_n` never settles at the loop's 1004.25 ps
+  delay. Alone, the sensor needs 223 to 262 ns to return `STILL` after a 1 ns rail-to-lock slew.
+  Decision [0033](../../spec/decisions/0033-vmov-cmp-track-until-phase-flags-pass.md) proposes the
+  sensor change (#557). The ff phase flag is #556.
