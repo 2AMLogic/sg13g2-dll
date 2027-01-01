@@ -143,8 +143,8 @@ class Record(unittest.TestCase):
         row = (PARKED,) + PARKED_VC
         code, text = self.run_record({"n": 2, "control_n": 2, "corners": ["ss"]}, {"f100_ss": [row, row], "f100_ss_ctl": [row, row]})
         self.assertEqual(code, 1)
-        self.assertIn("draws: 2; locked: 0; not locked: 2 -- mc0 (perr 256.78 % > 2 %, vc pp 11.02 mV > 5 mV); "
-                      "mc1 (perr 256.78 % > 2 %, vc pp 11.02 mV > 5 mV)", text)
+        self.assertIn("draws: 2; locked: 0; not locked: 2 -- mc0 (perr 256.78 % > 2 %, vc pp 11.02 mV >= 5 mV); "
+                      "mc1 (perr 256.78 % > 2 %, vc pp 11.02 mV >= 5 mV)", text)
         self.assertIn("| mc0 | 1119341404 | 3561.0 | 3.56 | 0.0 | 256.78 | 1.0744 | 1.0855 | 11.02 | yes | low | "
                       "270.0 / 260.0 / 261.0 / 368.0 / 154.0 / 261.0 / 261.0 / 1452.0 | 1000 |", text)
         self.assertIn("Every draw sat at its start preset through the window (VCTRL = 1.080 V, the rail selected by "

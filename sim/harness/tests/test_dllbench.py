@@ -16,10 +16,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 HARNESS = os.path.dirname(HERE)
 SIM = os.path.dirname(HARNESS)
 ROOT = os.path.dirname(SIM)
+sys.path.insert(0, HERE)
 sys.path.insert(0, HARNESS)
 
 import dllbench  # noqa: E402
 import evidence  # noqa: E402
+from test_lock_history import passing_artifact
 
 BENCHES = ("phase", "lock-time", "false-lock", "power")
 DUT = os.path.join(SIM, "standin", "dut.json")
@@ -201,6 +203,22 @@ class Build(unittest.TestCase):
         self.assertEqual(len(req["corners"]["supply_v"]["vic"]), 3 * 8)
         self.assertEqual(len(late["corners"]["supply_v"]["vic"]), 3)
         self.assertEqual(len(req["corners"]["process"]) * len(req["corners"]["temperature_c"]) * 24, 360)
+
+    def test_rebuilding_the_grid_from_the_base_preserves_the_capture(self):
+        out = self.build("false-lock")
+        for tag in ("f100", "f100c200"):
+            base = evidence.load(os.path.join(out, "base", f"{tag}.base.request.json"))
+            original = evidence.load(os.path.join(out, "requests", f"{tag}.request.json"))
+            rebuilt = dllbench.gridspec.build_request(base, original["corners"])
+            self.assertEqual(rebuilt["options"], original["options"])
+            self.assertTrue(rebuilt["options"]["waveforms"])
+            cards = {m["name"]: m["spice"] for m in rebuilt["measurements"]}
+            for name in ("vcmin", "vcmax", "rail_hi", "rail_lo"):
+                self.assertIn("from=1.936e-06 to=2e-06", cards[name])
+            self.assertIn("at=2e-06", cards["lock_end"])
+            vectors = rebuilt["options"]["save_vectors"]
+            self.assertTrue({"v(inn)", "v(enn)", "v(lockn)", "v(vc)", "v(vrh)", "v(icseen)",
+                             *(f"v(tn{k})" for k in range(1, 9))}.issubset(vectors))
 
     def test_start_state_4_tracks_frequency(self):
         dut = evidence.load(DUT)
@@ -492,6 +510,11 @@ class Grading(unittest.TestCase):
         self.assertTrue(f["on_rail"])
         self.assertFalse(f["row8_pass"])
 
+    def test_row8_strict_boundaries_select_the_never_high_rule(self):
+        for boundary in ({"vcpp": 0.005}, {"rail_lo": 0.050}, {"rail_hi": 0.050}):
+            f = dllbench.grade_corner("predicate", self.T, self.st(), self.vals(**boundary), 0.02)
+            self.assertFalse(f["row8_pass"], boundary)
+
     def test_lock_time_needs_settled_tail(self):
         j_end = dllbench.window_end(self.T, dllbench.run_length(1e9))
         vals = self.samples(j_end, lock_at=400)
@@ -499,6 +522,12 @@ class Grading(unittest.TestCase):
         self.assertAlmostEqual(f(vals), 400 * self.T, delta=TIME_DELTA)
         vals[f"ds_{j_end - j_end % 16}"] = 0.5 * self.T  # a late slip: not settled
         self.assertIsNone(f(vals))
+
+    def test_settled_delay_without_strict_ripple_has_no_lock_time(self):
+        vals = self.samples(320) | self.vals(vcpp=0.005)
+        facts = dllbench.grade_corner("samples", self.T, self.st(), vals, 0.02, 320)
+        self.assertFalse(facts["lock_time_ok"])
+        self.assertIsNone(facts["lock_time_s"])
 
     def test_lock_time_unaligned_last_cycle(self):
         j_end = 55
@@ -554,14 +583,19 @@ class LockRows(unittest.TestCase):
         man = evidence.load(os.path.join(out, "manifest.json"))
         return sum(len(r["states"]) for r in man["requests"])
 
-    def corner_vals(self, req, lock_at, lock_rise, perr=0.001, d8=None, lock_end=1.0, drop_ls=False):
+    def corner_vals(self, req, lock_at, lock_rise, perr=0.001, d8=None, lock_end=1.0, drop_ls=False, lock_peak=None):
         """Sampled values: delay settles at cycle `lock_at`, LOCK rises at
         cycle `lock_rise` (None: never)."""
         j_end = req["window"]["j_end"]
         v = {"perr": perr, "vcpp": 1e-6, "d8_64": req["period_s"] if d8 is None else d8,
              "rail_hi": 0.3, "rail_lo": 0.4}
+        if perr == 0.5 and lock_at is None:
+            # A half-period delay leaves no T8 in the final window's tolerance band.
+            v["d8_63"] = v["d8_64"] = 0.5 * req["period_s"]
         if lock_end is not None:
             v["lock_end"] = lock_end
+        if lock_peak is not None:
+            v["lock_peak"] = lock_peak
         for j in range(16, j_end + 1, 16):
             v[f"te_{j}"] = (j + 0.5) * req["period_s"]
             v[f"ds_{j}"] = req["period_s"] if lock_at is not None and j >= lock_at else 0.5 * req["period_s"]
@@ -695,16 +729,16 @@ class LockRows(unittest.TestCase):
         self.assertIsNone(f(w))                            # a missing sample, no measured high
         self.assertFalse(f(dict(w, ls_64=1.0)))            # a measured high beats a missing sample
 
-    def test_false_lock_bench_grades_end_of_run_and_says_latency_is_not_graded(self):
+    def test_false_lock_bench_requires_whole_run_evidence_as_well_as_lock_end(self):
         # 45 start-state runs over the five frequencies, less the two presets
         # that coincide with another state's on the stand-in (see
         # test_coinciding_presets_run_once_and_are_named): 43
         status, text, n = self.record("false-lock", lock_at=160, lock_rise=160, lock_end=0.0)
         self.assertEqual(status, 6, text)
         self.assertIn("- harness: PASS", text)
-        self.assertRegex(text, r"row 12 128-cycle LOCK latency on this DUT: NOT GRADED")
-        self.assertEqual(self.end_of_run_line(text),
-                         f"{self.END_OF_RUN}NOT all corners pass ({n} {self.INCONSISTENT}; a result, not a harness fault)")
+        self.assertRegex(text, r"row 12 whole-run LOCK history .*NOT all corners pass")
+        self.assertIn("missing whole-run LOCK maximum", text)
+        self.assertIn(f"{n} corner(s) without a proven row-8 result", self.end_of_run_line(text))
 
     def test_a_missing_lock_end_fails_row_12_as_absent_evidence(self):
         status, text, n = self.record("false-lock", lock_at=160, lock_rise=160, lock_end=None)
@@ -714,9 +748,17 @@ class LockRows(unittest.TestCase):
         self.assertEqual(line, f"{self.END_OF_RUN}NOT all corners pass ({n} {self.ABSENT}; a result, not a harness fault)")
         self.assertNotIn("inconsistent", line)
 
+    def test_failing_row8_grades_whole_run_peak_even_if_every_sample_reads_low(self):
+        for peak, expected in ((1.0, "NOT all corners pass"), (0.1, "all corners pass")):
+            rc, text, _ = self.record("false-lock", lock_at=None, perr=0.5, lock_rise=None,
+                                      lock_end=0.0, lock_peak=peak)
+            self.assertEqual(rc, 6, text)
+            self.assertIn(self.END_OF_RUN + "all corners pass", text)
+            self.assertIn("128-cycle assertion deadline on this DUT: " + expected, text)
+
     def test_missing_and_inconsistent_lock_are_counted_apart(self):
-        status, text, n = self.record("false-lock", lock_at=160, lock_rise=160,
-                                      per_corner=lambda i, st: {"lock_end": None if st["name"] == "s2_max_rail" else 0.0})
+        status, text, n = self.record("false-lock", lock_at=None, perr=0.5, lock_rise=160, lock_peak=1.0,
+                                      per_corner=lambda i, st: {"lock_end": None if st["name"] == "s2_max_rail" else 1.0})
         self.assertEqual(status, 6, text)
         self.assertIn("- harness: PASS", text)
         self.assertEqual(self.end_of_run_line(text),
@@ -762,11 +804,20 @@ class HarnessArity(unittest.TestCase):
     axis, not a hard 2 -- so a bench that deliberately sweeps one start state is
     not a harness fault (issue #92)."""
 
-    def graded(self, bench, states=None, **over):
+    def graded(self, bench, states=None, dut=DUT, **over):
         """Build `bench`, write one synthetic envelope per request (one corner per
         start state, `states` to restrict which), grade it, return (rc, record)."""
         out = os.path.join(scratch_dir(self), "o")
-        dllbench.build(os.path.join(SIM, bench), out, DUT, 1e9, 0.02, 5.0, "/osdi")
+        bench_dir = os.path.join(SIM, bench)
+        if bench == "false-lock":
+            # The nominal frequency exercises all nine states and both clock
+            # groups. Stage just these captures at 16 samples per period.
+            cfg = evidence.load(os.path.join(bench_dir, "bench.json"))
+            bench_dir = scratch_dir(self)
+            with open(os.path.join(bench_dir, "bench.json"), "w", encoding="utf-8") as fh:
+                json.dump(dict(cfg, freq_scales=[1.0]), fh)
+            dut = powered_dut(bench_dir, tmax_s=62.5e-12)
+        dllbench.build(bench_dir, out, dut, 1e9, 0.02, 5.0, "/osdi")
         man = evidence.load(os.path.join(out, "manifest.json"))
         ran = 0
         for req in man["requests"]:
@@ -775,6 +826,9 @@ class HarnessArity(unittest.TestCase):
                 continue  # a request none of the restricted states fall in
             ran += 1
             env = ic_envelope([ic_corner(f"tt_27_1v2_{st['name']}", st, **over) for st in use])
+            if bench == "false-lock":
+                for corner in env["corners"]:
+                    passing_artifact(out, req, corner)
             with open(os.path.join(out, f"{req['tag']}.envelope.json"), "w", encoding="utf-8") as fh:
                 json.dump(env, fh)
         self.assertTrue(ran, f"{bench} declares none of {states}")
@@ -800,6 +854,17 @@ class HarnessArity(unittest.TestCase):
             self.assertNotIn("distinct start states", record, bench)
             self.assertNotEqual(rc, 1, bench)
             self.assertEqual(rc, clean, bench)
+
+    def test_phase_and_power_require_strict_ripple_even_when_klt_passes(self):
+        dut = powered_dut(scratch_dir(self), supply_current=True)
+        for bench, rows in (("phase", "3, 4, 5"), ("power", "10")):
+            with self.subTest(bench=bench):
+                rc, record = self.graded(bench, dut=dut, vcpp=0.005, pavg=1.0)
+                self.assertEqual(rc, 6, record)
+                self.assertIn(f"rows {rows} on this DUT: NOT all corners pass", record)
+                self.assertIn("1 corner(s) not locked in the window", record)
+                rc, record = self.graded(bench, dut=dut, vcpp=0.004999, pavg=1.0)
+                self.assertEqual(rc, 0, record)
 
     def test_read_back_leg_still_bites_on_a_single_state_bench(self):
         # the one leg that actually proves the axis took effect: move the vic

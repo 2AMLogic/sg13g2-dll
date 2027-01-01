@@ -499,13 +499,13 @@ def _lock_predicate_failures(facts, vals, tol):
     vcpp = vals.get("vcpp")
     if perr is not None and perr > tol:
         reasons.append(f"perr={100 * perr:.2f}%>{100 * tol:.2g}%")
-    if vcpp is not None and vcpp > dllbench.VC_PP_MAX:
-        reasons.append(f"vcpp={vcpp * 1e3:.2f}mV>{dllbench.VC_PP_MAX * 1e3:g}mV")
+    if vcpp is not None and vcpp >= dllbench.VC_PP_MAX:
+        reasons.append(f"vcpp={vcpp * 1e3:.2f}mV>={dllbench.VC_PP_MAX * 1e3:g}mV")
     delay_periods = facts["delay_periods"]
     if delay_periods is not None and delay_periods != 1:
         reasons.append(f"delay={delay_periods}T!=1T")
     if any(
-        rail in vals and vals[rail] < dllbench.RAIL_MARGIN
+        rail in vals and vals[rail] <= dllbench.RAIL_MARGIN
         for rail in ("rail_hi", "rail_lo")
     ):
         reasons.append("on_rail")
@@ -1643,7 +1643,7 @@ def render_markdown(report):
             (
                 f"- Intended frequency: `{f_ghz:g} GHz` (nominal period `{t_nom_ps:g} ps`; column `{th['column']}`, provisional thresholds: "
                 f"lock time <= `{lim_str}`, phase/spacing tolerance <= `{100 * th['tol']:g} %` of period, "
-                f"`vcpp <= {dllbench.VC_PP_MAX * 1e3:g} mV`, rail margin `>= {dllbench.RAIL_MARGIN * 1e3:g} mV`, "
+                f"`vcpp < {dllbench.VC_PP_MAX * 1e3:g} mV`, rail margin `> {dllbench.RAIL_MARGIN * 1e3:g} mV`, "
                 f"`{dllbench.SAMPLE_STEP}`-cycle lock-time sample resolution)"
             ),
             "",

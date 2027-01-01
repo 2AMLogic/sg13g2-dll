@@ -1,0 +1,201 @@
+{
+  "_comment": [
+    "Issue #545 directed static-high REF and restart control, mos_ss / 1.08 V / 125 C, 0.8 GHz, VCTRL 0.895 V and 20 fF on LOCK."
+  ],
+  "engine": "ngspice",
+  "netlist": "../decks/clock_pause.spice",
+  "netlist_source": "schematic",
+  "models": {
+    "pdk": "ihp-sg13g2",
+    "lib": "libs.tech/ngspice/models/cornerMOSlv.lib"
+  },
+  "analysis": {
+    "kind": "tran",
+    "args": "20p 610n"
+  },
+  "measurements": [
+    {
+      "name": "t_ref",
+      "crossings": {
+        "signal": "v(ref)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "rise",
+        "max": 4000
+      }
+    },
+    {
+      "name": "t_tapn",
+      "crossings": {
+        "signal": "v(tapn)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "rise",
+        "max": 4000
+      }
+    },
+    {
+      "name": "t_good",
+      "crossings": {
+        "signal": "v(xdut.good)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 4000
+      }
+    },
+    {
+      "name": "t_to",
+      "crossings": {
+        "signal": "v(xdut.to)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "rise",
+        "max": 4000
+      }
+    },
+    {
+      "name": "t_lock",
+      "crossings": {
+        "signal": "v(lock)",
+        "level": {
+          "frac_of": "Vdd",
+          "fraction": 0.5
+        },
+        "edge": "either",
+        "max": 4000
+      }
+    },
+    {
+      "name": "start_s1",
+      "unit": "V",
+      "spice": ".meas tran start_s1 find v(xdut.s1) at=0"
+    },
+    {
+      "name": "start_s2_n",
+      "unit": "V",
+      "spice": ".meas tran start_s2_n find v(xdut.s2_n) at=0"
+    },
+    {
+      "name": "start_still",
+      "unit": "V",
+      "spice": ".meas tran start_still find v(xdut.still) at=0"
+    },
+    {
+      "name": "start_good",
+      "unit": "V",
+      "spice": ".meas tran start_good find v(xdut.good) at=0"
+    },
+    {
+      "name": "start_bad",
+      "unit": "V",
+      "spice": ".meas tran start_bad find v(xdut.bad) at=0"
+    },
+    {
+      "name": "start_pt",
+      "unit": "V",
+      "spice": ".meas tran start_pt find v(xdut.pt) at=0"
+    },
+    {
+      "name": "start_to",
+      "unit": "V",
+      "spice": ".meas tran start_to find v(xdut.to) at=0"
+    },
+    {
+      "name": "start_lockq",
+      "unit": "V",
+      "spice": ".meas tran start_lockq find v(xdut.lockq) at=0"
+    },
+    {
+      "name": "start_lock",
+      "unit": "V",
+      "spice": ".meas tran start_lock find v(lock) at=0"
+    },
+    {
+      "name": "start_idle",
+      "unit": "V",
+      "spice": ".meas tran start_idle find v(xdut.idle) at=0"
+    },
+    {
+      "name": "start_active",
+      "unit": "V",
+      "spice": ".meas tran start_active find v(xdut.active) at=0"
+    },
+    {
+      "name": "lock_pre64",
+      "unit": "V",
+      "spice": ".meas tran lock_pre64 max v(lock) from=0 to=100.675n",
+      "limits": {
+        "max": 0.54
+      }
+    },
+    {
+      "name": "lock_pre_pause",
+      "unit": "V",
+      "spice": ".meas tran lock_pre_pause find v(lock) at=319n",
+      "limits": {
+        "min": 0.54
+      }
+    },
+    {
+      "name": "lock_rearm",
+      "unit": "V",
+      "spice": ".meas tran lock_rearm max v(lock) from=340n to=440.675n",
+      "limits": {
+        "max": 0.54
+      }
+    },
+    {
+      "name": "lock_reacquired",
+      "unit": "V",
+      "spice": ".meas tran lock_reacquired find v(lock) at=600.675n",
+      "limits": {
+        "min": 0.54
+      }
+    }
+  ],
+  "options": {
+    "osdi_preload": [
+      "/workspace/cache/builder-545.91687aa6/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103.osdi",
+      "/workspace/cache/builder-545.91687aa6/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/psp103_nqs.osdi",
+      "/workspace/cache/builder-545.91687aa6/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi",
+      "/workspace/cache/builder-545.91687aa6/pdk/ihp-sg13g2/libs.tech/ngspice/osdi/mosvar.osdi"
+    ],
+    "stage_model_inputs": true,
+    "keep_artifacts": true,
+    "timeout_s": 1800,
+    "threads_per_worker": 1
+  },
+  "corners": {
+    "units": [
+      {
+        "process": {
+          "name": "mos_ss",
+          "sections": [
+            "mos_ss",
+            {
+              "lib": "libs.tech/ngspice/models/cornerRES.lib",
+              "section": "res_typ"
+            },
+            {
+              "lib": "libs.tech/ngspice/models/cornerCAP.lib",
+              "section": "cap_typ"
+            }
+          ]
+        },
+        "temperature_c": 125,
+        "supply_v": {
+          "Vdd": 1.08
+        }
+      }
+    ]
+  }
+}

@@ -1,5 +1,13 @@
 # layout — cell GDS with per-cell klt drc / klt lvs
 
+**Stale against the schematic (#545).** `lock_detector` and `dll_top` lack the
+start-up clear (`XEDGE`, `XMACT`, `XRIDLE`, `XCIDLE`, `XACT`) and tie the `XS1`
+clear to VDD. Their committed LVS reports record matches against the earlier
+netlists. Against the current ones klt 0.8.0 reports `mismatch` for both, each
+with 36 errors and 25 unmatched devices. `layout/build.sh` will fail LVS on
+these two cells until they are redrawn (#553). The match counts below describe
+the earlier netlists.
+
 Three landings share this directory and one flow. Issue #190's deliverable,
 the repo's first physical layouts: `cp`, `cp_bias` and `loop_filter`, the
 three cells whose schematics the pending delay-tap ruling (#58) cannot
@@ -381,13 +389,14 @@ klayout-tools==0.10.0 klt signoff --attest 2 ...`); the pinned `scripts/klt.sh`
 (0.8.0) grades it but cannot generate it.
 
 **LVS (T1 item 4, #27).** The `dll_top.gds` with the decision 0031 lock detector
-and decision 0032 supervisor matches
-`design/netlist/dll_top.spice` on 671/671 nets, 1263/1263 devices and 15/15
+and decision 0032 supervisor matches the `design/netlist/dll_top.spice` from
+before #545 on 671/671 nets, 1263/1263 devices and 15/15
 pins. The request uses the `sg13g2` deck with `flatten_reference` and
 `anchor_top_level_pins` enabled (klt 0.8.0, KLayout 0.30.14). The report
 pins the GDS (`29d4750b…`) and schematic (`a03d633d…`). From
 `layout/dll_top/`, run `../../scripts/klt.sh lvs --check lvs_report.json` to
-verify both hashes and the deck. Items 4 and 11 cite this report.
+verify both hashes and the deck. That check now reports the schematic hash as
+drifted, so items 4 and 11 no longer cite this report (#553).
 
 For `vmov_cmp`, `lock_detector` and `dll_top`, `power_connectivity.status`
 is `unchecked`. The `subckt-call` references carry their own supply pins,
