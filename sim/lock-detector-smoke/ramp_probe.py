@@ -469,6 +469,7 @@ def judge(points, t_ref, t_tapn, lock, tstop):
     """Grade one unit's LOCK crossings against the predicate the deck's own VCTRL defines.
 
     ``lock`` is [(time, "rise" | "fall")]. Windows end at the measured REF crossings.
+    Return the timing record and the unrounded VCTRL spans starting at REF edge ``WINDOW``.
     """
     n = len(t_ref)
     spans = [pwl_span(points, t_ref[k - WINDOW], t_ref[k]) for k in range(WINDOW, n)]
@@ -476,7 +477,7 @@ def judge(points, t_ref, t_tapn, lock, tstop):
     phase_err = [(t_tapn[k] - t_ref[k]) - PERIOD for k in range(pairs)]
     phase_ok = pairs >= n - 1 and all(abs(e) <= PHASE_TOL * PERIOD for e in phase_err)
     dev = max((abs(t - edge(k)) for k, t in enumerate(t_ref)), default=None)
-    false = [WINDOW + i for i, s in enumerate(spans) if s >= SPAN_LIMIT]
+    false = [k for k, span in enumerate(spans, WINDOW) if span >= SPAN_LIMIT]
 
     before = [(t, e) for t, e in lock if t <= BASE]
     acquired = bool(before) and before[-1][1] == "rise"
@@ -563,14 +564,7 @@ def judge(points, t_ref, t_tapn, lock, tstop):
                 )
             else:
                 _set(recovery, "absent")
-    return out
-
-
-def _series(points, t_ref):
-    return {
-        str(k): round(pwl_span(points, t_ref[k - WINDOW], t_ref[k]), 9)
-        for k in range(max(SERIES_FROM, WINDOW), len(t_ref))
-    }
+    return out, spans
 
 
 def evaluate_unit(points, corner):
@@ -601,8 +595,13 @@ def evaluate_unit(points, corner):
             f"REF crossings missing or short ({len(t_ref)} of {EDGE_COUNT} edges); cannot judge"
         )
         return unit
-    unit.update(judge(points, t_ref, times("t_tapn"), series("t_lock"), TSTOP))
-    unit["span_series"] = _series(points, t_ref)
+    timing, spans = judge(points, t_ref, times("t_tapn"), series("t_lock"), TSTOP)
+    unit.update(timing)
+    unit["span_series"] = {
+        str(k): round(span, 9)
+        for k, span in enumerate(spans, WINDOW)
+        if k >= SERIES_FROM
+    }
     for name, entry in meas.items():
         found = BRACKET.match(name)
         if found and entry.get("value") is not None:
@@ -779,10 +778,11 @@ def lookback_cover(true_edges, t_ref):
 def grade_unit(points, t_ref, t_tapn, lock, lock_at_end, vdd, tstop=None):
     """One unit's row 12 verdict: every clause as a named check, ``verdict`` pass or fail."""
     tstop = TSTOP if tstop is None else tstop
-    j = judge(points, t_ref, t_tapn, lock, tstop)
+    j, spans = judge(points, t_ref, t_tapn, lock, tstop)
     n = len(t_ref)
-    spans = {k: pwl_span(points, t_ref[k - WINDOW], t_ref[k]) for k in range(WINDOW, n)}
-    true_edges = [k for k in spans if j["phase_ok"] and spans[k] < SPAN_LIMIT]
+    true_edges = [
+        k for k, span in enumerate(spans, WINDOW) if j["phase_ok"] and span < SPAN_LIMIT
+    ]
     first_true = true_edges[0] if true_edges else None
     ends_high = lock_at_end is not None and lock_at_end > 0.5 * vdd
     starts_high = lock[0][1] == "fall" if lock else ends_high

@@ -19,6 +19,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(os.path.dirname(HERE))
@@ -489,9 +490,10 @@ class Judge(unittest.TestCase):
         pts = kw.pop("points", probe.pwl(probe.CASES[case]))
         t_ref = kw.pop("t_ref", [edge(k) for k in range(N_EDGES)])
         t_tapn = kw.pop("t_tapn", [edge(k) + probe.PERIOD for k in range(N_EDGES - 1)])
-        return probe.judge(
+        timing, _ = probe.judge(
             pts, t_ref, t_tapn, [(edge(k), e) for k, e in lock_events], probe.TSTOP
         )
+        return timing
 
     def test_predicate_is_false_from_edge_353_to_610_on_a_six_mv_ramp(self):
         for case in ("up6", "dn6"):
@@ -923,6 +925,25 @@ class Grade(unittest.TestCase):
 
     def failed(self, unit):
         return sorted(k for k, ok in unit["checks"].items() if not ok)
+
+    def test_each_window_is_measured_once_per_report_or_verdict(self):
+        corner = synthetic_envelope("up6", self.GOOD)["corners"][0]
+        with mock.patch.object(probe, "pwl_span", wraps=probe.pwl_span) as span:
+            probe.evaluate_unit(probe.pwl(probe.CASES["up6"]), corner)
+            self.assertEqual(span.call_count, N_EDGES - probe.WINDOW)
+            span.reset_mock()
+            self.grade("up6", self.GOOD)
+            self.assertEqual(span.call_count, N_EDGES - probe.WINDOW)
+
+    def test_a_span_just_below_five_mv_rounds_up_only_in_the_report(self):
+        lock = [(66, "rise")]
+        with mock.patch.dict(probe.CASES, near=4.9999996e-3):
+            corner = synthetic_envelope("near", lock)["corners"][0]
+            timing = probe.evaluate_unit(probe.pwl(probe.CASES["near"]), corner)
+            verdict = self.grade("near", lock)
+        self.assertEqual(timing["span_series"]["400"], 5e-3)
+        self.assertIsNone(timing["first_false_edge"])
+        self.assertEqual(verdict["verdict"], "pass", self.failed(verdict))
 
     def test_a_six_mv_ramp_released_and_recovered_on_time_passes(self):
         for case in ("up6", "dn6"):
