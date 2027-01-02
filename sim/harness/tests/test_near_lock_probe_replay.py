@@ -7,8 +7,10 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SMOKE = Path(__file__).resolve().parents[2] / "dll-top-smoke"
+REPLAY = SMOKE / "results" / "20261222T000300Z-near-lock-ttff"
 ARCHIVE = SMOKE / "results" / "20261227T180000Z-near-lock-probe-ttff"
 
 
@@ -51,6 +53,35 @@ class NearLockProbeReplayTest(unittest.TestCase):
             PROBE.select_unit(slow, "ff_s3")
         with self.assertRaises(ValueError):
             TRACE.supply_of("mos_ss_Vdd1p080_vic0p500_125C")
+
+    def test_probes_and_manifest_use_the_same_replay_snapshot(self):
+        with tempfile.TemporaryDirectory() as tempdir:
+            root = Path(tempdir)
+            replay = shutil.copytree(REPLAY, root / "replay")
+            result = root / "probe"
+            select_unit = PROBE.select_unit
+
+            def replace_request(units, tag):
+                (replay / "requests/f100.request.json").write_text("{}")
+                return select_unit(units, tag)
+
+            with mock.patch.object(PROBE, "select_unit", replace_request):
+                PROBE.build(result, root, replay)
+
+            self.assertEqual(json.loads((result / "manifest.json").read_text()), self.manifest)
+            for probe in self.manifest["probes"]:
+                path = f"requests/{probe['tag']}.request.json"
+                self.assertEqual((result / path).read_bytes(), (ARCHIVE / path).read_bytes())
+
+    def test_missing_ff_units_fail_before_creating_output(self):
+        with tempfile.TemporaryDirectory() as tempdir:
+            root = Path(tempdir)
+            replay = root / "replay"
+            PROBE.near_lock_starts.build(replay, root, ("mos_tt",))
+            result = root / "probe"
+            with self.assertRaisesRegex(SystemExit, "mos_ff.*found 0"):
+                PROBE.build(result, root, replay)
+            self.assertFalse(result.exists())
 
     def test_restage_preserves_the_complete_result(self):
         with tempfile.TemporaryDirectory() as tempdir:

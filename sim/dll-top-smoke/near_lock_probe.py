@@ -11,6 +11,7 @@ start of its replay unit. Nothing here runs a simulator.
 """
 
 import argparse
+import copy
 import hashlib
 import json
 import shutil
@@ -94,10 +95,6 @@ COMMENT = [
 ]
 
 
-def sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
 def meas(name, spice, unit="s"):
     return {"name": name, "spice": f".meas tran {name} {spice}", "unit": unit, "optional": True}
 
@@ -128,20 +125,25 @@ def build(out, osdi, source=None):
             near_lock_starts.build(replay, Path(osdi), ("mos_tt", "mos_ff"))
             return build(out, osdi, replay)
     source = Path(source)
-    # Resolve every unit before writing anything.
-    selected = {}
+    # Select every unit before writing, using the same bytes for staging and hashing.
+    replays = {}
+    unit_indices = {}
     for tag, rtag, *_ in PROBES:
-        units = json.loads((source / "requests" / f"{rtag}.request.json").read_text())["corners"]["units"]
-        selected[tag] = select_unit(units, tag)
+        if rtag not in replays:
+            raw = (source / "requests" / f"{rtag}.request.json").read_bytes()
+            replays[rtag] = json.loads(raw), hashlib.sha256(raw).hexdigest()
+        replay_request, _ = replays[rtag]
+        unit_indices[tag], _ = select_unit(replay_request["corners"]["units"], tag)
     out.mkdir(parents=True, exist_ok=False)
     (out / "requests").mkdir()
     shutil.copytree(source / "decks", out / "decks")
     replay_manifest = json.loads((source / "manifest.json").read_text())
     entries = []
     for tag, rtag, stop, over_rises, note in PROBES:
-        replay_request = source / "requests" / f"{rtag}.request.json"
-        request = json.loads(replay_request.read_text())
-        index, unit = selected[tag]
+        replay_request, digest = replays[rtag]
+        request = copy.deepcopy(replay_request)
+        index = unit_indices[tag]
+        unit = request["corners"]["units"][index]
         vdd = unit["supply_v"]["Vdd"]
         tstep, _, tstart, tmax = request["analysis"]["args"].split()
         request["analysis"]["args"] = f"{tstep} {stop:g} {tstart} {tmax}"
@@ -154,7 +156,7 @@ def build(out, osdi, source=None):
             {
                 "tag": tag,
                 "replay_tag": rtag,
-                "replay_request_sha256": sha256(replay_request),
+                "replay_request_sha256": digest,
                 "unit_index": index,
                 "process": unit["process"]["name"],
                 "temperature_c": unit["temperature_c"],
