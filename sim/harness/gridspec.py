@@ -52,7 +52,7 @@ class GridError(ValueError):
     pass
 
 
-def load_corners(path, allow_empty=False):
+def load_corners(path):
     """Read and validate a corners file. An unfilled set is an error."""
     data = evidence.load(path)
     if data.get("schema") != 1:
@@ -64,7 +64,7 @@ def load_corners(path, allow_empty=False):
         raise GridError(f"{path}: process and temperature_c must be arrays")
     if not isinstance(supply, dict):
         raise GridError(f"{path}: supply_v must be an object")
-    if (not process or not temps) and not allow_empty:
+    if not process or not temps:
         raise GridError(
             f"{path}: corner set is empty (process={len(process)}, "
             f"temperature_c={len(temps)}). It is filled by the ratified spec "
@@ -73,11 +73,7 @@ def load_corners(path, allow_empty=False):
     lens = {len(v) for v in supply.values()}
     if len(lens) > 1:
         raise GridError(f"{path}: supply_v arrays must have equal length")
-    out = {}
-    if process:
-        out["process"] = process
-    if temps:
-        out["temperature_c"] = temps
+    out = {"process": process, "temperature_c": temps}
     if supply:
         out["supply_v"] = supply
     return out
