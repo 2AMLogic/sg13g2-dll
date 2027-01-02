@@ -446,6 +446,24 @@ class Request(unittest.TestCase):
             ".meas tran vmax_e480 max v(vctrl) from=416.515n to=480.515n",
         )
 
+    def test_measurements_keep_their_order(self):
+        """Series, baseline gates, the case's release gate, span brackets, then the levels."""
+        series = [name for name, _, _ in probe.SERIES]
+        base = ["t_lock_rise_base", "t_lock_fall_base"]
+        levels = [name for name, _ in probe.SCALARS]
+        want = {
+            "flat": ["t_lock_fall_unexpected", "vmax_e480", "vmin_e480"],
+            "dn4": ["t_lock_fall_unexpected", "vmax_e480", "vmin_e480"],
+            "up6": ["t_lock_fall_release", "t_lock_fall_late"]
+            + [f"{v}_e{k}" for k in (352, 353, 610, 611) for v in ("vmax", "vmin")],
+        }
+        for case, gates in want.items():
+            with self.subTest(case=case):
+                self.assertEqual(
+                    [m["name"] for m in probe.request(case, "/osdi")["measurements"]],
+                    series + base + gates + levels,
+                )
+
     def test_scalar_levels_and_osdi_paths(self):
         req = probe.request("up6", "/osdi")
         m = by_name(req["measurements"])

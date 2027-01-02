@@ -9,6 +9,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BENCH = os.path.join(HERE, "..", "..", "lock-detector-smoke")
@@ -20,6 +21,19 @@ _SPEC = importlib.util.spec_from_file_location(
 probe = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(probe)
 rp = probe.rp
+
+HALF = {"frac_of": "Vdd", "fraction": 0.5}
+REDUCED_SET = [("mos_tt", 1.2, 27), ("mos_ss", 1.08, 125), ("mos_ff", 1.32, -40)]
+
+
+def no_ramp():
+    """Fail on any use of the ramp probe's request, its stimulus or its window scan."""
+    stack = contextlib.ExitStack()
+    for name in ("request", "pwl", "violation_edges"):
+        stack.enter_context(
+            mock.patch.object(rp, name, side_effect=AssertionError(f"ramp_probe.{name} was used"))
+        )
+    return stack
 
 
 def corner(lock, tapn_delay=1e-9, end=1.2):
@@ -86,6 +100,93 @@ class HoldProbe(unittest.TestCase):
             self.assertFalse(probe.evaluate_unit("dn_1000", bad)["pass"])
 
 
+class Request(unittest.TestCase):
+    """The step probe's own request (issue #552): nothing in it comes from a ramp case."""
+
+    def test_six_series_then_the_fall_gate_and_the_end_level(self):
+        series = [
+            {"name": name, "crossings": {"signal": signal, "level": HALF, "edge": edge, "max": 4000}}
+            for name, signal, edge in (
+                ("t_ref", "v(ref)", "rise"),
+                ("t_tapn", "v(tapn)", "rise"),
+                ("t_still", "v(xdut.still)", "either"),
+                ("t_good", "v(xdut.good)", "either"),
+                ("t_to", "v(xdut.to)", "rise"),
+                ("t_lock", "v(lock)", "either"),
+            )
+        ]
+        for case in probe.CASES:
+            with self.subTest(case=case):
+                self.assertEqual(
+                    probe.request(case, "/osdi")["measurements"],
+                    series
+                    + [
+                        {
+                            "name": "t_lock_fall_any",
+                            "crossings": {
+                                "signal": "v(lock)",
+                                "level": HALF,
+                                "edge": "fall",
+                                "max": 10,
+                            },
+                            "limits": {"max": 0},
+                        },
+                        {
+                            "name": "lock_at_end",
+                            "unit": "V",
+                            "spice": ".meas tran lock_at_end find v(lock) at=399.9n",
+                        },
+                    ],
+                )
+
+    def test_each_case_runs_its_own_deck_for_400_ns_at_the_reduced_set(self):
+        for case in probe.CASES:
+            with self.subTest(case=case):
+                req = probe.request(case, "/osdi")
+                self.assertEqual(req["netlist"], f"../decks/{case}.spice")
+                self.assertEqual(req["analysis"], {"kind": "tran", "args": "20p 400n"})
+                self.assertIn(f"case {case} (issue #539)", req["_comment"][0])
+                self.assertEqual(len(req["_comment"]), 3)
+                self.assertEqual(
+                    [
+                        (u["process"]["name"], u["supply_v"]["Vdd"], u["temperature_c"])
+                        for u in req["corners"]["units"]
+                    ],
+                    REDUCED_SET,
+                )
+
+    def test_run_settings_and_field_order_are_the_ramp_probes(self):
+        ramp = rp.request("flat", "/osdi")
+        req = probe.request("up_0850", "/osdi")
+        self.assertEqual(list(req), list(ramp))
+        for key in ("engine", "netlist_source", "models", "options", "corners"):
+            with self.subTest(key=key):
+                self.assertEqual(req[key], ramp[key])
+        self.assertEqual(
+            req["options"]["osdi_preload"],
+            [f"/osdi/{n}.osdi" for n in ("psp103", "psp103_nqs", "r3_cmc", "mosvar")],
+        )
+
+    def test_corners_follow_the_shared_reduced_set(self):
+        moved = [{"process": "mos_fs", "Vdd": 1.1, "temperature_c": 85}]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "corners.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"schema": 1, "reduced_set": {"corners": moved}}, fh)
+            with mock.patch.object(rp, "CORNERS", path):
+                units = probe.request("dn_1000", "/osdi")["corners"]["units"]
+        self.assertEqual(
+            [(u["process"]["name"], u["supply_v"]["Vdd"], u["temperature_c"]) for u in units],
+            [("mos_fs", 1.1, 85)],
+        )
+
+    def test_no_ramp_request_stimulus_or_window_scan_is_built(self):
+        with no_ramp():
+            for case in probe.CASES:
+                with self.subTest(case=case):
+                    self.assertEqual(len(probe.request(case, "/osdi")["measurements"]), 8)
+
+
 ARCHIVE = os.path.join(BENCH, "results", "20261231T220452Z-rampfix")
 
 
@@ -129,6 +230,11 @@ class ArchivedEvidence(unittest.TestCase):
         for u in failed:
             self.assertTrue(u["corner_id"].startswith("mos_ff"))
             self.assertFalse(u["startup_pass"])
+
+    def test_validation_builds_no_ramp_request(self):
+        with no_ramp():
+            self.assertEqual(self.run_evaluate(), 1)
+        self.assertTrue(os.path.exists(os.path.join(self.dir, "hold-timings.json")))
 
     def test_repeated_process_is_rejected(self):
         self.edit("up_0850", lambda e: e["corners"].__setitem__(1, e["corners"][0]))

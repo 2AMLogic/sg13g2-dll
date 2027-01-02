@@ -126,9 +126,10 @@ def cards(names):
 
 
 def request(names, osdi_dir):
-    req = rp.request("flat", osdi_dir)
-    req.update(
-        _comment=[
+    return rp.base_request(
+        "thr",
+        osdi_dir,
+        comment=[
             "vmov_cmp trip-threshold probe (issue #542): a diagnostic, NOT a graded spec result.",
             "Deck = decks/thr.spice: the vmov_cmp of each named export with its low-pass replaced by",
             "an ideal offset del, one copy per VCTRL bias. A settled .dc sweep of del. thp/thn are",
@@ -136,14 +137,12 @@ def request(names, osdi_dir):
             "drops at del = 0. Submitted --backend batch --wait-for-capacity 600. Simulated, never",
             "measured. Regenerate: python3 -I sim/lock-detector-smoke/thr_probe.py make <new dir> --dut ...",
         ],
-        netlist="../decks/thr.spice",
         analysis={"kind": "dc", "args": SWEEP},
         measurements=[
             {"name": name, "unit": "V", "spice": f".meas dc {name} {card}"}
             for name, card in cards(names)
         ],
     )
-    return req
 
 
 def make(out_dir, dut_args, osdi_dir):
