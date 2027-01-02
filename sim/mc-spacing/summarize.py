@@ -104,10 +104,6 @@ def unlocked_why(vals, tol):
     return ", ".join(parts)
 
 
-def _ps(x):
-    return "-" if x is None else f"{x * 1e12:.1f}"
-
-
 def drift(vals):
     """T8's delay at the last cycle of the window less its first, formatted in ps."""
     first, last = vals.get("d8_01"), vals.get(f"d8_{dllbench.WINDOW:02d}")
@@ -129,14 +125,14 @@ def draw_row(period, state, c, vals):
     return [
         f"mc{mc['sample_index']}" if mc.get("sample_index") is not None else c.get("corner_id", "-"),
         "-" if mc.get("seed") is None else str(mc["seed"]),
-        _ps(s8), "-" if s8 is None else f"{s8 / period:.2f}", drift(vals) or "-",
+        dllbench.fmt_ps(s8), "-" if s8 is None else f"{s8 / period:.2f}", drift(vals) or "-",
         "-" if vals.get("perr") is None else f"{100 * vals['perr']:.2f}",
         "-" if vals.get("vcmin") is None else f"{vals['vcmin']:.4f}",
         "-" if vals.get("vcmax") is None else f"{vals['vcmax']:.4f}",
         "-" if vals.get("vcpp") is None else f"{vals['vcpp'] * 1e3:.2f}",
         "yes" if at_preset(vals, preset_voltage(state, c)) else "no",
         "-" if lk is None else "high" if lk > 0.5 else "low",
-        " / ".join(_ps(x) for x in spacings(vals)),
+        " / ".join(dllbench.fmt_ps(x) for x in spacings(vals)),
         "-" if c.get("runtime_s") is None else f"{c['runtime_s']:.0f}",
     ]
 

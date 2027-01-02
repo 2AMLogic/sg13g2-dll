@@ -139,10 +139,6 @@ def _corner_name(section):
     return section.removeprefix("mos_").removesuffix("_mismatch")
 
 
-def _ps(x):
-    return "-" if x is None else f"{x * 1e12:.1f}"
-
-
 def one_period(points, period):
     """The reading for one corner. `points` is [(VCTRL in V, T8 delay in s or
     None)] in falling-voltage order; a None is a control voltage at which T8
@@ -187,7 +183,8 @@ def unit_point(tag, who, period, supply, vals):
         moved.append(f"{tag}: {who}: T8 moved {(d8_b - d8) * 1e12:.1f} ps{fraction} between REF edges "
                      f"{EDGES[0]} and {EDGES[1]} at VCTRL {vc:.3g} V")
     ratio = "-" if d8 is None else f"{d8 / period:.2f}"
-    cells = " | ".join([f"{vc:.3f}", f"{vc / vdd:.1f}", _ps(vals.get("d0")), _ps(vals.get("d4")), _ps(d8), ratio, _ps(d8_b)])
+    cells = " | ".join([f"{vc:.3f}", f"{vc / vdd:.1f}", dllbench.fmt_ps(vals.get("d0")), dllbench.fmt_ps(vals.get("d4")),
+                        dllbench.fmt_ps(d8), ratio, dllbench.fmt_ps(d8_b)])
     return cells, d8, moved
 
 
