@@ -23,6 +23,7 @@ OSDI_DIRS = ("/opt/pdk/osdi", "/opt/pdk/a&b", '/opt/pdk/a"b')
 _SPEC = importlib.util.spec_from_file_location("dc_one_stage", SIM / "delay-closure" / "one_stage.py")
 one = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(one)
+import refine_one_stage as refine  # noqa: E402  (one_stage.py puts sim/delay-closure on sys.path)
 
 
 @contextlib.contextmanager
@@ -71,6 +72,21 @@ class OneStageRequests(unittest.TestCase):
         self.assertEqual(open_["analysis"], {"kind": "tran", "args": "20p 7n"})
         self.assertEqual(len(open_["measurements"]), 2 * (9 + len(one.BRANCHES)))
         self.assertEqual(pvt(open_["corners"]["units"]), pvt(smoke["corners"]["units"]))
+
+    def test_open_grid_holds_both_exact_margin_endpoints_and_the_reset_rail(self):
+        with staged(OSDI_DIRS[0]) as out:
+            open_, _ = request(out, "open")
+        grid = {}
+        for u in open_["corners"]["units"]:
+            grid.setdefault(round(1000 * u["supply_v"]["Vdd"]), []).append(round(1000 * u["supply_v"]["Vc"]))
+        self.assertEqual(sorted(grid), [1080, 1200, 1320])
+        for rail, biases in grid.items():
+            with self.subTest(rail=rail):
+                # The refiner's check, which the grader imports: the endpoints it admits are the ones staged.
+                inside = refine.in_margin(biases, rail)
+                self.assertEqual((inside[0], inside[-1]), (refine.MARGIN_MV, rail - refine.MARGIN_MV))
+                self.assertEqual(sorted(set(biases) - set(inside)), [rail])  # only the reset rail is outside
+                self.assertEqual(len(biases), len(set(biases)))
 
 
 if __name__ == "__main__":

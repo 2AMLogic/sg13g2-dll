@@ -23,14 +23,12 @@ from pathlib import Path
 SIM = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(SIM / "harness"), str(SIM / "dll-top-smoke"), str(SIM / "delay-closure")]
 import evidence  # noqa: E402
-from refine_one_stage import checked_report, fine_units, missing_units, verify_units  # noqa: E402
+from refine_one_stage import T, TOL, checked_report, fine_units, in_margin, missing_units, verify_units  # noqa: E402
 from summarize import grade as grade_smoke  # noqa: E402
 
-T = 1e-9
-TOL = 0.02 * T          # the Locked predicate's target-column tolerance
+# T, TOL and the in_margin check are the refiner's, so a stage is graded on the samples it was asked for.
 FAST = 0.833e-9         # decision 0004
 SLOW = 1.25e-9         # decision 0004
-MARGIN_MV = 100
 I_PUMP, C_LOOP = 18.55e-6, 1e-12   # 0020's ff K4 current and nominal loop capacitor
 K4_LIMIT = 0.1
 HALF = T / 2               # REF high time: a branch fall this long after REF fall meets the next REF rise
@@ -69,10 +67,6 @@ def load(out):
             vc = round(1000 * c["supply_v"]["Vc"])
             data.setdefault(key, {})[vc] = {m["name"]: m["value"] for m in c["measurements"]}
     return data, rail, envelopes
-
-
-def in_margin(points, rail):
-    return sorted(v for v in points if MARGIN_MV <= v <= rail - MARGIN_MV)
 
 
 def crossing(points, rail, signal):

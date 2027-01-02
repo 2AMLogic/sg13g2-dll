@@ -209,4 +209,37 @@ class OneStageRefinement(unittest.TestCase):
         self.assertEqual({u["process"]["name"] for u in units}, {"mos_ff"})
         self.assertEqual([round(1000 * u["supply_v"]["Vc"]) for u in units], [506, 507, 508, 509])
 
+    def test_a_bracket_ending_on_an_exact_margin_endpoint_is_verified_before_the_report(self):
+        # A 1.2 V rail puts the margin endpoints at exactly 100 and 1100 mV. Each sweep is 1.10 ns
+        # up to `lo` and 0.90 ns from `hi`, so the 5 mV fine grid leaves a bracket ending on one.
+        for grid, (lo, hi) in (((100, 150), (100, 105)), ((1050, 1100), (1095, 1100))):
+            def sample(process, mv):
+                ns = 0.5 if mv == 1200 else 1.10 if mv <= lo else 0.90 if mv >= hi else 1.09 - 0.04 * (mv - lo)
+                return corner(process, mv / 1000, ns, t4=0.3)
+
+            def answer(out, name):
+                """Return every unit the stage's request asks for; {process: [VCTRL mV]} of that request."""
+                units = json.loads((out / f"{name}.request.json").read_text())["corners"]["units"]
+                asked = [(u["process"]["name"], round(1000 * u["supply_v"]["Vc"])) for u in units]
+                write_run(out, name, "open", [sample(*a) for a in asked], units)
+                return {c: [mv for process, mv in asked if process == c] for c in CORNERS}
+
+            with self.subTest(bracket=(lo, hi)), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp)
+                write_run(out, "open", "open", [sample(c, mv) for c in CORNERS for mv in (*grid, 1200)])
+                refine(out)
+                fine = answer(out, "fine")
+                self.assertTrue(all({lo, hi} <= set(fine[c]) for c in CORNERS))
+                (out / "record.md").write_text("saved\n")
+                with self.assertRaisesRegex(ValueError, "verify stage pending: 12 units needed"):
+                    main(out)  # the endpoint is one side of the bracket, and 1.10 / 0.90 ns are not within 2 %
+                self.assertEqual((out / "record.md").read_text(), "saved\n")
+                verify(out)
+                self.assertEqual(answer(out, "verify"), {c: list(range(lo + 1, hi)) for c in CORNERS})
+                run_cli("report_one_stage.py", out)
+                record = (out / "record.md").read_text()
+                self.assertIn("OPEN-LOOP #357 CHECKS: PASS", record)
+                bracket = f"| {(lo + 2) / 1000:.3f}, {(lo + 3) / 1000:.3f} | pass |"
+                self.assertEqual(record.count(bracket), len(CORNERS))
+
 

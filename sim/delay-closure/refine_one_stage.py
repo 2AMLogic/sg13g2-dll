@@ -7,6 +7,17 @@ from collections import Counter
 from pathlib import Path
 
 T = 1e-9
+TOL = 0.02 * T          # the Locked predicate's target-column tolerance
+MARGIN_MV = 100         # VCTRL stays this far from VSS and from the rail
+
+
+def in_margin(points, rail):
+    """Sorted VCTRL mV of `points` inside the control margin, both exact endpoints included.
+
+    Staging, both refinement stages and the grader share this one check. It keeps
+    a bias whose delay is absent: each caller decides what a lost pulse means.
+    """
+    return sorted(v for v in points if MARGIN_MV <= v <= rail - MARGIN_MV)
 
 
 def refinement_points(points):
@@ -80,14 +91,14 @@ def fine_units(req, reports):
         expected.setdefault(key, {})[round(1000 * u["supply_v"]["Vc"])] = u
     fine = []
     for key, units in expected.items():
-        in_margin = sorted(v for v in units if 100 <= v <= round(key[2] * 1000) - 100)
+        inside = in_margin(units, round(key[2] * 1000))
         # Column 0 is the public REF-to-T8 crossing. For ff, also refine
         # column 1, the T0-to-T8 crossing for the 0020 K4 secant. Column 2
         # brackets one period from input REF to the PFD feedback branch.
         biases = set()
         for column in ([0, 1, 2] if key[0] == "mos_ff" else [0, 2]):
-            biases.update(refinement_points([(v, groups[key][v][column]) for v in in_margin]))
-        template = units[in_margin[0]]
+            biases.update(refinement_points([(v, groups[key][v][column]) for v in inside]))
+        template = units[inside[0]]
         for v in sorted(biases):
             fine.append({**template, "supply_v": {**template["supply_v"], "Vc": v / 1000}})
     return fine
@@ -124,8 +135,9 @@ def verify_units(coarse, reports):
         # The coarse grid holds every corner; the fine one omits a corner with nothing to refine.
         template = next(u for u in coarse["corners"]["units"] if u["process"]["name"] == process)
         rail = round(1000 * template["supply_v"]["Vdd"])
-        inside = [(v, d) for v, d in sorted(points.items()) if 100 <= v <= rail - 100 and d is not None]
-        if any(abs(d - T) <= 0.02 * T for _, d in inside):
+        # A lost pulse is no side of a bracket here; the samples either side of it are paired.
+        inside = [(v, points[v]) for v in in_margin(points, rail) if points[v] is not None]
+        if any(abs(d - T) <= TOL for _, d in inside):
             continue
         for (lo, a), (hi, b) in zip(inside, inside[1:]):
             if min(a, b) < T < max(a, b):
