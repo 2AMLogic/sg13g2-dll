@@ -109,7 +109,7 @@ def build(bench_dir, out, dut_path, control_path, osdi_dir, processes=None, cont
                 "dut_extracted_from": dut.get("extracted_from"), "requests": []}
     wanted = [(EXTRACTED, dut, dut_path)] + ([(CONTROL, control, control_path)] if control_dut else [])
     for tag, d, path in wanted:
-        staged, sources = dllbench.stage_dut(d, os.path.dirname(os.path.abspath(path)), out)
+        staged, netlists = dllbench.stage_dut(d, os.path.dirname(os.path.abspath(path)), out)
         deck_rel = f"decks/{tag}.spice"
         with open(os.path.join(out, deck_rel), "w", encoding="utf-8") as fh:
             fh.write(deck_text(d, staged))
@@ -123,7 +123,7 @@ def build(bench_dir, out, dut_path, control_path, osdi_dir, processes=None, cont
         req_path = os.path.join(out, "requests", f"{tag}.request.json")
         gridspec.write_request(gridspec.rebase_netlist(grid, os.path.dirname(base_path), req_path), req_path)
         manifest["requests"].append({"tag": tag, "dut": d["name"], "netlist_source": d.get("netlist_source", "schematic"),
-                                     "staged": staged, "netlists": dllbench.netlist_identities(sources),
+                                     "staged": staged, "netlists": netlists,
                                      "control": tag == CONTROL,
                                      "processes": list(dict.fromkeys(u["process"]["name"] for u in grid["corners"]["units"]))})
     with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
