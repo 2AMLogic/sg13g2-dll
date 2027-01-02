@@ -2,7 +2,6 @@
 
 import argparse
 import hashlib
-import io
 import json
 import sys
 from bisect import bisect_left, bisect_right
@@ -304,9 +303,7 @@ def reduce_request(staged, tag, envelope):
             )
             if problems:
                 raise ValueError(", ".join(problems))
-            raw = Path(unit["artifacts"]["raw"])
-            data = raw.read_bytes()
-            wave = rest_trace.read_waveform(io.BytesIO(data))
+            wave, digest = rest_trace.load_hashed(Path(unit["artifacts"]["raw"]))
             rest_summary.check_ref_train(wave, unit, req["period_s"])
             rest_summary.check_waveform_start(wave, unit, manifest["tmax_s"])
             check_supply(wave, supply["Vdd"])
@@ -323,7 +320,7 @@ def reduce_request(staged, tag, envelope):
         except (ValueError, IndexError, KeyError, TypeError, OSError) as error:
             record["reason"] = str(error)
             continue
-        record.update(graded=True, waveform_sha256=hashlib.sha256(data).hexdigest(), **trace)
+        record.update(graded=True, waveform_sha256=digest, **trace)
     return {
         "source": "schematic simulation",
         "frequency_hz": req["freq_hz"],

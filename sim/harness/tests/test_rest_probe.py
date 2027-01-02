@@ -8,6 +8,9 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+
+from line_stream import lines_only
 
 SMOKE = Path(__file__).resolve().parents[2] / "dll-top-smoke"
 sys.path.insert(0, str(SMOKE))
@@ -134,6 +137,36 @@ class RestProbeTest(unittest.TestCase):
         release = summary["reset_releases"][0]
         self.assertEqual(release["raw_rises_skipped"], 1)
         self.assertAlmostEqual(release["first_refm_launch_ns"], rows[5]["ref_ns"])
+
+    def test_hashed_load_reads_once_line_by_line_and_digests_every_byte(self):
+        # CRLF line ends, padded fields and trailing blank space all count.
+        capture = (
+            b"Title: capture\r\nNo. Points: 2\r\nVariables:\r\n"
+            b"\t0\ttime\ttime\r\n\t1\tv(vc)\tvoltage \r\nValues:\r\n"
+            b" 0\t0.0\r\n\t0.5\r\n\r\n 1\t1e-9 \r\n\t0.25\t\r\n\r\n \t \r\n  "
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "waveform.raw"
+            path.write_bytes(capture)
+            plain = rest_trace.load(path)
+            for source in (path, str(path)):
+                with self.subTest(source=type(source).__name__), lines_only(path) as opened:
+                    wave, digest = rest_trace.load_hashed(source)
+                    self.assertEqual(opened, ["rb"])
+                    self.assertEqual(wave, {"time": [0.0, 1e-9], "v(vc)": [0.5, 0.25]})
+                    self.assertEqual(wave, plain)
+                    self.assertEqual(digest, hashlib.sha256(capture).hexdigest())
+
+    def test_hashed_load_digest_does_not_depend_on_where_the_parser_stops(self):
+        capture = b"one\ntwo\r\nthree"
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "waveform.raw"
+            path.write_bytes(capture)
+            # A parser that takes the first line and leaves the rest unread.
+            with mock.patch.object(rest_trace, "read_waveform", next):
+                wave, digest = rest_trace.load_hashed(path)
+        self.assertEqual(wave, b"one\n")
+        self.assertEqual(digest, hashlib.sha256(capture).hexdigest())
 
     def test_charge_interpolates_both_ends_and_preserves_sign(self):
         # Integral of -2t from .5 to 2.5 on an uneven time grid.

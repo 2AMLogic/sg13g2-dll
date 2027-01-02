@@ -234,12 +234,12 @@ def attempt(path, report, unit, request, start, staged_sha256, max_step_s):
         if problems:
             return {**entry, "reduction_error": "; ".join(problems)}, None
         entry.update(corner_id=unit["corner_id"], runtime_s=unit.get("runtime_s"))
-        data = raw.read_bytes()
     except OSError as error:
         return {**entry, "reduction_error": repr(error)}, None
 
     try:
-        wave = rest_trace.read_waveform(io.BytesIO(data))
+        # The capture is read while it is parsed, so a read can fail here too.
+        wave, digest = rest_trace.load_hashed(raw)
         staged_detector = DETECTOR in request.get("options", {}).get("save_vectors", [])
         if (DETECTOR in wave) != staged_detector:
             expected = "present" if staged_detector else "absent"
@@ -247,9 +247,9 @@ def attempt(path, report, unit, request, start, staged_sha256, max_step_s):
         rows, events, summary = reduce_unit(wave, max_step_s)
         check_ref_train(wave, unit, start["period_s"])
         check_waveform_start(wave, unit, max_step_s)
-    except (ValueError, KeyError, IndexError) as error:
+    except (OSError, ValueError, KeyError, IndexError) as error:
         return {**entry, "reduction_error": repr(error)}, None
-    entry["waveform_sha256"] = hashlib.sha256(data).hexdigest()
+    entry["waveform_sha256"] = digest
     entry["row8"] = grade(unit["measurements"])
     return {**entry, **summary, "graded": True}, (rows, events)
 
