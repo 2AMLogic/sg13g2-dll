@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
@@ -154,6 +155,98 @@ class Deck(unittest.TestCase):
         out, _ = build()
         with self.assertRaises(dllbench.BenchError):
             dr.build(BENCH, out, os.path.join(BENCH, "dut.json"), CTL, "/osdi", None)
+
+
+def coordinates(request):
+    """(MOS section, temperature, VDD, VCTRL) of every unit, in the request's order."""
+    return [(u["process"]["name"], u["temperature_c"], u["supply_v"]["Vdd"], u["supply_v"]["vc"])
+            for u in request["corners"]["units"]]
+
+
+class OneSelection(unittest.TestCase):
+    """The extraction and its schematic control expand one selection of corners (issue #561).
+
+    The builder reopened sim/corners.json for each DUT. With the reduced set
+    narrowing from three corners to one between the two, it wrote 21 extracted
+    units beside 7 control units, and the record, which checks each envelope
+    against its own request, reported no problem. Both requests now expand the
+    rows of one read.
+    """
+
+    def scratch(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        return tmp.name
+
+    def test_a_corner_file_rewritten_between_the_two_duts_changes_neither_grid(self):
+        # A copy of the corner file stands in for sim/corners.json, and is cut
+        # to its first corner as soon as the extracted request is on disk.
+        tmp = self.scratch()
+        corner_file = os.path.join(tmp, "corners.json")
+        spec = load(os.path.join(ROOT, "sim", "corners.json"))
+        dump(spec, corner_file)
+        reads, real_read, real_write = [], dr.gridspec.load_reduced_set, dr.gridspec.write_request
+
+        def counted(path):
+            reads.append(path)
+            return real_read(path)
+
+        def narrowing(req, path):
+            real_write(req, path)
+            if path.endswith(os.path.join("requests", "delay_range.request.json")):
+                spec["reduced_set"]["corners"] = spec["reduced_set"]["corners"][:1]
+                dump(spec, corner_file)
+
+        out = os.path.join(tmp, "run")
+        with mock.patch.object(dr.dllbench, "SIM", tmp), \
+                mock.patch.object(dr.gridspec, "load_reduced_set", counted), \
+                mock.patch.object(dr.gridspec, "write_request", narrowing):
+            dr.build(BENCH, out, os.path.join(BENCH, "dut.json"), CTL, "/osdi")
+        self.assertEqual(len(load(corner_file)["reduced_set"]["corners"]), 1)   # the file did change during the build
+        extracted, control = coordinates(request_of(out)), coordinates(request_of(out, "delay_range_ctl"))
+        self.assertEqual([c[:3] for c in extracted],
+                         [("mos_tt", 27, 1.2)] * 7 + [("mos_ss", 125, 1.08)] * 7 + [("mos_ff", -40, 1.32)] * 7)
+        self.assertEqual(len(control), len(extracted))
+        self.assertEqual(control, extracted)
+        manifest = load(os.path.join(out, "manifest.json"))
+        self.assertEqual([r["processes"] for r in manifest["requests"]], [["mos_tt", "mos_ss", "mos_ff"]] * 2)
+        self.assertEqual(reads, [corner_file])
+
+    def test_each_request_keeps_its_own_dut_s_passive_sections(self):
+        # The committed descriptors name the same two sections, so the control
+        # here is a copy that names one: the rows are shared, the sections are not.
+        tmp = self.scratch()
+        ctl = load(CTL)
+        ctl["netlist"] = [os.path.join(os.path.dirname(CTL), n) for n in ctl["netlist"]]
+        ctl["sections"] = ctl["sections"][:1]
+        dump(ctl, os.path.join(tmp, "ctl.json"))
+        out = os.path.join(tmp, "run")
+        dr.build(BENCH, out, os.path.join(BENCH, "dut.json"), os.path.join(tmp, "ctl.json"), "/osdi")
+        extracted, control = request_of(out), request_of(out, "delay_range_ctl")
+        self.assertEqual(coordinates(control), coordinates(extracted))
+        for req, passives in ((extracted, ["res_typ", "cap_typ"]), (control, ["res_typ"])):
+            for u in req["corners"]["units"]:
+                self.assertEqual([s["section"] if isinstance(s, dict) else s for s in u["process"]["sections"]],
+                                 [u["process"]["name"], *passives])
+
+    def test_a_refused_selection_writes_nothing(self):
+        for processes in (["mos_sf"], []):
+            out = os.path.join(self.scratch(), "run")
+            with self.assertRaises(dllbench.BenchError):
+                dr.build(BENCH, out, os.path.join(BENCH, "dut.json"), CTL, "/osdi", processes)
+            self.assertFalse(os.path.exists(out))
+        # A corner file with no reduced set is refused the same way.
+        tmp = self.scratch()
+        spec = load(os.path.join(ROOT, "sim", "corners.json"))
+        spec.pop("reduced_set")
+        dump(spec, os.path.join(tmp, "corners.json"))
+        with mock.patch.object(dr.dllbench, "SIM", tmp), self.assertRaises(dr.gridspec.GridError):
+            dr.build(BENCH, os.path.join(tmp, "run"), os.path.join(BENCH, "dut.json"), CTL, "/osdi")
+        self.assertFalse(os.path.exists(os.path.join(tmp, "run")))
+        # An existing results directory is still refused first, whatever the selection.
+        out, _ = build()
+        with self.assertRaisesRegex(dllbench.BenchError, "append-only"):
+            dr.build(BENCH, out, os.path.join(BENCH, "dut.json"), CTL, "/osdi", ["mos_sf"])
 
 
 class Record(unittest.TestCase):

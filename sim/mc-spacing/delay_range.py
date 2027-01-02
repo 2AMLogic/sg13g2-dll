@@ -79,17 +79,12 @@ def measurements():
     return out
 
 
-def units(corner_path, sections, processes):
-    """`corners.units`: every control voltage of VC_FRAC at each corner of the
-    reduced set, the DUT's passive sections beside the MOS section. A named
-    subset of corners selects those; an empty selection is refused."""
-    corners = gridspec.load_reduced_set(corner_path)["units"]
-    kept = [c for c in corners if processes is None or c["process"] in processes]
-    if not kept:
-        names = ", ".join(c["process"] for c in corners)
-        raise dllbench.BenchError(f"delay range: none of {processes} is in reduced_set.corners (have: {names})")
+def units(corners, sections):
+    """`corners.units`: every control voltage of VC_FRAC at each of `corners`,
+    the reduced-set rows build selected, with the DUT's passive sections
+    beside the MOS section."""
     out = []
-    for c in kept:
+    for c in corners:
         for frac in VC_FRAC:
             out.append({"process": gridspec.process_bundle(c["process"], sections), "temperature_c": c["temperature_c"],
                         "supply_v": {"Vdd": c["supply_v"]["Vdd"], "vc": round(frac * c["supply_v"]["Vdd"], 6)}})
@@ -99,9 +94,17 @@ def units(corner_path, sections, processes):
 def build(bench_dir, out, dut_path, control_path, osdi_dir, processes=None, control_dut=True):
     """Stage both DUTs, write a deck and a request for each, and the manifest."""
     dut, control = evidence.load(dut_path), evidence.load(control_path)
-    corner_path = os.path.join(dllbench.SIM, "corners.json")
     if os.path.exists(out):
         raise dllbench.BenchError(f"{out} exists; results are append-only")
+    # Selected once, before anything is written: the extraction and its
+    # schematic control are compared on one grid, so both requests expand
+    # these same rows (issue #561). A named subset of corners selects those;
+    # an empty selection is refused.
+    corners = gridspec.load_reduced_set(os.path.join(dllbench.SIM, "corners.json"))["units"]
+    kept = [c for c in corners if processes is None or c["process"] in processes]
+    if not kept:
+        names = ", ".join(c["process"] for c in corners)
+        raise dllbench.BenchError(f"delay range: none of {processes} is in reduced_set.corners (have: {names})")
     for sub in ("decks/dut", "base", "requests"):
         os.makedirs(os.path.join(out, sub))
     manifest = {"probe": "delay-range", "bench": "mc-spacing", "f0_hz": F0, "period_s": 1 / F0, "run_s": RUN_S,
@@ -117,7 +120,7 @@ def build(bench_dir, out, dut_path, control_path, osdi_dir, processes=None, cont
                    "Simulated, never measured."]
         base = dllbench.base_request(f"../{deck_rel}", measurements(), comment, RUN_S, osdi_dir, TIMEOUT_S,
                                      d.get("tmax_s", dllbench.TMAX_S), netlist_source=d.get("netlist_source", "schematic"))
-        grid = gridspec.build_request(base, units(corner_path, list(d.get("sections") or []), processes))
+        grid = gridspec.build_request(base, units(kept, list(d.get("sections") or [])))
         base_path = os.path.join(out, "base", f"{tag}.base.request.json")
         gridspec.write_request(base, base_path)
         req_path = os.path.join(out, "requests", f"{tag}.request.json")
