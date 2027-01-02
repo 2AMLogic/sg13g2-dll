@@ -417,5 +417,22 @@ class Record(unittest.TestCase):
         self.assertIn("**Simulated.**", text)
 
 
+class PicosecondCells(unittest.TestCase):
+    """A unit row's picosecond cells are the harness's dllbench.fmt_ps, not a copy kept here (issue #540)."""
+
+    def cells(self, **vals):
+        return dr.unit_point("delay_range", "extracted", 1e-9, {"Vdd": 1.2, "vc": 0.96}, vals)[0].split(" | ")
+
+    def test_the_unit_row_renders_missing_zero_and_fractional_delays(self):
+        self.assertEqual(self.cells(d0=0.0, d4=125.06e-12), ["0.960", "0.8", "0.0", "125.1", "-", "-", "-"])
+        self.assertEqual(self.cells(d8=1e-9, d8_b=1.00006e-9), ["0.960", "0.8", "-", "-", "1000.0", "1.00", "1000.1"])
+
+    def test_every_picosecond_cell_of_the_unit_row_follows_the_harness_formatter(self):
+        with mock.patch.object(dllbench, "fmt_ps", lambda x: "PS"):
+            cells = self.cells()
+        self.assertEqual(cells, ["0.960", "0.8", "PS", "PS", "PS", "-", "PS"])
+        self.assertFalse(hasattr(dr, "_ps"))
+
+
 if __name__ == "__main__":
     unittest.main()

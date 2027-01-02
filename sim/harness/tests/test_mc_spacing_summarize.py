@@ -16,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
@@ -575,6 +576,27 @@ class FleetGuard(unittest.TestCase):
         self.assertNotIn("REFUSED", proc.stderr)
         self.assertEqual(len(calls), 1)
         self.assertIn("delay_range.request.json", calls[0])
+
+
+class PicosecondCells(unittest.TestCase):
+    """The draw table's picosecond cells are the harness's dllbench.fmt_ps, not a copy kept here (issue #540)."""
+
+    def cells(self, vals):
+        head = [c.strip() for c in summary.DRAW_HEAD[0].split("|")[1:-1]]
+        return dict(zip(head, summary.draw_row(1e-9, {"ic": {"vic": 0.5}}, {"corner_id": "c0"}, vals), strict=True))
+
+    def test_the_draw_row_renders_missing_zero_and_fractional_delays(self):
+        cells = self.cells({"s8": 125.06e-12, "sp1": 0.0, **{f"sp{k}": 125.06e-12 for k in range(2, summary.SPACINGS)}})
+        self.assertEqual(cells["T8 after REF (ps)"], "125.1")
+        self.assertEqual(cells["sp0 .. sp7 (ps)"], " / ".join(["-", "0.0"] + ["125.1"] * (summary.SPACINGS - 2)))
+        self.assertEqual(self.cells({})["T8 after REF (ps)"], "-")
+
+    def test_every_picosecond_cell_of_the_draw_row_follows_the_harness_formatter(self):
+        with mock.patch.object(dllbench, "fmt_ps", lambda x: "PS"):
+            cells = self.cells({})
+        self.assertEqual(cells["T8 after REF (ps)"], "PS")
+        self.assertEqual(cells["sp0 .. sp7 (ps)"], " / ".join(["PS"] * summary.SPACINGS))
+        self.assertFalse(hasattr(summary, "_ps"))
 
 
 if __name__ == "__main__":

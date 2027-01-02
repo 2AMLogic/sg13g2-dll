@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HARNESS = os.path.dirname(HERE)
@@ -1098,6 +1099,31 @@ class HarnessArity(unittest.TestCase):
         self.assertEqual(declared, {"vic": 6, "vton": 2, "vtdis": 2, "vtre": 2, "vtclk": 1})
         self.assertEqual({a: len({st["ic"][a] for st in reqs["f100c200"]["states"]}) for a in dllbench.AXES},
                          {"vic": 1, "vton": 1, "vtdis": 1, "vtre": 1, "vtclk": 1})
+
+
+class PicosecondCells(unittest.TestCase):
+    """fmt_ps is the one rule for a picosecond cell, here and in the reports that import this harness (issue #540)."""
+
+    def cells(self, v):
+        head, _, row = dllbench.corner_table("phase", [("r", "cold", 1e-9, {}, v, {"on_rail": False, "lock_time_s": None})])
+        return dict(zip((c.strip() for c in head.split("|")[1:-1]), (c.strip() for c in row.split("|")[1:-1])))
+
+    def test_seconds_read_in_picoseconds_to_a_tenth_and_a_missing_value_reads_a_dash(self):
+        for seconds, cell in ((None, "-"), (0.0, "0.0"), (125.06e-12, "125.1"), (125.04e-12, "125.0"),
+                              (-3.2e-12, "-3.2"), (1e-9, "1000.0")):
+            self.assertEqual(dllbench.fmt_ps(seconds), cell)
+
+    def test_the_corner_table_renders_missing_zero_and_fractional_delays(self):
+        cells = self.cells({"d8_64": 125.06e-12, "s1": 0.0, **{f"s{k}": 125.06e-12 for k in range(2, dllbench.TAPS)}})
+        self.assertEqual(cells["delay (ps)"], "125.1")
+        self.assertEqual(cells["tap delays s0..s8 (ps)"], " / ".join(["-", "0.0"] + ["125.1"] * (dllbench.TAPS - 2)))
+        self.assertEqual(self.cells({})["delay (ps)"], "-")
+
+    def test_every_picosecond_cell_of_the_corner_table_follows_fmt_ps(self):
+        with mock.patch.object(dllbench, "fmt_ps", lambda x: "PS"):
+            cells = self.cells({})
+        self.assertEqual(cells["delay (ps)"], "PS")
+        self.assertEqual(cells["tap delays s0..s8 (ps)"], " / ".join(["PS"] * dllbench.TAPS))
 
 
 if __name__ == "__main__":

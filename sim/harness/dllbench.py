@@ -775,7 +775,10 @@ def axis_problems(name, env, manifest_req):
     return problems
 
 
-def _ps(x):
+def fmt_ps(x):
+    """A time in seconds as a picosecond table cell, to 0.1 ps; `-` for a value
+    a run did not produce. The one rule for this harness and the reports that
+    import it (sim/mc-spacing), so their picosecond columns cannot disagree."""
     return "-" if x is None else f"{x * 1e12:.1f}"
 
 
@@ -802,7 +805,7 @@ def corner_table(profile, corners):
         supply = c.get("supply_v") or {}
         corner = " / ".join(str(x) for x in (c.get("process"), f"{supply['Vdd']:g} V" if supply.get("Vdd") is not None else None,
                                              f"{c.get('temperature_c'):g} C" if c.get("temperature_c") is not None else None) if x)
-        row = [tag, corner, state, _ps(v.get("d8_64")), "-" if v.get("d8_64") is None else f"{v['d8_64'] / period:.2f}",
+        row = [tag, corner, state, fmt_ps(v.get("d8_64")), "-" if v.get("d8_64") is None else f"{v['d8_64'] / period:.2f}",
                _pct(v.get("perr")),
                "-" if v.get("vcmin") is None else f"{v['vcmin']:.4f}", "-" if v.get("vcmax") is None else f"{v['vcmax']:.4f}",
                "-" if v.get("vcpp") is None else f"{v['vcpp'] * 1e3:.2f}", "yes" if f["on_rail"] else "no",
@@ -811,7 +814,7 @@ def corner_table(profile, corners):
             row.insert(4, "-" if f["lock_time_s"] is None else f"{f['lock_time_s'] * 1e9:.1f}")
         if profile == "phase":
             spacing = [v[f"sperr{k}"] for k in range(TAPS - 1) if v.get(f"sperr{k}") is not None]
-            row += [" / ".join(_ps(v.get(f"s{k}")) for k in range(TAPS)), _pct(max(spacing) if spacing else None),
+            row += [" / ".join(fmt_ps(v.get(f"s{k}")) for k in range(TAPS)), _pct(max(spacing) if spacing else None),
                     _pct(v.get("sterr"))]
         if profile == "power":
             row.append("-" if v.get("pavg") is None else f"{v['pavg']:.3f}")
