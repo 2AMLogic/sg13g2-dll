@@ -961,8 +961,7 @@ def dffr(c, x, d, ck, clrb, q, qb, pre, l=0.13, *, fast=False):
 def write_flat_reference(cell_dir, cell, source):
     """Write `<cell_dir>/lvs_reference.spice`: cell `cell` of the committed
     netlist `source` (repo-relative) with its sub-circuits inlined, so klt
-    lvs can select it as the reference top (layout/flatref.py). Returns the
-    path written."""
+    lvs can select it as the reference top (layout/flatref.py)."""
     import flatref
     root = os.path.dirname(os.path.dirname(os.path.abspath(cell_dir)))
     with open(os.path.join(root, source), encoding="utf-8") as fh:
@@ -970,7 +969,6 @@ def write_flat_reference(cell_dir, cell, source):
     path = os.path.join(cell_dir, "lvs_reference.spice")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(flatref.render(text, cell, source))
-    return path
 
 
 # -- blocks assembled from Leaf GDS files (issue #366) -------------------------

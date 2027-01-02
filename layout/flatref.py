@@ -28,10 +28,11 @@ ENDS = re.compile(r"^\.ends\b", re.I)
 
 
 def parse_subckts(text):
-    """({name: (pins, body_lines)}, order) for every .subckt in `text`;
-    full-line comments and blank lines dropped. Calls match a definition
-    case-insensitively, as SPICE does."""
-    blocks, order, name, pins, body = {}, [], None, [], []
+    """Map each .subckt name in `text` to (pins, body_lines).
+
+    Preserve the original spelling and drop full-line comments and blank lines.
+    """
+    blocks, name, pins, body = {}, None, [], []
     for raw in text.splitlines():
         line = raw.strip()
         if not line or line.startswith("*"):
@@ -43,7 +44,6 @@ def parse_subckts(text):
             if any("=" in p for p in m.group(2).split()):
                 raise ValueError(f".subckt {m.group(1)} has parameters")
             name, pins, body = m.group(1), m.group(2).split(), []
-            order.append(name)
             continue
         if ENDS.match(line):
             if name is None:
@@ -55,12 +55,12 @@ def parse_subckts(text):
             body.append(line)
     if name is not None:
         raise ValueError(f".subckt {name} has no .ends")
-    return blocks, order
+    return blocks
 
 
 def flatten(text, top):
     """The flat `.subckt top` as SPICE text: one root, PDK leaf cards only."""
-    blocks, _ = parse_subckts(text)
+    blocks = parse_subckts(text)
     by_lower = {k.lower(): k for k in blocks}
     if top.lower() not in by_lower:
         raise ValueError(f"subckt {top} not found")
