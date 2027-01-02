@@ -23,7 +23,6 @@ FIRST_PERIODS = 14
 WINDOW = (7, 9)
 FIRST_WINDOW = (11, 13)
 EDGE_PS = 30.0
-TSTEP_PS = 2.0
 # TAPN phase grid in units of T. The step is at most 0.005 T, the resolution of
 # the archived ss 1 GHz sweep, and 0.800 T is a grid point.
 STEP = 0.004
@@ -122,7 +121,7 @@ def deck_lines(f0_ghz):
     ]
 
 
-def request_dict(out, osdi, f0_ghz):
+def request_dict(osdi, f0_ghz):
     period = period_ps(f0_ghz)
     name = case_name(f0_ghz)
     table, total_ps = windows(f0_ghz)
@@ -216,7 +215,7 @@ def stage(out, osdi, f0_ghz=None):
         path.parent.mkdir(parents=True, exist_ok=True)
     export = (HERE.parents[1] / "design/netlist/supervisor.spice").read_text()
     write(deck_path, export + "\n" + "\n".join(deck_lines(f0_ghz)) + "\n")
-    write(request_path, json.dumps(request_dict(out, osdi, f0_ghz), indent=2) + "\n")
+    write(request_path, json.dumps(request_dict(osdi, f0_ghz), indent=2) + "\n")
     return name
 
 
