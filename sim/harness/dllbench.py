@@ -49,7 +49,6 @@ import json
 import math
 import os
 import re
-import shutil
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -342,7 +341,8 @@ def dut_files(dut, dut_dir):
 
 
 def stage_dut(dut, dut_dir, out):
-    """Stage the DUT's netlist under OUT/decks/dut; (staged name, sources).
+    """Stage the DUT under OUT/decks/dut and return its filename and ordered
+    {file, sha256} entries, each computed from the bytes copied for that source.
 
     One file is copied under its own name. A list is concatenated, in order,
     into <name>.spice: the item-1 netlist first, then the bench wrapper that
@@ -350,26 +350,22 @@ def stage_dut(dut, dut_dir, out):
     exact netlist it ran against."""
     files = dut_files(dut, dut_dir)
     staged = os.path.basename(files[0]) if len(files) == 1 else f"{dut['name']}.spice"
+    root = os.path.realpath(ROOT)
+    netlists = []
     with open(os.path.join(out, "decks", "dut", staged), "wb") as dst:
         for path in files:
+            # realpath, not abspath: collapsing ".." after a symlink names another file.
+            real = os.path.realpath(path)
+            rel = os.path.relpath(real, root)
+            if rel.startswith(".."):
+                rel = real  # a source outside the repo
+            digest = hashlib.sha256()
             with open(path, "rb") as src:
-                shutil.copyfileobj(src, dst)
-    return staged, files
-
-
-def netlist_identities(files):
-    """[{file, sha256}] of the staged sources: a record states which netlist ran."""
-    out = []
-    for path in files:
-        with open(path, "rb") as fh:
-            digest = hashlib.sha256(fh.read()).hexdigest()
-        # realpath, not abspath: collapsing ".." after a symlink names another file.
-        real = os.path.realpath(path)
-        rel = os.path.relpath(real, os.path.realpath(ROOT))
-        if rel.startswith(".."):
-            rel = real  # a descriptor built outside the repo (tests)
-        out.append({"file": rel.replace(os.sep, "/"), "sha256": digest})
-    return out
+                while chunk := src.read(64 * 1024):
+                    dst.write(chunk)
+                    digest.update(chunk)
+            netlists.append({"file": rel.replace(os.sep, "/"), "sha256": digest.hexdigest()})
+    return staged, netlists
 
 
 def reduced_units(reduced_corners, axes, sections):
@@ -448,7 +444,7 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
         raise BenchError(f"{out} exists; results are append-only")
     for sub in ("decks/dut", "base", "requests"):
         os.makedirs(os.path.join(out, sub))
-    staged, sources = stage_dut(dut, dut_dir, out)
+    staged, netlists = stage_dut(dut, dut_dir, out)
     corner_path = corners or os.path.join(SIM, "corners.json")
     sections = list(dut.get("sections") or [])
     states = list(STATES) if cfg["start_states"] == "all" else list(cfg["start_states"])
@@ -497,7 +493,7 @@ def build(bench_dir, out, dut_path, f0, tol, pmax_mw, osdi_dir, corners=None, re
                 "tol": tol, "dut": dut["name"], "stand_in": bool(dut.get("stand_in")),
                 "supply_current": supply_current, "corners_per_state": n_corners, "reduced_set": reduced,
                 "sections": sections, "timeout_s": timeout_s, "tmax_s": tmax, "dut_note": dut.get("note"),
-                "dut_netlists": netlist_identities(sources), "dut_extracted_from": dut.get("extracted_from"),
+                "dut_netlists": netlists, "dut_extracted_from": dut.get("extracted_from"),
                 "requests": []}
     for scale in scales:
         freq = f0 * scale
