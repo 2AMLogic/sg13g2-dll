@@ -42,7 +42,7 @@ def dump(obj, path):
 
 def build(processes=None):
     out = os.path.join(tempfile.mkdtemp(), "run")
-    dr.build(BENCH, out, os.path.join(BENCH, "dut.json"), CTL, "/osdi", processes)
+    dr.build(out, os.path.join(BENCH, "dut.json"), CTL, "/osdi", processes)
     return out, load(os.path.join(out, "manifest.json"))
 
 
@@ -153,7 +153,18 @@ class Deck(unittest.TestCase):
     def test_an_existing_results_directory_is_refused(self):
         out, _ = build()
         with self.assertRaises(dllbench.BenchError):
-            dr.build(BENCH, out, os.path.join(BENCH, "dut.json"), CTL, "/osdi", None)
+            dr.build(out, os.path.join(BENCH, "dut.json"), CTL, "/osdi", None)
+
+    def test_the_command_line_bench_dir_is_accepted_and_not_read(self):
+        """run.sh and the published command pass BENCH_DIR: whatever it names, the files are build()'s."""
+        out, _ = build()
+        cli = os.path.join(tempfile.mkdtemp(), "run")
+        self.assertEqual(dr.main(["build", "/no/such/bench", cli, os.path.join(BENCH, "dut.json"), CTL, "--osdi-dir", "/osdi"]), 0)
+        files = sorted(str(f.relative_to(out)) for f in Path(out).rglob("*") if f.is_file())
+        self.assertEqual(sorted(str(f.relative_to(cli)) for f in Path(cli).rglob("*") if f.is_file()), files)
+        self.assertIn("manifest.json", files)
+        for rel in files:
+            self.assertEqual(Path(cli, rel).read_bytes(), Path(out, rel).read_bytes(), rel)
 
 
 class Record(unittest.TestCase):
