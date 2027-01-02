@@ -922,11 +922,10 @@ def grade_values(corner, optional, sample_series):
     return vals, faults
 
 
-def grade(bench_dir, out):
+def grade(out):
     """Grade the saved manifest, envelopes and any required LOCK waveforms.
     The manifest fixes the bench name and rows so edits to bench.json cannot
-    change the verdict on the same evidence (#252). The CLI retains the
-    bench_dir argument for compatibility."""
+    change the verdict on the same evidence (#252)."""
     manifest = evidence.load(os.path.join(out, "manifest.json"))
     tol = manifest["tol"]
     problems, items, lines, notices = [], [], [], []
@@ -1330,8 +1329,8 @@ def main(argv=None):
     b.add_argument("--mc-corners", help="Monte Carlo bench: comma-separated corner tags, in place of the bench's mc.corners")
     b.add_argument("--mc-no-control", action="store_true", help="Monte Carlo bench: build no negative control")
     g = sub.add_parser("grade")
-    g.add_argument("bench_dir")
-    g.add_argument("out")
+    g.add_argument("bench_dir", help="ignored (kept for compatibility with bench-run.sh)")
+    g.add_argument("out", help="saved run directory containing manifest.json")
     c = sub.add_parser("check")
     c.add_argument("out")
     u = sub.add_parser("units")
@@ -1349,7 +1348,7 @@ def main(argv=None):
             n, bound = units(a.out)
             print(n, "-" if bound is None else f"{bound:g}")
         elif a.cmd == "grade":
-            return grade(a.bench_dir, a.out)
+            return grade(a.out)
         else:
             print(" ".join(str(r) for r in spec_rows()))
     except (BenchError, gridspec.GridError, OSError, KeyError, json.JSONDecodeError) as exc:

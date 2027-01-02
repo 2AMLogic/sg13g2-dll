@@ -247,7 +247,7 @@ class Built(unittest.TestCase):
         man["requests"] = [man["requests"][2]]
         with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
             json.dump(man, fh)
-        dllbench.grade(os.path.join(SIM, "false-lock"), out)
+        dllbench.grade(out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             text = fh.read()
         self.assertNotIn("STAND-IN", text)
@@ -298,7 +298,7 @@ class ReducedSet(unittest.TestCase):
                "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": [corner]}
         with open(os.path.join(out, "f100.envelope.json"), "w", encoding="utf-8") as fh:
             json.dump(env, fh)
-        self.assertEqual(dllbench.grade(os.path.join(SIM, "power"), out), 6)
+        self.assertEqual(dllbench.grade(out), 6)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             text = fh.read()
         self.assertIn("**REDUCED SET.**", text)
@@ -443,7 +443,7 @@ class AbsentFigureVerdict(unittest.TestCase):
                    "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": corners}
             with open(os.path.join(out, f"{req['tag']}.envelope.json"), "w", encoding="utf-8") as fh:
                 json.dump(env, fh)
-        rc = dllbench.grade(os.path.join(SIM, bench), out)
+        rc = dllbench.grade(out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             return rc, fh.read()
 
@@ -493,7 +493,7 @@ class CornerTable(unittest.TestCase):
                "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": [corner]}
         with open(os.path.join(out, "f100.envelope.json"), "w", encoding="utf-8") as fh:
             json.dump(env, fh)
-        dllbench.grade(os.path.join(SIM, bench), out)
+        dllbench.grade(out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             text = fh.read()
         head = text.index("\nPer corner (SIMULATED;")
@@ -529,7 +529,7 @@ class CornerTable(unittest.TestCase):
                    "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": [corner]}
             with open(os.path.join(out, "f100.envelope.json"), "w", encoding="utf-8") as fh:
                 json.dump(env, fh)
-            self.assertEqual(dllbench.grade(os.path.join(SIM, bench), out), 6)
+            self.assertEqual(dllbench.grade(out), 6)
             with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
                 return next(l for l in fh if l.startswith("- rows ")).rstrip("\n")
 
@@ -572,7 +572,7 @@ class Notices(unittest.TestCase):
                "environment": {"engine": "ngspice", "engine_version": "47"}, "corners": [corner]}
         with open(os.path.join(out, "f100.envelope.json"), "w", encoding="utf-8") as fh:
             json.dump(env, fh)
-        status = dllbench.grade(os.path.join(SIM, "false-lock"), out)
+        status = dllbench.grade(out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             return status, fh.read()
 
@@ -698,7 +698,7 @@ class ReviewRound(unittest.TestCase):
     def grade_partial(self, out, req, env):
         with open(os.path.join(out, f"{req['tag']}.envelope.json"), "w", encoding="utf-8") as fh:
             json.dump(env, fh)
-        rc = dllbench.grade(None, out)
+        rc = dllbench.grade(out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             return rc, fh.read()
 
@@ -773,7 +773,7 @@ class ReviewRound(unittest.TestCase):
         self.assertEqual(dllbench.check(out), 0)
         n, bound = dllbench.units(out)
         self.assertEqual((n, bound), (45 * sum(len(r["states"]) for r in man["requests"]), None))
-        self.assertEqual(dllbench.grade(os.path.join(SIM, "false-lock"), out), 1)  # no envelopes: a fault, not a crash
+        self.assertEqual(dllbench.grade(out), 1)  # no envelopes: a fault, not a crash
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             self.assertIn("- corners per start state: 45", fh.read())
 

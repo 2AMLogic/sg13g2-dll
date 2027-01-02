@@ -232,7 +232,7 @@ class LockHistory(unittest.TestCase):
                "corners": [self.corner]}
         Path(tmp, "manifest.json").write_text(json.dumps(manifest))
         Path(tmp, "f100.envelope.json").write_text(json.dumps(env))
-        return dllbench.grade(None, tmp), Path(tmp, "record.md").read_text()
+        return dllbench.grade(tmp), Path(tmp, "record.md").read_text()
 
     def test_extra_startup_rise_cannot_veto_a_real_one_period_lock(self):
         # A T8 pulse before any T7 makes ordinal delay zero forever. Exercise
