@@ -35,7 +35,7 @@ def reference_pins(request, cell):
     """The top-level pin names of the cell's reference subckt."""
     ref = request["reference"]
     with open(LAYOUT / cell / ref["netlist"], encoding="utf-8") as fh:
-        blocks, _ = parse_subckts(fh.read())
+        blocks = parse_subckts(fh.read())
     by_lower = {k.lower(): v for k, v in blocks.items()}
     return by_lower[ref.get("top", cell).lower()][0]
 
