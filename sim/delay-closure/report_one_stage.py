@@ -7,7 +7,8 @@ Writes OUT/record.md from the open envelope and the fine and verify envelopes
 where those stages were needed, and appends the closed-loop S1-S9 gates when
 OUT/dll.envelope.json exists. Stops without writing while a requested or still
 needed refinement stage has not returned.
-Each envelope must name its staged deck and hold exactly its request's units.
+Each envelope must name its staged deck, hold exactly its request's units
+and identify at least one batch job.
 For issue #357, check for REF-to-T8 delay below 0.833 ns and, at each corner,
 an in-margin sample within 2 % of 1 ns plus samples on both sides of 1 ns at
 adjacent sampled biases (or one exactly at 1 ns). Grade decision 0004's slow endpoint
@@ -326,14 +327,17 @@ def main(out):
     data, rail, envelopes = load(out)
     if (out / "dll.envelope.json").exists():
         envelopes["dll"] = checked_report(out, "dll", "smoke", "smoke.spice")[1]
-    # Sorted by stage name, the order of the record's provenance and job lines.
-    envs = [(str(out / f"{name}.envelope.json"), e) for name, e in sorted(envelopes.items())]
-    jobs = [f"- {Path(p).name}: batch job `{e['environment']['remote']['job_id']}`" for p, e in envs]
+    envs = []
+    for name, env in sorted(envelopes.items()):
+        facts = evidence.remote_facts(env["environment"].get("remote"))
+        if not facts.get("job_id") and not any(facts.get("job_ids", ())):
+            raise ValueError(f"{name} stage has no recorded batch job ID")
+        envs.append((str(out / f"{name}.envelope.json"), env))
     head = ["# Option d, one-stage candidate record", "",
             "Simulated, never measured. Reduced corner set: ss 1.08 V 125 C, tt 1.20 V 27 C, ff 1.32 V -40 C, "
             "so not a graded spec result. Written by `sim/delay-closure/report_one_stage.py`. Decision: "
             "`spec/decisions/0028-one-stage-candidate-not-selected.md`.", ""]
-    head += evidence.provenance_lines(str(SIM.parent), envs) + jobs + [""]
+    head += evidence.provenance_lines(str(SIM.parent), envs) + [""]
     text = head + lines(data, rail)
     if "dll" in envelopes:
         text += [""] + closed_loop(out, envelopes["dll"])

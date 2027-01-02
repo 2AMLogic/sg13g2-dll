@@ -27,15 +27,17 @@ def corner(process, vc, ns, t4=None):
             "measurements": [{"name": k, "value": v} for k, v in values.items()]}
 
 
-def write_run(out, name, deck_name, corners, units=None):
+def write_run(out, name, deck_name, corners, units=None, remote=None):
     deck = f"* {deck_name}\n".encode()
     (out / f"{deck_name}.spice").write_bytes(deck)
     if units is None:
         units = [unit(c["process"], c["supply_v"]["Vc"]) for c in corners]
+    if remote is None:
+        remote = {"job_id": f"test-{name}"}
     (out / f"{name}.request.json").write_text(json.dumps(
         {"netlist": f"{deck_name}.spice", "corners": {"units": units}}))
     (out / f"{name}.envelope.json").write_text(json.dumps(
-        {"environment": {"netlist_sha256": hashlib.sha256(deck).hexdigest(), "remote": {"job_id": f"test-{name}"}},
+        {"environment": {"netlist_sha256": hashlib.sha256(deck).hexdigest(), "remote": remote},
          "corners": corners}))
 
 
@@ -53,7 +55,13 @@ def fine_stage(out):
 
 def run_cli(script, out):
     path = Path(__file__).resolve().parents[2] / "delay-closure" / script
-    subprocess.run([sys.executable, "-I", str(path), str(out)], check=True, capture_output=True, text=True)
+    return subprocess.run([sys.executable, "-I", str(path), str(out)], check=True, capture_output=True, text=True).stdout
+
+
+def batch_jobs(record):
+    prefix = "- batch jobs: "
+    line, = [line for line in record.splitlines() if line.startswith(prefix)]
+    return json.loads(line.removeprefix(prefix))
 
 
 class OneStageRefinement(unittest.TestCase):
@@ -142,23 +150,44 @@ class OneStageRefinement(unittest.TestCase):
     def test_grader_rejects_a_self_consistent_stage_for_another_deck(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
+            (out / "record.md").write_text("saved\n")
             write_run(out, "open", "open", [corner("mos_ss", 0.55, 1.2)])
             write_run(out, "dll", "production", [corner("mos_ss", 0.55, 1.2)])
             (out / "dll.request.json").rename(out / "smoke.request.json")
             (out / "smoke.spice").write_bytes(b"* candidate\n")
             with self.assertRaisesRegex(ValueError, "not the candidate deck smoke.spice"):
                 main(out)
-            self.assertFalse((out / "record.md").exists())
+            self.assertEqual((out / "record.md").read_text(), "saved\n")
 
-    def test_report_records_a_missed_crossing_that_needs_no_refinement(self):
+    def test_report_requires_a_batch_job_for_each_stage_before_writing(self):
         corners = [corner(c, v, None, t4=0.3) for c in CORNERS for v in (0.5, 0.55, 1.2)]
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             write_run(out, "open", "open", corners)
+            (out / "record.md").write_text("saved\n")
+            for remote in ({}, {"job_id": ""}, {"job_ids": []}, {"fleet": [None, {"job_id": None}]}):
+                with self.subTest(remote=remote):
+                    write_run(out, "fine", "open", corners, remote=remote)
+                    with self.assertRaisesRegex(ValueError, "fine.*batch job"):
+                        main(out)
+                    self.assertEqual((out / "record.md").read_text(), "saved\n")
+
+    def test_report_records_a_missed_crossing_that_needs_no_refinement(self):
+        corners = [corner(c, v, None, t4=0.3) for c in CORNERS for v in (0.5, 0.55, 1.2)]
+        ids = ["klt-sim-a", "klt-sim-b"]
+        remote = {"job_ids": ids, "fleet": [{"job_id": ids[0]}, None, {"job_id": ids[1]}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            write_run(out, "open", "open", corners, remote=remote)
             run_cli("refine_one_stage.py", out)
             self.assertFalse((out / "fine.request.json").exists())
-            run_cli("report_one_stage.py", out)
-            self.assertIn("OPEN-LOOP #357 CHECKS: FAIL", (out / "record.md").read_text())
+            stdout = run_cli("report_one_stage.py", out)
+            record = (out / "record.md").read_text()
+        self.assertIn("OPEN-LOOP #357 CHECKS: FAIL", record)
+        self.assertEqual(stdout, record + "\n")
+        self.assertEqual(batch_jobs(record)["open"]["job_ids"], ids)
+        for job_id in ids:
+            self.assertEqual(record.count(job_id), 1)
 
     def test_report_renders_an_absent_t4_edge_and_keeps_the_rest(self):
         corners = [corner(c, v, ns, t4=0.3) for c in CORNERS for v, ns in ((0.5, 1.0), (0.55, 0.9), (1.2, 0.5))]
@@ -168,9 +197,16 @@ class OneStageRefinement(unittest.TestCase):
             write_run(out, "open", "open", corners)
             run_cli("refine_one_stage.py", out)
             fine = json.loads((out / "fine.request.json").read_text())["corners"]["units"]
-            write_run(out, "fine", "open", [corner(u["process"]["name"], u["supply_v"]["Vc"], 1.0, t4=0.3) for u in fine])
+            write_run(out, "fine", "open", [corner(u["process"]["name"], u["supply_v"]["Vc"], 1.0, t4=0.3) for u in fine],
+                      remote={"fleet": [None, {"job_id": "test-fine"}]})
             run_cli("report_one_stage.py", out)
             record = (out / "record.md").read_text()
+        jobs = batch_jobs(record)
+        self.assertEqual(list(jobs), ["fine", "open"])
+        self.assertEqual(jobs["fine"]["job_ids"], ["test-fine"])
+        self.assertEqual(jobs["open"]["job_id"], "test-open")
+        self.assertEqual(record.count("test-open"), 1)
+        self.assertEqual(record.count("test-fine"), 1)
         self.assertIn("| mos_tt | 200.0 | none |", record)
         self.assertIn("| mos_ff | 200.0 | 200.0 |", record)
 
