@@ -9,6 +9,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.dirname(os.path.dirname(HERE))
@@ -141,6 +142,24 @@ class Request(unittest.TestCase):
         self.assertEqual(
             by_name["irt_before_0600"], ".meas dc irt_before_0600 find v(dt_before_0600) at=0"
         )
+
+    def test_run_settings_are_the_bench_defaults_and_no_ramp_request_is_built(self):
+        """Issue #552: the sweep's request is its own, not an edited flat-ramp request."""
+        rp = probe.rp
+        ramp = rp.request("flat", "/osdi")
+        with contextlib.ExitStack() as stack:
+            for name in ("request", "pwl", "violation_edges"):
+                stack.enter_context(
+                    mock.patch.object(
+                        rp, name, side_effect=AssertionError(f"ramp_probe.{name} was used")
+                    )
+                )
+            req = probe.request(["before", "after"], "/osdi")
+        self.assertEqual(list(req), list(ramp))
+        for key in ("engine", "netlist_source", "models", "options", "corners"):
+            with self.subTest(key=key):
+                self.assertEqual(req[key], ramp[key])
+        self.assertFalse([m["name"] for m in req["measurements"] if "crossings" in m])
 
 
 class MakeAndEvaluate(unittest.TestCase):

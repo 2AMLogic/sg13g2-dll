@@ -265,26 +265,62 @@ def corners():
     return gridspec.reduced_set_units(CORNERS)["units"]
 
 
+def base_request(deck, osdi_dir, comment, analysis, measurements):
+    """A ``klt sim`` request on ``decks/<deck>.spice``: the fields this bench's probes share.
+
+    Engine, models, OSDI preload, run options and the reduced-set corners. The caller owns the
+    comment, the analysis and every measurement, so no probe starts from another probe's request.
+    """
+    return {
+        "_comment": comment,
+        "engine": "ngspice",
+        "netlist": f"../decks/{deck}.spice",
+        "netlist_source": "schematic",
+        "models": {
+            "pdk": "ihp-sg13g2",
+            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
+        },
+        "analysis": analysis,
+        "measurements": measurements,
+        "options": {
+            "osdi_preload": [os.path.join(osdi_dir, name + ".osdi") for name in OSDI],
+            "stage_model_inputs": True,
+            "keep_artifacts": True,
+            "timeout_s": 1800,
+        },
+        "corners": {"units": corners()},
+    }
+
+
+def tran_request(case, osdi_dir, tstop, comment, extra):
+    """A transient probe of ``decks/<case>.spice`` to ``tstop``: the six ``SERIES``, then ``extra``."""
+    meas = [
+        _crossing(name, signal, direction, max=4000)
+        for name, signal, direction in SERIES
+    ]
+    return base_request(
+        case,
+        osdi_dir,
+        comment=comment,
+        analysis={"kind": "tran", "args": f"20p {ns(tstop)}"},
+        measurements=meas + extra,
+    )
+
+
 def request(case, osdi_dir):
     """The ``klt sim`` request of one case: capture, row-12-derived gates and the level readings."""
     points = pwl(CASES[case])
     first, last = violation_edges(points)
     meas = [
-        _crossing(name, signal, direction, max=4000)
-        for name, signal, direction in SERIES
-    ]
-    meas.append(
         dict(
             _crossing("t_lock_rise_base", "v(lock)", "rise", to=ns(BASE), max=10),
             limits={"min": 1},
-        )
-    )
-    meas.append(
+        ),
         dict(
             _crossing("t_lock_fall_base", "v(lock)", "fall", to=ns(BASE), max=10),
             limits={"max": 0},
-        )
-    )
+        ),
+    ]
     if first is None:
         meas.append(
             dict(
@@ -349,39 +385,22 @@ def request(case, osdi_dir):
         )
     for name, card in SCALARS:
         meas.append({"name": name, "unit": "V", "spice": f".meas tran {name} {card}"})
-    return {
-        "_comment": [
-            f"lock-detector slow-ramp probe, case {case} (issue #320): a diagnostic, NOT a graded",
-            "spec result (sim/corners.json: the reduced set is never a recorded result) and NOT the",
-            "tt smoke gate. Deck = design/netlist/lock_detector.spice (the committed export; the",
-            f"envelope's netlist_identity) + the body of decks/{case}.spice: TAPN one period behind REF at",
-            f"1 GHz on rail-scaled clocks, VCTRL quiet at {VBASE:.3f} V for 300 ns, then a linear ramp of",
-            f"{CASES[case] * 1e3:+g} mV per 64 cycles to 600 ns, then flat to 800 ns. LOCK drives 20 fF.",
-            "Capture = 50 %-of-Vdd crossings of REF, TAPN, STILL, good, to and LOCK. Gates derived from",
-            "row 12, not spec numbers: the baseline is acquired (a LOCK rise and no fall before 300 ns);",
-            gate,
-            "The vmax_e*/vmin_e* pairs read the window's max and min of v(vctrl) at the edges that",
-            "bracket each 5 mV crossing; the level cards read STILL, good and LOCK inside the ramp.",
-            "Submitted --backend batch --wait-for-capacity 600. Simulated, never measured.",
-            "Regenerate: python3 -I sim/lock-detector-smoke/ramp_probe.py make <new dir>",
-        ],
-        "engine": "ngspice",
-        "netlist": f"../decks/{case}.spice",
-        "netlist_source": "schematic",
-        "models": {
-            "pdk": "ihp-sg13g2",
-            "lib": "libs.tech/ngspice/models/cornerMOSlv.lib",
-        },
-        "analysis": {"kind": "tran", "args": f"20p {ns(TSTOP)}"},
-        "measurements": meas,
-        "options": {
-            "osdi_preload": [os.path.join(osdi_dir, name + ".osdi") for name in OSDI],
-            "stage_model_inputs": True,
-            "keep_artifacts": True,
-            "timeout_s": 1800,
-        },
-        "corners": {"units": corners()},
-    }
+    comment = [
+        f"lock-detector slow-ramp probe, case {case} (issue #320): a diagnostic, NOT a graded",
+        "spec result (sim/corners.json: the reduced set is never a recorded result) and NOT the",
+        "tt smoke gate. Deck = design/netlist/lock_detector.spice (the committed export; the",
+        f"envelope's netlist_identity) + the body of decks/{case}.spice: TAPN one period behind REF at",
+        f"1 GHz on rail-scaled clocks, VCTRL quiet at {VBASE:.3f} V for 300 ns, then a linear ramp of",
+        f"{CASES[case] * 1e3:+g} mV per 64 cycles to 600 ns, then flat to 800 ns. LOCK drives 20 fF.",
+        "Capture = 50 %-of-Vdd crossings of REF, TAPN, STILL, good, to and LOCK. Gates derived from",
+        "row 12, not spec numbers: the baseline is acquired (a LOCK rise and no fall before 300 ns);",
+        gate,
+        "The vmax_e*/vmin_e* pairs read the window's max and min of v(vctrl) at the edges that",
+        "bracket each 5 mV crossing; the level cards read STILL, good and LOCK inside the ramp.",
+        "Submitted --backend batch --wait-for-capacity 600. Simulated, never measured.",
+        "Regenerate: python3 -I sim/lock-detector-smoke/ramp_probe.py make <new dir>",
+    ]
+    return tran_request(case, osdi_dir, TSTOP, comment, meas)
 
 
 def make(out_dir, osdi_dir, names=tuple(CASES)):

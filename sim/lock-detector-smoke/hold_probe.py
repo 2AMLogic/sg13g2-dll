@@ -86,35 +86,27 @@ def body(case):
 
 
 def request(case, osdi_dir):
-    req = rp.request("flat", osdi_dir)
-    meas = [
-        rp._crossing(name, signal, direction, max=4000)
-        for name, signal, direction in rp.SERIES
-    ]
-    meas.append(
-        dict(
-            rp._crossing("t_lock_fall_any", "v(lock)", "fall", max=10),
-            limits={"max": 0},
-        )
-    )
-    meas.append(
-        {
-            "name": "lock_at_end",
-            "unit": "V",
-            "spice": ".meas tran lock_at_end find v(lock) at=399.9n",
-        }
-    )
-    req.update(
-        _comment=[
+    return rp.tran_request(
+        case,
+        osdi_dir,
+        TSTOP,
+        comment=[
             f"lock-detector in-span step probe, case {case} (issue #539): a diagnostic, NOT a",
             "graded spec result. Gates: LOCK has no falling crossing at all. Simulated, never measured.",
             "Regenerate: python3 sim/lock-detector-smoke/hold_probe.py make <new dir>",
         ],
-        netlist=f"../decks/{case}.spice",
-        analysis={"kind": "tran", "args": f"20p {rp.ns(TSTOP)}"},
-        measurements=meas,
+        extra=[
+            dict(
+                rp._crossing("t_lock_fall_any", "v(lock)", "fall", max=10),
+                limits={"max": 0},
+            ),
+            {
+                "name": "lock_at_end",
+                "unit": "V",
+                "spice": ".meas tran lock_at_end find v(lock) at=399.9n",
+            },
+        ],
     )
-    return req
 
 
 def make(out_dir, osdi_dir):
