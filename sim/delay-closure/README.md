@@ -47,7 +47,10 @@ measurement is `rise_t8` at REF edge 3, as in 0022. The fine request samples
 at 5 mV within adjacent brackets and includes the interpolated crossing
 rounded to 1 mV. It also probes the boundary where a short delay abuts a
 missing edge. Inspect the actual fine delays before reporting a crossing.
-Keep any unresolved corner visible.
+Keep any unresolved corner visible. Staging, both refinement stages and the
+grader take the margin from one inclusive check (`in_margin` in
+`refine_one_stage.py`), so a bracket that ends exactly 100 mV from a rail is
+refined, verified and graded alike.
 
 At each verified public 1 ns bias, subtract consecutive `rise_t0…rise_t8`
 values for the eight steps launched by REF rise. Repeat for REF fall. The

@@ -17,6 +17,7 @@ from cells import CELLS
 from gridspec import reduced_set_units
 from make_deck import CYCLE, smoke_request, subckt_block
 from mksch import Cell
+from refine_one_stage import MARGIN_MV
 
 # Consumer, pin, public tap, private branch, lumped route C in fF. #434 gives
 # the total by tap. In the absence of a branch extraction, split T8 equally.
@@ -101,7 +102,7 @@ def stage(out):
     for corner in corners:
         rail = round(1000 * corner["supply_v"]["Vdd"])
         # Include both exact 100 mV margin endpoints and the reset rail.
-        for mv in sorted({*range(100, rail - 100, 50), rail - 100, rail}):
+        for mv in sorted({*range(MARGIN_MV, rail - MARGIN_MV, 50), rail - MARGIN_MV, rail}):
             grid.append({**corner, "supply_v": {**corner["supply_v"], "Vc": mv / 1000}})
     base = smoke_request(SMOKE / "requests/dll.base.request.json", os.environ["SG13G2_OSDI_DIR"])
     write_request(out, "open", "\n".join(deck) + "\n", base, measurements=measures,
