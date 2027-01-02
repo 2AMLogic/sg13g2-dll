@@ -465,6 +465,57 @@ class PowerVerdict(unittest.TestCase):
         self.assertNotIn("Envelope summary", text)
 
 
+class DelayWindow(unittest.TestCase):
+    """Every tap's delay cards come from dllbench.delay_window, so the feedback
+    tap (predicate set) and the intermediate taps (phase set) are measured on
+    the same cycles (issue #528)."""
+
+    T = 1e-9
+    CARD = re.compile(r"\.meas tran (d(\d)_(\d\d)) trig v\(inn\) val=0\.5 rise=(\d+) targ v\(tn(\d)\) val=0\.5 rise=(\d+)")
+
+    def rises(self, cards, tap, j0):
+        """Check one tap's window card by card; return its rise indices."""
+        self.assertEqual(len(cards), dllbench.WINDOW)
+        out = []
+        for n, card in enumerate(cards, 1):
+            self.assertEqual(set(card), {"name", "spice", "unit", "optional"}, card)
+            self.assertEqual((card["name"], card["unit"], card["optional"]), (f"d{tap}_{n:02d}", "s", True))
+            m = self.CARD.fullmatch(card["spice"])
+            self.assertIsNotNone(m, card["spice"])
+            name, k, nn, trig, targ_tap, targ = m.groups()
+            self.assertEqual((name, int(k), int(nn), int(targ_tap)), (card["name"], tap, n, tap))
+            self.assertEqual((int(trig), int(targ)), (j0 + n - 1, j0 + n - 1), card["spice"])
+            out.append(int(trig))
+        return out
+
+    def test_a_window_is_one_tap_s_consecutive_cycles_from_j0(self):
+        for j0 in (1, 17, 101):
+            for tap in (0, 8):
+                rises = self.rises(dllbench.delay_window(tap, j0), tap, j0)
+                self.assertEqual(rises, list(range(j0, j0 + dllbench.WINDOW)))
+
+    def test_the_predicate_and_phase_sets_measure_the_same_cycles(self):
+        w = dllbench.WINDOW
+        for j0 in (1, 17, 101):
+            pred = dllbench.predicate_measurements(self.T, 0.05, (j0 - 1) * self.T, (j0 + w - 1) * self.T, j0)
+            phase = dllbench.phase_measurements(self.T, 0.05, j0)
+            feedback = self.rises(pred[:w], 8, j0)
+            self.assertEqual(pred[w]["name"], "c_01")  # the window is the whole head of the set
+            for tap in range(dllbench.TAPS - 1):
+                self.assertEqual(self.rises(phase[tap * w:(tap + 1) * w], tap, j0), feedback, (j0, tap))
+            self.assertEqual(phase[(dllbench.TAPS - 1) * w]["name"], "s0")  # taps 0-7 and nothing more
+
+    def test_the_phase_profile_carries_each_delay_card_once(self):
+        """Tap 8 comes from the predicate set alone: the phase set adding its
+        own would give the deck two `.meas` cards of one name."""
+        out = dllbench.measurements("phase", self.T, 0.05, 5.0, dllbench.run_length(1e9), True)
+        names = [m["name"] for m in out]
+        self.assertEqual(len(names), len(set(names)))
+        delays = [n for n in names if re.fullmatch(r"d\d_\d\d", n)]
+        want = [f"d{k}_{n:02d}" for k in (8, *range(dllbench.TAPS - 1)) for n in range(1, dllbench.WINDOW + 1)]
+        self.assertEqual(delays, want)
+
+
 class Grading(unittest.TestCase):
     T = 1e-9
 
