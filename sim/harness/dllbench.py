@@ -196,12 +196,21 @@ def meas(name, spice, unit, optional=False, **limits):
     return m
 
 
-def delay_meas(k, n, j):
-    return meas(f"d{k}_{n:02d}", f"trig v(inn) val=0.5 rise={j} targ v(tn{k}) val=0.5 rise={j}", "s", optional=True)
+def delay_window(k, j0):
+    """Tap k's WINDOW delay cards in cycle order: card n (from 1) pairs rise
+    j0 + n - 1 of REF with the same rise of the tap. The predicate set (tap 8)
+    and the phase set (taps 0-7) both take their cards from here, so the
+    feedback tap and the intermediate taps are always measured on the same
+    cycles."""
+    out = []
+    for n in range(1, WINDOW + 1):
+        j = j0 + n - 1
+        out.append(meas(f"d{k}_{n:02d}", f"trig v(inn) val=0.5 rise={j} targ v(tn{k}) val=0.5 rise={j}", "s", optional=True))
+    return out
 
 
 def predicate_measurements(period, tol, t0, t1, j0):
-    out = [delay_meas(8, n, j0 + n - 1) for n in range(1, WINDOW + 1)]
+    out = delay_window(8, j0)
     out.append(meas("c_01", f"param='abs(d8_01-{fnum(period)})'", "s", optional=True))
     for n in range(2, WINDOW + 1):
         out.append(meas(f"c_{n:02d}", f"param='max(c_{n-1:02d},abs(d8_{n:02d}-{fnum(period)}))'", "s", optional=True))
@@ -227,7 +236,7 @@ def sample_measurements(j_end):
 def phase_measurements(period, tol, j0):
     out = []
     for k in range(TAPS - 1):  # tap8 is already in the predicate set
-        out += [delay_meas(k, n, j0 + n - 1) for n in range(1, WINDOW + 1)]
+        out += delay_window(k, j0)
     for k in range(TAPS):
         terms = "+".join(f"d{k}_{n:02d}" for n in range(1, WINDOW + 1))
         out.append(meas(f"s{k}", f"param='({terms})/{WINDOW}'", "s", optional=True))
