@@ -16,6 +16,10 @@ only: nothing is graded and no limit is proposed. Simulated, never measured.
     delay_range.py build BENCH_DIR OUT DUT CONTROL_DUT --osdi-dir DIR [--corners a,b] [--no-control]
     delay_range.py summarize OUT
 
+BENCH_DIR is a compatibility argument: run.sh and the published command pass it,
+and it is not read. The DUTs come from DUT and CONTROL_DUT, the corners from
+sim/corners.json, and the bench recorded is always mc-spacing.
+
 Stdlib only.
 """
 import argparse
@@ -91,7 +95,7 @@ def units(corners, sections):
     return {"units": out}
 
 
-def build(bench_dir, out, dut_path, control_path, osdi_dir, processes=None, control_dut=True):
+def build(out, dut_path, control_path, osdi_dir, processes=None, control_dut=True):
     """Stage both DUTs, write a deck and a request for each, and the manifest."""
     dut, control = evidence.load(dut_path), evidence.load(control_path)
     if os.path.exists(out):
@@ -288,7 +292,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
-    b.add_argument("bench_dir")
+    b.add_argument("bench_dir", help="compatibility argument, not read: run.sh and the published command pass it")
     b.add_argument("out")
     b.add_argument("dut")
     b.add_argument("control")
@@ -300,7 +304,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     try:
         if a.cmd == "build":
-            build(a.bench_dir, a.out, a.dut, a.control, a.osdi_dir, a.corners.split(",") if a.corners else None, not a.no_control)
+            build(a.out, a.dut, a.control, a.osdi_dir, a.corners.split(",") if a.corners else None, not a.no_control)
             return 0
         return summarize(a.out)
     except (dllbench.BenchError, gridspec.GridError) as exc:
