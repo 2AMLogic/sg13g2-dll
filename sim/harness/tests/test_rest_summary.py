@@ -3,6 +3,7 @@ import csv
 import gzip
 import hashlib
 import io
+import itertools
 import json
 import stat
 import sys
@@ -12,6 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
 from unittest import mock
+
+from line_stream import lines_only
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "dll-top-smoke"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -512,8 +515,26 @@ class RestSummaryTests(unittest.TestCase):
                 rest_summary.reduce_unit({"time": times}, STEP_S)
 
     def test_read_failure_is_local_to_the_attempt(self):
-        for earlier in (True, False):
-            with self.subTest(earlier=earlier), tempfile.TemporaryDirectory() as tmp:
+        def refused(path):
+            opened = Path.open
+
+            def open_(file, *args, **kwargs):
+                if file == path:
+                    raise PermissionError("unreadable retry")
+                return opened(file, *args, **kwargs)
+
+            return mock.patch.object(Path, "open", open_)
+
+        def interrupted(path):
+            # The read fails among the samples, after the header has parsed.
+            return lines_only(path, fail_after=100)
+
+        failures = ((refused, "unreadable retry"), (interrupted, "Input/output error"))
+        for (failing, message), earlier in itertools.product(failures, (True, False)):
+            with (
+                self.subTest(message=message, earlier=earlier),
+                tempfile.TemporaryDirectory() as tmp,
+            ):
                 tmp = Path(tmp)
                 good = self.stage(tmp)
                 other = copy.deepcopy(good)
@@ -526,16 +547,10 @@ class RestSummaryTests(unittest.TestCase):
                 retry = copy.deepcopy(good)
                 path = tmp / "retry/waveform.raw"
                 path.parent.mkdir()
-                path.touch()
+                # A complete capture: only the read stands in its way.
+                write_waveform(path)
                 retry["corners"][0]["artifacts"]["raw"] = str(path)
-                read = Path.read_bytes
-
-                def read_bytes(file):
-                    if file == path:
-                        raise PermissionError("unreadable retry")
-                    return read(file)
-
-                with mock.patch.object(Path, "read_bytes", read_bytes):
+                with failing(path):
                     reports = [good, other, retry] if earlier else [other, retry]
                     summary = self.reduce(tmp, *reports)
                 self.assertTrue(summary["b"]["graded"])
@@ -545,8 +560,22 @@ class RestSummaryTests(unittest.TestCase):
                     digest = hashlib.sha256((tmp / "waveform.raw").read_bytes()).hexdigest()
                     self.assertEqual(summary["a"]["waveform_sha256"], digest)
                 else:
-                    self.assertIn("unreadable retry", summary["a"]["reduction_error"])
+                    self.assertIn(message, summary["a"]["reduction_error"])
                     self.assertNotIn("waveform_sha256", summary["a"])
+
+    def test_waveform_is_read_once_line_by_line_and_hashed_whole(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            report = self.stage(tmp)
+            path = tmp / "waveform.raw"
+            # CRLF line ends and trailing blank space are part of the digest.
+            capture = path.read_bytes().replace(b"\n", b"\r\n") + b"\r\n \t\r\n  "
+            path.write_bytes(capture)
+            with lines_only(path) as opened:
+                entry = self.reduce(tmp, report)["a"]
+            self.assertEqual(opened, ["rb"])
+            self.assertTrue(entry["graded"])
+            self.assertEqual(entry["waveform_sha256"], hashlib.sha256(capture).hexdigest())
 
     def test_hash_describes_the_bytes_that_were_reduced(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -3,6 +3,7 @@
 import argparse
 import csv
 import gzip
+import hashlib
 import json
 import math
 import sys
@@ -29,6 +30,28 @@ def follow(ref, taps, period=T):
 def load(path):
     with open(path, "rb") as stream:
         return read_waveform(stream)
+
+
+def load_hashed(path):
+    """Vectors of a capture, and the SHA-256 of the bytes they were parsed from.
+
+    The file is opened once and hashed line by line as the parser consumes
+    it, so the digest names the reduced bytes without holding the capture.
+    """
+    digest = hashlib.sha256()
+
+    def hashed(stream):
+        for line in stream:
+            digest.update(line)
+            yield line
+
+    with Path(path).open("rb") as stream:
+        lines = hashed(stream)
+        wave = read_waveform(lines)
+        # A successful parse ends at EOF. Do not rely on it for the digest.
+        for _ in lines:
+            pass
+    return wave, digest.hexdigest()
 
 
 def charge(t, current, a, b):

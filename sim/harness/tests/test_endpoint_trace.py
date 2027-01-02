@@ -9,6 +9,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from line_stream import lines_only
+
 SMOKE = Path(__file__).resolve().parents[2] / "dll-top-smoke"
 sys.path.insert(0, str(SMOKE))
 import endpoint_trace as trace
@@ -165,6 +167,107 @@ class EndpointTraceTests(unittest.TestCase):
         for process in ("mos_ss", "mos_ff"):
             self.assertFalse(by_process[process]["graded"])
             self.assertEqual(by_process[process]["diagnostics"], lost)
+
+    def collected(self, tmp):
+        """A completed report of every f080c200 unit, each with a small capture of its own."""
+        staged = SMOKE / "results/20261231T141258Z-endpoints-staged"
+        request = json.loads((staged / "requests/f080c200.request.json").read_text())
+        closure = [
+            {"sha256": hashlib.sha256((staged / "decks" / name).read_bytes()).hexdigest()}
+            for name in (Path(request["netlist"]).name, "dut/dll_top.spice")
+        ]
+        corners, captures = [], {}
+        for unit in request["corners"]["units"]:
+            process = unit["process"]["name"]
+            raw = tmp / process / "waveform.raw"
+            raw.parent.mkdir()
+            # CRLF line ends and trailing blank space are part of the digest.
+            captures[process] = (
+                b"No. Points: 1\r\nVariables:\r\n\t0\tv(vc)\tvoltage\r\n\t1\tv(vrh)\tvoltage\r\n"
+                b"Values:\r\n 0\t0.4\r\n\t%.2f\r\n\r\n \t\r\n  " % (unit["supply_v"]["Vdd"] - 0.4)
+            )
+            raw.write_bytes(captures[process])
+            corners.append(
+                {
+                    **unit,
+                    "process": process,
+                    "corner_id": process,
+                    "status": "pass",
+                    "job_id": "fixture",
+                    "measurements": [{"name": m["name"]} for m in request["measurements"]],
+                    "artifacts": {"raw": str(raw)},
+                }
+            )
+        worker = {
+            "job_id": "fixture",
+            "corner_ids": [corner["corner_id"] for corner in corners],
+            "netlist_closure_verified_by": "worker",
+            "runner_netlist_closure": closure[1:],
+        }
+        environment = {"netlist_closure": closure, "remote": {"fleet": [worker]}}
+        return staged, {"environment": environment, "corners": corners}, captures
+
+    def reduce_collected(self, staged, tmp, report):
+        envelope = tmp / "report.json"
+        envelope.write_text(json.dumps(report))
+        with (
+            patch.object(trace.rest_summary, "check_ref_train"),
+            patch.object(trace.rest_summary, "check_waveform_start"),
+            patch.object(trace.dllbench, "axis_problems", return_value=[]),
+            patch.object(trace, "trajectory", return_value={}),
+        ):
+            units = trace.reduce_request(staged, "f080c200", envelope)["units"]
+        return {unit["process"]: unit for unit in units}
+
+    def test_a_capture_is_read_once_line_by_line_and_a_failed_read_ungrades_only_its_unit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            staged, report, captures = self.collected(tmp)
+            paths = {unit["process"]: Path(unit["artifacts"]["raw"]) for unit in report["corners"]}
+            # One capture ends after its first value. Another is complete, but
+            # its read fails among the samples.
+            cut = captures["mos_ff"]
+            paths["mos_ff"].write_bytes(cut[: cut.index(b"0.4\r\n") + 5])
+            with (
+                lines_only(paths["mos_tt"]) as opened,
+                lines_only(paths["mos_ss"], fail_after=5),
+            ):
+                units = self.reduce_collected(staged, tmp, report)
+        self.assertEqual(opened, ["rb"])
+        self.assertTrue(units["mos_tt"]["graded"])
+        digest = hashlib.sha256(captures["mos_tt"]).hexdigest()
+        self.assertEqual(units["mos_tt"]["waveform_sha256"], digest)
+        for process, reason in (
+            ("mos_ss", "Input/output error"),
+            ("mos_ff", "incomplete waveform vectors"),
+        ):
+            self.assertFalse(units[process]["graded"])
+            self.assertIn(reason, units[process]["reason"])
+            self.assertNotIn("waveform_sha256", units[process])
+
+    def test_a_worker_or_measurement_mismatch_ungrades_the_unit_with_its_capture_unopened(self):
+        def another_dut(report):
+            worker = report["environment"]["remote"]["fleet"][0]
+            worker["runner_netlist_closure"] = [{"sha256": "bb"}]
+
+        def another_measurement_set(report):
+            report["corners"][0]["measurements"].pop()
+
+        for change, reason, graded in (
+            (another_dut, "no worker evidence", 0),
+            (another_measurement_set, "measurements differ", 2),
+        ):
+            with self.subTest(reason=reason), tempfile.TemporaryDirectory() as tmp:
+                tmp = Path(tmp)
+                staged, report, _ = self.collected(tmp)
+                change(report)
+                first = report["corners"][0]
+                with lines_only(Path(first["artifacts"]["raw"])) as opened:
+                    units = self.reduce_collected(staged, tmp, report)
+                self.assertEqual(opened, [])
+                self.assertFalse(units[first["process"]]["graded"])
+                self.assertIn(reason, units[first["process"]]["reason"])
+                self.assertEqual(sum(unit["graded"] for unit in units.values()), graded)
 
     def test_a_launch_in_flight_at_an_early_reset_keeps_the_interval_outside(self):
         # Every delay is 0.75 T. RST rises 0.2 T after the eleventh launch.
