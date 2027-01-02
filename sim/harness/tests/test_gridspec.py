@@ -56,17 +56,20 @@ class CornersFile(CornersFileBase):
         self.assertEqual(n, 45)
 
     def test_empty_set_is_refused(self):
-        path = self.write({"schema": 1, "process": [], "temperature_c": []})
-        with self.assertRaises(gridspec.GridError) as cm:
-            gridspec.load_corners(path)
-        self.assertIn("empty", str(cm.exception))
-        self.assertEqual(gridspec.load_corners(path, allow_empty=True), {})
+        # Either required axis, or both, missing or empty.
+        for axes in (("process",), ("temperature_c",), ("process", "temperature_c")):
+            kept = {k: v for k, v in CORNERS.items() if k not in axes}
+            for state, blank in (("missing", {}), ("empty", {a: [] for a in axes})):
+                with self.subTest(axes=axes, state=state):
+                    path = self.write({"schema": 1, **kept, **blank})
+                    with self.assertRaisesRegex(gridspec.GridError, "corner set is empty"):
+                        gridspec.load_corners(path)
 
     def test_filled_set_passes_through(self):
         path = self.write({"schema": 1, **CORNERS, "supply_v": {"vdd": [1.08, 1.32]}})
         got = gridspec.load_corners(path)
-        self.assertEqual(got["process"], ["mos_tt", "mos_ss"])
-        self.assertEqual(got["supply_v"], {"vdd": [1.08, 1.32]})
+        self.assertEqual(got, {**CORNERS, "supply_v": {"vdd": [1.08, 1.32]}})
+        self.assertEqual(gridspec.load_corners(self.write({"schema": 1, **CORNERS})), CORNERS)
 
     def test_bad_schema_and_ragged_supply(self):
         with self.assertRaises(gridspec.GridError):
