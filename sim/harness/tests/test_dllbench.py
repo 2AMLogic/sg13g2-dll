@@ -310,7 +310,7 @@ class PowerVerdict(unittest.TestCase):
             env.update(env_over or {})
             with open(os.path.join(out, f"{req['tag']}.envelope.json"), "w", encoding="utf-8") as fh:
                 json.dump(env, fh)
-        status = dllbench.grade(os.path.join(SIM, "power"), out)
+        status = dllbench.grade(out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             text = fh.read()
         m = re.search(r"^- rows 10 on this DUT: (.*)$", text, re.M)
@@ -692,7 +692,7 @@ class LockRows(unittest.TestCase):
     def record(self, bench, per_corner=None, **kw):
         """(exit status, record.md, start-state runs) of one graded synthetic run."""
         out = self.saved_run(bench, per_corner, **kw)
-        status = dllbench.grade(os.path.join(SIM, bench), out)
+        status = dllbench.grade(out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             return status, fh.read(), self.states_run(out)
 
@@ -713,7 +713,7 @@ class LockRows(unittest.TestCase):
         edit(env["corners"][[st["name"] for st in req["states"]].index("s1_min_rail")])
         with open(path, "w", encoding="utf-8") as fh:
             fh.write(json.dumps(env).replace(f'"{self.OVERFLOW}"', "1e400"))
-        status = dllbench.grade(os.path.join(SIM, "lock-time"), out)
+        status = dllbench.grade(out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             return status, fh.read()
 
@@ -960,39 +960,28 @@ class LockRows(unittest.TestCase):
         self.assertEqual(self.end_of_run_line(text),
                          f"{self.END_OF_RUN}NOT all corners pass ({n - 5} {self.INCONSISTENT}, 5 {self.ABSENT}; a result, not a harness fault)")
 
-    def test_the_graded_rows_come_from_the_saved_run_not_the_bench_directory(self):
-        """One saved slow-lock run, graded with every bench directory (issue #252).
-
-        grade() took the report heading and the graded rows from the live
-        bench.json next to the saved manifest, so handed sim/power this run --
-        lock-time samples and no power measurement -- reported "rows 10 ...
-        all corners pass" and exited 0. The bench and the rows are the ones
-        the manifest recorded; the record does not depend on the directory."""
-        out = self.saved_run("lock-time", lock_at=1200, lock_rise=1328)
-        records = set()
-        for name in (*BENCHES, "no-such-bench"):
-            status = dllbench.grade(os.path.join(SIM, name), out)
-            with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
-                text = fh.read()
-            self.assertEqual(status, 6, name)
-            self.assertIn("# lock-time bench record", text, name)
-            self.assertIn("- spec rows: 7, 12; profile `samples`;", text, name)
-            self.assertRegex(text, r"row 7 on this DUT .*NOT all corners pass", name)
-            self.assertNotIn("rows 10 on this DUT", text, name)
-            records.add(text)
-        self.assertEqual(len(records), 1)
-
-    def test_grade_cli_keeps_taking_the_bench_directory(self):
-        """`dllbench.py grade BENCH_DIR OUT` is the call bench-run.sh makes: the
-        first argument is still accepted, and -- as above -- not read."""
+    def test_grade_cli_uses_the_saved_rows_for_any_bench_directory(self):
+        """bench-run.sh passes BENCH_DIR before OUT. Using its live bench.json
+        once let sim/power turn this late lock into a row 10 pass (#252)."""
         out = self.saved_run("lock-time", lock_at=1200, lock_rise=1328)
         dllbench_py = os.path.join(HARNESS, "dllbench.py")
-        p = subprocess.run([sys.executable, "-I", dllbench_py, "grade",
-                            os.path.join(SIM, "power"), out],
-                           capture_output=True, text=True, check=False)
-        self.assertEqual(p.returncode, 6, p.stderr)
-        with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
-            self.assertIn("# lock-time bench record", fh.read())
+        record = os.path.join(out, "record.md")
+        records = set()
+        for name in (*BENCHES, "no-such-bench"):
+            with self.subTest(bench_dir=name):
+                p = subprocess.run([sys.executable, "-I", dllbench_py, "grade",
+                                    os.path.join(SIM, name), out],
+                                   capture_output=True, text=True)
+                self.assertEqual(p.returncode, 6, p.stderr)
+                with open(record, encoding="utf-8") as fh:
+                    text = fh.read()
+                os.remove(record)  # Each invocation must write its own record.
+                self.assertIn("# lock-time bench record", text)
+                self.assertIn("- spec rows: 7, 12; profile `samples`;", text)
+                self.assertRegex(text, r"row 7 on this DUT .*NOT all corners pass")
+                self.assertNotIn("rows 10 on this DUT", text)
+                records.add(text)
+        self.assertEqual(len(records), 1)
 
 
 class HarnessArity(unittest.TestCase):
@@ -1035,7 +1024,7 @@ class HarnessArity(unittest.TestCase):
                 with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as fh:
                     json.dump(man, fh)
                 break
-        rc = dllbench.grade(os.path.join(SIM, bench), out)
+        rc = dllbench.grade(out)
         with open(os.path.join(out, "record.md"), encoding="utf-8") as fh:
             return rc, fh.read()
 

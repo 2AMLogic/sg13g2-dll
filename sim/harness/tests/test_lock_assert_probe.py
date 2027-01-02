@@ -1150,7 +1150,7 @@ class Identity(Made):
         """(exit status, record) of `dllbench.py grade` on the loop envelope that `evaluate` read."""
         loop = os.path.join(self.out, "loop")
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            status = probe.dllbench.grade(BENCH, loop)
+            status = probe.dllbench.grade(loop)
         with open(os.path.join(loop, "record.md"), encoding="utf-8") as fh:
             return status, fh.read()
 
